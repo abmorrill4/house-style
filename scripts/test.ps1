@@ -9,8 +9,8 @@
   The integration tests share process-wide state, so they can't run in parallel inside one process. Separate processes
   can: each shard runs every test assembly with a filter that picks its own test classes.
 
-  Test classes are dealt out by source file size, largest first, to the lightest shard. Shards 1 and up name their
-  classes. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
+  Each project's test classes are dealt out by source file size, so every shard gets an even share of every project.
+  Shards 1 and up name their classes. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
 #>
 [CmdletBinding()]
 param(
@@ -25,19 +25,21 @@ Set-Location $repo
 
 $projects = @(Get-ChildItem tests, tools -Recurse -Filter *.Tests.csproj | Sort-Object FullName)
 
-# Every test class with its weight (the size of its source file, shared between the classes in it).
-$classes = foreach ($p in $projects) {
-    foreach ($f in Get-ChildItem $p.Directory -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) {
+# Each project's test classes are dealt out on their own, largest source file first, to the shard that has the least of
+# that project so far. A class name used in two projects is dealt once, so no test runs twice.
+$buckets = @(0..($Of - 1) | ForEach-Object { [pscustomobject]@{ Names = [Collections.Generic.List[string]]::new(); Weight = 0.0 } })
+$dealt = [Collections.Generic.HashSet[string]]::new()
+foreach ($p in $projects) {
+    $classes = foreach ($f in Get-ChildItem $p.Directory -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) {
         $names = @([regex]::Matches((Get-Content $f.FullName -Raw), '(?m)^\s*public\s+(?:sealed\s+|partial\s+)*class\s+(\w+)') | ForEach-Object { $_.Groups[1].Value })
         foreach ($n in $names) { [pscustomobject]@{ Name = $n; Weight = $f.Length / $names.Count } }
     }
-}
-# A class name used in two projects is one entry, so it lands in one shard and no test runs twice.
-$classes = $classes | Group-Object Name | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Weight = ($_.Group | Measure-Object Weight -Sum).Sum } }
-$buckets = @(0..($Of - 1) | ForEach-Object { [pscustomobject]@{ Names = [Collections.Generic.List[string]]::new(); Weight = 0.0 } })
-foreach ($c in $classes | Sort-Object Weight, Name -Descending) {
-    $b = $buckets | Sort-Object Weight | Select-Object -First 1
-    $b.Names.Add($c.Name); $b.Weight += $c.Weight
+    foreach ($b in $buckets) { $b.Weight = 0.0 }
+    foreach ($c in $classes | Sort-Object Weight, Name -Descending) {
+        if (-not $dealt.Add($c.Name)) { continue }
+        $b = $buckets | Sort-Object Weight | Select-Object -First 1
+        $b.Names.Add($c.Name); $b.Weight += $c.Weight
+    }
 }
 function Get-Filter([int]$i) {
     if ($Of -eq 1) { return $null }

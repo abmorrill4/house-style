@@ -4,7 +4,7 @@
 # On a pull request that touches these files it only builds, and House Style's own checker reads the user guide pages
 # (a job that never fails the run). From main it also publishes to GitHub Pages.
 # Repo Settings > Pages > Source must be "GitHub Actions".
-# The build runs repo code with read-only access and no stored credentials; only the deploy job, which runs no repo
+# The site job runs repo code with read-only access and no stored credentials; only the deploy job, which runs no repo
 # code, holds the Pages and OIDC permissions.
 # It also runs every morning, and release.yml starts it after publishing, so the release notes page lists the newest version.
 name: pages
@@ -48,7 +48,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  site:   # not named build: that name is the required check of build.yml
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,7 +82,7 @@ jobs:
           path: site
 
   deploy:
-    needs: build
+    needs: site
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
