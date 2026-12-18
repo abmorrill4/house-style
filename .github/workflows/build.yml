@@ -1,4 +1,4 @@
-# Builds and tests on every push and PR. It never releases: only release.yml does (started by hand, see CLAUDE.md).
+# Builds, tests and packages on every push and PR. It never releases: only release.yml does (started by hand, see CLAUDE.md).
 # Builds against ref\ (stubs of the Flare API), so no MadCap files are needed here.
 name: build
 
@@ -18,41 +18,34 @@ permissions:
   contents: read
 
 jobs:
-  changes:
-    # A PR that only touches Markdown under docs/ or at the root skips build and feedback-worker.
-    # Skipped jobs still satisfy the required checks.
-    runs-on: ubuntu-latest
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-      publish: ${{ steps.diff.outputs.publish }}
+  test:
+    # The whole test suite, split into shards that run side by side (scripts/test.ps1 says how the split works).
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - id: diff
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # Fail safe: if the diff can't be read or is empty, run everything.
-          files=$(git diff --name-only --no-renames "$BASE" HEAD) || { echo "code=true" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"; exit 0; }
-          if [ -z "$files" ] || echo "$files" | grep -qvE '^(docs/.*|[^/]*)[.]md$'; then code=true; else code=false; fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          # The Confluence publisher has its own tests: they run only when it, its tests or the guide it publishes change.
-          if echo "$files" | grep -qE '^(scripts/publish-guide-to-confluence[.]ps1|tests/publish-guide/|styleguide/)' || [ -z "$files" ]; then publish=true; else publish=false; fi
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '8.0.x'
 
-  build:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}   # runs if changes failed
+      - name: Test
+        shell: pwsh
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: ./scripts/test.ps1 -Shard $env:SHARD -Of 6
+
+  package:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # the bench gate's PR checks diff against the base branch
+          fetch-depth: 0   # the release notes check and the bench gate diff against the base branch
           persist-credentials: false
-
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: '8.0.x'
@@ -71,9 +64,6 @@ jobs:
             if ($bad) { throw "$($f.Name) must not use the release environment or the elevated workflow triggers." }
           }
 
-      - name: Test
-        run: dotnet test FlareAI.sln -c Release   # Core, integration, rule fixtures (ratchet), scoring, corpus kit
-
       - name: Release notes for writers
         if: github.event_name == 'pull_request'
         shell: pwsh
@@ -90,18 +80,6 @@ jobs:
             throw "This PR changes src/ or styleguide/ but adds no changes/<name>.md note for writers. Add one, or the no-notes label if writers won't notice."
           }
 
-      - name: Script tests (Pester, Windows PowerShell 5.1)
-        shell: powershell
-        # The tests use Pester 3.x syntax; runners also have Pester 5, which Invoke-Pester would pick by default.
-        # The guide publisher's mock-Confluence tests run only when the publisher or the guide it publishes changes.
-        env:
-          PUBLISH: ${{ needs.changes.outputs.publish }}
-        run: |
-          Import-Module Pester -MaximumVersion 3.99 -Force
-          $paths = @('tests/release', 'tests/e2e')
-          if ($env:PUBLISH -ne 'false') { $paths += 'tests/publish-guide' }
-          Invoke-Pester $paths -EnableExit
-
       - name: Bench gate (lint only, offline)
         shell: pwsh
         env:
@@ -117,27 +95,44 @@ jobs:
           path: bench-out/gate/
           if-no-files-found: ignore
 
-      - name: Version
-        id: v
-        shell: pwsh
-        run: '"version=0.0.0-ci" >> $env:GITHUB_OUTPUT'
-
       - name: Package
         shell: pwsh
-        env:
-          VERSION: ${{ steps.v.outputs.version }}
-        run: ./scripts/package.ps1 -Version $env:VERSION
+        run: ./scripts/package.ps1 -Version 0.0.0-ci
 
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: HouseStyle-${{ steps.v.outputs.version }}
+          name: HouseStyle-0.0.0-ci
           path: dist/stage/
+
+  scripts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Script tests (Pester, Windows PowerShell 5.1)
+        shell: powershell
+        # The tests use Pester 3.x syntax; runners also have Pester 5, which Invoke-Pester would pick by default.
+        run: |
+          Import-Module Pester -MaximumVersion 3.99 -Force
+          Invoke-Pester tests/release, tests/e2e, tests/publish-guide -EnableExit
+
+  build:
+    # The required check. It passes only when every job above passed.
+    if: always()
+    needs: [test, package, scripts]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          [ "$RESULTS" = "success success success" ]
 
   feedback-worker:
     # The Cloudflare Worker that receives in-app reports (#124). Tests only; the owner deploys it by hand (see its README).
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}   # runs if changes failed
     runs-on: ubuntu-latest
     defaults:
       run:
