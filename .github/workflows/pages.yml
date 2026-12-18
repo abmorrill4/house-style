@@ -1,8 +1,11 @@
-# Publishes site/ (plain static HTML and CSS) to GitHub Pages, with the documentation (docs-site, Astro Starlight) built
-# into site/docs and a redirect page for each page of the retired user guide in site/guide.
+# Builds site/ (plain static HTML and CSS) with the documentation (docs-site, Astro Starlight) in site/docs and a redirect
+# page for each page of the retired user guide in site/guide. The build fails on a broken internal link or a redirect
+# that points at a missing page.
+# On a pull request that touches these files it only builds, and House Style's own checker reads the user guide pages
+# (a job that never fails the run). From main it also publishes to GitHub Pages.
 # Repo Settings > Pages > Source must be "GitHub Actions".
-# Two jobs: the build runs repo code with read-only access and no stored credentials; only the deploy job, which runs
-# no repo code, holds the Pages and OIDC permissions.
+# The site job runs repo code with read-only access and no stored credentials; only the deploy job, which runs no repo
+# code, holds the Pages and OIDC permissions.
 # It also runs every morning, and release.yml starts it after publishing, so the release notes page lists the newest version.
 name: pages
 
@@ -18,6 +21,19 @@ on:
       - 'PLAN.md'
       - 'CLAUDE.md'
       - 'src/FlareAI.Flare/whats-new.md'
+      - 'tools/FlareAI.Mcp/**'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:   # the same list as above
+      - 'site/**'
+      - 'docs-site/**'
+      - 'docs/**'
+      - 'styleguide/**'
+      - 'changes/**'
+      - 'PLAN.md'
+      - 'CLAUDE.md'
+      - 'src/FlareAI.Flare/whats-new.md'
+      - 'tools/FlareAI.Mcp/**'
       - '.github/workflows/pages.yml'
   schedule:
     - cron: '37 9 * * *'
@@ -26,12 +42,13 @@ on:
 permissions:
   contents: read
 
+# Deployments queue up one after another. A newer push to a pull request cancels its older run.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  site:   # not named build: that name is the required check of build.yml
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,7 +82,8 @@ jobs:
           path: site
 
   deploy:
-    needs: build
+    needs: site
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -78,3 +96,28 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  house-style-check:
+    # The user guide pages, checked by House Style's own style engine. Findings are shown as annotations, and never fail the run.
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.14.0'
+
+      - name: Build the checker
+        run: dotnet build tools/FlareAI.Mcp -c Release
+
+      - name: Check the user guide pages
+        continue-on-error: true
+        run: node docs-site/scripts/lint-docs.mjs

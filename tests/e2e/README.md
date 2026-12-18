@@ -39,7 +39,7 @@ powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Test lint-menu
 powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -NoAi             # skip ai-* tests (no key, no cost)
 ```
 
-The factory runs the same entry point on its VMs (`scripts/vm-e2e.ps1` in the factory repo), one test per call. `e2e.yml` runs the full suite only when started by hand.
+The factory runs the same entry point on its VMs (`scripts/vm-e2e.ps1` in the factory repo), one test per call.
 
 It closes any running Flare. Don't run it while you have unsaved work in Flare.
 
@@ -63,7 +63,7 @@ It closes any running Flare. Don't run it while you have unsaved work in Flare.
 A `tests\*.ps1` file takes `-Fixture` and throws on failure. Use the module's functions: `Start-FlareE2E`,
 `Send-E2E <verb>` (`open`, `click`, `rowMenu`, `command`, `dialogClick`, `dialogSelect`, `state`, and the verbs below),
 `Invoke-Ribbon`, `Invoke-RibbonMenu`, `Wait-PaneDone`, `Get-E2ESetting`, `Test-PaneOnScreen`, `Assert-E2E`. Name AI tests `ai-*` so `-NoAi` skips them and start one with `Start-FlareE2E -Ai`.
-`e2e.yml` (by hand) runs them through the owner's Bifrost gateway with the Flare VM's own key. The factory's VM runs skip them.
+The factory's VM runs skip them.
 
 ### More verbs, state fields and helpers
 

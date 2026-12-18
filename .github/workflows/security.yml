@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  gitleaks:
-    # Pull requests scan their own commits. Everything else (pushes to main, the weekly run) scans the full history.
+  scan:
+    # Four scanners in one job. Each runs even when an earlier one found something, so one run shows every finding.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,80 +29,64 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install gitleaks 8.30.1
+
+      - name: Install gitleaks 8.30.1, actionlint 1.7.12, osv-scanner 2.7.0 and zizmor
         run: |
+          mkdir "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
           curl -fsSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
-          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          curl -fsSL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64
+          sha256sum -c - <<'SUMS'
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz
+          8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz
+          160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b  osv-scanner
+          SUMS
           tar -xzf gitleaks.tar.gz gitleaks
-      - name: Scan
+          tar -xzf actionlint.tar.gz actionlint
+          chmod +x osv-scanner
+          python3 -m venv zizmor-venv
+          zizmor-venv/bin/pip install --require-hashes -r "$GITHUB_WORKSPACE/.github/zizmor-requirements.txt"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/bin/zizmor-venv/bin" >> "$GITHUB_PATH"
+
+      - name: gitleaks (leaked secrets)
+        # Pull requests scan their own commits. Everything else (pushes to main, the weekly run) scans the full history.
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            ./gitleaks git . --redact --no-banner --verbose --log-opts="$BASE..$HEAD"
+            gitleaks git . --redact --no-banner --verbose --log-opts="$BASE..$HEAD"
           else
-            ./gitleaks git . --redact --no-banner --verbose
+            gitleaks git . --redact --no-banner --verbose
           fi
 
-  zizmor:
-    # Workflow security. Medium and higher findings fail the job. Known exceptions are in .github/zizmor.yml.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install zizmor
-        run: |
-          python3 -m venv "$RUNNER_TEMP/zizmor"
-          "$RUNNER_TEMP/zizmor/bin/pip" install --require-hashes -r .github/zizmor-requirements.txt
-      - name: Scan
+      - name: zizmor (workflow security)
+        # Medium and higher findings fail the step. Known exceptions are in .github/zizmor.yml.
+        if: ${{ !cancelled() }}
         env:
           # zizmor only reads the public API for a few online checks; the token is read-only and has no secrets behind it.
           GH_TOKEN: ${{ github.token }}
-        run: '"$RUNNER_TEMP/zizmor/bin/zizmor" --persona auditor --min-severity medium --no-progress --config .github/zizmor.yml .github'
+        run: zizmor --persona auditor --min-severity medium --no-progress --config .github/zizmor.yml .github
 
-  actionlint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install actionlint 1.7.12
-        run: |
-          curl -fsSL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
-          tar -xzf actionlint.tar.gz actionlint
-      - name: Lint the workflows
-        run: ./actionlint -color
+      - name: actionlint (workflow syntax)
+        if: ${{ !cancelled() }}
+        run: actionlint -color
 
-  osv-npm:
-    # Known vulnerabilities in the feedback worker's npm packages. High and Critical (CVSS 7.0 and up) fail the job;
-    # lower ones are only listed. NuGet is covered by the next job, because osv-scanner doesn't read .csproj files.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install osv-scanner 2.7.0
-        run: |
-          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64
-          echo "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b  osv-scanner" | sha256sum -c -
-          chmod +x osv-scanner
-      - name: Scan
+      - name: osv-scanner (npm packages of the feedback worker)
+        # High and Critical (CVSS 7.0 and up) fail the step; lower ones are only listed. NuGet is covered by the next
+        # job, because osv-scanner doesn't read .csproj files.
+        if: ${{ !cancelled() }}
         run: |
           # Exit code 1 means it found vulnerabilities; anything else but 0 is a failure of the scanner itself.
           rc=0
-          ./osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json || rc=$?
+          osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
           rc=0
-          ./osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --format json --output-file osv.json >/dev/null || rc=$?
+          osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --format json --output-file "$RUNNER_TEMP/osv.json" >/dev/null || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
-          high=$(jq '[.results[]?.packages[]?.groups[]? | select(((.max_severity // "") | tonumber? // 0) >= 7)] | length' osv.json)
+          high=$(jq '[.results[]?.packages[]?.groups[]? | select(((.max_severity // "") | tonumber? // 0) >= 7)] | length' "$RUNNER_TEMP/osv.json")
           if [ "$high" -gt 0 ]; then echo "::error::$high High or Critical vulnerability group(s) in the npm packages."; exit 1; fi
 
   osv-nuget:

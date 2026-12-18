@@ -93,14 +93,14 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   (GitHub releases, `docs/release-notes`, `whats-new.md`) and `dev/quality` and `dev/developers` (copied from `docs/testing`,
   `PLAN.md`, `docs/flare-api-notes.md`, `docs/dev` and `CLAUDE.md`). Change the source file. The contributor area `/docs/dev/`
   is kept out of the navigation, the search and llms.txt, and is linked only from the footer.
-- **Check the copy.** `docs.yml` runs House Style's own checker on the user pages (`docs-site/scripts/lint-docs.mjs`), as a non-blocking job.
+- **Check the copy.** On a pull request, `pages.yml` builds the site and runs House Style's own checker on the user pages (`docs-site/scripts/lint-docs.mjs`), as a non-blocking job.
 
 ## Build and test
 ```powershell
 dotnet build FlareAI.sln -c Debug
 dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~<Area>"   # fast, about 20 s for the whole project
 dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~Governance" # end to end, about 2 min for the whole project
-dotnet test FlareAI.sln -c Release                                           # what CI runs: about 1,480 tests, about 4 min
+pwsh scripts/test.ps1                                                        # what CI runs: about 2,130 tests, about 2 min
 .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai              # lint the corpus against ground truth (CI bench gate)
 powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows PowerShell 5.1)
 .\scripts\install-plugin.ps1                   # no admin needed if the Plugins folder is writable. Then .\scripts\run-flare.ps1 starts Flare with the dev key
@@ -111,7 +111,7 @@ powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Install   # build, install and 
   `zizmor --persona auditor --min-severity medium .github`, `actionlint`,
   `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json`, and
   `dotnet restore FlareAI.sln` then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet.
-  Settings are in `.gitleaks.toml`, `.github/zizmor.yml` and `.github/actionlint.yaml`.
+  Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.
 - **Prove a UI change in real Flare with `tests/e2e`,** not by hand. Add an E2E test for the behavior you changed.
 - **Which tests to run.** Run the narrowest project and filter that covers your change while you iterate. Run the
   full Release suite before you push.
