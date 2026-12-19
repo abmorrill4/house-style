@@ -29,6 +29,18 @@ namespace FlareAI.Flare.Tests
         public NarrowPaneTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; FlareAI.Core.Settings.GuidedTour.Stop(); FindingsPanel.ResetDrawerForTests(); }
         public void Dispose() { FindingsPanel.ResetDrawerForTests(); FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
 
+        [Fact]
+        public void TheIgnoreList_IsTheOneOfTheDataFolderInUse()
+        {
+            // An ignore recorded under one data folder must not hide issues under another (one test's ignore hid the next test's issue).
+            var first = FindingsPanel.SharedDismissals;
+            Assert.Same(first, FindingsPanel.SharedDismissals);
+            var other = System.IO.Path.Combine(_root, "other");
+            System.IO.Directory.CreateDirectory(other);
+            FlareAI.Core.Paths.Root = other;
+            Assert.NotSame(first, FindingsPanel.SharedDismissals);
+        }
+
         private const string Topic = "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><h1>Transfers</h1>" +
                                      "<p>Please note that the fee is waived for members who move money between their own accounts.</p></body></html>";
 

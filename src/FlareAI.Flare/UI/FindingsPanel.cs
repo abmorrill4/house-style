@@ -73,9 +73,19 @@ namespace FlareAI.Flare.UI
         private string _lastRule;   // the rule row to come back to after Review one by one
         private string _lastReason;   // the reason of the last Ignore: I in a walk uses it (the reasons menu asks the first time only)
 
-        private static readonly string SettingsDir = FlareAI.Core.Settings.PluginSettings.SettingsDirectory;
         internal static Dismissals SharedDismissals { get { return Dismissed; } }
-        private static readonly Dismissals Dismissed = Dismissals.Load(System.IO.Path.Combine(SettingsDir, "dismissed.json"));
+        private static Dismissals _dismissed;
+        private static string _dismissedPath;
+        /// <summary>The writer's ignore list, read once for the data folder in use and shared by every pane.</summary>
+        private static Dismissals Dismissed
+        {
+            get
+            {
+                var path = FlareAI.Core.Paths.Dismissed;
+                if (_dismissed == null || path != _dismissedPath) { _dismissed = Dismissals.Load(path); _dismissedPath = path; }
+                return _dismissed;
+            }
+        }
         private readonly ReviewSession _session;   // the decisions; this pane renders them and forwards clicks
         private BackgroundWorker _worker;
         private bool _reviewing, _started;
