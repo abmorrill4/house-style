@@ -2,8 +2,8 @@
 
   <!--
     The plugin's WinForms panes driven for real (a hidden window, a scripted LLM, the fake Flare editor): layout checks
-    that need the actual controls, such as the review pane at Flare's narrow docked width. Nothing here touches Flare's
-    own DLLs (B3.*): only the plugin's UI classes that don't use them.
+    that need the actual controls, such as the review pane at Flare's narrow docked width. Flare itself never runs here:
+    the tests use the plugin's UI classes, and where one takes a Flare type the test passes a fake.
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -26,6 +26,11 @@
     <ProjectReference Include="..\..\src\FlareAI.Core\FlareAI.Core.csproj" />
     <ProjectReference Include="..\..\src\FlareAI.Flare\FlareAI.Flare.csproj" />
     <ProjectReference Include="..\FlareAI.TestKit\FlareAI.TestKit.csproj" />
+  </ItemGroup>
+
+  <!-- With Flare's own DLLs in lib\ the plugin references them as files, and file references don't flow to this project. -->
+  <ItemGroup Condition="Exists('..\..\lib\B3.PluginAPIKit.dll')">
+    <Reference Include="B3.PluginAPIKit"><HintPath>..\..\lib\B3.PluginAPIKit.dll</HintPath></Reference>
   </ItemGroup>
 
 </Project>

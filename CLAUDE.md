@@ -109,7 +109,7 @@ powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Install   # build, install and 
 - **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally:
   `gitleaks git . --redact` (history) or `gitleaks dir . --redact` (working tree),
   `zizmor --persona auditor --min-severity medium .github`, `actionlint`,
-  `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json`, and
+  `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json`, and
   `dotnet restore FlareAI.sln` then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet.
   Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.
 - **Prove a UI change in real Flare with `tests/e2e`,** not by hand. Add an E2E test for the behavior you changed.
