@@ -45,6 +45,7 @@ namespace FlareAI.Flare.Tests
             Exception error = null;
             var t = new Thread(() =>
             {
+                UiThread.Enter();
                 try
                 {
                     var doc = FlareSimDocument.FromXml(Topic);
