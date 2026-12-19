@@ -55,7 +55,6 @@ namespace FlareAI.Flare.Tests
             }
             Sta(() =>
             {
-                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
                 var runner = new ActionRunner(new ScriptedLlmClient().When(r => true, r => ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r)), new PromptBuilder(null), 1024, new PleaseNoteGuide());
                 var panel = FindingsPanel.ForProject(runner, FlareSimDocument.FromXml(SingleTopic), () => runner, p => null, files, "Billpay");
                 using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false,
@@ -350,7 +349,7 @@ namespace FlareAI.Flare.Tests
         private static void Sta(Action body)
         {
             Exception error = null;
-            var t = new Thread(() => { try { body(); } catch (Exception ex) { error = ex; } });
+            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
             t.SetApartmentState(ApartmentState.STA);
             t.IsBackground = true;
             t.Start();

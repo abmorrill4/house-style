@@ -27,6 +27,7 @@ namespace FlareAI.Flare.Tests
             Exception error = null;
             var t = new Thread(() =>
             {
+                UiThread.Enter();
                 PanelHost.ForceFloating = true;
                 PanelHost.ResetForTests();
                 try

@@ -113,6 +113,29 @@ namespace FlareAI.Flare.Tests
         }
 
         [Fact]
+        public void TheUiThread_KeepsItsContext_AfterTheMessageLoopRan()
+        {
+            // Without it, a background check that starts after the first Application.DoEvents ends on a pool thread (#295).
+            Sta(() =>
+            {
+                using (var f = new Form())
+                {
+                    var h = f.Handle;
+                    Application.DoEvents();
+                    Assert.IsType<WindowsFormsSynchronizationContext>(SynchronizationContext.Current);
+                    var ui = Thread.CurrentThread.ManagedThreadId;
+                    var ended = 0;
+                    var w = new System.ComponentModel.BackgroundWorker();
+                    w.DoWork += (s, e) => { };
+                    w.RunWorkerCompleted += (s, e) => ended = Thread.CurrentThread.ManagedThreadId;
+                    w.RunWorkerAsync();
+                    Pump(() => ended != 0, 10000);
+                    Assert.Equal(ui, ended);
+                }
+            });
+        }
+
+        [Fact]
         public void Setup_GoogleChoice_HidesTheFeedbackFolder()
         {
             SaveSettings(new PluginSettings { StyleLayers = "", FeedbackFolder = "" });
@@ -528,19 +551,15 @@ namespace FlareAI.Flare.Tests
             Exception first = null;
             Thread ui = null;
             var raised = new List<string>();
-            var other = false;   // anything raised on the test's thread besides the dispose error below
             EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> seen = (s, e) =>
             {
                 if (Thread.CurrentThread != ui) return;
-                if (!IsDisposeRace(e.Exception)) other = true;
                 if (raised.Count < 8) raised.Add(e.Exception.GetType().Name + ": " + e.Exception.Message + " at " + (e.Exception.StackTrace ?? "").Split('\n').FirstOrDefault());
                 if (first == null && (e.Exception is Xunit.Sdk.XunitException || e.Exception is TimeoutException)) first = e.Exception;
             };
             var t = ui = new Thread(() =>
             {
-                // The dialogs' background checks finish through this thread's context: without one they would end on a
-                // pool thread and touch the dialog from there.
-                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+                UiThread.Enter();
                 try { body(); } catch (Exception ex) { error = ex; }
             });
             t.SetApartmentState(ApartmentState.STA);
@@ -554,10 +573,6 @@ namespace FlareAI.Flare.Tests
             }
             finally { AppDomain.CurrentDomain.FirstChanceException -= seen; }
             if (error != null && first != null && first != error) throw new Exception(first.Message + " (then: " + error.Message + ")", first);
-            // On the CI runner (no interactive desktop), disposing a dialog at the end of a test sometimes throws this with
-            // every assertion passed and nothing else raised. Only then (no other exception at all on the test's thread, so
-            // the body ran to its end) it doesn't fail the test.
-            if (error != null && !other && IsDisposeRace(error)) return;
             if (error != null) throw new Exception(error.Message + " Raised on the test's thread: " + string.Join(" | ", raised.ToArray()), error);
         }
 
@@ -575,10 +590,5 @@ namespace FlareAI.Flare.Tests
             catch (Exception ex) { return "(unavailable: " + ex.Message + ")"; }
         }
 
-        private static bool IsDisposeRace(Exception ex)
-        {
-            return ex is InvalidOperationException && ex.Message.Contains("while doing CreateHandle") &&
-                   (ex.StackTrace ?? Environment.StackTrace).Contains("Control.Dispose");
-        }
     }
 }

@@ -98,7 +98,7 @@ namespace FlareAI.Flare.Tests
         private static void Sta(Action body)
         {
             Exception error = null;
-            var t = new Thread(() => { try { body(); } catch (Exception ex) { error = ex; } });
+            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
             t.SetApartmentState(ApartmentState.STA);
             t.IsBackground = true;
             t.Start();
@@ -135,7 +135,7 @@ namespace FlareAI.Flare.Tests
         private static void Sta(Action body)
         {
             Exception error = null;
-            var t = new Thread(() => { try { body(); } catch (Exception ex) { error = ex; } });
+            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
             t.SetApartmentState(ApartmentState.STA);
             t.IsBackground = true;
             t.Start();
