@@ -4,6 +4,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Remoting.Messaging;
+using System.Runtime.Remoting.Proxies;
 using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
@@ -161,7 +163,7 @@ namespace FlareAI.Flare.Tests
             var editor = new EditorIntegration(null, adapter => new ActionRunner(null, new PromptBuilder(null), 0, engine), () => null,
                                                null, null, null, null);
             var lint = typeof(EditorIntegration).GetMethod("Lint", BindingFlags.NonPublic | BindingFlags.Instance);
-            var args = new object[] { new FakeDocument("<html " + Ns + "><body>" + body + "</body></html>"), null };
+            var args = new object[] { FakeDocument.Of("<html " + Ns + "><body>" + body + "</body></html>"), null };
             return (List<StyleFinding>)lint.Invoke(editor, args);
         }
 
@@ -198,39 +200,35 @@ namespace FlareAI.Flare.Tests
             }
         }
 
-        /// <summary>The editor's document: only the DOM and the source path, which is all the live check reads.</summary>
-        private sealed class FakeDocument : IDocument
+        /// <summary>
+        /// The editor's document: only the DOM and the source path, which is all the live check reads. It is a proxy, not
+        /// a class that implements IDocument, so it builds against Flare's own DLL (lib\) and against the stubs (ref\),
+        /// which declare fewer members.
+        /// </summary>
+        private sealed class FakeDocument : RealProxy
         {
             private readonly XmlDocument _xml = new XmlDocument();
 
-            public FakeDocument(string xhtml)
+            private FakeDocument(string xhtml) : base(typeof(IDocument)) { _xml.LoadXml(xhtml); }
+
+            public static IDocument Of(string xhtml) { return (IDocument)new FakeDocument(xhtml).GetTransparentProxy(); }
+
+            public override IMessage Invoke(IMessage msg)
             {
-                _xml.LoadXml(xhtml);
+                var call = (IMethodCallMessage)msg;
+                object result;
+                switch (call.MethodName)
+                {
+                    case "GetSourceUrl": result = "Content/Topic.htm"; break;
+                    case "GetXmlDocument": result = _xml; break;
+                    case "get_Selection": result = null; break;
+                    case "LookupVariableValue": result = null; break;
+                    default:
+                        if (call.MethodName.StartsWith("add_", StringComparison.Ordinal) || call.MethodName.StartsWith("remove_", StringComparison.Ordinal)) { result = null; break; }
+                        return new ReturnMessage(new NotSupportedException(call.MethodName), call);
+                }
+                return new ReturnMessage(result, null, 0, call.LogicalCallContext, call);
             }
-
-            public int GetCursorPosition() { throw new NotSupportedException(); }
-            public void SetCursorPosition(int position) { throw new NotSupportedException(); }
-            public string GetSourceUrl() { return "Content/Topic.htm"; }
-            public XmlDocument GetXmlDocument() { return _xml; }
-            public ISelection Selection { get { return null; } }
-            public string LookupVariableValue(string set, string name) { return null; }
-
-            public bool ApplyStylesheet(string url) { throw new NotSupportedException(); }
-            public void Close() { throw new NotSupportedException(); }
-            public event FormClosingEventHandler Closing { add { } remove { } }
-            public event EventHandler ContentChanged { add { } remove { } }
-            public void EndOperation() { throw new NotSupportedException(); }
-            public List<ToolStripItem> GetUserPendingContextMenuItems() { throw new NotSupportedException(); }
-            public void InsertDocumentNode(XmlNode parentNode, XmlNode newNode, int pos, bool trackChange) { throw new NotSupportedException(); }
-            public void RemoveDocumentNode(XmlNode targetNode, bool trackChange) { throw new NotSupportedException(); }
-            public bool RemoveStylesheet(string url) { throw new NotSupportedException(); }
-            public void ReplaceDocumentNode(XmlNode targetNode, XmlNode newNode, bool trackChange) { throw new NotSupportedException(); }
-            public bool Save() { throw new NotSupportedException(); }
-            public event EventHandler Saved { add { } remove { } }
-            public void Select(string searchString) { throw new NotSupportedException(); }
-            public void Select(XmlNode node) { throw new NotSupportedException(); }
-            public void StartOperation(string name = null) { throw new NotSupportedException(); }
-            public void UpdateView() { throw new NotSupportedException(); }
         }
     }
 }
