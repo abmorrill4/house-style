@@ -22,6 +22,7 @@ concurrency:
 jobs:
   scan:
     # Four scanners in one job. Each runs even when an earlier one found something, so one run shows every finding.
+    # None runs when the tools could not be installed.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,11 +32,12 @@ jobs:
           persist-credentials: false
 
       - name: Install gitleaks 8.30.1, actionlint 1.7.12, osv-scanner 2.7.0 and zizmor
+        id: install
         run: |
           mkdir "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
-          curl -fsSL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
-          curl -fsSL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64
+          curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64
           sha256sum -c - <<'SUMS'
           551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz
           8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz
@@ -64,27 +66,28 @@ jobs:
 
       - name: zizmor (workflow security)
         # Medium and higher findings fail the step. Known exceptions are in .github/zizmor.yml.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           # zizmor only reads the public API for a few online checks; the token is read-only and has no secrets behind it.
           GH_TOKEN: ${{ github.token }}
         run: zizmor --persona auditor --min-severity medium --no-progress --config .github/zizmor.yml .github
 
       - name: actionlint (workflow syntax)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: actionlint -color
 
-      - name: osv-scanner (npm packages of the feedback worker)
+      - name: osv-scanner (npm packages of the feedback worker and the docs site)
         # High and Critical (CVSS 7.0 and up) fail the step; lower ones are only listed. NuGet is covered by the next
         # job, because osv-scanner doesn't read .csproj files.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           # Exit code 1 means it found vulnerabilities; anything else but 0 is a failure of the scanner itself.
+          locks=(--lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json)
           rc=0
-          osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json || rc=$?
+          osv-scanner scan source "${locks[@]}" || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
           rc=0
-          osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --format json --output-file "$RUNNER_TEMP/osv.json" >/dev/null || rc=$?
+          osv-scanner scan source "${locks[@]}" --format json --output-file "$RUNNER_TEMP/osv.json" >/dev/null || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
           high=$(jq '[.results[]?.packages[]?.groups[]? | select(((.max_severity // "") | tonumber? // 0) >= 7)] | length' "$RUNNER_TEMP/osv.json")
           if [ "$high" -gt 0 ]; then echo "::error::$high High or Critical vulnerability group(s) in the npm packages."; exit 1; fi
