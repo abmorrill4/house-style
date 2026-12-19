@@ -33,6 +33,12 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      # Downloading the NuGet packages took 20 to 40 s of every shard. A pull request reads the cache main saved.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+
       - name: Test
         shell: pwsh
         env:
