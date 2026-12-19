@@ -33,7 +33,8 @@ describe("networkKey", () => {
 });
 
 describe("abuse limits", () => {
-	it("limits an IPv6 /64 as one address", async () => {
+	// stayInWindow can wait up to 11 s (60 s below) for the next window, which is longer than the default 5 s timeout.
+	it("limits an IPv6 /64 as one address", { timeout: 30_000 }, async () => {
 		await stayInWindow(3600);
 		for (let i = 0; i < LIMITS.reportPerIp.max; i++) {
 			const res = await post("/v1/report", problemReport({ client_id: crypto.randomUUID() }), { ip: `2001:db8:5:6:${i.toString(16)}::1` });
@@ -43,7 +44,7 @@ describe("abuse limits", () => {
 		expect(res.status).toBe(429);
 	});
 
-	it("stops all reports once the global cap is spent", async () => {
+	it("stops all reports once the global cap is spent", { timeout: 90_000 }, async () => {
 		await stayInWindow(86400, 60);
 		for (let i = 0; i < LIMITS.reportGlobal.max; i++) await hit(env, LIMITS.reportGlobal, "all");
 		const res = await post("/v1/report", problemReport());
