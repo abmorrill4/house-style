@@ -451,14 +451,14 @@ KEEP_HOSTS = ("acmehub.com", "docs.acmehub.com", "apps.acmehub.com", "your-acmeh
 def final_html_scrub(body):
     def anchor(m):
         host = m.group(2)
-        if host in KEEP_HOSTS or host.endswith(".acmehub.com") or host.endswith("example.com"):
+        if host in KEEP_HOSTS or host.endswith(".acmehub.com") or host.endswith(".example.com"):
             return m.group(0)
         return m.group(3)
     body = re.sub(r'<a([^>]*?)href="https?://([^"/]+)[^"]*"[^>]*>(.*?)</a>', anchor, body, flags=re.S)
 
     def host(m):
         h = m.group(2)
-        if h.endswith("example.com"):
+        if h == "example.com" or h.endswith(".example.com"):
             return m.group(0)
         return m.group(1) + ("docs.example.com" if "acmehub" in h or h == "mycloud.com" else "example.com")
     body = re.sub(r"(https?://)([A-Za-z0-9.-]+[A-Za-z0-9])", host, body)
