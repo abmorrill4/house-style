@@ -67,9 +67,13 @@ if (-not $NoBuild) {
     $slnf = Join-Path $repo 'obj\tests.slnf'
     New-Item -ItemType Directory -Force (Split-Path $slnf) | Out-Null
     @{ solution = @{ path = '..\FlareAI.sln'; projects = @($projects | ForEach-Object { [IO.Path]::GetRelativePath($repo, $_.FullName) }) } } | ConvertTo-Json -Depth 4 | Set-Content $slnf
-    dotnet build $slnf -c $Configuration --nologo -v q
+    dotnet restore $slnf --nologo -v q
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    Write-Host ("Build took {0:0} s" -f $watch.Elapsed.TotalSeconds)
+    $restore = $watch.Elapsed.TotalSeconds
+    # The analyzers only add warnings, and they run in the package job's build.
+    dotnet build $slnf -c $Configuration --no-restore --nologo -v q -clp:NoSummary -p:RunAnalyzers=false
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    Write-Host ("Restore took {0:0} s, compile took {1:0} s" -f $restore, ($watch.Elapsed.TotalSeconds - $restore))
 }
 
 $shards = if ($Shard -ge 0) { @($Shard) } else { 0..($Of - 1) }
