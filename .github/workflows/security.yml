@@ -82,12 +82,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           # Exit code 1 means it found vulnerabilities; anything else but 0 is a failure of the scanner itself.
-          locks="--lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json"
+          locks=(--lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json)
           rc=0
-          osv-scanner scan source $locks || rc=$?
+          osv-scanner scan source "${locks[@]}" || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
           rc=0
-          osv-scanner scan source $locks --format json --output-file "$RUNNER_TEMP/osv.json" >/dev/null || rc=$?
+          osv-scanner scan source "${locks[@]}" --format json --output-file "$RUNNER_TEMP/osv.json" >/dev/null || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::osv-scanner failed (exit code $rc)."; exit "$rc"; fi
           high=$(jq '[.results[]?.packages[]?.groups[]? | select(((.max_severity // "") | tonumber? // 0) >= 7)] | length' "$RUNNER_TEMP/osv.json")
           if [ "$high" -gt 0 ]; then echo "::error::$high High or Critical vulnerability group(s) in the npm packages."; exit 1; fi
