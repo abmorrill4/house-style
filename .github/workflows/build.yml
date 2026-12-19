@@ -9,10 +9,11 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]   # labeled: the no-notes label takes effect at once
 
 # A newer push to a pull request makes the older run pointless, so the older one is cancelled. A push to main is
-# never cancelled, because each run id is its own group.
+# never cancelled, because each run id is its own group. A label change runs after the run in progress and doesn't
+# cancel it: both are for the same commit, and the cancelled run's failed "build" check could block the merge.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'labeled' && github.event.action != 'unlabeled' }}
 
 permissions:
   contents: read
