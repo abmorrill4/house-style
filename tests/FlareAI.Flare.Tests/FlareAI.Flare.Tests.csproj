@@ -28,4 +28,9 @@
     <ProjectReference Include="..\FlareAI.TestKit\FlareAI.TestKit.csproj" />
   </ItemGroup>
 
+  <!-- With Flare's own DLLs in lib\ the plugin references them as files, and file references don't flow to this project. -->
+  <ItemGroup Condition="Exists('..\..\lib\B3.PluginAPIKit.dll')">
+    <Reference Include="B3.PluginAPIKit"><HintPath>..\..\lib\B3.PluginAPIKit.dll</HintPath></Reference>
+  </ItemGroup>
+
 </Project>
