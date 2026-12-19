@@ -10,7 +10,7 @@
   can: each shard runs every test assembly with a filter that picks its own test classes.
 
   Each project's test classes are dealt out by source file size, so every shard gets an even share of every project.
-  Shards 1 and up name their classes. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
+  The largest classes are dealt out one test method at a time. Shards 1 and up name their classes and methods. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
 #>
 [CmdletBinding()]
 param(
@@ -25,31 +25,51 @@ Set-Location $repo
 
 $projects = @(Get-ChildItem tests, tools -Recurse -Filter *.Tests.csproj | Sort-Object FullName)
 
-# Each project's test classes are dealt out on their own, largest source file first, to the shard that has the least of
-# that project so far. A class name used in two projects is dealt once, so no test runs twice.
-$buckets = @(0..($Of - 1) | ForEach-Object { [pscustomobject]@{ Names = [Collections.Generic.List[string]]::new(); Weight = 0.0 } })
-$dealt = [Collections.Generic.HashSet[string]]::new()
+# Each project is dealt out on its own, largest piece first, to the shard that has the least of it so far. A piece is
+# a test class, weighed by the size of its source file. A class that outweighs a third of a shard's even share is
+# dealt out one test method at a time.
+$filters = @{}
 foreach ($p in $projects) {
-    $classes = foreach ($f in Get-ChildItem $p.Directory -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) {
-        $names = @([regex]::Matches((Get-Content $f.FullName -Raw), '(?m)^\s*public\s+(?:sealed\s+|partial\s+)*class\s+(\w+)') | ForEach-Object { $_.Groups[1].Value })
-        foreach ($n in $names) { [pscustomobject]@{ Name = $n; Weight = $f.Length / $names.Count } }
+    $pieces = foreach ($f in Get-ChildItem $p.Directory -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) {
+        $text = Get-Content $f.FullName -Raw
+        $names = @([regex]::Matches($text, '(?m)^\s*public\s+(?:sealed\s+|partial\s+)*class\s+(\w+)') | ForEach-Object { $_.Groups[1].Value })
+        $methods = @([regex]::Matches($text, '\[\w*(?:Fact|Theory)\b[^\]]*\](?:\s*\[[^\]]*\])*\s*public\s+\w+\s+(\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        foreach ($n in $names) { [pscustomobject]@{ Name = $n; Weight = $f.Length / $names.Count; Methods = if ($names.Count -eq 1) { $methods } else { @() } } }
     }
-    foreach ($b in $buckets) { $b.Weight = 0.0 }
-    foreach ($c in $classes | Sort-Object Weight, Name -Descending) {
-        if (-not $dealt.Add($c.Name)) { continue }
+    $pieces = @($pieces | Group-Object Name | ForEach-Object { $_.Group[0] })   # a partial class in two files is one piece
+    $share = ($pieces | Measure-Object Weight -Sum).Sum / $Of
+    $pieces = foreach ($c in $pieces) {
+        if ($c.Weight -le $share / 3 -or $c.Methods.Count -lt 2) { $c; continue }
+        # A method whose name starts with another's goes with that one, because a name also matches longer names.
+        $roots = [Collections.Generic.List[string]]::new()
+        foreach ($m in [string[]]$c.Methods | Sort-Object { $_ } -Culture '') { if (-not ($roots | Where-Object { $m.StartsWith($_, [StringComparison]::Ordinal) })) { $roots.Add($m) } }
+        foreach ($m in $roots) { [pscustomobject]@{ Name = "$($c.Name).$m"; Weight = $c.Weight / $roots.Count } }
+    }
+    $buckets = @(0..($Of - 1) | ForEach-Object { [pscustomobject]@{ Names = [Collections.Generic.List[string]]::new(); Weight = 0.0 } })
+    foreach ($c in $pieces | Sort-Object Weight, Name -Descending) {
         $b = $buckets | Sort-Object Weight | Select-Object -First 1
         $b.Names.Add($c.Name); $b.Weight += $c.Weight
     }
-}
-function Get-Filter([int]$i) {
-    if ($Of -eq 1) { return $null }
-    if ($i -gt 0) { return ($buckets[$i].Names | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|' }
-    return ($buckets[1..($Of - 1)].Names | ForEach-Object { "FullyQualifiedName!~.$_." }) -join '&'
+    # A name matches as ".Class." or ".Class.Method" inside the test's full name. Shard 0 excludes exactly what the
+    # other shards include, so a test no name matches runs in shard 0.
+    $term = { param($n) if ($n.Contains('.')) { ".$n" } else { ".$n." } }
+    $filters[$p.BaseName] = @(0..($Of - 1) | ForEach-Object {
+        if ($Of -eq 1) { $null }
+        elseif ($_ -gt 0 -and -not $buckets[$_].Names.Count) { 'none' }   # nothing of this project is in this shard
+        elseif ($_ -gt 0) { ($buckets[$_].Names | ForEach-Object { "FullyQualifiedName~$(& $term $_)" }) -join '|' }
+        else { ($buckets[1..($Of - 1)].Names | ForEach-Object { "FullyQualifiedName!~$(& $term $_)" }) -join '&' }
+    })
 }
 
+$watch = [Diagnostics.Stopwatch]::StartNew()
 if (-not $NoBuild) {
-    dotnet build FlareAI.sln -c $Configuration --nologo -v q
+    # Only the test projects and what they reference: the tools that no test uses are built by the package job.
+    $slnf = Join-Path $repo 'obj\tests.slnf'
+    New-Item -ItemType Directory -Force (Split-Path $slnf) | Out-Null
+    @{ solution = @{ path = '..\FlareAI.sln'; projects = @($projects | ForEach-Object { [IO.Path]::GetRelativePath($repo, $_.FullName) }) } } | ConvertTo-Json -Depth 4 | Set-Content $slnf
+    dotnet build $slnf -c $Configuration --nologo -v q
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    Write-Host ("Build took {0:0} s" -f $watch.Elapsed.TotalSeconds)
 }
 
 $shards = if ($Shard -ge 0) { @($Shard) } else { 0..($Of - 1) }
@@ -57,11 +77,11 @@ $runs = foreach ($i in $shards) {
     foreach ($p in $projects) {
         $dll = Join-Path $p.Directory "bin\$Configuration\net48\$($p.BaseName).dll"
         if (-not (Test-Path $dll)) { throw "$dll was not built." }
-        [pscustomobject]@{ Shard = $i; Name = $p.BaseName; Dll = $dll; Filter = Get-Filter $i }
+        if ($filters[$p.BaseName][$i] -ne 'none') { [pscustomobject]@{ Shard = $i; Name = $p.BaseName; Dll = $dll; Filter = $filters[$p.BaseName][$i] } }
     }
 }
 
-$watch = [Diagnostics.Stopwatch]::StartNew()
+$watch.Restart()
 $results = $runs | ForEach-Object -ThrottleLimit 64 -Parallel {
     $testArgs = @('test', $_.Dll, '--nologo')
     if ($_.Filter) { $testArgs += '--filter', $_.Filter }
