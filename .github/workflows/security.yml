@@ -1,6 +1,9 @@
 # Scans for leaked secrets, unsafe workflows and known-vulnerable packages on every push to main and every pull request,
 # and once a week over the full history. This is not a required check, so a finding or an outage of a scanner never
 # blocks a merge; read the result in the Checks tab. The jobs hold no secrets and only read the repository.
+# A pull request is judged on what it changes, so it runs the two package audits (osv-scanner and NuGet) only when it
+# changes a dependency manifest or lock file. A newly published advisory shows up on main and in the weekly run, which
+# always run them. gitleaks, zizmor and actionlint run every time.
 # Local commands for each scanner are in the root CLAUDE.md. Each downloaded tool is checked against a fixed SHA-256.
 name: security
 
@@ -30,6 +33,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Check for npm dependency changes
+        id: deps
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A pull request is checked out as its merge commit, so HEAD^1 is the base branch.
+          changed=true
+          if [ "$EVENT" = "pull_request" ]; then
+            # No difference is the only answer that skips the audit. An error from git runs it.
+            if git diff --quiet HEAD^1 HEAD -- tools/feedback-worker/package.json tools/feedback-worker/package-lock.json docs-site/package.json docs-site/package-lock.json; then changed=false; fi
+          fi
+          echo "npm=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Install gitleaks 8.30.1, actionlint 1.7.12, osv-scanner 2.7.0 and zizmor
         id: install
@@ -79,7 +95,8 @@ jobs:
       - name: osv-scanner (npm packages of the feedback worker and the docs site)
         # High and Critical (CVSS 7.0 and up) fail the step; lower ones are only listed. NuGet is covered by the next
         # job, because osv-scanner doesn't read .csproj files.
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        # The scan is skipped only when the check above found no dependency change.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.deps.outputs.npm != 'false' }}
         run: |
           # Exit code 1 means it found vulnerabilities; anything else but 0 is a failure of the scanner itself.
           locks=(--lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json)
@@ -100,11 +117,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - name: Check for NuGet dependency changes
+        id: deps
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A pull request is checked out as its merge commit, so HEAD^1 is the base branch.
+          changed=true
+          if [ "$EVENT" = "pull_request" ]; then
+            # No difference is the only answer that skips the audit. An error from git runs it.
+            if git diff --quiet HEAD^1 HEAD -- '*.csproj' '*.props' '*.targets' '*packages.lock.json' '*packages.config' '*[Nn]u[Gg]et.[Cc]onfig' '*global.json'; then changed=false; fi
+          fi
+          echo "nuget=$changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: ${{ steps.deps.outputs.nuget == 'true' }}
         with:
           dotnet-version: '8.0.x'
       - name: Audit packages
+        if: ${{ steps.deps.outputs.nuget == 'true' }}
         shell: pwsh
         run: |
           dotnet restore FlareAI.sln
