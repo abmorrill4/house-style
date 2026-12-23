@@ -8,6 +8,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.VM -and $script:VmNames -notcontains $Cli.VM) { return "unknown VM '$($Cli.VM)'. VMs: $($script:VmNames -join ', ')" }
     if (-not $Cli.VM -and "run", "shot", "ui", "install", "open", "stop", "checkpoint", "reset" -contains $verb) { return "$verb needs -VM" }
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
+    if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
+    if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
     switch ($verb) {
         "run" {

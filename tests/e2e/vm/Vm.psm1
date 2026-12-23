@@ -9,7 +9,7 @@ $script:OutRoot = "E:\HouseStyle\e2e\vm"      # screenshots and test results
 $script:VmNames = "HSFACTORY", "HSFACTORY2"
 $script:Guest = "C:\hsvm"
 $script:Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset"
+$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health"
 
 function Say([string]$Text) { [Console]::Out.WriteLine($Text) }
 function Note([string]$Text) { [Console]::Error.WriteLine($Text) }
@@ -20,6 +20,7 @@ function Unusable([string]$Text) { throw (New-Object InvalidOperationException $
 . (Join-Path $PSScriptRoot "Session.ps1")
 . (Join-Path $PSScriptRoot "Status.ps1")
 . (Join-Path $PSScriptRoot "TestRun.ps1")
+. (Join-Path $PSScriptRoot "Health.ps1")
 
 function Invoke-VmVerb($Cli) {
     switch ($Cli.Verb) {
@@ -34,6 +35,7 @@ function Invoke-VmVerb($Cli) {
         "stop" { Invoke-Stop $Cli }
         "checkpoint" { Invoke-Checkpoint $Cli }
         "reset" { Invoke-Reset $Cli }
+        "health" { Invoke-Health $Cli }
     }
 }
 
