@@ -15,7 +15,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 4. Live check | Try it in real Flare on a test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
 | 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
 | 6. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 7. Release | Only when the owner asks | `gh workflow run release.yml`, see "Releases" |
+| 7. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VMs `HSFACTORY` and `HSFACTORY2`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
