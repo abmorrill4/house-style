@@ -1,8 +1,8 @@
 # End-to-end checks in real Flare
 
 `Run-FlareE2E.ps1` starts Flare on a fresh copy of `corpus\DigitalBanking` for each test in `tests\`, drives
-it, and writes `results.json` (plus Flare's state and a screenshot for each failure) under `E:\HouseStyle\e2e`.
-The exit code is the number of failures.
+it, and writes `results.json` (plus Flare's state and a screenshot for each failure). The exit code is the number of
+failures. It runs on the test VMs, through `vm.ps1` (below), never on the PC's own desktop.
 
 Before each test starts Flare, `Test-E2E.ps1` checks it in seconds:
 - it parses
@@ -30,18 +30,35 @@ Each `results.json` row also has `installSeconds` (empty without `-Install`), `f
 every run. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
-The summary line counts both kinds. The factory reports a fix whose only failures are VM failures as a VM problem,
-not as a bad fix. A pass that needed a retry is named in the factory's PR.
+The summary line counts both kinds.
 
-```powershell
-powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Install          # build, install, run everything
-powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Test lint-menu
-powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -NoAi             # skip ai-* tests (no key, no cost)
-```
+## The Flare VMs (`vm.ps1`)
 
-The factory runs the same entry point on its VMs (`scripts/vm-e2e.ps1` in the factory repo), one test per call.
+One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VMs `HSFACTORY` and
+`HSFACTORY2`. Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
+and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
 
-It closes any running Flare. Don't run it while you have unsaved work in Flare.
+| Do this | Command |
+|---|---|
+| Check both VMs (exit 1 names each fault) | `status` (`-Json`) |
+| Build, install and leave Flare open | `start` (`-VM`, `-Project`, `-Topic`) |
+| Rebuild from the tree and restart Flare | `install -VM x` |
+| Open a topic or another project | `open -VM x -Topic Content\billpay\faq.htm` or `-Project folder` |
+| Run PowerShell on the VM's desktop | `run -VM x -Command "(Get-E2EState).pane.panel.status"` or `-File`, `-TimeoutSec` |
+| Screenshot | `shot -VM x` (`-Window`, `-Out`) |
+| Read and drive Flare's UI | `ui -VM x tree\|find\|click\|type\|key` with `-Name`, `-Type`, `-Id`, `-InWindow` |
+| End the session and clean the VM | `stop -VM x` |
+| Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (both VMs, about 10 minutes, so run it in the background) |
+| Save or restore the clean checkpoint | `checkpoint -VM x`, `reset -VM x` (`-WhatIf` to preview) |
+
+Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
+functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
+lost on `install`.
+
+A session belongs to the checkout that started it. Another checkout can't stop or drive it.
+
+Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need `ANTHROPIC_API_KEY` in the shell or `.env`.
+Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
 
 ## How it drives Flare
 
@@ -63,7 +80,6 @@ It closes any running Flare. Don't run it while you have unsaved work in Flare.
 A `tests\*.ps1` file takes `-Fixture` and throws on failure. Use the module's functions: `Start-FlareE2E`,
 `Send-E2E <verb>` (`open`, `click`, `rowMenu`, `command`, `dialogClick`, `dialogSelect`, `state`, and the verbs below),
 `Invoke-Ribbon`, `Invoke-RibbonMenu`, `Wait-PaneDone`, `Get-E2ESetting`, `Test-PaneOnScreen`, `Assert-E2E`. Name AI tests `ai-*` so `-NoAi` skips them and start one with `Start-FlareE2E -Ai`.
-The factory's VM runs skip them.
 
 ### More verbs, state fields and helpers
 
@@ -128,12 +144,3 @@ once. The rest run on Flare's UI thread and answer when they return.
   `Invoke-Ribbon` clicks a split button's main part. `Invoke-RibbonMenu -Button "Help" -Item "What's New"`
 - **`Get-E2ESetting <Name>`** returns one field of the run's `settings.json`. It refuses `ProtectedApiKey`.
   `Get-E2ESetting LiveCheck`
-
-## This machine's setup (once)
-
-- Flare's `Plugins\FlareAI` folder must be a junction to `E:\HouseStyle\current`, not into AppData. Commands run
-  from the Claude desktop app have their AppData writes redirected, so an install into AppData never reaches Flare.
-- Trial Flare works. The runner continues past the licensing wizard.
-
-
-
