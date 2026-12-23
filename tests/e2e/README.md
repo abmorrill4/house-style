@@ -13,9 +13,10 @@ Before each test starts Flare, `Test-E2E.ps1` checks it in seconds:
 - the fixture has its paths and replace text
 
 A test with problems fails as a **preflight failure**, with no Flare launch. Each test run also adds one line
-to `E:\HouseStyle\e2e\history.log` with its time, result, branch and commit, error and results folder. So
-`Get-Content E:\HouseStyle\e2e\history.log -Tail 20` shows a run of tries and why each one failed. Writing a test
-follows "Writing and proving an e2e test" in the testing skill.
+to `history.log` in the guest's `HouseStyle\e2e` folder. On this PC, read `run.log` and `results.json` in the
+results folder that `vm.ps1 test` names.
+
+To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Test <name>`.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
@@ -35,7 +36,10 @@ The summary line counts both kinds.
 ## The Flare VMs (`vm.ps1`)
 
 One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VMs `HSFACTORY` and
-`HSFACTORY2`. Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
+`HSFACTORY2`. `HSFACTORY` runs Flare 2026 and `HSFACTORY2` is moving to Flare 2026 r2. Flare on the VMs is activated
+to 2027-12-07. The Windows evaluation on them ends 2027-03-23 and has one reset left.
+
+Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
 
 | Do this | Command |

@@ -11,7 +11,7 @@ $dirty = @(git status --porcelain 2>$null).Count
 
 $lines = @("House Style session: $top on '$branch'" + $(if ($behind -and $behind -ne "0") { ", $behind commit(s) behind origin/main (as of the last fetch)" } else { "" }) + $(if ($dirty) { ", $dirty uncommitted change(s)" } else { "" }) + ".")
 if ((Resolve-Path $top).Path -eq (Resolve-Path $main).Path) {
-    $lines += "This is the shared main checkout: start task work in a worktree from origin/main (see CLAUDE.md)."
+    $lines += "This is the main checkout: do task work here on a short branch from origin/main. Use a worktree only when another session is working in parallel (see CLAUDE.md)."
 }
 $state = "G:\Obsidian\Log Pose\_System\state.ps1"   # digest of planning cards: what is in Building, what was updated last, what changed since last session
 if (Test-Path $state) {

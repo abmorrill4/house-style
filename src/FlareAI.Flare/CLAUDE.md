@@ -12,7 +12,8 @@
   Packaging excludes every `B3.*` file.
 - **UI** is WinForms in `UI/`. It must work at Flare's narrow docked pane width. Follow the copy rules in the root
   CLAUDE.md, and put user-facing strings through the existing forms' patterns, not new ad-hoc dialogs.
-- **Prove a UI or editor change in real Flare** (`scripts\run-flare.ps1`) before calling it done. Unit tests use
-  `TestKit`'s fake editor, which can't catch Flare's own quirks.
+- **Prove a UI or editor change in real Flare on a test VM** (`tests\e2e\vm.ps1`, see "Live check in real Flare" in
+  the root CLAUDE.md) before calling it done. Unit tests use `TestKit`'s fake editor, which can't catch Flare's own
+  quirks.
 - **`whats-new.md`** is shown after an update. Don't add to it: each PR adds a `changes/<name>.md` note, and the
   release builds the version's section from them (`changes/README.md`).
