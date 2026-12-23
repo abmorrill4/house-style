@@ -32,3 +32,25 @@ Send-E2E open $others[0] | Out-Null
 Wait-Until { (Get-E2EState).editor.path -eq $others[0] } 30 "the other topic to be active" | Out-Null
 Invoke-Ribbon "Reopen Issues"
 Wait-Follow $others[0]
+
+# A running review isn't dropped by a tab switch: the pane follows once it finishes.
+Follow $first
+Send-E2E paneBusy -Extra @{ on = $true } | Out-Null
+Send-E2E open $others[1] | Out-Null
+Start-Sleep -Seconds 3   # several ticks of the topic watch
+Assert-E2E ((Get-E2EState).pane.panel.topic -eq $first) "a busy pane stays on its topic"
+Send-E2E paneBusy -Extra @{ on = $false } | Out-Null
+Wait-Follow $others[1]
+
+# Under the Project tab the This Topic panel isn't linted again for each topic that opens.
+Follow $first
+$topicPanel = (Get-E2EState).pane.panel.id
+Invoke-Ribbon "Lint Project"
+Wait-Until { $p = (Get-E2EState).pane; $p -and $p.panel.tab -eq "project" -and -not $p.panel.reviewing } 120 "the Project tab" | Out-Null
+foreach ($t in @($others[2], $first)) {
+    Send-E2E open $t | Out-Null
+    Start-Sleep -Seconds 3
+}
+Send-E2E click "This Topic" | Out-Null
+Wait-Follow $first
+Assert-E2E ((Get-E2EState).pane.panel.id -eq $topicPanel) "the This Topic panel was not replaced while the Project tab showed"

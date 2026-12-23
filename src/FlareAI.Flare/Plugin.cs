@@ -75,6 +75,7 @@ namespace FlareAI.Flare
                 GettingStarted.WatchTour();
                 CreateRibbon();
                 CreateToolStrip();
+                _stopped = false;
                 try { Editors.DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
                 try { _host.GetCompilerContext().CompileComplete += OnCompileComplete; } catch (Exception ex) { Diagnostics.Log("subscribe compile", ex); }
                 _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset);
@@ -101,8 +102,9 @@ namespace FlareAI.Flare
 
         public void Stop()
         {
+            _stopped = true;
+            try { if (_topicWatch != null) _topicWatch.Dispose(); } catch (Exception) { }   // before the context it reads
             try { if (_editors != null) _editors.DocumentSwitched -= OnDocumentSwitched; } catch (Exception) { }
-            try { if (_topicWatch != null) _topicWatch.Dispose(); } catch (Exception) { }
             try { _host.GetCompilerContext().CompileComplete -= OnCompileComplete; } catch (Exception) { }
             try { _host.GetCompilerContext().CompileStart -= OnCompileStart; } catch (Exception) { }
             try { if (_dispatcher != null) _dispatcher.UnhandledException -= OnDispatcherException; } catch (Exception) { }
@@ -882,14 +884,29 @@ namespace FlareAI.Flare
         {
             try
             {
+                if (PostedToUi(() => OnCompileComplete(sender, e))) return;
                 var settings = PluginSettings.Load();
                 if (!settings.LlmExportAfterBuild) return;
                 var adapter = ActiveAdapter();
-                var output = NewestOutput(adapter == null ? null : adapter.SourcePath, TimeSpan.FromMinutes(10));
-                if (output == null) { Diagnostics.Log("LLM export: no fresh HTML output found after the build"); return; }
-                System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { Diagnostics.Log("LLM export after build: " + RunLlmExport(settings, output)); } catch (Exception ex) { Diagnostics.Log("LLM export", ex); } });
+                var topic = adapter == null ? null : adapter.SourcePath;
+                System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    try
+                    {
+                        var output = NewestOutput(topic, TimeSpan.FromMinutes(10));   // searches the Output folder: not on the UI thread
+                        if (output == null) { Diagnostics.Log("LLM export: no fresh HTML output found after the build"); return; }
+                        Diagnostics.Log("LLM export after build: " + RunLlmExport(settings, output));
+                    }
+                    catch (Exception ex) { ReportExportFailure(ex); }
+                });
             }
-            catch (Exception ex) { Diagnostics.Log("CompileComplete", ex); ErrorReporter.Background(OwnerForm, "House Style couldn't add the LLM-ready Markdown after the build.", ex); }
+            catch (Exception ex) { ReportExportFailure(ex); }
+        }
+
+        private void ReportExportFailure(Exception ex)
+        {
+            Diagnostics.Log("CompileComplete", ex);
+            ErrorReporter.Background(OwnerForm, "House Style couldn't add the LLM-ready Markdown after the build.", ex);
         }
 
         /// <summary>Exports the newest HTML output of the open project (or a folder the author picks) as Markdown + llms.txt.</summary>
@@ -1237,10 +1254,23 @@ namespace FlareAI.Flare
         private EditorIntegration _editor;
         private string _lastTopic;
 
+        /// <summary>
+        /// Flare raises the compile events from its build, which may not be the UI thread. The editor and its document list
+        /// are read and changed on the UI thread only, so <paramref name="handler"/> is posted there. True when it was.
+        /// </summary>
+        private bool PostedToUi(Action handler)
+        {
+            var form = OwnerForm;
+            if (form == null || !form.IsHandleCreated || !form.InvokeRequired) return false;
+            form.BeginInvoke(handler);
+            return true;
+        }
+
         private void OnCompileStart(object sender, EventArgs e)
         {
             try
             {
+                if (PostedToUi(() => OnCompileStart(sender, e))) return;
                 var active = ActiveAdapter();
                 _editor.OnCompileStart(active != null ? active.SourcePath : _lastTopic);
             }
@@ -1299,7 +1329,7 @@ namespace FlareAI.Flare
                 path = ActiveEditorPath();
                 var modal = false;
                 foreach (Form f in Application.OpenForms) if (f.Modal && f.Visible) modal = true;   // follow once it closes
-                var step = PaneFollow.Decide(true, modal, _followedTopic, current.TopicPath, path);
+                var step = PaneFollow.Decide(true, PanelHost.TopicShown, current.IsBusy, modal, _followedTopic, current.TopicPath, path);
                 if (step == PaneStep.InStep) _followedTopic = path;
                 if (step != PaneStep.Follow) return;
                 var adapter = ActiveAdapter();
@@ -1317,12 +1347,14 @@ namespace FlareAI.Flare
         }
 
         private IEditorContext _editors;
+        private bool _stopped;
 
         /// <summary>
         /// Flare's editor, one context for the plugin's lifetime. IHost.GetEditorContext() builds a new one on every call,
-        /// and each stays subscribed to Flare's editor and to every open document until it is disposed (on Stop).
+        /// and each stays subscribed to Flare's editor and to every open document until it is disposed (on Stop). Null after
+        /// Stop: a late call must not build a context that nothing would dispose.
         /// </summary>
-        private IEditorContext Editors { get { return _editors ?? (_editors = _host.GetEditorContext()); } }
+        private IEditorContext Editors { get { return _stopped ? null : _editors ?? (_editors = _host.GetEditorContext()); } }
 
         /// <summary>The file in Flare's active editor, read from Flare's window. The context's own active document can lag a switch.</summary>
         private string ActiveEditorPath()
@@ -1336,7 +1368,9 @@ namespace FlareAI.Flare
         /// <summary>The context's wrapper for an open document, else null.</summary>
         private IDocument FindDocument(string path)
         {
-            foreach (var o in Editors.GetDocuments())
+            var editors = Editors;
+            if (editors == null) return null;
+            foreach (var o in editors.GetDocuments())
             {
                 var d = o as IDocument;
                 if (d != null && string.Equals(d.GetSourceUrl(), path, StringComparison.OrdinalIgnoreCase)) return d;

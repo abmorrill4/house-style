@@ -39,6 +39,12 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
   `CurrentUrl.ToSystemUri().LocalPath` against `GetSourceUrl()`.
 - `Editor.Open` pumps messages while the file loads (half a second or more, verified Flare 2026), so timers and clicks
   can run inside it. The new editor is active before the context lists it, and listed by the time `Open` returns.
+- `ContainedEditorAdded` is raised only from `Editor.OpenContainedEditor`. `LoadPaneView`, `BuildSplitView` and
+  `MainNewContainedEditor` add editors without it (disassembled), which would leave a kept context blind to a topic. It
+  did not happen on real Flare (2026 build 9643 and r2 build 9819): after Reset Layout, Reload Layout, floating a topic
+  window and docking it, splitting the view, closing and reopening the project, opening a second project and restarting
+  Flare with topics open, the visible topic was found and Lint Topic and the pane follow worked. Layouts move the
+  existing editors, and reopened documents go through `OpenContainedEditor`.
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 

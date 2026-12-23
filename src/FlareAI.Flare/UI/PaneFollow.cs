@@ -19,12 +19,16 @@ namespace FlareAI.Flare.UI
     /// </summary>
     public static class PaneFollow
     {
-        public static PaneStep Decide(bool paneOpen, bool modalOpen, string followed, string paneTopic, string activeTopic)
+        /// <param name="topicShown">The pane shows the This Topic tab. Under the Project tab the topic panel is left alone, so
+        /// a walk through Lint Project's files doesn't lint each one behind it.</param>
+        /// <param name="busy">The topic panel is running a lint, a review or another AI call, which following would drop.
+        /// Nothing is recorded, so the pane follows once it finishes.</param>
+        public static PaneStep Decide(bool paneOpen, bool topicShown, bool busy, bool modalOpen, string followed, string paneTopic, string activeTopic)
         {
             if (!paneOpen || string.IsNullOrEmpty(activeTopic)) return PaneStep.Wait;
             if (Same(activeTopic, paneTopic)) return PaneStep.InStep;
             // The writer hasn't moved since the last follow: the pane was pointed elsewhere on purpose.
-            if (Same(activeTopic, followed) || modalOpen) return PaneStep.Wait;
+            if (Same(activeTopic, followed) || !topicShown || busy || modalOpen) return PaneStep.Wait;
             // Snippet tabs opened by our own fixes don't count, and style-guide topics list the very words they ban.
             if (activeTopic.EndsWith(".flsnp", StringComparison.OrdinalIgnoreCase)) return PaneStep.Wait;
             if (activeTopic.IndexOf(@"\Resources\StyleGuide\", StringComparison.OrdinalIgnoreCase) >= 0) return PaneStep.Wait;

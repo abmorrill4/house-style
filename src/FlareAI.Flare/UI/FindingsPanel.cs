@@ -2819,6 +2819,9 @@ namespace FlareAI.Flare.UI
             _session.OnSelected(f);
         }
 
+        /// <summary>For live tests: the busy state of a single AI call, without making one.</summary>
+        internal void E2ESetBusy(bool on) { Busy(on, "Busy…"); }
+
         private void Busy(bool on, string text)
         {
             _reviewing = on; _progress.Visible = on;

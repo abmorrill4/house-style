@@ -39,6 +39,9 @@ namespace FlareAI.Flare.UI
 
         internal static bool IsOpen { get { return Slots.IsOpen; } }
 
+        /// <summary>The pane is open on the This Topic tab.</summary>
+        internal static bool TopicShown { get { return Slots.IsOpen && Slots.Shown == PaneSlot.Topic; } }
+
         internal static bool IsShown(FindingsPanel p) { return p != null && Slots.IsOpen && (ReferenceEquals(Slots.Topic, p) || ReferenceEquals(Slots.Project, p)); }
 
         /// <summary>The topic panel if one exists, regardless of whether it's shown or the pane is closed.</summary>

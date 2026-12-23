@@ -58,7 +58,9 @@ namespace FlareAI.Flare
         {
             try
             {
-                foreach (var o in _editors().GetDocuments()) { var d = o as IDocument; if (d != null) Attach(d); }
+                var editors = _editors();
+                if (editors == null) return;   // the plugin has stopped
+                foreach (var o in editors.GetDocuments()) { var d = o as IDocument; if (d != null) Attach(d); }
             }
             catch (Exception ex) { Diagnostics.Log("editor attach", ex); }
         }
@@ -175,7 +177,9 @@ namespace FlareAI.Flare
 
         private bool IsOpenNow(string path)
         {
-            foreach (var o in _editors().GetDocuments())
+            var editors = _editors();
+            if (editors == null) return true;   // the plugin has stopped: nothing is cleared
+            foreach (var o in editors.GetDocuments())
             {
                 var d = o as IDocument;
                 if (d != null && SamePath(SafePath(d), path)) return true;
