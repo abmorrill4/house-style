@@ -106,10 +106,11 @@ Set-Location $repo
 $ErrorActionPreference = "Continue"
 function Get-Runs {
     $json = gh run list --workflow release.yml --event workflow_dispatch --limit 20 --json "databaseId,headSha,url" | Out-String
-    if ($LASTEXITCODE) { Stop-Release "gh run list failed." }
+    if ($LASTEXITCODE) { return }   # before the dispatch this stops the release; after it, the next poll tries again
     ConvertFrom-Json $json | ForEach-Object { $_ }
 }
 $before = @(Get-Runs | ForEach-Object { $_.databaseId })
+if ($LASTEXITCODE) { Stop-Release "gh run list failed." }
 $inputs = @()
 if ($Version) { $inputs += "-f", "version=$Version" }
 if ($DryRun) { $inputs += "-f", "dry_run=true" }
