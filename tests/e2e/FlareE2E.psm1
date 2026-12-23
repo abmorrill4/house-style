@@ -3,7 +3,7 @@
 # on when it starts with HOUSESTYLE_E2E_DIR set. Windows PowerShell 5.1.
 Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "FlareApp.ps1")
+. (Join-Path $PSScriptRoot "..\..\scripts\FlareApp.ps1")
 
 # FlaUI, restored from NuGet by flaui\FlaUI.Deps.csproj on first use. Unlike the UI Automation client in .NET
 # Framework, its calls time out, so an unresponsive Flare fails a call instead of blocking the run.
@@ -91,8 +91,11 @@ function Start-FlareE2E {
         if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
         $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
     }
-    $flare = Get-FlareAppDir
+    $flare = Get-FlareAppDir -EnvFile (Join-Path $PSScriptRoot "..\..\.env")
     if (-not $flare) { throw "Flare isn't installed." }
+    if (-not (Test-Path (Join-Path $flare "Plugins\FlareAI\FlareAI.Flare.dll"))) {
+        throw "House Style isn't installed in the Flare that would start ($flare). Run scripts\install-plugin.ps1. To use another Flare, set FLARE_ROOT for both."
+    }
     $flare = Join-Path $flare "Flare.exe"
     $dir = Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss")
     $hook = Join-Path $dir "hook"

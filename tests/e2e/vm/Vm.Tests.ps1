@@ -135,6 +135,47 @@ Describe "The checkpoint 'clean'" {
     }
 }
 
+Describe "A checkpoint that stopped half-way" {
+    function Snap($name, $time) { [pscustomobject]@{ Name = $name; CreationTime = $time } }
+    It "promotes 'clean-new' when there is no 'clean'" {
+        $r = Get-CheckpointRepair @((Snap "clean-new" 1), (Snap "clean-new" 2))
+        $r.Promote.CreationTime | Should Be 2
+        @($r.Remove).CreationTime | Should Be 1
+    }
+    It "removes a leftover 'clean-new' beside 'clean'" {
+        $r = Get-CheckpointRepair @((Snap "clean" 1), (Snap "clean-new" 2))
+        $r.Promote | Should BeNullOrEmpty
+        @($r.Remove).CreationTime | Should Be 2
+    }
+    It "does nothing without a 'clean-new'" {
+        foreach ($s in @((Snap "clean" 1), (Snap "other" 2)), @()) {
+            $r = Get-CheckpointRepair $s
+            $r.Promote | Should BeNullOrEmpty
+            @($r.Remove).Count | Should Be 0
+        }
+    }
+}
+
+Describe "Which Flare is used" {
+    $root = Join-Path $TestDrive "MadCap Flare 99"
+    New-Item -ItemType Directory -Force (Join-Path $root "Flare.app") | Out-Null
+    Set-Content (Join-Path $root "Flare.app\Flare.exe") ""
+    It "takes FLARE_ROOT, from the environment before the .env file, and refuses one without Flare" {
+        $old = $env:FLARE_ROOT
+        try {
+            $env:FLARE_ROOT = $root
+            Get-FlareAppDir | Should Be (Join-Path $root "Flare.app")
+            $env:FLARE_ROOT = $null
+            $envFile = Join-Path $TestDrive "flare.env"
+            Set-Content $envFile "FLARE_ROOT=`"$root`""
+            Get-FlareAppDir -EnvFile $envFile | Should Be (Join-Path $root "Flare.app")
+            $env:FLARE_ROOT = Join-Path $TestDrive "nothing"
+            { Get-FlareAppDir -EnvFile $envFile } | Should Throw "has no Flare.app"
+        }
+        finally { $env:FLARE_ROOT = $old }
+    }
+}
+
 Describe "A test run's outcome" {
     function Row($test, $passed, $kind) { [pscustomobject]@{ test = $test; passed = $passed; kind = $kind } }
     It "counts failures when every test ran" {

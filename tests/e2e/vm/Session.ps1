@@ -254,6 +254,16 @@ function Lock-ForMaintenance([string]$Vm) {
     Remove-Item (Get-StatePath $Vm) -ErrorAction SilentlyContinue
 }
 
+# Only called by whoever holds the VM.
+function Repair-Checkpoints([string]$Vm) {
+    $repair = Get-CheckpointRepair (Get-VMSnapshot -VMName $Vm)
+    $repair.Remove | Remove-VMSnapshot
+    if ($repair.Promote) {
+        Rename-VMSnapshot -VMSnapshot $repair.Promote -NewName "clean"
+        Say "${Vm}: an earlier checkpoint stopped half-way. Its checkpoint is now 'clean'."
+    }
+}
+
 function Invoke-Checkpoint($Cli) {
     $vm = $Cli.VM
     if ($Cli.WhatIf) {
@@ -262,10 +272,9 @@ function Invoke-Checkpoint($Cli) {
     }
     Lock-ForMaintenance $vm
     try {
+        Repair-Checkpoints $vm
         $s = Connect-Guest $vm
         try { Clear-Guest $s } finally { Remove-PSSession $s }
-        # A checkpoint that failed last time can have left its 'clean-new' behind.
-        Get-VMSnapshot -VMName $vm | Where-Object Name -eq "clean-new" | Remove-VMSnapshot
         $type = (Get-VM $vm).CheckpointType
         try {
             Set-VM -Name $vm -CheckpointType Standard
@@ -283,14 +292,16 @@ function Invoke-Checkpoint($Cli) {
 
 function Invoke-Reset($Cli) {
     $vm = $Cli.VM
-    $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
     if ($Cli.WhatIf) {
+        $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
         Say "would end any session on $vm, restore checkpoint 'clean' and wait for the desktop. $(if ($snapshot.Count) { "'clean' is from $($snapshot[0].CreationTime)" } else { "There is no 'clean' checkpoint yet." })"
         return 0
     }
-    if (-not $snapshot.Count) { Unusable "$vm has no checkpoint 'clean' (take one: vm.ps1 checkpoint -VM $vm)" }
     Lock-ForMaintenance $vm
     try {
+        Repair-Checkpoints $vm
+        $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
+        if (-not $snapshot.Count) { Unusable "$vm has no checkpoint 'clean' (take one: vm.ps1 checkpoint -VM $vm)" }
         $t = [Diagnostics.Stopwatch]::StartNew()
         Restore-VMSnapshot -VMSnapshot $snapshot[0] -Confirm:$false
         $s = Wait-Guest $vm 8

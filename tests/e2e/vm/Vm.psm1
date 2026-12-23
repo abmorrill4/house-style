@@ -15,7 +15,7 @@ function Say([string]$Text) { [Console]::Out.WriteLine($Text) }
 function Note([string]$Text) { [Console]::Error.WriteLine($Text) }
 function Unusable([string]$Text) { throw (New-Object InvalidOperationException $Text) }   # vm.ps1 exits 200
 
-. (Join-Path $PSScriptRoot "..\FlareApp.ps1")
+. (Join-Path $PSScriptRoot "..\..\..\scripts\FlareApp.ps1")
 . (Join-Path $PSScriptRoot "Lib.ps1")
 . (Join-Path $PSScriptRoot "Guest.ps1")
 . (Join-Path $PSScriptRoot "Session.ps1")
@@ -40,4 +40,4 @@ function Invoke-VmVerb($Cli) {
     }
 }
 
-Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta
+Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, Get-CheckpointRepair, Get-FlareAppDir, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta
