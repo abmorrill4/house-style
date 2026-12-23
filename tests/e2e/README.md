@@ -80,9 +80,10 @@ Only when the owner asks.
 
 ## Health check
 
-The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It tells the owner through a
-Den Den ticket when a VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, again when
-that changes or clears, and weekly while it lasts.
+The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It sends the owner a Den Den
+notice when a VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
+changes and weekly while it lasts, and updates and closes it when it clears. While a session or a run holds a VM, only
+the faults that outlast it are reported (no such VM, Windows expiry, guest password, disk space).
 
 1. Register or update the task from the main checkout: `powershell.exe -NoProfile -File tests\e2e\vm.ps1 health -Install`
    (`-Uninstall` removes it). It runs the checkout it was registered from, so never register it from a worktree you
@@ -91,7 +92,7 @@ that changes or clears, and weekly while it lasts.
    reached; the next run tries again. The last run is in `G:\HouseStyle\vm\health.log`.
 3. After renewing Flare, set the new date in `G:\HouseStyle\vm\health.json`:
    `{ "flareSubscriptionEnds": "yyyy-MM-dd" }`.
-4. The owner dismisses a ticket by moving it to Doing; the next run closes it.
+4. The owner can close a notice at any time.
 
 ## How it drives Flare
 
