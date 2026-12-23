@@ -36,12 +36,11 @@ folders whole, and never read `corpus/` wholesale (it is generated test data).
 | Writer flows over the fake editor | `tests/FlareAI.Integration.Tests/<Area>/` over `tests/FlareAI.TestKit` (`Editor/FlareSimDocument`, `Llm/ScriptedLlmClient`, `Workspace/FakeWorkspace`) |
 | One fixture per lint rule | `tests/FlareAI.RuleFixtures.Tests`, data in `tests/fixtures/rules` |
 | Real WinForms, hidden | `tests/FlareAI.Flare.Tests` |
-| Real Flare, no clicking | `tests/e2e` (`Run-FlareE2E.ps1`, `tests/*.ps1`) |
-| Scripts (Pester 3) | `tests/factory`, `tests/release`, `tests/publish-guide` |
+| Real Flare on the test VMs | `tests/e2e` (`vm.ps1`, `tests/*.ps1`) |
+| Scripts (Pester 3) | `tests/release`, `tests/e2e`, `tests/publish-guide` |
 | Feedback Worker (vitest) | `tools/feedback-worker/test` |
 
 ## Other places
 - `styleguide/Company/` holds team rule rows. `styleguide/Google/` is generated, never edited by hand.
 - `changes/<name>.md` holds one note per writer-visible change (`changes/README.md`).
-- The build factory (one local script) lives in the private repo abmorrill4/house-style-factory, not here.
 - `docs/api-dump.txt` is the real Flare API and `docs/flare-api-notes.md` the verified Flare behavior.

@@ -101,7 +101,7 @@ Exit criteria: we can see the selection → block mapping is right on a real top
 
 - [x] Pending tracked changes: Check style omits deleted text; Rewrite/Ask refuse blocks with
       pending changes (Flare stores them as `MadCap:changes` ids → `head/MadCap:changeData`).
-- [x] `docs\MANUAL-TESTS.md` pass: 18/20 ✅, 2 skipped (network-off, tool-strip mode) — see results table there.
+- [x] Manual pass in Flare: 18/20 ✅, 2 skipped (network-off, tool-strip mode).
 
 Verified live in Flare 22 (2026-10-08): live DOM (edits reflected), `ReplaceDocumentNode` accepts
 imported nodes, rewrite shows as Added/Deleted tracked changes, one Ctrl+Z undoes the whole edit,
@@ -335,7 +335,7 @@ See `docs\bifrost-migration.md`.
 | Validator property tests | Feed every fixture through Rewrite with a mock LLM that returns the input unchanged → must be a no-op; mock that drops a `MadCap:snippetText` → must be rejected | `dotnet test` |
 | Prompt snapshot | Prompt builder output for each action is snapshotted; diffs are reviewed | `dotnet test` |
 | API smoke | `scripts\smoke-api.ps1` (real call, tiny prompt) | Windows, `.env` key |
-| Flare integration | Manual script in `docs\MANUAL-TESTS.md`: 12 scenarios (selection inside p, across two ps, inside a list item, inside a table cell, inside a dropdown, no selection, topic with snippets/variables/conditions, non-topic file open e.g. CSS, no doc open, bad key, network off, cancel mid-request) | Windows + Flare |
+| Flare integration | `tests/e2e`, run with `tests\e2e\vm.ps1` (see `tests/e2e/README.md`) | Hyper-V test VMs with Flare |
 | Tester trial | One writer, one week, real project | Their machine |
 
 ## 4. Repo layout
@@ -354,7 +354,7 @@ house-style/
   tests/FlareAI.Core.Tests/    ← net48, xunit
   tests/fixtures/              ← real-shaped Flare topics
   scripts/                     ← PowerShell tooling
-  docs/                        ← api-dump.txt, flare-api-notes.md, bifrost-migration.md (gateway setup), manual tests
+  docs/                        ← api-dump.txt, flare-api-notes.md, bifrost-migration.md (gateway setup), testing/
 ```
 
 ## 5. Risks

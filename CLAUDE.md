@@ -5,17 +5,30 @@ project). It's a public repo (`abmorrill4/house-style`), it auto-updates every i
 gethousestyle.com. This file is for development sessions. Area notes load on their own when you work there:
 `src/FlareAI.Flare/CLAUDE.md`, `src/FlareAI.Core/Update/CLAUDE.md`, `tools/feedback-worker/CLAUDE.md`.
 
+## The loop
+The owner asks for a change in chat and you make it. Nothing builds or releases on its own.
+| Step | What you do | Command |
+|---|---|---|
+| 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
+| 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
+| 3. Fast check | Build, the narrowest tests, then everything, on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
+| 4. Live check | Try it in real Flare on a test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
+| 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
+| 6. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 7. Release | Only when the owner asks | `gh workflow run release.yml`, see "Releases" |
+
+**Live check.** Real Flare runs only on the Hyper-V VMs `HSFACTORY` and `HSFACTORY2`. Never run
+`tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
+Run `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`: `status`, `start`, then `shot`, `ui`, `run`, `open` and
+`install` with `-VM <vm>`, and `stop -VM <vm>` when done. `test -Test lint-menu,toast` or `test -All -NoAi` runs the live
+tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit codes are in `tests/e2e/README.md`.
+
 ## Start of every session
-1. **Work in the main checkout `E:\HouseStyle\repos\house-style`, on a short branch from `origin/main`.** Sessions
-   start in `E:\HouseStyle`. Add a worktree (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only
-   when another session is working in parallel, and remove it once its PR merges. Planning and design work go in
-   the Log Pose vault, never in a worktree.
-2. **Continuing earlier work?** Each piece of work has a card in the Log Pose vault, and the SessionStart hook lists
-   the cards in Building and the ones updated most recently. When the user says "continue", "pick up" or names a
-   topic, read the matching card's `Now` section before anything else. Check it against `git log` and `gh pr view`
-   before acting on it.
-3. **Ending or switching chats**, or when context is getting long, run `/handoff`. It brings the cards you touched
-   up to date, so the next chat starts from the card and doesn't re-read the repo.
+1. **Work in the main checkout `E:\HouseStyle\repos\house-style`.** Sessions start in `E:\HouseStyle`. Add a worktree
+   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. Planning and design work go in the Log Pose vault, never in a worktree.
+2. **Continuing earlier work?** Read the `Now` section of its card in the Log Pose vault (the SessionStart hook lists
+   the cards) and check it against `git log` and `gh pr view`.
+3. **Ending or switching chats,** rewrite the `Now` section of each card you touched.
 
 ## Flare questions: look them up
 Before you write or change anything that touches Flare itself (the plugin API, ribbon, menus, panes, the editor, topic
@@ -37,7 +50,8 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
 | `scripts/` | Bootstrap, install, run Flare, package, release `Install.ps1`/`.cmd`, Confluence publisher. |
 | `site/` | gethousestyle.com: static GitHub Pages, deployed by `pages.yml` on pushes to `main`. |
 | `docs-site/` | The documentation site (Astro Starlight), published at gethousestyle.com/docs/ by `pages.yml`. See "Docs site" below. |
-| `docs/` | `PLAN.md` (architecture), `flare-api-notes.md` (verified Flare behavior), `api-dump.txt` (the real API, authoritative), `testing/`, `release-notes/`. The writers' user guide is in `docs-site/`. |
+| `PLAN.md` | The original plan and architecture notes, at the repo root. |
+| `docs/` | `flare-api-notes.md` (verified Flare behavior), `api-dump.txt` (the real API, authoritative), `testing/`, `release-notes/`. The writers' user guide is in `docs-site/`. |
 | `../../planning/` | Outside the repo and not git tracked: bulk research data (the Flare docs copy, videos, screenshots, scripts). Planning notes live in the Log Pose vault. The main checkout lives at `<project>/repos/house-style`. |
 
 ## Hard constraints
@@ -97,55 +111,40 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
 
 ## Build and test
 ```powershell
+powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows PowerShell 5.1)
 dotnet build FlareAI.sln -c Debug
 dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~<Area>"   # fast, about 20 s for the whole project
 dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~Governance" # end to end, about 2 min for the whole project
-pwsh scripts/test.ps1                                                        # what CI runs: about 2,130 tests, about 2 min
+pwsh scripts/test.ps1                                                        # the whole suite, about 2 min. Run it before you push
 .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai              # lint the corpus against ground truth (CI bench gate)
-powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows PowerShell 5.1)
-.\scripts\install-plugin.ps1                   # no admin needed if the Plugins folder is writable. Then .\scripts\run-flare.ps1 starts Flare with the dev key
-powershell.exe -File tests\e2e\Run-FlareE2E.ps1 -Install   # build, install and check in real Flare, no clicking (tests/e2e/README.md)
 ```
-- **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally:
-  `gitleaks git . --redact` (history) or `gitleaks dir . --redact` (working tree),
-  `zizmor --persona auditor --min-severity medium .github`, `actionlint`,
-  `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json`, and
-  `dotnet restore FlareAI.sln` then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet.
-  Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.
-- **Prove a UI change in real Flare with `tests/e2e`,** not by hand. Add an E2E test for the behavior you changed.
-- **Which tests to run.** Run the narrowest project and filter that covers your change while you iterate. Run the
-  full Release suite before you push.
-- **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench
-  numbers, update the baseline with `--update-baseline`.
+- **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.
 - **CI** (`build.yml`) runs on windows-latest against the `ref/` stubs, because `lib\B3.PluginAPIKit.dll` is absent
   there. If you use a new Flare API member, regenerate the stubs (see `src/FlareAI.Flare/CLAUDE.md`).
+- **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally use `gitleaks git . --redact`,
+  `zizmor --persona auditor --min-severity medium .github`, `actionlint`, `osv-scanner scan source` on the two
+  `package-lock.json` files, and `dotnet list FlareAI.sln package --vulnerable --include-transitive`.
 
 ## Git, GitHub and releases
-- **Branches and PRs.** Use one branch and PR per task into `main`.
-  - Merge with merge commits (`gh pr merge --merge`). The repo doesn't allow auto-merge.
-  - Required checks are `build` and `feedback-worker`.
-  - Commit messages are a short summary line plus a body listing what changed and why.
+- **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required
+  checks are `build` and `feedback-worker`. Commit messages are a short summary line plus a body listing what changed and why.
 - **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
   label, plus one origin label: `from:tester`, `from:owner` or `from:research`.
-  The owner adds the `ready` label when an issue is specced and can be built by the factory.
 - **The roadmap** is the project board at https://github.com/users/abmorrill4/projects/2. There are no phases,
-  milestones or themes. Every open issue has its own `When` (Now, Next, Later) on the board, and its `area:*` label
-  puts it in a product area.
-- **The build factory** is one local script (`scripts/factory.ps1`) in the private repo abmorrill4/house-style-factory,
-  not here. This repo holds only the plugin, its tests, its CI and its releases.
-- **Releases are signed and run only on request** (`release.yml`). To release, run `gh workflow run release.yml`
-  (`-f version=x.y.z` to pick the version, `-f dry_run=true` to run everything up to a draft release and delete it). With no
-  version it takes the next patch. The run signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact
-  Signing, builds `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe` (signed), signs `checksums.txt` with the RSA key,
-  verifies it all, and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
-  - **Watch it** with `gh run watch <id> --exit-status`; retry a failed run with `gh run rerun <id> --failed`.
-  - **Notes:** every PR writers would notice adds `changes/<name>.md` (see `changes/README.md`); CI fails one that
-    doesn't, unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first when present.
-  - **Signing needs** the `release` environment's secrets (`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,
-    `SIGNING_ACCOUNT`, `UPDATE_SIGNING_KEY`) and variables (`SIGNING_ENDPOINT`, `SIGNING_PROFILE`). The signing identity
-    expires 2027-11-06: renew it before then, or releases stop. The Azure federated credential trusts only
-    `environment:release` of this repo.
-  - Then publish any advisories the release fixes.
+  milestones or themes. Every open issue has its own `When` (Now, Next, Later) on the board, and its `area:*` label puts it in a product area.
+- **Release notes.** CI fails a PR that changes `src/` or `styleguide/` without a `changes/<name>.md` note
+  (`changes/README.md`) unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first.
+
+### Releases
+- **Releases run only when the owner asks.** Start one with `gh workflow run release.yml` after the live tests pass on the VMs (`vm.ps1 test -All`). <!-- release command placeholder -->
+- **Options.** `-f version=x.y.z` picks the version (default is the next patch). `-f dry_run=true` makes a draft release and deletes it.
+  Watch with `gh run watch <id> --exit-status`, retry with `gh run rerun <id> --failed`, then publish any advisories it fixes.
+- **What it does.** It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds
+  `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe`, signs `checksums.txt` with the RSA key, verifies and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
+- **Signing needs** the `release` environment's secrets (`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,
+  `SIGNING_ACCOUNT`, `UPDATE_SIGNING_KEY`) and variables (`SIGNING_ENDPOINT`, `SIGNING_PROFILE`). The signing identity
+  expires 2027-11-06. Renew it before then, or releases stop. The Azure federated credential trusts only
+  `environment:release` of this repo.
 - **The signing key backup is on the owner's machine,** DPAPI-encrypted at
   `%APPDATA%\HouseStyle-release\update-signing-key.dpapi`. Never print it, copy it or commit it.
 
