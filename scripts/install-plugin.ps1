@@ -12,7 +12,11 @@ catch { throw "Can't write to $((Get-FlareInstall).PluginsDir). Re-run as Admini
 
 if (Get-Process -Name "Flare" -ErrorAction SilentlyContinue) { throw "Flare is running. Close it first (Flare only scans Plugins at startup)." }
 
-if (-not $NoBuild) { dotnet build "$repo\src\FlareAI.Flare\FlareAI.Flare.csproj" -c $Configuration }
+if (-not $NoBuild) {
+    dotnet build "$repo\src\FlareAI.Flare\FlareAI.Flare.csproj" -c $Configuration
+    # Never go on to copy the DLLs of an earlier build.
+    if ($LASTEXITCODE) { throw "dotnet build failed (exit $LASTEXITCODE): nothing was installed." }
+}
 
 $flare  = Get-FlareInstall
 $target = Join-Path $flare.PluginsDir "FlareAI"
