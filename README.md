@@ -104,8 +104,8 @@ powershell.exe -File .\scripts\bootstrap.ps1   # find Flare, copy the API DLL, d
 dotnet build FlareAI.sln -c Debug
 dotnet test
 .\scripts\smoke-api.ps1        # one real API call with the key from .env
-.\scripts\install-plugin.ps1   # as admin: copy the build into Flare's Plugins folder
-.\scripts\run-flare.ps1        # start Flare with the key from .env
+.\scripts\install-plugin.ps1   # copy the build into Flare's Plugins folder (needs write access to it)
+.\scripts\run-flare.ps1        # start Flare by hand on your own PC (enter the AI key in Settings). Agents use tests\e2e\vm.ps1
 ```
 
 - `tools/FlareAI.Mcp`: the same style engine as an MCP stdio server (`lint`, `style_lookup`, `glossary_lookup`,
