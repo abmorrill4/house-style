@@ -24,7 +24,7 @@ $script:Run = $null
 # A Flare UI thread blocked this long counts as hung (the plugin's E2E hook writes heartbeat.json from it every second).
 $script:HeartbeatSeconds = 60
 
-<# Where runs go: E:\HouseStyle\e2e on the dev PC, C:\HouseStyle\e2e in the factory VM (no E: there). #>
+<# Where runs go: E:\HouseStyle\e2e on the dev PC, C:\HouseStyle\e2e in a test VM (no E: there). #>
 function Get-E2ERoot { if (Test-Path "E:\") { "E:\HouseStyle\e2e" } else { "$env:SystemDrive\HouseStyle\e2e" } }
 
 <# Throws when the plugin is up but Flare's UI thread has stopped answering, naming the windows it had open. #>
@@ -159,13 +159,22 @@ function Start-FlareE2E {
     $script:Run | Add-Member Version ((Get-Content (Join-Path $hook "ready.json") | ConvertFrom-Json).version)
     Wait-Until { $w = Get-FlareWindow; $w -and $w.Name -like "$($flprj.Name)*" } 120 "the project to open" | Out-Null
     $script:Run | Add-Member FlareStartSeconds ([int]((Get-Date) - $launched).TotalSeconds)
-    # Writers work with Flare maximized: do the same, and wait until it reads Maximized.
-    try { (Get-FlareWindow).Patterns.Window.Pattern.SetWindowVisualState([FlaUI.Core.Definitions.WindowVisualState]::Maximized) }
-    catch { Write-Host "   (maximizing Flare: $($_.Exception.Message))" }   # the wait below reports a window that never maximizes
-    $state = $null
+    # Writers work with Flare maximized: do the same, and wait until it reads Maximized. A modal notice of Flare's own
+    # (an update offer) refuses the call while it is up, so ask again until it is gone.
+    $script:windowState = $null
     try {
-        Wait-Until { $s = "$((Get-FlareWindow).Patterns.Window.Pattern.WindowVisualState.Value)"; $state = $s; $s -eq "Maximized" } 15 "Flare to be maximized" | Out-Null
-    } catch { throw "Flare didn't maximize within 15 seconds (window state: $state)." }
+        Wait-Until {
+            $w = Get-FlareWindow
+            if ($w) {
+                $script:windowState = "$($w.Patterns.Window.Pattern.WindowVisualState.Value)"
+                if ($script:windowState -eq "Maximized") { $true }
+                else {
+                    try { $w.Patterns.Window.Pattern.SetWindowVisualState([FlaUI.Core.Definitions.WindowVisualState]::Maximized) }
+                    catch { Write-Host "   (maximizing Flare: $($_.Exception.Message))" }
+                }
+            }
+        } 30 "Flare to be maximized" | Out-Null
+    } catch { throw "Flare didn't maximize within 30 seconds (window state: $script:windowState)." }
     $script:Run | Add-Member WindowState $(try { "$((Get-FlareWindow).Patterns.Window.Pattern.WindowVisualState.Value)" } catch { $null })
     # The size this 5.1 process sees: it is DPI-unaware, so a scaled desktop reports the scaled size.
     $resolution = try { Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; "$($b.Width)x$($b.Height)" } catch { $null }
