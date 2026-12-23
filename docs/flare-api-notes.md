@@ -30,8 +30,15 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
   - Not enough to follow the writer (verified Flare 2026 build 9643, `tests/e2e/tests/pane-follow.ps1`). On a tab click,
     and on opening a topic while the editor has the focus, it is raised while `GetActiveDocument()` still returns the topic
     being left, and often not again. The plugin also polls the active editor (`B3.AppKit.Editor.MainRootEditor.FindActiveEditor().CurrentUrl`).
-- `IHost.GetEditorContext()` builds a new context on every call, and each one stays subscribed to Flare's editor until Flare
-  closes. Don't call it on a timer.
+- `IHost.GetEditorContext()` builds a new context on every call (disassembled from `B3.PluginEngineKit`, Flare 2026
+  build 9643 and r2 build 9819). Each one subscribes three events on the root editor and wraps every open topic in an
+  `IDocument` that subscribes about 20 more on that editor. The context is `IDisposable`, and `Dispose` removes both.
+  The plugin keeps one context until `Stop`.
+- A kept context's `GetDocuments()` stays current (it adds on open and removes on close) and hands out the same
+  wrapper each time. Its `GetActiveDocument()` can lag a switch, so the plugin matches the active editor's
+  `CurrentUrl.ToSystemUri().LocalPath` against `GetSourceUrl()`.
+- `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
+  plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`

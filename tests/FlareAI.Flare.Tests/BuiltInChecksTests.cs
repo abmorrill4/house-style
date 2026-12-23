@@ -160,7 +160,7 @@ namespace FlareAI.Flare.Tests
         /// </summary>
         private static List<StyleFinding> LintTopic(StyleEngine engine, string body)
         {
-            var editor = new EditorIntegration(null, adapter => new ActionRunner(null, new PromptBuilder(null), 0, engine), () => null,
+            var editor = new EditorIntegration(null, null, adapter => new ActionRunner(null, new PromptBuilder(null), 0, engine), () => null,
                                                null, null, null, null);
             var lint = typeof(EditorIntegration).GetMethod("Lint", BindingFlags.NonPublic | BindingFlags.Instance);
             var args = new object[] { FakeDocument.Of("<html " + Ns + "><body>" + body + "</body></html>"), null };

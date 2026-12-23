@@ -4,10 +4,13 @@ param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Force
 $content = Join-Path $run.Project "Content"
 
+# The whole path: two topics in different folders can have the same file name.
+function Wait-Follow([string]$Topic) {
+    Wait-Until { $p = (Get-E2EState).pane; $p -and $p.panel.topic -eq $Topic -and -not $p.panel.reviewing } 30 "the pane to follow to $Topic" | Out-Null
+}
 function Follow([string]$Topic) {
     Send-E2E open $Topic | Out-Null
-    $leaf = Split-Path $Topic -Leaf
-    Wait-Until { $p = (Get-E2EState).pane; $p -and $p.panel.title -like "* $leaf" -and -not $p.panel.reviewing } 30 "the pane to follow to $leaf" | Out-Null
+    Wait-Follow $Topic
 }
 
 $first = Join-Path $content "billpay\faq.htm"
@@ -20,3 +23,12 @@ $others = @(Get-ChildItem $content -Recurse -Filter *.htm | Where-Object { $_.Fu
 Assert-E2E ($others.Count -eq 8) "the fixture has eight more topics to open"
 foreach ($t in $others) { Follow $t }      # opened for the first time
 foreach ($t in $others[0..3]) { Follow $t }   # already open, brought back to the front
+
+# Closed on one topic and reopened on another, the pane moves to the one the writer is on.
+Follow $first
+Send-E2E click "Close" | Out-Null
+Wait-Until { -not (Get-E2EState).pane } 10 "the pane to close" | Out-Null
+Send-E2E open $others[0] | Out-Null
+Wait-Until { (Get-E2EState).editor.path -eq $others[0] } 30 "the other topic to be active" | Out-Null
+Invoke-Ribbon "Reopen Issues"
+Wait-Follow $others[0]

@@ -21,6 +21,7 @@ namespace B3.AppKit
         public global::B3.AppKit.Editor FindActiveEditor(global::System.Func<global::B3.AppKit.Editor, bool> @predicate) { throw null; }
         public global::B3.AppKit.Editor FindActiveEditor() { throw null; }
         public global::B3.AppKit.Editor MainRootEditor { get { throw null; } }
+        public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
         protected Editor() { }
     }

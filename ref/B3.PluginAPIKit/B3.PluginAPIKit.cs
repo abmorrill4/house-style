@@ -3,12 +3,6 @@
 #pragma warning disable
 namespace B3.PluginAPIKit
 {
-    public enum EditorView : int
-    {
-        Xml = 0,
-        Text = 1,
-        None = 2,
-    }
     public partial interface ICompilerContext
     {
         event global::System.EventHandler CompileComplete;
@@ -51,10 +45,7 @@ namespace B3.PluginAPIKit
     public partial interface IEditorContext
     {
         event global::System.EventHandler DocumentSwitched;
-        global::B3.PluginAPIKit.IDocument GetActiveDocument();
         global::System.Collections.Generic.IEnumerable<global::B3.PluginAPIKit.IDocument> GetDocuments();
-        global::B3.PluginAPIKit.IDocument OpenDocument(string @filePath);
-        global::B3.PluginAPIKit.IDocument OpenDocument(string @filePath, global::B3.PluginAPIKit.EditorView @view);
     }
     public partial interface IHost
     {

@@ -268,6 +268,10 @@ void WriteType(StringBuilder sb, Type t, string ind)
                 case EventInfo ei: sb.AppendLine($"{i2}event {N(ei.EventHandlerType)} {q}{ei.Name} {{ add {{ }} remove {{ }} }}"); break;
             }
         }
+    // The framework interfaces those inherit (IUrl : IComparable) have to be satisfied too.
+    foreach (var sys in ifaces.SelectMany(i => i.GetInterfaces()).Where(i => !IsB3T(i) && !i.IsGenericType).Distinct())
+        foreach (var mi in sys.GetMethods().Where(m => !m.IsSpecialName))
+            sb.AppendLine($"{i2}{N(mi.ReturnType)} {N(sys)}.{mi.Name}({Params(mi.GetParameters())}) {{ throw null; }}");
     if (kind == "class" && !isStatic && !hasCtor) sb.AppendLine($"{i2}protected {Bare(t.Name)}(){BaseCall(t)} {{ }}");
     foreach (var nested in emit.Keys.Where(n => n.DeclaringType == t).OrderBy(n => n.Name)) WriteType(sb, nested, i2);
     sb.AppendLine(ind + "}");

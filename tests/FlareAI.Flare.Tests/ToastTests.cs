@@ -14,7 +14,7 @@ namespace FlareAI.Flare.Tests
         public ToastTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; }
         public void Dispose() { FlareAI.Core.Paths.Root = null; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
 
-        private static EditorIntegration Editor() { return new EditorIntegration(null, a => null, () => null, null, null, null, null); }
+        private static EditorIntegration Editor() { return new EditorIntegration(null, () => null, a => null, () => null, null, null, null, null); }
 
         [Fact]
         public void WithCheckOnSaveOff_SavingStartsNoCheckAndShowsNoToast()
