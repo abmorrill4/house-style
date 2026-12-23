@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
@@ -317,20 +318,28 @@ namespace FlareAI.Core.Tests
             Glossary(Enumerable.Range(1, 500).Select(i => "term " + i + " word").ToArray());
             var comp = Engine().Compose(_topic);
 
-            // The fastest of several builds, so a busy runner pausing one of them (#425) doesn't fail the test. A build that
-            // slows down with the glossary (quadratic) is slow every time and still misses the limit.
-            RuleCatalog cat = null;
-            var best = TimeSpan.MaxValue;
-            for (var i = 0; i < 5 && best >= TimeSpan.FromSeconds(1); i++)
-            {
-                var watch = Stopwatch.StartNew();
-                cat = RuleCatalog.Build(comp);
-                watch.Stop();
-                if (watch.Elapsed < best) best = watch.Elapsed;
-            }
+            // CPU time of this thread, not elapsed time: a busy runner that pauses the build doesn't count against it (#396, #425).
+            // A build that slows down with the glossary (quadratic) burns the time itself and still misses the limit.
+            var before = ThreadCpuTime();
+            var cat = RuleCatalog.Build(comp);
+            var cpu = ThreadCpuTime() - before;
 
             Assert.NotNull(cat.Find("Company.GlossaryTerms"));
-            Assert.True(best < TimeSpan.FromSeconds(2), "The fastest of the builds took " + best.TotalSeconds.ToString("0.00") + " s");
+            Assert.True(cpu < TimeSpan.FromSeconds(2), "Build used " + cpu.TotalSeconds.ToString("0.00") + " s of CPU");
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetCurrentThread();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetThreadTimes(IntPtr thread, out long creation, out long exit, out long kernel, out long user);
+
+        /// <summary>Kernel plus user time the calling thread has run, in Windows' 100 ns units (the same as a tick).</summary>
+        private static TimeSpan ThreadCpuTime()
+        {
+            long creation, exit, kernel, user;
+            if (!GetThreadTimes(GetCurrentThread(), out creation, out exit, out kernel, out user)) throw new Win32Exception();
+            return TimeSpan.FromTicks(kernel + user);
         }
     }
 }
