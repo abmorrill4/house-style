@@ -34,9 +34,11 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
   build 9643 and r2 build 9819). Each one subscribes three events on the root editor and wraps every open topic in an
   `IDocument` that subscribes about 20 more on that editor. The context is `IDisposable`, and `Dispose` removes both.
   The plugin keeps one context until `Stop`.
-- A kept context's `GetDocuments()` stays current (it adds on open and removes on close) and hands out the same
+- A kept context's `GetDocuments()` adds on `ContainedEditorAdded` and removes on close, and hands out the same
   wrapper each time. Its `GetActiveDocument()` can lag a switch, so the plugin matches the active editor's
   `CurrentUrl.ToSystemUri().LocalPath` against `GetSourceUrl()`.
+- `Editor.Open` pumps messages while the file loads (half a second or more, verified Flare 2026), so timers and clicks
+  can run inside it. The new editor is active before the context lists it, and listed by the time `Open` returns.
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
