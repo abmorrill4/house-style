@@ -15,7 +15,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 4. Live check | Try it in real Flare on a test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
 | 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
 | 6. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 7. Release | Only when the owner asks | `gh workflow run release.yml`, see "Releases" |
+| 7. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VMs `HSFACTORY` and `HSFACTORY2`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
@@ -139,7 +139,8 @@ pwsh scripts/test.ps1                                                        # t
   (`changes/README.md`) unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first.
 
 ### Releases
-- **Releases run only when the owner asks.** Start one with `gh workflow run release.yml` after the live tests pass on the VMs (`vm.ps1 test -All`).
+- **Releases run only when the owner asks.** Start one with `powershell.exe -NoProfile -File scripts\release.ps1` from a clean, current `main`. It runs every live test on the VMs and starts `release.yml` only if they all pass. `-CheckOnly` runs the same check without releasing. Never start `release.yml` directly.
+- **The VM health check** (`tests\e2e\vm.ps1 health`) runs daily from the `HouseStyleVmHealth` task on the owner's PC and tells the owner through Den Den. After a Flare renewal, update `G:\HouseStyle\vm\health.json`.
 - **Options.** `-f version=x.y.z` picks the version (default is the next patch). `-f dry_run=true` makes a draft release and deletes it.
   Watch with `gh run watch <id> --exit-status`, retry with `gh run rerun <id> --failed`, then publish any advisories it fixes.
 - **What it does.** It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds

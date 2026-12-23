@@ -15,6 +15,10 @@ on:
         description: 'Run everything up to the draft release, then delete the draft'
         type: boolean
         default: false
+      expected_sha:
+        description: 'The commit that was checked (empty: no check). The run fails if main is elsewhere'
+        required: false
+        type: string
 
 permissions: {}   # each job asks for its own
 
@@ -32,6 +36,15 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
+      - name: Expected commit
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          if [ -n "$EXPECTED_SHA" ] && [ "$EXPECTED_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::main is at $GITHUB_SHA, not the checked commit. Nothing was released."; exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}

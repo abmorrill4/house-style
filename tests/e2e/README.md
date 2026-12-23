@@ -64,6 +64,35 @@ A session belongs to the checkout that started it. Another checkout can't stop o
 Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need `ANTHROPIC_API_KEY` in the shell or `.env`.
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
 
+## Release
+
+Only when the owner asks.
+
+1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
+   `git pull`.
+2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout (`-Version x.y.z` to pick the version,
+   `-DryRun` to publish nothing, `-CheckOnly` to stop before `release.yml`). It takes as long as the whole live suite
+   plus the release run, so run it in the background.
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, shows what would ship, runs
+   `vm.ps1 status` and `vm.ps1 test -All`, and only if every test ran and passed starts `release.yml` and watches it.
+   The `ai-*` tests need `ANTHROPIC_API_KEY`; `-NoAi` leaves them out and records that.
+4. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+
+## Health check
+
+The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It tells the owner through a
+Den Den ticket when a VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, again when
+that changes or clears, and weekly while it lasts.
+
+1. Register or update the task from the main checkout: `powershell.exe -NoProfile -File tests\e2e\vm.ps1 health -Install`
+   (`-Uninstall` removes it). It runs the checkout it was registered from, so never register it from a worktree you
+   will remove.
+2. Run it by hand with `vm.ps1 health`. It exits 1 only when there was something to tell and Den Den couldn't be
+   reached; the next run tries again. The last run is in `G:\HouseStyle\vm\health.log`.
+3. After renewing Flare, set the new date in `G:\HouseStyle\vm\health.json`:
+   `{ "flareSubscriptionEnds": "yyyy-MM-dd" }`.
+4. The owner dismisses a ticket by moving it to Doing; the next run closes it.
+
 ## How it drives Flare
 
 - **Flare's own UI** (trial dialog, ribbon) through UI Automation, as a writer clicks it. It uses

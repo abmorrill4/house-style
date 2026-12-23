@@ -8,6 +8,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.VM -and $script:VmNames -notcontains $Cli.VM) { return "unknown VM '$($Cli.VM)'. VMs: $($script:VmNames -join ', ')" }
     if (-not $Cli.VM -and "run", "shot", "ui", "install", "open", "stop", "checkpoint", "reset" -contains $verb) { return "$verb needs -VM" }
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
+    if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
+    if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
     switch ($verb) {
         "run" {
@@ -118,6 +120,46 @@ function Get-TestOutcome($Rows) {
     $passed = @($Rows | Where-Object { $_.passed }).Count
     $failed = @($Rows).Count - $passed - $notRun.Count
     [pscustomobject]@{ Passed = $passed; Failed = $failed; NotRun = @($notRun | ForEach-Object test); Code = $(if ($notRun.Count) { 200 } else { $failed }) }
+}
+
+# The row for one test from the results.json its guest run left. A file that is missing, cut short, empty or about
+# another test is that test's row too, a failed one: it never vanishes.
+function Read-TestRow([string]$Json, [string]$Test, [string]$Vm, [string]$Why) {
+    $row = $null; $problem = "no results.json"
+    if (Test-Path -LiteralPath $Json) {
+        try {
+            $parsed = Get-Content -LiteralPath $Json -Raw | ConvertFrom-Json
+            $row = @($parsed | ForEach-Object { $_ } | Where-Object { $_ -and $_.PSObject.Properties["test"] -and $_.test -eq $Test -and $_.PSObject.Properties["passed"] })[0]
+            if (-not $row) { $problem = "results.json has no row for this test" }
+        }
+        catch { $problem = "results.json can't be read: $($_.Exception.Message)" }
+    }
+    if (-not $row) { $row = [pscustomobject]@{ test = $Test; passed = $false; kind = "no-result"; seconds = 0; error = "$problem ($Why)" } }
+    $row | Add-Member vm $Vm -Force
+    $row
+}
+
+# Exactly one row for each requested test, whatever happened on the way.
+function Complete-TestRows($Rows, [string[]]$Tests, [string]$Why) {
+    foreach ($t in $Tests) {
+        $mine = @($Rows | Where-Object { $_.test -eq $t })
+        if ($mine.Count) { $mine[-1] }
+        else { [pscustomobject]@{ test = $t; passed = $false; kind = "not-run"; seconds = 0; error = $Why; vm = $null } }
+    }
+}
+
+# What Windows says about its own licence: minutes of grace left and LicenseStatus (1 = licensed). A permanent
+# licence has 0 minutes and status 1; 0 minutes with any other status is an evaluation that has run out.
+function Get-WindowsExpiry($Minutes, $Status) {
+    $days = $null; $fault = $null
+    if ($null -ne $Minutes) {
+        if ($Minutes -gt 0) {
+            $days = [int][math]::Floor($Minutes / 1440)
+            if ($days -lt 30) { $fault = "Windows evaluation ends in $days days" }
+        }
+        elseif ($Status -ne 1) { $days = 0; $fault = "Windows evaluation has expired (licence status $Status)" }
+    }
+    [pscustomobject]@{ DaysLeft = $days; Fault = $fault }
 }
 
 # What goes to the guest: the tree without what a build and the live tests never read.

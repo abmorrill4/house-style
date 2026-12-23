@@ -90,16 +90,11 @@ function Invoke-Test($Cli) {
                             if (Invoke-Command -Session $w.Session -ArgumentList "$script:Guest\out\$t" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
                                 Copy-Item "$script:Guest\out\$t\*" -Destination $local -FromSession $w.Session -Recurse -Force
                             }
-                            $w.Test = $null
-                            $json = Join-Path $local "results.json"
-                            if (Test-Path $json) {
-                                $row = @(Get-Content $json -Raw | ConvertFrom-Json)[0]
-                                $row | Add-Member vm $w.Vm
-                            }
-                            else {
-                                $row = [pscustomobject]@{ test = $t; passed = $false; kind = "no-result"; seconds = [int]((Get-Date) - $w.Started).TotalSeconds; error = "no results.json (exit $($r.Code)): $(($r.Out + $r.Err) -replace '\s+', ' ')"; vm = $w.Vm }
-                            }
+                            $why = "exit $($r.Code): $(($r.Out + $r.Err) -replace '\s+', ' ')"
+                            $row = Read-TestRow (Join-Path $local "results.json") $t $w.Vm $why
+                            if ($row.kind -eq "no-result") { $row.seconds = [int]((Get-Date) - $w.Started).TotalSeconds }
                             $rows.Add($row)
+                            $w.Test = $null   # only now: until its row is in, a failure here hands the test back
                             ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
                             Say ("  {0,-4} {1,-30} {2,4}s {3}{4}" -f $(if ($row.passed) { "PASS" } else { "FAIL" }), $t, $row.seconds, $w.Vm, $(if ($row.passed) { "" } else { "  ($($row.kind)) $($row.error)" }))
                         }
@@ -134,11 +129,9 @@ function Invoke-Test($Cli) {
         }
     }
 
-    foreach ($t in $queue.ToArray()) {
-        $rows.Add([pscustomobject]@{ test = $t; passed = $false; kind = "not-run"; seconds = 0; error = "no VM could run it: $($broken -join ' | ')"; vm = $null })
-    }
-    ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
-    $o = Get-TestOutcome $rows.ToArray()
+    $final = @(Complete-TestRows $rows.ToArray() $tests "no VM could run it: $($broken -join ' | ')")
+    ConvertTo-Json -InputObject $final -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
+    $o = Get-TestOutcome $final
     Say ("{0} passed, {1} failed, {2} not run, {3:N1} minutes. {4}\results.json" -f $o.Passed, $o.Failed, $o.NotRun.Count, $total.Elapsed.TotalMinutes, $out)
     foreach ($b in $broken) { Note "vm: unusable: $b" }
     if ($o.NotRun.Count) { Note "vm: not run: $($o.NotRun -join ', ')" }
