@@ -55,6 +55,9 @@ and passes back output and the exit code. The credential and lock files are in `
 | Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (both VMs, about 10 minutes, so run it in the background) |
 | Save or restore the clean checkpoint | `checkpoint -VM x`, `reset -VM x` (`-WhatIf` to preview) |
 
+When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
+Version** in it on each VM, then run `checkpoint` again.
+
 Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
 lost on `install`.

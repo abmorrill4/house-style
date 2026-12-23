@@ -195,8 +195,8 @@ function Remove-EmptyRoot($Session) {
 
 # Takes everything this tool put on the guest away again. Only called by whoever holds the VM.
 function Clear-Guest($Session) {
-    Invoke-Command -Session $Session -ArgumentList $script:Guest {
-        param($root)
+    Invoke-Command -Session $Session -ArgumentList $script:Guest, ${function:Get-FlareAppDir}.ToString() {
+        param($root, $find)
         Get-ScheduledTask -TaskName "hsvm-*" -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false -ErrorAction SilentlyContinue }
         Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*$root\*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         # Flare stays listed, its DLLs still locked, for a moment after it exits: wait until it is gone.
@@ -207,8 +207,8 @@ function Clear-Guest($Session) {
             Start-Sleep -Milliseconds 500
         }
         if ((Test-Path "$root\tree") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) { $ErrorActionPreference = "Continue"; dotnet build-server shutdown *> $null }
-        $plugin = 'C:\Program Files (x86)\MadCap Software\MadCap Flare 22\Flare.app\Plugins\FlareAI'
-        if (Test-Path $plugin) { Remove-Item $plugin -Recurse -Force }
+        $flare = & ([scriptblock]::Create($find))
+        if ($flare -and (Test-Path "$flare\Plugins\FlareAI")) { Remove-Item "$flare\Plugins\FlareAI" -Recurse -Force }
         if (Test-Path "$root\rundirs.txt") { Get-Content "$root\rundirs.txt" | Where-Object { $_ -like 'C:\HouseStyle\e2e\*' } | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }
         foreach ($i in 1..10) {
             if (-not (Test-Path $root)) { break }
