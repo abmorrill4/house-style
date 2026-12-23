@@ -23,9 +23,9 @@ function Get-VmStatus([string]$Vm) {
     $s = $null
     try {
         $s = Connect-Guest $Vm
-        $g = Invoke-Command -Session $s -ArgumentList $script:Guest {
-            param($root)
-            $flare = 'C:\Program Files (x86)\MadCap Software\MadCap Flare 22\Flare.app'
+        $g = Invoke-Command -Session $s -ArgumentList $script:Guest, ${function:Get-FlareAppDir}.ToString() {
+            param($root, $find)
+            $flare = & ([scriptblock]::Create($find))
             $dll = "$flare\Plugins\FlareAI\FlareAI.Flare.dll"
             $os = Get-CimInstance SoftwareLicensingProduct -Filter "ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' and PartialProductKey is not null" | Select-Object -First 1
             $lic = Get-ChildItem 'C:\ProgramData\MadCap Software\Flare\*.mcdat' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -34,7 +34,7 @@ function Get-VmStatus([string]$Vm) {
             [pscustomobject]@{
                 User = [string]$(if ($explorer) { "factory, session $($explorer.SessionId)" })
                 Locked = [bool](Get-Process LogonUI -ErrorAction SilentlyContinue | Where-Object SessionId -gt 0)
-                FlareInstalled = Test-Path "$flare\Flare.exe"
+                FlareInstalled = [bool]$flare
                 Flare = @(Get-Process Flare -ErrorAction SilentlyContinue).Count
                 Plugin = [string]$(if (Test-Path $dll) { [Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion })
                 Licence = [string]$(if ($lic) { "licence file from $($lic.LastWriteTime.ToString('yyyy-MM-dd'))" })
@@ -48,7 +48,7 @@ function Get-VmStatus([string]$Vm) {
         $r.flare = if ($g.Flare) { "running" } else { "not running" }
         if (-not $g.User) { $r.faults += "nobody is signed in to the desktop" }
         if ($g.Locked) { $r.faults += "the screen is locked" }
-        if (-not $g.FlareInstalled) { $r.faults += "Flare 2026 is not installed" }
+        if (-not $g.FlareInstalled) { $r.faults += "Flare is not installed" }
         if ($null -ne $g.DaysLeft -and $g.DaysLeft -lt 30) { $r.faults += "Windows evaluation ends in $($g.DaysLeft) days" }
         if ($g.Password) { $r.faults += "the guest password expires $($g.Password)" }
         if ($g.FreeGB -lt 10) { $r.faults += "only $($g.FreeGB) GB free" }

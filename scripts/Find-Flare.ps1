@@ -11,6 +11,8 @@ function get-flareinstall {
             $candidates += Get-ChildItem $base -Directory | Where-Object { $_.Name -like "MadCap Flare*" }
         }
     } }
+    # An upgrade to a build that installs under the other Program Files leaves an empty folder behind.
+    $candidates = @($candidates | Where-Object { Test-Path (Join-Path $_.FullName "Flare.app\Flare.exe") })
     if (-not $candidates) { throw "No MadCap Flare install found under Program Files." }
 
     # newest version wins (folder names are like 'MadCap Flare 22')

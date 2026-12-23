@@ -3,6 +3,7 @@
 # on when it starts with HOUSESTYLE_E2E_DIR set. Windows PowerShell 5.1.
 Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "FlareApp.ps1")
 
 # FlaUI, restored from NuGet by flaui\FlaUI.Deps.csproj on first use. Unlike the UI Automation client in .NET
 # Framework, its calls time out, so an unresponsive Flare fails a call instead of blocking the run.
@@ -90,9 +91,9 @@ function Start-FlareE2E {
         if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
         $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
     }
-    # Program Files on the dev PC; Program Files (x86) where Flare's MSI was installed directly (the factory VM).
-    $flare = @("$env:ProgramFiles", "${env:ProgramFiles(x86)}") | ForEach-Object { Join-Path $_ "MadCap Software\MadCap Flare 22\Flare.app\Flare.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $flare) { throw "Flare 22 isn't installed." }
+    $flare = Get-FlareAppDir
+    if (-not $flare) { throw "Flare isn't installed." }
+    $flare = Join-Path $flare "Flare.exe"
     $dir = Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss")
     $hook = Join-Path $dir "hook"
     $appdata = Join-Path $hook "appdata"
