@@ -162,3 +162,44 @@ Describe "A lock after a reboot" {
         (Get-VmLock "A" $d).Alive | Should Be $true
     }
 }
+
+Describe "A test's row" {
+    InModuleScope Vm {
+        It "is a failed one when results.json is missing, cut short, empty or about another test" {
+            foreach ($content in $null, '[{"test":"toast","pas', '', '[]', '[{"test":"other","passed":true}]') {
+                $f = Join-Path $TestDrive "r.json"
+                Remove-Item $f -ErrorAction SilentlyContinue
+                if ($null -ne $content) { Set-Content $f $content }
+                $row = Read-TestRow $f "toast" "HSFACTORY" "exit 1"
+                $row.test | Should Be "toast"
+                $row.passed | Should Be $false
+                $row.vm | Should Be "HSFACTORY"
+                (Get-TestOutcome @($row)).Code | Should Be 200
+            }
+        }
+        It "is the guest's own when it can be read" {
+            $f = Join-Path $TestDrive "ok.json"
+            Set-Content $f '[{"test":"toast","passed":true,"kind":null}]'
+            (Read-TestRow $f "toast" "HSFACTORY" "").passed | Should Be $true
+        }
+        It "exists exactly once for every requested test" {
+            $rows = @(Complete-TestRows @([pscustomobject]@{ test = "a"; passed = $true; kind = $null }) @("a", "b") "gone")
+            $rows.Count | Should Be 2
+            $rows[1].test | Should Be "b"
+            (Get-TestOutcome $rows).Code | Should Be 200
+        }
+    }
+}
+
+Describe "Windows expiry" {
+    InModuleScope Vm {
+        It "names an expired evaluation and one ending soon, not a permanent licence" {
+            (Get-WindowsExpiry 0 5).Fault | Should Match "expired"
+            (Get-WindowsExpiry 0 5).DaysLeft | Should Be 0
+            (Get-WindowsExpiry (29 * 1440) 2).Fault | Should Match "ends in 29 days"
+            (Get-WindowsExpiry (89 * 1440) 2).Fault | Should BeNullOrEmpty
+            (Get-WindowsExpiry 0 1).Fault | Should BeNullOrEmpty
+            (Get-WindowsExpiry $null $null).Fault | Should BeNullOrEmpty
+        }
+    }
+}

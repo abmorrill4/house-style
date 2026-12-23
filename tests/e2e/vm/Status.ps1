@@ -38,18 +38,20 @@ function Get-VmStatus([string]$Vm) {
                 Flare = @(Get-Process Flare -ErrorAction SilentlyContinue).Count
                 Plugin = [string]$(if (Test-Path $dll) { [Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion })
                 Licence = [string]$(if ($lic) { "licence file from $($lic.LastWriteTime.ToString('yyyy-MM-dd'))" })
-                DaysLeft = $(if ($os -and $os.GracePeriodRemaining) { [int][math]::Floor($os.GracePeriodRemaining / 1440) })
+                GraceMinutes = $(if ($os) { $os.GracePeriodRemaining })
+                LicenceStatus = $(if ($os) { $os.LicenseStatus })
                 Password = [string]$(if ($pw) { $pw.ToString('yyyy-MM-dd') })
                 FreeGB = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
                 Leftovers = @(Get-ScheduledTask -TaskName 'hsvm-*' -ErrorAction SilentlyContinue).Count -gt 0 -or (Test-Path "$root\tree")
             }
         }
-        $r.user = $g.User; $r.plugin = $g.Plugin; $r.licence = $g.Licence; $r.windowsDaysLeft = $g.DaysLeft; $r.passwordExpires = $g.Password; $r.freeGB = $g.FreeGB
+        $r.user = $g.User; $r.plugin = $g.Plugin; $r.licence = $g.Licence; $windows = Get-WindowsExpiry $g.GraceMinutes $g.LicenceStatus
+        $r.windowsDaysLeft = $windows.DaysLeft; $r.passwordExpires = $g.Password; $r.freeGB = $g.FreeGB
         $r.flare = if ($g.Flare) { "running" } else { "not running" }
         if (-not $g.User) { $r.faults += "nobody is signed in to the desktop" }
         if ($g.Locked) { $r.faults += "the screen is locked" }
         if (-not $g.FlareInstalled) { $r.faults += "Flare 2026 is not installed" }
-        if ($null -ne $g.DaysLeft -and $g.DaysLeft -lt 30) { $r.faults += "Windows evaluation ends in $($g.DaysLeft) days" }
+        if ($windows.Fault) { $r.faults += $windows.Fault }
         if ($g.Password) { $r.faults += "the guest password expires $($g.Password)" }
         if ($g.FreeGB -lt 10) { $r.faults += "only $($g.FreeGB) GB free" }
         if ($live -and -not $g.Flare) { $r.faults += "the session is up but Flare isn't running (vm.ps1 install or stop)" }

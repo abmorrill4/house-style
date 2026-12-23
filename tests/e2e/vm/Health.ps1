@@ -53,36 +53,68 @@ function Get-HealthNews([string[]]$Keys, $State, [datetime]$Now) {
     $null
 }
 
+# A state file that can't be read counts as empty: the next telling starts afresh rather than every run failing.
 function Read-HealthState {
-    $s = [pscustomobject]@{ faults = @(); told = $null; episode = $null; tickets = @(); pending = $null }
+    $s = [pscustomobject]@{ faults = @(); told = $null; episode = $null; episodeKey = $null; pushes = 0; tickets = @(); unreadable = $null }
     $f = Join-Path $script:VmDir "health-state.json"
-    if (Test-Path $f) {
+    if (-not (Test-Path $f)) { return $s }
+    try {
         $saved = Get-Content $f -Raw | ConvertFrom-Json
-        foreach ($p in $saved.PSObject.Properties) { $s.($p.Name) = $p.Value }
+        if ($saved -isnot [pscustomobject]) { throw "it is not a JSON object" }
+        $read = @{}
+        foreach ($p in $saved.PSObject.Properties) { $read[$p.Name] = $p.Value }
+        $s.faults = @($read["faults"] | Where-Object { $_ })
+        $s.tickets = @($read["tickets"] | Where-Object { $_ } | ForEach-Object { [int]$_ })
+        if ($read["told"]) { $s.told = ([datetime]$read["told"]).ToString("yyyy-MM-dd") }
+        if ($read["episode"]) { $s.episode = [int]$read["episode"] }
+        $s.episodeKey = $read["episodeKey"]
+        $s.pushes = [int]$read["pushes"]
+        if ($s.faults.Count -and -not $s.told) { throw "it has faults but no date" }
     }
-    $s.faults = @($s.faults | Where-Object { $_ }); $s.tickets = @($s.tickets | Where-Object { $_ })
+    catch {
+        $s.faults = @(); $s.tickets = @(); $s.told = $null; $s.episode = $null; $s.episodeKey = $null; $s.pushes = 0
+        $s.unreadable = $_.Exception.Message
+    }
     $s
 }
 
-function Save-HealthState($State) { $State | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $script:VmDir "health-state.json") -Encoding UTF8 }
-
-# Gets the ticket into needs_owner, which is what pushes the phone.
-function Push-Ticket([int]$Id, [string]$Note) {
-    $status = (Invoke-DenDen GET "tickets/$Id").status
-    if ($status -eq "todo") { $null = Invoke-DenDen POST "tickets/$Id/moves" @{ to = "doing" }; $status = "doing" }
-    if ($status -eq "doing") { $null = Invoke-DenDen POST "tickets/$Id/moves" @{ to = "needs_owner"; note = $Note } }
+function Save-HealthState($State) {
+    $State | Select-Object faults, told, episode, episodeKey, pushes, tickets | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $script:VmDir "health-state.json") -Encoding UTF8
 }
 
-# Closes the tickets the owner has handed back and that are no longer the episode's own.
-function Close-HandedBack($State) {
+# Gets the ticket into needs_owner, which is what pushes the phone. Throws when it can't, so nothing is recorded as told.
+function Push-Ticket([int]$Id, [string]$Note) {
+    $status = (Invoke-DenDen GET "tickets/$Id").status
+    if ($status -eq "needs_owner") { return }   # an earlier attempt at this telling got this far
+    if ($status -eq "todo") { $null = Invoke-DenDen POST "tickets/$Id/moves" @{ to = "doing" } }
+    elseif ($status -ne "doing") { throw "ticket $Id is '$status', so it can't be pushed" }
+    $null = Invoke-DenDen POST "tickets/$Id/moves" @{ to = "needs_owner"; note = $Note }
+}
+
+# Closes the tickets the owner has handed back and that are no longer the episode's own. Housekeeping: a ticket that
+# won't cooperate is noted and never stops the telling.
+function Close-HandedBack($State, $Log) {
     foreach ($id in @($State.tickets | Where-Object { $_ -ne $State.episode })) {
-        $status = (Invoke-DenDen GET "tickets/$id").status
-        if ($status -eq "doing") { $null = Invoke-DenDen POST "tickets/$id/moves" @{ to = "done"; note = "Handed back, nothing more to do." }; $status = "done" }
-        if ($status -eq "done") { $State.tickets = @($State.tickets | Where-Object { $_ -ne $id }) }
+        try {
+            $status = (Invoke-DenDen GET "tickets/$id").status
+            if ($status -eq "doing") { $null = Invoke-DenDen POST "tickets/$id/moves" @{ to = "done"; note = "Handed back, nothing more to do." }; $status = "done" }
+            if ($status -eq "done") { $State.tickets = @($State.tickets | Where-Object { $_ -ne $id }) }
+        }
+        catch {
+            $Log.Add("could not tidy ticket ${id}: $($_.Exception.Message)")
+            if ($_.Exception.Message -match '\(404\)') { $State.tickets = @($State.tickets | Where-Object { $_ -ne $id }) }
+        }
     }
 }
 
-function Send-HealthNews([string]$News, [string[]]$Faults, $State) {
+# A comment is history, not the telling.
+function Add-TicketComment([int]$Id, [string]$Body, $Log) {
+    try { $null = Invoke-DenDen POST "tickets/$Id/comments" @{ body = $Body } }
+    catch { $Log.Add("could not comment on ticket ${Id}: $($_.Exception.Message)") }
+}
+
+# Returns the ticket that was pushed. Throws when nothing was.
+function Send-HealthNews([string]$News, [string[]]$Faults, [string[]]$Keys, $State, $Log) {
     $title = switch ($News) {
         "cleared" { "House Style test VMs: all clear" }
         default {
@@ -95,28 +127,44 @@ function Send-HealthNews([string]$News, [string[]]$Faults, $State) {
     $text += "`n`nMove this ticket to Doing to dismiss it. The next daily check closes it."
     if ($text.Length -gt 2000) { $text = $text.Substring(0, 1997) + "..." }
 
-    # The same create key until the telling succeeds, so a retry doesn't file a second ticket.
-    if (-not $State.pending) { $State.pending = "hs-health-$([guid]::NewGuid().ToString('n'))"; Save-HealthState $State }
+    if (-not $State.episodeKey) { $State.episodeKey = [guid]::NewGuid().ToString("n"); $State.pushes = 0; Save-HealthState $State }
 
     $root = $null
-    if ($State.episode) { $root = Invoke-DenDen GET "tickets/$($State.episode)" }
-    if ($root -and $root.status -eq "done") { $root = $null }
-    if ($root -and $root.status -ne "needs_owner") {
-        $null = Invoke-DenDen POST "tickets/$($root.id)/comments" @{ body = "$title`n`n$text" }
-        Push-Ticket $root.id $text
+    if ($State.episode) {
+        try { $root = Invoke-DenDen GET "tickets/$($State.episode)" }
+        catch { $Log.Add("could not read ticket $($State.episode), starting a new one: $($_.Exception.Message)") }
     }
-    else {
-        $new = @{ type = "work"; title = $title; fields = @{ priority = "p1"; description = $text }; idempotency_key = $State.pending }
-        if ($root) {
-            $null = Invoke-DenDen POST "tickets/$($root.id)/comments" @{ body = "$title`n`n$text" }
-            $new.parent_id = $root.id
+    if ($root -and ($root.status -eq "todo" -or $root.status -eq "doing")) {
+        try {
+            Add-TicketComment $root.id "$title`n`n$text" $Log
+            Push-Ticket $root.id $text
+            return $root.id
         }
-        $t = Invoke-DenDen POST "tickets" $new
-        if (-not $root) { $State.episode = $t.id }
-        $State.tickets = @(@($State.tickets) + $t.id | Select-Object -Unique)
-        Push-Ticket $t.id $text
+        catch { $Log.Add("could not push ticket $($root.id), starting a new one: $($_.Exception.Message)") }
+        $root = $null
     }
-    if ($News -eq "cleared") { $State.episode = $null }
+    if ($root -and $root.status -ne "needs_owner") { $root = $null }   # done, or a status this doesn't know
+
+    # The same create key until this telling succeeds, so a retry doesn't file a second ticket.
+    $new = @{ type = "work"; title = $title; fields = @{ priority = "p1"; description = $text }
+        idempotency_key = "hs-health-$($State.episodeKey)-$($State.pushes)-$(Get-TextHash "$News`n$($Keys -join "`n")")" }
+    $t = $null
+    if ($root) {
+        Add-TicketComment $root.id "$title`n`n$text" $Log
+        $new.parent_id = $root.id
+        try { $t = Invoke-DenDen POST "tickets" $new }
+        catch {
+            $Log.Add("could not file under ticket $($root.id), starting a new one: $($_.Exception.Message)")
+            $root = $null; $new.Remove("parent_id"); $new.idempotency_key += "-root"
+        }
+    }
+    if (-not $t) { $t = Invoke-DenDen POST "tickets" $new }
+    if (-not $root) { $State.episode = $t.id }
+    $State.tickets = @(@($State.tickets) + $t.id | Select-Object -Unique)
+    Save-HealthState $State
+    try { Push-Ticket $t.id $text }
+    catch { $State.pushes++; Save-HealthState $State; throw }   # a new key next time: this ticket may be beyond pushing
+    $t.id
 }
 
 # 0: the owner is up to date, faults or not. 1: there was something to tell and it could not be told.
@@ -129,15 +177,21 @@ function Invoke-HealthCheck([datetime]$Now = (Get-Date)) {
         foreach ($f in $faults) { $log.Add("fault: $f") }
         if (-not $faults.Count) { $log.Add("healthy") }
         $state = Read-HealthState
+        if ($state.unreadable) { $log.Add("health-state.json can't be read ($($state.unreadable)), starting over") }
         $keys = @(Get-FaultKeys $faults)
         $news = Get-HealthNews $keys $state $Now
-        Close-HandedBack $state
+        Close-HandedBack $state $log
         if ($news) {
-            Send-HealthNews $news $faults $state
-            $state.faults = $keys; $state.told = $Now.ToString("yyyy-MM-dd"); $state.pending = $null
-            $log.Add("told the owner ($news), Den Den ticket $(if ($state.episode) { $state.episode } else { $state.tickets[-1] })")
+            $ticket = Send-HealthNews $news $faults $keys $state $log
+            $state.faults = $keys; $state.told = $Now.ToString("yyyy-MM-dd"); $state.pushes++
+            if ($news -eq "cleared") { $state.episode = $null; $state.episodeKey = $null }
+            $log.Add("told the owner ($news), Den Den ticket $ticket")
         }
-        else { $log.Add("nothing new to tell") }
+        else {
+            # Nothing told and nothing wrong: an episode that was never told is over.
+            if (-not $state.faults.Count) { $state.episode = $null; $state.episodeKey = $null }
+            $log.Add("nothing new to tell")
+        }
         Save-HealthState $state
     }
     catch { $log.Add("could not finish: $($_.Exception.Message)"); $code = 1 }

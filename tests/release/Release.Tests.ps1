@@ -10,7 +10,7 @@ if ($Verb -eq "status") { exit [int]$env:HS_FAKE_STATUS }
 if ($env:HS_FAKE_ROWS) { Set-Content (Join-Path $Out "results.json") $env:HS_FAKE_ROWS }
 exit [int]$env:HS_FAKE_TEST
 '@
-$pass = '[{"test":"toast","passed":true,"kind":"","error":""}]'
+$pass = '[{"test":"toast","passed":true,"kind":"","error":""},{"test":"ai-fix","passed":true,"kind":"","error":""}]'
 $fail = '[{"test":"toast","passed":false,"kind":"assert","error":"no toast"}]'
 $notRun = '[{"test":"toast","passed":false,"kind":"not-run","error":"no VM"}]'
 
@@ -26,6 +26,9 @@ function New-ReleaseRepo {
     Copy-Item "$source\scripts\release.ps1" "$r\scripts"
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
+    New-Item -ItemType Directory -Force "$r\tests\e2e\tests" | Out-Null
+    Set-Content "$r\tests\e2e\tests\toast.ps1" "# stand-in"
+    Set-Content "$r\tests\e2e\tests\ai-fix.ps1" "# stand-in"
     Set-Content "$r\src\a.cs" "a"
     git -C $r add -A; git -C $r commit -q -m base; git -C $r tag v0.3.4
     Set-Content "$r\src\a.cs" "b"
@@ -36,7 +39,7 @@ function New-ReleaseRepo {
 }
 
 Describe 'release.ps1' {
-    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo -Scope Global -ErrorAction SilentlyContinue }
+    AfterAll { Remove-Variable hsDispatched, hsCalls, hsWatch, hsRepo, hsEnd, hsRunSha -Scope Global -ErrorAction SilentlyContinue }
     $env:HS_FAKE_LOG = Join-Path $TestDrive 'vm.log'
     $global:hsDispatched = $null
     $global:hsWatch = 0
@@ -49,8 +52,13 @@ Describe 'release.ps1' {
         $global:LASTEXITCODE = 0
         if ($line -like 'run list*') {
             $sha = git -C $global:hsRepo rev-parse HEAD
-            $id = if ($global:hsDispatched) { 7 } else { 6 }
-            "[{""databaseId"":$id,""headSha"":""$sha"",""url"":""https://x/runs/$id""}]"
+            $old = "{""databaseId"":6,""headSha"":""$sha"",""url"":""https://x/runs/6"",""createdAt"":""2027-01-01T00:00:00Z"",""event"":""workflow_dispatch""}"
+            if ($global:hsRunSha) { $sha = $global:hsRunSha }
+            $new = "{""databaseId"":7,""headSha"":""$sha"",""url"":""https://x/runs/7"",""createdAt"":""2027-01-02T00:00:00Z"",""event"":""workflow_dispatch""}"
+            if ($global:hsDispatched) { "[$old,$new]" } else { "[$old]" }
+        }
+        elseif ($line -like 'run view*') {
+            if ($global:hsEnd) { "{""status"":""completed"",""conclusion"":""$global:hsEnd""}" } else { $global:LASTEXITCODE = 1 }
         }
         elseif ($line -like 'workflow run*') { $global:hsDispatched = $line }
         elseif ($line -like 'run watch*') { $global:LASTEXITCODE = $global:hsWatch }
@@ -64,6 +72,8 @@ Describe 'release.ps1' {
         $global:hsDispatched = $null
         $global:hsCalls = @()
         $global:hsWatch = 0
+        $global:hsEnd = "success"
+        $global:hsRunSha = $null
         $env:HS_FAKE_STATUS = 0; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Remove-Item $env:HS_FAKE_LOG -ErrorAction SilentlyContinue
         Push-Location $made.Root
@@ -132,20 +142,53 @@ Describe 'release.ps1' {
     }
     It 'dispatches and watches when everything passed' {
         Run | Should Be 0
-        $global:hsDispatched | Should Be 'workflow run release.yml --ref main'
+        $head = git -C $global:hsRepo rev-parse HEAD
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f expected_sha=$head"
         $script:output | Should Match 'released v0.3.5'
         ($global:hsCalls -contains 'run watch 7 --exit-status') | Should Be $true
     }
     It 'passes -Version, -DryRun and -NoAi through' {
         Run @{ Version = '0.4.0'; DryRun = $true; NoAi = $true } | Should Be 0
-        $global:hsDispatched | Should Be 'workflow run release.yml --ref main -f version=0.4.0 -f dry_run=true'
+        $head = git -C $global:hsRepo rev-parse HEAD
+        $global:hsDispatched | Should Be "workflow run release.yml --ref main -f expected_sha=$head -f version=0.4.0 -f dry_run=true"
         $script:output | Should Match 'WITHOUT the ai-\* tests'
         $script:output | Should Match 'dry run passed'
         (VmLog)[1] | Should Be 'test all=True noai=True'
     }
     It 'reports a failed release run' {
-        $global:hsWatch = 1
+        $global:hsWatch = 1; $global:hsEnd = "failure"
         Run | Should Be 1
         $script:output | Should Match 'release run FAILED'
+    }
+    It 'says it could not watch, not that the run failed, when gh cannot be reached' {
+        $global:hsWatch = 1; $global:hsEnd = $null
+        Run | Should Be 1
+        $script:output | Should Match 'COULD NOT WATCH'
+        $script:output | Should Match 'gh run view 7'
+        $script:output | Should Not Match 'FAILED'
+    }
+    It 'reports success when only the watch failed' {
+        $global:hsWatch = 1
+        Run | Should Be 0
+        $script:output | Should Match 'released v0.3.5'
+    }
+    It 'finds the run although main moved, and says the commit check stopped it' {
+        $global:hsRunSha = '0000000000000000000000000000000000000000'; $global:hsWatch = 1; $global:hsEnd = "failure"
+        Run | Should Be 1
+        $script:output | Should Match 'commit check, nothing was released'
+        ($global:hsCalls -contains 'run watch 7 --exit-status') | Should Be $true
+    }
+    It 'stops when a test has no result, although the exit code is 0' {
+        $env:HS_FAKE_ROWS = '[{"test":"toast","passed":true}]'
+        Run | Should Be 1
+        $script:output | Should Match 'ai-fix has no result'
+        $global:hsDispatched | Should BeNullOrEmpty
+    }
+    It 'fails on a parameter it does not know, before doing anything' {
+        foreach ($typo in '-WhatIf', '-DryRunn', '-Dry-Run', 'extra words') {
+            $out = cmd /c "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$global:hsRepo\scripts\release.ps1`" -ResultsRoot `"$script:results`" $typo 2>&1"
+            $LASTEXITCODE | Should Not Be 0
+            VmLog | Should BeNullOrEmpty
+        }
     }
 }

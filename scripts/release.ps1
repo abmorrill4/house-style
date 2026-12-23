@@ -14,8 +14,10 @@
   Each run leaves release-check.json (the commit checked and the outcome) with the test results.
   Exit codes: 0 released (or the check passed); 1 refused, or something failed.
 #>
+# A mistyped switch (-WhatIf, -DryRunn) must fail, not fall into $args and start a real release.
+[CmdletBinding(PositionalBinding = $false)]
 param(
-    [string]$Version,
+    [Parameter(Position = 0)][string]$Version,
     [switch]$DryRun,
     [switch]$NoAi,
     [switch]$CheckOnly,
@@ -83,17 +85,26 @@ $code = $LASTEXITCODE
 
 $results = Join-Path $out "results.json"
 $rows = @()
-if (Test-Path $results) { $parsed = Get-Content $results -Raw | ConvertFrom-Json; $rows = @($parsed | ForEach-Object { $_ }) }
-$bad = @($rows | Where-Object { -not $_.passed })
-$passed = $code -eq 0 -and $rows.Count -gt 0 -and -not $bad.Count
+if (Test-Path $results) {
+    try { $parsed = Get-Content $results -Raw | ConvertFrom-Json; $rows = @($parsed | ForEach-Object { $_ } | Where-Object { $_ }) }
+    catch { Write-Host "release: results.json can't be read: $($_.Exception.Message)" }
+}
+# Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
+$expected = @(Get-ChildItem (Join-Path $repo "tests\e2e\tests") -Filter *.ps1 | ForEach-Object BaseName)
+if ($NoAi) { $expected = @($expected | Where-Object { $_ -notlike "ai-*" }) }
+$names = @($rows | ForEach-Object { $_.test })
+$missing = @($expected | Where-Object { $names -notcontains $_ })
+$bad = @($rows | Where-Object { $_.passed -ne $true })
+$passed = $code -eq 0 -and $expected.Count -gt 0 -and -not $missing.Count -and -not $bad.Count
 ConvertTo-Json -InputObject ([ordered]@{
         commit = $commit; checked = (Get-Date -Format "yyyy-MM-dd HH:mm:ss"); passed = $passed; exit = $code
-        tests = $rows.Count; failed = @($bad | ForEach-Object { $_.test }); noAi = [bool]$NoAi
+        tests = $rows.Count; failed = @($bad | ForEach-Object { $_.test }); missing = $missing; noAi = [bool]$NoAi
     }) | Set-Content (Join-Path $out "release-check.json") -Encoding UTF8
 
 if (-not $passed) {
     foreach ($r in $bad) { Write-Host "release: $($r.test) ($($r.kind)): $($r.error)"; Write-Host "           $(Join-Path $out $r.test)" }
-    $why = switch ($code) { 200 { "Tests did not run" } 201 { "vm.ps1 refused to run the tests (see above)" } default { "The live tests failed" } }
+    foreach ($m in $missing) { Write-Host "release: $m has no result" }
+    $why = switch ($code) { 0 { if ($missing.Count) { "Tests have no result" } else { "The live tests failed" } } 200 { "Tests did not run" } 201 { "vm.ps1 refused to run the tests (see above)" } default { "The live tests failed" } }
     Stop-Release "$why (exit $code). Results: $out"
 }
 $null = Assert-Checkout $commit
@@ -105,29 +116,48 @@ if ($CheckOnly) { Write-Host "release: -CheckOnly, release.yml was not started."
 Set-Location $repo
 $ErrorActionPreference = "Continue"
 function Get-Runs {
-    $json = gh run list --workflow release.yml --event workflow_dispatch --limit 20 --json "databaseId,headSha,url" | Out-String
+    $json = gh run list --workflow release.yml --event workflow_dispatch --limit 20 --json "databaseId,headSha,url,createdAt,event" | Out-String
     if ($LASTEXITCODE) { return }   # before the dispatch this stops the release; after it, the next poll tries again
     ConvertFrom-Json $json | ForEach-Object { $_ }
 }
 $before = @(Get-Runs | ForEach-Object { $_.databaseId })
 if ($LASTEXITCODE) { Stop-Release "gh run list failed." }
-$inputs = @()
+# release.yml refuses to run for any commit but this one, should main move before GitHub picks it up.
+$inputs = @("-f", "expected_sha=$commit")
 if ($Version) { $inputs += "-f", "version=$Version" }
 if ($DryRun) { $inputs += "-f", "dry_run=true" }
 gh workflow run release.yml --ref main @inputs
 if ($LASTEXITCODE) { Stop-Release "gh workflow run failed." }
 
+# The newest run that wasn't there before, whatever commit it is on: a run that main moved under still has to be found.
 $run = $null
 foreach ($i in 1..60) {
-    $run = @(Get-Runs | Where-Object { $before -notcontains $_.databaseId -and $_.headSha -eq $commit })[0]
+    $run = @(Get-Runs | Where-Object { $before -notcontains $_.databaseId -and $_.event -eq "workflow_dispatch" } | Sort-Object createdAt -Descending)[0]
     if ($run) { break }
     Start-Sleep 2
 }
 if (-not $run) { Write-Host "release: release.yml was started but its run didn't show up. Check: gh run list --workflow release.yml"; exit 1 }
 Write-Host "release: watching $($run.url)"
 gh run watch $run.databaseId --exit-status
-if ($LASTEXITCODE) {
-    Write-Host "release: the release run FAILED: $($run.url)"
+
+# The watch also fails on a network or API error, so the run itself says how it ended.
+$end = $null
+foreach ($i in 1..3) {
+    $json = gh run view $run.databaseId --json "status,conclusion" | Out-String
+    if (-not $LASTEXITCODE) { $end = ConvertFrom-Json $json; break }
+    Start-Sleep 5
+}
+if (-not $end -or $end.status -ne "completed") {
+    Write-Host "release: COULD NOT WATCH the release run. It may still be going, and may release: $($run.url)"
+    Write-Host "release: check it with: gh run view $($run.databaseId)"
+    exit 1
+}
+if ($end.conclusion -ne "success") {
+    if ($run.headSha -ne $commit) {
+        Write-Host "release: STOPPED by release.yml's commit check, nothing was released. main moved from $commit to $($run.headSha) after the tests. Run it again. $($run.url)"
+        exit 1
+    }
+    Write-Host "release: the release run FAILED ($($end.conclusion)): $($run.url)"
     Write-Host "release: retry its failed jobs with: gh run rerun $($run.databaseId) --failed"
     exit 1
 }

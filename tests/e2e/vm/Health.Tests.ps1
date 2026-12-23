@@ -27,10 +27,12 @@ InModuleScope Vm {
         $script:tickets = @{}
         $script:faults = @()
         $script:down = $false
+        $script:refuse = @{}
         Mock Say { }
         Mock Get-VmStatus { @{ faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
         Mock Invoke-DenDen {
             if ($script:down) { throw "unreachable" }
+            if ($script:refuse["$Method $Path"]) { throw $script:refuse["$Method $Path"] }
             if ($Method -eq "POST" -and $Path -eq "tickets") {
                 $id = $script:tickets.Count + 1
                 $script:tickets[$id] = @{ id = $id; status = "todo"; parent = $Body["parent_id"]; pushes = 0 }
@@ -92,6 +94,75 @@ InModuleScope Vm {
             (Get-HealthFaults ([datetime]"2027-11-07")) | Should Match "ends 2027-12-07, in 30 days"
             Remove-Item "$TestDrive\health.json"
             (Get-HealthFaults ([datetime]"2027-01-01")) | Should Match "can't read the Flare subscription"
+        }
+    }
+    Describe "health: when something is wrong on the way" {
+        $script:VmDir = "$TestDrive"
+        Set-Content "$TestDrive\health.json" '{ "flareSubscriptionEnds": "2027-12-07" }'
+        $script:tickets = @{}; $script:faults = @(); $script:down = $false; $script:refuse = @{}; $script:keys = @{}
+        Mock Say { }
+        Mock Get-VmStatus { @{ faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
+        Mock Invoke-DenDen {
+            if ($script:down) { throw "unreachable" }
+            if ($script:refuse["$Method $Path"]) { throw $script:refuse["$Method $Path"] }
+            if ($Method -eq "POST" -and $Path -eq "tickets") {
+                if ($script:keys[$Body.idempotency_key]) { return [pscustomobject]$script:tickets[$script:keys[$Body.idempotency_key]] }
+                $id = $script:tickets.Count + 1
+                $script:keys[$Body.idempotency_key] = $id
+                $script:tickets[$id] = @{ id = $id; status = "todo"; parent = $Body["parent_id"]; pushes = 0 }
+                return [pscustomobject]$script:tickets[$id]
+            }
+            $id = [int]($Path -split '/')[1]
+            if ($Path -like "*/moves") { $script:tickets[$id].status = $Body.to; if ($Body.to -eq "needs_owner") { $script:tickets[$id].pushes++ } }
+            [pscustomobject]$script:tickets[$id]
+        }
+        function Check($day) { Invoke-HealthCheck ([datetime]"2027-01-01").AddDays($day) }
+        function Log { Get-Content "$TestDrive\health.log" -Raw }
+
+        It "starts over, and says so, when the state file is corrupt" {
+            foreach ($bad in '{ "faults": [', '', 'null', '{ "faults": ["x"], "told": "soon" }') {
+                Set-Content "$TestDrive\health-state.json" $bad
+                Check 0 | Should Be 0
+                Log | Should Match "can't be read"
+            }
+        }
+        It "reads a state file from the version before" {
+            Set-Content "$TestDrive\health-state.json" '{ "faults": [], "told": null, "episode": null, "tickets": [], "pending": null }'
+            Check 0 | Should Be 0
+            Log | Should Not Match "can't be read"
+        }
+        It "does not reuse a failed telling's ticket once the fault has cleared" {
+            $script:faults = @("the screen is locked")
+            $script:refuse["POST tickets/1/moves"] = "no"
+            Check 1 | Should Be 1
+            $script:faults = @(); $script:refuse = @{}
+            Check 2 | Should Be 0
+            $script:tickets[1].status = "done"
+            $script:faults = @("the screen is locked")
+            Check 3 | Should Be 0
+            $script:tickets.Count | Should Be 2
+            $script:tickets[2].pushes | Should Be 1
+        }
+        It "files a new ticket when the episode's is in a status it can't be pushed from, and only then says told" {
+            $script:tickets[2].status = "blocked"
+            $script:faults = @("not running (Off)")
+            $script:down = $true
+            Check 4 | Should Be 1
+            (Get-Content "$TestDrive\health-state.json" -Raw) | Should Not Match "not running"
+            $script:down = $false
+            Check 5 | Should Be 0
+            $script:tickets[3].pushes | Should Be 1
+            $script:tickets[3].parent | Should BeNullOrEmpty
+        }
+        It "tells the news although a tracked ticket is gone or refuses its move" {
+            $script:tickets[2].status = "doing"
+            $script:refuse["POST tickets/2/moves"] = "conflict"
+            $script:refuse["GET tickets/3"] = "The remote server returned an error: (404) Not Found."
+            $script:faults = @("only # GB free")
+            Check 6 | Should Be 0
+            Log | Should Match "told the owner"
+            Log | Should Match "could not tidy ticket 2"
+            $script:tickets[4].pushes | Should Be 1
         }
     }
 }
