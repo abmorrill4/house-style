@@ -42,8 +42,8 @@ jobs:
           # A pull request is checked out as its merge commit, so HEAD^1 is the base branch.
           changed=true
           if [ "$EVENT" = "pull_request" ]; then
-            changed=$(git diff --name-only HEAD^1 HEAD -- tools/feedback-worker/package.json tools/feedback-worker/package-lock.json docs-site/package.json docs-site/package-lock.json)
-            if [ -n "$changed" ]; then changed=true; else changed=false; fi
+            # No difference is the only answer that skips the audit. An error from git runs it.
+            if git diff --quiet HEAD^1 HEAD -- tools/feedback-worker/package.json tools/feedback-worker/package-lock.json docs-site/package.json docs-site/package-lock.json; then changed=false; fi
           fi
           echo "npm=$changed" >> "$GITHUB_OUTPUT"
 
@@ -95,7 +95,7 @@ jobs:
       - name: osv-scanner (npm packages of the feedback worker and the docs site)
         # High and Critical (CVSS 7.0 and up) fail the step; lower ones are only listed. NuGet is covered by the next
         # job, because osv-scanner doesn't read .csproj files.
-        # If the check above failed, its output is empty and the scan still runs.
+        # The scan is skipped only when the check above found no dependency change.
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.deps.outputs.npm != 'false' }}
         run: |
           # Exit code 1 means it found vulnerabilities; anything else but 0 is a failure of the scanner itself.
@@ -128,8 +128,8 @@ jobs:
           # A pull request is checked out as its merge commit, so HEAD^1 is the base branch.
           changed=true
           if [ "$EVENT" = "pull_request" ]; then
-            changed=$(git diff --name-only HEAD^1 HEAD -- '*.csproj' '*.props' '*.targets' '*packages.lock.json' '*packages.config' '*[Nn]u[Gg]et.[Cc]onfig' '*global.json')
-            if [ -n "$changed" ]; then changed=true; else changed=false; fi
+            # No difference is the only answer that skips the audit. An error from git runs it.
+            if git diff --quiet HEAD^1 HEAD -- '*.csproj' '*.props' '*.targets' '*packages.lock.json' '*packages.config' '*[Nn]u[Gg]et.[Cc]onfig' '*global.json'; then changed=false; fi
           fi
           echo "nuget=$changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
