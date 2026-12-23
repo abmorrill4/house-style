@@ -47,7 +47,7 @@ InModuleScope Vm {
         }
         [pscustomobject]$t
     }
-    function Reset-Fake { $script:tickets = @{}; $script:keys = @{}; $script:refuse = @{}; $script:down = $false; $script:faults = @(); $script:lock = "free" }
+    function Reset-Fake { $script:tickets = @{}; $script:keys = @{}; $script:refuse = @{}; $script:down = $false; $script:faults = @(); $script:lock = "free"; $script:freeGB = 50 }
     function Pushes { ($script:tickets.Values | ForEach-Object { $_.pushes } | Measure-Object -Sum).Sum }
     function Check($day) { Invoke-HealthCheck ([datetime]"2027-01-01").AddDays($day) }
     function Log { Get-Content "$TestDrive\health.log" -Raw }
@@ -57,7 +57,7 @@ InModuleScope Vm {
         Set-Content "$TestDrive\health.json" '{ "flareSubscriptionEnds": "2027-12-07" }'
         Reset-Fake
         Mock Say { }
-        Mock Get-VmStatus { @{ lock = "free"; faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
+        Mock Get-VmStatus { @{ lock = "free"; freeGB = 50; faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
 
         It "says nothing while healthy" {
@@ -127,7 +127,7 @@ InModuleScope Vm {
         Set-Content "$TestDrive\health.json" '{ "flareSubscriptionEnds": "2027-12-07" }'
         Reset-Fake
         Mock Say { }
-        Mock Get-VmStatus { @{ lock = $(if ($Vm -eq "HSFACTORY") { $script:lock } else { "free" }); faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
+        Mock Get-VmStatus { @{ freeGB = $script:freeGB; lock = $(if ($Vm -eq "HSFACTORY") { $script:lock } else { "free" }); faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
 
         It "says nothing about what the work on it is doing" {
@@ -157,12 +157,30 @@ InModuleScope Vm {
         }
     }
 
+    Describe "health: a held VM whose guest can't be read" {
+        $script:VmDir = "$TestDrive"
+        Set-Content "$TestDrive\health.json" '{ "flareSubscriptionEnds": "2027-12-07" }'
+        Reset-Fake
+        Mock Say { }
+        Mock Get-VmStatus { @{ freeGB = $script:freeGB; lock = $(if ($Vm -eq "HSFACTORY") { $script:lock } else { "free" }); faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
+        Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
+
+        It "keeps a lasting fault already told, and does not call it clear" {
+            $script:faults = @("Windows evaluation ends in 20 days")
+            Check 0 | Out-Null
+            $script:lock = "run in progress (PID 12)"; $script:freeGB = $null; $script:faults = @("not running (Off)")
+            Check 1 | Out-Null
+            Pushes | Should Be 1
+            $script:tickets[1].status | Should Be "open"
+        }
+    }
+
     Describe "health: when something is wrong on the way" {
         $script:VmDir = "$TestDrive"
         Set-Content "$TestDrive\health.json" '{ "flareSubscriptionEnds": "2027-12-07" }'
         Reset-Fake
         Mock Say { }
-        Mock Get-VmStatus { @{ lock = "free"; faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
+        Mock Get-VmStatus { @{ lock = "free"; freeGB = 50; faults = @(if ($Vm -eq "HSFACTORY") { $script:faults }) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
 
         It "starts over, and says so, when the state file is corrupt" {

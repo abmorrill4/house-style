@@ -34,7 +34,9 @@ function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
             $mine = @($status.faults)
             if ($status.lock -and $status.lock -ne "free") {
                 $before = @($Known | Where-Object { $_ -and $_.StartsWith("${vm}: ") } | ForEach-Object { $_.Substring($vm.Length + 2) })
-                $mine = @($mine | Where-Object { $_ -match $script:LastingFault }) + @($before | Where-Object { $_ -notmatch $script:LastingFault })
+                # With the guest unread (rebooting, off), the lasting faults can't be seen either, so those stand too.
+                if ($null -ne $status.freeGB) { $before = @($before | Where-Object { $_ -notmatch $script:LastingFault }) }
+                $mine = @(@($mine | Where-Object { $_ -match $script:LastingFault }) + $before | Select-Object -Unique)
             }
             $faults += @($mine | ForEach-Object { "${vm}: $_" })
         }
