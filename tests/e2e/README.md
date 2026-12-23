@@ -13,9 +13,10 @@ Before each test starts Flare, `Test-E2E.ps1` checks it in seconds:
 - the fixture has its paths and replace text
 
 A test with problems fails as a **preflight failure**, with no Flare launch. Each test run also adds one line
-to `E:\HouseStyle\e2e\history.log` with its time, result, branch and commit, error and results folder. So
-`Get-Content E:\HouseStyle\e2e\history.log -Tail 20` shows a run of tries and why each one failed. Writing a test
-follows "Writing and proving an e2e test" in the testing skill.
+to `history.log` in the guest's `HouseStyle\e2e` folder. On this PC, read `run.log` and `results.json` in the
+results folder that `vm.ps1 test` names.
+
+To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Test <name>`.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
@@ -35,7 +36,10 @@ The summary line counts both kinds.
 ## The Flare VMs (`vm.ps1`)
 
 One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VMs `HSFACTORY` and
-`HSFACTORY2`. Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
+`HSFACTORY2`. `HSFACTORY` runs Flare 2026 and `HSFACTORY2` is moving to Flare 2026 r2. Flare on the VMs is activated
+to 2027-12-07. The Windows evaluation on them ends 2027-03-23 and has one reset left.
+
+Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
 
 | Do this | Command |
@@ -62,6 +66,36 @@ A session belongs to the checkout that started it. Another checkout can't stop o
 
 Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need `ANTHROPIC_API_KEY` in the shell or `.env`.
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
+
+## Release
+
+Only when the owner asks.
+
+1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
+   `git pull`.
+2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout (`-Version x.y.z` to pick the version,
+   `-DryRun` to publish nothing, `-CheckOnly` to stop before `release.yml`). It takes as long as the whole live suite
+   plus the release run, so run it in the background.
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, shows what would ship, runs
+   `vm.ps1 status` and `vm.ps1 test -All`, and only if every test ran and passed starts `release.yml` and watches it.
+   The `ai-*` tests need `ANTHROPIC_API_KEY`; `-NoAi` leaves them out and records that.
+4. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+
+## Health check
+
+The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It sends the owner a Den Den
+notice when a VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
+changes and weekly while it lasts, and updates and closes it when it clears. While a session or a run holds a VM, only
+the faults that outlast it are reported (no such VM, Windows expiry, guest password, disk space).
+
+1. Register or update the task from the main checkout: `powershell.exe -NoProfile -File tests\e2e\vm.ps1 health -Install`
+   (`-Uninstall` removes it). It runs the checkout it was registered from, so never register it from a worktree you
+   will remove.
+2. Run it by hand with `vm.ps1 health`. It exits 1 only when there was something to tell and Den Den couldn't be
+   reached; the next run tries again. The last run is in `G:\HouseStyle\vm\health.log`.
+3. After renewing Flare, set the new date in `G:\HouseStyle\vm\health.json`:
+   `{ "flareSubscriptionEnds": "yyyy-MM-dd" }`.
+4. The owner can close a notice at any time.
 
 ## How it drives Flare
 
