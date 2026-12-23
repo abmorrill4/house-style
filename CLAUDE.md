@@ -6,7 +6,7 @@ gethousestyle.com. This file is for development sessions. Area notes load on the
 `src/FlareAI.Flare/CLAUDE.md`, `src/FlareAI.Core/Update/CLAUDE.md`, `tools/feedback-worker/CLAUDE.md`.
 
 ## The loop
-The owner asks for a change in chat and you make it. Nothing builds or releases on its own.
+The owner asks for a change in chat and you make it. Nothing is released on its own.
 | Step | What you do | Command |
 |---|---|---|
 | 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
@@ -121,9 +121,12 @@ pwsh scripts/test.ps1                                                        # t
 - **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.
 - **CI** (`build.yml`) runs on windows-latest against the `ref/` stubs, because `lib\B3.PluginAPIKit.dll` is absent
   there. If you use a new Flare API member, regenerate the stubs (see `src/FlareAI.Flare/CLAUDE.md`).
-- **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally use `gitleaks git . --redact`,
-  `zizmor --persona auditor --min-severity medium .github`, `actionlint`, `osv-scanner scan source` on the two
-  `package-lock.json` files, and `dotnet list FlareAI.sln package --vulnerable --include-transitive`.
+- **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally:
+  `gitleaks git . --redact` (history) or `gitleaks dir . --redact` (working tree),
+  `zizmor --persona auditor --min-severity medium .github`, `actionlint`,
+  `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json`, and
+  `dotnet restore FlareAI.sln` then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet.
+  Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.
 
 ## Git, GitHub and releases
 - **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required
@@ -136,11 +139,11 @@ pwsh scripts/test.ps1                                                        # t
   (`changes/README.md`) unless it has the `no-notes` label. A hand-written `docs/release-notes/x.y.z.md` goes first.
 
 ### Releases
-- **Releases run only when the owner asks.** Start one with `gh workflow run release.yml` after the live tests pass on the VMs (`vm.ps1 test -All`). <!-- release command placeholder -->
+- **Releases run only when the owner asks.** Start one with `gh workflow run release.yml` after the live tests pass on the VMs (`vm.ps1 test -All`).
 - **Options.** `-f version=x.y.z` picks the version (default is the next patch). `-f dry_run=true` makes a draft release and deletes it.
   Watch with `gh run watch <id> --exit-status`, retry with `gh run rerun <id> --failed`, then publish any advisories it fixes.
 - **What it does.** It signs the `FlareAI.*` DLLs and EXEs and `Install.ps1` with Azure Artifact Signing, builds
-  `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe`, signs `checksums.txt` with the RSA key, verifies and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
+  `HouseStyle-<ver>.zip` and `HouseStyle-Setup.exe` (signed), signs `checksums.txt` with the RSA key, verifies and publishes. Publishing creates the tag, so a failed run burns no version. Never push a tag yourself.
 - **Signing needs** the `release` environment's secrets (`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_CLIENT_ID`,
   `SIGNING_ACCOUNT`, `UPDATE_SIGNING_KEY`) and variables (`SIGNING_ENDPOINT`, `SIGNING_PROFILE`). The signing identity
   expires 2027-11-06. Renew it before then, or releases stop. The Azure federated credential trusts only
