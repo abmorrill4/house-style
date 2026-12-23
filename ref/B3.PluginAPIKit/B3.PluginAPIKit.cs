@@ -41,10 +41,10 @@ namespace B3.PluginAPIKit
         void ReplaceDocumentNode(global::System.Xml.XmlNode @targetNode, global::System.Xml.XmlNode @newNode, bool @trackChange);
         bool Save();
         event global::System.EventHandler Saved;
-        void SetCursorPosition(int @position);
         void Select(string @searchString);
         void Select(global::System.Xml.XmlNode @node);
         global::B3.PluginAPIKit.ISelection Selection { get; }
+        void SetCursorPosition(int @position);
         void StartOperation(string @name = null);
         void UpdateView();
     }

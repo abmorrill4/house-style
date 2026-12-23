@@ -5,6 +5,7 @@ namespace B3.CoreKit
 {
     public partial interface IUrl : global::System.IComparable
     {
+        string ToFileSystemPath();
     }
     public abstract partial class PropertyChangedBase
     {

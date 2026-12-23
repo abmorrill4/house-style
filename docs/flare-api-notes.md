@@ -27,6 +27,11 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `GetActiveDocument()` → `IDocument`; `GetDocuments()`; `OpenDocument(path[, EditorView])`
 - `GetMadCapSchema()` → `XmlSchema` of MadCap element names
 - event `DocumentSwitched`
+  - Not enough to follow the writer (verified Flare 2026 build 9643, `tests/e2e/tests/pane-follow.ps1`). On a tab click,
+    and on opening a topic while the editor has the focus, it is raised while `GetActiveDocument()` still returns the topic
+    being left, and often not again. The plugin also polls the active editor (`B3.AppKit.Editor.MainRootEditor.FindActiveEditor().CurrentUrl`).
+- `IHost.GetEditorContext()` builds a new context on every call, and each one stays subscribed to Flare's editor until Flare
+  closes. Don't call it on a timer.
 
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`

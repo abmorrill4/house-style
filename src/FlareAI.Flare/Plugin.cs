@@ -81,6 +81,9 @@ namespace FlareAI.Flare
                 try { _host.GetCompilerContext().CompileStart += OnCompileStart; } catch (Exception ex) { Diagnostics.Log("subscribe compile start", ex); }
                 _editor.AttachAll();
                 _activated = true;
+                _topicWatch = new System.Windows.Forms.Timer { Interval = 500 };
+                _topicWatch.Tick += WatchActiveTopic;
+                _topicWatch.Start();
                 // Last update's result / What's new, then the daily update check (background; per-user install only).
                 _updates = new UpdateFlow(() => _nav.GetParentForm(), PluginDirectory, Version);
                 try { _updates.Start(); } catch (Exception ex) { Diagnostics.Log("updates", ex); }
@@ -99,6 +102,7 @@ namespace FlareAI.Flare
         public void Stop()
         {
             try { _host.GetEditorContext().DocumentSwitched -= OnDocumentSwitched; } catch (Exception) { }
+            try { if (_topicWatch != null) _topicWatch.Dispose(); } catch (Exception) { }
             try { _host.GetCompilerContext().CompileComplete -= OnCompileComplete; } catch (Exception) { }
             try { _host.GetCompilerContext().CompileStart -= OnCompileStart; } catch (Exception) { }
             try { if (_dispatcher != null) _dispatcher.UnhandledException -= OnDispatcherException; } catch (Exception) { }
@@ -1269,6 +1273,45 @@ namespace FlareAI.Flare
                 if (runner != null) ShowFindings(adapter, runner, false, LintChecksChoice.IsRulesOnly(PluginSettings.Load().LintChecks), front: false);
             }
             catch (Exception ex) { Diagnostics.Log("DocumentSwitched", ex); ErrorReporter.Background(OwnerForm, "House Style couldn't lint the topic you opened.", ex); }
+        }
+
+        private System.Windows.Forms.Timer _topicWatch;
+        private string _watchedTopic;
+
+        /// <summary>
+        /// DocumentSwitched isn't enough to follow the writer: on a tab click, and when a topic opens while the editor has
+        /// the focus, Flare raises it while the document being left is still active, and not again. So the active
+        /// editor's file is watched too.
+        /// </summary>
+        private void WatchActiveTopic(object sender, EventArgs e)
+        {
+            try
+            {
+                var path = ActiveEditorPath();
+                if (path == null || string.Equals(path, _watchedTopic, StringComparison.OrdinalIgnoreCase)) return;
+                foreach (Form f in Application.OpenForms) if (f.Modal && f.Visible) return;   // follow once it closes
+                _watchedTopic = path;
+                OnDocumentSwitched(this, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                // A Flare without these members: DocumentSwitched is all there is.
+                if (ex is MissingMemberException || ex is TypeLoadException) _topicWatch.Stop();
+                Diagnostics.Log("topic watch", ex);
+            }
+        }
+
+        /// <summary>
+        /// The file in Flare's active editor. Read from Flare's window: every GetEditorContext() call builds a new context
+        /// that stays subscribed to the editor, so it must not be asked for on a timer.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private string ActiveEditorPath()
+        {
+            var main = OwnerForm as B3.AppKit.Editor;
+            var active = main == null ? null : main.MainRootEditor.FindActiveEditor();
+            var url = active == null ? null : active.CurrentUrl;
+            return url == null ? null : url.ToFileSystemPath();
         }
 
         /// <summary>Opens (or activates) a file in Flare's editor and wraps it; null if Flare can't open it.</summary>
