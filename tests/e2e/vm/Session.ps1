@@ -269,11 +269,12 @@ function Invoke-Checkpoint($Cli) {
         $type = (Get-VM $vm).CheckpointType
         try {
             Set-VM -Name $vm -CheckpointType Standard
-            Checkpoint-VM -Name $vm -SnapshotName "clean-new"
+            # The new checkpoint is taken from -Passthru: looking it up by name right after can find nothing.
+            $new = Checkpoint-VM -Name $vm -SnapshotName "clean-new" -Passthru
         }
         finally { Set-VM -Name $vm -CheckpointType $type }
         Get-VMSnapshot -VMName $vm | Where-Object Name -eq "clean" | Remove-VMSnapshot
-        Get-VMSnapshot -VMName $vm -Name "clean-new" | Rename-VMSnapshot -NewName "clean"
+        Rename-VMSnapshot -VMSnapshot $new -NewName "clean"
         Say "${vm}: checkpoint 'clean' taken"
         0
     }
