@@ -96,11 +96,12 @@ function Invoke-GuestStep($Session, [string]$What, [string]$Code, [int]$TimeoutS
     $r.Out.TrimEnd()
 }
 
-# A guest\*.ps1 script with its arguments, as job text.
+# A guest\*.ps1 script with its arguments, as job text. The arguments travel as base64 data, never as script: no value
+# can end a string (PowerShell also ends a single-quoted one at the curly apostrophes).
 function Get-GuestCall([string]$ScriptName, [hashtable]$Params = @{}) {
     $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "guest\$ScriptName.ps1"))
-    $json = ($Params | ConvertTo-Json -Depth 4 -Compress) -replace "'", "''"
-    "`$a = '$json' | ConvertFrom-Json`n$text"
+    $data = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($Params | ConvertTo-Json -Depth 4 -Compress)))
+    "`$a = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$data')) | ConvertFrom-Json`n$text"
 }
 
 # The screen as the host sees it. Works at a lock screen and when the guest is unreachable.

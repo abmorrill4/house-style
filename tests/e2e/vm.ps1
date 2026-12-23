@@ -13,9 +13,9 @@
   vm.ps1 checkpoint -VM name [-WhatIf]
   vm.ps1 reset  -VM name [-WhatIf]
 
-  Hyper-V needs elevation: an unelevated call runs itself elevated (no prompt on this PC) and relays stdout, stderr and
-  the exit code. Exit codes: 0 ok; run returns the guest command's code (124 timed out); test returns the number of
-  failures; 1 a fault or a failed step; 200 the VM could not be used (busy, unreachable); 201 wrong arguments.
+  A caller without Hyper-V access (not elevated and not in Hyper-V Administrators) runs itself elevated (no prompt on
+  this PC) and relays stdout, stderr and the exit code. Exit codes: 0 ok; run returns the guest command's code (124 timed out); test returns the number of
+  failures; 1 a fault or a failed step; 200 the VM could not be used (busy, unreachable) or a test did not run; 201 wrong arguments.
 #>
 param(
     [Parameter(Position = 0)][string]$Verb,
@@ -55,8 +55,7 @@ $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = 
 $problem = Test-VmArgs $cli
 if ($problem) { [Console]::Error.WriteLine("vm: $problem"); if ($Relay) { Set-Content (Join-Path $Relay "exit.txt") 201 }; exit 201 }
 
-$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $admin -and -not $Relay) {
+if (-not $Relay -and -not (Test-HyperVAccess)) {
     $dir = Join-Path ([IO.Path]::GetTempPath()) ("hsvm-" + [guid]::NewGuid().ToString("n"))
     New-Item -ItemType Directory -Force $dir | Out-Null
     # Paths are resolved here, against the caller's folder.

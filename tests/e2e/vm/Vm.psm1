@@ -37,4 +37,4 @@ function Invoke-VmVerb($Cli) {
     }
 }
 
-Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta
+Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta

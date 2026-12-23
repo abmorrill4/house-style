@@ -38,8 +38,9 @@ function Get-MySession([string]$Vm) {
 }
 
 function Start-Holder([string]$Vm) {
-    $lock = (Join-Path $script:LockDir "$Vm.lock") -replace "'", "''"
-    $cmd = "while (`$true) { Start-Sleep 3; if ((Get-Content '$lock' -ErrorAction SilentlyContinue) -ne `"`$PID`") { break } }"
+    # Escapes all of PowerShell's single quotes, the curly ones too.
+    $lock = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent((Join-Path $script:LockDir "$Vm.lock"))
+    $cmd = "while (`$true) { Start-Sleep 3; if (-not (`"`$(Get-Content '$lock' -ErrorAction SilentlyContinue) `").StartsWith(`"`$PID `")) { break } }"
     Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)))
 }
 
@@ -263,6 +264,8 @@ function Invoke-Checkpoint($Cli) {
     try {
         $s = Connect-Guest $vm
         try { Clear-Guest $s } finally { Remove-PSSession $s }
+        # A checkpoint that failed last time can have left its 'clean-new' behind.
+        Get-VMSnapshot -VMName $vm | Where-Object Name -eq "clean-new" | Remove-VMSnapshot
         $type = (Get-VM $vm).CheckpointType
         try {
             Set-VM -Name $vm -CheckpointType Standard
@@ -279,7 +282,7 @@ function Invoke-Checkpoint($Cli) {
 
 function Invoke-Reset($Cli) {
     $vm = $Cli.VM
-    $snapshot = @(Get-VMSnapshot -VMName $vm | Where-Object Name -eq "clean")
+    $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
     if ($Cli.WhatIf) {
         Say "would end any session on $vm, restore checkpoint 'clean' and wait for the desktop. $(if ($snapshot.Count) { "'clean' is from $($snapshot[0].CreationTime)" } else { "There is no 'clean' checkpoint yet." })"
         return 0

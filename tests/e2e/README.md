@@ -35,7 +35,7 @@ The summary line counts both kinds.
 ## The Flare VMs (`vm.ps1`)
 
 One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VMs `HSFACTORY` and
-`HSFACTORY2`. Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. It elevates itself
+`HSFACTORY2`. Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
 
 | Do this | Command |
@@ -58,7 +58,7 @@ lost on `install`.
 A session belongs to the checkout that started it. Another checkout can't stop or drive it.
 
 Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need `ANTHROPIC_API_KEY` in the shell or `.env`.
-Exit codes are in `Get-Help tests\e2e\vm.ps1`.
+Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
 
 ## How it drives Flare
 

@@ -18,7 +18,7 @@ function Get-AiEnv {
 function Invoke-Test($Cli) {
     $dir = Join-Path $script:Repo "tests\e2e\tests"
     $all = @(Get-ChildItem $dir -Filter *.ps1 | ForEach-Object BaseName)
-    $tests = @(if ($Cli.All) { $all } else { $Cli.Test })
+    $tests = @(if ($Cli.All) { $all } else { $Cli.Test | Select-Object -Unique })
     $unknown = @($tests | Where-Object { $all -notcontains $_ })
     if ($unknown.Count) { Note "vm: no such test: $($unknown -join ', ')"; return 201 }
     if ($Cli.NoAi) { $tests = @($tests | Where-Object { $_ -notlike "ai-*" }) }
@@ -45,8 +45,14 @@ function Invoke-Test($Cli) {
             if ($workers.Count -ge $want) { break }
             if (Lock-Vm $n $PID) { Remove-Item (Get-StatePath $n) -ErrorAction SilentlyContinue; $workers += [pscustomobject]@{ Vm = $n; Session = $null; Job = $null; Test = $null; Done = $false } }
         }
-        if (-not $workers.Count) { Unusable "$($names -join ' and ') in use (vm.ps1 status)" }
+        if (-not $workers.Count) { Unusable "$($names -join ' and ') in use (vm.ps1 status). Not run: $($tests -join ', ')" }
         if ($workers.Count -lt $want) { Say "only $($workers.Count) VM free ($($workers[0].Vm))" }
+
+        # With -Out used before, an earlier run's results must not be read as this one's.
+        foreach ($old in @($tests) + "results.json") {
+            $p = Join-Path $out $old
+            if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
+        }
 
         $manifest = Get-TreeManifest
         $buildId = Get-BuildId $manifest
@@ -80,7 +86,8 @@ function Invoke-Test($Cli) {
                             $local = Join-Path $out $t
                             New-Item -ItemType Directory -Force $local | Out-Null
                             Set-Content (Join-Path $local "run.log") ($r.Out + $r.Err) -Encoding UTF8
-                            if (Invoke-Command -Session $w.Session -ArgumentList "$script:Guest\out\$t" { param($d) Test-Path $d }) {
+                            # A job that died early leaves no folder, or an empty one: that is the test's fault, not the VM's.
+                            if (Invoke-Command -Session $w.Session -ArgumentList "$script:Guest\out\$t" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
                                 Copy-Item "$script:Guest\out\$t\*" -Destination $local -FromSession $w.Session -Recurse -Force
                             }
                             $w.Test = $null
@@ -90,7 +97,7 @@ function Invoke-Test($Cli) {
                                 $row | Add-Member vm $w.Vm
                             }
                             else {
-                                $row = [pscustomobject]@{ test = $t; passed = $false; kind = "vm"; seconds = [int]((Get-Date) - $w.Started).TotalSeconds; error = "no results.json (exit $($r.Code)): $(($r.Out + $r.Err) -replace '\s+', ' ')"; vm = $w.Vm }
+                                $row = [pscustomobject]@{ test = $t; passed = $false; kind = "no-result"; seconds = [int]((Get-Date) - $w.Started).TotalSeconds; error = "no results.json (exit $($r.Code)): $(($r.Out + $r.Err) -replace '\s+', ' ')"; vm = $w.Vm }
                             }
                             $rows.Add($row)
                             ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
@@ -127,7 +134,13 @@ function Invoke-Test($Cli) {
         }
     }
 
-    $failed = @($rows | Where-Object { -not $_.passed }).Count
-    Say ("{0} passed, {1} failed, {2} not run, {3:N1} minutes. {4}\results.json" -f ($rows.Count - $failed), $failed, $queue.Count, $total.Elapsed.TotalMinutes, $out)
-    if ($queue.Count) { Note "vm: not run: $($queue.ToArray() -join ', ')"; 200 } else { $failed }
+    foreach ($t in $queue.ToArray()) {
+        $rows.Add([pscustomobject]@{ test = $t; passed = $false; kind = "not-run"; seconds = 0; error = "no VM could run it: $($broken -join ' | ')"; vm = $null })
+    }
+    ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
+    $o = Get-TestOutcome $rows.ToArray()
+    Say ("{0} passed, {1} failed, {2} not run, {3:N1} minutes. {4}\results.json" -f $o.Passed, $o.Failed, $o.NotRun.Count, $total.Elapsed.TotalMinutes, $out)
+    foreach ($b in $broken) { Note "vm: unusable: $b" }
+    if ($o.NotRun.Count) { Note "vm: not run: $($o.NotRun -join ', ')" }
+    $o.Code
 }

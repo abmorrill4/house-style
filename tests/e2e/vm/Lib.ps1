@@ -8,6 +8,7 @@ function Test-VmArgs($Cli) {
     if ($Cli.VM -and $script:VmNames -notcontains $Cli.VM) { return "unknown VM '$($Cli.VM)'. VMs: $($script:VmNames -join ', ')" }
     if (-not $Cli.VM -and "run", "shot", "ui", "install", "open", "stop", "checkpoint", "reset" -contains $verb) { return "$verb needs -VM" }
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
+    if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
     switch ($verb) {
         "run" {
             if (-not $Cli.Command -eq -not $Cli.File) { return "run needs -Command or -File (one of them)" }
@@ -45,13 +46,38 @@ function ConvertFrom-Rgb565([byte[]]$Bytes, [int]$Width, [int]$Height, [string]$
     finally { $bmp.Dispose() }
 }
 
-# A lock file holds the PID of the process that owns the VM. A dead PID is a stale lock.
+# Elevated, or able to use Hyper-V as it is (Hyper-V Administrators). Asking Hyper-V is the only honest test.
+function Test-HyperVAccess([string[]]$Names = $script:VmNames) {
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    if (([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { return $true }
+    try { [bool]@(Get-VM -Name $Names -ErrorAction Stop).Count } catch { $false }
+}
+
+# When a process started, in UTC ticks; 0 when it is gone. CIM answers for processes this user may not open.
+function Get-ProcessStart([int]$Id) {
+    $p = Get-Process -Id $Id -ErrorAction SilentlyContinue
+    if (-not $p) { return [long]0 }
+    try { return $p.StartTime.ToUniversalTime().Ticks } catch { }
+    $c = Get-CimInstance Win32_Process -Filter "ProcessId=$Id" -ErrorAction SilentlyContinue
+    if ($c) { $c.CreationDate.ToUniversalTime().Ticks } else { [long]0 }
+}
+
+# A lock file holds "PID start-ticks" of the process that owns the VM. A dead PID, or one that now belongs to a process
+# started at another time (reused after a reboot), is a stale lock.
 function Get-VmLock([string]$Vm, [string]$Dir = $script:LockDir) {
     $f = Join-Path $Dir "$Vm.lock"
     if (-not (Test-Path $f)) { return $null }
-    $owner = 0
-    try { [void][int]::TryParse("$(Get-Content $f -Raw)".Trim(), [ref]$owner) } catch { }
-    [pscustomobject]@{ Path = $f; Owner = $owner; Alive = [bool]($owner -and (Get-Process -Id $owner -ErrorAction SilentlyContinue)) }
+    $owner = 0; $stamp = [long]0
+    try {
+        $parts = -split "$(Get-Content $f -Raw)"
+        [void][int]::TryParse($parts[0], [ref]$owner)
+        if ($parts.Count -gt 1) { [void][long]::TryParse($parts[1], [ref]$stamp) }
+    }
+    catch { }
+    $started = if ($owner) { Get-ProcessStart $owner } else { [long]0 }
+    # A second of slack: the two ways of asking round differently. A lock with no time is judged by its PID.
+    $alive = [bool]($started -and (-not $stamp -or [Math]::Abs($started - $stamp) -lt [TimeSpan]::TicksPerSecond))
+    [pscustomobject]@{ Path = $f; Owner = $owner; Alive = $alive }
 }
 
 # True when the VM is now locked by $Owner; false when a live process holds it.
@@ -64,7 +90,7 @@ function Lock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
     }
     try {
         $s = [IO.File]::Open((Join-Path $Dir "$Vm.lock"), "CreateNew", "Write", "Read")
-        try { $b = [Text.Encoding]::ASCII.GetBytes("$Owner"); $s.Write($b, 0, $b.Length) } finally { $s.Dispose() }
+        try { $b = [Text.Encoding]::ASCII.GetBytes("$Owner $(Get-ProcessStart $Owner)"); $s.Write($b, 0, $b.Length) } finally { $s.Dispose() }
         $true
     }
     catch [IO.IOException] { $false }
@@ -74,6 +100,24 @@ function Lock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
 function Unlock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
     $lock = Get-VmLock $Vm $Dir
     if ($lock -and ($lock.Owner -eq $Owner -or -not $lock.Alive)) { Remove-Item $lock.Path -Force -ErrorAction SilentlyContinue }
+}
+
+# The one checkpoint 'clean' among $Snapshots, or nothing. Two would leave reset guessing.
+function Select-CleanCheckpoint([string]$Vm, $Snapshots) {
+    $clean = @($Snapshots | Where-Object { $_ -and $_.Name -eq "clean" })
+    if ($clean.Count -gt 1) {
+        Unusable "$Vm has $($clean.Count) checkpoints named 'clean' (from $(@($clean | ForEach-Object CreationTime) -join ', ')): delete all but one in Hyper-V Manager, or take a new one (vm.ps1 checkpoint -VM $Vm replaces them all)"
+    }
+    if ($clean.Count) { $clean[0] }
+}
+
+# What a test run's rows amount to. A test that produced no result, or whose Flare never came up, did not run: it is
+# never a pass, and it makes the exit code 200.
+function Get-TestOutcome($Rows) {
+    $notRun = @($Rows | Where-Object { -not $_.passed -and "not-run", "no-result", "vm", "preflight" -contains $_.kind })
+    $passed = @($Rows | Where-Object { $_.passed }).Count
+    $failed = @($Rows).Count - $passed - $notRun.Count
+    [pscustomobject]@{ Passed = $passed; Failed = $failed; NotRun = @($notRun | ForEach-Object test); Code = $(if ($notRun.Count) { 200 } else { $failed }) }
 }
 
 # What goes to the guest: the tree without what a build and the live tests never read.

@@ -5,7 +5,7 @@ $entry = Join-Path $here "..\vm.ps1"
 
 function New-Cli([hashtable]$Set) {
     $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
-        Text = ""; Keys = ""; At = ""; Test = @(); All = $false }
+        Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false }
     foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
     $c
 }
@@ -90,5 +90,75 @@ Describe "What is shipped to the guest" {
         $d = Get-ManifestDelta @{ a = "1"; b = "2"; c = "3" } @{ a = "1"; b = "9"; d = "4" }
         (($d.Changed | Sort-Object) -join ",") | Should Be "b,d"
         ($d.Removed -join ",") | Should Be "c"
+    }
+}
+
+Describe "-WhatIf" {
+    It "is refused by the verbs that would ignore it" {
+        foreach ($v in "stop", "install", "shot", "run", "start", "status", "test") {
+            Test-VmArgs (New-Cli @{ Verb = $v; VM = "HSFACTORY"; Command = "x"; Test = @("toast"); WhatIf = $true }) | Should Match "-WhatIf only works"
+        }
+        foreach ($v in "checkpoint", "reset") { Test-VmArgs (New-Cli @{ Verb = $v; VM = "HSFACTORY"; WhatIf = $true }) | Should BeNullOrEmpty }
+    }
+    It "exits 201 from the entry script" {
+        $out = cmd /c "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$entry`" stop -VM HSFACTORY -WhatIf 2>&1"
+        $LASTEXITCODE | Should Be 201
+        "$out" | Should Match "-WhatIf only works"
+    }
+}
+
+Describe "Guest script arguments" {
+    It "arrive as they were, whatever quotes they hold" {
+        InModuleScope Vm {
+            # The ASCII quotes and the four curly ones PowerShell 5.1 also ends a single-quoted string at.
+            $text = "it's $([char]0x2018)a$([char]0x2019) $([char]0x201A)b$([char]0x201B) `"c`" `$(throw 'ran') " + '`n'
+            $code = Get-GuestCall "ui" @{ action = "type"; text = $text }
+            $first = ($code -split "`n")[0]
+            $a = $null
+            . ([scriptblock]::Create($first))
+            $a.text | Should BeExactly $text
+            $errors = $null
+            $null = [Management.Automation.Language.Parser]::ParseInput($code, [ref]$null, [ref]$errors)
+            @($errors).Count | Should Be 0
+        }
+    }
+}
+
+Describe "The checkpoint 'clean'" {
+    $one = [pscustomobject]@{ Name = "clean"; CreationTime = "a" }
+    $other = [pscustomobject]@{ Name = "clean-new"; CreationTime = "b" }
+    It "is the one of that name, and two are refused" {
+        (Select-CleanCheckpoint "A" @($other, $one)).CreationTime | Should Be "a"
+        Select-CleanCheckpoint "A" @($other) | Should BeNullOrEmpty
+        Select-CleanCheckpoint "A" $null | Should BeNullOrEmpty   # a VM with no checkpoint at all
+        { Select-CleanCheckpoint "A" @($one, $one) } | Should Throw "2 checkpoints named 'clean'"
+    }
+}
+
+Describe "A test run's outcome" {
+    function Row($test, $passed, $kind) { [pscustomobject]@{ test = $test; passed = $passed; kind = $kind } }
+    It "counts failures when every test ran" {
+        (Get-TestOutcome @((Row "a" $true $null), (Row "b" $false "test"))).Code | Should Be 1
+        (Get-TestOutcome @((Row "a" $true $null))).Code | Should Be 0
+    }
+    It "is 200 and names the tests when any did not run, the rest passing or not" {
+        foreach ($kind in "not-run", "no-result", "vm", "preflight") {
+            $o = Get-TestOutcome @((Row "a" $true $null), (Row "b" $false $kind))
+            $o.Code | Should Be 200
+            $o.Passed | Should Be 1
+            ($o.NotRun -join ",") | Should Be "b"
+        }
+    }
+}
+
+Describe "A lock after a reboot" {
+    It "is stale when its PID now belongs to a process started at another time" {
+        $d = Join-Path $TestDrive "reused"
+        New-Item -ItemType Directory -Force $d | Out-Null
+        $start = (Get-Process -Id $PID).StartTime.ToUniversalTime().Ticks
+        Set-Content (Join-Path $d "A.lock") "$PID $($start - [TimeSpan]::TicksPerDay)"
+        (Get-VmLock "A" $d).Alive | Should Be $false
+        Lock-Vm "A" $PID $d | Should Be $true
+        (Get-VmLock "A" $d).Alive | Should Be $true
     }
 }
