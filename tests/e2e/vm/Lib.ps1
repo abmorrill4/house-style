@@ -113,6 +113,18 @@ function Select-CleanCheckpoint([string]$Vm, $Snapshots) {
     if ($clean.Count) { $clean[0] }
 }
 
+# What to do with the checkpoints before using them. A 'checkpoint' that died after removing 'clean' and before the
+# rename left the only good one as 'clean-new': that one becomes 'clean'. Any other 'clean-new' is a leftover.
+function Get-CheckpointRepair($Snapshots) {
+    $new = @($Snapshots | Where-Object { $_ -and $_.Name -eq "clean-new" } | Sort-Object CreationTime -Descending)
+    $promote = $null
+    if ($new.Count -and -not @($Snapshots | Where-Object { $_ -and $_.Name -eq "clean" }).Count) {
+        $promote = $new[0]
+        $new = @($new | Select-Object -Skip 1)
+    }
+    @{ Promote = $promote; Remove = $new }
+}
+
 # What a test run's rows amount to. A test that produced no result, or whose Flare never came up, did not run: it is
 # never a pass, and it makes the exit code 200.
 function Get-TestOutcome($Rows) {

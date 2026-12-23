@@ -30,10 +30,6 @@ foreach ($i in 1..60) {
 }
 if ($a.install) { $null = & "$Tree\scripts\install-plugin.ps1" -NoBuild }
 
-# One watcher for the session: it dismisses Flare's update notice whenever Flare shows it.
-if (-not (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like "*dismiss-update.ps1*" })) {
-    Start-Process powershell.exe -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Tree\tests\e2e\vm\guest\dismiss-update.ps1`""
-}
 # Every run folder is noted for cleanup, the one of a start that fails too.
 $before = @(Get-ChildItem C:\HouseStyle\e2e -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName)
 try { $new = Start-FlareE2E -Fixture $fixture -Force }
