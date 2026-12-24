@@ -6,7 +6,7 @@
 .DESCRIPTION
   Offline, no key. Fails (exit 1) on: a new false positive on a clean/exempt label, fewer lint true positives, a layer's
   precision or recall down more than 0.5 point, a rule with support 10+ down more than 5 points, more wrong-rule findings,
-  lower label coverage. Prints per-rule and per-context deltas either way.
+  lower label coverage, more findings the bench can't place, or any file that failed to lint. Prints per-rule and per-context deltas either way.
 
   Pull request checks (GITHUB_EVENT_NAME=pull_request; PR_LABELS = comma separated label names, PR_BODY = description):
     - the baseline file changed        -> label 'baseline-change' and every changed rule row named in the PR body

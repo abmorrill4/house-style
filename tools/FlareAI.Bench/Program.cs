@@ -417,6 +417,14 @@ namespace FlareAI.Bench
                 Console.WriteLine("  " + kv.Key.PadRight(10) + " TP " + kv.Value.Tp + "/" + kv.Value.ScoredFindings + " scored (precision " + kv.Value.Precision.ToString("P1") + "), detected " + kv.Value.Detected + "/" + kv.Value.Support);
 
             var baseline = _o.Baseline ?? Path.Combine(repo, "tests", "baselines", "bench-lint.json");
+            // A file that threw contributed no findings at all, so its false positives are missing from the score:
+            // such a run is neither a baseline nor a pass.
+            if (_errors.Count > 0 && (_o.Check || _o.UpdateBaseline))
+            {
+                Console.Error.WriteLine(_errors.Count + " file(s) failed, so the run is incomplete: no baseline written and no gate verdict.");
+                foreach (var e in _errors.Take(10)) Console.Error.WriteLine("  " + e);
+                return 1;
+            }
             if (_o.UpdateBaseline)
             {
                 var old = File.Exists(baseline) ? JObject.Parse(File.ReadAllText(baseline)) : null;
