@@ -22,7 +22,7 @@
         "Text": "Toggling the setting turns on Wi-Fi.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -52,7 +52,7 @@
         "Text": "To copy, press Ctrl+C.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -61,7 +61,7 @@
         "Text": "Ctrl",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -70,7 +70,7 @@
       {
         "Source": "use",
         "Text": "Control",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   },
@@ -97,7 +97,7 @@
         "Text": "To save, press Control+s.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -127,7 +127,7 @@
         "Text": "To copy, press Ctrl+C (⌘+C).",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -157,7 +157,7 @@
         "Text": "Press Control + V.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -187,7 +187,7 @@
         "Text": "Press Shift+Control+?.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }

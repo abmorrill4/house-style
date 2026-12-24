@@ -21,7 +21,7 @@
         "Source": "example",
         "Text": "Wait 5 - 10 minutes before you retry.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -50,7 +50,7 @@
         "Source": "example",
         "Text": "Maintenance starts at 10 AM PST.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -79,7 +79,7 @@
         "Source": "example",
         "Text": "She was hired in January, 2017.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -108,7 +108,7 @@
         "Source": "example",
         "Text": "The January 19, 2017 release of the API added new methods.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -137,7 +137,7 @@
         "Source": "example",
         "Text": "The release shipped on 12/02/2017.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -166,7 +166,7 @@
         "Source": "example",
         "Text": "Changes are released in the Fall of each year.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -195,7 +195,7 @@
         "Source": "example",
         "Text": "The backup runs at 3:45 pm.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -224,7 +224,7 @@
         "Source": "example",
         "Text": "Mon., Sep. 3, 2018",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -253,7 +253,7 @@
         "Source": "example",
         "Text": "The backup runs at 3:45PM.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -282,7 +282,7 @@
         "Source": "example",
         "Text": "Mon, September 3, 2018",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -311,7 +311,7 @@
         "Source": "example",
         "Text": "The job runs at 3:00 PM.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }

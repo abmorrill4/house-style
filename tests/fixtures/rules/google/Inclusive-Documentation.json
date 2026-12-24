@@ -19,7 +19,7 @@
         "Source": "example",
         "Text": "Build AI that benefits mankind.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -27,7 +27,7 @@
         "Source": "avoid",
         "Text": "mankind",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -50,7 +50,7 @@
       {
         "Source": "use",
         "Text": "Humanity",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   },
@@ -75,7 +75,7 @@
         "Source": "example",
         "Text": "Before launch, give everything a final sanity-check.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -83,7 +83,7 @@
         "Source": "avoid",
         "Text": "blind eye",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -149,7 +149,7 @@
         "Text": "Hover over File, and hit New.",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -158,7 +158,7 @@
         "Text": "Hover over",
         "Expect": {
           "any": "ui-b, ui-span",
-          "clean": "code-inline, pre, kbd",
+          "clean": "code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -174,7 +174,7 @@
       {
         "Source": "use",
         "Text": "Point to, point to",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   },
@@ -203,7 +203,7 @@
         "Source": "example",
         "Text": "Simply open the configuration file to quickly add your custom key.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -211,7 +211,7 @@
         "Source": "avoid",
         "Text": "simply",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -296,7 +296,7 @@
         "Source": "example",
         "Text": "This feature helps the elderly read small text.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -304,7 +304,7 @@
         "Source": "avoid",
         "Text": "the elderly",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -369,7 +369,7 @@
       {
         "Source": "use",
         "Text": "Older adults",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   },
@@ -393,7 +393,7 @@
         "Source": "example",
         "Text": "For example, avoid terms such as blacklist and native feature, and don't use terms like first-class citizen, even though such terms might still be widely used.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -401,7 +401,7 @@
         "Source": "avoid",
         "Text": "native feature",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -442,7 +442,7 @@
         "Source": "example",
         "Text": "The app helps users who are wheelchair-bound find accessible routes.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -450,7 +450,7 @@
         "Source": "avoid",
         "Text": "wheelchair-bound",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -493,7 +493,7 @@
         "Source": "example",
         "Text": "These settings help users who are differently abled.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -501,7 +501,7 @@
         "Source": "avoid",
         "Text": "physically challenged",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },

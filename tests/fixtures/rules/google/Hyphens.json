@@ -21,7 +21,7 @@
         "Source": "example",
         "Text": "Publicly-available implementations",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -50,7 +50,7 @@
         "Source": "example",
         "Text": "Attach a 200-GB disk to the instance.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -79,7 +79,7 @@
         "Source": "example",
         "Text": "Upload 8–20 files.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -108,7 +108,7 @@
         "Source": "example",
         "Text": "The app is fast - and secure.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -137,7 +137,7 @@
         "Source": "example",
         "Text": "Upload from 8-20 files.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }

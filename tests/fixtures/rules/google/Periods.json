@@ -19,7 +19,7 @@
         "Source": "example",
         "Text": "Save the file.  Then close the editor.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -48,7 +48,7 @@
         "Source": "example",
         "Text": "See the policy at http://www.example.com/privacy/ .",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -75,7 +75,7 @@
         "Source": "example",
         "Text": "Children always ask \"Why?\".",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }
@@ -104,7 +104,7 @@
         "Source": "example",
         "Text": "Configure the network.",
         "Expect": {
-          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "heading-h2, heading-h4"
         }
       }

@@ -133,6 +133,142 @@ namespace FlareAI.Core.Tests
             Assert.Contains(signOn, RulesOn(e, "<p>See <a href=\"x.htm\">configure sign-on</a>.</p>", "sign-on"));
         }
 
+        [Theory]
+        [InlineData("<blockquote><p>Please utilize the tool.</p></blockquote>")]
+        [InlineData("<blockquote>Please utilize the tool.</blockquote>")]
+        [InlineData("<blockquote><ul><li>Please utilize the tool.</li></ul></blockquote>")]
+        [InlineData("<p>The vendor says <q>Please utilize the tool.</q></p>")]
+        public void WordRules_LeaveQuotedTextAlone(string body)
+        {
+            var e = Bundled();
+            Assert.Empty(RulesOn(e, body, "utilize"));
+            Assert.Empty(RulesOn(e, body, "Please"));
+        }
+
+        [Fact]
+        public void WordRules_StillFireAroundAQuotation()
+        {
+            var e = Bundled();
+            Assert.NotEmpty(RulesOn(e, "<p>Please utilize the tool. The vendor says <q>it works</q>.</p>", "utilize"));
+            Assert.NotEmpty(RulesOn(e, "<blockquote><p>A quotation.</p></blockquote><p>Please utilize the tool.</p>", "utilize"));
+        }
+
+        [Theory]
+        [InlineData(@"See https://example.com/r/Acme Hub for details.")]
+        [InlineData(@"The file is $HOME/.config/Acme Hub/app.cfg.")]
+        [InlineData(@"The file is %APPDATA%\Acme Hub\app.cfg.")]
+        [InlineData(@"https://example.com/Acme Hub/docs")]
+        [InlineData(@"(see https://a.b/Acme Hub)")]
+        [InlineData(@"file:///C:/Acme Hub/a")]
+        [InlineData(@"C:\Program Files\Acme Hub\bin")]
+        [InlineData(@"C:\Program Files\Acme Hub")]
+        [InlineData(@"C:\Program Files\My company\Acme Hub")]
+        [InlineData(@"C:\Program Files (x86)\Acme Hub")]
+        [InlineData(@"%APPDATA%\Acme Hub\settings")]
+        [InlineData(@"$HOME/.config/Acme Hub/")]
+        [InlineData(@"$env:APPDATA\Acme Hub")]
+        [InlineData(@"~/Acme Hub")]
+        [InlineData(@"\\server\share\Acme Hub")]
+        [InlineData(@"/opt/Acme Hub")]
+        [InlineData(@"See www.example.com/Acme Hub now.")]
+        public void VariableValue_InsideAUrlOrPath_IsNotFlagged(string text)
+        {
+            Assert.DoesNotContain(VariableHits(text), h => h.Variable != null);
+        }
+
+        [Theory]
+        [InlineData(@"Open Acme Hub now.")]
+        [InlineData(@"Open Acme Hub.")]
+        [InlineData(@"Use the web and/or Acme Hub.")]
+        [InlineData(@"See https://example.com/help in Acme Hub.")]
+        [InlineData(@"Choose Acme Hub / Settings.")]
+        [InlineData(@"Go to http://example.com Acme Hub is there.")]
+        [InlineData(@"Download it from www.example.com Acme Hub then starts.")]
+        [InlineData(@"http://x/y Acme Hub")]
+        [InlineData(@"At https://portal.example.com Users Open Acme Hub")]
+        [InlineData(@"See https://x.y/a 2 Acme Hub servers")]
+        [InlineData(@"Visit http://x.com (Acme Hub) today")]
+        [InlineData(@"See https://x.com) Acme Hub")]
+        [InlineData(@"C:\Temp Acme Hub is installed")]
+        [InlineData(@"By default, C:\Data Acme Hub stores files.")]
+        [InlineData(@"""C:\Temp"" Acme Hub")]
+        [InlineData(@"Paths under C:\ Acme Hub uses")]
+        [InlineData(@"Run /help In Acme Hub")]
+        [InlineData(@"$5/Acme Hub")]
+        [InlineData(@"and /or Acme Hub")]
+        [InlineData(@"and/or Acme Hub")]
+        [InlineData(@"TCP/IP and Acme Hub")]
+        [InlineData(@"see Acme Hub/")]
+        [InlineData(@"(Acme Hub)")]
+        [InlineData(@"Acme Hub/Acme Relay integration")]
+        [InlineData(@"Use Acme Hub/Acme Relay.")]
+        [InlineData(@"The Acme Relay/Acme Hub pair")]
+        [InlineData(@"Install/Acme Hub")]
+        [InlineData(@"Windows/Acme Hub")]
+        [InlineData(@"Acme Hub/ Acme Relay")]
+        [InlineData(@"Content\Resources\Acme Hub")]
+        [InlineData(@"/opt/My Acme Hub")]
+        [InlineData(@"See [Hub](https://example.com/team/Web-Acme Hub).")]
+        public void VariableValue_InProse_IsFlagged(string text)
+        {
+            Assert.Contains(VariableHits(text), h => h.Variable == "General.ProductName");
+        }
+
+        private IList<LintHit> VariableHits(string text)
+        {
+            var root = Path.Combine(_temp, "vars");
+            Directory.CreateDirectory(Path.Combine(root, @"Project\VariableSets"));
+            File.WriteAllText(Path.Combine(root, "vars.flprj"), "<CatapultProject />");
+            File.WriteAllText(Path.Combine(root, @"Project\VariableSets\General.flvar"), "<CatapultVariableSet><Variable Name=\"ProductName\">Acme Hub</Variable></CatapultVariableSet>");
+            return Bundled().Lint(new[] { text }, null, root);
+        }
+
+        [Fact]
+        public void GlossaryAcronyms_DontFlagTheOrdinaryWord_OtherTermsStillFlagCapitals()
+        {
+            var root = Path.Combine(_temp, "glossary");
+            Directory.CreateDirectory(Path.Combine(root, @"Project\Glossaries"));
+            File.WriteAllText(Path.Combine(root, "glossary.flprj"), "<CatapultProject />");
+            File.WriteAllText(Path.Combine(root, @"Project\Glossaries\Main.flglo"), "<CatapultGlossary><GlossaryEntry><Terms><Term>REST</Term></Terms></GlossaryEntry><GlossaryEntry><Terms><Term>sync client</Term></Terms></GlossaryEntry></CatapultGlossary>");
+            var hits = Bundled().Lint(new[] { "The rest is loaded later. Rest the device.", "Install the Sync Client." }, null, root);
+            Assert.DoesNotContain(hits, h => h.Replacement == "REST");
+            Assert.Contains(hits, h => h.Match == "Sync Client" && h.Replacement == "sync client");
+        }
+
+        [Fact]
+        public void AiReview_DropsFindingsOnQuotedText()
+        {
+            // The model flags "utilize" in every run it can name.
+            var answer = "{\"findings\":[" + string.Join(",", Enumerable.Range(1, 8).Select(i => "{\"run_id\":\"r" + i + "\",\"excerpt\":\"utilize\",\"rule_id\":\"general\",\"rule\":\"Plain words\",\"severity\":\"suggestion\",\"replacement\":\"use\",\"why\":\"Plainer.\"}").ToArray()) + "]}";
+            var runner = new ActionRunner(new FakeLlmClient(r => answer), new PromptBuilder(null), 1024, Bundled());
+            var blocks = Blocks("<blockquote><p>You can utilize the old form.</p></blockquote><p>The notice says <q>you can utilize it</q> today.</p><p>You can utilize the new form.</p>");
+
+            var found = runner.Review(blocks, new List<StyleFinding>());
+
+            Assert.NotEmpty(found);
+            Assert.All(found, f => Assert.Equal("You can utilize the new form.", f.Block.InnerText));
+        }
+
+        [Theory]
+        [InlineData("<blockquote><p>You can utilize the old form.</p></blockquote><p>You can utilize the new form.</p>")]
+        [InlineData("<div><blockquote><p>You can utilize the old form.</p></blockquote><p>You can utilize the new form.</p></div>")]
+        [InlineData("<p><q>You can utilize the old form.</q></p><p>You can utilize the new form.</p>")]
+        public void ATextFinding_IsNeverLocatedInAQuotation(string body)
+        {
+            var blocks = Blocks(body);
+            var runner = new ActionRunner(new FakeLlmClient(r => "[]"), new PromptBuilder(null), 1024, Bundled());
+            var lint = runner.Lint(blocks).First(f => f.Excerpt == "utilize");
+            lint.Block = null;   // as a project report keeps it
+
+            foreach (var source in new[] { "lint", "ai" })
+            {
+                lint.Source = source;
+                XmlText run; int start;
+                Assert.True(FindingLocator.TryLocate(blocks[0].OwnerDocument, lint, out run, out start));
+                Assert.Equal("You can utilize the new form.", run.Value);
+            }
+        }
+
         [Fact]
         public void UnknownContext_LintsAsBefore()
         {

@@ -1,8 +1,8 @@
 {
-  "GuideStamp": "d34c8997bf437cf3414ecf66684de733e8140154",
-  "Rules": 453,
+  "GuideStamp": "36d7ae3034d7bd9db1646edfa78cf812423ff648",
+  "Rules": 454,
   "MarkupOnlyRules": 0,
-  "BadCases": 1762,
+  "BadCases": 1763,
   "GoodCases": 223,
   "Contexts": [
     "paragraph",
@@ -24,7 +24,9 @@
     "ui-span",
     "code-inline",
     "pre",
-    "kbd"
+    "kbd",
+    "blockquote",
+    "q-span"
   ],
   "Files": [
     "company/Claims.json",

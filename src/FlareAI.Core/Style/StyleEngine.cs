@@ -754,6 +754,7 @@ namespace FlareAI.Core.Style
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
+                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -793,6 +794,35 @@ namespace FlareAI.Core.Style
         }
 
         private static readonly char[] LineBreaks = { '\r', '\n' };
+        // What can start a file path, matched at one position of a line.
+        private static readonly Regex PathRoot = new Regex(@"\G(?:(?<![A-Za-z])[A-Za-z]:[\\/]|(?<![A-Za-z0-9])\\\\|%\w+%|\$(?:env:)?\{?[A-Za-z])", RegexOptions.Compiled);
+        private static readonly Regex WebRoot = new Regex(@"\G(?:(?<=[A-Za-z]):\/\/|(?<![A-Za-z0-9])www\.)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private const string BeforeAToken = "([{<\"'“‘";
+        private const string EndsAClause = ".!?;:,)]}\"'”’";
+
+        /// <summary>
+        /// True when the text at <paramref name="start"/> is inside a web address or file path, which is typed as it really is
+        /// and can't hold a variable: a slash or backslash is directly before it, and further back on the line is where the
+        /// address or path starts. A web address has no spaces. A path's folder names can, but it ends where a clause does.
+        /// </summary>
+        private static bool InUrlOrPath(string text, int start)
+        {
+            if (start == 0 || !IsSeparator(text[start - 1])) return false;
+            var spaced = false;
+            for (var i = start - 1; i >= 0; i--)
+            {
+                if (WebRoot.Match(text, i).Success) return !spaced;
+                if (PathRoot.Match(text, i).Success) return true;
+                var startsToken = i == 0 || char.IsWhiteSpace(text[i - 1]) || BeforeAToken.IndexOf(text[i - 1]) >= 0;
+                if (startsToken && (IsSeparator(text[i]) || text[i] == '~' && IsSeparator(text[i + 1]))) return true;
+                if (!char.IsWhiteSpace(text[i])) continue;
+                spaced = true;
+                if (i > 0 && EndsAClause.IndexOf(text[i - 1]) >= 0) return false;
+            }
+            return false;
+        }
+
+        private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>
         private static string UseOf(LintRule r, int i)

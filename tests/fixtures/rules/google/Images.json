@@ -28,7 +28,7 @@
         "Source": "example",
         "Text": "As shown in the image above, the app has three services.",
         "Expect": {
-          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, table-cell, note, caption, variable-adjacent, conditional-span"
         }
       },
@@ -36,7 +36,7 @@
         "Source": "avoid",
         "Text": "the image above",
         "Expect": {
-          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, table-cell, note, caption, variable-adjacent, conditional-span"
         }
       },
@@ -121,7 +121,7 @@
         "Source": "example",
         "Text": "The services are as shown in Figure 1.",
         "Expect": {
-          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "heading-h2, heading-h4, table-header, dropdown-head, link-a, link-xref, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, table-cell, note, caption, variable-adjacent, conditional-span"
         }
       }
@@ -130,7 +130,7 @@
       {
         "Source": "use",
         "Text": "Figure",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   }

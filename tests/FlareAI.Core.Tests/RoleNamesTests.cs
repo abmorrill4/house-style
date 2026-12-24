@@ -30,7 +30,7 @@ namespace FlareAI.Core.Tests
 
         private static LintHit AudienceHit(StyleEngine e)
         {
-            return e.Lint(new[] { "Ask the user to sign in." }, new int[0], null).Single(h => h.RuleId == "company:plain-language/9");
+            return e.Lint(new[] { "The user can sign in." }, new int[0], null).Single(h => h.RuleId == "company:plain-language/9");
         }
 
         [Fact]

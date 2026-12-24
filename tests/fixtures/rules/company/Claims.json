@@ -8,7 +8,6 @@
     "Action": "flag",
     "Tags": [],
     "Avoid": [
-      "guaranteed",
       "coming soon",
       "free of charge",
       "in the next release"
@@ -22,37 +21,16 @@
         "Source": "example",
         "Text": "This is coming soon.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
       {
         "Source": "avoid",
-        "Text": "guaranteed",
-        "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
-          "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
-        }
-      },
-      {
-        "Source": "avoid-variant",
-        "Text": "Guaranteed",
-        "Expect": {
-          "fires": "paragraph"
-        }
-      },
-      {
-        "Source": "avoid-variant",
-        "Text": "GUARANTEED",
-        "Expect": {
-          "fires": "paragraph"
-        }
-      },
-      {
-        "Source": "avoid-variant",
         "Text": "coming soon",
         "Expect": {
-          "fires": "paragraph"
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
+          "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
       {
@@ -89,6 +67,54 @@
         "Expect": {
           "fires": "paragraph"
         }
+      },
+      {
+        "Source": "avoid-variant",
+        "Text": "in the next release",
+        "Expect": {
+          "fires": "paragraph"
+        }
+      },
+      {
+        "Source": "avoid-variant",
+        "Text": "In the next release",
+        "Expect": {
+          "fires": "paragraph"
+        }
+      },
+      {
+        "Source": "avoid-variant",
+        "Text": "IN THE NEXT RELEASE",
+        "Expect": {
+          "fires": "paragraph"
+        }
+      }
+    ],
+    "Good": []
+  },
+  {
+    "Id": "company:claims/4",
+    "Layer": "company",
+    "Page": "Claims",
+    "Row": 2,
+    "Severity": "warning",
+    "Action": "flag",
+    "Tags": [],
+    "Avoid": [
+      "(?i)(?<!(?:\\bnot|n['’]t|\\bcannot|\\bnever)\\s+(?:(?:be|been|always|necessarily)\\s+)*)\\bguaranteed\\b(?!\\s+to\\s+be\\b)"
+    ],
+    "Use": "",
+    "Example": "Delivery is guaranteed within one hour.",
+    "IgnoreCase": false,
+    "MarkupOnly": false,
+    "Bad": [
+      {
+        "Source": "example",
+        "Text": "Delivery is guaranteed within one hour.",
+        "Expect": {
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
+          "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
+        }
       }
     ],
     "Good": []
@@ -116,7 +142,7 @@
         "Source": "example",
         "Text": "The sync never fails.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },
@@ -124,7 +150,7 @@
         "Source": "avoid",
         "Text": "never fails",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       },

@@ -21,7 +21,7 @@
         "Source": "example",
         "Text": "(Optional) Type an arbitrary string.",
         "Expect": {
-          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "step, step-p"
         }
       }
@@ -30,7 +30,7 @@
       {
         "Source": "use",
         "Text": "Optional:",
-        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span"
+        "Contexts": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, blockquote, q-span"
       }
     ]
   },
@@ -56,7 +56,7 @@
         "Source": "example",
         "Text": "In the diagram below, ...",
         "Expect": {
-          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "step, step-p"
         }
       }
@@ -86,7 +86,7 @@
         "Source": "example",
         "Text": "Run the following command:...",
         "Expect": {
-          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "step, step-p"
         }
       }
@@ -115,7 +115,7 @@
         "Source": "example",
         "Text": "Press Ctrl+C, and then press Ctrl+V...",
         "Expect": {
-          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "step, step-p"
         }
       }

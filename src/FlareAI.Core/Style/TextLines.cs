@@ -187,6 +187,9 @@ namespace FlareAI.Core.Style
             return c;
         }
 
+        /// <summary>True when the text node is quoted text (in a blockquote or q), which no text finding may be about.</summary>
+        public static bool IsQuoted(XmlText text) { return ((LineOf(text.ParentNode) | InlineOf(text.ParentNode)) & TextContext.Quote) != 0; }
+
         /// <summary>The inline markup a text node's parent puts it in, up to its line element.</summary>
         public static TextContext InlineOf(XmlNode parent)
         {
