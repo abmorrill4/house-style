@@ -7,7 +7,7 @@ using FlareAI.Core.Editing;
 
 namespace FlareAI.Core.Style
 {
-    /// <summary>One piece of a line: an editable text run, the resolved value of a MadCap:variable, or a line break.</summary>
+    /// <summary>One piece of a line: an editable text run, the resolved value of a MadCap:variable, a line break, or a space between inline elements.</summary>
     public sealed class Segment
     {
         public XmlText Run { get; set; }
@@ -48,6 +48,8 @@ namespace FlareAI.Core.Style
     /// variables (resolved to their values) joins up; each list item, cell, and paragraph stays its own line.
     /// Same exclusions as <see cref="TextRuns"/>: pending deletions and opaque MadCap content.
     /// A br or hr stays inside its line as <see cref="TextLines.LineBreak"/>, which separates the text on each side.
+    /// Whitespace that a whitespace-preserving load keeps in its own node (the space in "&lt;i&gt;log&lt;/i&gt; &lt;i&gt;in&lt;/i&gt;") is
+    /// one space when a line has text on both sides of it. Anywhere else it is indentation between blocks, not text.
     /// Each line carries where it sits (step, list item, cell, note, …) and each segment the inline markup it is in
     /// (UI label, link text, …), so lint can honour a rule's Content scope.
     /// </summary>
@@ -89,6 +91,12 @@ namespace FlareAI.Core.Style
             {
                 if (line == null) { line = NewLine(n.ParentNode, false); lines.Add(line); }
                 Add(line, new Segment { Run = (XmlText)n, Text = n.Value, Context = InlineOf(n.ParentNode) });
+                return;
+            }
+            if (n.NodeType == XmlNodeType.Whitespace || n.NodeType == XmlNodeType.SignificantWhitespace)
+            {
+                // No run: a fix can't write into it. One space, as the page shows it, whatever the source indentation.
+                if (line != null) Add(line, new Segment { Text = " ", Context = InlineOf(n.ParentNode) });
                 return;
             }
             if (n.NodeType != XmlNodeType.Element || TrackedChanges.IsDeleted(n, removed)) return;
@@ -137,7 +145,10 @@ namespace FlareAI.Core.Style
 
         private static bool IsBreak(string name) { return name == "br" || name == "hr"; }
 
-        /// <summary>A break at the start or end of a line has no text on one side, so it separates nothing: dropped.</summary>
+        /// <summary>
+        /// A break or a space node separates the text on each side of it, so it is dropped where it has nothing to separate:
+        /// at the start or end of a line. A space node is also dropped beside whitespace that is already there.
+        /// </summary>
         private static void Settle(TextLine line)
         {
             var first = line.Segments.FindIndex(HasText);
@@ -145,10 +156,26 @@ namespace FlareAI.Core.Style
             var all = line.Segments;
             line.Segments = new List<Segment>();
             for (var i = 0; i < all.Count; i++)
-                if (!IsBreakSegment(all[i]) || (i > first && i < last)) Add(line, all[i]);
+            {
+                var s = all[i];
+                if ((IsBreakSegment(s) || IsSpaceSegment(s)) && (i < first || i > last)) continue;
+                if (IsSpaceSegment(s) && EndsInSpace(line)) continue;
+                var before = line.Segments.FindLastIndex(x => x.Text.Length > 0);
+                if (before >= 0 && IsSpaceSegment(line.Segments[before]) && s.Text.Length > 0 && char.IsWhiteSpace(s.Text[0]))
+                    line.Segments.RemoveAt(before);
+                Add(line, s);
+            }
         }
 
         private static bool IsBreakSegment(Segment s) { return s.Run == null && s.Variable == null && s.Text.Length == 1 && s.Text[0] == LineBreak; }
+
+        private static bool IsSpaceSegment(Segment s) { return s.Run == null && s.Variable == null && s.Text == " "; }
+
+        private static bool EndsInSpace(TextLine line)
+        {
+            var at = line.Segments.FindLastIndex(x => x.Text.Length > 0);
+            return at >= 0 && char.IsWhiteSpace(line.Segments[at].Text[line.Segments[at].Text.Length - 1]);
+        }
 
         private static bool HasText(Segment s) { return s.Text.Trim().Length > 0; }
 
