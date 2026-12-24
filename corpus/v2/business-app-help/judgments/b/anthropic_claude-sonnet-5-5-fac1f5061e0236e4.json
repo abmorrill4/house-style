@@ -1,0 +1,22 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 1362,
+    "output": 109,
+    "usd": 0.003814
+  },
+  "answers": [
+    {
+      "item": "258f5e0f4ee8319f",
+      "rule": "google:word-list/29",
+      "file": "Content/sales/sales-powerbi-sales-decomposition.htm",
+      "block": "/html/body/p[9]",
+      "start": 45,
+      "end": 51,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The flagged text is link text in a Related information list, most likely the title of another topic. A link title has to match the target topic's title, so the team shouldn't reword it here, and the text shown doesn't confirm what that target is called."
+    }
+  ]
+}

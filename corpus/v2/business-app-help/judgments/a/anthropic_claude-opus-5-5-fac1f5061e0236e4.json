@@ -1,0 +1,22 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1362,
+    "output": 255,
+    "usd": 0.010548
+  },
+  "answers": [
+    {
+      "item": "258f5e0f4ee8319f",
+      "rule": "google:word-list/29",
+      "file": "Content/sales/sales-powerbi-sales-decomposition.htm",
+      "block": "/html/body/p[9]",
+      "start": 45,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text names one of the team's own help topics, so its wording is the team's to change, and the hyphenated 'Ad-hoc' falls under the rule."
+    }
+  ]
+}
