@@ -185,6 +185,18 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void GlossaryAcronyms_DontFlagTheOrdinaryWord_OtherTermsStillFlagCapitals()
+        {
+            var root = Path.Combine(_temp, "glossary");
+            Directory.CreateDirectory(Path.Combine(root, @"Project\Glossaries"));
+            File.WriteAllText(Path.Combine(root, "glossary.flprj"), "<CatapultProject />");
+            File.WriteAllText(Path.Combine(root, @"Project\Glossaries\Main.flglo"), "<CatapultGlossary><GlossaryEntry><Terms><Term>REST</Term></Terms></GlossaryEntry><GlossaryEntry><Terms><Term>sync client</Term></Terms></GlossaryEntry></CatapultGlossary>");
+            var hits = Bundled().Lint(new[] { "The rest is loaded later. Rest the device.", "Install the Sync Client." }, null, root);
+            Assert.DoesNotContain(hits, h => h.Replacement == "REST");
+            Assert.Contains(hits, h => h.Match == "Sync Client" && h.Replacement == "sync client");
+        }
+
+        [Fact]
         public void UnknownContext_LintsAsBefore()
         {
             // MCP and callers that pass plain text: only Headings scoping applies, so a Steps row fires in any text.

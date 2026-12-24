@@ -450,6 +450,8 @@ namespace FlareAI.Core.Style
             foreach (var g in Glossary)
             {
                 var c = g.Term;
+                // An acronym in any other capitals is another word ("REST" and "the rest"), so it has no variants to flag.
+                if (!c.Any(char.IsLower)) continue;
                 foreach (var variant in new[] { TitleCase(c), c.ToUpperInvariant(), c.ToLowerInvariant() }.Distinct())
                     // Skip variants that differ only by a capital first letter: that is just a sentence start.
                     if (variant != c && variant.Length > 3 && UpperFirst(variant) != UpperFirst(c)) swaps[variant] = c;
