@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head />
+    <body>
+        <ul>
+            <li><a href="https://docs.flutter.dev/learn/pathway">Learn the fundamentals</a></li>
+            <li><a href="https://www.youtube.com/watch?v=b_sQ9bMltGU&amp;list=PLjxrf2q8roU23XGwz3Km7sQZFTdB996iG">Explore Flutter widgets</a></li>
+            <li><a href="https://docs.flutter.dev/reference/learning-resources">Check out samples</a></li>
+        </ul>
+    </body>
+</html>

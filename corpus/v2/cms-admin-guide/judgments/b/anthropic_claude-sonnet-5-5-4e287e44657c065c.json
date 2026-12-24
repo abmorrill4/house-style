@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6935,
+    "output": 868,
+    "usd": 0.02255
+  },
+  "answers": [
+    {
+      "item": "68cca8c45f6ab726",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[37]",
+      "start": 93,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose use of 'markdown' as the language name should be capitalized."
+    },
+    {
+      "item": "69bc51788fcb249d",
+      "rule": "google:pluralization/18",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 71,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'class(es)' is a plural in parentheses in the team's own prose, which the rule says to rewrite."
+    },
+    {
+      "item": "6a270183179bcbd5",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h5 follows an h3, skipping level 4."
+    },
+    {
+      "item": "6c7a99fbe364cf78",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 follows the h1 directly, skipping h2."
+    },
+    {
+      "item": "6ca969c79a027260",
+      "rule": "google:word-list/456",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[13]",
+      "start": 94,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose mention of the Markdown language in lowercase."
+    },
+    {
+      "item": "6cf86b874740c28e",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/p[4]",
+      "start": 15,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is used in the sense of making something feasible, so the rule applies."
+    },
+    {
+      "item": "6d6bef119df7a2ee",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/forbidden.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the instruction and should be deleted."
+    },
+    {
+      "item": "6e59424adb7a7912",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[6]",
+      "start": 302,
+      "end": 309,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily remembered' is filler wording that can be shortened to 'remembered'."
+    },
+    {
+      "item": "6e5cae1fc58d2d27",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[9]",
+      "start": 75,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's prose falls under the rule."
+    },
+    {
+      "item": "6e8d8e5f6265a213",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[5]",
+      "start": 34,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please ensure' is filler 'please' in the team's own prose."
+    },
+    {
+      "item": "6eefb23b3fd7767d",
+      "rule": "google:word-list/298",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[15]/td[2]",
+      "start": 48,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' in prose should be 'frontend'."
+    },
+    {
+      "item": "6f489c4bed396c7f",
+      "rule": "structure:AltText",
+      "file": "Content/troubleshooting/forbidden.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, which breaks the alt text rule."
+    },
+    {
+      "item": "6f552bcebca3f770",
+      "rule": "google:word-list/746",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 126,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' in prose should be 'web server'."
+    },
+    {
+      "item": "701b6eb9ce2dec54",
+      "rule": "google:word-list/432",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[138]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's say' is a contraction of 'let us' in the team's prose, so the rule applies."
+    },
+    {
+      "item": "70a61cc2905a6824",
+      "rule": "google:word-list/298",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[25]",
+      "start": 116,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front-end' in prose should be 'frontend'."
+    },
+    {
+      "item": "71bb4aae6c3ef2fc",
+      "rule": "google:word-list/456",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[2]/td[2]",
+      "start": 44,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose use of 'markdown' as the language name should be capitalized."
+    },
+    {
+      "item": "71eef5e8d0226898",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h4[33]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows an h2, skipping h3."
+    },
+    {
+      "item": "71fa6c4e3ee88f2f",
+      "rule": "google:word-list/432",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[8]",
+      "start": 271,
+      "end": 276,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Let's Encrypt' is a proper name of a service, not the contraction of 'let us'."
+    }
+  ]
+}

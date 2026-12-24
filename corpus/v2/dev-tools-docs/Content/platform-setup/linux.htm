@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up Linux development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up Linux development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for the Linux desktop platform.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-haven-t.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Set up tooling</h2>
+        <p>To run and debug desktop Flutter apps on Linux, download and install the prerequisite packages.</p>
+        <p>Using your preferred package manager or mechanism, install the latest versions of the following packages:</p>
+        <ul>
+            <li><code>clang</code></li>
+            <li><code>cmake</code></li>
+            <li><code>ninja-build</code></li>
+            <li><code>pkg-config</code></li>
+            <li><code>libgtk-3-dev</code></li>
+            <li><code>libstdc++-12-dev</code></li>
+        </ul>
+        <p>On Debian-based distros with <code>apt-get</code>, such as Ubuntu, install these packages using the following commands:</p>
+        <pre class="language-console">$ sudo apt-get update -y &amp;&amp; sudo apt-get upgrade -y
+$ sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev</pre>
+        <h2>Validate your setup</h2>
+        <ol>
+            <li><h3>Check for toolchain issues</h3> <p>To check for any issues with your Linux development setup, run the <code>flutter doctor</code> command in your preferred terminal:</p> <pre class="language-console">$ flutter doctor -v</pre> <p>If you see any errors or tasks to complete under the <b>Linux toolchain</b> section, complete and resolve them, then run <code>flutter doctor -v</code> again to verify any changes.</p></li>
+            <li><h3>Check for Linux devices</h3> <p>To ensure Flutter can find and connect to your Linux device correctly, run <code>flutter devices</code> in your preferred terminal:</p> <pre class="language-console">$ flutter devices</pre> <p>If you set everything up correctly, there should be at least one entry with the platform marked as <b>linux</b>.</p></li>
+            <li><h3>Troubleshoot setup issues</h3> <p>If you need help resolving any setup issues, check out <MadCap:xref href="../install/troubleshoot.htm">Install and setup troubleshooting</MadCap:xref>.</p> <p>If you still have issues or questions, reach out on one of the Flutter <a href="https://flutter.dev/community">community</a> channels.</p></li>
+        </ol>
+        <h2>Start developing for Linux</h2>
+        <p>Congratulations! Now that you've set up Linux desktop development for Flutter, you can continue your Flutter learning journey while testing on Linux or begin expanding integration with Linux.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="An outline of Flutter desktop support." />  </p>
+        <p>Build for Linux</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/platform-integration/linux/building">Build a Linux app</a></li>
+            <li><MadCap:xref href="../deployment/linux.htm">Release a Linux app</MadCap:xref></li>
+            <li><MadCap:xref href="../deployment/flavors-linux.htm">Set up app flavors</MadCap:xref></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/platform-channels">Write Linux-specific code</a></li>
+            <li><a href="https://pub.dev/packages?q=platform%3Alinux+is%3Aplugin">Flutter plugins for Linux</a></li>
+            <li><a href="https://github.com/ubuntu-flutter-community/yaru_tutorial">Design Ubuntu-themed apps</a></li>
+        </ul>
+    </body>
+</html>

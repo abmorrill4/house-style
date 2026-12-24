@@ -1,0 +1,87 @@
+{
+ "id": "cms-admin-guide",
+ "title": "Grav admin guide",
+ "description": "The classic Admin Panel guide of the Grav content management system, with the basics, content, troubleshooting and security chapters of the Grav 1.7 documentation. The source's real wording, with no planted defects. Product names are the source's own.",
+ "licence": {
+  "spdx": "MIT",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "Text from getgrav/grav-learn under the MIT licence (LICENSE). Changes: converted from Markdown to Flare XHTML, shortcodes resolved, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Grav documentation, version 1.7 (getgrav/grav-learn, pages/17)",
+   "url": "https://github.com/getgrav/grav-learn",
+   "commit": "171dfaad7ca3299812c0330a47243e3fedd38350",
+   "commitDate": "2026-12-21T16:45:32-07:00",
+   "retrieved": "2026-12-24",
+   "licence": "MIT",
+   "licenceFile": "LICENSE at the repository root of that commit",
+   "paths": [
+    "pages/17/{01.basics,02.content,05.admin-panel,11.troubleshooting,13.security}/**/{doc,chapter}.md"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Every page of pages/17 chapters 05.admin-panel, 01.basics, 02.content, 11.troubleshooting and 13.security with at least 500 characters of text, at most 60% code lines and 40% table rows (80% in the Admin Panel chapter).",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ },
+ "split": {
+  "rule": "FNV-1a 64-bit over the file path, modulo 100; 50 and above is test (about half of the files)",
+  "files": 61,
+  "testFiles": 27,
+  "topics": 58,
+  "testTopics": 27,
+  "test": [
+   "Content/admin-panel/accounts-users.htm",
+   "Content/admin-panel/dashboard-configuration-site.htm",
+   "Content/admin-panel/dashboard-configuration-system.htm",
+   "Content/admin-panel/faq.htm",
+   "Content/admin-panel/page-editor.htm",
+   "Content/admin-panel/page-options.htm",
+   "Content/admin-panel/page-security.htm",
+   "Content/admin-panel/page.htm",
+   "Content/admin-panel/plugins-options.htm",
+   "Content/admin-panel/security-2fa.htm",
+   "Content/basics/folder-structure.htm",
+   "Content/basics/grav-configuration.htm",
+   "Content/basics/updates.htm",
+   "Content/content/content-pages.htm",
+   "Content/content/linking.htm",
+   "Content/content/markdown.htm",
+   "Content/content/media.htm",
+   "Content/content/modular.htm",
+   "Content/content/routing.htm",
+   "Content/security/reports-2018-06-11.htm",
+   "Content/security/reports-report-template.htm",
+   "Content/security/users.htm",
+   "Content/troubleshooting/forbidden.htm",
+   "Content/troubleshooting/htaccess.htm",
+   "Content/troubleshooting/internal-server-error.htm",
+   "Content/troubleshooting/invalid-security-token.htm",
+   "Content/troubleshooting/server-error.htm"
+  ]
+ },
+ "counts": {
+  "topics": 58,
+  "snippetFiles": 3,
+  "snippetBlocks": 10,
+  "variables": 0,
+  "xrefs": 69,
+  "externalLinks": 277,
+  "dropDowns": 0,
+  "tables": 80,
+  "codeBlocks": 362,
+  "inlineCode": 1221,
+  "kbd": 0,
+  "noteParagraphs": 102,
+  "blockQuotes": 7,
+  "images": 154,
+  "imagesWithoutAlt": 11
+ },
+ "labels": {
+  "handLabels": 0
+ }
+}

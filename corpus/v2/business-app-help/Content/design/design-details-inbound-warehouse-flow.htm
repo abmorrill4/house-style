@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Design details: Inbound warehouse flow</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Design details: Inbound warehouse flow</h1>
+        <p>The inbound flow in a warehouse begins when items arrive in the warehouse of the company location, either received from external sources or from another company location. You can receive physical and non-inventory items. To learn more about receiving non-inventory items, go to <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-inbound-warehouse-flow#post-non-inventory-items">Post non-inventory items</a>.</p>
+        <p>In principle, the process of receiving inbound orders consists of two activities:</p>
+        <ul>
+            <li>Receive items at the dock, identify them, match them to a source document, and record the received quantity.</li>
+            <li>Put away items in stock, and record the place you put them.</li>
+        </ul>
+        <p>The source documents for inbound warehouse flow are:</p>
+        <ul>
+            <li>Purchase orders</li>
+            <li>Inbound transfer orders</li>
+            <li>Sales return orders</li>
+        </ul>
+        <p class="note">Production and assembly output also represent inbound source documents. Learn more about handling production and assembly output for internal processes at <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-internal-warehouse-flows">Design Details: Internal Warehouse Flows</a>.</p>
+        <p>In Business Central, you receive items and put them away using one of four methods, as described in the following table.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th>Inbound Process</th>
+                    <th>Require Receipts</th>
+                    <th>Require Put-aways</th>
+                    <th>Complexity Level (Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-warehouse-management">Warehouse Management Overview</a>)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A</td>
+                    <td>Post receipt and put-away from the order line</td>
+                    <td />
+                    <td />
+                    <td>No dedicated warehouse activity.</td>
+                </tr>
+                <tr>
+                    <td>B</td>
+                    <td>Post receipt and put-away from an inventory put-away document</td>
+                    <td />
+                    <td>Turned on</td>
+                    <td>Basic: Order-by-order.</td>
+                </tr>
+                <tr>
+                    <td>C</td>
+                    <td>Post receipt and put-away from a warehouse receipt document</td>
+                    <td>Turned on</td>
+                    <td />
+                    <td>Basic: Consolidated receive/ship posting for multiple orders.</td>
+                </tr>
+                <tr>
+                    <td>D</td>
+                    <td>Post receipt from a warehouse receipt document and post put-away from a warehouse put-away document</td>
+                    <td>Turned on</td>
+                    <td>Turned on</td>
+                    <td>Advanced</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Selecting an approach depends on your company's practices and level of organizational complexity. The following are some examples that might help you decide.</p>
+        <ul>
+            <li>In an order-by-order warehouse environment, where most of the warehouse staff works directly with order documents, you might decide to use method A.</li>
+            <li>An order-by-order warehouse that has a more complex put-away process, or where warehouse staff separates their put-away activities from the order document, might use method B.</li>
+            <li>Companies that need to plan the handling of multiple orders may find it helpful to use warehouse receipt documents, methods C and D.</li>
+        </ul>
+        <p>In methods A, B, and C, receiving and putting away are combined in one step when posting documents as received. In method D, the receipt is posted first to record the increase of inventory and that items are available for sale. The warehouse worker then registers the put-away to make the items available to pick for outbound orders.</p>
+        <p class="note">While warehouse put-aways and inventory put-aways sound similar, they're different documents and are used in different processes.</p>
+        <ul>
+            <li>The inventory put-away used in method B, together with registering put-away information, also posts the receipt of the source document.</li>
+            <li>The warehouse put-away used in method D can't be posted and only registers the put-away. The registration makes the items available for the further processing but doesn't post the receipt. In the inbound flow, the warehouse put-away requires a warehouse receipt.</li>
+        </ul>
+        <h2>No dedicated warehouse activity</h2>
+        <p>The following articles provide information about how to process receipts for source documents if you don't have dedicated warehouse activities.</p>
+        <ul>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-transfer-between-locations">Transfer Orders</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-process-sales-returns-orders">Process Sales Return Orders</a></li>
+        </ul>
+        <h2>Basic warehouse configurations</h2>
+        <p>In a basic warehouse configuration, the <b>Require Put-away</b> toggle is turned on, but the <b>Require Receipt</b> toggle is turned off on the <b>Location Card</b> page for the location.</p>
+        <p>The following diagram illustrates the inbound warehouse flows by document type in basic warehouse configurations. The numbers in the diagram correspond with the steps in the sections following the diagram.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="The basic inbound flow in a warehouse." /></p>
+        <h3>1: Release a source document to create a request for an inventory put-away</h3>
+        <p>When you receive items, release the source document, such as a purchase order or an inbound transfer order. Releasing the document makes the items available to be put away. You can also create inventory put-away documents for individual order lines, in a push fashion, based on bins and quantities to handle.</p>
+        <h3>2: Create an inventory put-away</h3>
+        <p>On the <b>Inventory Put-away</b> page, in a pull fashion, you can get the pending source document lines based on inbound warehouse requests. In a push fashion, you can also create inventory put-away lines when you create the source document.</p>
+        <h3>3: Post an inventory put-away</h3>
+        <p>On each line for items that have been put away, partially or fully, fill in the <b>Quantity</b> field and then post the inventory put-away. Source documents that are related to the inventory put-away are posted as received.</p>
+        <ul>
+            <li>Positive item ledger entries are created.</li>
+            <li>Warehouse entries are created for locations that require a bin code on all item transactions.</li>
+            <li>The put-away request is deleted, if it's fully handled. For example, the <b>Quantity Received</b> field on the inbound source document line is updated.</li>
+            <li>A posted receipt document is created that reflects the purchase order, for example, and the received items.</li>
+        </ul>
+        <h2>Advanced warehouse configurations</h2>
+        <p>To use an advanced warehouse configuration, turn on the <b>Require Receipt</b> toggle on the Location Card page for the location. The <b>Require Put-away</b> toggle is optional.</p>
+        <p>The following diagram illustrates the inbound warehouse flow by document type. The numbers in the diagram correspond with the steps in the sections following the diagram.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="The advanced inbound flow in a warehouse." /></p>
+        <h3>1: Release the source document</h3>
+        <p>When you receive items, release the source document, such as the purchase order or an inbound transfer order. Releasing the document makes the items available to be put away. The put away will contain references to the source document type and number.</p>
+        <h3>2: Create a warehouse receipt</h3>
+        <p>On the <b>Warehouse Receipt</b> page, get the inbound source document lines. You can combine several source document lines in one warehouse receipt document. Fill in the <b>Qty. to Handle</b> field and select the receiving zone and bin, if necessary.</p>
+        <h3>3: Post the warehouse receipt</h3>
+        <p>Post the warehouse receipt to create positive item ledger entries. The <b>Quantity Received</b> field on the inbound source document line is updated.</p>
+        <p>If the <b>Require Put-away</b> toggle is not turned on on the location card, this is where the process stops. Otherwise, posting the inbound source document makes the items available to be put away. The put away contains references the source document type and number.</p>
+        <h3>4: (Optional) Generate put-away worksheet lines</h3>
+        <p>Get warehouse put-away lines in the <b>Put-away Worksheet</b> based on posted warehouse receipts or operations that produce output. On the lines you'll put-away, specify the following information:</p>
+        <ul>
+            <li>The bins to take items from.</li>
+            <li>The bins to put items in.</li>
+            <li>How many units to handle.</li>
+        </ul>
+        <p>The bins can be predefined by the setup of the warehouse location or the resource that performed the operation.</p>
+        <p>When all put-aways are planned and assigned to warehouse workers, generate the warehouse put-away documents. Fully assigned put-away lines are deleted from the <b>Put-away Worksheet</b>.</p>
+        <p class="note">If the <b>Use Put-away Worksheet</b> toggle is not turned on on the location card, warehouse put-away documents are created directly based on posted warehouse receipts. In that case, this step isn't needed.</p>
+        <h3>5: Create a warehouse put-away document</h3>
+        <p>Create a warehouse put-away document in a pull fashion, based on the posted warehouse receipt. Alternatively, create the warehouse put-away document and assign it to a warehouse worker in a push fashion.</p>
+        <h3>6: Register a warehouse put-away</h3>
+        <p>On each line for items that have been put away, partially or fully, fill in the <b>Quantity</b> field on the <b>Warehouse Put-away</b> page, and then register the warehouse put-away.</p>
+        <ul>
+            <li>Warehouse entries are created for locations that require a bin code on all item transactions.</li>
+            <li>The warehouse put-away lines are deleted, if they're fully handled.</li>
+            <li>The warehouse put-away document remains open until you register the full quantity of the related posted warehouse receipt.</li>
+            <li>The <b>Qty. Put Away</b> field on posted warehouse receipt order lines is updated.</li>
+        </ul>
+        <h2>Related tasks</h2>
+        <p>The following table describes a sequence of tasks, with links to the articles that describe them.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th><b>To</b></th>
+                    <th><b>See</b></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Receive items at warehouse locations with a warehouse receipt for fully or partially automated warehouse processing.</td>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/warehouse-how-receive-items">Receive Items</a></td>
+                </tr>
+                <tr>
+                    <td>Put away items on an order-by-order basis and post the receipt in one activity in basic warehouse configurations.</td>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/warehouse-how-to-put-items-away-with-inventory-put-aways">Put Items Away with Inventory Put-aways</a></td>
+                </tr>
+                <tr>
+                    <td>Put away items received from multiple purchases, sales returns, transfers orders in an advanced warehouse configuration.</td>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/warehouse-how-to-put-items-away-with-warehouse-put-aways">Put Items Away with Warehouse Put-aways</a></td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Post non-inventory items</h2>
+        <p>Warehouse employees can ship and receive non-inventory items along with physical goods on sales and purchase orders. Non-inventory items are intangibles, such as insurance or extra costs.</p>
+        <p>Sales and purchase orders often have various types of things on their lines. For example, orders might include general ledger items, accounts, and fixed assets. If you use warehouse documents to handle physical items, you can also post some types of non-inventory items. The following are examples of warehouse documents:</p>
+        <ul>
+            <li>Inventory put-aways</li>
+            <li>Warehouse receipts</li>
+            <li>Inventory picks</li>
+            <li>Warehouse shipments</li>
+        </ul>
+        <p>To enable warehouse workers to ship and receive non-inventory items, fill in the <b>Auto Post Non-Invt. via Whse.</b> field on the <b>Sales &amp; Receivables Setup</b> and <b>Purchases &amp; Payables Setup</b> pages. The field provides the following options:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>None</td>
+                    <td>Do not ship or receive non-inventory items.</td>
+                </tr>
+                <tr>
+                    <td>Attached/Assigned</td>
+                    <td>Post item charges and other non-inventory item lines that are assigned or attached to physical items. To attach non-inventory lines to physical items, use the <b>Attach to inventory line</b> action.</td>
+                </tr>
+                <tr>
+                    <td>All</td>
+                    <td>Post all non-inventory lines on the source document as soon as at least one item is posted by the warehouse document.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">The <b>Complete</b> option in the <b>Shipping Advice</b> field of the sales order has priority over the selection in the <b>Auto Post Non-Invt. via Whse.</b> field on the <b>Sales &amp; Receivables Setup</b> page.</p>
+        <h2>Related information</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

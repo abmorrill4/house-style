@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Tools</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Tools</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Tools" /></p>
+        <p>There are instances where you may want to upload a theme or plugin package that isn't currently in the main Grav plugins directory. Perhaps you have a premium theme that is made available in a zip file, or you're developing a plugin and want to upload your latest build to your Grav install for testing. In any case, you can do this by way of FTP, but the Admin gives you an even simpler solution.</p>
+        <p>Using the <b>Direct Install</b> tool, you can upload a zipped package directly to your Grav install and have it available for use in seconds. This isn't just limited to plugins and themes. You can even upload Grav itself this way and upgrade (or downgrade) doing this, as well. This is especially useful for Grav contributors that want to test their work easily.</p>
+        <p>As with any installation process, we recommend having a recent backup of your Grav install before using this tool - especially if you plan on using it to change your entire Grav install.</p>
+        <h3>Uploading</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Tools" /></p>
+        <p>The first method of direct install available is a file upload. You can upload a zip package directly to Grav using this tool. Simply select the <b>Choose File</b> button (or drag your zip package to the button with some browsers) and select your local package file. Once you have your file selected, simply hit <b>Upload and Install</b> to install your package.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Tools" /></p>
+        <p>Once your package has been successfully installed, you will be greeted with an alert letting you know. That's all there is to it!</p>
+        <h4>Remote Location</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Tools" /></p>
+        <p>The second method involves linking directly to a package file. For example, if you have a package hosted on a remote server, you can enter the URL of that package in the field. GPM friendly download links such as <code>https://getgrav.org/download/themes/bootstrap/1.6.0</code> should work fine.</p>
+        <p>By default, these uploads are limited to official GPM repository links. But, you can go to <b>Configuration &gt; System</b> and toggle the <b>Official GPM Only</b> option to <b>No</b> to unlock this field and enable direct zip package links that are not official GPM repositories. For example: <code>https://repo.example.com/mypackage.zip</code>. This is an advanced feature and should only be used in cases where you have properly vetted the package as safe.</p>
+    </body>
+</html>

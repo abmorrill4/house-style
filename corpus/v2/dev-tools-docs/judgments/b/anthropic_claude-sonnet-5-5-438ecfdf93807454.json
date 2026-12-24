@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6343,
+    "output": 1021,
+    "usd": 0.022896
+  },
+  "answers": [
+    {
+      "item": "2783968997154026",
+      "rule": "google:word-list/168",
+      "file": "Content/tools/devtools/cpu-profiler.htm",
+      "block": "/html/body/p[25]",
+      "start": 150,
+      "end": 153,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The text is a quoted on-screen UI label, so it must match the product even if the capitalization looks off."
+    },
+    {
+      "item": "28f1583e442c5bfd",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[9]",
+      "start": 17,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose uses 'allows you to', which the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "2983e75c248778e5",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[4]/li[3]/p[1]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly closing quote is in prose around a UI label, so it should be a straight quote under the rule."
+    },
+    {
+      "item": "2abd96e0cd8d8595",
+      "rule": "google:ui-elements/54",
+      "file": "Content/install/troubleshoot.htm",
+      "block": "/html/body/ol[4]/li[2]/p[1]",
+      "start": 59,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Toggle on the permission' is the team's own instruction wording, which the rule says to rewrite as the action taken."
+    },
+    {
+      "item": "2b698dbadabac1d0",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/ul[5]/li[4]/p[1]",
+      "start": 177,
+      "end": 190,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In the future' discloses plans about a product behavior change, which is what the rule targets."
+    },
+    {
+      "item": "2baa6edbad11b83f",
+      "rule": "google:tone/22",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[25]",
+      "start": 206,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "2cbdb37703448758",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/debugger.htm",
+      "block": "/html/body/p[12]",
+      "start": 43,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Toggle the Ignore dropdown' is the team's own instruction wording, which the rule says to rewrite."
+    },
+    {
+      "item": "2ce6d58c04d3e149",
+      "rule": "google:procedures/41",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Run the following command' in a step matches the discouraged phrasing."
+    },
+    {
+      "item": "2dc3ca1c9f90137c",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/h2[6]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Publishing your package' is a heading that starts with an -ing verb plus 'your', which the rule says to avoid."
+    },
+    {
+      "item": "2ee13dde4e0cde9b",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/editors.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is a subjective adverb in the team's own prose, which the rule discourages."
+    },
+    {
+      "item": "2fb6cf31ea19a24a",
+      "rule": "google:cross-references/22",
+      "file": "Content/deployment/flavors-linux.htm",
+      "block": "/html/body/p[27]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' is the exact phrase the rule replaces with 'about'."
+    },
+    {
+      "item": "30c491c7fb5a8c25",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[1]/li[4]/p[2]",
+      "start": 97,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Run the following command' matches the discouraged phrasing in a step."
+    },
+    {
+      "item": "32c4da30d33f231e",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/p[8]",
+      "start": 187,
+      "end": 200,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'In the future' here refers to the reader debugging later, not to plans for a product, so the rule's reason does not apply."
+    },
+    {
+      "item": "339b187e1930301a",
+      "rule": "google:word-list/727",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[38]",
+      "start": 89,
+      "end": 92,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own prose and the word list says to avoid it."
+    },
+    {
+      "item": "340d8e04d7a3d9ca",
+      "rule": "google:pluralization/18",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[11]",
+      "start": 46,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'implementation(s)' uses the parenthesized plural form that the rule prohibits."
+    },
+    {
+      "item": "357ee50d34fc2023",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[3]/li[5]/p[1]",
+      "start": 49,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' is ordinary prose that the word list says to change to 'Android-powered device'."
+    },
+    {
+      "item": "35bb76a33cd16e59",
+      "rule": "google:word-list/207",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[15]/li[4]/p[1]",
+      "start": 27,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is in the team's own instruction text, so the rule applies even though it names a UI dialog."
+    },
+    {
+      "item": "363bb75b0173e671",
+      "rule": "company:plain-language/2",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/p[8]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' is ordinary prose that the rule says to shorten to 'To'."
+    }
+  ]
+}

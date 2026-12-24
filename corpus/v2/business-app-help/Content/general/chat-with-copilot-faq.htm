@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Microsoft Copilot in Business Central FAQ</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Microsoft Copilot in Business Central FAQ</h1>
+        <p>This article answers common questions about Microsoft Copilot in Business Central. For information about capabilities, limitations, data handling, and responsible AI, see <a href="https://learn.microsoft.com/dynamics365/business-central/microsoft-copilot-in-business-central-application-card">Application card: Microsoft Copilot in Business Central</a>.</p>
+        <h2>Versions and licensing</h2>
+        <h3>What happened to Chat with Copilot?</h3>
+        <p>Starting with Business Central version 29.0, Microsoft Copilot in Business Central replaces the previous <b>Chat with Copilot</b> experience.</p>
+        <p>If you're using Business Central version 28, you continue to use Chat with Copilot until your environment is updated to version 29. After your environment is updated to version 29, you use Microsoft Copilot in Business Central and can't switch back to Chat with Copilot.</p>
+        <p>Learn more about the previous experience in <a href="https://learn.microsoft.com/dynamics365/business-central/chat-with-copilot-legacy">Chat with Copilot (legacy)</a>.</p>
+        <h3>Why can't Microsoft Copilot access my emails, meetings, and other work data?</h3>
+        <p>To access your Microsoft 365 work data through Work IQ, your account must be assigned a Microsoft Copilot license. Learn more in <a href="https://learn.microsoft.com/microsoft-365/copilot/microsoft-365-copilot-licensing">License options for Microsoft Copilot</a>.</p>
+        <h3>Why can't I open Microsoft Copilot from Business Central?</h3>
+        <p>Check the following:</p>
+        <ul>
+            <li>Make sure your browser allows pop-ups from Business Central. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/across-browser-settings">Set up your browser</a>.</li>
+            <li>Don't use InPrivate or private browsing mode.</li>
+            <li>Microsoft Copilot might not be available when you sign in with a guest or delegated admin account.</li>
+            <li>Your account must be eligible for Microsoft Copilot Chat, and your organization must allow you to access it. An admin can restrict access for all users or for selected users and groups. Learn more in <a href="https://learn.microsoft.com/copilot/manage">Manage Microsoft Copilot Chat</a>.</li>
+            <li>The <b>Chat</b> capability must be active in your Business Central environment, and you must have permission to use it. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a>.</li>
+        </ul>
+        <h3>Can I control access to Microsoft Copilot as an admin?</h3>
+        <p>Yes. You can control access at both the organization and Business Central levels:</p>
+        <ul>
+            <li>In Microsoft 365, you can restrict access to Microsoft Copilot Chat for all users or for selected users and groups. Learn more in <a href="https://learn.microsoft.com/copilot/manage">Manage Microsoft Copilot Chat</a>.</li>
+            <li>In Business Central, you can activate or deactivate the <b>Chat</b> capability for an environment and control which users have permission to use it. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai#granting-user-access">Configure Copilot and agent capabilities</a>.</li>
+        </ul>
+        <h2>Business Central data and capabilities</h2>
+        <h3>What Business Central data can Microsoft Copilot use?</h3>
+        <p>When you use Microsoft Copilot in Business Central, you can ask Copilot questions about Business Central records and pages, such as customers, vendors, items, and sales orders. Copilot can also use context from the Business Central page or record you're viewing.</p>
+        <p>Copilot works on your behalf and can access only Business Central data that you have permission to access. Business Central security, privacy, and compliance controls continue to apply when you use Copilot.</p>
+        <h3>Does a Microsoft Copilot license give me access to more Business Central data?</h3>
+        <p>No. A Microsoft Copilot license doesn't change which Business Central data you can access.</p>
+        <p>Copilot can access only Business Central data that you're already permitted to access. A Microsoft Copilot license provides additional Microsoft Copilot capabilities, such as access to work data through Work IQ, but doesn't grant additional permissions in Business Central.</p>
+        <h3>Can Microsoft Copilot change Business Central data?</h3>
+        <p>No. In the experience described in this article, Microsoft Copilot has read-only access to Business Central data. Copilot can retrieve and explain information, but it doesn't create, modify, or delete Business Central records.</p>
+        <h3>How do I open a Business Central record referenced by Copilot?</h3>
+        <p>When a response uses Business Central data, Copilot can include citations or links to the Business Central records used to generate the response.</p>
+        <p>Select a citation or link to open the referenced record in Business Central.</p>
+        <h3>Can I use Business Central agents from Microsoft Copilot?</h3>
+        <p>Not currently. You can't invoke Microsoft agents for Business Central or non-Microsoft agents built by using the Business Central agent framework from Microsoft Copilot.</p>
+        <h3>Can I use Business Central data in Microsoft Copilot outside Business Central?</h3>
+        <p>Not currently. Microsoft Copilot gets access to Business Central context and data when you use Copilot from within Business Central.</p>
+        <p>If you continue the same Copilot conversation outside Business Central, such as from the standalone Microsoft Copilot experience, Copilot can use Business Central context that was already retrieved in that conversation, but it can't retrieve more Business Central data.</p>
+        <h3>Can Microsoft Copilot analyze Business Central data?</h3>
+        <p>Copilot can answer questions that involve comparing, summarizing, or reasoning over Business Central data. However, aggregation, complex analysis, and advanced summarization can have limitations.</p>
+        <p>Review the cited Business Central records and verify important totals, comparisons, or conclusions before using a response to make a business decision.</p>
+        <h3>Why can Copilot give different answers to the same question?</h3>
+        <p>Microsoft Copilot uses generative AI, so responses can vary even when you ask the same or similar questions. Responses can also be incomplete or incorrect.</p>
+        <p>Review important answers and verify them against cited Business Central records or other authoritative sources.</p>
+        <p>Learn more about the capabilities and limitations of Microsoft Copilot in <a href="https://learn.microsoft.com/dynamics365/business-central/microsoft-copilot-in-business-central-application-card">Application card: Microsoft Copilot in Business Central</a>.</p>
+        <h2>Microsoft Copilot and other sources</h2>
+        <h3>Can Microsoft Copilot use information other than Business Central data?</h3>
+        <p>Yes. Microsoft Copilot can use information from sources other than Business Central, such as information from the web.</p>
+        <p>If you have a Microsoft Copilot license, Copilot can also use work data available through Work IQ, such as information from emails, chats, meetings, and files, subject to your permissions.</p>
+        <h3>Can Microsoft Copilot use agents?</h3>
+        <p>Microsoft Copilot can provide access to agents depending on your Microsoft Copilot license and configuration.</p>
+        <p>However, you can't currently invoke Business Central first-party agents and third-party agents built by using the Business Central agent framework from Microsoft Copilot in Business Central.</p>
+        <h2>Availability and languages</h2>
+        <h3>In which countries or regions is Microsoft Copilot available?</h3>
+        <p>The availability of Microsoft Copilot in Business Central can depend on the country or region where your Business Central environment is located.</p>
+        <p>Learn more about current availability in <MadCap:xref href="copilot-agents-region-language-availability.htm">Copilot and agents country/region availability and supported languages</MadCap:xref>.</p>
+        <h3>Which languages can I use with Microsoft Copilot?</h3>
+        <p>Microsoft Copilot supports prompts and responses in multiple languages.</p>
+        <p>Learn more about languages supported by Microsoft Copilot in <a href="https://support.microsoft.com/microsoft-365-copilot/supported-languages-for-microsoft-365-copilot">Supported languages for Microsoft Copilot</a>.</p>
+        <p>Business Central feature availability can also depend on your Business Central country or region and language. Learn more in <MadCap:xref href="copilot-agents-region-language-availability.htm">Copilot and agents country/region availability and supported languages</MadCap:xref>.</p>
+        <h2>Privacy and responsible AI</h2>
+        <h3>Where can I learn about data handling, privacy, and responsible AI?</h3>
+        <p>For information specific to Microsoft Copilot in Business Central, including its capabilities, intended uses, limitations, permissions, and use of Business Central data, see <a href="https://learn.microsoft.com/dynamics365/business-central/microsoft-copilot-in-business-central-application-card">Application card: Microsoft Copilot in Business Central</a>.</p>
+        <p>For information that applies to Microsoft Copilot generally, see <a href="https://learn.microsoft.com/microsoft-365/copilot/microsoft-365-copilot-application-card">Application card: Microsoft Copilot for organizations</a>.</p>
+        <h2>Troubleshooting</h2>
+        <h3>What can I do if the Copilot pane doesn't open?</h3>
+        <p>Check the following conditions:</p>
+        <ul>
+            <li>Your environment runs a version of Business Central that supports Microsoft Copilot in Business Central.</li>
+            <li><b>Chat</b> is active on the <b>Copilot &amp; agent capabilities</b> page.</li>
+            <li>You have permission to use the capability.</li>
+        </ul>
+        <p>If you don't administer Business Central, contact your administrator.</p>
+        <p>Learn more about setup and access in <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a>.</p>
+        <h2>Related information</h2>
+        <ul>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/chat-with-copilot">Use Microsoft Copilot in Business Central (preview)</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/microsoft-copilot-in-business-central-application-card">Application card: Microsoft Copilot in Business Central</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a></li>
+            <li><MadCap:xref href="copilot-agents-region-language-availability.htm">Copilot and agents country/region availability and supported languages</MadCap:xref></li>
+        </ul>
+    </body>
+</html>

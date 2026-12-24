@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6166,
+    "output": 1494,
+    "usd": 0.054544
+  },
+  "answers": [
+    {
+      "item": "a5c6b7874b461452",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is the team's own subjective wording in an instruction, which is the case the rule targets."
+    },
+    {
+      "item": "a65dafc0c5bcb9f4",
+      "rule": "google:dashes/4",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[12]",
+      "start": 241,
+      "end": 242,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The en dash introduces the attribution outside the quoted text, so it is the team's own punctuation."
+    },
+    {
+      "item": "a7ee2b7b2d75cd0b",
+      "rule": "google:headings/32",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/h2[5]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'the', the form the rule tells writers to rewrite."
+    },
+    {
+      "item": "a829dd9cec4f8169",
+      "rule": "google:headings/32",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Loading a size file' uses the -ing form the rule targets."
+    },
+    {
+      "item": "a92f97993ca7646a",
+      "rule": "google:word-list/296",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/p[2]",
+      "start": 60,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is the team's own prose and has no following comma, which is the usage the rule addresses."
+    },
+    {
+      "item": "a9b9872002146de0",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[4]/li[2]/p[1]",
+      "start": 51,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' appears in the team's own prose, where the word list asks for 'Android-powered device'."
+    },
+    {
+      "item": "aa84caaf260750e8",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/ol[4]/li[8]/p[1]",
+      "start": 11,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is the team's own wording in an instruction, which the word list says to rewrite."
+    },
+    {
+      "item": "ac4950b51ea6345b",
+      "rule": "google:tone/22",
+      "file": "Content/platform-setup/windows.htm",
+      "block": "/html/body/p[4]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Congratulations!' uses an exclamation point in the team's own prose."
+    },
+    {
+      "item": "acf1c513bdd1ddca",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/ios.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 85,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses the phrase 'run the following command', which the rule tells writers to avoid."
+    },
+    {
+      "item": "ad6cda0f6f8b6db1",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[1]/li[14]/ol[1]/li[5]/p[1]",
+      "start": 31,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' is a link introduction that the rule says to write as 'about'."
+    },
+    {
+      "item": "ad9ca9bf6620de7d",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[12]",
+      "start": 24,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own prose and can be replaced with 'lets you'."
+    },
+    {
+      "item": "ae963945033f84ce",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/ios.htm",
+      "block": "/html/body/ol[1]/li[3]/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Run the following command' in a step is the exact phrase the rule targets."
+    },
+    {
+      "item": "aea4533cb80ee02e",
+      "rule": "google:word-list/203",
+      "file": "Content/install/upgrade.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 35,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is the team's own wording in a procedure step, which the word list says to rewrite."
+    },
+    {
+      "item": "af8239d66b77ee1e",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/p[12]",
+      "start": 74,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' appears in the team's own prose, where the word list asks for 'Android-powered device'."
+    },
+    {
+      "item": "b04bcba380ee65f1",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[33]",
+      "start": 13,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own prose and can be replaced with 'lets you'."
+    },
+    {
+      "item": "b09227e71cac5340",
+      "rule": "company:plain-language/3",
+      "file": "Content/deployment/web.htm",
+      "block": "/html/body/p[13]",
+      "start": 227,
+      "end": 235,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is the team's own wording and can be replaced with 'before'."
+    },
+    {
+      "item": "b0f927d50921fbaa",
+      "rule": "google:word-list/284",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[20]",
+      "start": 26,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' appears in the team's own prose, where the word list asks for 'filename'."
+    },
+    {
+      "item": "b1116730f9aa59b4",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[18]",
+      "start": 112,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle on' is the team's own verb, not part of the quoted UI label, and the rule says to describe the user's action instead."
+    }
+  ]
+}

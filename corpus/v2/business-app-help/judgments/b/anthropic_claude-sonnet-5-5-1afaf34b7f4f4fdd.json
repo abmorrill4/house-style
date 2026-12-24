@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7163,
+    "output": 932,
+    "usd": 0.023646
+  },
+  "answers": [
+    {
+      "item": "a221268f28229da5",
+      "rule": "structure:AltText",
+      "file": "Content/production/production-how-to-view-the-load-on-work-centers.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot img has no alt text, so the alt-text rule applies."
+    },
+    {
+      "item": "a294b49c290b9335",
+      "rule": "structure:HardCoded",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[2]",
+      "start": 169,
+      "end": 192,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The email address is a made-up example (contoso.com) used to illustrate an ID mismatch, not a contact address to be a variable."
+    },
+    {
+      "item": "a29922bc95238264",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, which breaks the rule."
+    },
+    {
+      "item": "a2d198af4abdefe8",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/ul[7]/li[3]",
+      "start": 5,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Curly apostrophe in \"Doesn’t\" in ordinary prose matches the rule."
+    },
+    {
+      "item": "a36d67c3a2441dc2",
+      "rule": "google:word-list/706",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[1]/li[10]/p[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Typically\" is the team's own wording and matches the avoided word."
+    },
+    {
+      "item": "a3d89e04b7186313",
+      "rule": "structure:LinkText",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 185,
+      "end": 194,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"this page\" link text doesn't say where the link goes."
+    },
+    {
+      "item": "a4b1a86e574ceb8d",
+      "rule": "structure:AltText",
+      "file": "Content/across/across-how-publish-web-service.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot img lacks alt text."
+    },
+    {
+      "item": "a65de899f0ea2bd9",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/sales/sales-suggest-sales-lines-with-copilot.htm",
+      "block": "/html/body/h3[2]",
+      "start": 25,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"quickly\" is subjective wording in the team's own text, matching the rule."
+    },
+    {
+      "item": "a6d5da65960c2046",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/purchasing/purchasing-how-register-new-vendors.htm",
+      "block": "/html/body/ol[2]/li[2]",
+      "start": 33,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Hover over\" in a step is the team's own wording and the rule applies."
+    },
+    {
+      "item": "a736fd9e45bb72ad",
+      "rule": "google:word-list/727",
+      "file": "Content/admin/admin-cds-company-concept.htm",
+      "block": "/html/body/p[23]",
+      "start": 35,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The flagged \"via\" is part of a linked article title (Integrate with Microsoft Dataverse via data sync), which must match the target title."
+    },
+    {
+      "item": "a7af4dc08c4a0e7e",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    },
+    {
+      "item": "a87f7e79d8e3c401",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/p[4]",
+      "start": 121,
+      "end": 131,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"dialog box\" in the team's own prose should be \"dialog\"."
+    },
+    {
+      "item": "a96e491a20d76b18",
+      "rule": "google:hyphens/33",
+      "file": "Content/inventory/inventory-item-variants.htm",
+      "block": "/html/body/p[2]",
+      "start": 249,
+      "end": 252,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen used as a dash between words matches the pattern; the rule says hyphens never have spaces on both sides."
+    },
+    {
+      "item": "aaef9229f6a9737e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/p[11]",
+      "start": 39,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Curly apostrophe in \"aren’t\" in prose matches the rule."
+    },
+    {
+      "item": "aafa4029df1ba5de",
+      "rule": "google:word-list/706",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/p[2]",
+      "start": 119,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Typically\" in the team's own prose matches the rule."
+    },
+    {
+      "item": "ab7af272ed414725",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/p[9]",
+      "start": 31,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"dialog box\" in the team's own prose should be \"dialog\"."
+    },
+    {
+      "item": "afef96477e943180",
+      "rule": "google:tone/18",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[2]",
+      "start": 4,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"at this time\" is the placeholder phrase the rule discourages."
+    },
+    {
+      "item": "b113c756d7ad8505",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/ui/ui-accessibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Hover over\" in the team's own table text matches the rule."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Block or unblock lots</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Block or unblock lots</h1>
+        <p>This article explains how to automatically block and unblock inventory lots (serial numbers and packages) using workflows and result-specific controls.</p>
+        <p>There are two main approaches for lot blocking:</p>
+        <ul>
+            <li><b>Workflow-Based Blocking</b>: Block lots,serial numbers and pacakges using workflows.</li>
+            <li><b>Result-Based Blocking</b>: Document-specific blocking based on quality inspection results.</li>
+        </ul>
+        <p>Both approaches help ensure that noncompliant inventory isn't used inappropriately, while allowing flexible quality control processes.</p>
+        <h2>Workflow-based lot blocking</h2>
+        <p>Workflow-based blocking creates or modifies <b>Lot No. Information Card</b> pages to completely block lots for all transactions (except warehouse operations when configured). You access <b>Lot No. Information Card</b> pages from the <b>Lot No. Information List</b> page. Similar for <b>Serial No. Information Card</b> and <b>Package No. Informatuion Card</b>.</p>
+        <h3>Set up a block-on-fail workflow</h3>
+        <p>The following procedure describes the key settings for a workflow that blocks lots when quality inspections fail.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Workflows</b>, and then choose the related link.</p></li>
+            <li><p>Create a new workflow. For example, name it "Block Lot Example."</p></li>
+            <li><p>Configure a workflow step, as follows:</p> <ol><li>In the <b>When Event</b> field, choose <b>A Quality Inspection is finished</b>.</li><li>In the <b>On Condition</b> field, add a filter for the <b>Result Code</b> field, and then set <b>FAIL</b> as the filter value.</li><li>In the <b>Then Response</b> field, choose <b>Block Lot in the Inspection</b>. This setting creates a lot information card with the status <b>Blocked</b>.</li></ol></li>
+        </ol>
+        <h3>Set up block-on-creation, and unblock on pass workflows</h3>
+        <p>The following procedures describe the key settings for workflows that block lots immediately when inspections are created, and unblock them when inspections pass.</p>
+        <h4>Block on inspection creation</h4>
+        <ol>
+            <li><p>Create a new workflow. For example, name it "Block Lot on Creation."</p></li>
+            <li><p>In the <b>When Event</b> field, choose <b>A Quality Inspection is Created</b>.</p></li>
+            <li><p>In the <b>Then Response</b> field, choose <b>Block lot in the inspection</b>.</p> <p>The result is that all lots are blocked immediately when inspections are created.</p></li>
+        </ol>
+        <h4>Unblock on pass</h4>
+        <ol>
+            <li>Create a new workflow. For example, name it "Unblock on Pass."</li>
+            <li>In the <b>When Event</b> field, choose <b>A Quality Inspection is Finished</b>.</li>
+            <li>In the <b>On Condition</b> field, add a filter for the <b>Result Code</b> field, and then set <b>Pass</b> as the filter value.</li>
+            <li>In the <b>Then Response</b> field, choose <b>Unblock Lot in the Inspection</b>.</li>
+        </ol>
+        <h2>Result-based document blocking</h2>
+        <p>Result-based blocking provides granular, document-specific controls based on the current grade of quality inspection. Unlike complete lot blocking, this approach lets you block specific transaction types while permitting others, based on the inspection result.</p>
+        <p>The following list describes how Business Central evaluates results:</p>
+        <ul>
+            <li>Multiple inspections for the same lot might have different results. The <b>Quality inspection selection criteria</b> field on the <b>Quality Management Setup</b> page specifies which inspections to consider when evaluating whether to block a document-specific transaction.</li>
+            <li>Result priorities determine which controls take precedence. Higher priority results override lower priority results.</li>
+        </ul>
+        <h3>Examples of result configurations</h3>
+        <p>An inspection's result and status are separate. For example, an inspection can have the result <b>FAIL</b> or <b>PASS</b> while its status is still <b>Open</b>. The inspection becomes <b>Finished</b> only when you finish it.</p>
+        <p>For each transaction type, configure one of the following restrictions on the inspection result:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Restriction</th>
+                    <th>Open inspection</th>
+                    <th>Finished inspection</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Block</b></td>
+                    <td>Blocked</td>
+                    <td>Blocked</td>
+                </tr>
+                <tr>
+                    <td><b>Allow finished only</b></td>
+                    <td>Blocked</td>
+                    <td>Allowed</td>
+                </tr>
+                <tr>
+                    <td><b>Allow</b></td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><b>Allow finished only</b> is useful when you want to permit an operation only after the inspection is formally completed, regardless of whether it passed or failed. For example, you can prevent the sale of a failed lot but allow it to be transferred to a quarantine location after the failure is confirmed.</p>
+        <p>The following table shows a configuration for this policy:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Result</th>
+                    <th>Finish Allowed</th>
+                    <th>Sales</th>
+                    <th>Transfer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>INPROGRESS</b></td>
+                    <td>Do Not Allow Finish</td>
+                    <td>Block</td>
+                    <td>Block</td>
+                </tr>
+                <tr>
+                    <td><b>FAIL</b></td>
+                    <td>Allow Finish</td>
+                    <td>Block</td>
+                    <td>Allow finished only</td>
+                </tr>
+                <tr>
+                    <td><b>PASS</b></td>
+                    <td>Allow Finish</td>
+                    <td>Allow</td>
+                    <td>Allow</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>With this configuration, the restrictions change as the inspection progresses:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Current inspection</th>
+                    <th>Sales</th>
+                    <th>Transfer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Open, INPROGRESS</td>
+                    <td>Blocked</td>
+                    <td>Blocked</td>
+                </tr>
+                <tr>
+                    <td>Open, FAIL</td>
+                    <td>Blocked</td>
+                    <td>Blocked</td>
+                </tr>
+                <tr>
+                    <td>Finished, FAIL</td>
+                    <td>Blocked</td>
+                    <td>Allowed, for example, to move the lot to quarantine</td>
+                </tr>
+                <tr>
+                    <td>Finished, PASS</td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>On the <b>Quality Management Setup</b> page, set the <b>Quality inspection selection criteria</b> field to <b>Only the newest inspection/re-inspection</b> if the latest inspection should determine the restrictions. For example, if the original inspection is finished with a <b>PASS</b> result but its latest re-inspection is open with an <b>INPROGRESS</b> result, the open re-inspection is selected and blocks sales and transfers. Finished-only selection criteria ignore the open re-inspection and can therefore apply the older <b>PASS</b> result instead.</p>
+        <p>To learn more about quality inspection results, go to <a href="https://learn.microsoft.com/dynamics365/business-central/qms-configuring-grades">Configure quality inspection results</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/qms-purchase-receipt-testing-simple">Create an inspection manually from item tracking</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-purchase-receipt-testing-warehouse">Create an inspection automatically from a warehouse receipt and reinspect the lot</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-quality-workflows">Configuring Workflows</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-non-compliant-processing">Processing Non-Compliant Items</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-overview">Quality Management Overview</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

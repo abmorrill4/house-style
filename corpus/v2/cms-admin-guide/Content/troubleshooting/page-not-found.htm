@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>404 Not Found</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>404 Not Found</h1>
+        <p>There are a couple of reasons you might receive a <b>Not Found</b> error, and they are each caused by different factors.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="404 Not Found" /></p>
+        <p class="caution">The examples below are for the Apache Web Server which is the most common server software used.</p>
+        <h3>IIS use of .htaccess file</h3>
+        <p>After adding URL Rewrite to the IIS server using the Web Platform Installer, restart the IIS server. Go to the management interface, IIS, double-click on URL Rewrite, under Inbound Rules, click on Import Rules, under Rules to Import, browse to the Configuration file, choosing the .htaccess file in the root, and then click on Import. Restart the IIS server. Access Grav now.</p>
+        <h3>Missing .htaccess File</h3>
+        <p>The first thing to check is if you have the provided <code>.htaccess</code> file at the root of your Grav installation. Because this is a <b>hidden</b> file, you won't normally see this in your explorer or finder windows. If you have extracted Grav then <b>selected</b> and <b>moved</b> or <b>copied</b> the files, you may well have left this very important file behind.</p>
+        <p>It is <b>strongly advised</b> to unzip Grav and move the <b>entire folder</b> into place, then simply rename the folder. This will ensure all the files retain their proper positions.</p>
+        <h3>AllowOverride All</h3>
+        <p>In order for the Grav-provided <code>.htaccess</code> to be able to set the rewrite rules required for routing to work properly, Apache needs to first read the file. When your <code>&lt;Directory&gt;</code> or <code>&lt;VirtualHost&gt;</code> directive is setup with <code>AllowOverride None</code>, the <code>.htaccess</code> file is completely ignored. The simplest solution is to change this to <code>AllowOverride All</code> where RewriteRule is used, <b>FollowSymLinks</b> or <b>SymLinksIfOwnerMatch</b> needs to be set in Options directive. Simply add on the same line '+FollowSymlinks' after 'Options'</p>
+        <p>More details on <code>AllowOverride</code> and all the possible configuration options can be found in the <a href="http://httpd.apache.org/docs/2.4/mod/core.html#allowoverride">Apache Documentation</a>.</p>
+        <h3>RewriteBase Issue</h3>
+        <p>If the homepage of your Grav site loads, but <b>any other page</b> displays this very rough <i>Apache-style</i> error, then the most likely cause is that there is a problem with your <code>.htaccess</code> file.</p>
+        <p>The default <code>.htaccess</code> that comes bundled with Grav works fine out-of-the-box in most cases. However, there are certain setups involving virtual hosts where the file system does not match the virtual hosting setup directly. In these cases you must configure the <code>RewriteBase</code> option in the <code>.htaccess</code> to point to the correct path.</p>
+        <p>There is a short explanation of this in the <code>.htaccess</code> file itself:</p>
+        <pre class="language-apache">##
+# If you are getting 404 errors on subpages, you may have to uncomment the RewriteBase entry
+# You should change the '/' to your appropriate subfolder. For example if you have
+# your Grav install at the root of your site '/' should work, else it might be something
+# along the lines of: RewriteBase /&lt;your_sub_folder&gt;
+##
+
+# RewriteBase /</pre>
+        <p>Simply remove the <code>#</code> before the <code>RewriteBase /</code> directive to uncomment it, and adjust the path to match your server environment.</p>
+        <p>We've included additional information to help you locate and troubleshoot your <code>.htaccess</code> file in our <MadCap:xref href="htaccess.htm">htaccess guide</MadCap:xref>.</p>
+        <h3>Missing Rewrite Modules</h3>
+        <p>Some webserver packages (I'm looking at your EasyPHP and WAMP!) do not come with the Apache <b>rewrite</b> module enabled by default. They usually can be enabled from the configuration settings for Apache, or you can do so manually via the <code>httpd.conf</code> by uncommenting this line (or something similar) so they are loaded by Apache:</p>
+        <pre class="language-apache">#LoadModule rewrite_module modules/mod_rewrite.so</pre>
+        <p>Then restart your Apache server.</p>
+        <h3>.htaccess Test Script</h3>
+        <p>To help isolate <code>.htaccess</code> and <b>rewrite</b> issues, you can download this <a href="https://gist.githubusercontent.com/rhukster/a727fb70d9341536d49980d1239bd97e/raw/a3078da16b894ba86f9d000bcfc4850e098199fc/htaccess_tester.php">htaccess_tester.php</a> file, and drop it in your Grav root directory.</p>
+        <p>Then point your browser to <code>http://my-site.example/htaccess_tester.php</code>. You should get a successful message and a copy of the Grav <code>.htaccess</code> file displayed.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Next you can test if rewrites are working by backing up the existing .htaccess file:</p>
+        <pre class="language-bash">mv .htaccess .htaccess-backup</pre>
+        <p>And then try this simple <code>.htaccess</code> file:</p>
+        <pre class="language-apache">&lt;IfModule mod_rewrite.c&gt;
+    RewriteEngine On
+    RewriteRule ^.*$ htaccess_tester.php
+&lt;/IfModule&gt;</pre>
+        <p>Then try this URL: <code>http://my-site.example/test</code>. Actually any path you use should display a success message telling you that <code>mod_rewrite</code> is working.</p>
+        <p>After you have finished testing, you should delete the test file and restore your <code>.htaccess</code> file:</p>
+        <pre class="language-bash">rm htaccess_tester.php
+mv .htaccess-backup .htaccess</pre>
+        <h3>Grav Error 404 Page</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="404 Not Found" /></p>
+        <p>If you receive a <i>Grav-style</i> error saying <b>Error 404</b> then your <code>.htaccess</code> is functioning correctly, but you're trying to reach a page that Grav cannot find.</p>
+        <p>The most common cause of this is simply that the page has been moved or renamed. Another thing to check is if the page has a <code>slug</code> set in the page YAML headers. This overrides the explicit folder name that is used by default to construct the URL.</p>
+        <p>Another cause could be your page is <b>not routable</b>. The routable option for a page can be set in the <MadCap:xref href="../content/headers.htm">page headers</MadCap:xref>.</p>
+        <h3>404 Page Not Found on Nginx</h3>
+        <p>If your site is in a subfolder, make sure your nginx.conf location points to that subfolder. Grav's <a href="https://github.com/getgrav/grav/blob/master/webserver-configs/nginx.conf">sample nginx.conf</a> has a comment in the code that explains how.</p>
+        <p>If your homepage works but other pages are not found, make sure your nginx.conf is configured according to sample nginx.conf.</p>
+    </body>
+</html>

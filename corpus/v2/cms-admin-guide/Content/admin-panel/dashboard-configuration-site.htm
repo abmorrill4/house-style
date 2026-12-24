@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Configuration (Site)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Configuration (Site)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>The <b>Configuration</b> page gives you access to your site's <b>System</b> and <b>Site</b> configuration settings. Additionally, you can view a breakdown of your server's properties in a number of areas including PHP, SQL, server environment, and other various components that determine how your site operates.</p>
+        <p class="caution">The Configuration requires an <code>access.admin.super</code> or <code>access.admin.configuration</code> &amp;&amp; <code>access.admin.configuration_site</code> access level.</p>
+        <p>The <b>Site</b> tab enables you to customize the settings found in the <code>/user/config/site.yaml</code> file. This tab gives you access to options and fields that determine site-related variables, such as the name, default author, and metadata used in your site.</p>
+        <p>Below is a breakdown of the different configuration sections that appear in the <b>Site</b> tab.</p>
+        <h3>Defaults</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section is where you set the basic properties of content handling for your site. The home page, default theme, and various other content display options are set here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Site Title</b></td>
+                    <td>Default title for your site, often used by themes.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Author</b></td>
+                    <td>A default author name, often used in themes or page content.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Email</b></td>
+                    <td>A default email to reference in themes or pages.</td>
+                </tr>
+                <tr>
+                    <td><b>Taxonomy Types</b></td>
+                    <td>Taxonomy types must be defined here if you wish to use them in pages.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Page Summary</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Page summaries are a great way to give a small preview of a page's content. You can use a delimiter in the page to set a "cut off" point between the summary content, and the full body content of the page. These settings give you the ability to</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Enabled</b></td>
+                    <td>Enable page summary (the summary returns the same as the page content)</td>
+                </tr>
+                <tr>
+                    <td><b>Summary Size</b></td>
+                    <td>The amount of characters of a page to use as a content summary</td>
+                </tr>
+                <tr>
+                    <td><b>Format</b></td>
+                    <td><b>short</b> = use the first occurrence of delimiter or size; <b>long</b> = summary delimiter will be ignored</td>
+                </tr>
+                <tr>
+                    <td><b>Delimiter</b></td>
+                    <td>The summary delimiter (default '==='). You would typically place this after an opening paragraph, with everything prior to it appearing in the page summary.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Metadata</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Metadata is an important part of a page's behind-the-scenes makeup. It can improve SEO, how your links appear in various search engines and social feeds, and more. You can set various metadata properties here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Metadata</b></td>
+                    <td>Default metadata values that will be displayed on every page unless overridden by the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Redirects and Routes</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Redirects and routing have never been easier. Just set it all up in this section, and you're good to go.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Custom Redirects</b></td>
+                    <td>Routes to redirect to other pages. Standard Regex replacement is valid.</td>
+                </tr>
+                <tr>
+                    <td><b>Custom Routes</b></td>
+                    <td>Routes to alias to other pages. Standard Regex replacement is valid.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

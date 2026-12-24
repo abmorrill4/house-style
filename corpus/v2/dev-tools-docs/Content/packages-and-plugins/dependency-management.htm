@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Package dependency management</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Package dependency management</h1>
+        <p>When you build a Flutter app, you often use external packages to add functionality. Each package can depend on other packages, creating a tree of dependencies. Understanding how Dart and Flutter manage these dependencies helps you resolve version conflicts and keep your app stable.</p>
+        <h2>How dependency resolution works</h2>
+        <p>Your Flutter project specifies dependencies in the <code>pubspec.yaml</code> file. When you run <code>flutter pub get</code>, the package manager resolves the dependencies and records the exact versions in the <code>pubspec.lock</code> file.</p>
+        <h3>Direct and transitive dependencies</h3>
+        <p>A dependency can be direct or transitive:</p>
+        <dl>
+            <dt><b>Direct dependencies</b></dt>
+            <dd>The packages you explicitly list under the <code>dependencies</code> or <code>dev_dependencies</code> section in your <code>pubspec.yaml</code> file.</dd>
+            <dt><b>Transitive dependencies</b></dt>
+            <dd>The packages that your direct dependencies depend on. You don't list these packages in your <code>pubspec.yaml</code> file, but your project requires them to compile.</dd>
+        </dl>
+        <h3>The pubspec.lock file</h3>
+        <p>The <code>pubspec.lock</code> file contains the exact version of every direct and transitive dependency used in your project. This file ensures that every developer on your team, and your build servers, use the exact same package versions. Commit the <code>pubspec.lock</code> file to version control for application projects, but not for package projects.</p>
+        <p class="note"><b>Use version ranges, not exact versions</b></p>
+        <p class="note">Since <code>pubspec.lock</code> always pins exact versions for predictable builds, you should use ranges in your <code>pubspec.yaml</code> file (possibly using caret syntax described below). This allows the version solver to find compatible versions of transitive dependencies, and enables you to safely update dependencies using <code>flutter pub upgrade</code>.</p>
+        <h2>The role of the version solver</h2>
+        <p>Unlike some package managers, the Dart package manager (<code>pub</code>) allows only a single version of any package in your app's compilation tree.</p>
+        <p>This constraint exists for several reasons:</p>
+        <ol>
+            <li><b>Type safety:</b> If your app uses two versions of the same package, you can get type mismatch errors. For example, if <code>v1</code> and <code>v2</code> of a package both define a <code>User</code> class, the Dart compiler treats them as two distinct types. You can't pass a <code>v1.User</code> to a method expecting a <code>v2.User</code>.</li>
+            <li><b>Binary size:</b> Including multiple versions of the same package increases the size of your application.</li>
+            <li><b>Global state:</b> Many packages use global variables or singletons. Having multiple copies of the package can lead to inconsistent state or bugs.</li>
+        </ol>
+        <p>The version solver's job is to look at all version constraints for your direct and transitive dependencies and find a single concrete version for each package that satisfies all constraints.</p>
+        <h2>Understand version constraints</h2>
+        <p>When you declare a dependency in <code>pubspec.yaml</code>, you specify a version constraint. Dart packages use <a href="https://semver.org/spec/v2.0.0-rc.1.html">Semantic Versioning</a> (SemVer). A version number has three parts: <code>major.minor.patch</code> (for example, <code>2.1.4</code>).</p>
+        <p>You can define version constraints in your <code>pubspec.yaml</code> file using different syntaxes:</p>
+        <h3>Caret syntax</h3>
+        <p>The caret syntax (<code>^</code>) is the most common way to define a version constraint. It tells the solver to use any version that is compatible with the specified version.</p>
+        <ul>
+            <li>For stable versions (1.0.0 and higher), the caret allows updates that don't change the major version: <ul><li><code>^1.2.3</code> is equivalent to <code>&gt;=1.2.3 &lt;2.0.0</code></li></ul></li>
+            <li>For pre-release/pre-1.0.0 versions, any change in the minor or patch version can introduce breaking changes. Therefore, the caret constraint is more restrictive: <ul><li><code>^0.8.0</code> is equivalent to <code>&gt;=0.8.0 &lt;0.9.0</code></li><li><code>^0.0.3</code> is equivalent to <code>&gt;=0.0.3 &lt;0.0.4</code></li></ul></li>
+        </ul>
+        <h3>Traditional ranges</h3>
+        <p>You can define explicit version ranges using comparison operators:</p>
+        <pre class="language-yaml">dependencies:
+  url_launcher: '&gt;=5.4.0 &lt;6.0.0'</pre>
+        <h3>Any version</h3>
+        <p>If you don't specify a version constraint or use <code>any</code>, the solver can choose any version:</p>
+        <pre class="language-yaml">dependencies:
+  url_launcher: any</pre>
+        <p class="note"><b>Avoid using <code>any</code></b></p>
+        <p class="note">We don't recommend using <code>any</code> because a future package update might introduce breaking changes that break your build.</p>
+        <h2>Understand dependency conflicts</h2>
+        <p>A dependency conflict occurs when two packages in your dependency tree require incompatible versions of the same transitive dependency.</p>
+        <p>Consider this example scenario:</p>
+        <ol>
+            <li>Your app depends on two direct dependencies: <code>package_a</code> and <code>package_b</code>.</li>
+            <li><code>package_a</code> depends on <code>foo: ^1.0.0</code>.</li>
+            <li><code>package_b</code> depends on <code>foo: ^2.0.0</code>.</li>
+        </ol>
+        <p><img src="../Resources/Images/screenshot.png" alt="Version solver conflict" /></p>
+        <p>Because <code>foo</code> can't be both <code>^1.0.0</code> (which is <code>&lt;2.0.0</code>) and <code>^2.0.0</code> (which is <code>&gt;=2.0.0</code>), the version solver fails.</p>
+        <p>When you run <code>flutter pub get</code> or try to build the app, the solver prints an error message:</p>
+        <pre class="language-console">Because every version of package_a depends on foo ^1.0.0 and
+every version of package_b depends on foo ^2.0.0,
+package_a is incompatible with package_b.
+So, because my_app depends on both package_a ^1.0.0
+and package_b ^1.0.0, version solving failed.</pre>
+        <p>To read this error message, trace the conflict from the bottom up in the dependency graph:</p>
+        <ol>
+            <li>Identify the conflicting package (<code>foo</code>).</li>
+            <li>Find which packages require conflicting versions. For example, <code>package_a</code> requires <code>foo: ^1.0.0</code> and <code>package_b</code> requires <code>foo: ^2.0.0</code>.</li>
+            <li>Check which direct dependencies pull in those conflicting packages. For example, <code>my_app</code> depends on both <code>package_a: ^1.0.0</code> and <code>package_b: ^1.0.0</code>.</li>
+        </ol>
+        <h2>Resolve dependency conflicts</h2>
+        <p>You can use the following steps to resolve dependency conflicts.</p>
+        <h3>Upgrade package versions</h3>
+        <p>Before making manual changes, check if newer, compatible versions of your dependencies exist. Run the following command to upgrade your packages to the latest versions allowed by your <code>pubspec.yaml</code> constraints:</p>
+        <pre class="language-bash">flutter pub upgrade</pre>
+        <p>To see which packages have newer versions available beyond your current constraints, run:</p>
+        <pre class="language-bash">flutter pub outdated</pre>
+        <p>To upgrade to newer major versions, run <code>flutter pub upgrade --major-versions</code>. This command upgrades the constraints in your <code>pubspec.yaml</code> file to allow the latest resolvable versions, and then runs <code>flutter pub get</code> to retrieve those upgraded dependencies.</p>
+        <h3>Use dependency overrides</h3>
+        <p>If no compatible versions exist because one of the packages hasn't been updated, you can force the version solver to use a specific version. Add a <code>dependency_overrides</code> section to your <code>pubspec.yaml</code> file:</p>
+        <pre class="language-yaml">dependencies:
+  package_a: ^1.0.0
+  package_b: ^1.0.0
+
+dependency_overrides:
+  foo: ^2.0.0</pre>
+        <p>This overrides all constraints for <code>foo</code> and forces the version solver to use <code>^2.0.0</code>.</p>
+        <p class="warning">Use dependency overrides only as a temporary fix. If the packages aren't actually compatible, bypassing the version solver can cause compilation errors or runtime crashes (such as <code>NoSuchMethodError</code>). Thoroughly test your app after applying an override.</p>
+        <p class="note">Dependency overrides only apply to the root package. If you're developing a package to publish to pub.dev, don't include <code>dependency_overrides</code> in your <code>pubspec.yaml</code> file because other projects that depend on your package will ignore them.</p>
+        <h3>Support the ecosystem</h3>
+        <p>If a package is unmaintained or slow to update, you can help resolve the issue:</p>
+        <ol>
+            <li><p><b>File an issue:</b> Search the package's repository for existing issues or file a new issue to notify the maintainer.</p></li>
+            <li><p><b>Submit a pull request:</b> If you can fix the conflict, fork the package repository, update the constraints, and submit a pull request.</p></li>
+            <li><p><b>Use a git or path dependency:</b> While waiting for the maintainer to merge your pull request, you can point your <code>pubspec.yaml</code> to your fork or a local copy:</p> <pre class="language-yaml">dependencies:
+  package_a:
+    git:
+      url: https://github.com/your-username/package_a.git
+      ref: update-foo-dependency</pre></li>
+        </ol>
+        <h2>Learn more</h2>
+        <p>For more information on how Dart manages dependencies, see the following resources:</p>
+        <ul>
+            <li><a href="https://dart.dev/tools/pub/versioning">Package versioning</a> on dart.dev</li>
+            <li><a href="https://dart.dev/tools/pub/dependencies">Pub dependencies</a> on dart.dev</li>
+            <li><a href="https://dart.dev/tools/pub/dependencies#dependency-overrides">Dependency overrides</a> on dart.dev</li>
+        </ul>
+    </body>
+</html>

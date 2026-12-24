@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>User Groups</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>User Groups</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Group Listing" /></p>
+        <p><b>User Groups</b> define common roles for the users. It is the preferred way to set permissions to the users as managing roles is easier than changing the rules individually for every <b>user account</b>.</p>
+        <p>After creating a User Group, you can assign it to user accounts from <MadCap:xref href="accounts-users.htm">Access Tab</MadCap:xref>.</p>
+        <h2>User Group</h2>
+        <p><img src="../Resources/Images/screenshot.png" alt="Edit Group" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Group Name</b></td>
+                    <td>Group name is identifier for the group. It cannot be changed after creating the group.</td>
+                </tr>
+                <tr>
+                    <td><b>Display Name</b></td>
+                    <td>Display name is the visible name for the group.</td>
+                </tr>
+                <tr>
+                    <td><b>Description</b></td>
+                    <td />
+                </tr>
+                <tr>
+                    <td><b>Icon</b></td>
+                    <td />
+                </tr>
+                <tr>
+                    <td><b>Enabled</b></td>
+                    <td>If set to <b>Yes</b>, group has been enabled in your site. If <b>No</b>, permissions set by the group do not apply.</td>
+                </tr>
+                <tr>
+                    <td><b>Permissions</b></td>
+                    <td>List of all permissions in your site. <MadCap:xref href="accounts-groups.htm">See below</MadCap:xref>.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Permissions</h3>
+        <p>Administrators will find the permissions area especially useful. This is where you can configure exactly what a user will be able to access and do within the administrator.</p>
+        <p>Here is a quick breakdown of the permissions options and what they enable someone to do.</p>
+        <h4>Site</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Site Permissions" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Login to Site</b></td>
+                    <td><i>site.login</i></td>
+                    <td>Enables the user to log in to the front end.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h4>Admin</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Permissions" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Login to Admin</b></td>
+                    <td><i>admin.login</i></td>
+                    <td>Enables the user to log in to the admin. This must be set to <b>Yes</b> to enable the user to log in.</td>
+                </tr>
+                <tr>
+                    <td><b>Super User</b></td>
+                    <td><i>admin.super</i></td>
+                    <td>Designates the user as a super admin, giving them the ability to see and configure all areas of the site.</td>
+                </tr>
+                <tr>
+                    <td><b>Clear Cache</b></td>
+                    <td><i>admin.cache</i></td>
+                    <td>Gives the user access to the cache reset buttons.</td>
+                </tr>
+                <tr>
+                    <td><b>Configuration</b></td>
+                    <td><i>admin.configuration</i></td>
+                    <td>Gives the user access to the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Manage System Configuration</b></td>
+                    <td><i>admin.configuration.system</i></td>
+                    <td>Gives the user access to the <b>System</b> tab in the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Manage Site Configuration</b></td>
+                    <td><i>admin.configuration.site</i></td>
+                    <td>Gives the user access to the <b>Site</b> tab in the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Manage Media Configuration</b></td>
+                    <td><i>admin.configuration.media</i></td>
+                    <td>Gives the user access to the <b>Media</b> tab in the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>See Server Information</b></td>
+                    <td><i>admin.configuration.info</i></td>
+                    <td>Gives the user access to the <b>Info</b> tab in the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Pages Configuration</b></td>
+                    <td><i>admin.configuration.pages</i></td>
+                    <td>Gives the user access to the <b>Pages Configuration</b> found inside the <MadCap:xref href="page-configuration.htm">Pages</MadCap:xref> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Accounts Configuration</b></td>
+                    <td><i>admin.configuration.accounts</i></td>
+                    <td>Gives the user access to the <b>Accounts Configuration</b> found inside the <MadCap:xref href="accounts-configuration.htm">Accounts</MadCap:xref> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Pages</b></td>
+                    <td><i>admin.pages</i></td>
+                    <td>Gives the user full access to the <MadCap:xref href="page.htm">Pages</MadCap:xref> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Site Maintenance</b></td>
+                    <td><i>admin.maintenance</i></td>
+                    <td>Gives the user the ability to access the <b>Maintenance</b> area of the <b>Dashboard</b>.</td>
+                </tr>
+                <tr>
+                    <td><b>Site Statistics</b></td>
+                    <td><i>admin.statistics</i></td>
+                    <td>Gives the user the ability to access the <b>Statistics</b> area of the <b>Dashboard</b>.</td>
+                </tr>
+                <tr>
+                    <td><b>Manage Plugins</b></td>
+                    <td><i>admin.plugins</i></td>
+                    <td>Gives the user access to the <b>Plugins</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Manage Themes</b></td>
+                    <td><i>admin.themes</i></td>
+                    <td>Gives the user access to the <b>Themes</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Access to Tools</b></td>
+                    <td><i>admin.tools</i></td>
+                    <td>Access to Admin Tools.</td>
+                </tr>
+                <tr>
+                    <td><b>User Accounts</b></td>
+                    <td><i>admin.accounts</i></td>
+                    <td>Gives the user full access to the <a href="https://learn.getgrav.org/17/admin-panel/accounts">Accounts</a> area of the admin.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

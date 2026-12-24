@@ -1,0 +1,22 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 1445,
+    "output": 89,
+    "usd": 0.00378
+  },
+  "answers": [
+    {
+      "item": "ffcf9dab32ce91df",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[20]",
+      "start": 94,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'quickly' as a subjective adverb, which is exactly what the rule says to avoid, and it is not a UI label, quote or literal."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6635,
+    "output": 998,
+    "usd": 0.02325
+  },
+  "answers": [
+    {
+      "item": "ca1ee137ea2d2869",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "ca602a9927e0be25",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[32]",
+      "start": 437,
+      "end": 440,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten, e.g. 'in the system.yaml'."
+    },
+    {
+      "item": "cbc777bb885dfe8a",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[7]",
+      "start": 82,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-accessed' is an -ly adverb followed by a hyphen, which the rule forbids."
+    },
+    {
+      "item": "cc2439df9b684bb9",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/accounts-groups.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 34,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' used as a noun in the team's prose matches the rule, which prefers 'frontend'."
+    },
+    {
+      "item": "cc4cc29e6bdfb15b",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[16]",
+      "start": 110,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' as a verb in the team's prose breaks the sign-in rule."
+    },
+    {
+      "item": "cc9dba14d989ced8",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[8]",
+      "start": 54,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is filler implied by the documentation, so the timeless rule applies."
+    },
+    {
+      "item": "ccbdad46c02637ce",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[10]",
+      "start": 209,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "'markdown' is lowercase in prose, but it refers to the YAML setting process.markdown, a config key name, so Markdown capitalization isn't meant to apply."
+    },
+    {
+      "item": "cdac6a7ccb1ec3e6",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[33]",
+      "start": 30,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler that can be deleted in prose."
+    },
+    {
+      "item": "cdca71568786790a",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[3]",
+      "start": 42,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is followed by a URL, but it is the team's own wording and can be rewritten as 'by requesting' or 'using'."
+    },
+    {
+      "item": "ce1be14614c1faf1",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[12]",
+      "start": 219,
+      "end": 226,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler before an instruction and can be deleted."
+    },
+    {
+      "item": "cea0c945fc0104b9",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[8]",
+      "start": 128,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "ced5242590e832de",
+      "rule": "google:word-list/561",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[13]",
+      "start": 44,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes a red notification in prose, so the rule applies."
+    },
+    {
+      "item": "cf78d280eb6437ef",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 29,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's prose list item and should be 'for example,'."
+    },
+    {
+      "item": "cf9a1004286ab4fd",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[10]",
+      "start": 26,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's prose and can be deleted."
+    },
+    {
+      "item": "cfafe33aef872709",
+      "rule": "google:tone/22",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[2]",
+      "start": 155,
+      "end": 156,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "d102fb5bc2c01943",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[8]",
+      "start": 140,
+      "end": 147,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is used here as a noun for lockout, and the rule avoids 'log out' in prose."
+    },
+    {
+      "item": "d11edbb0da81ef0e",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 8,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is a separator between the URI scheme and its description, but it is the team's own prose formatting, and the rule forbids spaces on both sides of a hyphen."
+    },
+    {
+      "item": "d156ac06707cee4f",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[2]",
+      "start": 140,
+      "end": 147,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler before an instruction and can be deleted."
+    }
+  ]
+}

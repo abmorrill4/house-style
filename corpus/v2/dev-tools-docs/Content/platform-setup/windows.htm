@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up Windows development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up Windows development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for the Windows desktop platform.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-haven-t.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Set up tooling</h2>
+        <p>With <a href="https://visualstudio.microsoft.com/">Visual Studio</a>, you can run Flutter apps on Windows as well as compile and debug native C and C++ code.</p>
+        <p>Note that <b>Visual Studio</b> is an IDE separate from <b>Visual Studio <i>Code</i></b> and only supported on Windows.</p>
+        <ol>
+            <li><h3>Install Visual Studio</h3> <p>If you haven't done so already, follow the Microsoft guide to <a href="https://visualstudio.microsoft.com/">install and set up Visual Studio</a>.</p> <p>If you've already installed Visual Studio, <a href="https://learn.microsoft.com/en-us/visualstudio/install/update-visual-studio">update it to the latest version</a>.</p></li>
+            <li><h3>Set up Visual Studio workloads</h3> <p>When the Visual Studio installer prompts you to choose workloads, select and install the <b>Desktop development with C++</b> workload.</p> <p>If you already installed Visual Studio, follow the Microsoft guide to <a href="https://learn.microsoft.com/en-us/visualstudio/install/modify-visual-studio">Modify Visual Studio workloads</a>.</p> <p class="tip">If installing with the command line, the ID of the <b>Desktop development with C++</b> workload is <code>Microsoft.VisualStudio.Workload.NativeDesktop</code>.</p></li>
+        </ol>
+        <h2>Validate your setup</h2>
+        <ol>
+            <li><h3>Check for toolchain issues</h3> <p>To check for any issues with your Windows development setup, run the <code>flutter doctor</code> command in your preferred terminal:</p> <pre class="language-console">$ flutter doctor -v</pre> <p>If you see any errors or tasks to complete under the <b>Windows version</b> and <b>Visual Studio - develop Windows apps</b> sections, complete and resolve them, then run <code>flutter doctor -v</code> again to verify any changes.</p></li>
+            <li><h3>Check for Windows devices</h3> <p>To ensure Flutter can find and connect to your Windows device correctly, run <code>flutter devices</code> in your preferred terminal:</p> <pre class="language-console">$ flutter devices</pre> <p>If you've set everything up correctly, there should be at least one entry with the platform marked as <b>windows</b>.</p></li>
+            <li><h3>Troubleshoot setup issues</h3> <p>If you need help resolving any setup issues, check out <MadCap:xref href="../install/troubleshoot.htm">installation and setup troubleshooting</MadCap:xref>. Depending on your issue, also check out Microsoft's guide on <a href="https://learn.microsoft.com/en-us/troubleshoot/developer/visualstudio/installation/troubleshoot-installation-issues">Visual Studio troubleshooting</a>.</p> <p>If you still have issues or questions, reach out on one of the Flutter <a href="https://flutter.dev/community">community</a> channels.</p></li>
+        </ol>
+        <h2>Start developing for Windows</h2>
+        <p>Congratulations! Now that you've set up Windows desktop development for Flutter, you can continue your Flutter learning journey while testing on Windows or begin expanding integration with Windows.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="An outline of Flutter desktop support." />  </p>
+        <p>Build for Windows</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/platform-integration/windows/building">Build a Windows app</a></li>
+            <li><MadCap:xref href="../deployment/windows.htm">Deploy to windows</MadCap:xref></li>
+            <li><MadCap:xref href="../deployment/flavors-windows.htm">Set up app flavors</MadCap:xref></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/platform-channels">Write Windows-specific code</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/windows/building#customizing-the-windows-host-application">Customize the app window</a></li>
+            <li><a href="https://pub.dev/packages/win32">Access Win32 APIs with Dart</a></li>
+        </ul>
+    </body>
+</html>

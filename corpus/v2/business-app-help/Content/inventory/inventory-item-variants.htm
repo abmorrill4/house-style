@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Manage product variants</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Manage product variants</h1>
+        <p>Many businesses sell products that come in multiple sizes, colors, materials, or configurations. A single product design can quickly expand into dozens or even hundreds of sellable combinations. Without structure, inventory becomes harder to track, purchasing gets fragmented, and reporting loses clarity.</p>
+        <p>Use item variants to manage all variations of a product under a single item record instead of creating separate items for each combination. You get consolidated reporting while still tracking inventory, pricing, and availability at the variant level - whether you sell three T-shirt sizes or two hundred fabric-color combinations.</p>
+        <p class="tip">To learn more about using variants in production, go to <a href="https://learn.microsoft.com/dynamics365/business-central/contoso-coffee/manufacturing/variants">Walkthrough: Variants</a> for the Contoso Coffee demo data.</p>
+        <h2>Add variants to an item</h2>
+        <p>It's easy enough to define variants for an item.</p>
+        <h3>To add variants</h3>
+        <ol>
+            <li>Open <a href="https://businesscentral.dynamics.com/?page=31">the <b>Items List</b> page</a>, open the relevant item.</li>
+            <li>On the <b>Item</b> card, choose the <b>Related</b> action, then choose <b>Item</b>, and then choose the <b>Variants</b> action.</li>
+            <li>On the <b>Item Variants</b> page, list the variants.</li>
+        </ol>
+        <p>Then, when you create a sales document and add the item, you can specify the variant of the item in the Variant <b>Code</b> field. The same applies to purchasing documents.</p>
+        <h2>Add attributes to variants</h2>
+        <p>You can assign attributes that are specific to a variant. Item variants inherit attributes from the item, and you can adjust or remove those inherited values when the variant requires different information.</p>
+        <p>You can open the <b>Item Variant Attribute Values</b> page from the <b>Item Variants List</b> or the <b>Item Variant Card</b> pages to review or edit variant-specific attributes. When you add a new variant of an item, the attributes defined for the item transfer to the variant. You can then update or delete the inherited values to ensure the variant shows the correct details.</p>
+        <p>There's also the <b>Update Variant Attributes</b> action on the <b>Item Card</b> page that lets you to force sync attributes from the item to its variants.</p>
+        <h2>Add a picture to a variant</h2>
+        <p>Adding pictures of item variants can reduce confusion when working with large assortments of similar variants. Tiles and tall tiles modes on the list can help you quickly identify each variant, which improves accuracy in the variant selection, manufacturing, fulfillment, and sales processes.</p>
+        <ol>
+            <li><p>Open the <b>Item Card</b> and choose the <b>Variants</b> action.</p></li>
+            <li><p>Select the variant that you want to update.</p></li>
+            <li><p>On the <b>Item Variant Card</b>, in the <b>Picture</b> FactBox, choose one of the following actions:</p> <ul><li><b>Import</b> to upload a file.</li><li><b>Take</b> to use your device camera to capture an image.</li><li><b>Export</b> if you want to save the current image.</li><li><b>Delete</b> if you don't want the picture.</li></ul></li>
+        </ol>
+        <h2>Item availability by variant</h2>
+        <p>When you open the <b>Item Availability by Variant</b> page from a document line, then you can insert a variant in the document line by selecting the line with the variant that you want to insert and then choosing the OK button. If you've only used the page to view availability and don't want to insert a variant, then close the page without choosing the OK button.</p>
+        <p>The page shows one line for each period. Each line shows the item’s availability figures in the following key fields:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Gross Requirement</b></td>
+                    <td>Specifies the sum of the total demand for the item. The gross requirement consists of <i>independent demand</i> and <i>dependent demand</i>. <i>Independent demand</i> includes sales orders, service orders, transfer orders, and production forecasts. <i>Dependent demand</i> includes production order components for planned, firm planned, and released production orders. It also includes requisition and planning worksheets lines.</td>
+                </tr>
+                <tr>
+                    <td><b>Scheduled Receipt</b></td>
+                    <td>Specifies the sum of items from replenishment orders. The calculation includes firm planned and released production orders, purchase orders, and transfer orders.</td>
+                </tr>
+                <tr>
+                    <td><b>Planned Order Receipt</b></td>
+                    <td>Specifies the sum of items from planned production orders.</td>
+                </tr>
+                <tr>
+                    <td><b>Projected Available Balance</b></td>
+                    <td>Specifies the calculated available inventory.</td>
+                </tr>
+                <tr>
+                    <td><b>Planned Order Releases</b></td>
+                    <td>Specifies the sum of items from replenishment order proposals. The calculation includes planned production orders. it also includes planning or requisition worksheets lines that are calculated according to the starting date in the planning worksheet and production order or the order date in the requisition worksheet. This sum isn't included in the projected available inventory. However, it indicates which quantities should be converted from planned to scheduled receipts.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Require use of variants</h2>
+        <p>Administrators can require that users specify the variant in documents and journals for items that have variants. To activate the capability, on the <b>Inventory Setup</b> page, and select the <b>Variant Mandatory if Exists</b> field. You can override this global setting for specific items.</p>
+        <p>On item cards, the <b>Variant Mandatory if Exists</b> field has the following options:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Field value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Default (No)</td>
+                    <td>The setting from <b>Inventory Setup</b> applies to this item.</td>
+                </tr>
+                <tr>
+                    <td>No</td>
+                    <td>Users aren't required to specify a variant for this item.</td>
+                </tr>
+                <tr>
+                    <td>Yes</td>
+                    <td>If the item has one or more variants, users must specify the relevant variant. If they don't, they're blocked from posting the transaction.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">These settings don't affect items that don't have variants.</p>
+        <p>If the capability is switched on, you can't post an entry if the variant isn't specified.</p>
+        <h2>Item references per variant</h2>
+        <p>When your vendors or customers use their own item numbers, set up item references that map their codes to yours, including at the variant level. For example, if a customer orders <b>BLU-LG-POLO</b> and you track it as item 1200, variant <b>BLUE-L</b>, the item reference automatically bridges that gap on sales and purchase documents.</p>
+        <p>Item references can also carry variant-specific units of measure. If a vendor ships a particular variant in cases of 24 rather than individual pieces, the correct unit populates automatically.</p>
+        <p>Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-use-item-cross-refs">Use Item References</a>.</p>
+        <h2>Item translations</h2>
+        <p>If you sell or purchase in markets that use different languages, store translated descriptions for each item and variant combination. When you create a document for a customer or vendor with a different language code, Business Central automatically substitutes the translated description on document lines.</p>
+        <p>To set up translations:</p>
+        <ol>
+            <li>Open the <b>Item Card</b> and choose the <b>Translations</b> action.</li>
+            <li>On the <b>Item Translations</b> page, specify the <b>Language Code</b> and the translated <b>Description</b> and <b>Description 2</b> fields.</li>
+            <li>To set a translation for a specific variant, fill in the <b>Variant Code</b> field.</li>
+        </ol>
+        <p>When you add the item to a document where the customer or vendor has a different language, the description pulls from the matching translation entry. If a variant-specific translation exists, it takes priority over the item-level translation.</p>
+        <h2>Stockkeeping units for replenishment and planning</h2>
+        <p>When you manage the same item across multiple locations or need location-specific planning parameters for specific variants, set up stockkeeping units (SKUs). A SKU links an item, a location, and optionally a variant code into a planning identity that the supply planning system treats independently.</p>
+        <p>This system means you can define different replenishment methods, lead times, reorder points, safety stock levels, and even different vendors or production BOMs depending on where and how you stock a variant. For example:</p>
+        <ul>
+            <li>Variant BLUE is purchased from a local supplier at the East warehouse with a two-day lead time, but produced in-house at the West plant with a five-day manufacturing lead time.</li>
+            <li>The reorder point for size Large is higher than for size Small because Large sells faster at a specific location.</li>
+        </ul>
+        <p>Without SKUs, the planning system uses the same replenishment parameters for an item everywhere. With SKUs, requisition worksheets and planning worksheets generate separate supply proposals per location-variant combination.</p>
+        <p>Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-to-set-up-stockkeeping-units">Set Up Stockkeeping Units</a>.</p>
+        <h2>Categories, attributes, and variants</h2>
+        <p>Categories and attributes are two different ways of grouping inventory items. Item variant is a way to indicate that a specific item is available in different colors or sizes, for example. Depending on how you set up your inventory, you can use categories to group chairs versus desks, and then use attributes to group green items versus blue items, for example. You can then supplement this setup by adding variants to each type of chair and desk. By adding variants, you can run reports such as <b>Item Availability by Variant</b> to identify differences between the blue chairs versus the green chairs, for example.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-register-new-items">Register New Items</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-use-item-cross-refs">Use Item References</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-to-set-up-stockkeeping-units">Set Up Stockkeeping Units</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-setup-general">Set Up General Inventory Information</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/contoso-coffee/manufacturing/variants">Walkthrough: Variants</a></p>
+    </body>
+</html>

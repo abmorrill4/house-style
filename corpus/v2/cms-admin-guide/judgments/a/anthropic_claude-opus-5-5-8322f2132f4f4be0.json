@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6785,
+    "output": 1549,
+    "usd": 0.05812
+  },
+  "answers": [
+    {
+      "item": "a697840e64be5935",
+      "rule": "google:word-list/134",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[32]",
+      "start": 247,
+      "end": 255,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on a blog post' is the team's own instruction wording, which the rule targets."
+    },
+    {
+      "item": "a7b99548417bcb3c",
+      "rule": "google:word-list/296",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[8]",
+      "start": 259,
+      "end": 270,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'through for example Let's Encrypt' is the awkward unpunctuated 'for example' the rule asks to rewrite."
+    },
+    {
+      "item": "a83486c168481a9f",
+      "rule": "google:word-list/592",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Regex patterns' is the team's own prose, not a literal, so the rule applies."
+    },
+    {
+      "item": "a8a56e6f75826221",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 50,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'PHP/Webserver account' is descriptive prose using the closed form the rule replaces."
+    },
+    {
+      "item": "a9fa61be7508957b",
+      "rule": "google:dashes/7",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[5]",
+      "start": 235,
+      "end": 239,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced double hyphen used as a dash in prose matches the rule's intent."
+    },
+    {
+      "item": "aa334e2d25b71540",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[8]",
+      "start": 27,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in 'find them easily via markdown'."
+    },
+    {
+      "item": "aa37ad7656464541",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "aa7114f192c226a9",
+      "rule": "google:word-list/284",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[151]",
+      "start": 108,
+      "end": 117,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' in prose should be 'filename' per the word list."
+    },
+    {
+      "item": "ab720ffaee8c8d0e",
+      "rule": "google:word-list/592",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[1]/td[2]",
+      "start": 44,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Standard Regex replacement' is the team's descriptive table text, so the rule applies."
+    },
+    {
+      "item": "ac74e6cf65b3d995",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[11]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply fill out' is the filler use the rule targets."
+    },
+    {
+      "item": "ac9edf0d089b6eb1",
+      "rule": "google:word-list/244",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 56,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the step should become 'for example,'."
+    },
+    {
+      "item": "ad56b46798121cb4",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[38]",
+      "start": 13,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently only in the case of images' is time-relative wording the rule asks to rewrite."
+    },
+    {
+      "item": "add3ceacaceca4b9",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[14]",
+      "start": 267,
+      "end": 274,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'simply' means 'merely', contrasting display with redirect, so it is not filler."
+    },
+    {
+      "item": "add6317858c49797",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[40]",
+      "start": 101,
+      "end": 104,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'accessible via' is the team's prose use of 'via'."
+    },
+    {
+      "item": "afb6493f97b7317f",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[27]",
+      "start": 119,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily reference' is filler in the team's note."
+    },
+    {
+      "item": "aff583c93e5a1ede",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply remove' is the filler use the rule targets."
+    },
+    {
+      "item": "b207505da957d6ae",
+      "rule": "google:slashes/8",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[19]",
+      "start": 199,
+      "end": 205,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in the team's prose should be rewritten."
+    },
+    {
+      "item": "b244ddf625343e14",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading goes from h1 directly to h3, skipping a level."
+    }
+  ]
+}

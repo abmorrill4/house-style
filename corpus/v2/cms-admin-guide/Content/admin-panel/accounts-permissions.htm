@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Permissions</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Permissions</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Accounts Permissions" /></p>
+        <p>User and Group permissions for managing account related information are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Configuration</b></td>
+                    <td><i>admin.configuration</i></td>
+                    <td>Gives the user access to the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Accounts Configuration</b></td>
+                    <td><i>admin.configuration.accounts</i></td>
+                    <td>Gives the user access to the <b>Accounts Configuration</b> found inside the <b>Accounts</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Accounts</b></td>
+                    <td><i>admin.accounts</i></td>
+                    <td>Gives the user full access to the <b>Accounts</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Create</b></td>
+                    <td><i>admin.accounts.create</i></td>
+                    <td>Gives the user access to <b>Create</b> user accounts and groups.</td>
+                </tr>
+                <tr>
+                    <td><b>Read</b></td>
+                    <td><i>admin.accounts.read</i></td>
+                    <td>Gives the user access to <b>Read</b> user accounts and groups.</td>
+                </tr>
+                <tr>
+                    <td><b>Update</b></td>
+                    <td><i>admin.accounts.update</i></td>
+                    <td>Gives the user access to <b>Update</b> user accounts and groups.</td>
+                </tr>
+                <tr>
+                    <td><b>Delete</b></td>
+                    <td><i>admin.accounts.delete</i></td>
+                    <td>Gives the user access to <b>Delete</b> user accounts and groups.</td>
+                </tr>
+                <tr>
+                    <td><b>List</b></td>
+                    <td><i>admin.accounts.list</i></td>
+                    <td>Gives the user access to <b>Accounts</b> area of the admin.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>The possible values for the permissions are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Allowed</b></td>
+                    <td><code>true</code></td>
+                    <td><b>Allows</b> action to be performed if there is no <b>Denied</b> permission at the same level.</td>
+                </tr>
+                <tr>
+                    <td><b>Denied</b></td>
+                    <td><code>false</code></td>
+                    <td><b>Denies</b> action from being performed. If user has both <b>Allowed</b> and <b>Denied</b> set, <b>Denied</b> permission wins.</td>
+                </tr>
+                <tr>
+                    <td><b>Not set</b></td>
+                    <td><code>null</code></td>
+                    <td>No effect, but acts as <b>Denied</b> if no other rules apply.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Permissions set specifically for the user account take precedence over the group permissions. If the permission has not been set in the user account, access check will be performed against all the user groups the user belongs to. If any of the user groups have <b>Denied</b> the action, user has no permission for the action. Otherwise, if any of the user groups have <b>Allowed</b> the action, permission will be granted. If permission has not been set in any of the user's groups, <b>Super User</b> permission acts as universal <b>Allowed</b>, otherwise <b>Denied</b> will be applied.</p>
+    </body>
+</html>

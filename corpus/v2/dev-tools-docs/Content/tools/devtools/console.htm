@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the Debug console</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the Debug console</h1>
+        <p>The DevTools Debug console allows you to watch an application's standard output (<code>stdout</code>), evaluate expressions for a paused or running app in debug mode, and analyze inbound and outbound references for objects.</p>
+        <p class="note">This page is up to date for DevTools 2.23.0.</p>
+        <p>The Debug console is available from the <MadCap:xref href="inspector.htm">Inspector</MadCap:xref>, <MadCap:xref href="debugger.htm">Debugger</MadCap:xref>, and <MadCap:xref href="memory.htm">Memory</MadCap:xref> views.</p>
+        <h2>Watch application output</h2>
+        <p>The console shows the application's standard output (<code>stdout</code>):</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of stdout in Console view" /></p>
+        <h2>Explore inspected widgets</h2>
+        <p>If you click a widget on the <b>Inspector</b> screen, the variable for this widget displays in the <b>Console</b>:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of inspected widget in Console view" /></p>
+        <h2>Evaluate expressions</h2>
+        <p>In the console, you can evaluate expressions for a paused or running application, assuming that you are running your app in debug mode:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot showing evaluating an expression in the console" /></p>
+        <p>To assign an evaluated object to a variable, use <code>$0</code>, <code>$1</code> (through <code>$5</code>) in the form of <code>var x = $0</code>:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot showing how to evaluate variables" /></p>
+        <h2>Browse heap snapshot</h2>
+        <p>To drop a variable to the console from a heap snapshot, do the following:</p>
+        <ol>
+            <li>Navigate to <b>Devtools &gt; Memory &gt; Diff Snapshots</b>.</li>
+            <li>Record a memory heap snapshot.</li>
+            <li>Click on the context menu <code>[⋮]</code> to view the number of <b>Instances</b> for the desired <b>Class</b>.</li>
+            <li>Select whether you want to store a single instance as a console variable, or whether you want to store <i>all</i> currently alive instances in the app.</li>
+        </ol>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot showing how to browse the heap snapshots" /></p>
+        <p>The Console screen displays both live and static inbound and outbound references, as well as field values:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot showing inbound and outbound references in Console" /></p>
+    </body>
+</html>

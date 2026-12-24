@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up macOS development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up macOS development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for the macOS desktop platform.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-haven-t.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Set up tooling</h2>
+        <p>With Xcode, you can run Flutter apps on macOS as well as compile and debug native Swift and Objective-C code.</p>
+        <ol>
+            <li><h3>Install Xcode</h3> <p>If you haven't done so already, <a href="https://developer.apple.com/xcode/">install and set up the latest version of Xcode</a>.</p> <p>If you've already installed Xcode, update it to the latest version using the same installation method you used originally.</p></li>
+            <li><h3>Set up Xcode command-line tools</h3> <p>To configure the Xcode command-line tools to use the version of Xcode you installed, run the following command in your preferred terminal:</p> <pre class="language-console">$ sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer &amp;&amp; xcodebuild -runFirstLaunch'</pre> <p>If you downloaded Xcode elsewhere or need to use a different version, replace <code>/Applications/Xcode.app</code> with the path to your Xcode directory.</p></li>
+            <li><h3>Agree to the Xcode licenses</h3> <p>After you've set up Xcode and configured its command-line tools, agree to the Xcode licenses.</p> <ol><li><p>Open your preferred terminal.</p></li><li><p>Run the following command to review and sign the Xcode licenses.</p> <pre class="language-console">$ sudo xcodebuild -license</pre></li><li><p>Read and agree to all necessary licenses.</p> <p>Before agreeing to the terms of each license, read each with care.</p> <p>Once you've accepted all the necessary licenses successfully, the command should output how to review the licenses.</p></li></ol></li>
+            <li><h3>Install CocoaPods</h3> <p>To support <MadCap:xref href="../packages-and-plugins/developing-packages.htm">Flutter plugins</MadCap:xref> that use native macOS code, install the latest version of <a href="https://cocoapods.org/">CocoaPods</a>.</p> <p>CocoaPods recommends installing a newer version of Ruby separately from the Ruby that comes with macOS. Older Ruby versions can cause dependency installation errors.</p> <p>Install CocoaPods following the <a href="https://guides.cocoapods.org/using/getting-started.html#installation">CocoaPods installation guide</a>.</p> <p>If you've already installed CocoaPods, update it following the <a href="https://guides.cocoapods.org/using/getting-started.html#updating-cocoapods">CocoaPods update guide</a>.</p></li>
+        </ol>
+        <h2>Validate your setup</h2>
+        <ol>
+            <li><h3>Check for toolchain issues</h3> <p>To check for any issues with your macOS development setup, run the <code>flutter doctor</code> command in your preferred terminal:</p> <pre class="language-console">$ flutter doctor -v</pre> <p>If you see any errors or tasks to complete under the <b>Xcode</b> section, complete and resolve them, then run <code>flutter doctor -v</code> again to verify any changes.</p></li>
+            <li><h3>Check for macOS devices</h3> <p>To ensure Flutter can find and connect to your macOS device correctly, run <code>flutter devices</code> in your preferred terminal:</p> <pre class="language-console">$ flutter devices</pre> <p>If you set everything up correctly, there should be at least one entry with the platform marked as <b>macos</b>.</p></li>
+            <li><h3>Troubleshoot setup issues</h3> <p>If you need help resolving any setup issues, check out <MadCap:xref href="../install/troubleshoot.htm">Install and setup troubleshooting</MadCap:xref>.</p> <p>If you still have issues or questions, reach out on one of the Flutter <a href="https://flutter.dev/community">community</a> channels.</p></li>
+        </ol>
+        <h2>Start developing for macOS</h2>
+        <p>Congratulations! Now that you've set up macOS desktop development for Flutter, you can continue your Flutter learning journey while testing on macOS or begin expanding integration with macOS.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="An outline of Flutter desktop support." />  </p>
+        <p>Build for macOS</p>
+        <ul>
+            <li><MadCap:xref href="../deployment/macos.htm">Build and deploy to macOS</MadCap:xref></li>
+            <li><a href="https://docs.flutter.dev/interop/bind-native-code">Bind to native macOS code</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/macos/platform-views">Embed native macOS views</a></li>
+            <li><MadCap:xref href="../deployment/flavors-ios.htm">Set up app flavors</MadCap:xref></li>
+            <li><MadCap:xref href="../packages-and-plugins/swift-package-manager/for-app-developers.htm">Use Swift Package Manager</MadCap:xref></li>
+        </ul>
+    </body>
+</html>

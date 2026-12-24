@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6084,
+    "output": 994,
+    "usd": 0.022108
+  },
+  "answers": [
+    {
+      "item": "f650e6fe58f6f1b4",
+      "rule": "google:word-list/469",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[12]",
+      "start": 84,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team prose uses 'MIME type' where the word list wants 'media type'; it is not a literal or a UI label."
+    },
+    {
+      "item": "f693e2a397c3a852",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[6]",
+      "start": 72,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler before an instruction and should be deleted."
+    },
+    {
+      "item": "f6e30ae6858b7e40",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[27]/td[2]",
+      "start": 37,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a lowercase 'markdown' in descriptive text for a config option. The rule wants 'Markdown' capitalized, but this cell likely mirrors the config description, so the flag still applies as prose."
+    },
+    {
+      "item": "f72dc4a31c3f8659",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[134]",
+      "start": 41,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "f76e5a573ff9d036",
+      "rule": "google:pluralization/18",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/p[7]",
+      "start": 91,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'categorie(s)' is a plural in parentheses, which the rule says to rewrite."
+    },
+    {
+      "item": "f8d8977afe2bafcc",
+      "rule": "google:word-list/296",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[13]/tbody[1]/tr[9]/td[2]",
+      "start": 92,
+      "end": 103,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The pattern flags 'for example', but the rule's own example uses 'for example' in the form it prefers, so the rule is not a ban on it here."
+    },
+    {
+      "item": "f940731c5f5b9e0e",
+      "rule": "google:word-list/134",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[4]",
+      "start": 188,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in a procedure of the team's own text should be 'click'."
+    },
+    {
+      "item": "f9fc241d0c0a1b4a",
+      "rule": "google:word-list/244",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[9]",
+      "start": 198,
+      "end": 202,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in team prose should be 'for example,'."
+    },
+    {
+      "item": "f9fd6a8b5d9f5854",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[38]",
+      "start": 133,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler and should be deleted."
+    },
+    {
+      "item": "fb2566661dce0b69",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[14]",
+      "start": 12,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is the verb form the rule wants avoided, and the sentence is the team's own prose."
+    },
+    {
+      "item": "fb632fb43ad07b30",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[30]",
+      "start": 51,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is in the team's prose and the rule says to rewrite it."
+    },
+    {
+      "item": "fbc04b8ae6c9e206",
+      "rule": "google:dashes/4",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[1]",
+      "start": 139,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The en dash is used as a parenthetical dash in prose, not between digits, so the rule applies."
+    },
+    {
+      "item": "fbf661297026a9d1",
+      "rule": "google:word-list/387",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[151]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In-line' as an adjective should be 'inline'."
+    },
+    {
+      "item": "fcadad4aa9f80798",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 113,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' is used as an adjective in the team's own text; the rule wants 'frontend'."
+    },
+    {
+      "item": "fd8233bdea968014",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[12]",
+      "start": 63,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's own prose should be 'lets you'."
+    },
+    {
+      "item": "fe336aeb281e49d2",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[18]",
+      "start": 205,
+      "end": 215,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host names' in the team's own prose should be 'hostnames'."
+    },
+    {
+      "item": "fe4f7e8a5c12733c",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[5]",
+      "start": 121,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word that the timeless-documentation rule says to avoid."
+    },
+    {
+      "item": "febfe2df1d2a89ee",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows an h2 and skips level 3, so it breaks the heading-order rule."
+    }
+  ]
+}

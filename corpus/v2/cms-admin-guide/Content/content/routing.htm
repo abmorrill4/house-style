@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Routing</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Routing</h1>
+        <p>As we already described in the opening <MadCap:xref href="content-pages.htm">Page -&gt; Folders section</MadCap:xref>, <b>routing</b> in Grav is primarily controlled by the folder structure you use when you build your site content.</p>
+        <p>There are certain scenarios where you need more flexibility and Grav comes packed with a variety of tools and configuration options to make your life simpler in this regard.</p>
+        <p>Imagine if you moved your site from some other CMS platform to Grav, you have several choices on how to set up your new site:</p>
+        <ol>
+            <li>Try to replicate the URLs of your old site by building the folder structure to match.</li>
+            <li>Build your new site the way you want, and then have your web server 'rewrite' old URLs to redirect clients to the new locations.</li>
+            <li>Build your new site the way you want, and configure Grav to redirect clients from the old URLs to the new locations.</li>
+        </ol>
+        <p>There are many other use cases where you may wish to have the Grav site respond to different URLs than the folder structure dictates, and Grav has the following capabilities to help you realize your objectives.</p>
+        <h2>Page Level Route and Redirect Overrides</h2>
+        <p>As outlined in the <MadCap:xref href="headers.htm">Headers -&gt; Routes section</MadCap:xref>, you can provide explicit routing options for the <b>default route</b> as well as an array of <b>route aliases</b>:</p>
+        <pre class="language-yaml">routes:
+  default: '/my/example/page'
+  canonical: '/canonical/url/alias'
+  aliases:
+    - '/some/other/route'
+    - '/can-be-any-valid-slug'</pre>
+        <p>These are processed and cached per-page, and are available along with what we call the <b>raw route</b> which is the route based on the <b>slugs</b> of the page hierarchy (which is how Grav works out a route by default). So even if you provide custom page routes, the <b>raw route</b> is still always valid too.</p>
+        <p>Similar to page level routing, Grav also supports page level redirects by specifying the target page in the page header. See <MadCap:xref href="headers.htm">Headers -&gt; Redirect section</MadCap:xref> for more details.</p>
+        <pre class="language-yaml">redirect: '/some/custom/route[303]'</pre>
+        <h2>Site Level Routes and Redirects</h2>
+        <p>Grav has a powerful regex-based mechanism for handling <b>route aliases</b> and <b>redirects</b> from one page to another. This feature is particularly useful when you migrate a site to Grav and want to ensure the old URLs will still work with the new site. This is often best accomplished via <b>rewrite rules</b> using your web server, but sometimes it's more convenient and flexible just to let Grav handle them.</p>
+        <p>These are handled via the <MadCap:xref href="../basics/grav-configuration.htm">Site Configuration</MadCap:xref>. Grav comes with a sample <code>system/config/site.yaml</code> but you can override or add any of your own settings by editing the <code>user/config/site.yaml</code> file.</p>
+        <p class="caution">All redirect rules apply on the slug-path beginning after the language part (if you use multi-language pages)</p>
+        <p class="tip">You must escape certain characters in any routes that you want to match. This is especially important to know if you are migrating an old site that used links containing legacy file extensions (e.g. <code>.php</code>) or URL parameters (<code>?foo=bar</code>). In these examples, the period and question mark <b>must be escaped</b> like <code>/index\.php\?foo=bar: '/new/location'</code>.</p>
+        <h3>Route Aliases</h3>
+        <h4>Simple Aliases</h4>
+        <p>The most basic kind of alias is a direct one-to-one mapping. In the <code>routes:</code> section of the <code>site.yaml</code>, you can create a list of mappings to indicate the alias and the actual route that should be used.</p>
+        <p class="caution">It's important to note that these aliases are only used if no valid page is found with the route provided</p>
+        <pre class="language-yaml">routes:
+  /something/else: '/blog/focus-and-blur'</pre>
+        <p>If you requested a URL <code>http://my-site.example/something/else</code> and that was not a valid page, the routes definition would actually serve you the page located at <code>/blog/focus-and-blur</code>, assuming it exists. This does not actually <b>redirect</b> the user to the provided page, it simply displays the page when you request the alias.</p>
+        <p class="caution">The indentation is key here, without it the route redirect will not work.</p>
+        <h4>Regex-Based Aliases</h4>
+        <p>A more advanced type of alias redirect allows the use of a simple <b>regex</b> to map part of an alias to a route. For example, if you had:</p>
+        <pre class="language-yaml">routes:
+   /another/(.*): '/blog/$1'</pre>
+        <p>This would route the wildcard from the alias to the route, so <code>http://my-site.example/another/focus-and-blur</code> would actually display the page found at the <code>/blog/focus-and-blur</code> route. This is a powerful way to map one set of URLs to another. Great for moving your site from WordPress to Grav :)</p>
+        <p>You can also perform the match to capture any alias, and map that to a specific route:</p>
+        <pre class="language-yaml">routes:
+  /one-ring/(.*): '/blog/sunshine-in-the-hills'</pre>
+        <p>With this route alias, any URL that confirms to the wildcard: <code>/one-ring/to-rule-them-all</code> or <code>/one-ring/is-mine.html</code> will both show the content from the page with the route <code>/blog/sunshine-in-the-hills</code>.</p>
+        <p>You can even get much more creative and map multiple items or use any regex syntax:</p>
+        <pre class="language-yaml">routes:
+  /complex/(category|section)/(.*): /blog/$1/folder/$2</pre>
+        <p>This would match and rewrite the following:</p>
+        <pre>/complex/category/article-1      -&gt; /blog/category/folder/article-1
+/complex/section/article-2.html  -&gt; /blog/section/folder/article-2.html</pre>
+        <p>This route would not match anything that doesn't start with <code>complex/category</code> or <code>complex/section</code>. For more information, <a href="http://regexr.com/">Regexr.com</a> is a fantastic resource to learn about and test regular expressions.</p>
+        <h3>Redirects</h3>
+        <p>The other corollary option to <b>route aliases</b> is provided by <b>redirects</b>. These are similar, but rather than keeping the URL and simply serving the content from the aliased route, Grav actually redirects the browser to the mapped page.</p>
+        <p>There are three system-level configuration options that affect Redirects:</p>
+        <pre class="language-yaml">pages:
+  redirect_default_route: false
+  redirect_default_code: 302
+  redirect_trailing_slash: true</pre>
+        <ul>
+            <li><code>redirect_default_route</code> enables Grav to automatically redirect to the page's default route.</li>
+            <li><code>redirect_default_code</code> allows you to set the default HTTP redirect codes: <ul><li><b>301</b>: Permanent redirect. Clients making subsequent requests for this resource should use the new URI. Clients should not follow the redirect automatically for POST/PUT/DELETE requests.</li><li><b>302</b>: Redirect for undefined reason. Clients making subsequent requests for this resource should not use the new URI. Clients should not follow the redirect automatically for POST/PUT/DELETE requests.</li><li><b>303</b>: Redirect for undefined reason. Typically, 'Operation has completed, continue elsewhere.' Clients making subsequent requests for this resource should not use the new URI. Clients should follow the redirect for POST/PUT/DELETE requests.</li><li><b>307</b>: Temporary redirect. Resource may return to this location at a later point. Clients making subsequent requests for this resource should use the old URI. Clients should not follow the redirect automatically for POST/PUT/DELETE requests.</li></ul></li>
+            <li><code>redirect_trailing_slash</code> option lets you redirect to a non-trailing slash version of the current URL</li>
+        </ul>
+        <p>For example:</p>
+        <pre class="language-yaml">redirects:
+    /jungle: '/blog/the-urban-jungle'</pre>
+        <p>You can also explicitly pass the redirect code between square brackets <code>[]</code> as part of the URL:</p>
+        <pre class="language-yaml">redirects:
+    /jungle: '/blog/the-urban-jungle[303]'</pre>
+        <p>If you were to point your browser to <code>http://my-site.example/jungle</code>, you would actually get redirected and end up on the page: <code>http://my-site.example/blog/the-urban-jungle</code>.</p>
+        <p>The same regular expression capabilities that exist for Route Aliases, also exist for Redirects. For example:</p>
+        <pre class="language-yaml">redirects:
+    /redirect-test/(.*): /$1
+    /complex/(category|section)/(.*): /blog/$1/folder/$2</pre>
+        <p>These look almost identical to the Route Alias version, but instead of transparently showing the new page, Grav actually redirects the browser and loads the new page specifically.</p>
+        <h2>Hiding the Home Route</h2>
+        <p>When you set a certain page to be your site's home via the <code>system.yaml</code> file:</p>
+        <pre class="language-yaml">home:
+  alias: '/home'</pre>
+        <p>You are effectively telling Grav to add a route of <code>/</code> as an alias for that page. This means that when Grav is requesting the page for the <code>/</code> URL, it finds the page you have set.</p>
+        <p>However, Grav really doesn't do anything special for pages that are beneath this homepage. So if you have a page called <code>/blog</code> that displays a list of your blog posts, and you set this to be your homepage, it will work as expected. If however, you click on a blog post that sits beneath the <code>/blog</code> folder, the URL could be <code>/blog/my-blog-post</code>. This is expected behavior, but it might not be what you intend. There is a new option available via the <code>system.yaml</code> that let's you hide this top level <code>/blog</code> from the route if so enabled.</p>
+        <p>You can enable this behavior by toggling the following value:</p>
+        <pre class="language-yaml">home:
+  hide_in_urls: true</pre>
+    </body>
+</html>

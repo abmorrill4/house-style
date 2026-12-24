@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Handling Lot Sizes in Production</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Handling Lot Sizes in Production</h1>
+        <p>In terms of quantity, the number of items you produce in a production operation might not correlate to how sell them. For example, you might produce hundreds of items in a single lot, but sell each item individually. When you configure your production routes and bills of materials (BOMs), there are few nuances you should consider with regards to lot sizes. This topic describes how lot sizes impact cost calculations and resource planning.</p>
+        <h2>Units of Measure in Production Bill of Materials</h2>
+        <p>Although you specify the base unit of measure (UOM) for an item, your BOM might use a different UOM for the finished product. For example, the base UOM for an item might be PCS, but your BOM might call for pallet or ton. This comes in handy when your machines or raw components dictate the volume. For example, you probably wouldn't want to bake a single muffin because it is difficult to use a portion of an egg. Instead, you bake a batch of muffins to reduce waste. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-create-production-boms">Create Production BOMs</a>.</p>
+        <h2>Lot size on routing lines</h2>
+        <p>From a routing perspective, you can specify a lot size on routing lines to align with the capacity of the machines that produce the items. The run time on routing lines is reduced proportionally to the lot size.</p>
+        <p>This works well when the quantity on a production order is a factor of the lot size on the route. For example, if your baking sheet can hold 10 muffins, you should bake 10, 20, 30, and so on, and not 5 nor 15. This is much less of an issue if you are dealing with large quantities.</p>
+        <p>Lot size is also popular in manufacturing environments where output is measured as quantity you can make during fixed amount of time. Example, if Volume per 9 hour shift is 25000 cubic feet, you can set run time as 9 hours and lot size as 25000. The production order quantity becomes less important as on the production order the run time gets calculated as the Run time / Lot size to get the run time per piece.</p>
+        <p class="note">The value defined in Lot size doesn't have impact on time specified in <b>Setup Time</b> field of the routing line. The setup will happen only one time, even if there are several lots. For example, so that you don’t need to warm the oven for the second lot of muffins. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-create-routings">Create Routings</a>.</p>
+        <h2>Lot Sizes for Items and Stockkeeping Units</h2>
+        <p>Lot sizes defined for routings are not the same as lot sizes for items or stockkeeping units. Those values are used for a different purpose, and do not affect production capacity.</p>
+        <h2>Lot size on item and stockkeeping units</h2>
+        <p>For items and stockkeeping units, lot sizes have the following effects on cost calculation and supply planning:</p>
+        <ul>
+            <li>For standard cost calculation, if you enable <b>Cost Incl Setup</b> on the <b>Manufacturing Setup</b> page, the cost for the setup is added to the standard cost. If you specify a lot size, the setup cost for routing operation will be reduced according to one lot size. For example, if your lot size defined on item card is 10, and it takes 15 minutes to heat the oven, the cost of the fuel will be allocated to the 10 muffins as roughly 1.5 minutes.</li>
+        </ul>
+        <p class="note">Setup costs are handled differently from a standard cost and capacity allocation perspectives. If produced quantity doesn't match lot size defined in the item card that will lead to variation. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/finance-manage-inventory-costs">Managing Inventory Costs</a>.</p>
+        <p>For supply planning, the lot size setting on items works with the <b>Default Dampener %</b> on the <b>Manufacturing Setup</b> page. Business Central will ignore changes in demand that are below the dampener percentage and will not create planning suggestions. For example, 15 is specified in the Default Dampener % field, and we have a production order for 20 muffins to feed 20 guests, but one guest cannot attend. Business Central will ignore the single missing guest because it's only 10% of the lot size 10 defined on the item. However, if two guests cannot make it, Business Central will suggest that we reduce the order quantity because two is 20% of the lot size. For more information about planning, see <a href="https://learn.microsoft.com/dynamics365/business-central/production-planning">Planning</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-create-production-boms">Create Production BOMs</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-use-the-manufacturing-batch-unit-of-measure">Work with Manufacturing Batch Units of Measure</a> <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-create-routings">Create Routings</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-manage-inventory-costs">Managing Inventory Costs</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

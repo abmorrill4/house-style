@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up and assign salespeople</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up and assign salespeople</h1>
+        <p>Set up a code for each salesperson to track sales activity, assign responsibility for customers and contacts, and analyze commissions. Use the code on sales documents and in relationship management tasks, such as managing opportunities.</p>
+        <p>The <b>Salespeople/Purchasers</b> page stores both salespeople and purchasers. Assign a salesperson to a customer or contact by using the <b>Salesperson Code</b> field. For vendors, use <b>Purchaser Code</b> instead.</p>
+        <p>The following video introduces salesperson setup.</p>
+        <p>When you set up a salesperson on the <b>Salespeople/Purchasers</b> page, you can assign the salesperson to contacts, campaigns, and opportunities in the <b>Salesperson Code</b> field. From the salesperson card, you can also view related contacts, campaigns, segments, tasks, and opportunities.</p>
+        <p>You can also assign a salesperson to a sales invoice or credit memo in the <b>Salesperson Code</b> field. When you post the document, Business Central copies the code to the resulting customer ledger entries.<br /><br /></p>
+        <h2>Set up a salesperson code</h2>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Salespeople/Purchasers</b>, and select the related link.</li>
+            <li>Select <b>New</b> to open the <b>Salesperson/Purchaser Card</b>.</li>
+            <li>Enter a unique <b>Code</b> and the salesperson's <b>Name</b>.</li>
+            <li>Fill in contact details, such as <b>Phone No.</b> and <b>Email</b>, as needed.</li>
+            <li>In <b>Commission %</b>, enter the percentage to use for commission calculations, if applicable.</li>
+            <li>Close the card.</li>
+        </ol>
+        <h2>Assign a salesperson to a customer or contact</h2>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Customers</b>, and select the related link.</li>
+            <li>Open the customer card.</li>
+            <li>In <b>Salesperson Code</b>, select the salesperson. If the field isn't visible, select <b>Show more</b> on the FastTab.</li>
+        </ol>
+        <p>To assign a salesperson to a contact, open the contact card. In <b>Salesperson Code</b>, select the salesperson.</p>
+        <p>Sales documents can use the salesperson assigned to the customer as a default. Other settings, such as the bill-to customer, ship-to address, and user setup, can affect the default. Check <b>Salesperson Code</b> on the sales document before posting.</p>
+        <p>The salesperson code on the sales document is carried to the resulting customer ledger entries when you post. You can use these entries to analyze sales by salesperson.</p>
+        <h2>Review salesperson commissions</h2>
+        <p>Use the <b>Salesperson - Commission</b> report to review posted invoices and credit memos for a salesperson and posting period. The report applies <b>Commission %</b> from the salesperson's card to sales, profit, and adjusted profit amounts.</p>
+        <p>The report uses the salesperson's current commission percentage when you run it. Changing <b>Commission %</b> can therefore change the calculated commissions for previously posted transactions.</p>
+        <p>Learn more about commission calculations in <a href="https://learn.microsoft.com/dynamics365/business-central/reports/report-115">Salesperson - Commission report</a>.</p>
+        <h2>Use salespeople in relationship management</h2>
+        <p>You can assign salespeople to contacts, campaigns, opportunities, and tasks. On the <b>Salesperson/Purchaser Card</b>, use <b>Contacts</b>, <b>Opportunities</b>, or <b>Tasks</b> to view the related records.</p>
+        <p>Learn more about assigning activities and tasks in <a href="https://learn.microsoft.com/dynamics365/business-central/marketing-how-setup-opportunity-sales-cycles-stages">Set up opportunity sales cycles and cycle stages</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/sales-setup-sales">Set up sales</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/sales-manage-sales">Sales</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with Business Central</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>About item types</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>About item types</h1>
+        <p>In the <b>Type</b> field on the <b>Item Card</b> page, you can select what the item is used for in your business, which affects the degree to which you can manage the item in inventory. The following table lists and describes the three types of items that are available.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Typical Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Inventory</td>
+                    <td>Physical things, such as bicycles, telephones, and desks, for which you want to be able to use all inventory processes. Inventory items can also include nonphysical items, such as software licenses and subscriptions, if the items have identification numbers, such as serial numbers. You can fully track item values and availability in inventory.</td>
+                </tr>
+                <tr>
+                    <td>Non-Inventory</td>
+                    <td>Typically, noninventory items are physical things, such as bolts or pens, that your business consumes but doesn't fully track in inventory. For example, because they're low-cost items and only used internally.</td>
+                </tr>
+                <tr>
+                    <td>Service</td>
+                    <td>A labor time unit, such as a consultancy hour, for limited business support.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">The <b>Service</b> and <b>Non-Inventory</b> types don't let you track inventory quantities and values. Only selected item transaction types and features are supported. The following table lists the features that the three item types support.</p>
+        <p>|Item Type|Sales|Purchasing|Job Consumption|Service Consumption|Assembly Consumption|Production Consumption|Assembly Output|Production Output|Location Transfer|Physical Counting|Inventory Revaluation|Inventory Costing|Item Tracking|Reservation|Warehousing|Planning|Order Planning| |-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-| |Inventory|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes|Yes| |Non-Inventory|Yes|Yes|Yes|Yes|Yes|Yes|No|No|No|No|No|No|No|No|No|No|Yes| |Service|Yes|Yes|Yes|Yes|No|No|No|No|No|No|No|No|No|No|No|No|Yes|</p>
+        <h2>Costing methods for types of items</h2>
+        <p>When you post inventory transactions, the quantity and value changes to the inventory are recorded in the item ledger entries and the value entries, respectively.</p>
+        <p>You record the cost of inventory items in the <b>Cost Amount (Actual)</b> field on the <b>Value Entries</b> page. When you reconcile the entry to the general ledger, the cost shows in the <b>Cost Posted to G/L</b> field. To learn more about inventory costing, go to <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-inventory-costing">Design Details: Inventory Costing</a>.</p>
+        <p>For noninventory and service items, cost is recorded in the <b>Cost Amount (Non-Invtbl.)</b> field on the <b>Value Entries</b> page. For noninventory and service items, specify cost on sales, assembly, and production documents and journals. Specify the default cost in the <b>Unit Cost</b> field on the <b>Item Card</b> and <b>Stockkeeping Unit</b> pages. Costs for these types of items aren't reconciled to the general ledger.</p>
+        <h2>Catalog and service items</h2>
+        <p>You can set up items that you offer to your customers but you don't manage in until you sell them as catalog items. Although catalog items are similar to regular items of the type <b>Non-Inventory</b> in this respect, don't confuse the two because there are differences. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-work-nonstock-items">Work with Catalog Items</a>.</p>
+        <p>Customer items that you service, such as a printer, are called service items. Service items have nothing to do with regular or catalog items. However, service components can be regular items. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/service-how-setup-service-items">Set Up Service Items and Service Item Components</a>.</p>
+        <h2>Resources</h2>
+        <p>In addition to the item type <i>Item</i>, sales and purchase documents also allow you to use the item type <i>Resource</i>. Like items, resources support dimensions, price lists, and units of measure.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-register-new-items">Register New Items</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-setup-inventory">Setting Up Inventory</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-manage-inventory-costs">Managing Inventory Costs</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-manage-inventory">Inventory</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with Business Central</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

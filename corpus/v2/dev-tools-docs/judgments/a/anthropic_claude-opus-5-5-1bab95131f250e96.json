@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6903,
+    "output": 1433,
+    "usd": 0.056272
+  },
+  "answers": [
+    {
+      "item": "06f95a243f1cdeef",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing form followed by an article, which is exactly the pattern the rule targets."
+    },
+    {
+      "item": "07db14dc4a3e46b7",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly quotation marks around the label are the team's own punctuation, so the rule's call for straight quotes applies."
+    },
+    {
+      "item": "084452f658691c94",
+      "rule": "google:word-list/561",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[3]/li[2]/ol[1]/li[4]/p[2]",
+      "start": 49,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'pop-up' is the team's own descriptive wording here, so it can be rewritten as the rule requires."
+    },
+    {
+      "item": "089cf88ad7336e12",
+      "rule": "google:headings/32",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Updating the extension' is an -ing heading followed by an article, which the rule covers."
+    },
+    {
+      "item": "0945d725742d84f2",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/p[5]",
+      "start": 284,
+      "end": 292,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in an instruction that the team wrote itself."
+    },
+    {
+      "item": "096f74da539fa3b5",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[7]",
+      "start": 162,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a standard link introduction using 'For more information on', which the rule replaces with 'about'."
+    },
+    {
+      "item": "09b4922a761c673b",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ol[14]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in a procedure step written by the team."
+    },
+    {
+      "item": "09e1261e61a2b39e",
+      "rule": "google:word-list/592",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[3]/ul[1]/li[1]",
+      "start": 4,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' is the team's own description of the toggle, not a quoted label, so the rule applies."
+    },
+    {
+      "item": "0a8c56509d172a01",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[15]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a link introduction using 'For more information on'."
+    },
+    {
+      "item": "0abefb52277c4cc7",
+      "rule": "google:word-list/260",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[3]",
+      "start": 253,
+      "end": 267,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' means making something feasible, which is the case the rule replaces with 'lets you'."
+    },
+    {
+      "item": "0bbb2df86e8cf608",
+      "rule": "google:word-list/727",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[2]/dd[4]/p[1]",
+      "start": 346,
+      "end": 349,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "0bdecb6eb2e66574",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/h3[6]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing form followed by an article."
+    },
+    {
+      "item": "0c2ca6a039158a5c",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[7]/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "0c9d89753f7c69c6",
+      "rule": "company:plain-language/6",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[29]",
+      "start": 243,
+      "end": 254,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence in the team's prose."
+    },
+    {
+      "item": "0d99da14d34e7feb",
+      "rule": "google:pluralization/18",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[15]",
+      "start": 25,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'application(s)' is a plural in parentheses in the team's prose."
+    },
+    {
+      "item": "0ee7780805c447a2",
+      "rule": "google:word-list/685",
+      "file": "Content/tools/sdk.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 53,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3rd-party' is used as an adjective, so it should be 'third-party'."
+    },
+    {
+      "item": "0f457d99f0b1b863",
+      "rule": "google:hyphens/15",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[1]",
+      "start": 27,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'frequently-encountered' hyphenates an -ly adverb, which the rule forbids."
+    },
+    {
+      "item": "0f53d9874e0de4b6",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[2]/p[3]",
+      "start": 29,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a generic 'run the following command' lead-in to a command in a procedure step."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "dev-tools-docs",
+ "title": "Flutter tools and install documentation",
+ "description": "Developer documentation for Flutter's tools, installation, platform setup, testing, deployment and packages. The source's real wording, with no planted defects. Product names are the source's own.",
+ "importVariables": [],
+ "licence": {
+  "spdx": "CC-BY-3.0",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "The repository's LICENSE at this commit: content under Creative Commons Attribution 3.0, code samples under the BSD licence quoted in that file. The site's footer says 4.0. Changes: converted from Markdown to Flare XHTML, includes and template syntax resolved, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Flutter documentation (flutter/website, sites/docs/src/content)",
+   "url": "https://github.com/flutter/website",
+   "commit": "a7db6b49218adcf06407fa7bee85d85a8551d1ae",
+   "commitDate": "2026-12-23T18:07:49-08:00",
+   "retrieved": "2026-12-24",
+   "licence": "CC-BY-3.0 (code samples BSD)",
+   "licenceFile": "LICENSE at the repository root of that commit",
+   "paths": [
+    "sites/docs/src/content/{tools,install,testing,deployment,packages-and-plugins}/**/*.md",
+    "sites/docs/src/content/platform-integration/*/setup.md",
+    "sites/docs/src/_includes/**/*.md",
+    "sites/docs/src/data/site.yml"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Every page under tools, install, testing, deployment, packages-and-plugins and platform-integration/*/setup.md, without the DevTools release notes, with at least 600 characters of text, at most 40% table rows and 55% code lines.",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ }
+}

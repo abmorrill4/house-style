@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flutter SDK archive</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flutter SDK archive</h1>
+        <p class="note"><b>Developing in China</b></p>
+        <p class="note">If you want to use Flutter in China, check out <a href="https://docs.flutter.dev/community/china">using Flutter in China</a>. If you're not developing in China, ignore this notice and follow the other instructions on this page.</p>
+        <p class="note">如果你正在中国的网络环境下配置 Flutter， 请参考 <a href="https://docs.flutter.cn/community/china/">在中国网络环境下使用 Flutter</a> 文档.</p>
+        <h2>Overview</h2>
+        <p>The Flutter SDK archive is a collection of all previous versions of the Flutter SDK. This archive is useful for developers who need to use an older version of Flutter for compatibility reasons or to investigate bugs.</p>
+        <p>After you download a release, to set up Flutter, follow the <MadCap:xref href="manual.htm">manual installation instructions</MadCap:xref>.</p>
+        <p>The archive includes Flutter SDKs for Windows, macOS, and Linux on the following <a href="https://github.com/flutter/flutter/blob/main/docs/releases/Flutter-build-release-channels.md">channels</a>:</p>
+        <ul>
+            <li><p><b>Stable channel</b>: This channel contains the most stable Flutter builds. Roughly every third beta version is promoted to the stable version. The stable channel is the recommended channel for new users and for production app releases.</p></li>
+            <li><p><b>Beta channel</b>: This channel is the most recent version of Flutter that is available, but it is not yet stable. The beta branch is usually released on the first Wednesday of the month. A fix will typically end up in the beta channel about two weeks after it lands in the main channel. Releases are distributed as <a href="https://github.com/flutter/flutter/blob/main/docs/infra/Flutter-Installation-Bundles.md">installation bundles</a>.</p></li>
+            <li><p><b>Main channel</b>: This channel has the newest features, but it hasn't been fully tested and might have some bugs. We don't recommend using it unless you're contributing to Flutter itself.</p></li>
+        </ul>
+        <p>The following information is available for each Flutter release in the SDK archive:</p>
+        <ul>
+            <li><b>Flutter version</b>: The version number of the Flutter SDK (for example, 3.35.0, 2.10.5) follows a modified <a href="https://calver.org/">calendar versioning</a> scheme called <i>CalVer</i>. For more information, visit the <a href="https://github.com/flutter/flutter/blob/main/docs/releases/Release-versioning.md">Flutter SDK versioning</a> page.</li>
+            <li><b>Architecture</b>: The processor architecture the SDK is built for (for example, x64, arm64). This specifies the type of processor the SDK is compatible with.</li>
+            <li><b>Ref</b>: The git commit hash that uniquely identifies the specific codebase used for that release.</li>
+            <li><b>Release Date</b>: The date when that particular Flutter version was officially released.</li>
+            <li><b>Dart version</b>: The corresponding version of the Dart SDK included in the Flutter SDK release.</li>
+            <li><b>Provenance</b>: Provides details about the build process and origin of the SDK, potentially including information about security attestations or build systems used. Results are returned as JSON.</li>
+        </ul>
+        <h2>Public release windows</h2>
+        <p>Predictability is key to landing complex features safely. We use public release windows to provide the community with the visibility needed to plan ahead. By explicitly calling out branch cutoff dates and release targets, we enable everyone to align their development cycles and coordinate feature landing effectively.</p>
+        <h3>What is a branch cutoff date?</h3>
+        <p>This date is the deadline for pull requests to land in the default branches (<code>main</code> for Dart and <code>master</code> for Flutter) to guarantee inclusion in the next stable release.</p>
+        <ul>
+            <li><b>Before cutoff:</b> Your PR will ship in the next stable version.</li>
+            <li><b>After cutoff:</b> Your PR will wait for the following cycle.</li>
+        </ul>
+        <h3>2027 release schedule</h3>
+        <p>The following table lists the target release month for each stable Dart and Flutter release in 2027 and the <a href="https://docs.flutter.dev/install/archive#branch-cutoff">branch cutoff date</a> for that release:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Stable release target</th>
+                    <th>Branch cutoff date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>February 2027</td>
+                    <td>January 5, 2027</td>
+                </tr>
+                <tr>
+                    <td>May 2027</td>
+                    <td>April 6, 2027</td>
+                </tr>
+                <tr>
+                    <td>August 2027</td>
+                    <td>July 6, 2027</td>
+                </tr>
+                <tr>
+                    <td>November 2027</td>
+                    <td>October 5, 2027</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Stable channel</h2>
+        <pre>**Windows**
+
+
+
+**macOS**
+
+
+
+**Linux**</pre>
+        <h2>Beta channel</h2>
+        <pre>**Windows**
+
+
+
+**macOS**
+
+
+
+**Linux**</pre>
+        <p class="tip">To see what's changed in a beta release, compare the version tags on GitHub.</p>
+        <ol>
+            <li>Find the version number (tag) you want to see (for example, <code>3.38.0-0.2.pre</code>).</li>
+            <li>Find the previous version number (for example, <code>3.38.0-0.1.pre</code>).</li>
+            <li>Go to the <a href="https://github.com/flutter/flutter/compare">GitHub compare page</a>.</li>
+            <li>Select the older tag for the <code>base</code> field and the newer tag for the <code>compare</code> field.</li>
+        </ol>
+        <p class="tip">For example: <a href="https://github.com/flutter/flutter/compare/3.38.0-0.1.pre...3.38.0-0.2.pre"><code>flutter/flutter@3.38.0-0.1.pre...3.38.0-0.2.pre</code></a></p>
+        <h2>Main channel</h2>
+        <p><a href="https://github.com/flutter/flutter/blob/main/docs/infra/Flutter-Installation-Bundles.md">Installation bundles</a> are not available for the <code>main</code> channel (which was previously known as the <code>master</code> channel). However, you can get the SDK directly from <a href="https://github.com/flutter/flutter">GitHub repo</a> by cloning the <code>main</code> channel and then triggering a download of the SDK dependencies:</p>
+        <pre class="language-console">$ git clone -b main https://github.com/flutter/flutter.git
+$ ./flutter/bin/flutter --version</pre>
+        <h2>More information</h2>
+        <ul>
+            <li><p>For instructions on installing Flutter from a downloaded SDK, see <MadCap:xref href="manual.htm">Install Flutter manually</MadCap:xref>.</p></li>
+            <li><p>To learn what's new in the major Flutter builds, check out the <a href="https://docs.flutter.dev/release/release-notes">release notes</a> page.</p></li>
+            <li><p>For details on how our installation bundles are structured, see <a href="https://github.com/flutter/flutter/blob/main/docs/infra/Flutter-Installation-Bundles.md">Installation bundles</a>.</p></li>
+        </ul>
+    </body>
+</html>

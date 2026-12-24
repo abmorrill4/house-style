@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Create bank deposits</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Create bank deposits</h1>
+        <p class="note">The ability to create bank deposits is new in Business Central 2022 release wave 1 for a lot of country/region versions. If you were using Business Central in the United States, Canada, or Mexico before that release, you might be using the earlier capabilities. You can continue, but the new capabilities will replace the old ones in a future release. To start using the new features described in this article, your administrator can go to the <b>Feature Management</b> page and turn on <b>Feature Update: Standardized bank reconciliation and deposits</b>.</p>
+        <p>Use the <b>Bank Deposits</b> page to register deposits as a single document that posts one or more entries to a bank account. Typically, bank deposits are used to register cash deposits. The Bank Deposits page is available on the <b>Cash Management</b> menu on the Business Manager Role Center, and other Role Centers that deal with cash management.</p>
+        <p>Amounts on bank deposits can come from several sources:</p>
+        <ul>
+            <li>Sales, using a G/L account for revenue.</li>
+            <li>Customers payments.</li>
+            <li>Cash refunds from vendors, or cash payments to them.</li>
+        </ul>
+        <p>Bank deposit lines contain information about individual deposits, such as checks from customers. The total of the amounts on the lines must add up to the total amount of the deposit.</p>
+        <p>After you fill in the deposit information and lines, you must post it. Posting updates the relevant ledgers, including the general ledger, and the bank, customer, and vendor ledgers. Posted deposits are stored for future reference on the <b>Posted Bank Deposits</b> page.</p>
+        <p>The <b>Bank Deposit</b> report displays customer and vendor deposits with the original deposit amount, the amount of the deposit that remains open, and the amount applied. The report also shows the total posted deposit amount to reconcile.</p>
+        <h2>Before you start</h2>
+        <p>There are a few things to set up before you can use bank deposits. You must have a number series and general journal template ready. You should also specify whether to post bank deposit amounts as a lump sum. That is, as a total of all the amounts on the deposit lines. Otherwise, each line is posted as an individual entry. Posting a deposit as a single bank ledger entry can make it easier to do bank reconciliation.</p>
+        <h3>Number series and lump sum deposits</h3>
+        <p>You must set up a number series for bank deposits, and then specify the series in the <b>Bank Deposit Nos.</b> field on the <b>Sales &amp; Receivables Setup</b> page. To learn more about number series, go to <a href="https://learn.microsoft.com/dynamics365/business-central/ui-create-number-series">Create Number Series</a>.</p>
+        <p>Also on the <b>Sales &amp; Receivables Setup</b> page, to post deposits as lump sums rather than individual lines, turn on the <b>Post Bank Deposits as Lump Sum</b> toggle. Posting a deposit as a lump sum creates one bank ledger entry for the full amount of the deposit, which can make it easier to do bank reconciliation.</p>
+        <h3>General journal templates for bank deposits</h3>
+        <p>You must also create a general journal template for deposits. You use general journals to post entries to bank, customer, vendor, fixed asset, and general ledger accounts. The journal templates design the general journal to suit the purpose of your work. That is, the fields on the journal template are exactly the ones you need.</p>
+        <p>The deposits are cash receipts, so you might want to reuse your number series for cash receipt journals. Alternatively, if you need to distinguish between bank deposit and cash receipt journal entries, use a different number series.</p>
+        <p>You also need to create a batch job for the template. To create a batch job, on the <b>General Journal Templates</b> page, choose the <b>Batches</b> action. To learn more about batches, go to <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-general-journals#use-journal-templates-and-batches">Using Journal Templates and Batches</a>.</p>
+        <h2>Dimensions on bank deposit lines</h2>
+        <p>The lines on the bank deposit use the default dimensions you specified in the <b>Department Code</b> and <b>Customer group Code</b> fields. When you choose <b>Customer</b> or <b>Vendor</b> in the <b>Account Type</b> field, the dimensions for the customer or vendor replace the defaults. You can change the dimensions on the lines, if needed.</p>
+        <p class="tip">Dimension on lines are set according to Default Dimension Priorities. Line dimensions prioritized over header dimensions. To avoid conflicts, you can create rules that prioritize when to use a dimension depending on the source. If you want to change how dimensions are prioritized, you can change their rankings on the <b>Default Dimension Priorities</b> page. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/finance-dimensions#to-set-up-default-dimension-priorities">To set up default dimension priorities</a>.</p>
+        <h2>Create a bank deposit</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Bank Deposits</b>, and then choose the related link.</p></li>
+            <li><p>Choose <b>New</b> to open the <b>Bank Deposit</b> page.</p></li>
+            <li><p>Choose the general journal template that you created for bank deposits.</p> <p class="note">If the general journal template has more than one batch, you'll be prompted to choose one.</p></li>
+            <li><p>In the <b>Bank Account No.</b> field, choose the bank account in which to make the deposit.</p> <p class="tip">You can double-check that you're depositing to the correct account by using the <b>Account Card</b> and <b>Account Ledger Entries</b> actions to look up the ledger entries for the selected bank account. For example, to check whether similar deposits were made to the account.</p></li>
+            <li><p>In the <b>Total Deposit Amount</b> field, enter the total amount of the deposit. This total must be the sum of the amounts on all lines.</p></li>
+            <li><p>Fill in the remaining fields as necessary. Hover over a field to read a short description.</p> <p>The date in the <b>Posting Date</b> field and the dimensions in the <b>Department Code</b> and <b>Customergroup Code</b> fields are assigned to the lines that you create for the bank deposit. You can change them if needed.</p></li>
+            <li><p>Depending on whether you want to post the bank deposit as lump sum or each line individually to the bank ledger, turn the <b>Post as Lump Sum</b> toggle on or off. The default setting comes from the same toggle on the <b>Sales &amp; Receivables Setup</b> page.</p> <p class="note">The <b>Currency Code</b> field shows the currency that is specified for the bank account you chose. You cannot choose a different currency.</p></li>
+            <li><p>On the <b>Lines</b> FastTab, create a new line for each cash payment that you want to deposit.</p></li>
+            <li><p>In the <b>Account Type</b> field, specify where the payment originated. For bank deposits, the type is typically <b>Customer</b> or <b>Vendor</b>.</p> <p class="note">You can also register a cash payment to a vendor. To do that, choose <b>Vendor</b> and then enter the payment amount as a negative number in the <b>Credit Amount</b> field on the line.</p></li>
+            <li><p>In the <b>Document No.</b> field, enter the document number of the invoice from which the credit amount originated. You can use a document number for each line, or the same number for all lines.</p> <p class="tip">Typically, you don't need to fill in the <b>Document Type</b> field for financial entries. For example, if you're depositing cash from a day's sale you leave the field blank. If you're depositing cash from a customer payment, you choose <b>Payment</b>.</p></li>
+            <li><p>If you're depositing a cash payment for a specific customer invoice, choose the <b>Apply Entries</b> action, and then enter the invoice number in the <b>Applies-to ID</b> field.</p></li>
+            <li><p>If you're ready to post the bank deposit, choose the <b>Post</b> action.</p> <p class="note">If the bank account has default dimensions where the <b>Value Posting</b> field contains <b>Code Mandatory</b>, <b>Same Code</b>, or <b>No Code</b>, you must post the deposit as a lump sum. If you don't post as a lump sum, posting might fail because the dimension values of the accounts on the bank deposit lines violate the value posting rules of the bank account.</p> <p class="tip">Before you post the deposit, you can use the <b>Test Report</b> action to review your data. The report shows whether there are any issues, such as missing data, that might prevent posting.</p></li>
+        </ol>
+        <h2>Apply multiple checks for multiple invoices for a customer in a lump sum deposit</h2>
+        <p>You can post lump sum deposits from multiple checks on deposit lines for customer ledger entries.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Bank Deposits</b>, and then choose the related link.</p></li>
+            <li><p>Create or choose a line for the customer, and in the <b>External Document No.</b> field, enter the check number.</p></li>
+            <li><p>Choose <b>Apply Entries</b>.</p></li>
+            <li><p>On the <b>Apply Customer Entries</b> page, for each document you want to apply the check to, in the <b>Applies-to ID</b> field, enter the check number.</p></li>
+            <li><p>In the <b>Amount to apply</b> field, enter the amount on the check.</p> <p class="note">When you enter the amount to apply, the <b>Applies-to ID</b> field might reset to the bank deposit document number. Double-check the field, and if it reset, reenter the check number.</p></li>
+            <li><p>Choose <b>OK</b>.</p></li>
+            <li><p>Repeat steps two through six for each check.</p> <p class="tip">Before you post the bank deposit, it's a good idea to use the <b>Test Report</b> action to validate the applications.</p></li>
+        </ol>
+        <h2>Find posted bank deposits</h2>
+        <p>The <b>Posted Bank Deposits</b> page lists your company's previous deposits. In the list, you can review the comments and dimensions that were specified for the deposits. You can open the bank deposit to view more details, and from there you can investigate further. For example, you can choose the <b>Find entries</b> action to view the posted bank ledger entries. From the bank ledger entry, you can find its corresponding posted general ledger entry.</p>
+        <p>If you want to look up all general ledger entries for the posted deposit lines, go to the <b>G/L Register</b> page and use the <b>General Ledger</b> action. The action shows all of the general ledger entries, including the entries for customers and vendors.</p>
+        <h2>Reverse a posted bank deposit</h2>
+        <p>There are a couple of ways to reverse a posted bank deposit:</p>
+        <ul>
+            <li>On the <b>Posted Bank Deposits</b> page, choose the deposit, and then choose the <b>Undo Posting</b> action.</li>
+            <li>On the <b>G/L Registers</b> page, find the register for the deposit, and then choose the <b>Reverse Register</b> action.</li>
+        </ul>
+        <p class="note">You can only reverse a register that contains a single type of entry. That is, the register must contain only customer entries or vendor entries, but not both. If a register contains both you must manually reverse the deposit.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/finance">Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance">Setting Up Finance</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

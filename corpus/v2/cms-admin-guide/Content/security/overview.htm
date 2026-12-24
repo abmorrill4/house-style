@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Overview</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Overview</h1>
+        <p>If you discover a possible security issue related to Grav or one of its extensions, please send an email to the core team at <a href="mailto:contact@getgrav.org">contact@getgrav.org</a> and we'll address it as soon as possible.</p>
+        <p>Issues should not be publicly disclosed - including on GitHub, Discord, or the Discourse forum - before the core team has had a chance to examine it and contact the relevant parties to solve it. Also, if the issue is not a potential threat for the users of Grav, it should probably be submitted <a href="https://github.com/getgrav/grav/blob/develop/CONTRIBUTING.md#bug-reports">as an issue</a> instead. If you are unsure, get in touch and we'll help you figure out where the report belongs.</p>
+        <h2>Submitting a report</h2>
+        <p>When you have discovered a potential vulnerability in Grav's core or in one of its extensions, it is advisable that you follow due diligence in reporting it:</p>
+        <ol>
+            <li>Include the <b>version numbers</b> of Grav and any installed extensions, as well as <b>which component</b> the issue relates to.</li>
+            <li>Describe the vulnerability in a <b>detailed and concise manner</b>, so that less time is spent on searching for its source.</li>
+            <li>Write down exact steps needed to <b>reproduce the environment</b> in which the vulnerability occurs: What settings are set in system.yaml, what content is created, and what system settings applied?</li>
+            <li>If possible, describe the source of the vulnerability and how to <b>patch it</b> so developers can both reconstruct and secure it.</li>
+        </ol>
+        <h3>Responsible disclosure</h3>
+        <p>Grav follows the <i>responsible disclosure</i> model for submittal of discovered vulnerabilities. This means that once an issue is discovered, tested, and successfully demonstrated, the developer(s) should be allowed a period of time to patch the vulnerability before it is publicly disclosed. This is because finding and testing solutions to reported issues are time-consuming and time-sensitive, and Grav is an open-source project whose authors do not have unlimited time to dedicate to it. It is therefore recommended that you also propose how to solve the issue or patch it, if you have knowledge of the relevant code.</p>
+        <h2>Process of resolution</h2>
+        <p>If your report is accurate and a new security issue is reproduced, the core team will address it as soon as possible. When this is done, the issue and its solution will be included in the <a href="https://learn.getgrav.org/17/security/reports">public repository of reports</a>. You will be credited by name and with an optional link to your website/social media profile, but if you prefer you can request it be credited to a pseudonym or "anonymous reporter".</p>
+        <p>Reports and issues are kept private until the issue is resolved. In the case that the maintainer of an extension fails to address the issue in a timely manner, the extension is removed from the Grav Package Manner until it is resolved.</p>
+        <h2>Supported versions</h2>
+        <p>Only the current <code>major.minor</code> version of Grav is supported. This means that patches are implemented in <code>major.minor.patch</code>, but not regressively backwards for older versions of Grav. Keeping your installation up-to-date is important, and many changes are beneficial even if not explicitly needed from a security perspective.</p>
+        <h2>Risk-levels</h2>
+        <p>There are five levels of risk involved with Grav as a software:</p>
+        <ul>
+            <li>Highly Critical</li>
+            <li>Critical</li>
+            <li>Moderately Critical</li>
+            <li>Less Critical</li>
+            <li>Not Critical</li>
+        </ul>
+        <p>These are calculated based on the "<a href="https://www.nist.gov/news-events/news/2012/07/software-features-and-inherent-risks-nists-guide-rating-software">Common Misuse Scoring System</a>" (CMSS) by the <a href="https://www.nist.gov/">National Institute of Standards and Technology</a> (NIST). For lack of an easily available calculator for Grav, use Drupal's <a href="https://security.drupal.org/riskcalc">RiskCalc</a> (<a href="https://www.mydropwizard.com/blog/understanding-drupal-security-advisories-risk-calculator">notes</a>).</p>
+    </body>
+</html>

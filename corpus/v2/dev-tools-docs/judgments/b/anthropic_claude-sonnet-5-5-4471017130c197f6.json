@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7065,
+    "output": 961,
+    "usd": 0.02374
+  },
+  "answers": [
+    {
+      "item": "9411e102bda615fb",
+      "rule": "google:translation/52",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/p[28]",
+      "start": 288,
+      "end": 299,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose 'make use of' matches the rule; 'use' would work."
+    },
+    {
+      "item": "95434e13dcb38151",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[5]",
+      "start": 322,
+      "end": 323,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in the team's own prose, which the rule says to replace with a straight one."
+    },
+    {
+      "item": "97700af495cc6c58",
+      "rule": "google:word-list/294",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[5]",
+      "start": 359,
+      "end": 362,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Foo' is a placeholder package name that is the tab label for the example package:foo, so the rule against a vague placeholder name applies to it."
+    },
+    {
+      "item": "98436d4c34c29836",
+      "rule": "google:word-list/706",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[30]",
+      "start": 68,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' starts a sentence in the team's own prose and matches the pattern."
+    },
+    {
+      "item": "9ad5431dae985887",
+      "rule": "google:word-list/296",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 215,
+      "end": 226,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used in the team's prose without a comma, matching the pattern."
+    },
+    {
+      "item": "9d086e32140c9295",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ol[10]/li[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is in the team's own instruction text, so the rule applies."
+    },
+    {
+      "item": "9e8e303d3d9e5840",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[1]",
+      "start": 352,
+      "end": 359,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "9f7a4a1e6000ec00",
+      "rule": "google:word-list/297",
+      "file": "Content/testing/plugins-in-tests.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 107,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' begins a sentence in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "9fdda33b4e800a69",
+      "rule": "company:claims/3",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[9]",
+      "start": 116,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'seamless' is a promise-type claim in the team's own prose."
+    },
+    {
+      "item": "a0d99dab9f9a766a",
+      "rule": "google:format-examples/6",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[88]",
+      "start": 55,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'; for example' in the team's own prose matches the pattern, and a comma or dash is preferred."
+    },
+    {
+      "item": "a1759aac30933a78",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[16]",
+      "start": 61,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "a17b019657ea1e82",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[3]/ul[1]/li[1]",
+      "start": 50,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle on' in the team's prose matches the pattern and can be reworded, for example 'turn on'."
+    },
+    {
+      "item": "a23592d6e2cf3187",
+      "rule": "google:tone/22",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[22]",
+      "start": 206,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, so the rule against exclamation points applies."
+    },
+    {
+      "item": "a3be7e8a1a5cee90",
+      "rule": "company:plain-language/3",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[6]",
+      "start": 135,
+      "end": 143,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is in the team's own prose, so the plain-words rule applies."
+    },
+    {
+      "item": "a401d676953c6889",
+      "rule": "google:filenames/14",
+      "file": "Content/deployment/cd.htm",
+      "block": "/html/body/ol[1]/li[6]/ul[1]/li[1]",
+      "start": 131,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'.json file' is in the team's own prose and the rule asks for 'JSON file'."
+    },
+    {
+      "item": "a421307984b725f6",
+      "rule": "google:ellipses/10",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[12]",
+      "start": 130,
+      "end": 131,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The ellipsis is inside a quotation from the Flutter architectural overview, which the team reproduces verbatim."
+    },
+    {
+      "item": "a52300b0ff03f04f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/devtools/console.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 107,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is in the team's own prose and is redundant."
+    },
+    {
+      "item": "a53bd527876ca43b",
+      "rule": "google:word-list/296",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[29]",
+      "start": 44,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' appears in the team's own prose and matches the pattern."
+    }
+  ]
+}

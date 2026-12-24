@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6709,
+    "output": 885,
+    "usd": 0.022268
+  },
+  "answers": [
+    {
+      "item": "099adfbfea6880d5",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 to h3 for the first subheading, skipping h2."
+    },
+    {
+      "item": "09bbc9b5afcb330d",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[15]",
+      "start": 9,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in ordinary prose, which the rule discourages."
+    },
+    {
+      "item": "0a10c1d08ee24d4c",
+      "rule": "company:plain-language/5",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/p[9]",
+      "start": 149,
+      "end": 156,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "0a9e29166aed1b4f",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[9]",
+      "start": 36,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instruction and can be deleted."
+    },
+    {
+      "item": "0afaab24beeb893d",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/p[10]",
+      "start": 97,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in the team's prose matches the rule; 'lets you' fits."
+    },
+    {
+      "item": "0b6c853556d67984",
+      "rule": "google:word-list/260",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[31]",
+      "start": 31,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in the team's prose matches the rule."
+    },
+    {
+      "item": "0bf7245d7693356f",
+      "rule": "google:headings/32",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h4[41]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading begins with an -ing verb followed by 'multiple', which the rule targets."
+    },
+    {
+      "item": "0c27d1009086bb92",
+      "rule": "google:word-list/269",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[45]",
+      "start": 183,
+      "end": 186,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'etc' without a period in the team's prose matches the rule."
+    },
+    {
+      "item": "0c5b633645923231",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/modular.htm",
+      "block": "/html/body/p[8]",
+      "start": 337,
+      "end": 340,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen used as a dash with spaces on both sides matches the rule's pattern; the flagged text is the one with spaces."
+    },
+    {
+      "item": "0c648579939736f8",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[16]",
+      "start": 74,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' used as a common word for the file format in prose should be capitalized."
+    },
+    {
+      "item": "0d596199f59607fb",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[2]",
+      "start": 244,
+      "end": 250,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's prose and can be deleted."
+    },
+    {
+      "item": "0d65885a310ad992",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The first heading after the h1 is an h4, skipping two levels."
+    },
+    {
+      "item": "0deb4b3aa0b213c5",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/accounts-users.htm",
+      "block": "/html/body/p[5]",
+      "start": 197,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' in the team's prose; want or need should be used."
+    },
+    {
+      "item": "0ea8975690299a98",
+      "rule": "google:hyphens/33",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 102,
+      "end": 105,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced hyphen as a dash with spaces on both sides matches the rule."
+    },
+    {
+      "item": "0f3f599158f79636",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[17]",
+      "start": 52,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' in prose should be capitalized."
+    },
+    {
+      "item": "0f6c46a312c77039",
+      "rule": "google:word-list/298",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[6]",
+      "start": 152,
+      "end": 161,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front-end' in the team's prose should be 'frontend'."
+    },
+    {
+      "item": "0faf1032cac5d8b7",
+      "rule": "google:word-list/758",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[21]",
+      "start": 89,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' in the team's own prose matches the rule."
+    },
+    {
+      "item": "10029647e0889bee",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/ul[1]/li[10]",
+      "start": 44,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's prose is flagged by the rule."
+    }
+  ]
+}

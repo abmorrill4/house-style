@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Validate deep links</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Validate deep links</h1>
+        <p>The DevTools <b>Deep Links</b> view validates your Flutter project's Android App Links and iOS universal links. It flags domain and manifest configuration issues and generates <code>assetlinks.json</code> and <code>apple-app-site-association</code> files when they're missing or incomplete.</p>
+        <p class="note">The Deep Links validator supports both Android and iOS (introduced for Android in Flutter 3.19 and expanded to iOS in Flutter 3.27). You don't need to connect DevTools to a running app to use it. Validating Android App Links requires the Android SDK, and validating iOS universal links requires macOS with Xcode.</p>
+        <p>Before you validate your links, configure your app and web domain using the platform setup guides:</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/cookbook/navigation/set-up-app-links">Set up app links for Android</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/navigation/set-up-universal-links">Set up universal links for iOS</a></li>
+        </ul>
+        <h2>Open the Deep Links view and load a project</h2>
+        <p>You can run the Deep Links validator standalone or while connected to a running Flutter app.</p>
+        <ol>
+            <li>Launch DevTools from <MadCap:xref href="vscode.htm">VS Code</MadCap:xref>, <MadCap:xref href="android-studio.htm">Android Studio/IntelliJ</MadCap:xref>, or the <MadCap:xref href="cli.htm">command line</MadCap:xref> (<code>dart devtools</code>).</li>
+            <li>Select the <b>Deep Links</b> tab in the DevTools navigation bar.</li>
+            <li>Choose the local Flutter project you want to validate: <ul><li>If DevTools is connected to a running Flutter app, it detects and loads the project directory automatically.</li><li>If you opened DevTools from an IDE workspace, pick your project from the project-root dropdown and select <b>Validate deep links</b>.</li><li>Otherwise, enter the local directory path in <b>Path to Flutter project</b> and select <b>Validate deep links</b>.</li></ul></li>
+        </ol>
+        <p>Loading a project typically takes about a minute while DevTools reads your Android build variants and iOS Xcode build options.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="DevTools Deep Links view showing Android and iOS build configuration dropdowns, a Fix domain notification card, and the All deep links table" /></p>
+        <p class="tip">If DevTools displays <b>No iOS or Android build options found</b>, verify your platform build setup from a terminal by running the following commands against your project directory:</p>
+        <pre class="language-console">$ flutter analyze --android --list-build-variants &lt;path-to-app&gt;
+$ flutter analyze --ios --list-build-options &lt;path-to-app&gt;</pre>
+        <p class="tip">Check <MadCap:xref href="../../deployment/android.htm">Build and release for Android</MadCap:xref> or <MadCap:xref href="../../deployment/ios.htm">Build and release for iOS</MadCap:xref> if either command fails to report your build configurations.</p>
+        <h2>Select Android and iOS build configurations</h2>
+        <p>After your project loads, DevTools opens the <b>Validate and fix</b> workspace. Use the dropdowns in the top bar to pick the platform build settings you want to inspect:</p>
+        <ul>
+            <li><b>Android Variant</b>: selects the Gradle build variant to analyze (defaults to a <code>release</code> variant when available).</li>
+            <li><b>iOS Configuration</b>: selects the Xcode build configuration (defaults to a <code>Release</code> configuration when available).</li>
+            <li><b>iOS Target</b>: selects the Xcode target (defaults to <code>Runner</code> when available).</li>
+        </ul>
+        <p>Changing any dropdown reloads your local platform settings and re-runs domain and path validation automatically.</p>
+        <h2>Inspect deep links by domain, path, or URL</h2>
+        <p>If DevTools detects domain or path errors, summary notification cards appear at the top of the screen. Select <b>Fix domain</b> or <b>Fix path</b> to jump directly to the first failing item in split-screen mode.</p>
+        <p>Below the summary cards, the <b>All deep links</b> table provides three tabs for reviewing your app's configured deep links:</p>
+        <ul>
+            <li><b>Domain view</b>: groups deep links by domain and shows the number of associated paths, schemes, platforms, and validation status.</li>
+            <li><b>Path view</b>: groups deep links by path and shows the number of associated domains, schemes, platforms, and validation status. Excluded iOS paths from your <code>apple-app-site-association</code> file appear with a <code>NOT </code> prefix.</li>
+            <li><b>Single URL view</b>: lists every individual domain-and-path pair across Android and iOS.</li>
+        </ul>
+        <p>Use the search bar to filter by URL, domain, or path, or use the column header menus to sort errors to the top and filter by scheme, OS, or validation status.</p>
+        <p>Select any row in the table to open the split-screen validation details panel:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Split-screen Selected domain validation details panel showing Android Digital Asset Links and iOS Apple-App-Site-Association web checks" /></p>
+        <h2>Validate Android App Links</h2>
+        <p>When you select an Android link or domain, DevTools splits its results into <b>Web check</b> and <b>App check</b>.</p>
+        <h3>Check <code>assetlinks.json</code> and signing fingerprints</h3>
+        <p>In <b>Domain view</b> or <b>Single URL view</b>, expand <b>Web check</b> &gt; <b>Digital assets link file</b> to inspect three areas:</p>
+        <ul>
+            <li><b>Signing fingerprint detection</b>: checks whether Google Play Console has a SHA-256 signing fingerprint for your <code>applicationId</code>. If you haven't uploaded the app to Google Play yet, or if you also want to validate a local signing key, expand the fingerprint check, paste your colon-separated 32-byte SHA-256 fingerprint into <b>Local fingerprint</b>, and press Enter. Then select <b>Recheck all</b> to run domain validation against the local fingerprint. The JSON and hosting issue panels appear once DevTools has a Play Console or local fingerprint.</li>
+            <li><b>Digital Asset Links JSON file related issues</b>: verifies that <code>https://&lt;domain&gt;/.well-known/assetlinks.json</code> exists, declares your <code>package_name</code> under the <code>android_app</code> namespace, and includes a matching <code>sha256_cert_fingerprints</code> entry. When one of these checks fails and a fingerprint is available, DevTools generates an <code>assetlinks.json</code> file that you can copy and publish to your domain.</li>
+            <li><b>Hosting related issues</b>: checks that the file is served with <code>Content-Type: application/json</code>, is accessible over HTTPS without redirects, and that your <code>android:host</code> attribute doesn't include a scheme such as <code>http://</code> or <code>https://</code>.</li>
+        </ul>
+        <h3>Check <code>AndroidManifest.xml</code> and path format</h3>
+        <p>In <b>Path view</b> or <b>Single URL view</b>, expand <b>App check</b> to verify your Android app configuration:</p>
+        <ul>
+            <li><b>Manifest file</b>: verifies that your <code>&lt;intent-filter&gt;</code> declares <code>android:autoVerify="true"</code>, <code>android.intent.action.VIEW</code>, <code>android.intent.category.DEFAULT</code>, and <code>android.intent.category.BROWSABLE</code>, and checks for the <code>flutter_deeplinking_enabled</code> metadata tag. If any attribute or tag is missing, DevTools shows a sample <code>&lt;intent-filter&gt;</code> snippet—add the missing tags to your existing <code>&lt;intent-filter&gt;</code> without removing your <code>&lt;data&gt;</code> tags.</li>
+            <li><b>URL format</b>: verifies that each path starts with <code>/</code> or equals <code>.*</code>.</li>
+        </ul>
+        <h2>Validate iOS universal links</h2>
+        <p>DevTools reads the associated domains, bundle ID, and team ID from your selected <b>iOS Configuration</b> and <b>iOS Target</b>.</p>
+        <p>In <b>Domain view</b> or <b>Single URL view</b>, expand <b>Web check</b> &gt; <b>Apple-App-Site-Association file</b> to review your web association checks:</p>
+        <ul>
+            <li><b>File existence and hosting</b>: verifies that your domain serves an <code>apple-app-site-association</code> (AASA) file over HTTPS with no redirects.</li>
+            <li><b>App identifier</b>: checks that the AASA file includes your <code>&lt;team-id&gt;.&lt;bundle-id&gt;</code> identifier.</li>
+            <li><b>JSON format</b>: validates the file structure and field types against Apple's AASA schema.</li>
+        </ul>
+        <p>If the AASA file is missing, DevTools generates an <code>apple-app-site-association</code> template pre-filled with your app's <code>&lt;team-id&gt;.&lt;bundle-id&gt;</code>. Copy and publish it to <code>https://&lt;domain&gt;/.well-known/apple-app-site-association</code>.</p>
+        <h2>Check for missing domains across platforms</h2>
+        <p>In <b>Domain view</b>, <b>App check</b> compares hosted verification files against your local Android and iOS project settings. If a domain configured on one platform also hosts a verification file (<code>assetlinks.json</code> or AASA) for the other platform, DevTools flags <b>Domain missing</b> when that domain isn't declared in the second platform's project settings.</p>
+        <h2>Fix common validation errors</h2>
+        <p>After editing your local project files or publishing an updated <code>assetlinks.json</code> or <code>apple-app-site-association</code> file, select <b>Recheck all</b> in the validation details panel to reload your configuration and re-run all checks.</p>
+        <p>The following table lists common DevTools validation messages and how to fix them:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Platform</th>
+                    <th>DevTools message</th>
+                    <th>How to fix</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Android</td>
+                    <td><code>no fingerprint detected locally or on PDC</code></td>
+                    <td>Upload a build to Google Play Console (Play Developer Console), or paste a local SHA-256 fingerprint (<code>keytool -list -v -keystore &lt;path&gt;</code>) into <b>Local fingerprint</b>, press Enter, and select <b>Recheck all</b>.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Digital Asset Links JSON file does not exist</code></td>
+                    <td>Publish the generated <code>assetlinks.json</code> file at <code>https://&lt;domain&gt;/.well-known/assetlinks.json</code>.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Package name not found</code> / <code>Fingerprint validation failed</code></td>
+                    <td>Confirm <code>package_name</code> matches <code>applicationId</code> in <code>android/app/build.gradle.kts</code> (<code>build.gradle</code>) and add your Play App Signing and local SHA-256 fingerprints to <code>sha256_cert_fingerprints</code>.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>JSON content type incorrect</code></td>
+                    <td>Configure your web server to return <code>Content-Type: application/json</code> for <code>/.well-known/assetlinks.json</code>.</td>
+                </tr>
+                <tr>
+                    <td>Android &amp; iOS</td>
+                    <td><code>HTTPS accessibility check failed</code> / <code>Domain non-redirect check failed</code></td>
+                    <td>Serve the verification file over HTTPS with an HTTP <code>200</code> response and no redirects.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Host attribute is not formed properly</code></td>
+                    <td>Remove <code>http://</code> or <code>https://</code> from <code>android:host</code> in <code>AndroidManifest.xml</code> (for example, use <code>example.com</code>).</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Activity is missing the deep linking enabled flag</code></td>
+                    <td>Add <code>&lt;meta-data android:name="flutter_deeplinking_enabled" android:value="true" /&gt;</code> inside your <code>&lt;activity&gt;</code> tag in <code>AndroidManifest.xml</code>. Required for Flutter versions earlier than 3.27; optional on 3.27+ (only clears the DevTools check). Leave it <code>false</code> and ignore this check if you opted out for a third-party plugin such as <code>app_links</code>.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Intent filter is missing autoVerify</code> / <code>action</code> / <code>default</code> / <code>browsable</code> tag</td>
+                    <td>Add the missing attributes and tags shown in <b>App check</b> to your existing <code>&lt;intent-filter&gt;</code> in <code>AndroidManifest.xml</code>, keeping your <code>&lt;data&gt;</code> tags.</td>
+                </tr>
+                <tr>
+                    <td>Android</td>
+                    <td><code>Path format</code></td>
+                    <td>Ensure each path pattern in <code>AndroidManifest.xml</code> starts with <code>/</code> or equals <code>.*</code>.</td>
+                </tr>
+                <tr>
+                    <td>iOS</td>
+                    <td><code>Apple-App-Site-Association file does not exist</code></td>
+                    <td>Publish the generated JSON file (with no <code>.json</code> file extension) at <code>https://&lt;domain&gt;/.well-known/apple-app-site-association</code>.</td>
+                </tr>
+                <tr>
+                    <td>iOS</td>
+                    <td><code>App identifier not found</code></td>
+                    <td>Add <code>&lt;team-id&gt;.&lt;bundle-id&gt;</code> to <code>applinks.details[].appIDs</code> in your AASA file.</td>
+                </tr>
+                <tr>
+                    <td>iOS</td>
+                    <td><code>Apple-App-Site-Association file format is incorrect</code></td>
+                    <td>Expand the listed sub-checks in DevTools and align your AASA keys and types with Apple's <a href="https://developer.apple.com/documentation/bundleresources/applinks">Associated Domains documentation</a>.</td>
+                </tr>
+                <tr>
+                    <td>Android &amp; iOS</td>
+                    <td><code>Domain missing</code> (under <b>App check</b>)</td>
+                    <td>Add the domain to <code>AndroidManifest.xml</code> (for Android) or <b>Signing &amp; Capabilities</b> &gt; <b>Associated Domains</b> in Xcode (for iOS) if you intend to support both platforms.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Learn more</h2>
+        <p>To continue configuring or debugging deep links, check out these resources:</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/ui/navigation/deep-linking">Deep linking overview</a>: understand how Flutter routes incoming URLs on Android, iOS, and web.</li>
+            <li><a href="https://docs.flutter.dev/cookbook/navigation/set-up-app-links">Set up app links for Android</a>: configure <code>go_router</code>, <code>AndroidManifest.xml</code>, and <code>assetlinks.json</code>.</li>
+            <li><a href="https://docs.flutter.dev/cookbook/navigation/set-up-universal-links">Set up universal links for iOS</a>: configure <code>go_router</code>, Xcode Associated Domains, and <code>apple-app-site-association</code>.</li>
+            <li><a href="https://www.youtube.com/watch?v=d7sZL6h1Elw">No more broken links: Deep linking success in Flutter</a>: watch the Google I/O 2024 demo of the DevTools Deep Links validator.</li>
+        </ul>
+    </body>
+</html>

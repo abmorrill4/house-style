@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up Android development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up Android development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for Android devices.</p>
+        <p class="warning">If you haven't set up Flutter already, visit and follow <MadCap:xref href="../install/about.htm">Install Flutter</MadCap:xref> first.</p>
+        <p class="warning">Installing the Flutter plugin for Android Studio is <b>not</b> enough; you must also install the Flutter SDK and add its <code>bin</code> directory to your PATH to use the <code>flutter</code> command.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Choose your development platform</h2>
+        <p>The instructions on this page are configured to cover setting up Android development on a <b>Windows</b> device.</p>
+        <p>If you'd like to follow the instructions for a different OS, please select one of the following.</p>
+        <h2>Set up Android tooling</h2>
+        <p>With Android Studio, you can run Flutter apps on a physical Android device or an Android Emulator.</p>
+        <p>If you haven't done so already, install and set up the latest stable version of <a href="https://developer.android.com/studio">Android Studio</a>.</p>
+        <ol>
+            <li><h3>Install prerequisites libraries</h3> <p>If you're developing on Linux, first install the <a href="https://developer.android.com/studio/install#64bit-libs">prerequisite collection of 32-bit libraries</a> that Android Studio requires.</p></li>
+            <li><h3>Install Android Studio</h3> <p>If you haven't done so already, <a href="https://developer.android.com/studio/install">install and set up</a> the latest stable version of <a href="https://developer.android.com/studio">Android Studio</a>.</p> <p>If you already have Android Studio installed, ensure that it's <a href="https://developer.android.com/studio/intro/update">up to date</a>.</p>  <p class="note">On Linux, launch Android Studio at least once after installation so <code>flutter doctor</code> can detect it and identify its version. Before the first launch, <code>flutter doctor</code> only checks <code>/opt/android-studio</code> and <code>$HOME/android-studio</code>, without an extra versioned subdirectory (such as <code>/opt/android-studio/2025.1.1</code>). To point Flutter to another directory, run <code>flutter config --android-studio-dir=&lt;path&gt;</code>.</p> </li>
+            <li><h3>Install Android SDK and tools</h3> <ol><li><p>Launch <b>Android Studio</b>.</p></li><li><p>Open the <b>SDK Manager</b> settings dialog.</p> <ol><li><p>If the <b>Welcome to Android Studio</b> dialog is open, click the <b>More Actions</b> button that follows the <b>New Project</b> and <b>Open</b> buttons, then click <b>SDK Manager</b> from the dropdown menu.</p></li><li><p>If you have a project open, go to <b>Tools</b> &gt; <b>SDK Manager</b>.</p></li></ol></li><li><p>If the <b>SDK Platforms</b> tab is not open, switch to it.</p></li><li><p>Verify that the first entry with an <b>API Level</b> of <b>36</b> has been selected.</p> <p>If the <b>Status</b> column displays <b>Update available</b> or <b>Not installed</b>:</p> <ol><li><p>Select the checkbox for that entry or row.</p></li><li><p>Click <b>Apply</b>.</p></li><li><p>When the <b>Confirm Change</b> dialog displays, click <b>OK</b>.</p> <p>The <b>SDK Component Installer</b> dialog displays with a progress indicator.</p></li><li><p>When the installation finishes, click <b>Finish</b>.</p></li></ol></li><li><p>Switch to the <b>SDK Tools</b> tab.</p></li><li><p>Verify that the following SDK Tools have been selected:</p> <ul><li><b>Android SDK Build-Tools</b></li><li><b>Android SDK Command-line Tools</b></li><li><b>Android Emulator</b></li><li><b>Android SDK Platform-Tools</b></li><li><b>CMake</b></li><li><b>NDK (Side by side)</b></li></ul></li><li><p>If the <b>Status</b> column for any of the preceding tools displays <b>Update available</b> or <b>Not installed</b>:</p> <ol><li><p>Select the checkbox for the necessary tools.</p></li><li><p>Click <b>Apply</b>.</p></li><li><p>When the <b>Confirm Change</b> dialog displays, click <b>OK</b>.</p> <p>The <b>SDK Component Installer</b> dialog displays with a progress indicator.</p></li><li><p>When the installation finishes, click <b>Finish</b>.</p></li></ol></li></ol></li>
+            <li><h3>Agree to the Android licenses</h3> <p>Before you can use Flutter and after you install all prerequisites, agree to the licenses of the Android SDK platform.</p> <ol><li><p>Open your preferred terminal.</p></li><li><p>Run the following command to review and sign the SDK licenses.</p> <pre class="language-console">$ flutter doctor --android-licenses</pre></li><li><p>Read and accept any necessary licenses.</p> <p>If you haven't accepted each of the SDK licenses previously, you'll need to review and agree to them before developing for Android.</p> <p>Before agreeing to the terms of each license, read each with care.</p> <p>Once you've accepted all the necessary licenses successfully, you should see output similar to the following:</p> <pre class="language-console">All SDK package licenses accepted.</pre></li></ol></li>
+        </ol>
+        <h2>Set up an Android device</h2>
+        <p>You can debug Flutter apps on physical Android devices or by running them on an Android emulator.</p>
+        <p><b>Android emulator</b></p>
+        <p>To set up your development environment to run a Flutter app on an Android emulator, follow these steps:</p>
+        <ol>
+            <li><h3>Set up your development device</h3> <p>Enable <a href="https://developer.android.com/studio/run/emulator-acceleration#accel-vm">VM acceleration</a> on your development computer.</p></li>
+            <li><h3>Set up a new emulator</h3> <ol><li><p>Start <b>Android Studio</b>.</p></li><li><p>Open the <b>Device Manager</b> settings dialog.</p> <ol><li><p>If the <b>Welcome to Android Studio</b> dialog is open, click the <b>More Actions</b> button that follows the <b>New Project</b> and <b>Open</b> buttons, then select <b>Virtual Device Manager</b> from the dropdown menu.</p></li><li><p>If you have a project open, go to <b>Tools</b> &gt; <b>Device Manager</b>.</p></li></ol></li><li><p>Click the <b>Create Virtual Device</b> button that appears as a <code>+</code> icon.</p> <p>The <b>Virtual Device Configuration</b> dialog displays.</p></li><li><p>Select either <b>Phone</b> or <b>Tablet</b> under <b>Form Factor</b>.</p></li><li><p>Select a device definition. You can browse or search for the device.</p></li><li><p>Click <b>Next</b>.</p></li><li><p>If the option is provided, select either <b>x86 Images</b> or <b>ARM Images</b> depending on if your development computer is an x64 or Arm64 device.</p></li><li><p>Select one system image for the Android version you want to emulate.</p> <ol><li><p>If the desired image has a <b>Download</b> icon to the left of the system image name, click it.</p> <p>The <b>SDK Component Installer</b> dialog displays with a progress indicator.</p></li><li><p>When the download completes, click <b>Finish</b>.</p></li></ol></li><li><p>Click <b>Additional settings</b> in the top tab bar and scroll to <b>Emulated Performance</b>.</p></li><li><p>From the <b>Graphics acceleration</b> dropdown menu, select an option that mentions <b>Hardware</b>.</p> <p>This enables <a href="https://developer.android.com/studio/run/emulator-acceleration">hardware acceleration</a>, improving render performance.</p></li><li><p>Verify your virtual device configuration. If it is correct, click <b>Finish</b>.</p> <p>To learn more about virtual devices, check out <a href="https://developer.android.com/studio/run/managing-avds">Create and manage virtual devices</a>.</p></li></ol></li>
+            <li><h3>Try running the emulator</h3> <p>In the <b>Device Manager</b> dialog, click the <b>Run</b> icon to the right of your desired virtual device.</p> <p>The emulator should start up and display the default canvas for your selected Android OS version and device.</p></li>
+        </ol>
+        <p><b>Physical device</b></p>
+        <p>To set up your development environment to run a Flutter app on a physical Android device, follow these steps:</p>
+        <ol>
+            <li><h3>Configure your device</h3> <p>Enable <b>Developer options</b> and <b>USB debugging</b> on your device as described in <a href="https://developer.android.com/studio/debug/dev-options">Configure on-device developer options</a>.</p></li>
+            <li><h3>Enable wireless debugging</h3> <p>To leverage wireless debugging, enable <b>Wireless debugging</b> on your device as described in <a href="https://developer.android.com/studio/run/device#wireless">Connect to your device using Wi-Fi</a>.</p></li>
+            <li><h3>Install platform prerequisites</h3> <p>If you're developing on Windows, first install the necessary USB driver for your particular device as described in <a href="https://developer.android.com/studio/run/oem-usb">Install OEM USB drivers</a>.</p></li>
+            <li><h3>Connect your device</h3> <p>Plug your device into your computer. If your device prompts you, authorize your computer to access your Android device.</p></li>
+            <li><h3>Verify the device connection</h3> <p>To verify that Flutter recognizes your connected Android device, run <code>flutter devices</code> in your preferred terminal:</p> <pre class="language-console">$ flutter devices</pre> <p>Your device should be found and show up as a connected device.</p></li>
+        </ol>
+        <h2>Validate your setup</h2>
+        <ol>
+            <li><h3>Check for toolchain issues</h3> <p>To check for any issues with your Android development setup, run the <code>flutter doctor</code> command in your preferred terminal:</p> <pre class="language-console">$ flutter doctor</pre> <p>If you see any errors or tasks to complete under the <b>Android toolchain</b> or <b>Android Studio</b> sections,</p> <p>Complete any mentioned tasks and then run <code>flutter doctor</code> again to verify any changes.</p></li>
+            <li><h3>Check for Android devices</h3> <p>To ensure you set up your emulator and/or physical Android device correctly, run <code>flutter emulators</code> and <code>flutter devices</code> in your preferred terminal:</p> <pre class="language-console">$ flutter emulators &amp;&amp; flutter devices</pre> <p>Depending on if you set up an emulator or a device, at least one should output an entry with the platform marked as <b>android</b>.</p></li>
+            <li><h3>Troubleshoot setup issues</h3> <p>If you need help resolving any setup issues, check out <MadCap:xref href="../install/troubleshoot.htm">Install and setup troubleshooting</MadCap:xref>.</p> <p>If you still have issues or questions, reach out on one of the Flutter <a href="https://flutter.dev/community">community</a> channels.</p></li>
+        </ol>
+        <h2>Start developing for Android</h2>
+        <p>Congratulations! Now that you've set up Android development for Flutter, you can continue your Flutter learning journey while testing on Android or begin improving integration with Android.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="A representation of Flutter on multiple devices." />  </p>
+        <p>Build for Android</p>
+        <ul>
+            <li><MadCap:xref href="../deployment/android.htm">Build and deploy to Android</MadCap:xref></li>
+            <li><a href="https://docs.flutter.dev/interop/bind-native-code">Bind to native Android code</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/android/splash-screen">Add a splash screen</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/android/platform-views">Embed native Android views</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/android/predictive-back">Support predictive back</a></li>
+        </ul>
+    </body>
+</html>

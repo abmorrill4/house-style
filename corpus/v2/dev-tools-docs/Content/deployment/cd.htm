@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Continuous delivery with Flutter</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Continuous delivery with Flutter</h1>
+        <p>Follow continuous delivery best practices with Flutter to make sure your application is delivered to your beta testers and validated on a frequent basis without resorting to manual workflows.</p>
+        <h2>CI/CD Options</h2>
+        <p>There are a number of continuous integration (CI) and continuous delivery (CD) options available to help automate the delivery of your application.</p>
+        <h3>All-in-one options with built-in Flutter functionality</h3>
+        <ul>
+            <li><a href="https://blog.codemagic.io/getting-started-with-codemagic/">Codemagic</a></li>
+            <li><a href="https://devcenter.bitrise.io/en/getting-started/quick-start-guides/getting-started-with-flutter-apps">Bitrise</a></li>
+            <li><a href="https://appcircle.io/blog/guide-to-automated-mobile-ci-cd-for-flutter-projects-with-appcircle/">Appcircle</a></li>
+        </ul>
+        <h3>Integrating fastlane with existing workflows</h3>
+        <p>You can use fastlane with the following tooling:</p>
+        <ul>
+            <li><a href="https://github.com/features/actions">GitHub Actions</a> <ul><li>Example: <a href="https://github.com/nabilnalakath/flutter-githubaction">GitHub Action in Flutter Project</a></li></ul></li>
+            <li><a href="https://cirrus-ci.org">Cirrus</a></li>
+            <li><a href="https://travis-ci.org/">Travis</a></li>
+            <li><a href="https://docs.gitlab.com/ee/ci/">GitLab</a></li>
+            <li><a href="https://circleci.com">CircleCI</a> <ul><li><a href="https://circleci.com/blog/deploy-flutter-android">Building and deploying Flutter apps with Fastlane</a></li></ul></li>
+        </ul>
+        <p>This guide shows how to set up fastlane and then integrate it with your existing testing and continuous integration (CI) workflows. For more information, see "Integrating fastlane with existing workflow".</p>
+        <h2>fastlane</h2>
+        <p><a href="https://docs.fastlane.tools">fastlane</a> is an open-source tool suite to automate releases and deployments for your app.</p>
+        <h3>Local setup</h3>
+        <p>It's recommended that you test the build and deployment process locally before migrating to a cloud-based system. You could also choose to perform continuous delivery from a local machine.</p>
+        <ol>
+            <li>Install fastlane <code>gem install fastlane</code> or <code>brew install fastlane</code>. Visit the <a href="https://docs.fastlane.tools">fastlane docs</a> for more info.</li>
+            <li>Create an environment variable named <code>FLUTTER_ROOT</code>, and set it to the root directory of your Flutter SDK. (This is required for the scripts that deploy for iOS.)</li>
+            <li>Create your Flutter project, and when ready, make sure that your project builds via <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" /><code>flutter build appbundle</code>; and</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" /><code>flutter build ipa</code>.</li></ul></li>
+            <li>Initialize the fastlane projects for each platform. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" />In your <code>[project]/android</code> directory, run <code>fastlane init</code>.</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" />In your <code>[project]/ios</code> directory, run <code>fastlane init</code>.</li></ul></li>
+            <li>Edit the <code>Appfile</code>s to ensure they have adequate metadata for your app. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" />Check that <code>package_name</code> in <code>[project]/android/fastlane/Appfile</code> matches your package name in AndroidManifest.xml.</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" />Check that <code>app_identifier</code> in <code>[project]/ios/fastlane/Appfile</code> also matches Info.plist's bundle identifier. Fill in <code>apple_id</code>, <code>itc_team_id</code>, <code>team_id</code> with your respective account info.</li></ul></li>
+            <li>Set up your local login credentials for the stores. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" />Follow the <a href="https://docs.fastlane.tools/getting-started/android/setup/#setting-up-supply">Supply setup steps</a> and ensure that <code>fastlane supply init</code> successfully syncs data from your Play Store console. <i>Treat the .json file like your password and do not check it into any public source control repositories.</i></li><li><img src="../Resources/Images/screenshot.png" alt="iOS" />Your iTunes Connect username is already in your <code>Appfile</code>'s <code>apple_id</code> field. Set the <code>FASTLANE_PASSWORD</code> shell environment variable with your iTunes Connect password. Otherwise, you'll be prompted when uploading to iTunes/TestFlight.</li></ul></li>
+            <li>Set up code signing. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" />Follow the <MadCap:xref href="android.htm">Android app signing steps</MadCap:xref>.</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" />On iOS, create and sign using a distribution certificate instead of a development certificate when you're ready to test and deploy using TestFlight or App Store. <ul><li>Create and download a distribution certificate in your <a href="https://developer.apple.com/account/ios/certificate/">Apple Developer Account console</a>.</li><li><code>open [project]/ios/Runner.xcworkspace/</code> and select the distribution certificate in your target's settings pane.</li></ul></li></ul></li>
+            <li>Create a <code>Fastfile</code> script for each platform. <ul><li><p><img src="../Resources/Images/screenshot.png" alt="Android" />On Android, follow the <a href="https://docs.fastlane.tools/getting-started/android/beta-deployment/">fastlane Android beta deployment guide</a>. Your edit could be as simple as adding a <code>lane</code> that calls <code>upload_to_play_store</code>. Set the <code>aab</code> argument to <code>../build/app/outputs/bundle/release/app-release.aab</code> to use the app bundle <code>flutter build</code> already built.</p></li><li><p><img src="../Resources/Images/screenshot.png" alt="iOS" />On iOS, follow the <a href="https://docs.fastlane.tools/getting-started/ios/beta-deployment/">fastlane iOS beta deployment guide</a>. You can specify the archive path to avoid rebuilding the project. For example:</p> <pre class="language-ruby">build_app(
+  skip_build_archive: true,
+  archive_path: "../build/ios/archive/Runner.xcarchive",
+)
+upload_to_testflight</pre></li></ul></li>
+        </ol>
+        <p>You're now ready to perform deployments locally or migrate the deployment process to a continuous integration (CI) system.</p>
+        <h3>Running deployment locally</h3>
+        <ol>
+            <li>Build the release mode app. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" /><code>flutter build appbundle</code>.</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" /><code>flutter build ipa</code>.</li></ul></li>
+            <li>Run the Fastfile script on each platform. <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" /><code>cd android</code> then <code>fastlane [name of the lane you created]</code>.</li><li><img src="../Resources/Images/screenshot.png" alt="iOS" /><code>cd ios</code> then <code>fastlane [name of the lane you created]</code>.</li></ul></li>
+        </ol>
+        <h3>Cloud build and deploy setup</h3>
+        <p>First, follow the local setup section described in 'Local setup' to make sure the process works before migrating onto a cloud system like Travis.</p>
+        <p>The main thing to consider is that since cloud instances are ephemeral and untrusted, you won't be leaving your credentials like your Play Store service account JSON or your iTunes distribution certificate on the server.</p>
+        <p>Continuous Integration (CI) systems generally support encrypted environment variables to store private data. You can pass these environment variables using <code>--dart-define MY_VAR=MY_VALUE</code> while building the app.</p>
+        <p><b>Take precaution not to re-echo those variable values back onto the console in your test scripts</b>. Those variables are also not available in pull requests until they're merged to ensure that malicious actors cannot create a pull request that prints these secrets out. Be careful with interactions with these secrets in pull requests that you accept and merge.</p>
+        <ol>
+            <li><p>Make login credentials ephemeral.</p> <ul><li><img src="../Resources/Images/screenshot.png" alt="Android" />On Android: <ul><li>Remove the <code>json_key_file</code> field from <code>Appfile</code> and store the string content of the JSON in your CI system's encrypted variable. Read the environment variable directly in your <code>Fastfile</code>.<pre class="language-plaintext">upload_to_play_store(
+  ...
+  json_key_data: ENV['&lt;variable name&gt;']
+)</pre></li><li>Serialize your upload key (for example, using base64) and save it as an encrypted environment variable. You can deserialize it on your CI system during the install phase with<pre class="language-bash">echo "$PLAY_STORE_UPLOAD_KEY" | base64 --decode &gt; [path to your upload keystore]</pre></li></ul></li><li><img src="../Resources/Images/screenshot.png" alt="iOS" />On iOS: <ul><li>Move the local environment variable <code>FASTLANE_PASSWORD</code> to use encrypted environment variables on the CI system.</li><li>The CI system needs access to your distribution certificate. fastlane's <a href="https://docs.fastlane.tools/actions/match/">Match</a> system is recommended to synchronize your certificates across machines.</li></ul></li></ul></li>
+            <li><p>It's recommended to use a Gemfile instead of using an indeterministic <code>gem install fastlane</code> on the CI system each time to ensure the fastlane dependencies are stable and reproducible between local and cloud machines. However, this step is optional.</p> <ul><li>In both your <code>[project]/android</code> and <code>[project]/ios</code> folders, create a <code>Gemfile</code> containing the following content:<pre class="language-plaintext">source "https://rubygems.org"
+
+gem "fastlane"</pre></li><li>In both directories, run <code>bundle update</code> and check both <code>Gemfile</code> and <code>Gemfile.lock</code> into source control.</li><li>When running locally, use <code>bundle exec fastlane</code> instead of <code>fastlane</code>.</li></ul></li>
+            <li><p>Create the CI test script such as <code>.travis.yml</code> or <code>.cirrus.yml</code> in your repository root.</p> <ul><li>See <a href="https://docs.fastlane.tools/best-practices/continuous-integration">fastlane CI documentation</a> for CI specific setup.</li><li>Shard your script to run on both Linux and macOS platforms.</li><li>During the setup phase of the CI task, do the following: <ul><li>Ensure Bundler is available using <code>gem install bundler</code>.</li><li>Run <code>bundle install</code> in <code>[project]/android</code> or <code>[project]/ios</code>.</li><li>Make sure the Flutter SDK is available and set in <code>PATH</code>.</li><li>For Android, ensure the Android SDK is available and the <code>ANDROID_SDK_ROOT</code> path is set.</li><li>For iOS, you might have to specify a dependency on Xcode (for example, <code>osx_image: xcode9.2</code>).</li></ul></li><li>In the script phase of the CI task: <ul><li>Run <code>flutter build appbundle</code> or <code>flutter build ios --release --no-codesign --config-only</code>, depending on the platform.</li><li><code>cd android</code> or <code>cd ios</code></li><li><code>bundle exec fastlane [name of the lane]</code></li></ul></li></ul></li>
+        </ol>
+        <h2>Xcode Cloud</h2>
+        <p><a href="https://developer.apple.com/xcode-cloud">Xcode Cloud</a> is a continuous integration and delivery service for building, testing, and distributing apps and frameworks for Apple platforms.</p>
+        <h3>Requirements</h3>
+        <ul>
+            <li>Xcode 13.4.1 or higher.</li>
+            <li>Be enrolled in the <a href="https://developer.apple.com/programs">Apple Developer Program</a>.</li>
+        </ul>
+        <h3>Custom build script</h3>
+        <p>Xcode Cloud recognizes <a href="https://developer.apple.com/documentation/xcode/writing-custom-build-scripts">custom build scripts</a> that can be used to perform additional tasks at a designated time. It also includes a set of <a href="https://developer.apple.com/documentation/xcode/environment-variable-reference">predefined environment variables</a>, such as <code>$CI_WORKSPACE</code>, which is the location of your cloned repository.</p>
+        <p class="note">The temporary build environment that Xcode Cloud uses includes tools that are part of macOS and Xcode—for example, Python—and additionally Homebrew to support installing third-party dependencies and tools.</p>
+        <h4>Post-clone script</h4>
+        <p>Leverage the post-clone custom build script that runs after Xcode Cloud clones your Git repository using the following instructions:</p>
+        <p>Create a file at <code>ios/ci_scripts/ci_post_clone.sh</code> and add the content below.</p>
+        <pre class="language-sh">#!/bin/sh
+
+# Fail this script if any subcommand fails.
+set -e
+
+# The default execution directory of this script is the ci_scripts directory.
+cd $CI_PRIMARY_REPOSITORY_PATH # change working directory to the root of your cloned repo.
+
+# Install Flutter using git.
+git clone https://github.com/flutter/flutter.git --depth 1 -b stable $HOME/flutter
+export PATH="$PATH:$HOME/flutter/bin"
+
+# Install Flutter artifacts for iOS (--ios), or macOS (--macos) platforms.
+flutter precache --ios
+
+# Install Flutter dependencies.
+flutter pub get
+
+# Install CocoaPods using Homebrew.
+HOMEBREW_NO_AUTO_UPDATE=1 # disable homebrew's automatic updates.
+brew install cocoapods
+
+# Install CocoaPods dependencies.
+cd ios &amp;&amp; pod install # run `pod install` in the `ios` directory.
+
+exit 0</pre>
+        <p>This file should be added to your git repository and marked as executable.</p>
+        <pre class="language-console">$ git add --chmod=+x ios/ci_scripts/ci_post_clone.sh</pre>
+        <h3>Workflow configuration</h3>
+        <p>An <a href="https://developer.apple.com/documentation/xcode/xcode-cloud-workflow-reference">Xcode Cloud workflow</a> defines the steps performed in the CI/CD process when your workflow is triggered.</p>
+        <p class="note">This requires that your project is already initialized with Git and linked to a remote repository.</p>
+        <p>To create a new workflow in Xcode, use the following instructions:</p>
+        <ol>
+            <li><p>Choose <b>Product &gt; Xcode Cloud &gt; Create Workflow</b> to open the <b>Create Workflow</b> sheet.</p></li>
+            <li><p>Select the product (app) that the workflow should be attached to, then click the <b>Next</b> button.</p></li>
+            <li><p>The next sheet displays an overview of the default workflow provided by Xcode, and can be customized by clicking the <b>Edit Workflow</b> button.</p></li>
+        </ol>
+        <h4>Branch changes</h4>
+        <p>By default Xcode suggests the Branch Changes condition that starts a new build for every change to your Git repository's default branch.</p>
+        <p>For your app's iOS variant, it's reasonable that you would want Xcode Cloud to trigger your workflow after you've made changes to your flutter packages, or modified either the Dart or iOS source files within the <code>lib\</code> and <code>ios\</code> directories.</p>
+        <p>This can be achieved by using the following Files and Folders conditions:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Xcode Workflow Branch Changes" /></p>
+        <h3>Next build number</h3>
+        <p>Xcode Cloud defaults the build number for new workflows to <code>1</code> and increments it per successful build. If you're using an existing app with a higher build number, you'll need to configure Xcode Cloud to use the correct build number for its builds by simply specifying the <code>Next Build Number</code> in your iteration.</p>
+        <p>Check out <a href="https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds#Set-the-next-build-number-to-a-custom-value">Setting the next build number for Xcode Cloud builds</a> for more information.</p>
+    </body>
+</html>

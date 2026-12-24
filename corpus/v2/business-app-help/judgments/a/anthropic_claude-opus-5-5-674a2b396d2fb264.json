@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6874,
+    "output": 1571,
+    "usd": 0.058916
+  },
+  "answers": [
+    {
+      "item": "276fc7c790124a02",
+      "rule": "google:word-list/20",
+      "file": "Content/finance/finance-setup-chart-accounts.htm",
+      "block": "/html/body/p[3]",
+      "start": 66,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'account name' means the name of a general ledger account, not a sign-in username."
+    },
+    {
+      "item": "27dd9f86f9ec2d45",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin/admin-sandbox-environments.htm",
+      "block": "/html/body/p[2]",
+      "start": 107,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is the time-bound wording the rule says to rewrite."
+    },
+    {
+      "item": "2931635c2659618a",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/p[4]",
+      "start": 211,
+      "end": 221,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Dialog box' in the team's own prose should be 'dialog'."
+    },
+    {
+      "item": "294a9ca6d69e232e",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/faqs-autofill.htm",
+      "block": "/html/body/ul[3]/li[2]/p[3]",
+      "start": 96,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Toggle' is a noun naming the control and 'on' is a preposition, so this is not the verb usage the rule targets."
+    },
+    {
+      "item": "2a1c04efaebd9d22",
+      "rule": "company:plain-language/5",
+      "file": "Content/production/production-how-to-create-a-forecast.htm",
+      "block": "/html/body/p[4]",
+      "start": 228,
+      "end": 235,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Easily' is filler that the rule says to delete."
+    },
+    {
+      "item": "2eb85fb159466f84",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[17]",
+      "start": 189,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The hyphenated 'ad-hoc' appears in running prose, not in a UI name."
+    },
+    {
+      "item": "2f42db25e7d4a398",
+      "rule": "structure:AltText",
+      "file": "Content/general/qms-scheduled-test-creation.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "3106e067244816af",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[7]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "3244f9e75ca1926d",
+      "rule": "structure:AltText",
+      "file": "Content/purchasing/purchasing-how-purchase-products-sale.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "32cba4625eed3aac",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "33d28fbadf1c6a20",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 43,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' should be 'point to' under the rule."
+    },
+    {
+      "item": "37f2c37f36dbb424",
+      "rule": "google:headings/33",
+      "file": "Content/design/design-details-inbound-warehouse-flow.htm",
+      "block": "/html/body/h3[7]",
+      "start": 3,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses '(Optional)' where the rule calls for the 'Optional:' prefix."
+    },
+    {
+      "item": "38170cbdfee8bc4b",
+      "rule": "google:dates-times/31",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 76,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A full date mid-sentence is followed by more lowercase text without a comma after the year, which is the case the rule covers."
+    },
+    {
+      "item": "387f9dac6d335f43",
+      "rule": "google:word-list/20",
+      "file": "Content/finance/finance-setup-chart-accounts.htm",
+      "block": "/html/body/p[3]",
+      "start": 199,
+      "end": 211,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Account name' refers to a G/L account's name, not a username."
+    },
+    {
+      "item": "39658eca0e5df1a7",
+      "rule": "structure:AltText",
+      "file": "Content/finance/finance-how-to-correct-prepayments.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "398f7957e6a2d3be",
+      "rule": "google:word-list/706",
+      "file": "Content/inventory/inventory-about-item-types.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' at the start of a sentence is the vague hedge the rule flags."
+    },
+    {
+      "item": "3b80d6d9b5200b00",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/Resources/Snippets/the-microsoft-privacy-statement.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 244,
+      "end": 245,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in the team's prose should be a straight mark."
+    },
+    {
+      "item": "3c60ad3402ae140f",
+      "rule": "google:periods/21",
+      "file": "Content/inventory/inventory-valuation-powerbi-kpis.htm",
+      "block": "/html/body/h3[23]",
+      "start": 13,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The period marks the abbreviation 'qty.', not end punctuation on the heading."
+    }
+  ]
+}

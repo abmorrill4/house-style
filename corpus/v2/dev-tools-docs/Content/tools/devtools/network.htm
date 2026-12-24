@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the Network View</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the Network View</h1>
+        <p class="note">The network view works with all Flutter and Dart applications.</p>
+        <h2>What is it?</h2>
+        <p>The network view allows you to inspect HTTP, HTTPS, and WebSocket traffic from your Dart or Flutter application.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the network screen" /></p>
+        <h2>What network traffic is recorded?</h2>
+        <p>All network traffic that originates from <code>dart:io</code> (like the <a href="https://api.flutter.dev/dart-io/HttpClient-class.html"><code>HttpClient</code></a> class) is logged, including the <a href="https://pub.dev/packages/dio"><code>dio</code></a> package. Also all network traffic that is logged using the <a href="https://pub.dev/packages/http_profile"><code>http_profile</code></a> package is recorded in the network request table. This includes network traffic from the <a href="https://pub.dev/packages/cupertino_http"><code>cupertino_http</code></a>, <a href="https://pub.dev/packages/cronet_http"><code>cronet_http</code></a>, and <a href="https://pub.dev/packages/ok_http"><code>ok_http</code></a> packages.</p>
+        <p>For a web app that makes requests using the browser, we recommend using browser tools to inspect network traffic, such as <a href="https://developer.chrome.com/docs/devtools/network">Chrome DevTools</a>.</p>
+        <h2>How to use it</h2>
+        <p>When you open the Network page, DevTools immediately starts recording network traffic. To pause and resume recording, use the <b>Pause</b> and <b>Resume</b> buttons (upper left).</p>
+        <p>When a network request is sent by your app, it appears in the network request table (left). It's listed as "Pending" until a complete response is received.</p>
+        <p>Select a network request from the table (left) to view details (right). You can inspect general and timing information about the request, as well as the content of response and request headers and bodies. Some data is not available until the response is received.</p>
+        <h3>Search and filtering</h3>
+        <p>You can use the search and filter controls to find a specific request or filter requests out of the request table.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the network screen" /></p>
+        <p>To apply a filter, press the filter button (right of the search bar). You will see a filter dialog pop up:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the network screen" /></p>
+        <p>The filter query syntax is described in the dialog. You can filter network requests by the following keys:</p>
+        <ul>
+            <li><code>method</code>, <code>m</code>: this filter corresponds to the value in the "Method" column</li>
+            <li><code>status</code>, <code>s</code>: this filter corresponds to the value in the "Status" column</li>
+            <li><code>type</code>, <code>t</code>: this filter corresponds to the value in the "Type" column</li>
+        </ul>
+        <p>Any text that is not paired with an available filter key will be queried against all categories (method, URI, status, type).</p>
+        <p>Example filter queries:</p>
+        <pre class="language-plaintext">my-endpoint m:get t:json s:200</pre>
+        <pre class="language-plaintext">https s:404</pre>
+        <h3>Recording network requests on app startup</h3>
+        <p>To record network traffic on app startup, you can start your app in a paused state, and then begin recording network traffic in DevTools before resuming your app.</p>
+        <ol>
+            <li>Start your app in a paused state: <ul><li><code>flutter run --start-paused ...</code></li><li><code>dart run --pause-isolates-on-start --observe ...</code></li></ul></li>
+            <li>Open DevTools from the IDE where you started your app, or from the link that was printed to the command line if you started your app from the CLI.</li>
+            <li>Navigate to the Network screen and ensure that recording has started.</li>
+            <li>Resume your app.<img src="../../Resources/Images/screenshot.png" alt="Screenshot of the app resumption experience on the Network screen" /></li>
+            <li>The Network profiler will now record all network traffic from your app, including traffic from app startup.</li>
+        </ol>
+        <h2>Other resources</h2>
+        <p>HTTP and HTTPS requests are also surfaced in the <MadCap:xref href="performance.htm"><code>Timeline</code></MadCap:xref> as asynchronous timeline events. Viewing network activity in the timeline can be useful if you want to see how HTTP traffic aligns with other events happening in your app or in the Flutter framework.</p>
+        <p>To learn how to monitor an app's network traffic and inspect different types of requests using the DevTools, check out a guided <a href="https://medium.com/@fluttergems/mastering-dart-flutter-devtools-network-view-part-4-of-8-afce2463687c">Network View tutorial</a>. The tutorial also uses the view to identify network activity that causes poor app performance.</p>
+    </body>
+</html>

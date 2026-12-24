@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Pages</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Pages</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Pages" /></p>
+        <p>The <b>Pages</b> page gives you quick editorial access to your site's content. This is where you can access a page's editor, delete pages, create new pages, and find out if a page is visible at a glance.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/accessing-the-pages-functionality.flsnp" />
+        <p>If you frequently create or modify content on your site, this area of the admin will become very familiar to you.</p>
+        <h3>Adding New Pages</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Pages" /></p>
+        <p>Three buttons line the top of the <b>Pages</b> administrative panel. The <b>Back</b> button sends you back to the <b>Dashboard</b>, while the <b>Add Page</b> and <b>Add Modular</b> buttons initiate the creation of new pages for your site.</p>
+        <p>Below, we break down the options available when you select these buttons.</p>
+        <h4>Add Page</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Pages" /></p>
+        <p>The <b>Add Page</b> button creates a non-modular page for your site. Once selected, a popup will appear enabling you to enter a <b>Title</b> and <b>Folder Name</b>, assign a <b>Parent Page</b> and <b>Display Template</b>, as well as to set whether the page should be visible or hidden.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Page Title</td>
+                    <td>This is where you enter the title of the page you are creating.</td>
+                </tr>
+                <tr>
+                    <td>Folder Name</td>
+                    <td>You can set a custom folder name for the page, or keep the automatically-generated one based on the title.</td>
+                </tr>
+                <tr>
+                    <td>Parent Page</td>
+                    <td>This sets the parent page for the new page. Can be a child of another page (such as home or blog) or set to the root of your site. By setting the value of the <code>child_type</code> option in the frontmatter of a parent page a default <code>Display Template</code> will be automatically selected.</td>
+                </tr>
+                <tr>
+                    <td>Display Template</td>
+                    <td>You can choose which theme-provided template you wish to have applied to the page.</td>
+                </tr>
+                <tr>
+                    <td>Visible</td>
+                    <td>Sets whether or not you want the page to be visible in navigation. Can be set to <b>Auto</b> to have this be determined for you. In the auto setting, if there is another sibling page that uses a numeric prefix, it uses one and is therefore visible. Otherwise, it doesn't display it.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Once you have filled out this information, selecting <b>Continue</b> will take you to the new page's editor. We will cover the Page Editor in more detail in <a href="https://learn.getgrav.org/17/admin-panel/page-editor">a following guide</a>.</p>
+        <p class="caution">Whether a page is visible or not in these settings only has an effect on navigation. A page's ability to be visited by a browser is determined by the page's <MadCap:xref href="../content/headers.htm">publishing settings</MadCap:xref>.</p>
+        <h4>Add Modular Page</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Pages" /></p>
+        <p>The second button along the top of the <b>Pages</b> area of the admin allows you to add a modular subpage to your site. Modular pages are different from regular pages because they are actually a collection of pages, arranged and displayed as one page. This button specifically lets you create subpages and assign them to a parent modular page.</p>
+        <p>Here is a breakdown of the fields and options that appear in the <b>Add Modular Page</b> button's popup.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Page Title</td>
+                    <td>Sets a title for the modular page.</td>
+                </tr>
+                <tr>
+                    <td>Folder Name</td>
+                    <td>You can set a custom folder name for the page, or keep the automatically-generated one based on the title.</td>
+                </tr>
+                <tr>
+                    <td>Page</td>
+                    <td>Sets the parent page for the new modular subpage. This is the page your new modular page's content will appear on.</td>
+                </tr>
+                <tr>
+                    <td>Modular Template</td>
+                    <td>Displays a list of templates provided by the theme for modular pages you can choose from for the new page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Once you have filled out this information, selecting <b>Continue</b> will take you to the new page's editor. We will cover the Page Editor in more detail in <a href="https://learn.getgrav.org/17/admin-panel/page-editor">a following guide</a>.</p>
+        <h3>Pages List</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Pages" /></p>
+        <p>The pages list that appears in this area gives you quick access to all of your current pages, as well as an at-a-glance method for seeing whether or not the pages are visible.</p>
+        <p>Selecting the title of any page will take you directly to that page's editor. The big <b>X</b> icon to the right of each page lets you delete the page.</p>
+        <p>If you hover over the icon directly to the left of a page, it will tell you its current status. For example, it may say <b>Page • Routable • Visible</b> if a page is routable (visible via the URL) and visible (appears in navigation menus).</p>
+        <p>You can <b>filter</b> and <b>search</b> your pages to make it easy to find the exact page you're looking for. For example, using the <b>Add Filters</b> option, you can filter pages by type so that only <b>Modular</b>, <b>Visible</b>, and/or <b>Routable</b> pages appear in the list.</p>
+        <p>If you have a specific page title (or part of a title) in mind, you can use the search bar to quickly find the specific page you're looking for.</p>
+    </body>
+</html>

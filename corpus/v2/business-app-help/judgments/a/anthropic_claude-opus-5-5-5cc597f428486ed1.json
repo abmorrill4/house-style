@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6718,
+    "output": 1525,
+    "usd": 0.057372
+  },
+  "answers": [
+    {
+      "item": "64b2b59c84516115",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/production/production-how-to-create-a-forecast.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 77,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'in the future' describes a sales forecast of future sales, not undisclosed product plans."
+    },
+    {
+      "item": "6549044a23dce7af",
+      "rule": "google:dates-times/31",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 60,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The full date sits mid-sentence with no comma after the year, which is what the rule targets."
+    },
+    {
+      "item": "654aca8a508377d4",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[4]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "6614eb74ea99a1cb",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "673b9f7690f56b95",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[16]",
+      "start": 29,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Fixed Assets Ad-hoc Analysis' is the product's name for the query, so it must match the product."
+    },
+    {
+      "item": "679b23a66ac5ad95",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/inventory/inventory-item-variants.htm",
+      "block": "/html/body/p[9]",
+      "start": 163,
+      "end": 170,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording of the kind the rule targets."
+    },
+    {
+      "item": "68757d0a192fcd8c",
+      "rule": "structure:LinkText",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/p[1]",
+      "start": 177,
+      "end": 181,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' doesn't say where the link goes."
+    },
+    {
+      "item": "6a64c73ee0f438c2",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[6]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "6a8fac8df23a0840",
+      "rule": "google:word-list/39",
+      "file": "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+      "block": "/html/body/p[5]",
+      "start": 22,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a plain use of 'allows you to', which the rule replaces with 'lets you'."
+    },
+    {
+      "item": "6e2e130bd662b5d2",
+      "rule": "google:tone/22",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[21]",
+      "start": 18,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point appears in the topic's own call-to-action text."
+    },
+    {
+      "item": "6f65b4e65bbc1183",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/p[2]",
+      "start": 107,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler here; the sentence states the point without it."
+    },
+    {
+      "item": "6fbaba5a4fdf2565",
+      "rule": "google:word-list/296",
+      "file": "Content/across/across-teams-tab.htm",
+      "block": "/html/body/p[4]",
+      "start": 202,
+      "end": 213,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is followed directly by a space with no comma, which matches the rule's case."
+    },
+    {
+      "item": "6fdf50e3d2451f82",
+      "rule": "structure:AltText",
+      "file": "Content/across/across-how-to-view-archived-workflow-step-instances.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "70dbf820f52ee11b",
+      "rule": "structure:AltText",
+      "file": "Content/general/intercompany-allocate-costs.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "7121d3348174c2ec",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/finance/finance-setup-chart-accounts.htm",
+      "block": "/html/body/p[2]",
+      "start": 89,
+      "end": 99,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used as an instruction and should be 'Point to'."
+    },
+    {
+      "item": "719b1441271a7d66",
+      "rule": "google:word-list/296",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/p[13]",
+      "start": 37,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is followed by no comma, which matches the rule's case."
+    },
+    {
+      "item": "746e0dbcb95e3589",
+      "rule": "structure:AltText",
+      "file": "Content/general/intercompany-allocate-costs.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "74b05801b094b4ad",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/general/intercompany-allocate-costs.htm",
+      "block": "/html/body/ol[2]/li[8]/p[1]",
+      "start": 43,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used as an instruction and should be 'Point to'."
+    }
+  ]
+}

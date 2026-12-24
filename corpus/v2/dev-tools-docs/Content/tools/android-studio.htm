@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Android Studio and IntelliJ</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Android Studio and IntelliJ</h1>
+        <ul>
+            <li>Android Studio and IntelliJ</li>
+            <li><MadCap:xref href="vs-code.htm">Visual Studio Code</MadCap:xref></li>
+        </ul>
+        <h2>Installation and setup</h2>
+        <p>Android Studio and IntelliJ IDEA offer a complete, IDE experience once you install the Flutter plugin.</p>
+        <p>To install the latest version of the following IDEs, follow their instructions:</p>
+        <ul>
+            <li><a href="https://developer.android.com/studio/install">Android Studio</a></li>
+            <li><a href="https://www.jetbrains.com/idea/download/">IntelliJ IDEA Community</a></li>
+            <li><a href="https://www.jetbrains.com/idea/download/">IntelliJ IDEA Ultimate</a></li>
+        </ul>
+        <h3>Install the Flutter plugin</h3>
+        <p><b>Windows</b></p>
+        <ol>
+            <li><p>Go to <b>File</b> &gt; <b>Settings</b>.</p> <p>You can also press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd>.</p> <p>The <b>Preferences</b> dialog opens.</p></li>
+            <li><p>From the list at the left, select <b>Plugins</b>.</p></li>
+            <li><p>From the top of this panel, select <b>Marketplace</b>.</p></li>
+            <li><p>Type <code>flutter</code> in the plugin search field.</p></li>
+            <li><p>Select the <b>Flutter</b> plugin.</p></li>
+            <li><p>Click <b>Install</b>.</p></li>
+            <li><p>Click <b>Yes</b> when prompted to install the plugin.</p></li>
+            <li><p>Click <b>Restart</b> when prompted.</p></li>
+        </ol>
+        <p><b>macOS</b></p>
+        <ol>
+            <li><p>Start Android Studio or IntelliJ.</p></li>
+            <li><p>From the macOS menu bar, go to <b>Android Studio</b> (or <b>IntelliJ</b>) &gt; <b>Settings...</b>.</p> <p>You can also press <kbd>Cmd</kbd> + <kbd>,</kbd>.</p> <p>The <b>Preferences</b> dialog opens.</p></li>
+            <li><p>From the list at the left, select <b>Plugins</b>.</p></li>
+            <li><p>From the top of this panel, select <b>Marketplace</b>.</p></li>
+            <li><p>Type <code>flutter</code> in the plugin search field.</p></li>
+            <li><p>Select the <b>Flutter</b> plugin.</p></li>
+            <li><p>Click <b>Install</b>.</p></li>
+            <li><p>Click <b>Yes</b> when prompted to install the plugin.</p></li>
+            <li><p>Click <b>Restart</b> when prompted.</p></li>
+        </ol>
+        <p><b>Linux</b></p>
+        <ol>
+            <li><p>Go to <b>File</b> &gt; <b>Settings</b>.</p> <p>You can also press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd>.</p> <p>The <b>Preferences</b> dialog opens.</p></li>
+            <li><p>From the list at the left, select <b>Plugins</b>.</p></li>
+            <li><p>From the top of this panel, select <b>Marketplace</b>.</p></li>
+            <li><p>Type <code>flutter</code> in the plugin search field.</p></li>
+            <li><p>Select the <b>Flutter</b> plugin.</p></li>
+            <li><p>Click <b>Install</b>.</p></li>
+            <li><p>Click <b>Yes</b> when prompted to install the plugin.</p></li>
+            <li><p>Click <b>Restart</b> when prompted.</p></li>
+        </ol>
+        <h3>Updating the plugins</h3>
+        <p>Updates to the plugins are shipped on a regular basis. You should be prompted in the IDE when an update is available.</p>
+        <p>To check for updates manually:</p>
+        <ol>
+            <li>Open preferences (<b>Android Studio &gt; Check for Updates</b> on macOS, <b>Help &gt; Check for Updates</b> on Linux).</li>
+            <li>If <code>dart</code> or <code>flutter</code> are listed, update them.</li>
+        </ol>
+        <h2>Creating projects</h2>
+        <p>You can create a new project in one of several ways.</p>
+        <h3>Creating a new project</h3>
+        <p>Creating a new Flutter project from the Flutter starter app template differs between Android Studio and IntelliJ.</p>
+        <p><b>In Android Studio:</b></p>
+        <ol>
+            <li>In the IDE, click <b>New Flutter Project</b> from the <b>Welcome</b> window or <b>File &gt; New &gt; New Flutter Project</b> from the main IDE window.</li>
+            <li>Specify the <b>Flutter SDK path</b> and click <b>Next</b>.</li>
+            <li>Enter your desired <b>Project name</b>, <b>Description</b>, and <b>Project location</b>.</li>
+            <li>If you might publish this app, <a href="https://docs.flutter.dev/tools/android-studio#set-the-company-domain">set the company domain</a>.</li>
+            <li>Click <b>Finish</b>.</li>
+        </ol>
+        <p><b>In IntelliJ:</b></p>
+        <ol>
+            <li>In the IDE, click <b>New Project</b> from the <b>Welcome</b> window or <b>File &gt; New &gt; Project</b> from the main IDE window.</li>
+            <li>Select <b>Flutter</b> from the <b>Generators</b> list in the left panel</li>
+            <li>Specify the <b>Flutter SDK path</b> and click <b>Next</b>.</li>
+            <li>Enter your desired <b>Project name</b>, <b>Description</b>, and <b>Project location</b>.</li>
+            <li>If you might publish this app, <a href="https://docs.flutter.dev/tools/android-studio#set-the-company-domain">set the company domain</a>.</li>
+            <li>Click <b>Finish</b>.</li>
+        </ol>
+        <h4>Set the company domain</h4>
+        <p>When creating a new app, some Flutter IDE plugins ask for an organization name in reverse domain order, something like <code>com.example</code>. Along with the name of the app, this is used as the package name for Android, and the Bundle ID for iOS when the app is released. If you think you might ever release this app, it is better to specify these now. They cannot be changed once the app is released. Your organization name should be unique.</p>
+        <h3>Opening a project from existing source code</h3>
+        <p>To open an existing Flutter project:</p>
+        <ol>
+            <li><p>In the IDE, click <b>Open</b> from the <b>Welcome</b> window, or <b>File &gt; Open</b> from the main IDE window.</p></li>
+            <li><p>Browse to the directory holding your existing Flutter source code files.</p></li>
+            <li><p>Click <b>Open</b>.</p> <p class="important">Do <i>not</i> use the <b>New &gt; Project from existing sources</b> option for Flutter projects.</p></li>
+        </ol>
+        <h2>Editing code and viewing issues</h2>
+        <p>The Flutter plugin performs code analysis that enables the following:</p>
+        <ul>
+            <li>Syntax highlighting.</li>
+            <li>Code completions based on rich type analysis.</li>
+            <li>Navigating to type declarations (<b>Navigate &gt; Declaration</b>), and finding type usages (<b>Edit &gt; Find &gt; Find Usages</b>).</li>
+            <li>Viewing all current source code problems (<b>View &gt; Tool Windows &gt; Dart Analysis</b>). Any analysis issues are shown in the Dart Analysis pane:<br /><img src="../Resources/Images/screenshot.png" alt="Dart Analysis pane" /></li>
+        </ul>
+        <h2>Running and debugging</h2>
+        <p class="note">You can debug your app in a few ways.</p>
+        <ul>
+            <li>Using <MadCap:xref href="devtools/about.htm">DevTools</MadCap:xref>, a suite of debugging and profiling tools that run in a browser <i>and include the Flutter inspector</i>.</li>
+            <li>Using Android Studio's (or IntelliJ's) built-in debugging features, such as the ability to set breakpoints.</li>
+            <li>Using the Flutter inspector, directly available in Android Studio and IntelliJ.</li>
+        </ul>
+        <p class="note">The instructions below describe features available in Android Studio and IntelliJ. For information on launching DevTools, see <MadCap:xref href="devtools/android-studio.htm">Running DevTools from Android Studio</MadCap:xref> in the <MadCap:xref href="devtools/about.htm">DevTools</MadCap:xref> docs.</p>
+        <p>Running and debugging are controlled from the main toolbar:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Main IntelliJ toolbar" /></p>
+        <h3>Selecting a target</h3>
+        <p>When a Flutter project is open in the IDE, you should see a set of Flutter-specific buttons on the right-hand side of the toolbar.</p>
+        <p class="note">If the Run and Debug buttons are disabled, and no targets are listed, Flutter has not been able to discover any connected iOS or Android devices or simulators. You need to connect a device, or start a simulator, to proceed.</p>
+        <ol>
+            <li>Locate the <b>Flutter Target Selector</b> drop-down button. This shows a list of available targets.</li>
+            <li>Select the target you want your app to be started on. When you connect devices, or start simulators, additional entries appear.</li>
+        </ol>
+        <h3>Run app without breakpoints</h3>
+        <ol>
+            <li>Click the <b>Play icon</b> in the toolbar, or invoke <b>Run &gt; Run</b>. The bottom <b>Run</b> pane shows logs output.</li>
+        </ol>
+        <h3>Run app with breakpoints</h3>
+        <ol>
+            <li>If desired, set breakpoints in your source code.</li>
+            <li>Click the <b>Debug icon</b> in the toolbar, or invoke <b>Run &gt; Debug</b>. <ul><li>The bottom <b>Debugger</b> pane shows Stack Frames and Variables.</li><li>The bottom <b>Console</b> pane shows detailed logs output.</li><li>Debugging is based on a default launch configuration. To customize this, click the drop-down button to the right of the device selector, and select <b>Edit configuration</b>.</li></ul></li>
+        </ol>
+        <h2>Fast edit and refresh development cycle</h2>
+        <p>Flutter offers a best-in-class developer cycle enabling you to see the effect of your changes almost instantly with the <i>Stateful Hot Reload</i> feature. To learn more, check out <MadCap:xref href="hot-reload.htm">Hot reload</MadCap:xref>.</p>
+        <h3>Show performance data</h3>
+        <p class="note">To examine performance issues in Flutter, see the <MadCap:xref href="devtools/performance.htm">Timeline view</MadCap:xref>.</p>
+        <p>To view the performance data, including the widget rebuild information, start the app in <b>Debug</b> mode, and then open the Performance tool window using <b>View &gt; Tool Windows &gt; Flutter Performance</b>.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Flutter performance window" /></p>
+        <p>To see the stats about which widgets are being rebuilt, and how often, click <b>Show widget rebuild information</b> in the <b>Performance</b> pane. The exact count of the rebuilds for this frame displays in the second column from the right. For a high number of rebuilds, a yellow spinning circle displays. The column to the far right shows how many times a widget was rebuilt since entering the current screen. For widgets that aren't rebuilt, a solid grey circle displays. Otherwise, a grey spinning circle displays.</p>
+        <p class="note">The app shown in this screenshot has been designed to deliver poor performance, and the rebuild profiler gives you a clue about what is happening in the frame that might cause poor performance. The widget rebuild profiler is not a diagnostic tool, by itself, about poor performance.</p>
+        <p>The purpose of this feature is to make you aware when widgets are rebuilding—you might not realize that this is happening when just looking at the code. If widgets are rebuilding that you didn't expect, it's probably a sign that you should refactor your code by splitting up large build methods into multiple widgets.</p>
+        <p>This tool can help you debug at least four common performance issues:</p>
+        <ol>
+            <li><p>The whole screen (or large pieces of it) are built by a single StatefulWidget, causing unnecessary UI building. Split up the UI into smaller widgets with smaller <code>build()</code> functions.</p></li>
+            <li><p>Offscreen widgets are being rebuilt. This can happen, for example, when a ListView is nested in a tall Column that extends offscreen. Or when the RepaintBoundary is not set for a list that extends offscreen, causing the whole list to be redrawn.</p></li>
+            <li><p>The <code>build()</code> function for an AnimatedBuilder draws a subtree that does not need to be animated, causing unnecessary rebuilds of static objects.</p></li>
+            <li><p>An Opacity widget is placed unnecessarily high in the widget tree. Or, an Opacity animation is created by directly manipulating the opacity property of the Opacity widget, causing the widget itself and its subtree to rebuild.</p></li>
+        </ol>
+        <p>You can click on a line in the table to navigate to the line in the source where the widget is created. As the code runs, the spinning icons also display in the code pane to help you visualize which rebuilds are happening.</p>
+        <p>Note that numerous rebuilds doesn't necessarily indicate a problem. Typically you should only worry about excessive rebuilds if you have already run the app in profile mode and verified that the performance is not what you want.</p>
+        <p>And remember, <i>the widget rebuild information is only available in a debug build</i>. Test the app's performance on a real device in a profile build, but debug performance issues in a debug build.</p>
+        <h2>Editing tips for Flutter code</h2>
+        <p>If you have additional tips we should share, <a href="https://github.com/flutter/website/issues/new">let us know</a>!</p>
+        <h3>Assists &amp; quick fixes</h3>
+        <p>Assists are code changes related to a certain code identifier. A number of these are available when the cursor is placed on a Flutter widget identifier, as indicated by the yellow lightbulb icon. The assist can be invoked by clicking the lightbulb, or by using the keyboard shortcut (<code>Alt</code>+<code>Enter</code> on Linux and Windows, <code>Option</code>+<code>Return</code> on macOS), as illustrated here:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="IntelliJ editing assists" /></p>
+        <p>Quick Fixes are similar, only they are shown with a piece of code has an error and they can assist in correcting it. They are indicated with a red lightbulb.</p>
+        <h4>Wrap with new widget assist</h4>
+        <p>This can be used when you have a widget that you want to wrap in a surrounding widget, for example if you want to wrap a widget in a <code>Row</code> or <code>Column</code>.</p>
+        <h4>Wrap widget list with new widget assist</h4>
+        <p>Similar to the assist above, but for wrapping an existing list of widgets rather than an individual widget.</p>
+        <h4>Convert child to children assist</h4>
+        <p>Changes a child argument to a children argument, and wraps the argument value in a list.</p>
+        <h3>Live templates</h3>
+        <p>Live templates can be used to speed up entering typical code structures. They are invoked by typing their prefix, and then selecting it in the code completion window:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="IntelliJ live templates" /></p>
+        <p>The Flutter plugin includes the following templates:</p>
+        <ul>
+            <li>Prefix <code>stless</code>: Create a new subclass of <code>StatelessWidget</code>.</li>
+            <li>Prefix <code>stful</code>: Create a new subclass of <code>StatefulWidget</code> and its associated State subclass.</li>
+            <li>Prefix <code>stanim</code>: Create a new subclass of <code>StatefulWidget</code> and its associated State subclass, including a field initialized with an <code>AnimationController</code>.</li>
+        </ul>
+        <p>You can also define custom templates in <b>Settings &gt; Editor &gt; Live Templates</b>.</p>
+        <h3>Keyboard shortcuts</h3>
+        <p><b>Hot reload</b></p>
+        <p>On Linux (keymap <i>Default for XWin</i>) and Windows the keyboard shortcuts are <code>Control</code>+<code>Alt</code>+<code>;</code> and <code>Control</code>+<code>Backslash</code>.</p>
+        <p>On macOS (keymap <i>Mac OS X 10.5+ copy</i>) the keyboard shortcuts are <code>Command</code>+<code>Option</code> and <code>Command</code>+<code>Backslash</code>.</p>
+        <p>Keyboard mappings can be changed in the IDE Preferences/Settings: Select <i>Keymap</i>, then enter <i>flutter</i> into the search box in the upper right corner. Right click the binding you want to change and <i>Add Keyboard Shortcut</i>.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="IntelliJ settings keymap" /></p>
+        <h3>Hot reload vs. hot restart</h3>
+        <p>Hot reload works by injecting updated source code files into the running Dart VM (Virtual Machine). This includes not only adding new classes, but also adding methods and fields to existing classes, and changing existing functions. A few types of code changes cannot be hot reloaded though:</p>
+        <ul>
+            <li>Global variable initializers</li>
+            <li>Static field initializers</li>
+            <li>The <code>main()</code> method of the app</li>
+        </ul>
+        <p>For these changes you can fully restart your application, without having to end your debugging session. To perform a hot restart, don't click the Stop button, simply re-click the Run button (if in a run session) or Debug button (if in a debug session), or shift-click the 'hot reload' button.</p>
+        <h2>Editing Android code in Android Studio with full IDE support</h2>
+        <p>Opening the root directory of a Flutter project doesn't expose all the Android files to the IDE. Flutter apps contain a subdirectory named <code>android</code>. If you open this subdirectory as its own separate project in Android Studio, the IDE will be able to fully support editing and refactoring all Android files (like Gradle scripts).</p>
+        <p>If you already have the entire project opened as a Flutter app in Android Studio, there are two equivalent ways to open the Android files on their own for editing in the IDE. Before trying this, make sure that you're on the latest version of Android Studio and the Flutter plugins.</p>
+        <ul>
+            <li>In the <a href="https://developer.android.com/studio/projects/#ProjectView">"project view"</a>, you should see a subdirectory immediately under the root of your flutter app named <code>android</code>. Right click on it, then select <b>Flutter &gt; Open Android module in Android Studio</b>.</li>
+            <li>OR, you can open any of the files under the <code>android</code> subdirectory for editing. You should then see a "Flutter commands" banner at the top of the editor with a link labeled <b>Open for Editing in Android Studio</b>. Click that link.</li>
+        </ul>
+        <p>For both options, Android Studio gives you the option to use separate windows or to replace the existing window with the new project when opening a second project. Either option is fine.</p>
+        <p>If you don't already have the Flutter project opened in Android studio, you can open the Android files as their own project from the start:</p>
+        <ol>
+            <li>Click <b>Open an existing Android Studio Project</b> on the Welcome splash screen, or <b>File &gt; Open</b> if Android Studio is already open.</li>
+            <li>Open the <code>android</code> subdirectory immediately under the flutter app root. For example if the project is called <code>flutter_app</code>, open <code>flutter_app/android</code>.</li>
+        </ol>
+        <p>If you haven't run your Flutter app yet, you might see Android Studio report a build error when you open the <code>android</code> project. Run <code>flutter pub get</code> in the app's root directory and rebuild the project by selecting <b>Build &gt; Make</b> to fix it.</p>
+        <h2>Editing Android code in IntelliJ IDEA</h2>
+        <p>To enable editing of Android code in IntelliJ IDEA, you need to configure the location of the Android SDK:</p>
+        <ol>
+            <li>In <b>Preferences &gt; Plugins</b>, enable <b>Android Support</b> if you haven't already.</li>
+            <li>Right-click the <b>android</b> folder in the Project view, and select <b>Open Module Settings</b>.</li>
+            <li>In the <b>Sources</b> tab, locate the <b>Language level</b> field, and select level 8 or later.</li>
+            <li>In the <b>Dependencies</b> tab, locate the <b>Module SDK</b> field, and select an Android SDK. If no SDK is listed, click <b>New</b> and specify the location of the Android SDK. Make sure to select an Android SDK matching the one used by Flutter (as reported by <code>flutter doctor</code>).</li>
+            <li>Click <b>OK</b>.</li>
+        </ol>
+        <h2>Flutter Property Editor</h2>
+        <p>The Flutter Property Editor is a powerful tool provided by the <a href="https://plugins.jetbrains.com/plugin/9212-flutter">Flutter plugin</a> that lets you view and modify widget properties directly from its visual interface.</p>
+        <h3>How to open the Flutter Property Editor in Android Studio and IntelliJ</h3>
+        <ol>
+            <li>Click on the Flutter Property Editor <b>icon</b> <img src="../Resources/Images/screenshot.png" alt="Flutter Property Editor Android Studio/IntelliJ icon" /> in the Android Studio or IntelliJ sidebar.</li>
+            <li>The Flutter Property Editor will load in the side panel.</li>
+            <li>Please refer to the Flutter Property Editor <MadCap:xref href="property-editor.htm">documentation</MadCap:xref> for a detailed usage guide.</li>
+        </ol>
+        <p><img src="../Resources/Images/screenshot.png" alt="Flutter Property Editor side panel in Android Studio/IntelliJ" /></p>
+        <h2>Troubleshooting</h2>
+        <h3>Known issues and feedback</h3>
+        <p>Important known issues that might impact your experience are documented in the <a href="https://github.com/flutter/flutter-intellij/blob/master/README.md">Flutter plugin README</a> file.</p>
+        <p>Known bugs and feature requests are tracked in the issue trackers:</p>
+        <ul>
+            <li><a href="https://github.com/flutter/flutter-intellij/issues">Flutter plugin issue tracker</a></li>
+            <li><a href="https://github.com/flutter/dart-intellij-third-party/issues">Dart plugin issue tracker</a></li>
+        </ul>
+        <p>We welcome feedback, both on bugs/issues and feature requests. Prior to filing new issues:</p>
+        <ul>
+            <li>Do a quick search in the issue trackers to see if the issue is already tracked.</li>
+            <li>Make sure you have <a href="https://docs.flutter.dev/tools/android-studio#updating">updated</a> to the most recent version of the plugin.</li>
+        </ul>
+        <p>When filing new issues, include the output of <a href="https://docs.flutter.dev/resources/bug-reports#provide-some-flutter-diagnostics"><code>flutter doctor</code></a>.</p>
+    </body>
+</html>

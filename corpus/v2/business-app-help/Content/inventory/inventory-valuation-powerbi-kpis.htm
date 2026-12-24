@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Power BI Inventory Valuation app KPIs and measures</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Power BI Inventory Valuation app KPIs and measures</h1>
+        <MadCap:snippetBlock src="../Resources/Snippets/applies-to-generally-available.flsnp" />
+        <p>This article describes inventory valuation key performance indicators (KPIs), semantic model measures, and related balance calculations for the Power BI Inventory Valuation report.</p>
+        <p>Explore the list of KPIs below to learn more about how they can help you achieve your business goals.</p>
+        <p>Each KPI is described, including how it is calculated and what data was used in the calculations.</p>
+        <h2>Value entries table</h2>
+        <p>Use the following table to find each KPI or balance calculation and its corresponding semantic model measure. Calculations without standalone measures are identified in the table.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>KPI or balance calculation</th>
+                    <th>Semantic model measure</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-gl">Beginning Balance G/L</a></td>
+                    <td><code>Beginning Balance Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-gl-expected">Beginning Balance G/L (Expected)</a></td>
+                    <td><code>Beginning Balance Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-qty">Beginning Balance Qty</a></td>
+                    <td><code>Beginning Balance Qty</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value">Beginning Balance Value</a></td>
+                    <td><code>Beginning Balance Cost Amount (Actual)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value-expected">Beginning Balance Value (Expected)</a></td>
+                    <td><code>Beginning Balance Cost Amount (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value-expected-cost-included">Beginning Balance Value Expected Cost Included</a></td>
+                    <td><code>Beginning Balance Cost Amount (Incl. Exp Cost)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-cost-posted-to-gl-expected">Beginning Cost Posted to G/L (Expected)</a></td>
+                    <td><code>Beginning Balance Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-amount-actual">Cost Amount (Actual)</a></td>
+                    <td><code>Cost Amount (Actual)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-amount-expected">Cost Amount (Expected)</a></td>
+                    <td><code>Cost Amount (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl">Cost Posted to G/L</a></td>
+                    <td><code>Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl-expected">Cost Posted to G/L (Expected)</a></td>
+                    <td><code>Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decrease-qty">Decrease Qty.</a></td>
+                    <td><code>Decrease Qty.</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decreases-value">Decrease Value</a></td>
+                    <td><code>Decrease Value</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decreases-value-expected">Decrease Value (Expected)</a></td>
+                    <td><code>Decrease Value (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decrease-value-expected-cost-included">Decrease Value Expected Cost Included</a></td>
+                    <td><code>Decrease Value Expected Cost Included</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-expected-cost-included">Ending Balance Expected Cost Included</a></td>
+                    <td><code>Ending Balance Cost Amount (Incl. Exp Cost)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-posted-to-gl">Ending Balance Posted to G/L</a></td>
+                    <td><code>Ending Balance Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-posted-to-gl-expected">Ending Balance Posted to G/L (Expected)</a></td>
+                    <td><code>Ending Balance Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-qty">Ending Balance Qty.</a></td>
+                    <td><code>Ending Balance Qty.</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-value">Ending Balance Value</a></td>
+                    <td><code>Ending Balance Cost Amount (Actual)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-value-expected">Ending Balance Value (Expected)</a></td>
+                    <td><code>Ending Balance Cost Amount (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-cost-posted-to-gl-expected">Ending Cost Posted to G/L (Expected)</a></td>
+                    <td><code>Ending Balance Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-cost-posted-to-gl-expected-cost-included">Ending Cost Posted to G/L Expected Cost Included</a></td>
+                    <td>Calculated from other measures; no standalone measure.</td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increase-value-expected-cost-included">Increase Value Expected Cost Included</a></td>
+                    <td><code>Increase Value Expected Cost Included</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increases-qty">Increases Qty.</a></td>
+                    <td><code>Increases Qty.</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increases-value">Increases Value</a></td>
+                    <td><code>Increases Value</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increases-value-expected">Increases Value (Expected)</a></td>
+                    <td><code>Increases Value (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#invoiced-quantity">Invoiced Quantity</a></td>
+                    <td><code>Invoiced Quantity</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-gl">Net Balance G/L</a></td>
+                    <td><code>Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-gl-expected">Net Balance G/L (Expected)</a></td>
+                    <td><code>Expected Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-qty">Net Balance Qty</a></td>
+                    <td><code>Invoiced Quantity</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-value">Net Balance Value</a></td>
+                    <td><code>Cost Amount (Actual)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-value-expected-included">Net Balance Value (Expected Included)</a></td>
+                    <td><code>Cost Amount (Incl. Exp Cost)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-value-expected">Net Balance Value (Expected)</a></td>
+                    <td><code>Cost Amount (Expected)</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#variance">Variance</a></td>
+                    <td><code>Variance Cost Posted to G/L</code></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#variance-exp">Variance Exp</a></td>
+                    <td>Calculated from other measures; no standalone measure.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Beginning balance G/L</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl">Cost Posted to G/L</a> for dates before the earliest date in the current context, allowing visibility into costs posted up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning balance G/L (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl-expected">Cost Posted to G/L (Expected)</a> for dates before the earliest date in the current context, allowing visibility into costs posted up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning balance qty</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#invoiced-quantity">Invoiced Qty</a> for dates before the earliest date in the current context, allowing visibility into quantities posted up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning balance value</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-amount-actual">Cost Amount (Actual)</a> for dates before the earliest date in the current context, providing the total value up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning balance value (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-amount-expected">Cost Amount (Expected)</a> for dates before the earliest date in the current context, providing the total expected value up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning balance value expected cost included</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value">Beginning Balance Value</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value-expected">Beginning Balance Value (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Beginning cost posted to G/L (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the cumulative <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl-expected">Cost Posted to G/L (Expected)</a> for dates before the earliest date in the current context, providing the total expected cost posted to G/L up to the start of the selected period.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Cost amount (actual)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Actual) column in the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Cost amount (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Expected) column in the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Cost posted to G/L</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Posted to G/L column in the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Cost posted to G/L (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Expected Cost Posted to G/L column in the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Decrease qty.</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Invoiced Quantity column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Sale, Negative Adjustment, Consumption, or Assembly Consumption. This measure captures quantities associated with these specific entry types that represent decreases in inventory.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Decreases value</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Actual) column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Sale, Negative Adjustment, Consumption, or Assembly Consumption. This measure reflects the cost associated with these specific entry types that represent decreases in inventory.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Decreases value (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Expected) column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Sale, Negative Adjustment, Consumption, or Assembly Consumption. This measure reflects the expected cost associated with these specific entry types that represent decreases in inventory.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Decrease value expected cost included</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decreases-value">Decrease Value</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#decreases-value-expected">Decrease Value (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance expected cost included</h3>
+        <p><b>Formula</b> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-value">Ending Balance Value</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-value-expected">Ending Balance Value (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance qty.</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-qty">Beginning Balance Qty.</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-qty">Net Balance Qty.</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance value</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value">Beginning Balance Value</a> + Net Balance Value</p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance value (expected)</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value-expected">Beginning Balance Value (Expected)</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-value-expected">Net Balance Value (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending cost posted to G/L (expected)</h3>
+        <p><b>Formula</b> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-cost-posted-to-gl-expected">Beginning Cost Posted to G/L (Expected)</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#cost-posted-to-gl-expected">Cost Posted to G/L (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending cost posted to G/L expected cost included</h3>
+        <p><b>Formula</b> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-posted-to-gl-expected">Ending Balance Posted to G/L (Expected)</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-posted-to-gl">Ending Balance Posted to G/L</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Increase value expected cost included</h3>
+        <p><b>Formula</b> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increases-value">Increases Value</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#increases-value-expected">Increases Value (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Increases qty.</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Invoiced Quantity column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Purchase, Positive Adjustment, Output, or Assembly Output. This measure reflects the quantity associated with these entry types that represent increases in inventory.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Increases value</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Actual) column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Purchase, Positive Adjustment, Output, or Assembly Output. This measure reflects the value associated with these entry types that represent increases in inventory value.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Increases value (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amt. (Expected) column from the Value Entries table, but only for rows where the Item Ledger Entry Type is one of the following: Purchase, Positive Adjustment, Output, or Assembly Output. This measure reflects the expected value associated with these entry types that represent increases in inventory value.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance posted to G/L</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-gl">Beginning Balance G/L</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-gl">Net Balance G/L</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Ending balance posted to G/L (expected)</h3>
+        <p><b>Formula</b> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-gl-expected">Beginning Balance G/L (Expected)</a> + <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#net-balance-gl-expected">Net Balance G/L (Expected)</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Invoiced quantity</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Invoiced Quantity column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance G/L</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Posted to G/L column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance G/L (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Expected Cost Posted to G/L column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance qty</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Invoiced Quantity column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance value</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amount (Actual) column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance value (expected included)</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-expected-cost-included">Ending Balance Expected Cost Included</a> - <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#beginning-balance-value-expected-cost-included">Beginning Balance Value Expected Cost Included</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Net balance value (expected)</h3>
+        <p><b>Formula</b></p>
+        <ul>
+            <li>This measure calculates the total sum of the Cost Amount (Expected) column from the Value Entries table.</li>
+        </ul>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Variance</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-posted-to-gl">Ending Balance Posted to G/L</a> - <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-value">Ending Balance Value</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <h3>Variance exp</h3>
+        <p><b>Formula</b><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-cost-posted-to-gl-expected-cost-included">Ending Cost Posted to G/L Expected Cost Included</a> - <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-kpis#ending-balance-expected-cost-included">Ending Balance Expected Cost Included</a></p>
+        <p><b>Data Sources</b></p>
+        <ul>
+            <li>Value Entry</li>
+        </ul>
+        <MadCap:snippetBlock src="../Resources/Snippets/you-can-easily-track.flsnp" />
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/track-kpis-with-power-bi-metrics">Track KPIs with Power BI goals</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-valuation-powerbi-app">Power BI Inventory Valuation app</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ad-hoc-analysis-inventory">Ad hoc analysis of inventory data</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-WMS-reports">Built-in inventory and warehouse reports</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-analytics-overview">Inventory analytics overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-manage-inventory">Inventory overview</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

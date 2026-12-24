@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7051,
+    "output": 929,
+    "usd": 0.023392
+  },
+  "answers": [
+    {
+      "item": "3f32809d26ee61c2",
+      "rule": "structure:AltText",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[1]/li[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "3ff8588d0614209b",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/faqs-marketing-text.htm",
+      "block": "/html/body/p[7]",
+      "start": 126,
+      "end": 133,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is on the list of subjective words and can be dropped or rewritten."
+    },
+    {
+      "item": "4188e9a27ddd49b7",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 53,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is the avoided term and the text is the team's own wording."
+    },
+    {
+      "item": "41fafc831cc060f8",
+      "rule": "google:word-list/727",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/p[4]",
+      "start": 70,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in 'such as via PayPal' is the avoided word and can be rewritten."
+    },
+    {
+      "item": "42db7a979da0f99e",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "42ee2c55747c52aa",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/faqs-marketing-text.htm",
+      "block": "/html/body/p[4]",
+      "start": 137,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler listed in the rule and can be deleted."
+    },
+    {
+      "item": "43bf99aa4a07f27d",
+      "rule": "structure:AltText",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[4]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img lacks alt text, so the rule applies."
+    },
+    {
+      "item": "4469bc56e32c394f",
+      "rule": "google:translation/51",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/p[11]",
+      "start": 105,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is the avoided phrase and can be replaced with 'several' or 'many'."
+    },
+    {
+      "item": "46080b70fff2dae9",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[2]",
+      "start": 44,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'ad-hoc' is the hyphenated form the rule says to write as 'ad hoc'."
+    },
+    {
+      "item": "484b8e78a0894a24",
+      "rule": "google:word-list/125",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[2]/li[3]",
+      "start": 82,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' is the avoided form, and the text is ordinary prose, not a UI label."
+    },
+    {
+      "item": "4a835b6dab5d2812",
+      "rule": "company:terminology/3",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[20]",
+      "start": 385,
+      "end": 392,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'tenants' is the avoided term, but 'Microsoft Entra tenants' is a product term that must keep its name."
+    },
+    {
+      "item": "4c4de45adf95ce94",
+      "rule": "google:dashes/4",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ul[2]/li[2]",
+      "start": 133,
+      "end": 134,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The en dash in 'A–G rating' sits between a letter and a letter, so the pattern matches, but it expresses a range, which is the normal use."
+    },
+    {
+      "item": "4c986e33725804a8",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/h3[30]",
+      "start": 7,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in the contraction 'can’t' is flagged by the rule, which wants straight marks."
+    },
+    {
+      "item": "4d0a5c845c6cdbcd",
+      "rule": "google:word-list/125",
+      "file": "Content/across/across-how-publish-web-service.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 11,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' is the avoided form in the team's own step text."
+    },
+    {
+      "item": "4d378ae6c3e84c52",
+      "rule": "structure:AltText",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "4d8a0e0830e02c17",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[7]",
+      "start": 363,
+      "end": 364,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly closing quote in the team's own prose should be straight."
+    },
+    {
+      "item": "4ee89f1c217629ea",
+      "rule": "structure:AltText",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img is missing alt text, so the rule applies."
+    },
+    {
+      "item": "4f4e1e5b466733fa",
+      "rule": "structure:AltText",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Configuration</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Configuration</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Compatibility Tab" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Admin event compatibility</b></td>
+                    <td>Enables <code>onAdminSave</code> and <code>onAdminSaveAfter</code> events for plugins. Enabled by default.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><img src="../Resources/Images/screenshot.png" alt="Caching Tab" /></p>
+        <p>For more information, see Flex Objects.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Enable Index Caching</b></td>
+                    <td>Index caching speeds up searches by creating temporary lookup indexes for the queries.</td>
+                </tr>
+                <tr>
+                    <td><b>Index Cache Lifetime (seconds)</b></td>
+                    <td>Lifetime for index caching in seconds.</td>
+                </tr>
+                <tr>
+                    <td><b>Enable Object Caching</b></td>
+                    <td>Object caching speeds up loading the object data and images.</td>
+                </tr>
+                <tr>
+                    <td><b>Object Cache Lifetime (seconds)</b></td>
+                    <td>Lifetime for object caching in seconds.</td>
+                </tr>
+                <tr>
+                    <td><b>Enable Render Caching</b></td>
+                    <td>Render caching speeds up rendering the content by caching the resulting HTML.</td>
+                </tr>
+                <tr>
+                    <td><b>Render Cache Lifetime (seconds)</b></td>
+                    <td>Lifetime for render caching in seconds.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>If the rendered HTML has dynamic content, render cache can be disabled from the Twig template by <code>{% do block.disableCache() %}</code>.</p>
+    </body>
+</html>

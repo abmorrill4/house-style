@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6252,
+    "output": 1207,
+    "usd": 0.049148
+  },
+  "answers": [
+    {
+      "item": "104c0eb7c5cd0ce3",
+      "rule": "google:word-list/758",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ul[4]/li[3]",
+      "start": 27,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'if you wish to' is the team's own phrasing and should be 'want to'."
+    },
+    {
+      "item": "11265c5cdadac767",
+      "rule": "google:word-list/758",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[28]",
+      "start": 135,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'if you wish to use them' is the team's own phrasing and should use 'want'."
+    },
+    {
+      "item": "120b31b3c2924da0",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[11]",
+      "start": 64,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly switch' is subjective wording of the kind the rule targets."
+    },
+    {
+      "item": "1244a9f102440f31",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[4]",
+      "start": 132,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'added via plugins' is prose that should be reworded, for example 'by using plugins'."
+    },
+    {
+      "item": "12868717457d8f96",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "12e8502f14c48e08",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "12f12b3047548212",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[23]",
+      "start": 185,
+      "end": 193,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please consult' is filler in an instruction."
+    },
+    {
+      "item": "13553a63683b1bce",
+      "rule": "google:word-list/296",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[3]/td[2]",
+      "start": 46,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' followed directly by the value without a comma matches the pattern the rule targets in the team's prose."
+    },
+    {
+      "item": "136c67401f58ebcf",
+      "rule": "google:dashes/4",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[1]",
+      "start": 154,
+      "end": 155,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The en dash is used as a sentence dash rather than in a numeric range."
+    },
+    {
+      "item": "142066537e684d5c",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[43]",
+      "start": 269,
+      "end": 273,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's prose and should be 'for example,'."
+    },
+    {
+      "item": "150a9bf78ffa895a",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[5]/td[2]",
+      "start": 104,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' should be 'frontend' in the team's prose."
+    },
+    {
+      "item": "153133967dcf30db",
+      "rule": "google:word-list/39",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 22,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's prose should be 'lets you'."
+    },
+    {
+      "item": "1534935b3254cfeb",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/p[2]",
+      "start": 115,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply navigate' is filler."
+    },
+    {
+      "item": "157bf1fe3de52678",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[37]",
+      "start": 125,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own prose word here, not part of the code literal."
+    },
+    {
+      "item": "170134f3362fb2c1",
+      "rule": "google:word-list/727",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/p[3]",
+      "start": 192,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via GPM' is the team's own advisory prose and can be reworded."
+    },
+    {
+      "item": "17b78d9f77294128",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ol[1]/li[1]/h5[1]",
+      "start": 0,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 to h5, skipping levels."
+    },
+    {
+      "item": "17eafea23a56fd92",
+      "rule": "google:word-list/727",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[28]",
+      "start": 84,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'directly via the markdown syntax' is prose that should be reworded."
+    },
+    {
+      "item": "19040648db3c48f7",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[9]/tbody[1]/tr[1]/td[2]",
+      "start": 13,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently supported' is time-bound wording the rule targets."
+    }
+  ]
+}

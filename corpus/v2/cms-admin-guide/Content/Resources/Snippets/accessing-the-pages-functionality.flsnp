@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head/>
+    <body>
+        <p class="caution">Accessing the Pages functionality requires an <code>access.admin.super</code> or <code>access.admin.pages.list</code> permission, see <MadCap:xref href="../../admin-panel/accounts-users.htm">User Accounts</MadCap:xref> and <MadCap:xref href="../../admin-panel/accounts-groups.htm">User Groups</MadCap:xref></p>
+    </body>
+</html>

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7281,
+    "output": 1570,
+    "usd": 0.060524
+  },
+  "answers": [
+    {
+      "item": "9f6bcdfc4e7bcf11",
+      "rule": "google:word-list/592",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[2]/td[2]",
+      "start": 41,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Regex' is the team's own prose in a table cell describing the setting, not a literal."
+    },
+    {
+      "item": "9fa28256e90d3038",
+      "rule": "google:word-list/387",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[151]",
+      "start": 91,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in-line' is the hyphenated spelling the rule replaces with 'inline', in the team's own prose."
+    },
+    {
+      "item": "9fcfe8f8653f2a5a",
+      "rule": "google:hyphens/33",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 72,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is used as a dash between lowercase words, which is exactly what the rule targets."
+    },
+    {
+      "item": "9fe83d8c802df76a",
+      "rule": "google:word-list/425",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[2]",
+      "start": 89,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'7.3.6+' expresses a version range and should be written as 'or later'."
+    },
+    {
+      "item": "a069b01fc012aaa0",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/modular.htm",
+      "block": "/html/body/p[8]",
+      "start": 261,
+      "end": 264,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is used as a dash between 'routable' and 'they'."
+    },
+    {
+      "item": "a192f47a671fe533",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[2]",
+      "start": 55,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is one of the listed subjective words, used in the team's own prose."
+    },
+    {
+      "item": "a1fd8b50e06d7e5b",
+      "rule": "google:word-list/561",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[13]",
+      "start": 91,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' is the team's own description of a dialog, which the rule says to call a dialog."
+    },
+    {
+      "item": "a2cc9e84947eeb04",
+      "rule": "google:word-list/39",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[42]",
+      "start": 31,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose and can be replaced with 'lets you'."
+    },
+    {
+      "item": "a2f6b11ae56dc5da",
+      "rule": "structure:OneH1",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/h1[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "This h1 is rendered example output demonstrating Markdown heading syntax, not a real topic heading."
+    },
+    {
+      "item": "a309270b51e9106c",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/dashboard.htm",
+      "block": "/html/body/p[14]",
+      "start": 64,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' means making an action feasible, which the rule says to write as 'lets you'."
+    },
+    {
+      "item": "a357195f66ae6592",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/p[4]",
+      "start": 13,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' means making an action feasible, which the rule says to write as 'lets you'."
+    },
+    {
+      "item": "a360b7056d8dee5f",
+      "rule": "google:headings/32",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing form followed by 'a', matching the rule's example pattern."
+    },
+    {
+      "item": "a47c2339027fb005",
+      "rule": "google:word-list/432",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[8]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's say' is a contraction of 'let us' in the team's own prose."
+    },
+    {
+      "item": "a4882c50e25c1746",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h2 'Meta Page Headers' directly, skipping a level."
+    },
+    {
+      "item": "a4a2d1634361c275",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[9]",
+      "start": 18,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "a58fdd13483d86da",
+      "rule": "google:word-list/134",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[4]",
+      "start": 318,
+      "end": 326,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own instructions."
+    },
+    {
+      "item": "a641fda732dbc731",
+      "rule": "google:word-list/456",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[28]",
+      "start": 92,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' refers to the Markdown language in the team's own prose."
+    },
+    {
+      "item": "a660991e2647a124",
+      "rule": "google:word-list/425",
+      "file": "Content/admin-panel/page-permissions.htm",
+      "block": "/html/body/p[10]",
+      "start": 36,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'1.7+' expresses a version range and should be written as 'or later'."
+    }
+  ]
+}

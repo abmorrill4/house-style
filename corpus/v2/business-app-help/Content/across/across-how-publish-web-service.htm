@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Publish Business Central objects as web services</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Publish Business Central objects as web services</h1>
+        <p>Web services are a lightweight way to make application functionality available to different kinds of external systems and users. By default, Business Central exposes several objects as web services for better integration with other Microsoft services. You can add other web services as your business requires.</p>
+        <p>Publishing registers the web service, but doesn't grant access to its data or operations. The calling user or application needs permissions to run the published object and access its data. Access to metadata doesn't demonstrate permission to read or change data. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-define-granular-permissions">Assign permissions to users and groups</a>.</p>
+        <p class="important">SOAP endpoints are deprecated. Starting in Business Central version 29, Microsoft UI pages can't be published as SOAP web services. In versions 26 through 28, publishing these pages requires turning off <b>Feature: Disable SOAP web services on Microsoft UI pages</b> in <b>Feature Management</b>. SOAP services for other supported pages and codeunits are also deprecated. Use API pages and queries or OData V4 for new integrations. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/webservices/soap-web-services">SOAP web services</a>.</p>
+        <h2>Create and publish a web service</h2>
+        <p>The following steps explain how to create and publish a web service.</p>
+        <h3>To create and publish a web service</h3>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Web Services</b>, and then choose the related link.</li>
+            <li>On the <b>Web Services</b> page, choose <b>New</b>. Hover over a field to read a short description.</li>
+            <li>Set <b>Object Type</b>, <b>Object ID</b>, and <b>Service Name</b> for the object you want to publish.</li>
+            <li>Select the check box in the <b>Published</b> column.</li>
+        </ol>
+        <p class="note"><b>Codeunit</b> and <b>Page</b> are valid types for SOAP web services, subject to the restrictions on Microsoft UI pages. <b>Page</b> and <b>Query</b> are valid types for OData web services. Starting with version 16.3, <b>Codeunit</b> is also a valid type for OData V4 unbound actions. Published objects aren't specific to a company. The service URL identifies the company whose data you access. The service name is visible to consumers of your web service and identifies the endpoint, so choose a meaningful name.</p>
+        <p>When you publish a page or query, the <b>OData V4 URL</b> field shows its endpoint. The <b>SOAP URL</b> field shows an endpoint only when SOAP is supported for the object. For codeunits, the <b>OData V4 URL</b> field links to information about unbound actions instead of showing an endpoint.</p>
+        <p>Copy the endpoint from the <b>OData V4 URL</b> or <b>SOAP URL</b> field for use in your integration. To test codeunits that are exposed as OData V4 unbound actions, follow the instructions in <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-creating-and-interacting-with-odatav4-unbound-action#verifying-web-service-availability">Verifying web service availability</a>.</p>
+        <p class="note">The <code>[Scope('OnPrem')]</code> attribute applies to an AL method, not to an entire published web service. Developers use this attribute for methods that require APIs available only to on-premises extensions. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/methods/devenv-scope-attribute">Scope attribute</a>.</p>
+        <p>After you publish a web service, authenticated clients with the required permissions can access it. The following procedure illustrates how to verify its availability.</p>
+        <h3>To verify the availability of a web service</h3>
+        <ol>
+            <li><p>Use a client configured for the service's authentication method. For Business Central online, use a client that sends an OAuth access token. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/webservices/authenticate-web-services-using-oauth">Authenticate web services using OAuth</a>. The following table illustrates endpoint URLs for different web service types.</p> <table><thead><tr><th>Type</th><th>Syntax</th><th>Example</th></tr></thead><tbody><tr><td>SOAP</td><td><code>https://api.businesscentral.dynamics.com/v2.0/&lt;TenantId&gt;/&lt;EnvironmentName&gt;/WS/&lt;CompanyName&gt;/&lt;ObjectType&gt;/&lt;ServiceName&gt;</code></td><td><code>https://api.businesscentral.dynamics.com/v2.0/aaaabbbb-0000-cccc-1111-dddd2222eeee/Production/WS/CRONUS%20USA%2C%20Inc./Codeunit/MyIntegration</code></td></tr><tr><td>OData V4</td><td><code>https://api.businesscentral.dynamics.com/v2.0/&lt;TenantId&gt;/&lt;EnvironmentName&gt;/ODataV4/Company('&lt;CompanyName&gt;')/&lt;ServiceName&gt;</code></td><td><code>https://api.businesscentral.dynamics.com/v2.0/aaaabbbb-0000-cccc-1111-dddd2222eeee/Production/ODataV4/Company('CRONUS%20USA%2C%20Inc.')/InvoiceDocument</code><br /> The company name is case-sensitive.</td></tr></tbody></table></li>
+            <li><p>For a page or query exposed through OData V4, send a GET request to its data URL. For a supported SOAP service, use a SOAP client to test its operations.</p></li>
+            <li><p>Review the response. Verify that it corresponds to the web service that you published.</p></li>
+        </ol>
+        <p>When you access a web service, and you want to write data back to Business Central, you must specify the company name. You can specify the company as part of the URI as shown in the examples; alternatively, specify the company as part of the query parameters. For example, the following URIs point to the same OData web service and are both valid URIs.</p>
+        <pre>https://api.businesscentral.dynamics.com/v2.0/aaaabbbb-0000-cccc-1111-dddd2222eeee/Production/ODataV4/Company('CRONUS%20USA%2C%20Inc.')/Customer</pre>
+        <pre>https://api.businesscentral.dynamics.com/v2.0/aaaabbbb-0000-cccc-1111-dddd2222eeee/Production/ODataV4/Customer?company='CRONUS%20USA%2C%20Inc.'</pre>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/admin-setup-and-administration">Administration</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/webservices/web-services">Business Central Web Services for developers</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/administration/operational-limits-online#ODataServices">OData request limits</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

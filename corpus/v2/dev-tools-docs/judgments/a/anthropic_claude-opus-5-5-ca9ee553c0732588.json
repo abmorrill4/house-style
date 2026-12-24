@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6694,
+    "output": 852,
+    "usd": 0.043816
+  },
+  "answers": [
+    {
+      "item": "005f1b6209b6e68a",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "01692d781070184a",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[10]/li[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "018862ab9f3ec3e1",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[1]/li[4]/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the exact pattern the rule targets, in the team's own procedure wording."
+    },
+    {
+      "item": "01a30e8b3ab5bf30",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence in the team's prose."
+    },
+    {
+      "item": "01fdea58af9238fe",
+      "rule": "google:word-list/535",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 28,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file path' is used in the team's own prose where 'path' is preferred."
+    },
+    {
+      "item": "02b8532f2a6803d4",
+      "rule": "google:tone/22",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[44]",
+      "start": 9,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is an exclamation point in the team's own prose."
+    },
+    {
+      "item": "02ea7f041be433c4",
+      "rule": "google:word-list/680",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[5]/li[7]/p[1]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'text box' is the team's own wording for a UI field, which the word list covers."
+    },
+    {
+      "item": "030afa11a436b555",
+      "rule": "google:word-list/535",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ol[2]/li[2]/ul[1]/li[1]",
+      "start": 24,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file path' appears in the team's own description of the parameter."
+    },
+    {
+      "item": "03453e22e1ef4761",
+      "rule": "company:plain-language/2",
+      "file": "Content/tools/devtools/debugger.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can simply be 'To'."
+    },
+    {
+      "item": "03a61d208c4d8835",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[44]",
+      "start": 4,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This curly apostrophe is in the team's prose, and the rule calls for straight marks."
+    },
+    {
+      "item": "03b5bb9360f459b2",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/packages-and-plugins/background-processes.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently active app' describes app state, not the time-bound state of the documentation."
+    },
+    {
+      "item": "03f3e6ad343e926f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/install/upgrade.htm",
+      "block": "/html/body/p[14]",
+      "start": 3,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' marks a time-dependent product state, which is what the rule targets."
+    },
+    {
+      "item": "040171aa0368e603",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[8]/li[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "0406a56d59be5248",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a link introduction using 'on' where the rule asks for 'about'."
+    },
+    {
+      "item": "04ae72fcd458f60e",
+      "rule": "google:word-list/706",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Typically called' means 'commonly called', a naming use rather than a vague frequency claim."
+    },
+    {
+      "item": "04b326bd76580263",
+      "rule": "company:plain-language/3",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[108]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' can be replaced with 'Before'."
+    },
+    {
+      "item": "04f7622b8450465f",
+      "rule": "google:cross-references/22",
+      "file": "Content/deployment/flavors-windows.htm",
+      "block": "/html/body/p[31]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a link introduction using 'on' where the rule asks for 'about'."
+    },
+    {
+      "item": "05d900b10481b915",
+      "rule": "google:word-list/596",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/dl[1]/dd[2]/p[1]",
+      "start": 106,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo' is informal wording in the team's own prose."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Uninstall Flutter</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Uninstall Flutter</h1>
+        <p>To remove the Flutter SDK from your development machine, delete the directories that store Flutter and its configuration files.</p>
+        <h2>Confirm your development platform</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/these-instructions-are-configured.flsnp" />
+        <h2>Uninstall the Flutter SDK</h2>
+        <ol>
+            <li><h3>Determine your Flutter SDK installation location</h3> <p>Copy the absolute path to the directory that you downloaded and extracted the Flutter SDK into.</p></li>
+            <li><h3>Remove the installation directory</h3> <p>To uninstall the Flutter SDK, delete the <code>flutter</code> directory you installed Flutter to.</p> <p>For example, if you downloaded Flutter into a <code>develop\flutter</code> folder inside your user directory, run the following command to delete the SDK:</p> <pre class="language-ps">$ Remove-Item -Recurse -Force -Path (Join-Path $env:USERPROFILE "develop\flutter")</pre></li>
+            <li><h3>Determine your Flutter SDK installation location</h3> <p>Copy the absolute path to the directory that you downloaded and extracted the Flutter SDK into.</p></li>
+            <li><h3>Remove the installation directory</h3> <p>To uninstall the Flutter SDK, delete the <code>flutter</code> directory you installed Flutter to.</p> <p>For example, if you downloaded Flutter into a <code>develop/flutter</code> folder inside your user directory, run the following command to delete the SDK:</p> <pre class="language-console">$ rm -rf ~/develop/flutter</pre></li>
+        </ol>
+        <h2>Clean up installation and configuration files</h2>
+        <p>Flutter and Dart add to additional directories in your home directory. These contain configuration files and package downloads. The following cleanup is optional.</p>
+        <ol>
+            <li><h3>Remove Flutter configuration directories</h3> <p>If you don't want to preserve your Flutter tooling configuration, remove the following directories from your device.</p>  <ul><li><code>%APPDATA%\.flutter-devtools</code></li></ul> <p>To remove these directories, run the following command:</p> <pre class="language-ps">$ Remove-Item -Recurse -Force -Path (Join-Path $env:APPDATA ".flutter-devtools")</pre>   <ul><li><code>~/.flutter</code></li><li><code>~/.flutter-devtools</code></li><li><code>~/.flutter_settings</code></li></ul> <p>To remove these directories, run the following command:</p> <pre class="language-ps">$ rm -rf  ~/.flutter ~/.flutter-devtools ~/.flutter_settings</pre> </li>
+            <li><h3>Remove Dart configuration directories</h3> <p>If you don't want to preserve your Dart tooling configuration, remove the following directories from your device.</p>  <ul><li><code>%APPDATA%\.dart</code></li><li><code>%APPDATA%\.dart-tool</code></li><li><code>%LOCALAPPDATA%\.dartServer</code></li></ul> <p>To remove these directories, run the following command:</p> <pre class="language-console">$ Remove-Item -Recurse -Force -Path (Join-Path $env:APPDATA ".dart"), (Join-Path $env:APPDATA ".dart-tool"), (Join-Path $env:LOCALAPPDATA ".dartServer")</pre>   <ul><li><code>~/.dart</code></li><li><code>~/.dart-tool</code></li><li><code>~/.dartServer</code></li></ul> <p>To remove these directories, run the following command:</p> <pre class="language-console">$ rm -rf  ~/.dart ~/.dart-tool ~/.dartServer</pre> </li>
+            <li><h3>Remove pub package directories</h3> <p>If you don't want to preserve your locally installed pub packages, remove the <a href="https://dart.dev/tools/pub/glossary#system-cache">pub system cache</a> directory from your device.</p>  <p>If you didn't change the location of the pub system cache, run the following command to delete the <code>%LOCALAPPDATA%\Pub\Cache</code> directory:</p> <pre class="language-ps">$ Remove-Item -Recurse -Force -Path (Join-Path $env:LOCALAPPDATA "Pub\Cache")</pre>   <p>If you didn't change the location of the pub system cache, run the following command to delete the <code>~/.pub-cache</code> directory:</p> <pre class="language-console">$ rm -rf ~/.pub-cache</pre> </li>
+        </ol>
+        <h2>Reinstall Flutter</h2>
+        <p>You can <MadCap:xref href="about.htm">reinstall Flutter</MadCap:xref> or <a href="https://dart.dev/get-dart">just Dart</a> at any time. If you removed any configuration directories, reinstalling Flutter restores them to default settings.</p>
+    </body>
+</html>

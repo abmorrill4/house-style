@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Manage Project Budgets</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Manage Project Budgets</h1>
+        <p>You can set up a budget for each project. The budget is used to plan the resources that you allocate to a project. The budget can be either general with few entries or it can contain more entries that are divided into activity levels. You can then compare the budgeted amounts with the actual usage as recorded in the project journal. By monitoring differences between actual usage and budgeted usage, you can control an ongoing project and improve the quality of future projects by reducing the risk of underestimating costs.</p>
+        <p>The following procedure describes how to estimate budgeted costs during planning. For information about recording budgeted versus actual project prices and costs, see <a href="https://learn.microsoft.com/dynamics365/business-central/projects-how-record-job-usage">Record Usage for Projects</a>.</p>
+        <h2>To estimate the budgeted costs for a project</h2>
+        <p>When a customer wants to know the price of a project that will be invoiced based on usage, you must determine the budgeted costs for the project. Use the <b>Project Task Lines</b> page to do that.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Projects</b>, and then choose the related link.</li>
+            <li>Open a relevant project.</li>
+            <li>Select a task line of type Posting, and then choose the <b>Project Planning Lines</b> action.</li>
+            <li>On a new line, fill in the fields as necessary. Hover over a field to read a short description.</li>
+        </ol>
+        <p>For the <b>Line Type</b> field, refer to the following information.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Line Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Both Budget and Billable</b></td>
+                    <td>The cost and price amounts entered on the planning line are the budgeted costs for the particular planning line. The price amount will be invoiced.</td>
+                </tr>
+                <tr>
+                    <td><b>Budget</b></td>
+                    <td>The customer is not charged for usage. Usage isn't transferred to an invoice, but is used to calculate WIP.</td>
+                </tr>
+                <tr>
+                    <td><b>Billable</b></td>
+                    <td>The customer is charged for usage. Usage is transferred to the invoice, based on the quantity specified in the <b>Qty. to Transfer to Invoice</b> field.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">The <b>Planned Delivery Date</b> field for the planning line contains the date when usage related to the planning line is expected to be completed. It is also the date when the planning line may be transferred to a sales invoice and posted. <br /><br /> On the underlying project task on the <b>Project Card</b> page, the <b>Start Date</b> and <b>End Date</b> fields respectively contain the value of the <b>Planned Delivery Date</b> field on the earliest and latest project planning lines in the related <b>Project Planning Lines</b> page.</p>
+        <p class="note">When you fill in the <b>Quantity</b> field, all total price and total cost information will be calculated and filled in for that planning line. You can edit them at any time.</p>
+        <p>On the <b>Project Card</b> page, you can now see a summary of the total budgeted costs, budgeted price, billable cost and billable price for each task.</p>
+        <p>For information about recording budgeted versus actual project prices and costs, see <a href="https://learn.microsoft.com/dynamics365/business-central/projects-how-record-job-usage">Record Usage for Projects</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/projects-manage-projects">Project Management</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance">Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-manage-purchasing">Purchasing</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/sales-manage-sales">Sales</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with Business Central</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Plugins in Flutter tests</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Plugins in Flutter tests</h1>
+        <p class="note">To learn how to avoid crashes from a plugin when testing your Flutter app, read on. To learn how to test your plugin code, check out <MadCap:xref href="testing-plugins.htm">Testing plugins</MadCap:xref>.</p>
+        <p>Almost all <MadCap:xref href="../packages-and-plugins/using-packages.htm">Flutter plugins</MadCap:xref> have two parts:</p>
+        <ul>
+            <li>Dart code, which provides the API your code calls.</li>
+            <li>Code written in a platform-specific (or "host") language, such as Kotlin or Swift, which implements those APIs.</li>
+        </ul>
+        <p>In fact, the native (or host) language code distinguishes a plugin package from a standard package.</p>
+        <p>Building and registering the host portion of a plugin is part of the Flutter application build process, so plugins only work when your code is running in your application, such as with <code>flutter run</code> or when running <a href="https://docs.flutter.dev/cookbook/testing/integration/introduction">integration tests</a>. When running <a href="https://docs.flutter.dev/cookbook/testing/unit/introduction">Dart unit tests</a> or <a href="https://api.flutter.dev/flutter/flutter_test/flutter_test-library.html">widget tests</a>, the host code isn't available. If the code you are testing calls any plugins, this often results in errors like the following:</p>
+        <pre class="language-console">MissingPluginException(No implementation found for method someMethodName on channel some_channel_name)</pre>
+        <p class="note">Plugin implementations that <MadCap:xref href="../packages-and-plugins/developing-packages.htm">only use Dart</MadCap:xref> will work in unit tests. This is an implementation detail of the plugin, however, so tests shouldn't rely on it.</p>
+        <p>When unit testing code that uses plugins, there are several options to avoid this exception. The following solutions are listed in order of preference.</p>
+        <h2>Wrap the plugin</h2>
+        <p>In most cases, the best approach is to wrap plugin calls in your own API, and provide a way of <a href="https://docs.flutter.dev/cookbook/testing/unit/mocking">mocking</a> your own API in tests.</p>
+        <p>This has several advantages:</p>
+        <ul>
+            <li>If the plugin API changes, you won't need to update your tests.</li>
+            <li>You are only testing your own code, so your tests can't fail due to behavior of a plugin you're using.</li>
+            <li>You can use the same approach regardless of how the plugin is implemented, or even for non-plugin package dependencies.</li>
+        </ul>
+        <h2>Mock the plugin's public API</h2>
+        <p>If the plugin's API is already based on class instances, you can mock it directly, with the following caveats:</p>
+        <ul>
+            <li>This won't work if the plugin uses non-class functions or static methods.</li>
+            <li>Tests will need to be updated when the plugin API changes.</li>
+        </ul>
+        <h2>Mock the plugin's platform interface</h2>
+        <p>If the plugin is a <MadCap:xref href="../packages-and-plugins/developing-packages.htm">federated plugin</MadCap:xref>, it will include a platform interface that allows registering implementations of its internal logic. You can register a mock of that platform interface implementation instead of the public API with the following caveats:</p>
+        <ul>
+            <li>This won't work if the plugin isn't federated.</li>
+            <li>Your tests will include part of the plugin's code, so plugin behavior could cause problems for your tests. For instance, if a plugin writes files as part of an internal cache, your test behavior might change based on whether you had run the test previously.</li>
+            <li>Tests might need to be updated when the platform interface changes.</li>
+        </ul>
+        <p>An example of when this might be necessary is mocking the implementation of a plugin used by a package that you rely on, rather than your own code, so you can't change how it's called. However, if possible, you should mock the dependency that uses the plugin instead.</p>
+        <h2>Mock the platform channel</h2>
+        <p>If the plugin uses <a href="https://docs.flutter.dev/platform-integration/platform-channels">platform channels</a>, you can mock the platform channels using <a href="https://api.flutter.dev/flutter/flutter_test/TestDefaultBinaryMessenger-class.html"><code>TestDefaultBinaryMessenger</code></a>. This should only be used if, for some reason, none of the methods above are available, as it has several drawbacks:</p>
+        <ul>
+            <li>Only implementations that use platform channels can be mocked. This means that if some implementations don't use platform channels, your tests will unexpectedly use real implementations when run on some platforms.</li>
+            <li>Platform channels are usually internal implementation details of plugins. They might change substantially even in a bugfix update to a plugin, breaking your tests unexpectedly.</li>
+            <li>Platform channels might differ in each implementation of a federated plugin. For instance, you might set up mock platform channels to make tests pass on a Windows machine, then find that they fail if run on macOS or Linux.</li>
+            <li>Platform channels aren't strongly typed. For example, method channels often use dictionaries and you have to read the plugin's implementation to know what the key strings and value types are.</li>
+        </ul>
+        <p>Because of these limitations, <code>TestDefaultBinaryMessenger</code> is mainly useful in the internal tests of plugin implementations, rather than tests of code using plugins.</p>
+        <p>You might also want to check out <MadCap:xref href="testing-plugins.htm">Testing plugins</MadCap:xref>.</p>
+    </body>
+</html>

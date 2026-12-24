@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up iOS development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up iOS development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for iOS devices.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-haven-t.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Set up iOS tooling</h2>
+        <p>With Xcode, you can run Flutter apps on an iOS physical device or on the iOS Simulator.</p>
+        <ol>
+            <li><h3>Install Xcode</h3> <p>If you haven't done so already, <a href="https://developer.apple.com/xcode/">install and set up the latest version of Xcode</a>.</p> <p>If you've already installed Xcode, update it to the latest version using the same installation method you used originally.</p></li>
+            <li><h3>Set up Xcode command-line tools</h3> <p>To configure the Xcode command-line tools to use the version of Xcode you installed, run the following command in your preferred terminal:</p> <pre class="language-console">$ sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer &amp;&amp; xcodebuild -runFirstLaunch'</pre> <p>If you downloaded Xcode elsewhere or need to use a different version, replace <code>/Applications/Xcode.app</code> with the path to your Xcode installation.</p></li>
+            <li><h3>Agree to the Xcode licenses</h3> <p>After you've set up Xcode and configured its command-line tools, agree to the Xcode licenses.</p> <ol><li><p>Open your preferred terminal.</p></li><li><p>Run the following command to review and sign the Xcode licenses.</p> <pre class="language-console">$ sudo xcodebuild -license</pre></li><li><p>Read and agree to all necessary licenses.</p> <p>Before agreeing to the terms of each license, read each with care.</p></li></ol></li>
+            <li><h3>Download prerequisite tooling</h3> <p>To download iOS platform support and the latest iOS Simulator runtimes, run the following command in your preferred terminal.</p> <pre class="language-console">$ xcodebuild -downloadPlatform iOS</pre></li>
+            <li><h3>Install CocoaPods</h3> <p>To support <MadCap:xref href="../packages-and-plugins/developing-packages.htm">Flutter plugins</MadCap:xref> that use native iOS or macOS code, install the latest version of <a href="https://guides.cocoapods.org/using/getting-started.html#installation">CocoaPods</a>.</p> <p>CocoaPods recommends installing a newer version of Ruby separately from the Ruby that comes with macOS. Older Ruby versions can cause dependency installation errors.</p> <p>Install CocoaPods by following the <a href="https://guides.cocoapods.org/using/getting-started.html#installation">CocoaPods installation guide</a>.</p> <p>If you've already installed CocoaPods, update it by following the <a href="https://guides.cocoapods.org/using/getting-started.html#updating-cocoapods">CocoaPods update guide</a>.</p></li>
+        </ol>
+        <h2>Set up an iOS device</h2>
+        <p>It's easiest to first set up the simulator, but be sure to also test your app on a physical device.</p>
+        <p><b>Simulator</b></p>
+        <p>Start the simulator (renamed to Device Hub on Xcode 27):</p>
+        <pre class="language-console">$ open -a DeviceHub</pre>
+        <p>On Xcode 26 or earlier, start the Simulator app:</p>
+        <pre class="language-console">$ open -a Simulator</pre>
+        <p>If you need to install a simulator for a different OS version, check out <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components">Downloading and installing additional Xcode components</a> on the Apple Developer site.</p>
+        <p><b>Physical device</b></p>
+        <p>Set up each iOS device on which you want to test.</p>
+        <ol>
+            <li><h3>Configure your physical iOS device</h3> <ol><li><p>Attach your iOS device to the USB port on your Mac.</p></li><li><p>On first connecting an iOS device to your Mac, your device displays the <b>Trust this computer?</b> dialog.</p></li><li><p>Click <b>Trust</b>.</p> <p><img src="../Resources/Images/screenshot.png" alt="Trust Mac" /></p></li></ol></li>
+            <li><h3>Enable Developer Mode</h3> <p>Apple requires enabling <b><a href="https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device">Developer Mode</a></b> on the device to protect against malicious software.</p> <p class="note">If the <b>Developer Mode</b> option is not visible under <b>Settings &gt; Privacy &amp; Security</b>, connect the device to your Mac, unlock it, and trust the computer. Open Xcode (or run <code>flutter run</code>) to initiate device configuration, which makes the option appear.</p> <ol><li><p>Tap on <b>Settings</b> &gt; <b>Privacy &amp; Security</b> &gt; <b>Developer Mode</b>.</p></li><li><p>Tap to toggle <b>Developer Mode</b> to <b>On</b>.</p></li><li><p>Restart the device.</p></li><li><p>When the <b>Turn on Developer Mode?</b> dialog appears, tap <b>Turn On</b>.</p></li></ol></li>
+            <li><h3>Create a developer code signing certificate</h3> <p>To send your app to a physical iOS device, <i>even</i> for testing, you must establish trust between your Mac and the device. In addition to trusting the device when that popup appears, you must upload a signed developer certificate to your device.</p> <p>To create a signed development certificate, you need an Apple ID. If you don't have one, <a href="https://support.apple.com/en-us/108647">create one</a>. You must also enroll in the <a href="https://developer.apple.com/programs/">Apple Developer program</a> and create an <a href="https://developer.apple.com/account">Apple Developer account</a>. If you're just <i>testing</i> your app on an iOS device, a personal Apple Developer account is free and works.</p> <p class="note"><b>Apple Developer program</b></p><p class="note">When you want to <i>deploy</i> your app to the App Store, you must upgrade your personal Apple Developer account to a professional account.</p></li>
+            <li><h3>Prepare the device</h3> <ol><li><p>Find the <b>VPN &amp; Device Management</b> menu under <b>Settings</b>.</p> <p>Toggle your certificate to <b>Enable</b>.</p> <p class="note">If you can't find the <b>VPN &amp; Device Management</b> menu, run your app on your iOS device once, then try again.</p></li><li><p>Under the <b>Developer App</b> heading, you should find your certificate.</p></li><li><p>Tap the certificate.</p></li><li><p>Tap <b>Trust "&lt;certificate&gt;"</b>.</p></li><li><p>When the dialog displays, tap <b>Trust</b>.</p> <p>If the <b>codesign wants to access key...</b> dialog appears:</p> <ol><li><p>Enter your macOS password.</p></li><li><p>Tap <b>Always Allow</b>.</p></li></ol></li></ol></li>
+        </ol>
+        <h2>Run an app in debug mode</h2>
+        <p>Run <code>flutter devices</code> from your Flutter project directory to list available devices and simulators. Then replace the placeholder with the ID for your target, and run your app in debug mode:</p>
+        <pre class="language-console">$ flutter run -d &lt;device_id&gt;</pre>
+        <h2>Start developing for iOS</h2>
+        <p><b>Congratulations.</b> Now that you've set up iOS development for Flutter, you can continue your Flutter learning journey while testing on iOS or begin improving integration with iOS.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="A representation of Flutter on multiple devices." />  </p>
+        <p>Build for iOS</p>
+        <ul>
+            <li><MadCap:xref href="../deployment/ios.htm">Build and deploy to iOS</MadCap:xref></li>
+            <li><a href="https://docs.flutter.dev/interop/bind-native-code">Bind to native iOS code</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/ios/apple-frameworks">Leverage system frameworks</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/ios/platform-views">Embed native iOS views</a></li>
+            <li><MadCap:xref href="../packages-and-plugins/swift-package-manager/for-app-developers.htm">Use Swift Package Manager</MadCap:xref></li>
+        </ul>
+    </body>
+</html>

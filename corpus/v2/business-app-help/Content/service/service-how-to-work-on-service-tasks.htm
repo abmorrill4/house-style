@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Work on service tasks</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Work on service tasks</h1>
+        <p>After you have created a service order or service quote, registered service item lines, and allocated resources to the service items in the order or quote, you can start repairing and maintaining the service items.</p>
+        <p>Business Central features a <b>Service Tasks</b> page that gives an overview of all the service items that need attention. Think of it as your service dashboard where you can see what orders are pending, look for and register spare parts, and keep your inventory up-to-date.</p>
+        <p>To track changes and get a graphical view of your service business, use Business Central statistics tools for quick, automatically generated charting and analysis.</p>
+        <h2>Work on a service task</h2>
+        <ol>
+            <li><p>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Tasks</b>, and then choose the related link.</p></li>
+            <li><p>If you want a list of service tasks a certain resource or resource group is allocated to, fill in the <b>Resource Filter</b> or <b>Resource Group Filter</b> field and select <kbd>Enter</kbd>.</p></li>
+            <li><p>If you want a list of service tasks with a certain response date or response dates within a certain time period, fill in the <b>Response Date Filter</b> field and select <kbd>Enter</kbd>.</p></li>
+            <li><p>If you want a list of service tasks with a certain allocation status or repair status, fill in the <b>Allocation Status Filter</b> or <b>Repair Status Code Filter</b> field and select <kbd>Enter</kbd>.</p></li>
+            <li><p>Select the service task you want to work on. Choose the <b>Item Worksheet</b> action. The <b>Service Item Worksheet</b> page opens.</p></li>
+            <li><p>Register standard texts, spare parts, resource hours, and costs as appropriate using the corresponding options in the <b>Type</b> field: &lt;Blank&gt;, <b>Item</b>, <b>Resource</b>, and <b>Cost</b>.</p></li>
+            <li><p>In the <b>Repair Status</b> field, select the appropriate status.</p> <p class="note">Fill in the <b>Repair Status</b> field with the <b>Finished</b> or <b>Partly Serviced</b> status if the service item has been completely serviced or another resource will continue servicing. The <b>Finished</b> or <b>Reallocation Needed</b> status is specified automatically for the allocation entry corresponding to the service item.</p></li>
+        </ol>
+        <h2>Register service operations</h2>
+        <p>When performing a service on a service order, you can register the details specifying the items used, costs incurred, and the time spent. The data you specify is stored on the <b>Service Item Worksheet</b> page. You can update the data when necessary.</p>
+        <ol>
+            <li><p>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Orders</b>, and then choose the related link.</p></li>
+            <li><p>Open the service order to register the service for, and choose the item line.</p></li>
+            <li><p>Choose the <b>Service Item Worksheet</b> action</p></li>
+            <li><p>On the lines, specify the items used, costs incurred, and the time spent on the service.</p> <p class="note">You can also register service directly on the service lines linked to the service order.</p></li>
+        </ol>
+        <h2>Register spare parts</h2>
+        <p>When working on service items in service orders, you may need to use spare parts for the service. The following procedure shows how to register the spare parts you use on the <b>Service Item Worksheet</b> page.</p>
+        <ol>
+            <li>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Tasks</b>, and then choose the related link.</li>
+            <li>Choose the line that includes the relevant service item, and then choose the <b>Item Worksheet</b> action.</li>
+            <li>Enter a new service line.</li>
+            <li>In the <b>Type</b> field, choose <b>Item</b>.</li>
+            <li>In the <b>No.</b> field, choose the relevant spare part.</li>
+            <li>In the <b>Quantity</b> field, enter the quantity of items you want to use.</li>
+        </ol>
+        <p>You can use a similar procedure to register the spare parts on the <b>Service Lines</b> page, which you can open from the <b>Service Order</b> page.</p>
+        <h2>Register spare parts from a service order</h2>
+        <ol>
+            <li>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Orders</b>, and then choose the related link.</li>
+            <li>Open the service order you want to register spare parts for.</li>
+            <li>Choose the line that includes the relevant service item. Choose <b>Actions</b>, choose <b>Order</b>, and then choose <b>Service Lines</b>.</li>
+            <li>enter a new service line.</li>
+        </ol>
+        <h2>Replace a service item or a service item component</h2>
+        <p>When you service a service item that is composed of components, you may need to replace a faulty component with a new one. Every time that you enter a spare part for a service item with components, you have the option of replacing a component or creating a new one. The new item isn't registered as a component of the service item until you post this service line or the service order.</p>
+        <ol>
+            <li><p>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Tasks</b>, and then choose the related link.</p></li>
+            <li><p>Choose the line that includes the service item, and then choose the <b>Item Worksheet</b> action.</p></li>
+            <li><p>Enter a new service line.</p></li>
+            <li><p>In the <b>Type</b> field, choose <b>Item</b>.</p></li>
+            <li><p>In the <b>No.</b> field, choose the component to replace.</p></li>
+            <li><p>Select <kbd>Enter</kbd>. A dialog box opens with three options: <b>Replace Component</b>, <b>New Component</b>, and <b>Ignore</b>. The following table describes the options.</p> <table><thead><tr><th>Option</th><th>Description</th></tr></thead><tbody><tr><td><b>Replace Component</b></td><td>Changes the status of the component you're replacing to not active, and it appears on the replaced component list for the service item.</td></tr><tr><td><b>New Component</b></td><td>Enters the new component in the component list of the service item.</td></tr><tr><td><b>Ignore</b></td><td>Does nothing to the component list of the service item.</td></tr></tbody></table></li>
+            <li><p>Choose <b>Replace Component</b>.</p></li>
+            <li><p>Choose the component to replace, and then choose <b>OK</b>.</p></li>
+        </ol>
+        <h2>Change the response time for a service item line</h2>
+        <p>When you register a service item line in a service order or quote, depending on whether the service item is on a service contract the response time in hours is automatically entered and the response date and time are calculated accordingly. You can change the response time in hours and the response date and time if you need to.</p>
+        <ol>
+            <li>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Orders</b> or <b>Service Quotes</b>, and then choose the related link.</li>
+            <li>Choose the service order or quote to open the card.</li>
+            <li>On the service item line you want to change the response time for, either in the <b>Response Time (Hours)</b> field or in the <b>Response Date</b> and <b>Response Time</b> fields, enter the new response hours or response date and time.</li>
+        </ol>
+        <h2>Register fault/resolution codes</h2>
+        <p>After repairing a service item, you can register both the fault code and the resolution code for the item by selecting a combination from the existing fault/resolution codes relationships. The fault and resolution codes appear in the corresponding fields on the <b>Service Item Worksheet</b> page. You can also register the codes directly in this page.</p>
+        <ol>
+            <li><p>Choose the <img src="../Resources/Images/screenshot.png" alt="Tell Me feature" /> icon, enter <b>Service Tasks</b>, and then choose the related link.</p></li>
+            <li><p>Choose the line that includes the relevant service item, and then choose the <b>Item Worksheet</b> action.</p></li>
+            <li><p>On the <b>Service Item Worksheet</b> page, choose <b>Fault/Resol. Codes Relationships</b>. The <b>Fault/Resolution Codes Relationships</b> page opens.</p> <p class="note">Filters are set on the relationships that are shown on the page by copying the service item group and the fault codes from the <b>Service Item Worksheet</b> page.</p></li>
+            <li><p>Fill out the line. Choose the combination of fault and resolution codes, and then choose <b>OK</b> to copy it to the service item. If an appropriate combination can't be found, you can create a new combination on the page.</p></li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/service-how-setup-fault-reporting">Set Up Fault Reporting</a> <a href="https://learn.microsoft.com/dynamics365/business-central/service-allocation-status-and-repair-status">Allocation Status and Repair Status</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/service-service-posting">Service Posting</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Page Permissions</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Page Permissions</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Pages Permissions" /></p>
+        <p>User / Group permissions for Pages are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Configuration</b></td>
+                    <td><i>admin.configuration</i></td>
+                    <td>Gives the user access to the <b>Configuration</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Pages Configuration</b></td>
+                    <td><i>admin.configuration.pages</i></td>
+                    <td>Gives the user access to the <b>Pages Configuration</b> found inside the <b>Pages</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Pages</b></td>
+                    <td><i>admin.pages</i></td>
+                    <td>Gives the user full access to the <b>Pages</b> area of the admin.</td>
+                </tr>
+                <tr>
+                    <td><b>Create</b></td>
+                    <td><i>admin.pages.create</i></td>
+                    <td>Gives the user access to <b>Create</b> pages.</td>
+                </tr>
+                <tr>
+                    <td><b>Read</b></td>
+                    <td><i>admin.pages.read</i></td>
+                    <td>Gives the user access to <b>Read</b> pages.</td>
+                </tr>
+                <tr>
+                    <td><b>Update</b></td>
+                    <td><i>admin.pages.update</i></td>
+                    <td>Gives the user access to <b>Update</b> pages.</td>
+                </tr>
+                <tr>
+                    <td><b>Delete</b></td>
+                    <td><i>admin.pages.delete</i></td>
+                    <td>Gives the user access to <b>Delete</b> pages.</td>
+                </tr>
+                <tr>
+                    <td><b>List</b></td>
+                    <td><i>admin.pages.list</i></td>
+                    <td>Gives the user access to <b>Pages</b> area of the admin.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="caution">All actions in Grav are only checked against a single permission type. If you prevent user from listing or reading pages in admin, but still allow users to perform create, update and delete, they can perform those actions. This means that even if users cannot see the <code>Pages</code> in admin, they can visit the edit page directly and perform those actions from there.</p>
+        <p class="note">Starting from Grav 1.7, you can and should restrict the <b>CRUD</b> access for the individual pages and their children directly from the pages themselves.</p>
+        <p>The possible values for the permissions are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Allowed</b></td>
+                    <td><code>true</code></td>
+                    <td><b>Allows</b> action to be performed if there is no <b>Denied</b> permission at the same level.</td>
+                </tr>
+                <tr>
+                    <td><b>Denied</b></td>
+                    <td><code>false</code></td>
+                    <td><b>Denies</b> action from being performed. If user has both <b>Allowed</b> and <b>Denied</b> set, <b>Denied</b> permission wins.</td>
+                </tr>
+                <tr>
+                    <td><b>Not set</b></td>
+                    <td><code>null</code></td>
+                    <td>No effect, but acts as <b>Denied</b> if no other rules apply.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Permissions set specifically for the user account take precedence over the group permissions. If the permission has not been set in the user account, access check will be performed against all the user groups the user belongs to. If any of the user groups have <b>Denied</b> the action, user has no permission for the action. Otherwise, if any of the user groups have <b>Allowed</b> the action, permission will be granted. If permission has not been set in any of the user's groups, <b>Super User</b> permission acts as universal <b>Allowed</b>, otherwise <b>Denied</b> will be applied.</p>
+        <p>Permissions set for the user accounts and user groups act as default permissions for managing the pages. All of these rules can be overridden inside any page <MadCap:xref href="page-security.htm">Security</MadCap:xref> tab.</p>
+        <h3>Page CRUD Access Check Workflow</h3>
+        <p>CRUD authorization check workflow for an individual page is following:</p>
+        <ol>
+            <li>Set <b>action</b> = <code>Create</code>, <code>Read</code>, <code>Update</code>, <code>Delete</code> or <code>List</code></li>
+            <li>Go through all <code>Page Groups</code> from the current page</li>
+        </ol>
+        <ul>
+            <li><b>match</b> special <code>authors</code> group if the user is listed in <code>Page Authors</code></li>
+            <li><b>match</b> special <code>defaults</code> group if the user is logged in</li>
+            <li><b>match</b> the group if the user also has the group</li>
+            <li>if <b>match</b> <ul><li>if <b>action</b> authorize returns <code>Deny</code>: stop immediately and <i>return</i> <code>false</code></li><li>if <b>action</b> authorize returns <code>Allow</code>: set <b>allow flag</b> = <code>true</code></li></ul></li>
+            <li>continue to the next group</li>
+        </ul>
+        <ol>
+            <li>After going through all the groups, check if user has permission for the action</li>
+        </ol>
+        <ul>
+            <li>if <b>allow flag</b> is <code>true</code>: return <code>true</code></li>
+        </ul>
+        <ol>
+            <li>Check user's global Pages administration permissions (only once)</li>
+        </ol>
+        <ul>
+            <li>if <b>action</b> authorize returns <code>Deny</code>: <i>return</i> <code>false</code></li>
+            <li>if <b>action</b> authorize returns <code>Allow</code>: <i>return</i> <code>true</code></li>
+        </ul>
+        <ol>
+            <li>Check if page inherits parent permissions</li>
+        </ol>
+        <ul>
+            <li>if <code>Inherit Permissions</code> = <code>Yes</code>, do the same checks with the parent page</li>
+            <li>else <i>return</i> <code>null</code></li>
+        </ul>
+        <h3>Root Page</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Root Page" /></p>
+        <p>Root page is a special page in Grav 1.7+ which allows site admins to set default permissions for all the pages. It can only be seen by <b>Super User</b> or a user who has <b>Pages Configuration</b> rights.</p>
+        <p>The root page will be saved into <code>user/pages/root.md</code> file and does not contain any content as the page is currently unreachable (this may change in the future).</p>
+    </body>
+</html>

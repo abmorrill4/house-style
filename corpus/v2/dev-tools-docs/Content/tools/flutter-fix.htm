@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flutter fix</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flutter fix</h1>
+        <p>As Flutter continues to evolve, we provide a tool to help you clean up deprecated APIs from your codebase. The tool ships as part of Flutter, and suggests changes that you might want to make to your code. The tool is available from the command line, and is also integrated into the IDE plugins for Android Studio and Visual Studio Code.</p>
+        <p class="tip">These automated updates are called <i>quick-fixes</i> in IntelliJ and Android Studio, and <i>code actions</i> in VS Code.</p>
+        <h2>Applying individual fixes</h2>
+        <p>You can use any supported IDE to apply a single fix at a time.</p>
+        <h3>IntelliJ and Android Studio</h3>
+        <p>When the analyzer detects a deprecated API, a light bulb appears on that line of code. Clicking the light bulb displays the suggested fix that updates that code to the new API. Clicking the suggested fix performs the update.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Screenshot showing suggested change in IntelliJ" /><br />A sample quick-fix in IntelliJ</p>
+        <h3>VS Code</h3>
+        <p>When the analyzer detects a deprecated API, it presents an error. You can do any of the following:</p>
+        <ul>
+            <li><p>Hover over the error and then click the <b>Quick Fix</b> link. This presents a filtered list showing <i>only</i> fixes.</p></li>
+            <li><p>Put the caret in the code with the error and click the light bulb icon that appears. This shows a list of all actions, including refactors.</p></li>
+            <li><p>Put the caret in the code with the error and press the shortcut (<b>Command+.</b> on macOS, <b>Control+.</b> elsewhere) This shows a list of all actions, including refactors.</p></li>
+        </ul>
+        <p><img src="../Resources/Images/screenshot.png" alt="Screenshot showing suggested change in VS Code" /><br />A sample code action in VS Code</p>
+        <h2>Applying project-wide fixes</h2>
+        <p><a href="https://www.youtube.com/watch?v=OBIuSrg_Quo">dart fix Decoding Flutter</a></p>
+        <p>To see or apply changes to an entire project, you can use the command-line tool, <a href="https://dart.dev/tools/dart-fix"><code>dart fix</code></a>.</p>
+        <p>This tool has two options:</p>
+        <ul>
+            <li><p>To see a full list of available changes, run the following command:</p> <pre class="language-console">$ dart fix --dry-run</pre></li>
+            <li><p>To apply all changes in bulk, run the following command:</p> <pre class="language-console">$ dart fix --apply</pre></li>
+        </ul>
+        <p>For more information on Flutter deprecations, read <a href="https://flutter.dev/blog/deprecation-lifetime-in-flutter">Deprecation lifetime in Flutter</a> on the Flutter blog.</p>
+    </body>
+</html>

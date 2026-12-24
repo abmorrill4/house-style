@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Dashboard</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Dashboard</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Dashboard" /></p>
+        <p>The <b>Dashboard</b> serves as a hub of information for the <b>Administration Panel</b> plugin. From this one page, you can check traffic statistics, maintenance information, Grav updates, create new backups, see the latest page updates, as well as to quickly clear Grav's cache.</p>
+        <p>It's a starting point for your administrative experience.</p>
+        <p class="caution">The Dashboard content will change depending on the user permissions. For example, giving <code>access.admin.super</code> unlocks everything. If that access level is not granted, <code>access.admin.maintenance</code> allows cache clearing and updates. <code>access.admin.pages</code> allows access to pages. <code>access.admin.statistics</code> allows display of the site page view statistics.</p>
+        <h3>Cache and Updates Checking</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Dashboard" /></p>
+        <p>Along the top of the Dashboard, you will find two buttons. The first of which initiates a clearing of the Grav cache. Clicking the main <b>Clear Cache</b> button will wipe the entire cache, including any caching of assets and images. Using the <b>drop-down</b> feature to the right, you can choose from specific types of cache clearing processes.</p>
+        <p>For example, if you only want to clear the <b>image cache</b> without disrupting any other cached data, you can do so here.</p>
+        <p>The second button initiates an update check for your site. This includes any supported plugins, themes, and Grav itself. If new updates are discovered, you receive a notification on the Dashboard. This isn't the only method Grav has for checking for new updates.</p>
+        <p class="caution">Update checks are also triggered whenever a new page in the admin is loaded, and cached for one day. If you clear all of Grav's cache and load a new page in the admin, an update check will automatically take place.</p>
+        <h3>Maintenance and Page View Statistics</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Dashboard" /></p>
+        <p>The <b>Maintenance</b> and <b>Page View Statistics</b> sections give you quick access to important information about your site.</p>
+        <p>On the <b>Maintenance</b> side, you can see a percentage graph letting you know how many of Grav's bits and pieces are completely up-to-date.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Dashboard" /></p>
+        <p>If new updates are available, an <b>Update</b> button will appear that enables you to perform a one-click update for all plugins and themes. This button will not update Grav itself, which notifies you about a required update just above the Maintenance and Page View Statistics sections.</p>
+        <p>You can update Grav's core by selecting the <b>Update Grav Now</b> button in its notification bar.</p>
+        <p>There is also a graph indicating how long the site has gone without being backed up. Selecting the <b>Backup</b> button will generate a zip file you can download and store as a backup for your site's data.</p>
+        <p class="caution">Backups are also stored in the <code>backup/</code> folder of your Grav install. You can grab them via FTP or web manager tools provided by your hosting company.</p>
+        <p>The <b>Page View Statistics</b> section displays simple, at-a-glance traffic data breaking down the number of page views the front end of the site has received in the past day, week, and month (30 days). Page View Statistics for the past week are displayed in a bar graph separated by days of the week.</p>
+        <h3>Latest Page Updates</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Dashboard" /></p>
+        <p>The <b>Latest Page Updates</b> area of the admin gives you an at-a-glance view of the latest content changes made to pages in your Grav site. This list is sorted by most recently updated, and is generated each time you refresh the page. Selecting the title of a page in this list will take you directly to the page's editor in the admin.</p>
+        <p>The <b>Manage Pages</b> button takes you to the <b>Pages</b> administrative panel.</p>
+    </body>
+</html>

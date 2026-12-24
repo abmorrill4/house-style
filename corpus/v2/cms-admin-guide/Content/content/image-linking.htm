@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Image Linking</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Image Linking</h1>
+        <p>Grav has a variety of flexible linking options that allow you to link images from one page to another, and even from remote sources. If you have ever linked files using HTML or worked with a file system using a command line, a lot of this should be elementary to pick up.</p>
+        <p>We will run to some easy examples using this very basic, trimmed down model of what a Grav site's <b>Pages</b> directory might look like.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Pages Directory" /></p>
+        <p>Using this directory structure as an example, we will take a look at the different types of links you can use to display media files in your content. We have image files in every folder, including one image for each blog post, and three images in a special <code>/images</code> directory which acts as a page but contains only media files.</p>
+        <p>The use of the <code>/images</code> folder serves as an example of how you can maintain a simple, centralized image directory to store files that are frequently used by multiple pages. This simplifies the linking process in these cases.</p>
+        <p class="tip">If you decide to use a centralized image directory, be advised that this directory should exist within the <code>/pages</code> folder as this folder is intended for front-end content.</p>
+        <p>To get us started, here is a quick look at some of the standard components of a Grav markdown-based image tag.</p>
+        <pre class="language-markdown">![Alt Text](../path/image.ext)</pre>
+        <table>
+            <thead>
+                <tr>
+                    <th>String</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>!</code></td>
+                    <td>When placed at the beginning of a traditional markdown link tag, it indicates this is an image tag.</td>
+                </tr>
+                <tr>
+                    <td><code>[]</code></td>
+                    <td>The square bracket is used to wrap the <b>optional</b> alt-text for the image.</td>
+                </tr>
+                <tr>
+                    <td><code>()</code></td>
+                    <td>The parenthesis is used to surround the reference to the image itself. This is placed directly after the square bracket.</td>
+                </tr>
+                <tr>
+                    <td><code>../</code></td>
+                    <td>When used in the link, it indicates a move up a directory.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">You can combine a regular page link and an image link like to wrap an image in a link: <code>[![Alt text](/17/path/to/img.jpg)](http://example.net/)</code></p>
+        <h3>Slug Relative</h3>
+        <p><b>Relative</b> image links use destinations set relative to the current page. This can be as simple as linking to another file in the current directory, such as an image file associated with the current page, or as complex as going up several directory levels and then back down to the specific folder/file where an image may reside.</p>
+        <p>With relative links, the location of the source file is every bit as important as that of the destination. If either file in the mix is moved, changing the path between them, the link can be broken.</p>
+        <p>The advantage of this type of linking structure is that you can quickly switch between a local development server and a live server with a different domain name and as long as the file structure remains consistent, the links should work without a problem.</p>
+        <p>A file link points to a particular file by name, rather than its directory or slug. If you were creating an image link in <code>pages/01.blog/test-post-1/item.md</code> to <code>/pages/01.blog/test-post-3/test-image-3.jpg</code> you would use the following command.</p>
+        <pre class="language-markdown">![Test Image 3](../test-post-3/test-image-3.jpg)</pre>
+        <p>This link moves up one folder, as indicated by <code>../</code>, and then down one folder, pointing directly to <code>test-image-3.jpg</code> as the destination.</p>
+        <p>If we want to load <code>blog-header.jpg</code> from the <code>01.blog</code> directory, we would do the following:</p>
+        <pre class="language-markdown">![Blog Header](../../blog/blog-header.jpg)</pre>
+        <p class="warning">You do not need to include ordering numerals (<code>01.</code>) for slug relative links.</p>
+        <p>Grav has integrated support for slugs in the header of the page's primary markdown file. This slug supersedes the folder name for the page, and any media files contained within.</p>
+        <p>For example, <b>Test Post 2</b> has a slug set through its markdown file (<code>/pages/01.blog/test-post-2/item.md</code>). The header of this file contains the following:</p>
+        <pre class="language-yaml">---
+title: Test Post 2
+slug: test-slug
+taxonomy:
+    category: blog
+---</pre>
+        <p>You will notice the slug <code>test-slug</code> has been set. Slugs set this way are completely optional, and do not have to be present. As mentioned in the last chapter, they do provide an easy way of linking. If a slug is set, then any link you make to a media file within that folder will have to be either <b>Slug Relative</b> or <b>Absolute</b> with a full URL set for the link.</p>
+        <p>If we want to link <code>test-image-2.jpg</code> from <b>Test Post 2</b>, we would enter the following:</p>
+        <pre class="language-markdown">![Test Image 2](../test-slug/test-image-2.jpg)</pre>
+        <p>You will notice that we navigated up one directory using (<code>../</code>) and then down into the <code>test-slug</code> page folder using the slug which was set in <code>/pages/01.blog/test-post-2/item.md</code> file.</p>
+        <h3>Directory relative</h3>
+        <p><b>Directory Relative</b> image links use destinations set relative to the current page. The main difference between a slug relative, and directory relative link, is that rather than using the URL slugs, you reference via the full path with folder names.</p>
+        <p>An example of this would be something like:</p>
+        <pre class="language-markdown">![Test Image 3](../../01.blog/02.my_folder/test-image-3.jpg)</pre>
+        <p class="caution">The main benefit of this, is that you can maintain link integrity in other systems outside of Grav, such as GitHub.</p>
+        <h3>Absolute</h3>
+        <p>Absolute links are similar to relative links, but are relative to the root of the site. In <b>Grav</b>, this is typically based in your <b>/user/pages/</b> directory. This type of link can be done in two different ways.</p>
+        <p>You can do it in a similar fashion to the <b>Slug Relative</b> style which uses the slug, or directory name in the path for simplicity. This method removes potential issues of order changes later on (changing the number at the beginning of the folder name) breaking the link. This would be the most commonly used method of absolute linking.</p>
+        <p>In an absolute link, the link opens with a <code>/</code>. Here is an example of an absolute link made to <code>pages/01.blog/test-post-2/test-image-2.jpg</code> in the <b>Slug</b> style from <code>pages/01.blog/blog.md</code>.</p>
+        <pre class="language-markdown">![Test Image 2](/17/blog/test-slug/test-image-2.jpg)</pre>
+        <p class="note">A powerful technique is to create a <code>user/pages/images/</code> folder in your Grav site and put your images here. Then you can easily reference them with an absolute URL from any Grav page: <code>/images/test-image-4.jpg</code> and still be able to perform <MadCap:xref href="media.htm">media actions</MadCap:xref> on them.</p>
+        <h3>PHP Streams</h3>
+        <p>Grav has also the ability to reference and link images via PHP streams. There are several built-in PHP streams available which are useful including:</p>
+        <ul>
+            <li><code>user://</code> - user folder. e.g. <code>user/</code></li>
+            <li><code>page://</code> - pages folder. e.g. <code>user/pages/</code></li>
+            <li><code>image://</code> - images folder. e.g. <code>user/images/</code></li>
+            <li><code>plugins://</code> - plugins folder. e.g. <code>user/plugins/</code></li>
+            <li><code>theme://</code> - current theme. e.g. <code>user/themes/antimatter/</code></li>
+        </ul>
+        <p>These allow you to easily access images that are traditionally outside of the Pages hierarchy (<code>user/pages/</code>).</p>
+        <pre class="language-markdown">![Stream Image](user://media/images/my-image.jpg)</pre>
+        <p>or:</p>
+        <pre class="language-markdown">![Stream Image](theme://images/my-image.jpg)</pre>
+        <p>For complete list of default stream locations, see <a href="https://learn.getgrav.org/17/advanced/multisite-setup#streams">Multisite Setup - Streams</a>.</p>
+        <h3>Remote</h3>
+        <p>Remote image links enable you to directly display pretty much any media file via its URL. This doesn't have to include your own site's content, but it can. Here is an example of how you would display a remote image file.</p>
+        <pre class="language-markdown">![Remote Image 1](https://getgrav.org/images/testimage.png)</pre>
+        <p>You can link to pretty much any direct URL, including secured HTTPS links.</p>
+        <h3>Media Actions on Images</h3>
+        <p>One of the main benefits of using images associated with pages is that it enables you to take advantage of <MadCap:xref href="media.htm">Grav's powerful media actions</MadCap:xref>. For example, here is a line you would use to load an image from another page:</p>
+        <pre class="language-markdown">![Styling Example](../test-post-3/test-image-3.jpg?cropResize=400,200)</pre>
+        <p>or taking advantage of streams to access an image in your current theme:</p>
+        <pre class="language-markdown">![Stream Image](theme://images/default-avatar.jpg?cropZoom=200,200&amp;brightness=-75)</pre>
+        <p>You will find more information about actions and other <MadCap:xref href="media.htm">media file functionality in the next chapter</MadCap:xref>.</p>
+        <h3>Image Attributes</h3>
+        <p>A great new feature you can take advantage of is providing image attributes directly via the markdown syntax. This allows you to easily add <b>classes</b> and <b>id</b> HTML attributes without the need of <a href="https://michelf.ca/projects/php-markdown/extra/">Markdown Extra</a>.</p>
+        <p>Some examples of this are:</p>
+        <h5>Single Class Attribute</h5>
+        <pre class="language-markdown">![My Image](my-image.jpg?classes=float-left)</pre>
+        <p>which will result in HTML similar to:</p>
+        <pre class="language-html">&lt;img src="/your/pages/some-page/my-image.jpg" class="float-left" /&gt;</pre>
+        <h5>Multiple Classes Attributes</h5>
+        <pre class="language-markdown">![My Image](my-image.jpg?classes=float-left,shadow)</pre>
+        <p>which will result in HTML similar to:</p>
+        <pre class="language-html">&lt;img src="/your/pages/some-page/my-image.jpg" class="float-left shadow" /&gt;</pre>
+        <h5>ID Attribute</h5>
+        <pre class="language-markdown">![My Image](my-image.jpg?id=special-id)</pre>
+        <p>which will result in HTML similar to:</p>
+        <pre class="language-html">&lt;img src="/your/pages/some-page/my-image.jpg" id="special-id" /&gt;</pre>
+    </body>
+</html>

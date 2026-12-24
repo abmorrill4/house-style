@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6716,
+    "output": 989,
+    "usd": 0.023322
+  },
+  "answers": [
+    {
+      "item": "dc4237ef66ce0023",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[134]",
+      "start": 155,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose, easily rewritten as 'through' or 'using'."
+    },
+    {
+      "item": "dc812e76e1b71b8c",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[56]",
+      "start": 126,
+      "end": 133,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "dcc65421c402316b",
+      "rule": "google:translation/51",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[139]",
+      "start": 129,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of things' is the team's own wording and the rule says to use 'many' or 'some'."
+    },
+    {
+      "item": "dcf1b1d250f08823",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[17]",
+      "start": 109,
+      "end": 112,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via a URL' is ordinary prose and the rule says to avoid 'via'."
+    },
+    {
+      "item": "dda053888d02aabf",
+      "rule": "google:headings/32",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Adding a New Page' matches the -ing heading pattern the rule discourages."
+    },
+    {
+      "item": "de124cbc140a5df9",
+      "rule": "google:word-list/298",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[47]",
+      "start": 214,
+      "end": 223,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front-end' in running prose is exactly the term the rule says to replace with 'frontend'."
+    },
+    {
+      "item": "deb8b868d0ba897e",
+      "rule": "google:dashes/7",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[3]",
+      "start": 445,
+      "end": 449,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced double hyphen between words is used as a dash, which the rule says to change to an em dash."
+    },
+    {
+      "item": "df114e263e8e7928",
+      "rule": "company:plain-language/2",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[18]",
+      "start": 88,
+      "end": 99,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' in the team's prose should be 'To'."
+    },
+    {
+      "item": "e0021bf627f0bba8",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/dashboard.htm",
+      "block": "/html/body/p[2]",
+      "start": 238,
+      "end": 245,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose, which the rule covers."
+    },
+    {
+      "item": "e06d35d2db8c4de1",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[10]",
+      "start": 137,
+      "end": 145,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler at the start of an instruction and can be deleted."
+    },
+    {
+      "item": "e084e84acaf32117",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[23]",
+      "start": 27,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host names' in the team's prose should be 'hostnames' under the word list."
+    },
+    {
+      "item": "e086d0b5e9777697",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 'Profile Photo' follows the h1 directly, skipping the h2 level."
+    },
+    {
+      "item": "e0d7211fbf40e7c8",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[11]",
+      "start": 386,
+      "end": 394,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly vetted' uses a subjective adverb the rule lists."
+    },
+    {
+      "item": "e195d7a36afd091c",
+      "rule": "google:word-list/745",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[5]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The term 'Webmaster' is used as a role in the team's prose, and the rule says to use a more precise term."
+    },
+    {
+      "item": "e1b7fe0c55118dea",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[25]",
+      "start": 33,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler here and can be deleted."
+    },
+    {
+      "item": "e1be78cdf69dbeb7",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[27]/td[2]",
+      "start": 33,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a configuration option description in a table. It is the team's own prose, though possibly derived from config comments, and 'via' is flaggable."
+    },
+    {
+      "item": "e1fd5497497bd3c9",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 72,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' in the team's descriptive text should be 'frontend' per the word list."
+    },
+    {
+      "item": "e39d0aadd77b339d",
+      "rule": "google:word-list/294",
+      "file": "Content/security/reports-2017-06-17.htm",
+      "block": "/html/body/p[9]",
+      "start": 31,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Foo' here is a placeholder name in an example of credits, and the rule intends to avoid 'foo' as a meaningless placeholder, so it applies."
+    }
+  ]
+}

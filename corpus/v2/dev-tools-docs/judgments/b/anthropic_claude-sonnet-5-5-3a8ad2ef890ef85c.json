@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5939,
+    "output": 926,
+    "usd": 0.021138
+  },
+  "answers": [
+    {
+      "item": "f3f9e82751490a12",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/debugger.htm",
+      "block": "/html/body/p[4]",
+      "start": 149,
+      "end": 162,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose using 'allows you to'; the rule applies."
+    },
+    {
+      "item": "f576d32a33294331",
+      "rule": "company:plain-language/5",
+      "file": "Content/deployment/cd.htm",
+      "block": "/html/body/p[25]",
+      "start": 248,
+      "end": 255,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose and should be deleted."
+    },
+    {
+      "item": "f577908b757cb26f",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/p[6]",
+      "start": 60,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose mention of a physical Android device; the word-list rule applies."
+    },
+    {
+      "item": "f5eef7bdb2e28367",
+      "rule": "company:plain-language/2",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' in ordinary prose should be 'To'."
+    },
+    {
+      "item": "f60db942dc1b5931",
+      "rule": "google:lists/36",
+      "file": "Content/packages-and-plugins/favorites.htm",
+      "block": "/html/body/ul[4]/li[4]",
+      "start": 66,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "', etc.' ends a list of examples in team prose, matching the rule."
+    },
+    {
+      "item": "f637b51a33bfe098",
+      "rule": "google:word-list/244",
+      "file": "Content/deployment/web.htm",
+      "block": "/html/body/p[40]",
+      "start": 173,
+      "end": 177,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in ordinary prose; rule applies."
+    },
+    {
+      "item": "f638cd0818af9b1a",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[1]/p[3]",
+      "start": 29,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' introduces a command, matching the discouraged phrasing."
+    },
+    {
+      "item": "f66b4fb001be247c",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/h2[3]",
+      "start": 10,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading text 'Android device' is the team's own wording and the term rule applies."
+    },
+    {
+      "item": "f727ff0b55b74b99",
+      "rule": "google:headings/32",
+      "file": "Content/install/troubleshoot.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Having multiple' matches the -ing heading pattern; the rule applies."
+    },
+    {
+      "item": "f786b0a46a43a428",
+      "rule": "google:word-list/33",
+      "file": "Content/tools/devtools/performance.htm",
+      "block": "/html/body/p[11]",
+      "start": 243,
+      "end": 251,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'agnostic' is used in the team's own prose in the sense the rule discourages."
+    },
+    {
+      "item": "f9085098375893ee",
+      "rule": "google:word-list/592",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[3]/ul[1]/li[1]",
+      "start": 60,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' refers to a UI toggle and mode in the product, so the term should match the product, but here it is in prose describing 'regex mode' — the flagged use is prose; rule applies."
+    },
+    {
+      "item": "f9188ed4c8f07595",
+      "rule": "google:translation/51",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[33]",
+      "start": 63,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A number of these' is the discouraged phrase in prose."
+    },
+    {
+      "item": "f98186ce033ee71f",
+      "rule": "google:slashes/8",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 52,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own instruction prose; rule applies."
+    },
+    {
+      "item": "fa309bb6e49f8cad",
+      "rule": "google:word-list/638",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[9]",
+      "start": 68,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is used as a verb in prose, which the rule discourages."
+    },
+    {
+      "item": "fc971c30ee0ec7dd",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[3]/p[2]",
+      "start": 59,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' matches the discouraged phrasing in a step."
+    },
+    {
+      "item": "fd29448c3c62a9a5",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[31]",
+      "start": 60,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in prose; the rule asks for straight marks."
+    },
+    {
+      "item": "fd9acfe3d32b8b7a",
+      "rule": "google:word-list/231",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[11]",
+      "start": 82,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Drag and drop' used as an instruction verb in prose; the rule says use 'drag'."
+    },
+    {
+      "item": "fdbe63360b93f0a2",
+      "rule": "google:tone/22",
+      "file": "Content/platform-setup/macos.htm",
+      "block": "/html/body/p[3]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Exclamation point in prose after 'Congratulations' matches the rule."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Invalid Security Token</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Invalid Security Token</h1>
+        <p><b>Problem:</b> You get this error in the Admin panel when logging in on performing operations</p>
+        <p>There are a few possible causes of the problem, all linked to the Session:</p>
+        <ul>
+            <li><p>Try <b>reloading</b> your browser to get a fresh token</p></li>
+            <li><p>Try clearing your browser session cookies, Try logging out and back in.</p></li>
+            <li><p>Ensure you are running under SSL and a HTTPS URL if you have <code>session.secure: true</code> set in Grav's <code>system.yaml</code></p></li>
+            <li><p>Check that PHP has the correct tmp path set up. This can be set in PHP directly, or by setting Grav's <code>system.yaml</code> <code>session.path</code> setting (it can also be set via Admin, in the System Configuration) <a href="https://github.com/getgrav/grav-plugin-admin/issues/958">Reported issue</a></p></li>
+            <li><p>Make sure your web server config is right and includes the query string <a href="https://github.com/getgrav/grav-plugin-admin/issues/893">Reported issue</a></p></li>
+            <li><p>Make sure your hostname doesn't have underscores in it. It will cause the hostname to default to <code>unknown</code>, making the session invalid.</p></li>
+        </ul>
+    </body>
+</html>

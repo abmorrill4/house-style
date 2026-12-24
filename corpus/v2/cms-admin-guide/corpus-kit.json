@@ -1,0 +1,315 @@
+{
+  "name": "cms-admin-guide",
+  "topics": [
+    {
+      "path": "Content/admin-panel/accounts-configuration.htm",
+      "title": "Configuration",
+      "source": "admin-panel/accounts-configuration.html"
+    },
+    {
+      "path": "Content/admin-panel/accounts-groups.htm",
+      "title": "User Groups",
+      "source": "admin-panel/accounts-groups.html"
+    },
+    {
+      "path": "Content/admin-panel/accounts-permissions.htm",
+      "title": "Permissions",
+      "source": "admin-panel/accounts-permissions.html"
+    },
+    {
+      "path": "Content/admin-panel/accounts-users.htm",
+      "title": "User Accounts",
+      "source": "admin-panel/accounts-users.html"
+    },
+    {
+      "path": "Content/admin-panel/dashboard-configuration-site.htm",
+      "title": "Configuration (Site)",
+      "source": "admin-panel/dashboard-configuration-site.html"
+    },
+    {
+      "path": "Content/admin-panel/dashboard-configuration-system.htm",
+      "title": "Configuration (System)",
+      "source": "admin-panel/dashboard-configuration-system.html"
+    },
+    {
+      "path": "Content/admin-panel/dashboard-profile.htm",
+      "title": "Profile",
+      "source": "admin-panel/dashboard-profile.html"
+    },
+    {
+      "path": "Content/admin-panel/dashboard.htm",
+      "title": "Dashboard",
+      "source": "admin-panel/dashboard.html"
+    },
+    {
+      "path": "Content/admin-panel/extending-admin-events.htm",
+      "title": "Admin Event Hooks",
+      "source": "admin-panel/extending-admin-events.html"
+    },
+    {
+      "path": "Content/admin-panel/faq.htm",
+      "title": "FAQ",
+      "source": "admin-panel/faq.html"
+    },
+    {
+      "path": "Content/admin-panel/introduction.htm",
+      "title": "Introduction",
+      "source": "admin-panel/introduction.html"
+    },
+    {
+      "path": "Content/admin-panel/page-advanced.htm",
+      "title": "Editor (Advanced)",
+      "source": "admin-panel/page-advanced.html"
+    },
+    {
+      "path": "Content/admin-panel/page-configuration.htm",
+      "title": "Configuration",
+      "source": "admin-panel/page-configuration.html"
+    },
+    {
+      "path": "Content/admin-panel/page-editor.htm",
+      "title": "Editor (Content)",
+      "source": "admin-panel/page-editor.html"
+    },
+    {
+      "path": "Content/admin-panel/page-options.htm",
+      "title": "Editor (Options)",
+      "source": "admin-panel/page-options.html"
+    },
+    {
+      "path": "Content/admin-panel/page-permissions.htm",
+      "title": "Page Permissions",
+      "source": "admin-panel/page-permissions.html"
+    },
+    {
+      "path": "Content/admin-panel/page-security.htm",
+      "title": "Editor (Security)",
+      "source": "admin-panel/page-security.html"
+    },
+    {
+      "path": "Content/admin-panel/page.htm",
+      "title": "Pages",
+      "source": "admin-panel/page.html"
+    },
+    {
+      "path": "Content/admin-panel/plugins-options.htm",
+      "title": "Options",
+      "source": "admin-panel/plugins-options.html"
+    },
+    {
+      "path": "Content/admin-panel/plugins.htm",
+      "title": "Plugins",
+      "source": "admin-panel/plugins.html"
+    },
+    {
+      "path": "Content/admin-panel/security-2fa.htm",
+      "title": "2-Factor Authentication",
+      "source": "admin-panel/security-2fa.html"
+    },
+    {
+      "path": "Content/admin-panel/security-rate-limiting.htm",
+      "title": "Flood Protection",
+      "source": "admin-panel/security-rate-limiting.html"
+    },
+    {
+      "path": "Content/admin-panel/themes.htm",
+      "title": "Themes",
+      "source": "admin-panel/themes.html"
+    },
+    {
+      "path": "Content/admin-panel/tools.htm",
+      "title": "Tools",
+      "source": "admin-panel/tools.html"
+    },
+    {
+      "path": "Content/basics/basic-tutorial.htm",
+      "title": "Basic Tutorial",
+      "source": "basics/basic-tutorial.html"
+    },
+    {
+      "path": "Content/basics/folder-structure.htm",
+      "title": "Folder Structure",
+      "source": "basics/folder-structure.html"
+    },
+    {
+      "path": "Content/basics/getting-help.htm",
+      "title": "Getting Help",
+      "source": "basics/getting-help.html"
+    },
+    {
+      "path": "Content/basics/grav-configuration.htm",
+      "title": "Configuration",
+      "source": "basics/grav-configuration.html"
+    },
+    {
+      "path": "Content/basics/installation.htm",
+      "title": "Installation",
+      "source": "basics/installation.html"
+    },
+    {
+      "path": "Content/basics/requirements.htm",
+      "title": "Requirements",
+      "source": "basics/requirements.html"
+    },
+    {
+      "path": "Content/basics/updates.htm",
+      "title": "Updating Grav & Plugins",
+      "source": "basics/updates.html"
+    },
+    {
+      "path": "Content/basics/what-is-grav.htm",
+      "title": "What is Grav?",
+      "source": "basics/what-is-grav.html"
+    },
+    {
+      "path": "Content/content/content-pages.htm",
+      "title": "Pages",
+      "source": "content/content-pages.html"
+    },
+    {
+      "path": "Content/content/content-types.htm",
+      "title": "Content Types",
+      "source": "content/content-types.html"
+    },
+    {
+      "path": "Content/content/headers.htm",
+      "title": "Headers / Frontmatter",
+      "source": "content/headers.html"
+    },
+    {
+      "path": "Content/content/image-linking.htm",
+      "title": "Image Linking",
+      "source": "content/image-linking.html"
+    },
+    {
+      "path": "Content/content/linking.htm",
+      "title": "Page Linking",
+      "source": "content/linking.html"
+    },
+    {
+      "path": "Content/content/markdown.htm",
+      "title": "Markdown Syntax",
+      "source": "content/markdown.html"
+    },
+    {
+      "path": "Content/content/media.htm",
+      "title": "Media",
+      "source": "content/media.html"
+    },
+    {
+      "path": "Content/content/modular.htm",
+      "title": "Modular Pages",
+      "source": "content/modular.html"
+    },
+    {
+      "path": "Content/content/routing.htm",
+      "title": "Routing",
+      "source": "content/routing.html"
+    },
+    {
+      "path": "Content/security/developers.htm",
+      "title": "Developers",
+      "source": "security/developers.html"
+    },
+    {
+      "path": "Content/security/overview.htm",
+      "title": "Overview",
+      "source": "security/overview.html"
+    },
+    {
+      "path": "Content/security/reports-2017-06-17.htm",
+      "title": "Report Template",
+      "source": "security/reports-2017-06-17.html"
+    },
+    {
+      "path": "Content/security/reports-2018-06-11.htm",
+      "title": "Grav Admin: Moderately Critical, Access Bypass, ADMIN-2018-001",
+      "source": "security/reports-2018-06-11.html"
+    },
+    {
+      "path": "Content/security/reports-admin-2018-001.htm",
+      "title": "Grav Admin: Moderately Critical, Access Bypass, ADMIN-2018-001",
+      "source": "security/reports-admin-2018-001.html"
+    },
+    {
+      "path": "Content/security/reports-report-template.htm",
+      "title": "Report Template",
+      "source": "security/reports-report-template.html"
+    },
+    {
+      "path": "Content/security/server-side.htm",
+      "title": "Server-side",
+      "source": "security/server-side.html"
+    },
+    {
+      "path": "Content/security/trusted-host.htm",
+      "title": "Trusted Host for Email Links",
+      "source": "security/trusted-host.html"
+    },
+    {
+      "path": "Content/security/users.htm",
+      "title": "Users",
+      "source": "security/users.html"
+    },
+    {
+      "path": "Content/troubleshooting/common-problems.htm",
+      "title": "Common Problems",
+      "source": "troubleshooting/common-problems.html"
+    },
+    {
+      "path": "Content/troubleshooting/forbidden.htm",
+      "title": "403 Forbidden",
+      "source": "troubleshooting/forbidden.html"
+    },
+    {
+      "path": "Content/troubleshooting/htaccess.htm",
+      "title": "htaccess",
+      "source": "troubleshooting/htaccess.html"
+    },
+    {
+      "path": "Content/troubleshooting/internal-server-error.htm",
+      "title": "500 Internal Server Error",
+      "source": "troubleshooting/internal-server-error.html"
+    },
+    {
+      "path": "Content/troubleshooting/invalid-security-token.htm",
+      "title": "Invalid Security Token",
+      "source": "troubleshooting/invalid-security-token.html"
+    },
+    {
+      "path": "Content/troubleshooting/page-not-found.htm",
+      "title": "404 Not Found",
+      "source": "troubleshooting/page-not-found.html"
+    },
+    {
+      "path": "Content/troubleshooting/permissions.htm",
+      "title": "Permissions",
+      "source": "troubleshooting/permissions.html"
+    },
+    {
+      "path": "Content/troubleshooting/server-error.htm",
+      "title": "Grav Server Error",
+      "source": "troubleshooting/server-error.html"
+    }
+  ],
+  "variables": {},
+  "snippets": [
+    "Content/Resources/Snippets/accessing-the-pages-functionality.flsnp",
+    "Content/Resources/Snippets/it-s-essentially-a.flsnp",
+    "Content/Resources/Snippets/the-page-editor-in.flsnp"
+  ],
+  "altDropped": [
+    "Content/admin-panel/introduction.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/introduction.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-2fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-2fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-2fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-2fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-rate-limiting.htm|Content/Resources/Images/screenshot.png",
+    "Content/admin-panel/security-rate-limiting.htm|Content/Resources/Images/screenshot.png",
+    "Content/troubleshooting/forbidden.htm|Content/Resources/Images/screenshot.png",
+    "Content/troubleshooting/page-not-found.htm|Content/Resources/Images/screenshot.png",
+    "Content/troubleshooting/server-error.htm|Content/Resources/Images/screenshot.png"
+  ],
+  "warnings": []
+}

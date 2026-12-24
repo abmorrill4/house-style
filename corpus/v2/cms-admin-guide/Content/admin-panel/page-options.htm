@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Editor (Options)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Editor (Options)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-page-editor-in.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/it-s-essentially-a.flsnp" />
+        <p>In this page, we will go over the features and functionality found in the <b>Options</b> tab of the <b>Page Editor</b>.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/accessing-the-pages-functionality.flsnp" />
+        <p class="warning">You might notice the check boxes to the left of some of the options in this area of the admin. These boxes indicate that you would like to override the default values for this page. Leaving them unchecked reverts to blank or default states.</p>
+        <h3>Publishing</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>This section is all about controlling the way your content is published. You can publish (or unpublish) content, set published dates as well as dates and times to unpublish, and to create metadata values specific to the page.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Published</td>
+                    <td>By default, a page is published unless you explicitly set published: false or via a <code>publish_date</code> being in the future, or <code>unpublish_date</code> in the past.</td>
+                </tr>
+                <tr>
+                    <td>Date</td>
+                    <td>The date variable allows you to specifically set a date associated with this page.</td>
+                </tr>
+                <tr>
+                    <td>Published Date</td>
+                    <td>This serves as the official publishing date for the page. It can provide a date to automatically trigger publication.</td>
+                </tr>
+                <tr>
+                    <td>Unpublished Date</td>
+                    <td>This is the date/time you would like to mark for the page to automatically trigger un-publication.</td>
+                </tr>
+                <tr>
+                    <td>Metadata</td>
+                    <td>Default metadata values that will be displayed on every page unless overridden by the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Taxonomies</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>The Taxonomies area is where you can configure your page's organizational properties. What categorie(s) the page will appear in, its tags, and more can be configured here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Category</td>
+                    <td>This field enables you to set one or more categories for the page. It is useful in content sorting and filtering.</td>
+                </tr>
+                <tr>
+                    <td>Tag</td>
+                    <td>Tags are a great way to provide some back-end insight into what your page is about. It's useful for content-driven sites as a mechanism for organization and filtering.</td>
+                </tr>
+                <tr>
+                    <td>Month</td>
+                    <td />
+                </tr>
+            </tbody>
+        </table>
+        <h3>Sitemap</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>Having a good, clean sitemap is important for several reasons. Among them being user navigation and search engine optimization (SEO). Having a sitemap in place makes your site inherently more friendly to search engines, which can have a direct impact on ranking.</p>
+        <p>This area of the options page is only available if you install the <a href="https://github.com/getgrav/grav-plugin-sitemap">Sitemap plugin</a>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Options</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Sitemap Change Frequency</td>
+                    <td>This drop-down enables you to set a frequency by which the page's sitemap is updated. This can be any time a change is made, hourly, daily, weekly, monthly, yearly, or never. By default, the global sitemap options are used.</td>
+                </tr>
+                <tr>
+                    <td>Sitemap Priority</td>
+                    <td>Sets the priority of this page in your sitemap.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

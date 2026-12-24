@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flutter Widget Previewer</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flutter Widget Previewer</h1>
+        <p class="note">The Flutter Widget Previewer is stable as of Flutter 3.47.</p>
+        <p>In this guide, you will learn how to use the Flutter Widget Previewer.</p>
+        <h2>Overview</h2>
+        <p>With the Flutter Widget Previewer, you can instantly render, inspect, and iterate on individual UI components in real-time, separate from a full app, in your IDE or browser.</p>
+        <p>The following sections explain how to open the previewer, preview your widgets, search and filter previews, and customize preview configurations.</p>
+        <h2>Opening the previewer</h2>
+        <h3>IDEs</h3>
+        <p>Android Studio, IntelliJ, and Visual Studio Code automatically start the Flutter Widget Previewer on launch.</p>
+        <h4>Android Studio and IntelliJ</h4>
+        <p>To open the Widget Previewer in Android Studio or IntelliJ, open the "Flutter Widget Preview" tab in the sidebar:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Flutter Widget Previewer in Android Studio" /></p>
+        <h4>Visual Studio Code</h4>
+        <p>To open the Widget Previewer in Visual Studio Code, open the "Flutter Widget Preview" tab in the sidebar:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Flutter Widget Previewer in Visual Studio Code" /></p>
+        <h3>Command line</h3>
+        <p>To start the Flutter Widget Previewer from your terminal, navigate to your Flutter project's root directory and run the following command:</p>
+        <pre class="language-shell">flutter widget-preview start</pre>
+        <p>This launches a local server and opens a real-time preview environment in your browser.</p>
+        <p>To optimize startup times, the previewer automatically caches project builds in a <code>.widget_preview/</code> folder in your project root.</p>
+        <h2>Preview a widget</h2>
+        <p>After you've started the previewer, to look at a widget, you must use the <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>@Preview</code></a> annotation defined in <code>package:flutter/widget_previews.dart</code>. This annotation can be applied to:</p>
+        <ul>
+            <li><b>Top-level functions</b> that return a <code>Widget</code> or <code>WidgetBuilder</code>.</li>
+            <li><b>Static methods</b> within a class that return a <code>Widget</code> or <code>WidgetBuilder</code>.</li>
+            <li><b>Public Widget constructors and factories</b> with no required arguments.</li>
+        </ul>
+        <p>Here is a basic example of how to use the <code>@Preview</code> annotation to preview a <code>Text</code> widget:</p>
+        <pre class="language-dart">import 'package:flutter/widget_previews.dart';
+import 'package:material_ui/material_ui.dart'; // For Material widgets
+
+@Preview(name: 'My Sample Text')
+Widget mySampleText() {
+  return const Text('Hello, World!');
+}</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample widget in Flutter Widget Previewer" />Each preview instance provides various controls for interacting with the previewed widget. From left to right:</p>
+        <ul>
+            <li><p><b>Zoom in:</b> Magnifies the widget in the preview.</p></li>
+            <li><p><b>Zoom out:</b> Reduces the magnification of the widget in the preview.</p></li>
+            <li><p><b>Reset zoom:</b> Returns the widget preview to its default zoom level.</p></li>
+            <li><p><b>Toggle between light and dark mode:</b> Switches the preview's theme between a light and dark color scheme.</p></li>
+            <li><p><b>Perform a hot restart for the individual preview:</b> Restarts only the specific widget preview, allowing changes to be applied quickly without restarting the entire application.</p></li>
+        </ul>
+        <p>For the case where global state has been modified (for example, a static initializer has been changed), you can hot restart the entire widget previewer using the button at the bottom right of the environment.</p>
+        <h2>Search and filter previews</h2>
+        <p>The Widget Previewer environment includes search and filtering capabilities to help navigate projects with many annotated previews.</p>
+        <h3>Search bar and filtering criteria</h3>
+        <p>Use the search bar at the top of the environment to filter previews in real-time. Click the filter dropdown next to the search field to choose which criteria to match against:</p>
+        <ul>
+            <li><b>Preview name</b>: Filters by the descriptive name set in the <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>@Preview</code></a> annotation.</li>
+            <li><b>Group name</b>: Filters by the group name specified in the <code>@Preview(group: ...)</code> parameter.</li>
+            <li><b>Containing script</b>: Filters by the URI of the Dart file containing the preview.</li>
+            <li><b>Containing package</b>: Filters by the package name containing the preview.</li>
+        </ul>
+        <p>For example, the parameters in the following preview annotation match against the <b>Preview name</b> (<code>'Submit Button'</code>) and <b>Group name</b> (<code>'Form Controls'</code>) filters:</p>
+        <pre class="language-dart">@Preview(name: 'Submit Button', group: 'Form Controls')
+Widget submitButtonPreview() =&gt; const SubmitButton();</pre>
+        <h3>Filter previews by selected file in IDEs</h3>
+        <p>When viewing previews within an IDE, the widget previewer can also filter previews based on the currently selected file:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Filter previews by selected file in Flutter Widget Previewer" /></p>
+        <p>To toggle this behavior, select the <b>Filter previews by selected file</b> option at the bottom of the environment.</p>
+        <h2>Customize a preview</h2>
+        <p>The <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>@Preview</code></a> annotation has several parameters you can use to customize the preview:</p>
+        <ul>
+            <li><p><b><code>name</code></b>: A descriptive name for the preview.</p></li>
+            <li><p><b><code>group</code></b>: A name used to group related previews together in the widget previewer.</p></li>
+            <li><p><b><code>size</code></b>: Artificial size constraints using a <code>Size</code> object.</p></li>
+            <li><p><b><code>textScaleFactor</code></b>: A custom font scale.</p></li>
+            <li><p><b><code>wrapper</code></b>: A function that wraps your previewed widget in a specific widget tree (for example, to inject application state into the widget tree with an <code>InheritedWidget</code>).</p></li>
+            <li><p><b><code>theme</code></b>: A function returning a <code>PreviewThemeData</code> instance to provide custom and generic theming data with sequential theme layering support for complex matrix testing.</p></li>
+            <li><p><b><code>brightness</code></b>: The initial theme brightness.</p></li>
+            <li><p><b><code>localizations</code></b>: A function to apply a localization configuration.</p></li>
+        </ul>
+        <h2>Create custom preview annotations</h2>
+        <p>To reduce the amount of boilerplate needed to define previews with a common set of properties, the <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>Preview</code></a> annotation class can be extended to create custom preview annotations tailored for your project.</p>
+        <p>Here's an example of a custom preview annotation that provides custom theming data to material widgets:</p>
+        <pre class="language-dart">final class const MyCustomPreview({
+  super.name,
+  super.group,
+  super.size,
+  super.textScaleFactor,
+  super.wrapper,
+  super.brightness,
+  super.localizations,
+}) extends Preview {
+  this : super(theme: PreviewMaterialThemeData.new);
+}
+
+final class const PreviewMaterialThemeData() extends PreviewThemeData {
+  @override
+  Widget apply(BuildContext context, Widget child) =&gt; Theme(
+    data: .from(colorScheme: .fromSeed(seedColor: Colors.lime)),
+    child: child,
+  );
+}</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Providing ThemeData using custom Preview annotation in Flutter Widget Previewer" /></p>
+        <p>Extending the <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>Preview</code></a> annotation class also allows for overriding the <a href="https://api.flutter.dev/flutter/widget_previews/Preview/transform.html"><code>Preview.transform()</code></a> method. This method is invoked by the widget previewer and can be used to modify the preview at runtime, allowing for preview configurations that would not otherwise be possible in a <code>const</code> context:</p>
+        <pre class="language-dart">final class const TransformativePreview({
+  super.name,
+  super.group,
+  super.size,
+  super.textScaleFactor,
+  super.wrapper,
+  super.brightness,
+  super.localizations,
+}) extends Preview {
+  PreviewThemeData _themeBuilder() =&gt;
+      PreviewMaterialThemeData(brightness: brightness);
+
+  @override
+  Preview transform() {
+    final originalPreview = super.transform();
+
+    final themeVariant = switch (brightness) {
+      null =&gt; 'Responsive',
+      final b =&gt; b.name,
+    };
+
+    // Creates a PreviewBuilder that can be used to modify
+    // the preview contents.
+    final builder = originalPreview.toBuilder();
+    builder
+      ..name = 'Transformed - ${originalPreview.name}[$themeVariant]'
+      ..theme = _themeBuilder;
+
+    // Returns the updated Preview instance.
+    return builder.build();
+  }
+}
+
+final class const PreviewMaterialThemeData({final Brightness? _brightness})
+    extends PreviewThemeData {
+  @override
+  Widget apply(BuildContext context, Widget child) {
+    return Theme(
+      data: .from(
+        colorScheme: .fromSeed(
+          seedColor: Colors.lime,
+          brightness: _brightness ?? MediaQuery.platformBrightnessOf(context),
+        ),
+      ),
+      child: child,
+    );
+  }
+}</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Runtime transformations to Preview annotation in Flutter Widget Previewer" /></p>
+        <h2>Creating multiple preview configurations</h2>
+        <p>Creating multiple previews with different configurations can be as simple as applying multiple <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>@Preview</code></a> annotations to a single function or constructor:</p>
+        <pre class="language-dart">@Preview(
+  group: 'Brightness',
+  name: 'Example - light',
+  brightness: Brightness.light,
+)
+@Preview(
+  group: 'Brightness',
+  name: 'Example - dark',
+  brightness: Brightness.dark,
+)
+Widget buttonPreview() =&gt; const ButtonShowcase();</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Multiple previews in Flutter Widget Previewer" /></p>
+        <p>To simplify creating multiple previews with common configurations, you can extend the <a href="https://api.flutter.dev/flutter/widget_previews/MultiPreview-class.html"><code>MultiPreview</code></a> to define a custom annotation that creates multiple previews. The following <a href="https://api.flutter.dev/flutter/widget_previews/MultiPreview-class.html"><code>MultiPreview</code></a> creates the same two previews as the previous example:</p>
+        <pre class="language-dart">/// Creates light and dark mode previews.
+final class MultiBrightnessPreview extends MultiPreview {
+  const MultiBrightnessPreview();
+
+  @override
+  List&lt;Preview&gt; get previews =&gt; const [
+        Preview(
+          group: 'Brightness',
+          name: 'Example - light',
+          brightness: Brightness.light,
+        ),
+        Preview(
+          group: 'Brightness',
+          name: 'Example - dark',
+          brightness: Brightness.dark,
+        ),
+      ];
+}
+
+@MultiBrightnessPreview()
+Widget buttonPreview() =&gt; const ButtonShowcase();</pre>
+        <p>Like <a href="https://api.flutter.dev/flutter/widget_previews/Preview-class.html"><code>Preview</code></a>, <a href="https://api.flutter.dev/flutter/widget_previews/MultiPreview-class.html"><code>MultiPreview</code></a> also provides a <a href="https://api.flutter.dev/flutter/widget_previews/MultiPreview/transform.html"><code>MultiPreview.transform()</code></a> method to perform transformations on each preview at runtime:</p>
+        <pre class="language-dart">/// Creates light and dark mode previews.
+final class MultiBrightnessPreview extends MultiPreview {
+  const MultiBrightnessPreview({required this.name});
+
+  final String name;
+
+  @override
+  List&lt;Preview&gt; get previews =&gt; const [
+        Preview(brightness: Brightness.light),
+        Preview(brightness: Brightness.dark),
+      ];
+
+  @override
+  List&lt;Preview&gt; transform() {
+    final previews = super.transform();
+    return previews.map((preview) {
+      final builder = preview.toBuilder()
+        ..group = 'Brightness'
+        // Building names based on values provided to the annotation
+        // isn't possible within a constant constructor. However,
+        // there's no such restriction when building a Preview at
+        // runtime.
+        ..name = '$name - ${preview.brightness!.name}';
+      return builder.toPreview();
+    }).toList();
+  }
+}
+
+@MultiBrightnessPreview(name: 'Example')
+Widget buttonPreview() =&gt; const ButtonShowcase();</pre>
+        <h2>Restrictions and limitations</h2>
+        <p>The Flutter Widget Previewer has certain restrictions you should be aware of:</p>
+        <ul>
+            <li><p><b>Public callback names</b>: All callback arguments provided to preview annotations must be public and constant. This is required for the previewer's code generation implementation to work correctly.</p></li>
+            <li><p><b>Unsupported APIs</b>: Native plugins and any APIs from the <code>dart:io</code> or <code>dart:ffi</code> libraries are not supported. This is because the widget previewer is built with Flutter Web, which doesn't have access to the underlying native platform APIs. While web plugins might work in your browser, there is no guarantee that they will work in your IDE.</p> <p>Widgets with transitive dependencies on <code>dart:io</code> or <code>dart:ffi</code> will load correctly, but all APIs from these libraries will throw an exception when invoked.</p> <p>See the <a href="https://dart.dev/tools/pub/create-packages#conditionally-importing-and-exporting-library-files">Dart documentation on conditional imports</a> for details on how to structure your application to cleanly support platform-specific libraries when targeting multiple platforms.</p></li>
+            <li><p><b>Asset paths</b>: When using <code>fromAsset</code> APIs from <code>dart:ui</code> to load resources, you must use <b>package-based paths</b> instead of direct local paths. This ensures that the assets can be correctly located and loaded within the previewer's web environment. For example, use <code>'packages/my_package_name/assets/my_image.png'</code> instead of <code>'assets/my_image.png'</code>.</p> <p>When previewing web widgets, the previewer automatically synchronizes assets from your host project's <code>web/</code> directory, applying custom theming or <code>index.html</code> customizations.</p></li>
+            <li><p><b>Unconstrained widgets</b>: Unconstrained widgets are automatically constrained to approximately half the height and width of the widget previewer. This behavior is likely to change in the future, so constraints should be applied using the <code>size</code> parameter when possible.</p></li>
+            <li><p><b>Multi-project support in IDEs</b>: The widget previewer currently only supports displaying previews contained within a single project or Pub workspace. We’re actively investigating options to support IDE sessions with multiple Flutter projects (<a href="https://github.com/flutter/flutter/issues/173550">#173550</a>).</p></li>
+        </ul>
+    </body>
+</html>

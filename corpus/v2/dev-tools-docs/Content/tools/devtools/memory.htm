@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the Memory view</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the Memory view</h1>
+        <p>The memory view provides insights into details of the application's memory allocation and tools to detect and debug specific issues.</p>
+        <p class="note">This page is up to date for DevTools 2.23.0.</p>
+        <p>For information on how to locate DevTools screens in different IDEs, check out the <MadCap:xref href="about.htm">DevTools overview</MadCap:xref>.</p>
+        <p>To better understand the insights found on this page, the first section explains how Dart manages memory. If you already understand Dart's memory management, you can skip to the <a href="https://docs.flutter.dev/tools/devtools/memory#memory-view-guide">Memory view guide</a>.</p>
+        <h2>Reasons to use the memory view</h2>
+        <p>Use the memory view for preemptive memory optimization or when your application experiences one of the following conditions:</p>
+        <ul>
+            <li>Crashes when it runs out of memory</li>
+            <li>Slows down</li>
+            <li>Causes the device to slow down or become unresponsive</li>
+            <li>Shuts down because it exceeded the memory limit, enforced by operating system</li>
+            <li>Exceeds memory usage limit <ul><li>This limit can vary depending on the type of devices your app targets.</li></ul></li>
+            <li>Suspect a memory leak</li>
+        </ul>
+        <h2>Basic memory concepts</h2>
+        <p>Dart objects created using a class constructor (for example, by using <code>MyClass()</code>) live in a portion of memory called the <i>heap</i>. The memory in the heap is managed by the Dart VM (virtual machine). The Dart VM allocates memory for the object at the moment of the object creation, and releases (or deallocates) the memory when the object is no longer used (see <a href="https://flutter.dev/blog/flutter-dont-fear-the-garbage-collector">Dart garbage collection</a>).</p>
+        <h3>Object types</h3>
+        <h4>Disposable object</h4>
+        <p>A disposable object is any Dart object that defines a <code>dispose()</code> method. To avoid memory leaks, invoke <code>dispose</code> when the object isn't needed anymore.</p>
+        <h4>Memory-risky object</h4>
+        <p>A memory-risky object is an object that <i>might</i> cause a memory leak, if it is not disposed properly or disposed but not GCed.</p>
+        <h3>Root object, retaining path, and reachability</h3>
+        <h4>Root object</h4>
+        <p>Every Dart application creates a <i>root object</i> that references, directly or indirectly, all other objects the application allocates.</p>
+        <h4>Reachability</h4>
+        <p>If, at some moment of the application run, the root object stops referencing an allocated object, the object becomes <i>unreachable</i>, which is a signal for the garbage collector (GC) to deallocate the object's memory.</p>
+        <h4>Retaining path</h4>
+        <p>The sequence of references from root to an object is called the object's <i>retaining</i> path, as it retains the object's memory from the garbage collection. One object can have many retaining paths. Objects with at least one retaining path are called <i>reachable</i> objects.</p>
+        <h4>Example</h4>
+        <p>The following example illustrates the concepts:</p>
+        <pre class="language-dart">class Child{}
+
+class Parent {
+  Child? child;
+}
+
+Parent parent1 = Parent();
+
+void myFunction() {
+
+  Child? child = Child();
+
+  // The `child` object was allocated in memory.
+  // It's now retained from garbage collection
+  // by one retaining path (root …-&gt; myFunction -&gt; child).
+
+  Parent? parent2 = Parent()..child = child;
+  parent1.child = child;
+
+  // At this point the `child` object has three retaining paths:
+  // root …-&gt; myFunction -&gt; child
+  // root …-&gt; myFunction -&gt; parent2 -&gt; child
+  // root -&gt; parent1 -&gt; child
+
+  child = null;
+  parent1.child = null;
+  parent2 = null;
+
+  // At this point, the `child` instance is unreachable
+  // and will eventually be garbage collected.
+
+  …
+}</pre>
+        <h3>Shallow size vs retained size</h3>
+        <p><b>Shallow size</b> includes only the size of the object and its references, while <b>retained size</b> also includes the size of the retained objects.</p>
+        <p>The <b>retained size</b> of the root object includes all reachable Dart objects.</p>
+        <p>In the following example, the size of <code>myHugeInstance</code> isn't part of the parent's or child's shallow sizes, but is part of their retained sizes:</p>
+        <pre class="language-dart">class Child{
+  /// The instance is part of both [parent] and [parent.child]
+  /// retained sizes.
+  final myHugeInstance = MyHugeInstance();
+}
+
+class Parent {
+  Child? child;
+}
+
+Parent parent = Parent()..child = Child();</pre>
+        <p>In DevTools calculations, if an object has more than one retaining path, its size is assigned as retained only to the members of the shortest retaining path.</p>
+        <p>In this example the object <code>x</code> has two retaining paths:</p>
+        <pre class="language-console">root -&gt; a -&gt; b -&gt; c -&gt; x
+root -&gt; d -&gt; e -&gt; x (shortest retaining path to `x`)</pre>
+        <p>Only members of the shortest path (<code>d</code> and <code>e</code>) will include <code>x</code> into their retaining size.</p>
+        <h3>Memory leaks happen in Dart?</h3>
+        <p>Garbage collector cannot prevent all types of memory leaks, and developers still need to watch objects to have leak-free lifecycle.</p>
+        <h4>Why can't the garbage collector prevent all leaks?</h4>
+        <p>While the garbage collector takes care of all unreachable objects, it's the responsibility of the application to ensure that unneeded objects are no longer reachable (referenced from the root).</p>
+        <p>So, if non-needed objects are left referenced (in a global or static variable, or as a field of a long-living object), the garbage collector can't recognize them, the memory allocation grows progressively, and the app eventually crashes with an <code>out-of-memory</code> error.</p>
+        <h4>Why closures require extra attention</h4>
+        <p>One hard-to-catch leak pattern relates to using closures. In the following code, a reference to the designed-to-be short-living <code>myHugeObject</code> is implicitly stored in the closure context and passed to <code>setHandler</code>. As a result, <code>myHugeObject</code> won't be garbage collected as long as <code>handler</code> is reachable.</p>
+        <pre class="language-dart">  final handler = () =&gt; print(myHugeObject.name);
+  setHandler(handler);</pre>
+        <h4>Why <code>BuildContext</code> requires extra attention</h4>
+        <p>An example of a large, short-living object that might squeeze into a long-living area and thus cause leaks, is the <code>context</code> parameter passed to Flutter's <code>build</code> method.</p>
+        <p>The following code is leak prone, as <code>useHandler</code> might store the handler in a long-living area:</p>
+        <pre class="language-dart">// BAD: DO NOT DO THIS
+// This code is leak prone:
+@override
+Widget build(BuildContext context) {
+  final handler = () =&gt; apply(Theme.of(context));
+  useHandler(handler);
+…</pre>
+        <h4>How to fix leak prone code?</h4>
+        <p>The following code is not leak prone, because:</p>
+        <ol>
+            <li>The closure doesn't use the large and short-living <code>context</code> object.</li>
+            <li>The <code>theme</code> object (used instead) is long-living. It is created once and shared between <code>BuildContext</code> instances.</li>
+        </ol>
+        <pre class="language-dart">// GOOD
+@override
+Widget build(BuildContext context) {
+  final theme = Theme.of(context);
+  final handler = () =&gt; apply(theme);
+  useHandler(handler);
+…</pre>
+        <h4>General rule for <code>BuildContext</code></h4>
+        <p>In general, use the following rule for a <code>BuildContext</code>: if the closure doesn't outlive the widget, it's ok to pass the context to the closure.</p>
+        <p>Stateful widgets require extra attention. They consist of two classes: the <a href="https://docs.flutter.dev/ui/interactivity#creating-a-stateful-widget">widget and the widget state</a>, where the widget is short living, and the state is long living. The build context, owned by the widget, should never be referenced from the state's fields, as the state won't be garbage collected together with the widget, and can significantly outlive it.</p>
+        <h3>Memory leak vs memory bloat</h3>
+        <p>In a memory leak, an application progressively uses memory, for example, by repeatedly creating a listener, but not disposing it.</p>
+        <p>Memory bloat uses more memory than is necessary for optimal performance, for example, by using overly large images or keeping streams open through their lifetime.</p>
+        <p>Both leaks and bloats, when large, cause an application to crash with an <code>out-of-memory</code> error. However, leaks are more likely to cause memory issues, because even a small leak, if repeated many times, leads to a crash.</p>
+        <h2>Memory view guide</h2>
+        <p>The DevTools memory view helps you investigate memory allocations (both in the heap and external), memory leaks, memory bloat, and more. The view has the following features:</p>
+        <dl>
+            <dt><a href="https://docs.flutter.dev/tools/devtools/memory#expandable-chart"><b>Expandable chart</b></a></dt>
+            <dd>Get a high-level trace of memory allocation, and view both standard events (like garbage collection) and custom events (like image allocation).</dd>
+            <dt><a href="https://docs.flutter.dev/tools/devtools/memory#profile-memory-tab"><b>Profile Memory</b> tab</a></dt>
+            <dd>See current memory allocation listed by class and memory type.</dd>
+            <dt><a href="https://docs.flutter.dev/tools/devtools/memory#diff-snapshots-tab"><b>Diff Snapshots</b> tab</a></dt>
+            <dd>Detect and investigate a feature's memory management issues.</dd>
+            <dt><a href="https://docs.flutter.dev/tools/devtools/memory#trace-instances-tab"><b>Trace Instances</b> tab</a></dt>
+            <dd>Investigate a feature's memory management for a specified set of classes.</dd>
+        </dl>
+        <h3>Expandable chart</h3>
+        <p>The expandable chart provides the following features:</p>
+        <h4>Memory anatomy</h4>
+        <p>A timeseries graph visualizes the state of Flutter memory at successive intervals of time. Each data point on the chart corresponds to the timestamp (x-axis) of measured quantities (y-axis) of the heap. For example, usage, capacity, external, garbage collection, and resident set size are captured.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a memory anatomy page" /></p>
+        <h4>Memory overview chart</h4>
+        <p>The memory overview chart is a timeseries graph of collected memory statistics. It visually presents the state of the Dart or Flutter heap and Dart's or Flutter's native memory over time.</p>
+        <p>The chart's x-axis is a timeline of events (timeseries). The data plotted in the y-axis all has a timestamp of when the data was collected. In other words, it shows the polled state (capacity, used, external, RSS (resident set size), and GC (garbage collection)) of the memory every 500 ms. This helps provide a live appearance on the state of the memory as the application is running.</p>
+        <p>Clicking the <b>Legend</b> button displays the collected measurements, symbols, and colors used to display the data.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a memory anatomy page" /></p>
+        <p>The <b>Memory Size Scale</b> y-axis automatically adjusts to the range of data collected in the current visible chart range.</p>
+        <p>The quantities plotted on the y-axis are as follows:</p>
+        <dl>
+            <dt><b>Dart/Flutter Heap</b></dt>
+            <dd>Objects (Dart and Flutter objects) in the heap.</dd>
+            <dt><b>Dart/Flutter Native</b></dt>
+            <dd>Memory that isn't in the Dart/Flutter heap but is still part of the total memory footprint. Objects in this memory would be native objects (for example, from reading a file into memory, or a decoded image). The native objects are exposed to the Dart VM from the native OS (such as Android, Linux, Windows, iOS) using a Dart embedder. The embedder creates a Dart wrapper with a finalizer, allowing Dart code to communicate with these native resources. Flutter has an embedder for Android and iOS. For more information, see <a href="https://dart.dev/server">Command-line and server apps</a>, <a href="https://dartfrog.vgv.dev/">Dart on the server with Dart Frog</a>, <a href="https://github.com/flutter/flutter/blob/main/docs/engine/Custom-Flutter-Engine-Embedders.md">Custom Flutter Engine Embedders</a>, <a href="https://www.youtube.com/watch?v=nkTUMVNelXA">Dart web server deployment with Heroku</a>.</dd>
+            <dt><b>Timeline</b></dt>
+            <dd>The timestamps of all collected memory statistics and events at a particular point in time (timestamp).</dd>
+            <dt><b>Raster Cache</b></dt>
+            <dd>The size of the Flutter engine's raster cache layer(s) or picture(s), while performing the final rendering after compositing. For more information, see the <a href="https://docs.flutter.dev/resources/architectural-overview">Flutter architectural overview</a> and <MadCap:xref href="performance.htm">DevTools Performance view</MadCap:xref>.</dd>
+            <dt><b>Allocated</b></dt>
+            <dd>The current total capacity of all Dart heaps. This is typically slightly larger than the total size of all heap objects.</dd>
+            <dt><b>RSS - Resident Set Size</b></dt>
+            <dd>The resident set size displays the amount of memory for a process. It doesn't include memory that is swapped out. It includes memory from shared libraries that are loaded, as well as all stack and heap memory. For more information, see <a href="https://mrale.ph/dartvm/">Dart VM internals</a>.</dd>
+        </dl>
+        <h3>Profile Memory tab</h3>
+        <p>Use the <b>Profile Memory</b> tab to see current memory allocation by class and memory type. For a deeper analysis in Google Sheets or other tools, download the data in CSV format. Toggle <b>Refresh on GC</b>, to see allocation in real time.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the profile tab page" /></p>
+        <h3>Diff Snapshots tab</h3>
+        <p>Use the <b>Diff Snapshots</b> tab to investigate a feature's memory management. Follow the guidance on the tab to take snapshots before and after interaction with the application, and diff the snapshots:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the diff tab page" /></p>
+        <p>Tap the <b>Filter classes and packages</b> button, to narrow the data:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the filter options ui" /></p>
+        <p>For a deeper analysis in Google Sheets or other tools, download the data in CSV format.</p>
+        <h3>Trace Instances tab</h3>
+        <p>Use the <b>Trace Instances</b> tab to investigate what methods allocate memory for a set of classes during feature execution:</p>
+        <ol>
+            <li>Select classes to trace</li>
+            <li>Interact with your app to trigger the code you are interested in</li>
+            <li>Tap <b>Refresh</b></li>
+            <li>Select a traced class</li>
+            <li>Review the collected data</li>
+        </ol>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a trace tab" /></p>
+        <h4>Bottom up vs call tree view</h4>
+        <p>Switch between bottom-up and call tree views depending on specifics of your tasks.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a trace allocations" /></p>
+        <p>The call tree view shows the method allocations for each instance. The view is a top-down representation of the call stack, meaning that a method can be expanded to show its callees.</p>
+        <p>The bottom-up view shows the list of different call stacks that have allocated the instances.</p>
+        <h2>Other resources</h2>
+        <p>For more information, check out the following resources:</p>
+        <ul>
+            <li>To learn how to monitor an app's memory usage and detect memory leaks using DevTools, check out a guided <a href="https://medium.com/@fluttergems/mastering-dart-flutter-devtools-memory-view-part-7-of-8-e7f5aaf07e15">Memory View tutorial</a>.</li>
+            <li>To understand Android memory structure, check out <a href="https://developer.android.com/topic/performance/memory-management">Android: Memory allocation among processes</a>.</li>
+        </ul>
+    </body>
+</html>

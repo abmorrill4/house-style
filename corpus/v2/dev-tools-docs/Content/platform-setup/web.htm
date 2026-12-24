@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up web development</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up web development</h1>
+        <p>Learn how to set up your development environment to run, build, and deploy Flutter apps for the web platform.</p>
+        <p class="note">If you haven't set up Flutter already, <MadCap:xref href="../install/about.htm">install Flutter</MadCap:xref> first.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/if-you-ve-already.flsnp" />
+        <h2>Install a web browser</h2>
+        <p>To run and debug your Flutter app on the web, <a href="https://www.google.com/chrome/">download and install Google Chrome</a> or <a href="https://www.microsoft.com/edge">install and use Microsoft Edge</a>.</p>
+        <MadCap:dropDown>
+            <MadCap:dropDownHead>
+                <MadCap:dropDownHotspot>Expand for instructions for other browsers</MadCap:dropDownHotspot>
+            </MadCap:dropDownHead>
+            <MadCap:dropDownBody>
+                <p>If you want to debug your app in other web browsers, you can use the <code>flutter run -d web-server</code> command, and manually navigate to the specified URL in your preferred browser.</p>
+                <p>Note that debugging support in the <code>web-server</code> mode is limited.</p>
+            </MadCap:dropDownBody>
+        </MadCap:dropDown>
+        <h2>Validate your setup</h2>
+        <p>To ensure that you installed the browser successfully, and that Flutter can find it, run <code>flutter devices</code> in your preferred terminal.</p>
+        <p>You should at least see one connected device labeled <b>Chrome (web)</b> or <b>Edge (web)</b>, similar to the following:</p>
+        <pre class="language-console">$ flutter devices
+
+Found 1 connected devices:
+  Chrome (web)    • chrome • web-javascript • Google Chrome</pre>
+        <p>If the command isn't found, or you don't see Chrome listed, check out <MadCap:xref href="../install/troubleshoot.htm">Set up troubleshooting</MadCap:xref>.</p>
+        <h2>Start developing for the web</h2>
+        <p>Now that you've set up web development for Flutter, you can continue your Flutter learning journey while testing on the web or begin expanding integration with the web.</p>
+        <p>   <img src="../Resources/Images/screenshot.png" alt="Dash helping you explore Flutter learning resources." />  </p>
+        <p>Continue learning Flutter</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp" />
+        <p>    <img src="../Resources/Images/screenshot.png" alt="A representation of Flutter on multiple devices." />  </p>
+        <p>Build for the web</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/platform-integration/web/building">Build a web app with Flutter</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/web/initialization">Customize app initialization</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/web/wasm">Compile to Wasm</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/web/web-content-in-flutter">Integrate web content</a></li>
+            <li><a href="https://docs.flutter.dev/platform-integration/web/embedding-flutter-web">Embed in another web app</a></li>
+        </ul>
+    </body>
+</html>

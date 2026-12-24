@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6002,
+    "output": 796,
+    "usd": 0.039928
+  },
+  "answers": [
+    {
+      "item": "e34ffb011095fa7c",
+      "rule": "google:word-list/456",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[3]/dd[10]",
+      "start": 17,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose describing the file format; rule requires capitalization."
+    },
+    {
+      "item": "e3555a20e3152b2c",
+      "rule": "google:word-list/260",
+      "file": "Content/packages-and-plugins/dependency-management.htm",
+      "block": "/html/body/p[6]",
+      "start": 256,
+      "end": 270,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' means makes it feasible to update; rule applies."
+    },
+    {
+      "item": "e4b2e521c663b849",
+      "rule": "google:format-examples/6",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[33]",
+      "start": 182,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Semicolon before 'for example' in team prose; rule applies."
+    },
+    {
+      "item": "e6601a08ebccffbf",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ol[5]/li[3]",
+      "start": 11,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is filler in team wording and can be rewritten."
+    },
+    {
+      "item": "e675a61e3e8e4612",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[118]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link introduction uses 'For more information on'."
+    },
+    {
+      "item": "e6945f8b86617328",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[90]",
+      "start": 49,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Number and unit written without a space in team prose."
+    },
+    {
+      "item": "e69d0ad0641d0fc4",
+      "rule": "google:word-list/727",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[39]",
+      "start": 139,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' used in team prose; can be rewritten as 'using'."
+    },
+    {
+      "item": "e6f890651f94e17c",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/performance.htm",
+      "block": "/html/body/p[39]",
+      "start": 62,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle off' describes a user action and can be rewritten as 'turn off'."
+    },
+    {
+      "item": "e7658c7337344040",
+      "rule": "company:plain-language/2",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[96]",
+      "start": 98,
+      "end": 109,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' can be shortened to 'to'."
+    },
+    {
+      "item": "e7ea340e81f21309",
+      "rule": "google:cross-references/22",
+      "file": "Content/testing/build-modes.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link introduction uses 'For more information on'."
+    },
+    {
+      "item": "e834648fb6c35b9a",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in a direct request in team prose."
+    },
+    {
+      "item": "e916726df172381b",
+      "rule": "google:word-list/296",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/dl[2]/dd[1]",
+      "start": 87,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' used in team prose to introduce an example; rule flags it for rewriting."
+    },
+    {
+      "item": "e97b44317da1230f",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[49]",
+      "start": 159,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler."
+    },
+    {
+      "item": "ecdaada2ddd98a1a",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/performance.htm",
+      "block": "/html/body/p[14]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link introduction uses 'For more information on'."
+    },
+    {
+      "item": "eef885576e0b73cb",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/ios.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 72,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' introduces a command; rule applies."
+    },
+    {
+      "item": "f0bc3b276dec3bd6",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[11]",
+      "start": 51,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' should be 'Click'."
+    },
+    {
+      "item": "f230844f6aa3ca67",
+      "rule": "google:translation/51",
+      "file": "Content/deployment/cd.htm",
+      "block": "/html/body/p[2]",
+      "start": 10,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' can be replaced with 'many'."
+    },
+    {
+      "item": "f2bf2686c63fd8d0",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[14]",
+      "start": 19,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler."
+    }
+  ]
+}

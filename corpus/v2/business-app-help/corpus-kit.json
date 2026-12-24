@@ -1,0 +1,475 @@
+{
+  "name": "business-app-help",
+  "topics": [
+    {
+      "path": "Content/across/across-how-publish-web-service.htm",
+      "title": "Publish Business Central objects as web services",
+      "source": "across/across-how-publish-web-service.html"
+    },
+    {
+      "path": "Content/across/across-how-to-view-archived-workflow-step-instances.htm",
+      "title": "View archived workflow step instances",
+      "source": "across/across-how-to-view-archived-workflow-step-instances.html"
+    },
+    {
+      "path": "Content/across/across-teams-tab.htm",
+      "title": "Add a Business Central tab in Microsoft Teams",
+      "source": "across/across-teams-tab.html"
+    },
+    {
+      "path": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "title": "Access with Microsoft 365 licenses FAQ",
+      "source": "admin/admin-access-with-m365-license-faq.html"
+    },
+    {
+      "path": "Content/admin/admin-cancel.htm",
+      "title": "Unsubscribe or Remove Business Central",
+      "source": "admin/admin-cancel.html"
+    },
+    {
+      "path": "Content/admin/admin-cds-company-concept.htm",
+      "title": "Choose a data ownership model for synchronization",
+      "source": "admin/admin-cds-company-concept.html"
+    },
+    {
+      "path": "Content/admin/admin-sandbox-environments.htm",
+      "title": "Sandbox Environments in Business Central",
+      "source": "admin/admin-sandbox-environments.html"
+    },
+    {
+      "path": "Content/admin/admin-troubleshoot-sales-synchronization.htm",
+      "title": "Troubleshoot synchronization errors",
+      "source": "admin/admin-troubleshoot-sales-synchronization.html"
+    },
+    {
+      "path": "Content/assembly/assembly-how-to-create-blanket-assembly-orders.htm",
+      "title": "Create Blanket Assembly Orders",
+      "source": "assembly/assembly-how-to-create-blanket-assembly-orders.html"
+    },
+    {
+      "path": "Content/bi/bi-analyze-data-dimension-perspective.htm",
+      "title": "Analyze data for some or all values of a dimension",
+      "source": "bi/bi-analyze-data-dimension-perspective.html"
+    },
+    {
+      "path": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "title": "Analyze Actual Amounts Versus Budgeted Amounts",
+      "source": "bi/bi-how-analyze-actual-versus-budget.html"
+    },
+    {
+      "path": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "title": "Create analysis reports",
+      "source": "bi/bi-how-create-analysis-views-reports.html"
+    },
+    {
+      "path": "Content/bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.htm",
+      "title": "Set Up and Publish KPI Web Services Based on Financial Reports",
+      "source": "bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.html"
+    },
+    {
+      "path": "Content/design/design-details-inbound-warehouse-flow.htm",
+      "title": "Design details: Inbound warehouse flow",
+      "source": "design/design-details-inbound-warehouse-flow.html"
+    },
+    {
+      "path": "Content/design/design-details-outbound-warehouse-flow.htm",
+      "title": "Outbound warehouse processes",
+      "source": "design/design-details-outbound-warehouse-flow.html"
+    },
+    {
+      "path": "Content/fa/fa-how-setup-maintenance.htm",
+      "title": "Set up fixed asset maintenance",
+      "source": "fa/fa-how-setup-maintenance.html"
+    },
+    {
+      "path": "Content/finance/finance-how-import-payroll-transactions.htm",
+      "title": "Import payroll transactions",
+      "source": "finance/finance-how-import-payroll-transactions.html"
+    },
+    {
+      "path": "Content/finance/finance-how-to-correct-prepayments.htm",
+      "title": "Correct prepayments",
+      "source": "finance/finance-how-to-correct-prepayments.html"
+    },
+    {
+      "path": "Content/finance/finance-how-to-create-prepayment-invoices.htm",
+      "title": "Create prepayment invoices",
+      "source": "finance/finance-how-to-create-prepayment-invoices.html"
+    },
+    {
+      "path": "Content/finance/finance-powerbi-ebitda.htm",
+      "title": "EBITDA (Power BI report)",
+      "source": "finance/finance-powerbi-ebitda.html"
+    },
+    {
+      "path": "Content/finance/finance-recurring-invoicing.htm",
+      "title": "Work with recurring revenue in Business Central",
+      "source": "finance/finance-recurring-invoicing.html"
+    },
+    {
+      "path": "Content/finance/finance-setup-chart-accounts.htm",
+      "title": "Set up or change the chart of accounts",
+      "source": "finance/finance-setup-chart-accounts.html"
+    },
+    {
+      "path": "Content/general/ad-hoc-analysis-fa.htm",
+      "title": "Ad-hoc analysis of fixed assets data",
+      "source": "general/ad-hoc-analysis-fa.html"
+    },
+    {
+      "path": "Content/general/bank-create-bank-deposits.htm",
+      "title": "Create bank deposits",
+      "source": "general/bank-create-bank-deposits.html"
+    },
+    {
+      "path": "Content/general/bank-how-transfer-bank-funds.htm",
+      "title": "Transfer bank funds",
+      "source": "general/bank-how-transfer-bank-funds.html"
+    },
+    {
+      "path": "Content/general/chat-with-copilot-faq.htm",
+      "title": "Microsoft Copilot in Business Central FAQ",
+      "source": "general/chat-with-copilot-faq.html"
+    },
+    {
+      "path": "Content/general/copilot-agents-region-language-availability.htm",
+      "title": "Copilot and agents country/region availability and supported languages",
+      "source": "general/copilot-agents-region-language-availability.html"
+    },
+    {
+      "path": "Content/general/faqs-advanced-tell-me.htm",
+      "title": "Responsible AI FAQ for Advanced Tell Me",
+      "source": "general/faqs-advanced-tell-me.html"
+    },
+    {
+      "path": "Content/general/faqs-autofill.htm",
+      "title": "Responsible AI FAQ for Autofill (preview)",
+      "source": "general/faqs-autofill.html"
+    },
+    {
+      "path": "Content/general/faqs-map-edocuments.htm",
+      "title": "FAQ for mapping e-documents with purchase orders using Copilot (preview)",
+      "source": "general/faqs-map-edocuments.html"
+    },
+    {
+      "path": "Content/general/faqs-marketing-text.htm",
+      "title": "FAQ for marketing text suggestions with Copilot",
+      "source": "general/faqs-marketing-text.html"
+    },
+    {
+      "path": "Content/general/intercompany-allocate-costs.htm",
+      "title": "Allocate Costs to Intercompany Partners",
+      "source": "general/intercompany-allocate-costs.html"
+    },
+    {
+      "path": "Content/general/map-edocuments-with-copilot.htm",
+      "title": "Map e-documents to purchase order lines with Copilot (preview)",
+      "source": "general/map-edocuments-with-copilot.html"
+    },
+    {
+      "path": "Content/general/qms-lot-blocking-unblocking.htm",
+      "title": "Block or unblock lots",
+      "source": "general/qms-lot-blocking-unblocking.html"
+    },
+    {
+      "path": "Content/general/qms-production-output-testing.htm",
+      "title": "Inspect production output",
+      "source": "general/qms-production-output-testing.html"
+    },
+    {
+      "path": "Content/general/qms-scheduled-test-creation.htm",
+      "title": "Create scheduled quality inspections",
+      "source": "general/qms-scheduled-test-creation.html"
+    },
+    {
+      "path": "Content/general/quick-start-business-central.htm",
+      "title": "Business Central quick starts",
+      "source": "general/quick-start-business-central.html"
+    },
+    {
+      "path": "Content/general/sustainability-certificates.htm",
+      "title": "Sustainability certificates",
+      "source": "general/sustainability-certificates.html"
+    },
+    {
+      "path": "Content/general/sustainability-howto-default.htm",
+      "title": "Default data for sustainability",
+      "source": "general/sustainability-howto-default.html"
+    },
+    {
+      "path": "Content/general/value-chain-howto-transfer.htm",
+      "title": "Sustainability value chain in transfers",
+      "source": "general/value-chain-howto-transfer.html"
+    },
+    {
+      "path": "Content/inventory/inventory-about-item-types.htm",
+      "title": "About item types",
+      "source": "inventory/inventory-about-item-types.html"
+    },
+    {
+      "path": "Content/inventory/inventory-item-variants.htm",
+      "title": "Manage product variants",
+      "source": "inventory/inventory-item-variants.html"
+    },
+    {
+      "path": "Content/inventory/inventory-powerbi-app.htm",
+      "title": "Inventory Power BI app",
+      "source": "inventory/inventory-powerbi-app.html"
+    },
+    {
+      "path": "Content/inventory/inventory-powerbi-inventory-overview.htm",
+      "title": "Inventory overview (Power BI report)",
+      "source": "inventory/inventory-powerbi-inventory-overview.html"
+    },
+    {
+      "path": "Content/inventory/inventory-powerbi-item-availability.htm",
+      "title": "Item availability (Power BI report)",
+      "source": "inventory/inventory-powerbi-item-availability.html"
+    },
+    {
+      "path": "Content/inventory/inventory-valuation-powerbi-inventory-valuation-by-location.htm",
+      "title": "Inventory valuation by location (Power BI report)",
+      "source": "inventory/inventory-valuation-powerbi-inventory-valuation-by-location.html"
+    },
+    {
+      "path": "Content/inventory/inventory-valuation-powerbi-kpis.htm",
+      "title": "Power BI Inventory Valuation app KPIs and measures",
+      "source": "inventory/inventory-valuation-powerbi-kpis.html"
+    },
+    {
+      "path": "Content/payables/payables-how-work-checks.htm",
+      "title": "Make check payments",
+      "source": "payables/payables-how-work-checks.html"
+    },
+    {
+      "path": "Content/production/production-handling-lot-sizes.htm",
+      "title": "Handling Lot Sizes in Production",
+      "source": "production/production-handling-lot-sizes.html"
+    },
+    {
+      "path": "Content/production/production-how-to-create-a-forecast.htm",
+      "title": "Create a demand forecast",
+      "source": "production/production-how-to-create-a-forecast.html"
+    },
+    {
+      "path": "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+      "title": "Flush components according to operation output",
+      "source": "production/production-how-to-flush-components-according-to-operation-output.html"
+    },
+    {
+      "path": "Content/production/production-how-to-view-the-load-on-work-centers.htm",
+      "title": "View the load on work and machine centers",
+      "source": "production/production-how-to-view-the-load-on-work-centers.html"
+    },
+    {
+      "path": "Content/projects/projects-how-manage-budgets.htm",
+      "title": "Manage Project Budgets",
+      "source": "projects/projects-how-manage-budgets.html"
+    },
+    {
+      "path": "Content/projects/projects-how-setup-time-sheets.htm",
+      "title": "Set up time sheets",
+      "source": "projects/projects-how-setup-time-sheets.html"
+    },
+    {
+      "path": "Content/projects/projects-powerbi-app.htm",
+      "title": "Power BI Projects app",
+      "source": "projects/projects-powerbi-app.html"
+    },
+    {
+      "path": "Content/projects/projects-powerbi-project-timeline.htm",
+      "title": "Project timeline (Power BI report)",
+      "source": "projects/projects-powerbi-project-timeline.html"
+    },
+    {
+      "path": "Content/purchasing/purchasing-how-purchase-products-sale.htm",
+      "title": "Purchase items for a sale by creating purchase invoices",
+      "source": "purchasing/purchasing-how-purchase-products-sale.html"
+    },
+    {
+      "path": "Content/purchasing/purchasing-how-register-new-vendors.htm",
+      "title": "Register new vendors",
+      "source": "purchasing/purchasing-how-register-new-vendors.html"
+    },
+    {
+      "path": "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+      "title": "Reconcile payments using automatic application",
+      "source": "receivables/receivables-how-reconcile-payments-auto-application.html"
+    },
+    {
+      "path": "Content/sales/sales-how-sell-products.htm",
+      "title": "Sell products with a customer sales order",
+      "source": "sales/sales-how-sell-products.html"
+    },
+    {
+      "path": "Content/sales/sales-how-setup-salespeople.htm",
+      "title": "Set up and assign salespeople",
+      "source": "sales/sales-how-setup-salespeople.html"
+    },
+    {
+      "path": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "title": "Send Electronic Documents",
+      "source": "sales/sales-how-to-send-electronic-documents.html"
+    },
+    {
+      "path": "Content/sales/sales-powerbi-sales-decomposition.htm",
+      "title": "Sales decomposition (Power BI report)",
+      "source": "sales/sales-powerbi-sales-decomposition.html"
+    },
+    {
+      "path": "Content/sales/sales-suggest-sales-lines-with-copilot.htm",
+      "title": "Suggest lines on sales documents with Copilot (preview)",
+      "source": "sales/sales-suggest-sales-lines-with-copilot.html"
+    },
+    {
+      "path": "Content/service/service-how-to-convert-service-contracts.htm",
+      "title": "Convert service contracts after a VAT rate change",
+      "source": "service/service-how-to-convert-service-contracts.html"
+    },
+    {
+      "path": "Content/service/service-how-to-work-on-service-tasks.htm",
+      "title": "Work on service tasks",
+      "source": "service/service-how-to-work-on-service-tasks.html"
+    },
+    {
+      "path": "Content/ui/ui-accessibility.htm",
+      "title": "Accessibility and keyboard shortcuts",
+      "source": "ui/ui-accessibility.html"
+    },
+    {
+      "path": "Content/ui/ui-extensions-data-replication.htm",
+      "title": "Cloud migration extensions for migrating to Business Central Online",
+      "source": "ui/ui-extensions-data-replication.html"
+    },
+    {
+      "path": "Content/ui/ui-fonts.htm",
+      "title": "Available fonts in Business Central",
+      "source": "ui/ui-fonts.html"
+    },
+    {
+      "path": "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+      "title": "Use Allocation Keys in General Journals",
+      "source": "ui/ui-how-use-allocation-keys-general-journals.html"
+    },
+    {
+      "path": "Content/ui/ui-personalization-locked.htm",
+      "title": "Why a page is locked from personalization",
+      "source": "ui/ui-personalization-locked.html"
+    },
+    {
+      "path": "Content/ui/ui-search-faq.htm",
+      "title": "Tell Me FAQ",
+      "source": "ui/ui-search-faq.html"
+    },
+    {
+      "path": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "title": "Troubleshooting Self-Service Sign-Up",
+      "source": "ui/ui-troubleshoot-self-signup.html"
+    },
+    {
+      "path": "Content/ui/ui-update-report-layouts.htm",
+      "title": "(Obsolete) Update custom report layouts",
+      "source": "ui/ui-update-report-layouts.html"
+    },
+    {
+      "path": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "title": "Assign Default Bins to Items",
+      "source": "warehouse/warehouse-how-to-assign-default-bins-to-items.html"
+    }
+  ],
+  "variables": {},
+  "snippets": [
+    "Content/Resources/Snippets/applies-to-generally-available.flsnp",
+    "Content/Resources/Snippets/if-you-hold-down.flsnp",
+    "Content/Resources/Snippets/you-can-easily-track.flsnp",
+    "Content/Resources/Snippets/find-free-e-learning.flsnp",
+    "Content/Resources/Snippets/click-on-the-link.flsnp",
+    "Content/Resources/Snippets/the-microsoft-privacy-statement.flsnp",
+    "Content/Resources/Snippets/the-report-uses-data.flsnp",
+    "Content/Resources/Snippets/diagnostic-data-all-prompts.flsnp"
+  ],
+  "altDropped": [
+    "Content/across/across-how-publish-web-service.htm|Content/Resources/Images/screenshot.png",
+    "Content/across/across-how-to-view-archived-workflow-step-instances.htm|Content/Resources/Images/screenshot.png",
+    "Content/across/across-how-to-view-archived-workflow-step-instances.htm|Content/Resources/Images/screenshot.png",
+    "Content/across/across-teams-tab.htm|Content/Resources/Images/screenshot.png",
+    "Content/assembly/assembly-how-to-create-blanket-assembly-orders.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-analyze-data-dimension-perspective.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-analyze-actual-versus-budget.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-analyze-actual-versus-budget.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-analyze-actual-versus-budget.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-create-analysis-views-reports.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-create-analysis-views-reports.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-create-analysis-views-reports.htm|Content/Resources/Images/screenshot.png",
+    "Content/bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.htm|Content/Resources/Images/screenshot.png",
+    "Content/fa/fa-how-setup-maintenance.htm|Content/Resources/Images/screenshot.png",
+    "Content/fa/fa-how-setup-maintenance.htm|Content/Resources/Images/screenshot.png",
+    "Content/fa/fa-how-setup-maintenance.htm|Content/Resources/Images/screenshot.png",
+    "Content/finance/finance-how-import-payroll-transactions.htm|Content/Resources/Images/screenshot.png",
+    "Content/finance/finance-how-to-correct-prepayments.htm|Content/Resources/Images/screenshot.png",
+    "Content/finance/finance-how-to-create-prepayment-invoices.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/ad-hoc-analysis-fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/ad-hoc-analysis-fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/ad-hoc-analysis-fa.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/bank-create-bank-deposits.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/bank-create-bank-deposits.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/bank-how-transfer-bank-funds.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/bank-how-transfer-bank-funds.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/intercompany-allocate-costs.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/intercompany-allocate-costs.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/intercompany-allocate-costs.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/qms-lot-blocking-unblocking.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/qms-production-output-testing.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/qms-scheduled-test-creation.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/qms-scheduled-test-creation.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-certificates.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-certificates.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-certificates.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-certificates.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-certificates.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/sustainability-howto-default.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/value-chain-howto-transfer.htm|Content/Resources/Images/screenshot.png",
+    "Content/general/value-chain-howto-transfer.htm|Content/Resources/Images/screenshot.png",
+    "Content/payables/payables-how-work-checks.htm|Content/Resources/Images/screenshot.png",
+    "Content/payables/payables-how-work-checks.htm|Content/Resources/Images/screenshot.png",
+    "Content/payables/payables-how-work-checks.htm|Content/Resources/Images/screenshot.png",
+    "Content/production/production-how-to-create-a-forecast.htm|Content/Resources/Images/screenshot.png",
+    "Content/production/production-how-to-flush-components-according-to-operation-output.htm|Content/Resources/Images/screenshot.png",
+    "Content/production/production-how-to-flush-components-according-to-operation-output.htm|Content/Resources/Images/screenshot.png",
+    "Content/production/production-how-to-flush-components-according-to-operation-output.htm|Content/Resources/Images/screenshot.png",
+    "Content/production/production-how-to-view-the-load-on-work-centers.htm|Content/Resources/Images/screenshot.png",
+    "Content/projects/projects-how-manage-budgets.htm|Content/Resources/Images/screenshot.png",
+    "Content/projects/projects-how-setup-time-sheets.htm|Content/Resources/Images/screenshot.png",
+    "Content/projects/projects-how-setup-time-sheets.htm|Content/Resources/Images/screenshot.png",
+    "Content/projects/projects-how-setup-time-sheets.htm|Content/Resources/Images/screenshot.png",
+    "Content/purchasing/purchasing-how-purchase-products-sale.htm|Content/Resources/Images/screenshot.png",
+    "Content/purchasing/purchasing-how-purchase-products-sale.htm|Content/Resources/Images/screenshot.png",
+    "Content/receivables/receivables-how-reconcile-payments-auto-application.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-how-sell-products.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-how-sell-products.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-how-setup-salespeople.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-how-setup-salespeople.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-how-to-send-electronic-documents.htm|Content/Resources/Images/screenshot.png",
+    "Content/sales/sales-suggest-sales-lines-with-copilot.htm|Content/Resources/Images/screenshot.png",
+    "Content/service/service-how-to-convert-service-contracts.htm|Content/Resources/Images/screenshot.png",
+    "Content/service/service-how-to-convert-service-contracts.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-how-use-allocation-keys-general-journals.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-how-use-allocation-keys-general-journals.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-personalization-locked.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-personalization-locked.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-personalization-locked.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-personalization-locked.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-personalization-locked.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-update-report-layouts.htm|Content/Resources/Images/screenshot.png",
+    "Content/ui/ui-update-report-layouts.htm|Content/Resources/Images/screenshot.png",
+    "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm|Content/Resources/Images/screenshot.png",
+    "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm|Content/Resources/Images/screenshot.png"
+  ],
+  "warnings": []
+}

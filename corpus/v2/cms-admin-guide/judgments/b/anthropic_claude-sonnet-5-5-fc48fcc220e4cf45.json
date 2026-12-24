@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6615,
+    "output": 966,
+    "usd": 0.02289
+  },
+  "answers": [
+    {
+      "item": "3bc306172931e561",
+      "rule": "google:translation/52",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[63]",
+      "start": 158,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'make use of' is ordinary prose that the rule says to replace with 'use'."
+    },
+    {
+      "item": "3bf31d549379b6a8",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[14]",
+      "start": 5,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' in prose should be 'web server' per the word list."
+    },
+    {
+      "item": "3d58c3055c81b82e",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[4]",
+      "start": 36,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host name' in the team's own prose should be 'hostname'."
+    },
+    {
+      "item": "3dcc84b1ebbcb219",
+      "rule": "google:tone/22",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/ol[2]/li[2]",
+      "start": 9,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Exclamation point in the team's own tutorial prose, which the rule discourages."
+    },
+    {
+      "item": "3ecc515024326e79",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[6]",
+      "start": 99,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in prose where the rule says to avoid it."
+    },
+    {
+      "item": "3ef596e5c9b5004e",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 8,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced hyphen between words in a list, matching the rule's forbidden pattern; it is documentation prose, not a literal."
+    },
+    {
+      "item": "3fde9e52daf1b4c9",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[12]/tbody[1]/tr[3]/td[2]",
+      "start": 56,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in a configuration option description is the team's own prose."
+    },
+    {
+      "item": "407f1bd1bc849736",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/p[4]",
+      "start": 15,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin Panel' here is the name of the Admin Panel plugin, a product name."
+    },
+    {
+      "item": "40892e487b2bf418",
+      "rule": "structure:HardCoded",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/h2[4]",
+      "start": 18,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL typed in a heading is a literal URL, which the rule says should be a variable in white-label docs."
+    },
+    {
+      "item": "40c4ac4d82c84c6e",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[9]",
+      "start": 57,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose and should be deleted."
+    },
+    {
+      "item": "411117d07fd33168",
+      "rule": "google:headings/32",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Hiding the Home Route' starts with an -ing form that the rule targets."
+    },
+    {
+      "item": "41e2ab7cd843bf86",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[2]",
+      "start": 165,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in prose and should be 'for example,'."
+    },
+    {
+      "item": "423cd9251e7c9dfb",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[13]",
+      "start": 194,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "4261341b078eac87",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 79,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Admin panel' is used as a generic term for the admin page, which the rule says to replace with the product label."
+    },
+    {
+      "item": "426cb7e9fc2892c2",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' is lowercase in prose, where the rule requires 'Markdown'."
+    },
+    {
+      "item": "42a6395f1056dfc3",
+      "rule": "company:plain-language/10",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'This link' starts a sentence that describes the link, not link text that says where it goes; it is not a call to click a link, and this use differs from the rule's concern."
+    },
+    {
+      "item": "42ed1023b08d0041",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[16]",
+      "start": 4,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-active' is a hyphenated -ly adverb and is not in the exceptions."
+    },
+    {
+      "item": "438eadf788530fc3",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[17]",
+      "start": 11,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in the team's own prose, which the rule discourages."
+    }
+  ]
+}

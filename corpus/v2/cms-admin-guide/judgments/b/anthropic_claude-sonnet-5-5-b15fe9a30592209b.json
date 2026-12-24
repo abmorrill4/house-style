@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7030,
+    "output": 1079,
+    "usd": 0.02485
+  },
+  "answers": [
+    {
+      "item": "1952fa792002592e",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[2]",
+      "start": 66,
+      "end": 77,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The text names the 'Admin panel' as the error location, which looks like a product page label, and the rule itself says to use the product's label; the guide's own wording is unclear, so it can't be settled."
+    },
+    {
+      "item": "19648cdeb0cb324d",
+      "rule": "company:plain-language/1",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[9]",
+      "start": 133,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' is ordinary prose that the plain-words rule covers, and 'used' fits."
+    },
+    {
+      "item": "1999d1b6f4f36e55",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[9]",
+      "start": 103,
+      "end": 116,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' here refers to a date value in a publish_date setting, not a promise about the product's future plans, so the rule's purpose doesn't apply."
+    },
+    {
+      "item": "19d1d9ed7b9607a5",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h5[24]",
+      "start": 0,
+      "end": 7,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The h5 'Result:' follows an h4 or h2 in places, but this one comes after the h4 'html'-style sections; in the Audio Actions section an h5 follows an h2, skipping levels; here it follows a code block under an unclear parent, so the context is ambiguous."
+    },
+    {
+      "item": "1a0c5cd2f68dc3f2",
+      "rule": "google:word-list/727",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[14]",
+      "start": 225,
+      "end": 228,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten as 'in' or 'through'."
+    },
+    {
+      "item": "1adb65bf696ca7ae",
+      "rule": "google:word-list/296",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[23]",
+      "start": 94,
+      "end": 105,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' starts a sentence in the team's own prose, which matches the avoided pattern."
+    },
+    {
+      "item": "1b4347b5c2dfa26e",
+      "rule": "google:tone/22",
+      "file": "Content/basics/getting-help.htm",
+      "block": "/html/body/p[6]",
+      "start": 200,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a sentence in the team's own prose, which the rule discourages."
+    },
+    {
+      "item": "1c627a604a103b37",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[67]",
+      "start": 12,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' is the team's own wording about a mouse pointer and the rule applies."
+    },
+    {
+      "item": "1cb73c130a162d8a",
+      "rule": "company:plain-language/2",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[42]",
+      "start": 165,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' is in ordinary prose and can be replaced with 'to'."
+    },
+    {
+      "item": "1d1bfc48b718e982",
+      "rule": "google:pluralization/18",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/thead[1]/tr[1]/th[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Role(s)' is a table header in the team's own text and matches the parenthetical plural pattern."
+    },
+    {
+      "item": "1d35e478262897be",
+      "rule": "google:dashes/3",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[150]",
+      "start": 60,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it in the team's own note, which breaks the closed-up rule."
+    },
+    {
+      "item": "1d587c3d9108e6b8",
+      "rule": "google:word-list/727",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[21]",
+      "start": 211,
+      "end": 214,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is in the team's own prose and can be rewritten as 'by using' or 'with'."
+    },
+    {
+      "item": "1d7e3170c349781c",
+      "rule": "google:translation/52",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[21]",
+      "start": 163,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'make use of' is in the team's own prose and can become 'use'."
+    },
+    {
+      "item": "1ecf3b667ac5ef30",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[4]",
+      "start": 197,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is in the team's own prose and can be replaced with 'want'."
+    },
+    {
+      "item": "1f0913e7caac2199",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[22]",
+      "start": 211,
+      "end": 219,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is a vague adverb in the team's own prose, which the rule covers."
+    },
+    {
+      "item": "1f3516ebd91ced70",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h5 headings come right after an h3 'Link Attributes', skipping h4."
+    },
+    {
+      "item": "1f444238ccd45192",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[9]",
+      "start": 78,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "201c8d2b563525d0",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[3]",
+      "start": 255,
+      "end": 262,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own prose and can be deleted."
+    }
+  ]
+}

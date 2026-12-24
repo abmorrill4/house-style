@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Outbound warehouse processes</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Outbound warehouse processes</h1>
+        <p>Outbound processes in warehouses start when you release a source document to take items out of a warehouse location. For example, either to ship the items somewhere or to move them to another company location. You can ship physical and noninventory items. To learn more about receiving noninventory items, go to <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-outbound-warehouse-flow#post-noninventory-items">Post noninventory items</a>.</p>
+        <p>In principle, the process of shipping outbound orders consists of two activities:</p>
+        <ul>
+            <li>Picking items from the shelves.</li>
+            <li>Shipping items out of the warehouse.</li>
+        </ul>
+        <p>The source documents for outbound warehouse flow are:</p>
+        <ul>
+            <li>Sales order</li>
+            <li>Outbound transfer order</li>
+            <li>Purchase return order</li>
+            <li>Service order</li>
+        </ul>
+        <p class="note">Production and assembly orders with component needs also represent outbound source documents. Production and assembly orders are a little different because they're typically internal processes that don't involve shipping. Instead, they're used to put-away produced items or move the components needed to assemble an item to an assembly area. Learn more about these processes at <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-internal-warehouse-flows">Design Details: Internal Warehouse Flows</a>.</p>
+        <p>In Business Central, you pick and ship items using one of four methods, as described in the following table.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th>Outbound Process</th>
+                    <th>Require Pick</th>
+                    <th>Require Shipment</th>
+                    <th>Complexity Level (Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-warehouse-management">Warehouse Management Overview</a>)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A</td>
+                    <td>Post the pick and shipment from the order line</td>
+                    <td />
+                    <td />
+                    <td>No dedicated warehouse activity.</td>
+                </tr>
+                <tr>
+                    <td>B</td>
+                    <td>Post the pick and shipment from an inventory pick document</td>
+                    <td>Turned on</td>
+                    <td />
+                    <td>Basic: Order-by-order.</td>
+                </tr>
+                <tr>
+                    <td>C</td>
+                    <td>Post the pick and shipment from a warehouse shipment document</td>
+                    <td />
+                    <td>Turned on</td>
+                    <td>Basic: Consolidated receive/ship posting for multiple orders.</td>
+                </tr>
+                <tr>
+                    <td>D</td>
+                    <td>Post the pick from a warehouse pick document, and post the shipment from a warehouse shipment document</td>
+                    <td>Turned on</td>
+                    <td>Turned on</td>
+                    <td>Advanced</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>The approach to choose depends on your warehouse practices and level of organizational complexity. The following are some examples that might help you decide.</p>
+        <ul>
+            <li>In an order-by-order environment with straightforward processes and a simple bin structure, method A, picking and shipping from the order line is appropriate.</li>
+            <li>If items for an order line come from more than one bin, or if warehouse workers can't work with order documents, the use of separate pick documents is appropriate, method B.</li>
+            <li>If picking and shipping involves multiple orders and requires greater control and overview, you might choose methods C and D to separate the picking and shipping tasks.</li>
+        </ul>
+        <p>In methods A, B, and C, picking and shipping activities are combined in one step when posting the document as shipped. In method D, you first register the pick, and then post the shipment later from a different document.</p>
+        <p class="note">Although warehouse picks and inventory picks sound similar, they're different documents, and they're used in different processes.</p>
+        <ul>
+            <li>The inventory pick used in method B, together with registering picking information, also posts the shipment of the source document.</li>
+            <li>The warehouse pick used in method D can't be posted and only registers the pick. The registration makes the items available for the warehouse shipment but doesn't post the shipment. In the outbound flow, the warehouse pick requires a warehouse shipment.</li>
+        </ul>
+        <h2>No dedicated warehouse activity</h2>
+        <p>The following articles provide information about how to process receipts for source documents if you don't use dedicated warehouse activities.</p>
+        <ul>
+            <li><MadCap:xref href="../sales/sales-how-sell-products.htm">Sell Product</MadCap:xref></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-transfer-between-locations">Transfer Orders</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-process-purchase-returns-cancellations">Process Purchase Returns or Cancellations</a></li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/service-how-to-create-service-orders">Create Service Orders</a></li>
+        </ul>
+        <h2>Basic warehouse configurations</h2>
+        <p>The following diagram illustrates the outbound warehouse processes for different types of documents in basic warehouse configurations. The numbers in the diagram correspond with the steps in the sections following the diagram.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Shows the steps in a basic outbound flow in a warehouse." /></p>
+        <h3>1: Release a source document in a basic configuration</h3>
+        <p>When you use the <b>Release</b> action on a source document, such as a sales or transfer order, the items on the document are ready to be handled in the warehouse. For example, picked and put in the bin specified on the document. Alternatively, you can create inventory pick documents for individual lines on orders, in a push fashion, based on specified bins and quantities to handle.</p>
+        <h3>2: Create an inventory pick</h3>
+        <p>On the <b>Inventory Pick</b> page, the warehouse worker retrieves, in a pull fashion, the source document lines. Alternatively, the inventory pick lines are already created, in a push fashion, by the user who is responsible for the source document.</p>
+        <h3>3: Post an inventory pick</h3>
+        <p>On each line for items that you picked or moved, partially or fully, fill in the <b>Qty. to Handle</b> field, and then post the inventory pick. The system posts source documents related to the inventory pick as shipped or consumed.</p>
+        <p>For inventory picks, negative item ledger entries are created, warehouse entries are created, and the pick request is deleted, if fully handled. For example, the <b>Quantity Shipped</b> field on the outbound source document line is updated. A posted shipment document is created that reflects the sales order, for example, and the shipped items.</p>
+        <h2>Advanced warehouse configurations</h2>
+        <p>The following diagram illustrates the outbound warehouse processes for different types of documents in advanced warehouse configurations. The numbers in the diagram correspond with the steps in the sections following the diagram.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Shows the steps in an advanced outbound warehouse flow." /></p>
+        <h3>1: Release a source document in an advanced configuration</h3>
+        <p>Releasing a source document in advanced configurations does the same thing as for basic configurations. The items become available for handling in the warehouse. For example, they can be included in a shipment.</p>
+        <h3>2: Create a warehouse shipment</h3>
+        <p>On the <b>Warehouse Shipment</b> page, get the lines from the released source document. You can combine lines from several source documents in one warehouse shipment.</p>
+        <h3>3: Create a warehouse pick</h3>
+        <p>On the <b>Warehouse Shipment</b> page, create warehouse pick activities for warehouse shipments in one of two ways:</p>
+        <ul>
+            <li>In a push fashion, where you use the <b>Create Pick</b> action. Select the lines to pick and prepare the picks by specifying, for example, which bins to take from and place in, and how many units to handle. The bins can be predefined for the warehouse location or resource.</li>
+            <li>In a pull fashion, where you use the <b>Release</b> action. On the <b>Pick Worksheet</b> page, warehouse workers can use the <b>Get Warehouse Documents</b> action to get their assigned picks. When the warehouse picks are fully registered, the lines in the <b>Pick Worksheet</b> are deleted.</li>
+        </ul>
+        <h3>4: Register a warehouse pick</h3>
+        <p>On the <b>Warehouse Pick</b> page, enter the full or partial quantity that you picked in the <b>Qty. to Handle</b> field, and then register the pick.</p>
+        <p>Warehouse entries are created, and the warehouse pick lines are deleted if the full quantity was picked. The warehouse pick document remains open until the full quantity of the warehouse shipment is registered. The <b>Qty. Picked</b> field on the warehouse shipment lines is updated accordingly.</p>
+        <h3>5: Post the warehouse shipment</h3>
+        <p>When all items on the warehouse shipment document are registered as picked, the warehouse worker posts the shipment. Posting updates the item ledger entries to reflect the reduction in inventory. For example, the <b>Quantity Shipped</b> field on the outbound source document line is updated.</p>
+        <h2>Post noninventory items</h2>
+        <p>Warehouse employees can ship and receive non-inventory items along with physical goods on sales and purchase orders. Non-inventory items are intangibles, such as insurance or extra costs.</p>
+        <p>Sales and purchase orders often have various types of things on their lines. For example, orders might include general ledger items, accounts, and fixed assets. If you use warehouse documents to handle physical items, you can also post some types of non-inventory items. The following are examples of warehouse documents:</p>
+        <ul>
+            <li>Inventory put-aways</li>
+            <li>Warehouse receipts</li>
+            <li>Inventory picks</li>
+            <li>Warehouse shipments</li>
+        </ul>
+        <p>To enable warehouse workers to ship and receive non-inventory items, fill in the <b>Auto Post Non-Invt. via Whse.</b> field on the <b>Sales &amp; Receivables Setup</b> and <b>Purchases &amp; Payables Setup</b> pages. The field provides the following options:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>None</td>
+                    <td>Do not ship or receive non-inventory items.</td>
+                </tr>
+                <tr>
+                    <td>Attached/Assigned</td>
+                    <td>Post item charges and other non-inventory item lines that are assigned or attached to physical items. To attach non-inventory lines to physical items, use the <b>Attach to inventory line</b> action.</td>
+                </tr>
+                <tr>
+                    <td>All</td>
+                    <td>Post all non-inventory lines on the source document as soon as at least one item is posted by the warehouse document.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="note">The <b>Complete</b> option in the <b>Shipping Advice</b> field of the sales order has priority over the selection in the <b>Auto Post Non-Invt. via Whse.</b> field on the <b>Sales &amp; Receivables Setup</b> page.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/design-details-warehouse-management">Warehouse Management</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

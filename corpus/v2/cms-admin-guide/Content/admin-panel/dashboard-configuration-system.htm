@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Configuration (System)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Configuration (System)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>The <b>Configuration</b> page gives you access to your site's <b>System</b> and <b>Site</b> configuration settings. Additionally, you can view a breakdown of your server's properties in a number of areas including PHP, server environment, and other various components that determine how your site operates.</p>
+        <p class="caution">The Configuration requires an <code>access.admin.super</code> or <code>access.admin.configuration</code> access level.</p>
+        <p>The <b>System</b> tab enables you to customize the settings found in the <code>/user/config/system.yaml</code> file. These settings affect how many of the primary system-related features of Grav operate. The site's home page, caching settings, and more can be configured here.</p>
+        <p>These settings are separated into several sections, each focusing on a specific aspect of Grav's operation.</p>
+        <p>Below is a breakdown of the different configuration sections that appear in the <b>System</b> tab.</p>
+        <h3>Content</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section is where you set the basic properties of content handling for your site. The home page, default theme, and various other content display options are set here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Home Page</b></td>
+                    <td>Select the page you wish to have appear as the home page for your site.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Theme</b></td>
+                    <td>Sets the primary default theme used in your site.</td>
+                </tr>
+                <tr>
+                    <td><b>Process</b></td>
+                    <td>Control how pages are processed. Can be set per-page rather than globally.</td>
+                </tr>
+                <tr>
+                    <td><b>Timezone</b></td>
+                    <td>Override the server's default timezone.</td>
+                </tr>
+                <tr>
+                    <td><b>Short Date Format</b></td>
+                    <td>Set the short date format that can be used by themes.</td>
+                </tr>
+                <tr>
+                    <td><b>Long Date Format</b></td>
+                    <td>Set the long date format that can be used by themes.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Ordering</b></td>
+                    <td>Pages in a list will render using this order unless it is overridden.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Order Direction</b></td>
+                    <td>The direction of pages in a list.</td>
+                </tr>
+                <tr>
+                    <td><b>Default Page Count</b></td>
+                    <td>Default maximum pages count in a list.</td>
+                </tr>
+                <tr>
+                    <td><b>Date-based Publishing</b></td>
+                    <td>Automatically (un)publish posts based on their date.</td>
+                </tr>
+                <tr>
+                    <td><b>Events</b></td>
+                    <td>Enable or Disable specific events. Disabling these can break plugins.</td>
+                </tr>
+                <tr>
+                    <td><b>Redirect Default Route</b></td>
+                    <td>Automatically redirect to a page's default route.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Languages</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Multilanguage features are set in this section.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Supported</b></td>
+                    <td>Comma separated list of 2-letter language codes (for example 'en,fr,de').</td>
+                </tr>
+                <tr>
+                    <td><b>Translations Enabled</b></td>
+                    <td>Support translations in Grav, plugins and extensions.</td>
+                </tr>
+                <tr>
+                    <td><b>Translations Fallback</b></td>
+                    <td>Fallback through supported translations if active language doesn't exist.</td>
+                </tr>
+                <tr>
+                    <td><b>Active Language in Section</b></td>
+                    <td>Store the active language in the session.</td>
+                </tr>
+                <tr>
+                    <td><b>Home Redirect Include Language</b></td>
+                    <td>Include language in home redirect (/en).</td>
+                </tr>
+                <tr>
+                    <td><b>Home Redirect Include Route</b></td>
+                    <td>Home redirect include route.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>HTTP Headers</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>HTTP header options can be set in this section. This is useful for browser-based caching and optimization.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Expires</b></td>
+                    <td>Sets the expires header. The value is in seconds.</td>
+                </tr>
+                <tr>
+                    <td><b>Last Modified</b></td>
+                    <td>Sets the last modified header that can help optimize proxy and browser caching.</td>
+                </tr>
+                <tr>
+                    <td><b>ETag</b></td>
+                    <td>Sets the etag header to help identify when a page has been modified.</td>
+                </tr>
+                <tr>
+                    <td><b>Vary Accept Encoding</b></td>
+                    <td>Sets the <i>Vary: Accept Encoding</i> header to help with proxy and CDN caching.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Markdown</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Markdown makes up the bulk of Grav's page content. This section gives you options to enable Markdown Extra, as well as to set how Grav handles Markdown.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Markdown Extra</b></td>
+                    <td>Enable default support for <a href="https://michelf.ca/projects/php-markdown/extra/">Markdown Extra</a>.</td>
+                </tr>
+                <tr>
+                    <td><b>Auto Line Breaks</b></td>
+                    <td>Enable support for automatic line breaks in markdown.</td>
+                </tr>
+                <tr>
+                    <td><b>Auto URL Links</b></td>
+                    <td>Enable automatic conversion of URLs into HTML hyperlinks.</td>
+                </tr>
+                <tr>
+                    <td><b>Escape Markup</b></td>
+                    <td>Escape markup tags into HTML entities.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Caching</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Grav's integrated caching feature helps make it one of the fastest flat-file CMS options out there. You can configure your site's primary caching functions in this section.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Caching</b></td>
+                    <td>Global ON/OFF switch to enable/disable Grav caching.</td>
+                </tr>
+                <tr>
+                    <td><b>Cache Check Method</b></td>
+                    <td>Sets the cache check method. The options are <b>File</b>, <b>Folder</b>, and <b>None</b>.</td>
+                </tr>
+                <tr>
+                    <td><b>Cache Driver</b></td>
+                    <td>Choose which cache driver Grav should use. 'Auto Detect' attempts to find the best for you.</td>
+                </tr>
+                <tr>
+                    <td><b>Cache Prefix</b></td>
+                    <td>An identifier for part of the Grav key. Don't change unless you know what you're doing.</td>
+                </tr>
+                <tr>
+                    <td><b>Lifetime</b></td>
+                    <td>Sets the cache lifetime in seconds. 0 = infinite.</td>
+                </tr>
+                <tr>
+                    <td><b>Gzip Compression</b></td>
+                    <td>Enable GZip compression of the Grav page for increased performance.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Twig Templating</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section focuses on Grav's Twig templating feature. You can set Twig caching, debug, and change detection settings here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Twig Caching</b></td>
+                    <td>Control the Twig caching mechanism. Leave this enabled for best performance.</td>
+                </tr>
+                <tr>
+                    <td><b>Twig Debug</b></td>
+                    <td>Allows the option of not loading the Twig Debugger extension.</td>
+                </tr>
+                <tr>
+                    <td><b>Detect Changes</b></td>
+                    <td>Twig will automatically recompile the Twig cache if it detects any changes in Twig templates.</td>
+                </tr>
+                <tr>
+                    <td><b>Autoescape Variables</b></td>
+                    <td>Autoescapes all variables. This will break your site most likely.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Assets</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section deals with assets handling, including CSS and JavaScript assets.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>CSS Pipeline</b></td>
+                    <td>The CSS pipeline is the unification of multiple CSS resources into one file.</td>
+                </tr>
+                <tr>
+                    <td><b>CSS Minify</b></td>
+                    <td>Minify the CSS during pipelining.</td>
+                </tr>
+                <tr>
+                    <td><b>CSS Minify Windows Override</b></td>
+                    <td>Minify Override for Windows platforms. False by default due to ThreadStackSize.</td>
+                </tr>
+                <tr>
+                    <td><b>CSS Rewrite</b></td>
+                    <td>Rewrite any CSS relative URLs during pipelining.</td>
+                </tr>
+                <tr>
+                    <td><b>JavaScript Pipeline</b></td>
+                    <td>The JS pipeline is the unification of multiple JS resources into one file.</td>
+                </tr>
+                <tr>
+                    <td><b>JavaScript Minify</b></td>
+                    <td>Minify the JS during pipelining.</td>
+                </tr>
+                <tr>
+                    <td><b>Enable Timestamps on Assets</b></td>
+                    <td>Enable asset timestamps.</td>
+                </tr>
+                <tr>
+                    <td><b>Collections</b></td>
+                    <td>Add individual asset collections.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Error Handler</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>You can set how Grav handles error reporting and display here. This is a useful tool to have during site development.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Display Error</b></td>
+                    <td>Display full backtrace-style error page.</td>
+                </tr>
+                <tr>
+                    <td><b>Log Errors</b></td>
+                    <td>Log errors to /logs folder.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Debugger</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>Like error handling, Grav's integrated debugging tools give you the ability to locate and troubleshoot issues. This is especially useful during development.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Debugger</b></td>
+                    <td>Enable Grav debugger and following settings.</td>
+                </tr>
+                <tr>
+                    <td><b>Debug Twig</b></td>
+                    <td>Enable debugging of Twig templates.</td>
+                </tr>
+                <tr>
+                    <td><b>Shutdown Close Connection</b></td>
+                    <td>Close the connection before calling onShutdown(). false for debugging.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Media</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section determines how Grav handles media content. Image quality and other media handling options are configured here.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Default Image Quality</b></td>
+                    <td>Default image quality to use when resampling or caching images (85%).</td>
+                </tr>
+                <tr>
+                    <td><b>Cache All Images</b></td>
+                    <td>Run all images through Grav's cache system even if they have no media manipulations.</td>
+                </tr>
+                <tr>
+                    <td><b>Image Debug Watermark</b></td>
+                    <td>Show an overlay over images indicating the pixel depth of the image when working with Retina for example.</td>
+                </tr>
+                <tr>
+                    <td><b>Enable Timestamps on Media</b></td>
+                    <td>Appends a timestamp based on last modified date to each media item.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="caution">Caching images that have already been optimised (outside of Grav) could result in the output file being a much larger filesize than the original. This is due to a bug in the Gregwar image library and not directly related to Grav (see this <a href="https://github.com/Gregwar/Image/issues/115">open issue</a> for more information). The alternative is to set "Cache All Images" to No</p>
+        <h3>Session</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section gives you the ability to enable session support, set timeout limits, and the name of the session cookie used to handle this information.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Enable</b></td>
+                    <td>Enable session support within Grav.</td>
+                </tr>
+                <tr>
+                    <td><b>Timeout</b></td>
+                    <td>Sets the session timeout in seconds.</td>
+                </tr>
+                <tr>
+                    <td><b>Name</b></td>
+                    <td>An identifier used to form the name of the session cookie. Use alphanumeric, dashes or underscores only. Do not use dots in the session name</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Advanced</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Configuration" /></p>
+        <p>This section contains advanced system options.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Absolute URLs</b></td>
+                    <td>Absolute or relative URLs for <code>base_url</code>.</td>
+                </tr>
+                <tr>
+                    <td><b>Parameter Separator</b></td>
+                    <td>Separater for passed parameters that can be changed for Apache on Windows.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

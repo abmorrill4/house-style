@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7839,
+    "output": 938,
+    "usd": 0.025058
+  },
+  "answers": [
+    {
+      "item": "103b9cc19ec98485",
+      "rule": "company:plain-language/5",
+      "file": "Content/ui/ui-search-faq.htm",
+      "block": "/html/body/p[10]",
+      "start": 16,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "1056d7c81b1b9ef6",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/production/production-handling-lot-sizes.htm",
+      "block": "/html/body/p[6]",
+      "start": 206,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in ordinary prose is what the rule targets."
+    },
+    {
+      "item": "11d2f40b83de6261",
+      "rule": "google:slashes/8",
+      "file": "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+      "block": "/html/body/p[7]",
+      "start": 574,
+      "end": 580,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "12b728438d13c0e7",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 139,
+      "end": 148,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'turn the Post as Lump Sum toggle on' uses toggle as a noun for the UI control, and the pattern about the verb 'toggle' doesn't apply; the match is only on 'toggle on'."
+    },
+    {
+      "item": "13176295a6330b4b",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the flag is valid."
+    },
+    {
+      "item": "132d0c61e4299634",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[20]",
+      "start": 290,
+      "end": 297,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose."
+    },
+    {
+      "item": "148f76d6770a80f7",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[2]",
+      "start": 80,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used in ordinary prose and is implied, so it can be removed or rewritten."
+    },
+    {
+      "item": "157b6c551edddde0",
+      "rule": "structure:HardCoded",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[1]",
+      "start": 33,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The email address is an obvious placeholder example, not contact information; the rule is about real contact details in white-label docs, so it doesn't apply."
+    },
+    {
+      "item": "1593d9eb0b712fec",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 44,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used in the team's own instruction and the rule says to use 'Point to'."
+    },
+    {
+      "item": "1a95ac2aebe71532",
+      "rule": "google:word-list/46",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/p[4]",
+      "start": 115,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' appears in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "1ca414d6daae57ca",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/p[1]",
+      "start": 70,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in ordinary prose is what the rule targets."
+    },
+    {
+      "item": "1d9e0f48c5b97340",
+      "rule": "company:plain-language/4",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[2]",
+      "start": 455,
+      "end": 466,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'are able to' in the team's prose should be 'can'."
+    },
+    {
+      "item": "1e8670b07df3bee1",
+      "rule": "company:claims/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/h3[17]",
+      "start": 13,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'free of charge' in a heading makes a pricing statement, so the rule applies even though it's a question."
+    },
+    {
+      "item": "232c21792c435e52",
+      "rule": "google:word-list/46",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/p[5]",
+      "start": 474,
+      "end": 483,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' appears in the team's own prose in a note."
+    },
+    {
+      "item": "24bb5d25d59bf849",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/ul[7]/li[4]",
+      "start": 5,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in ordinary prose is what the rule targets."
+    },
+    {
+      "item": "257a17347dbd1f38",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "25edcf756ba08fc5",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "27054abcd1d05bd4",
+      "rule": "google:translation/51",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/p[5]",
+      "start": 33,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is in the team's own prose and can be replaced by 'many' or 'some'."
+    }
+  ]
+}

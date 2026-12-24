@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7327,
+    "output": 1392,
+    "usd": 0.057148
+  },
+  "answers": [
+    {
+      "item": "4e33d92f4ac626d2",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 205,
+      "end": 216,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler in the team's own instructional sentence and can be deleted."
+    },
+    {
+      "item": "4ec3b11d9d27fa72",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[4]/li[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "4edff57226bf66e6",
+      "rule": "google:dates-times/31",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/p[31]",
+      "start": 85,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A full date sits mid-sentence with no comma after the year, the construction the rule targets."
+    },
+    {
+      "item": "4ef0490647db3f5f",
+      "rule": "google:word-list/297",
+      "file": "Content/testing/plugins-in-tests.htm",
+      "block": "/html/body/ul[5]/li[3]",
+      "start": 77,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' appears in the team's own prose, which is exactly what the rule bans."
+    },
+    {
+      "item": "50598fc36546514d",
+      "rule": "google:headings/32",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'the', which the rule targets."
+    },
+    {
+      "item": "507b9b8a7e80cf8b",
+      "rule": "google:word-list/296",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 34,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used in the team's own prose without a following comma, matching the rule's target."
+    },
+    {
+      "item": "509276f0cb689128",
+      "rule": "google:word-list/155",
+      "file": "Content/packages-and-plugins/favorites.htm",
+      "block": "/html/body/p[6]",
+      "start": 35,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is comprised of' is the team's own wording, and the rule asks to rewrite it."
+    },
+    {
+      "item": "5279673a116700f8",
+      "rule": "google:word-list/134",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 89,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in a procedure step should be 'click'."
+    },
+    {
+      "item": "535457699c98f9bd",
+      "rule": "google:word-list/296",
+      "file": "Content/testing/testing-plugins.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in the parenthetical is the team's own prose, which the rule covers."
+    },
+    {
+      "item": "540d71eeb9c8ef82",
+      "rule": "google:word-list/39",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/p[11]",
+      "start": 292,
+      "end": 305,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's note should be 'lets you'."
+    },
+    {
+      "item": "5459d65c7ec75f7e",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[2]/dd[4]/p[1]",
+      "start": 277,
+      "end": 288,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence in explanatory prose."
+    },
+    {
+      "item": "549db14202dc9e37",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/ol[2]/li[4]",
+      "start": 128,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-relative wording that the rule asks to remove."
+    },
+    {
+      "item": "55f41183741b9898",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[5]/li[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot image lacks alt text."
+    },
+    {
+      "item": "5664d67d7aeb5e33",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[108]",
+      "start": 202,
+      "end": 211,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle on' describes the control rather than the user's action, as the rule warns."
+    },
+    {
+      "item": "57098314dfd7de26",
+      "rule": "google:pluralization/18",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[4]/dd[3]",
+      "start": 66,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'implementations(s)' is a plural in parentheses in the team's definition."
+    },
+    {
+      "item": "574b9257e5c20616",
+      "rule": "google:headings/32",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing verb followed by 'a'."
+    },
+    {
+      "item": "575c20ece4b43254",
+      "rule": "google:pluralization/18",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/table[1]/thead[1]/tr[1]/th[2]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'widget(s)' in the team's table header is a plural in parentheses."
+    },
+    {
+      "item": "57bd04405f1e05ab",
+      "rule": "google:slashes/8",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[8]",
+      "start": 59,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own answer text, which the rule covers."
+    }
+  ]
+}

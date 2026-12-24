@@ -1,0 +1,564 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Media</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Media</h1>
+        <p>When creating content in <b>Grav</b>, you often need to display different types of media like <b>images</b>, <b>videos</b>, and various other <b>files</b>. These files are automatically found and processed by Grav and are made available to use by any page.</p>
+        <p>This is particularly handy because you can then use the built-in functionality of the page to leverage thumbnails, access metadata and modify the media dynamically (e.g. resizing images, setting the display size for videos, etc.) as you need them.</p>
+        <p>Grav uses a <b>smart-caching</b> system that automatically creates in-cache copies of the dynamically generated media when necessary. This way all subsequent requests can use the cached version instead of having to generate the media all over again.</p>
+        <h2>Supported Media Files</h2>
+        <p>The following media file types are supported natively by Grav. Additional support for media files and streaming embeds may be added via plugins.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Media Type</th>
+                    <th>File Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Image</td>
+                    <td>jpg, jpeg, png</td>
+                </tr>
+                <tr>
+                    <td>Audio</td>
+                    <td>mp3, wav, wma, ogg, m4a, aiff, aif</td>
+                </tr>
+                <tr>
+                    <td>Animated image</td>
+                    <td>gif</td>
+                </tr>
+                <tr>
+                    <td>Vectorized image</td>
+                    <td>svg</td>
+                </tr>
+                <tr>
+                    <td>Video</td>
+                    <td>mp4, mov, m4v, swf, flv, webm, ogv</td>
+                </tr>
+                <tr>
+                    <td>Data / Information</td>
+                    <td>txt, doc, docx, html, htm, pdf, zip, gz, 7z, tar, css, js, json, xml, xls, xlt, xlm, xlsm, xld, xla, xlc, xlw, xll, ppt, pps, rtf, bmp, tiff, mpeg, mpg, mpe, avi, wmv</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>A full list of supported mimetypes can be found in the <code>system/config/media.yaml</code> file. If there is a mimetype that is not currently supported, you can simply create your own <code>user/config/media.yaml</code> and add it in there. Just ensure you follow the same format as the original <code>system</code> file. The simplest approach is to copy the whole original file and make your edits.</p>
+        <h2>Where to put your media files</h2>
+        <p>Usually you'll use a media file within a page, so just put the file in the page folder, and you can reference it in the Markdown of the page, for example:</p>
+        <pre class="language-markdown">![my image](image.jpg)</pre>
+        <p>If you want to put all your images in a single folder, you can put them in a <code>user/pages/images</code> folder. That way, in Twig, you can reach them via</p>
+        <pre class="language-twig">{% set my_image = page.find('/images').media['my-image.jpg'] %}</pre>
+        <p>and also you can find them easily via markdown and perform operations on them:</p>
+        <pre class="language-markdown">![my image](/17/images/my-image.jpg?cropResize=300,300)</pre>
+        <p>Alternatively you can put them in your theme, as that is easily accessible via CSS references or from a markdown file by using <code>theme://</code> stream:</p>
+        <pre class="language-markdown">![my image](theme://images/theme-image.jpg)</pre>
+        <p>Another option is <code>user/images</code>, where you can use <code>image://</code> stream to access them:</p>
+        <pre class="language-markdown">![my image](image://my-image.jpg)</pre>
+        <p>You can actually use any stream including any folder inside <code>user/</code> via the <code>user://</code> stream:</p>
+        <pre class="language-markdown">![my image](user://themes/mytheme/images/my-image.jpg)</pre>
+        <p>You can also do these same kinds of things using the Twig <code>Media</code> object:</p>
+        <pre class="language-twig">{{ media['user://themes/mytheme/images/my-image.jpg'].html()|raw }}</pre>
+        <p class="tip">Grav has an <code>/images</code> folder. Do not put your own images in that folder, as it hosts Grav auto-generated, cached images.</p>
+        <p>You may also want to put all the media files into their own folder, so that they can all be accessed at one go. For instance you might want to keep all your MP3 files in a folder <code>user/pages/mp3s</code> (not visible) and put the name of the MP3 file associated with a particular page in a header field called <code>thistrack</code>. If you then wish to access the file for a particular page and play it using the HTML5 audio element, you will need code like this:</p>
+        <pre class="language-twig">&lt;audio controls&gt;
+  &lt;source src="{{ page.find('/mp3s').media[page.header.thistrack~'.mp3']|e }}"&gt;
+&lt;/audio&gt;</pre>
+        <h2>Display modes</h2>
+        <p>Grav provides a few different display modes for every kind of media object.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mode</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>source</td>
+                    <td>Visual representation of the media itself, i.e. the actual image, video or file</td>
+                </tr>
+                <tr>
+                    <td>text</td>
+                    <td>Textual representation of the media</td>
+                </tr>
+                <tr>
+                    <td>thumbnail</td>
+                    <td>The thumbnail image for this media object</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="tip"><b>Data / Information</b> type media do not support <code>source</code> mode, they will default to <code>text</code> mode if another mode is not explicitly chosen.</p>
+        <h2>Thumbnail Location</h2>
+        <p>There are three locations Grav will look for your thumbnail.</p>
+        <ol>
+            <li>In the same folder as your media file: <code>[media-name].[media-extension].thumb.[thumb-extension]</code> where <code>media-name</code> and <code>media-extension</code> are respectively the name and extension of the original media file and <code>thumb-extension</code> is any extension that is supported by the <code>image</code> media type. Examples are <code>my_video.mp4.thumb.jpg</code> and <code>my-image.jpg.thumb.png</code> <b>For images only!</b> The image itself will be used as thumbnail.</li>
+            <li>Your user folder: <code>user/images/media/thumb-[media-extension].png</code> where <code>media-extension</code> is the extension of the original media file. Examples are <code>thumb-mp4.png</code> and <code>thumb-jpg.jpg</code></li>
+            <li>The system folder: <code>system/images/media/thumb-[media-extension].png</code> where <code>media-extension</code> is the extension of the original media file. <b>The thumbnails in the system folders are pre-provided by Grav.</b></li>
+        </ol>
+        <p class="caution">You can also manually select the desired thumbnail with the actions explained below.</p>
+        <h2>Links and Lightboxes</h2>
+        <p>The display modes above can also be used in combination with links and lightboxes, which are explained in more detail later. Important to note however is:</p>
+        <p class="tip">Grav does not provide lightbox-functionality out of the box, you need a plugin for this. You can use the <a href="https://github.com/getgrav/grav-plugin-featherlight">FeatherLight Grav plugin</a> to achieve this.</p>
+        <p>When you use Grav's media functionality to render a lightbox, all Grav does is output an <b>anchor</b> tag that has some attributes for the lightbox plugin to read. If you are interested in using a lightbox library that is not in our plugin repository or you want to create your own plugin, you can use the table below as a reference.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Attribute</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>rel</td>
+                    <td>A simple indicator that this is not a regular link, but a lightbox link. The value will always be <code>lightbox</code>.</td>
+                </tr>
+                <tr>
+                    <td>href</td>
+                    <td>A URL to the media object itself.</td>
+                </tr>
+                <tr>
+                    <td>data-width</td>
+                    <td>The width the user requested this lightbox to be.</td>
+                </tr>
+                <tr>
+                    <td>data-height</td>
+                    <td>The height the user requested this lightbox to be.</td>
+                </tr>
+                <tr>
+                    <td>data-srcset</td>
+                    <td>In case of image media, this contains the <code>srcset</code> string. (<MadCap:xref href="media.htm">more info</MadCap:xref>)</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Actions</h2>
+        <p>Grav employs a <b>builder-pattern</b> when handling media, so you can perform <b>multiple actions</b> on a particular medium. Some actions are available for every kind of medium while others are specific to the medium.</p>
+        <h3>General</h3>
+        <p>These actions are available for all media types.</p>
+        <h4>url</h4>
+        <p class="caution">This method is only intended to be used in <b>Twig</b> templates, hence the lack of Markdown syntax.</p>
+        <p>This returns <b>raw url path</b> to the media.</p>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].url|e }}</pre>
+        <h4>html</h4>
+        <p class="caution">In Markdown this method is implicitly called when using the <code>![]</code> syntax.</p>
+        <p>The <code>html</code> action will output a valid HTML tag for the media based on the current display mode.</p>
+        <pre class="language-markdown">![Some ALT text](sample-image.jpg?classes=myclass "My title")</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].html('My title', 'Some ALT text', 'myclass')|raw }}</pre>
+        <h4>display</h4>
+        <p>Use this action to switch between the various display modes that Grav provides. Once you switch display mode, all previous actions will be reset. The exceptions to this rule are the <code>lightbox</code> and <code>link</code> actions and any actions that have been used before those two.</p>
+        <p>For example, the thumbnail that results from calling <code>page.media['sample-image.jpg'].sepia().display('thumbnail').html()</code> will not have the <code>sepia()</code> action applied, but <code>page.media['sample-image.jpg'].display('thumbnail').sepia().html()</code> will.</p>
+        <p class="warning">Once you switch to thumbnail mode, you will be manipulating an image. This means that even if your current media is a video, you can use all the image-type actions on the thumbnail.</p>
+        <h4>link</h4>
+        <p>Turn your media object into a link. All actions that you call before <code>link()</code> will be applied to the target of the link, while any actions called after will apply to what's displayed on your page.</p>
+        <p class="caution">After calling <code>link()</code>, Grav will automatically switch the display mode to <b>thumbnail</b>.</p>
+        <p>The following example will display a textual link (<code>display('text')</code>) to a sepia version of the <code>sample-image.jpg</code> file:</p>
+        <pre class="language-markdown">![Image link](sample-image.jpg?sepia&amp;link&amp;display=text)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].sepia().link().display('text').html('Image link')|raw }}</pre>
+        <h4>Cache only</h4>
+        <p>Grav can be set to cache all image files, this may increase the speed that files are served. However, images will go through the Grav image manipulation system which may lead to a considerably larger file size for images that have already been optimized prior to Grav. Image manipulation can be bypassed.</p>
+        <p>Enable <code>cache_all</code> in <code>system/config/system.yaml</code></p>
+        <pre class="language-yaml">images:
+  default_image_quality: 85
+  cache_all: false</pre>
+        <p>Disable image manipulation with the <code>cache</code>option.</p>
+        <pre class="language-markdown">![](sample-image.jpg?cache)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cache.html()|raw }}</pre>
+        <h4>lightbox</h4>
+        <p>The lightbox action is essentially the same as the link action but with a few extras. Like explained above (<a href="https://learn.getgrav.org/16/content/media#links-and-lightboxes">Links and Lightboxes</a>), the lightbox action will not do anything more than create a link with some extra attributes. It differs from the link action in that it adds a <code>rel="lightbox"</code> attribute and accepts a <code>width</code> and <code>height</code> attribute.</p>
+        <p>If possible (currently only in the case of images), Grav will resize your media to the requested width and height. Otherwise it will simply add a <code>data-width</code> and <code>data-height</code> attribute to the link.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?lightbox=600,400&amp;resize=200,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].lightbox(600,400).resize(200,200).html('Sample Image')|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>thumbnail</h4>
+        <p>Manually choose the thumbnail Grav should use. You can choose between <code>page</code> and <code>default</code> for any type of media as well as <code>media</code> for image media if you want to use the media object itself as your thumbnail.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?thumbnail=default&amp;display=thumbnail)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].thumbnail('default').display('thumbnail').html('Sample Image')|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>attribute</h4>
+        <p>This adds an additional HTML attribute to the output.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?attribute=myattribute,myvalue)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].attribute('myattribute', 'myvalue').html('Sample Image')|raw }}</pre>
+        <h2>Image Actions</h2>
+        <h4>resize</h4>
+        <p>Resizing does exactly what you would expect it to do. <code>resize</code> lets you create a new image based on the <code>width</code> and the <code>height</code>. The aspect ratio is maintained and the new image will contain blank areas in the color of the <b>optional</b> background color provided as a <code>hex value</code>, e.g. <code>0xffffff</code>. The background parameter is optional, and if not provided will default to <b>transparent</b> if the image is a PNG, or <b>white</b> if it is a JPEG.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?resize=400,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].resize(400, 200).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>forceResize</h4>
+        <p>Resizes the image to the <code>width</code> and <code>height</code> as provided. <code>forceResize</code> will not respect original aspect-ratio and will stretch the image as needed to fit the new image size.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?forceResize=200,300)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].forceResize(200, 300).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>cropResize</h4>
+        <p><code>cropResize</code> resizes an image to a smaller or larger size based on the <code>width</code> and the <code>height</code>. The aspect ratio is maintained and the new image will be resized to fit in the bounding-box as described by the <code>width</code> and <code>height</code> provided. In other words, any background area you would see in a regular <code>resize</code> is cropped.</p>
+        <p>For example, if you have an image that is <code>640</code> x <code>480</code> and you perform a <code>cropResize(100, 100)</code> action upon it, you will end up with an image that is <code>100</code> x <code>75</code>.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropResize=300,300)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropResize(300, 300).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>crop</h4>
+        <p><code>crop</code> will not resize the image at all, it will merely crop the original image so that only the portion of the bounding box as described by the <code>width</code> and the <code>height</code> originating from the <code>x</code> and <code>y</code> location is used to create the new image.</p>
+        <p>For example, an image that is <code>640</code> x <code>480</code> with <code>crop(0, 0, 400, 100)</code> will produce an image with a width of <code>400</code> and a height of <code>100</code> originating from the top-left corner as described by <code>0, 0</code>.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?crop=100,100,300,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].crop(100,100,300,200).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>cropZoom</h4>
+        <p>Similar to regular <code>cropResize</code>, <code>cropZoom</code> also takes a <code>width</code> and a <code>height</code> but will <b>resize and crop</b> the image to ensure the resulting image is the exact size you requested. The aspect ratio is maintained but parts of the image may be cropped, however the resulting image is centered.</p>
+        <p class="caution">The primary difference between <b>cropResize</b> and <b>cropZoom</b> is that in cropResize, the image is resized maintaining aspect ratio so that the entire image is shown, and any extra space is considered background.</p>
+        <p>With <b>cropZoom</b>, the image is resized so that there is no background visible, and the extra image area of the image outside of the new image size is cropped.</p>
+        <p>For example if you have an image that is <code>640</code> x <code>480</code> and you perform a <code>cropZoom(400, 100)</code> action, the resulting image will be resized to <code>400</code> x <code>300</code> and then the height is cropped resulting in a <code>400</code> x <code>100</code> image.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=600,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(600,200).html()|raw }}</pre>
+        <p class="caution">Folks familiar with using <code>zoomCrop</code> for this purpose will find that it also works in Grav.</p>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>quality</h4>
+        <p>Dynamically allows the setting of a <b>compression percentage</b> <code>value</code> for the image between <code>0</code> and <code>100</code>. A lower number means less quality, where <code>100</code> means maximum quality.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;quality=25)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).quality(25).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>negate</h4>
+        <p>Applies a <b>negative filter</b> to the image where colors are inverted.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;negate)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).negate.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>brightness</h4>
+        <p>Applies a <b>brightness filter</b> to the image with a <code>value</code> from <code>-255</code> to <code>+255</code>. Larger negative numbers will make the image darker, while larger positive numbers will make the image brighter.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;brightness=-100)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).brightness(-100).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>contrast</h4>
+        <p>This applies a <b>contrast filter</b> to the image with a <code>value</code> from <code>-100</code> to <code>+100</code>. Larger negative numbers will increase the contrast, while larger positive numbers will reduce the contrast.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;contrast=-50)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).contrast(-50).html()|raw }}</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>grayscale</h4>
+        <p>This processes the image with a <b>grayscale filter</b>.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;grayscale)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).grayscale.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>emboss</h4>
+        <p>This processes the image with an <b>embossing filter</b>.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;emboss)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).emboss.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>smooth</h4>
+        <p>This applies a <b>smoothing filter</b> to the image based on smooth <code>value</code> setting from <code>-10</code> to <code>10</code>.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;smooth=5)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).smooth(5).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>sharp</h4>
+        <p>This applies a <b>sharpening filter</b> on the image.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;sharp)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).sharp.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>edge</h4>
+        <p>This applies an <b>edge finding filter</b> on the image.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;edge)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).edge.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>colorize</h4>
+        <p>You can colorize the image based on adjusting the <code>red</code>, <code>green</code>, and <code>blue</code> values for the image from <code>-255</code> to <code>+255</code> for each color.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;colorize=100,-100,40)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).colorize(100,-100,40).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>sepia</h4>
+        <p>This applies a <b>sepia filter</b> on the image to produce a vintage look.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;sepia)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).sepia.html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>gaussianBlur</h4>
+        <p><b>blurs</b> the image by an Factor, that defines how often the blur filter is applied to the image. Default is 1 time.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?gaussianBlur=3)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].gaussianBlur(3).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>rotate</h4>
+        <p><b>rotates</b> the image by <code>angle</code> degrees counterclockwise, negative values rotate clockwise.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;rotate=-90)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).rotate(-90).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>flip</h4>
+        <p><b>flips</b> the image in the given directions. Both params can be <code>0|1</code>. Both <code>0</code> is equivalent to no flipping in either direction.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?cropZoom=300,200&amp;flip=0,1)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].cropZoom(300,200).flip(0,1).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>fixOrientation</h4>
+        <p>Fixes the orientation of the image when rotation is made via EXIF data (applies to jpeg images taken with phones and cameras).</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?fixOrientation)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].fixOrientation().html()|raw }}</pre>
+        <h4>watermark</h4>
+        <p>The <b>watermark action</b> merges two images, a watermark image and a source image, into a final watermarked image. This is a very specific action that needs a more detailed description than other actions or filters. In particular, the specific behavior when <a href="https://learn.getgrav.org/17/content/media#combinations">combining filters</a> must be taken into account. For those interested, there is a very detailed <a href="https://www.grav.cz/blog/vodoznak-aneb-nepokrades-kelisova">blog post about the watermark action</a>, written by <a href="https://github.com/petira">Vít Petira</a>, but only in Czech. However, the instructions are easy to understand.</p>
+        <p class="warning">If you are using a page-level <MadCap:xref href="image-linking.htm">stream</MadCap:xref>, then page prefixes must also be specified.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?watermark=user://pages/17/02.content/07.media/sample-watermark.png,top-left,50)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].watermark('user://pages/17/02.content/07.media/sample-watermark.png','top-left',50).html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>loading</h4>
+        <p>The loading attributing on images gives authors control over when the browser should start loading the resource. The value for the loading attribute can be one of <code>auto</code> (default), <code>lazy</code>, <code>eager</code>. Value can be set in <code>system.images.defaults.loading</code> as default value, or per md image with <code>?loading=lazy</code> When value <code>auto</code> is chosen, no <code>loading</code> attribute is added and browser will determine which strategy to use.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?loading=lazy)</pre>
+        <pre class="language-twig">{# Using default value as defined in 'config.system.images.defaults.loading' #}
+{{ page.media['sample-image.jpg'].loading.html('Sample Image')|raw }}
+
+{# Using explicit value #}
+{{ page.media['sample-image.jpg'].loading('lazy').html('Sample Image')|raw }}</pre>
+        <h4>decoding</h4>
+        <p>The decoding attributing on images gives authors control over when the browser should start decoding the resource. The value for the decoding attribute can be one of <code>auto</code> (default), <code>sync</code>, <code>async</code>. Value can be set in <code>system.images.defaults.decoding</code> as default value, or per md image with <code>?decoding=async</code> When value <code>auto</code> is chosen, no <code>decoding</code> attribute is added and browser will determine which strategy to use.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?decoding=async)</pre>
+        <pre class="language-twig">{# Using default value as defined in `config.system.images.defaults.decoding` #}
+{{ page.media['sample-image.jpg'].decoding.html('Sample Image')|raw }}
+
+{# Using explicit value #}
+{{ page.media['sample-image.jpg'].decoding('async').html('Sample Image')|raw }}</pre>
+        <h4>fetchpriority</h4>
+        <p>The fetchpriority attributing gives authors control over when the browser should prioritize the fetch of the image relative to other images. The value for the fetchpriority attribute can be one of <code>auto</code> (default), <code>high</code>, <code>low</code>. Value can be set in <code>system.images.defaults.fetchpriority</code> as default value, or per md image with <code>?fetchpriority=high</code> When value <code>auto</code> is chosen, no <code>fetchpriority</code> attribute is added and browser will determine which strategy to use.</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?fetchpriority=high)</pre>
+        <pre class="language-twig">{# Using default value as defined in `config.system.images.defaults.fetchpriority` #}
+{{ page.media['sample-image.jpg'].fetchpriority.html('Sample Image')|raw }}
+
+{# Using explicit value #}
+{{ page.media['sample-image.jpg'].fetchpriority('high').html('Sample Image')|raw }}</pre>
+        <h2>Animated / Vectorized Actions</h2>
+        <h4>resize</h4>
+        <p>Because PHP cannot handle dynamically resizing these types of media, the resize action will only make sure that a <code>width</code> and <code>height</code> or <code>data-width</code> and <code>data-height</code> attribute are set on your <code>&lt;img&gt;</code>/<code>&lt;video&gt;</code> or <code>&lt;a&gt;</code> tag respectively. This means your image or video will be displayed in the requested size, but the actual image or video file will not be converted in any way.</p>
+        <pre class="language-markdown">![Sample Trailer](sample-trailer.mov?resize=400,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-trailer.mov'].resize(400, 200).html('Sample Trailer')|raw }}</pre>
+        <h4>examples</h4>
+        <p>Some examples of this:</p>
+        <pre class="language-markdown">![Sample Vector](sample-vector.svg?resize=300,300)</pre>
+        <pre class="language-markdown">![Animated Gif](sample-animated.gif?resize=300,300)</pre>
+        <pre class="language-markdown">![Sample Trailer](sample-trailer.mov?resize=400,200)</pre>
+        <h5>Results:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Vector" /></p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Animated Gif" /></p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Trailer" /></p>
+        <h2>Audio Actions</h2>
+        <p>Audio media will display an HTML5 audio link:</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Hal 9000: I'm Sorry Dave" /></p>
+        <h4>controls</h4>
+        <p>Allows explicitly setting or removing the HTML5 default controls. Passing <code>0</code> hides browser's controls for playback, volume, etc..</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?controls=0)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].controls(0)|raw }}</pre>
+        <h4>preload</h4>
+        <p>Allows setting of <code>preload</code> property, which defaults to <code>auto</code>. Permitted params are <code>auto</code>, <code>metadata</code>, and <code>none</code>.</p>
+        <p class="caution">If not set, its default value is browser-defined (i.e. each browser may have its own default value). The spec advises it to be set to <code>metadata</code>.</p>
+        <p class="caution">The <code>preload</code> attribute is ignored if <code>autoplay</code> is present.</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?preload=metadata)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].preload('metadata')|raw }}</pre>
+        <h4>autoplay</h4>
+        <p>Allows setting whether audio will <code>autoplay</code> upon page load. Defaults to <code>false</code> by omission if not set.</p>
+        <p class="caution">If <code>autoplay</code> and <code>preload</code> are both present on a given <code>audio</code> element, <code>preload</code> will be ignored.</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?autoplay=1)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].autoplay(1)|raw }}</pre>
+        <h4>controlsList</h4>
+        <p>Allows setting of <code>controlsList</code> property, which takes one or more of three possible values: <code>nodownload</code>, <code>nofullscreen</code>, and <code>noremoteplayback</code>.</p>
+        <p class="caution">If setting more than one parameter in markdown, separate each with a dash (<code>-</code>). These will be replaced by spaces in the output HTML.</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?controlsList=nodownload-nofullscreen-noremoteplayback)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].controlsList('nodownload nofullscreen noremoteplayback')|raw }}</pre>
+        <h4>muted</h4>
+        <p>Allows setting whether audio is <code>muted</code> on load. Defaults to <code>false</code> by omission if not set.</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?muted=1)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].muted(1)|raw }}</pre>
+        <h4>loop</h4>
+        <p>Allows setting whether audio will <code>loop</code> upon playing through completion. Defaults to <code>false</code> by omission if not set.</p>
+        <pre class="language-markdown">![Hal 9000: I'm Sorry Dave](hal9000.mp3?loop=1)</pre>
+        <pre class="language-twig">{{ page.media['hal9000.mp3'].loop(1)|raw }}</pre>
+        <h2>File Actions</h2>
+        <p>Grav does not provide any custom actions on files at this point in time and there are no plans to add any. Should you think of something, please contact us.</p>
+        <pre class="language-markdown">[View Text File](acronyms.txt)</pre>
+        <pre class="language-twig">&lt;a href="{{ page.media['acronyms.txt'].url()|raw }}"&gt;View Text File&lt;/a&gt;</pre>
+        <h5>Result:</h5>
+        <p><a href="https://learn.getgrav.org/17/content/media/acronyms.txt">View Text File</a></p>
+        <h3>Combinations</h3>
+        <p>As you can see: Grav provides some powerful image manipulation functionality that makes it really easy to work with images! The real power comes when you combine multiple effects and produce some very sophisticated dynamic image manipulations. For example, this is totally valid:</p>
+        <pre class="language-markdown">![Sample Image](sample-image.jpg?negate&amp;lightbox&amp;cropZoom=200,200)</pre>
+        <pre class="language-twig">{{ page.media['sample-image.jpg'].negate.lightbox.cropZoom(200,200)|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Sample Image" /></p>
+        <h4>Resetting multiple calls to the same image</h4>
+        <p>When you access the same image multiple times in a single page, actions you have provided to the image are not reset by default. So if you resize an image, and output the HTML, then later in the same page, simply output the image URL, you will also get the URL to the resized image. You were probably expecting the URL to the original image.</p>
+        <p>To combat this, you can reset the actions on the images by passing <code>false</code> to the <code>url()</code> method:</p>
+        <pre class="language-twig">{% for item in page.header.gallery %}
+    {% set image = page.media[item.src].cropZoom(800, 600).quality(70) %}
+    &lt;a href="{{ image.url(false)|e }}"&gt;
+      &lt;img src="{{ image.url|e }}" alt="{{ item.alt|e }}" title="{{ item.title|e }}" /&gt;
+    &lt;/a&gt;
+{% endfor %}</pre>
+        <h3>Responsive images</h3>
+        <h4>Higher density displays</h4>
+        <p>Grav has built-in support for responsive images for higher density displays (e.g. <b>Retina</b> screens). Grav accomplishes this by implementing <code>srcset</code> from the <a href="https://html.spec.whatwg.org/multipage/embedded-content.html#the-picture-element">Picture element HTML proposal</a>. A good article to read if you want to understand this better is <a href="http://ericportis.com/posts/2014/srcset-sizes/">this blog post by Eric Portis</a>.</p>
+        <p class="caution">Grav sets the <code>sizes</code> argument mentioned in the posts above to full viewport width by default. Use the <code>sizes</code> action showcased below to choose yourself.</p>
+        <p>To start using responsive images, all you need to do is add higher density images to your pages by adding a suffix to the file name. If you only provide higher density images, Grav will automatically generate lower quality versions for you. Naming works as follows: <code>[image-name]@[density-ratio]x.[image-extension]</code>, so for example adding <code>sample-image@3x.jpg</code> to your page will result in Grav creating a <code>2x</code> and a <code>1x</code> (regular size) version by default.</p>
+        <p class="warning">These files generated by Grav will be stored in the <code>images/</code> cache folder, not your page folder.</p>
+        <p>Let's assume you have a file called <code>retina@2x.jpg</code>, you would actually reference this in your links as <code>retina.jpg</code>, and then Grav will not find this image, and start looking for retina image sizes. It will find <code>retina@2x.jpg</code> and then realize it needs to make a <code>@1x</code> variant and display the appropriate <code>srcset</code> output:</p>
+        <pre class="language-markdown">![Retina Image](retina.jpg?sizes=80vw)</pre>
+        <pre class="language-twig">{{ page.media['retina.jpg'].sizes('80vw').html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Retina Image" /></p>
+        <p class="tip">Depending on your display and your browser's implementation and support for <code>srcset</code>, you might never see a difference.</p>
+        <h5>Sizes with media queries</h5>
+        <p>Grav also has support for media queries inside the <code>sizes</code> attribute, allowing you to use different widths depending on the device's screen size. In contrast to the first method, you don't have to create multiple images; they will get created automatically. The fallback image is the current image, so a browser without support for <code>srcset</code>, will display the original image.</p>
+        <pre class="language-markdown">![Retina Image](retina.jpg?sizes=%28max-width%3A26em%29+100vw%2C+50vw)</pre>
+        <pre class="language-twig">{{ page.media['retina.jpg'].sizes('(max-width:26em) 100vw, 50vw').html('Retina Image')|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Retina Image" /></p>
+        <p class="tip">Depending on your display and your browser's implementation and support for <code>srcset</code>, you might never see a difference.</p>
+        <h5>Sizes with media queries using derivatives</h5>
+        <p>If you want to customize the sizes of the automatically created files, you can use the <code>derivatives()</code> method (as shown below). The first parameter is the width of the smallest of the generated images. The second is the maximum width (exclusive) of the generated images. The third, and only optional parameter, dictates the intervals with which to generate the photos (default is 200). For example, if you set the first parameter to be <code>320</code> and the third to be <code>100</code>, Grav will generate an image for 320, 420, 520, 620, and so on until it reaches its set maximum.</p>
+        <p>In our example, we set the maximum to <code>1600</code>. This will result in increments of 300 being met from <code>320</code> to <code>1520</code> as <code>1620</code> would be above the threshold.</p>
+        <p class="note">The Markdown form needs Grav 2.2.48 or later. On Grav 1.7, use the <code>twig</code> form.</p>
+        <pre class="language-markdown">![Retina Image](retina.jpg?derivatives=320,1600,300&amp;sizes=%28max-width%3A26em%29+100vw%2C+50vw)</pre>
+        <pre class="language-twig">{{ page.media['retina.jpg'].derivatives(320,1600,300).sizes('(max-width:26em) 100vw, 50vw').html()|raw }}</pre>
+        <h5>Result:</h5>
+        <p><img src="../Resources/Images/screenshot.png" alt="Retina Image" /></p>
+        <p class="tip">Depending on your display and your browser's implementation and support for <code>srcset</code>, you might never see a difference.</p>
+        <h4>Manual size definition</h4>
+        <p>Instead of letting Grav generate the sizes in even steps between given boundaries, you may manually define which sizes Grav should generate:</p>
+        <pre class="language-markdown">![Retina Image](retina.jpg?derivatives=[360,720,1200])</pre>
+        <p>This will generate downsized versions of the <code>retina.jpg</code> image in three widths: 360, 720 and 1200px.</p>
+        <h2>Metafiles</h2>
+        <p>Every medium that you reference in Grav, e.g. <code>image1.jpg</code>, <code>sample-trailer.mov</code>, or even <code>archive.zip</code> has the ability to have variables set or even overridden via a <b>metafile</b>. These files take the format of <code>&lt;filename&gt;.meta.yaml</code>. For example, for an image with the filename <code>image1.jpg</code> you could create a metafile called <code>image1.jpg.meta.yaml</code>.</p>
+        <p>You can add just about any setting or piece of metadata you would like using this method.</p>
+        <p>The contents of this file should be in YAML syntax, an example could be:</p>
+        <pre class="language-yaml">image:
+    filters:
+        default:
+            - [cropResize, 300, 300]
+            - sharp
+alt_text: My Alt Text</pre>
+        <p>If you are using this method to add file-specific styling or meta tags for a single file, you will want to put the YAML file in the same folder as the referenced file. This will ensure that the file is pulled along with the YAML data. It's a handy way to even set file-specific metadata as you are unable to do so from the page itself.</p>
+        <p>Let's say you wanted to just pull the <code>alt_text</code> value listed for the image file <code>sample-image.jpg</code>. You would then create a file called <code>sample-image.jpg.meta.yaml</code> and place it in the folder with the referenced image file. Then, insert the data used in the example above and save that YAML file. In the markdown file for the page, you can display this data by using the following line:</p>
+        <pre class="language-yaml">{{ page.media['sample-image.jpg'].meta.alt_text|e }}</pre>
+        <p>This will pull up the example phrase <code>My Alt Text</code> instead of the image. This is just a basic example. You can use this method for a number of things, including creating a gallery with multiple unique data points you want to have referenced for each image. Your images, in essence, have a set of data unique to them that can be easily referenced and pulled as needed.</p>
+        <h2>Filtering media by metadata</h2>
+        <p class="note">The collection query methods below were added in <b>Grav 2.0</b>.</p>
+        <p>Once your media carry metadata via <a href="https://learn.getgrav.org/17/content/media#metafiles">metafiles</a>, you can query the whole collection by those values instead of looping over every item by hand. The methods live on the media collection (<code>page.media</code>) and each <b>returns a new collection</b>, so they chain and iterate exactly like <code>page.media</code>:</p>
+        <pre class="language-twig">{% for image in page.media.filterBy('rating', 4, '&gt;=').sortBy('rating', 'desc') %}
+    {{ image.html }}
+{% endfor %}</pre>
+        <p>Given three images with these metafiles:</p>
+        <pre class="language-yaml"># beach.jpg.meta.yaml
+rating: 5
+copyright: Jane Doe
+tags: [sunset, beach]</pre>
+        <pre class="language-yaml"># peak.jpg.meta.yaml
+rating: 3
+copyright: John Smith
+tags: [mountain, sunset]</pre>
+        <pre class="language-yaml"># street.jpg.meta.yaml
+rating: 1
+copyright: Jane Doe
+tags: [city]</pre>
+        <h3>filterBy</h3>
+        <p><code>filterBy(field, value, operator = '==')</code> keeps only the media whose <code>field</code> satisfies the comparison.</p>
+        <pre class="language-twig">{# images rated 3 or higher #}
+{{ page.media.filterBy('rating', 3, '&gt;=') }}      {# beach.jpg, peak.jpg #}
+
+{# images tagged 'sunset' #}
+{{ page.media.filterBy('tags', 'sunset', 'contains') }}  {# beach.jpg, peak.jpg #}</pre>
+        <p>The available operators are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Operator</th>
+                    <th>Meaning</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>==</code>, <code>!=</code></td>
+                    <td>Equal / not equal</td>
+                </tr>
+                <tr>
+                    <td><code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code></td>
+                    <td>Numeric comparison when both sides are numeric, otherwise a string comparison</td>
+                </tr>
+                <tr>
+                    <td><code>in</code></td>
+                    <td>The field value is one of a given list, e.g. <code>filterBy('rating', [4, 5], 'in')</code></td>
+                </tr>
+                <tr>
+                    <td><code>contains</code></td>
+                    <td>A list field (like <code>tags</code>) contains the value, or a text field contains it as a substring</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Comparisons are type-safe: numeric only when both operands are numeric, otherwise an exact string compare (so <code>'0'</code> never equals <code>'false'</code>). A medium that has <b>no value</b> for the field never matches a filter — unrated images stay out of a <code>rating &lt; 3</code> result.</p>
+        <h3>where</h3>
+        <p><code>where(criteria)</code> filters by several fields at once, all of which must match (logical AND). A scalar value means "equals"; an array value means "is one of":</p>
+        <pre class="language-twig">{{ page.media.where({ 'copyright': 'Jane Doe', 'rating': [4, 5] }) }}   {# beach.jpg #}</pre>
+        <h3>sortBy</h3>
+        <p><code>sortBy(field, direction = 'asc')</code> returns the collection ordered by a metadata field. Numeric values sort numerically; everything else sorts naturally and case-insensitively. Media missing the field always sort to the end, in both directions.</p>
+        <pre class="language-twig">{% for image in page.media.sortBy('rating', 'desc') %}...{% endfor %}</pre>
+        <h3>groupBy</h3>
+        <p><code>groupBy(field)</code> returns a map of <code>value =&gt; collection</code>. A multi-valued field such as <code>tags</code> places its medium under <b>every</b> value it holds, which makes tag indexes trivial:</p>
+        <pre class="language-twig">{% for tag, images in page.media.groupBy('tags') %}
+    &lt;h3&gt;{{ tag }} ({{ images|length }})&lt;/h3&gt;
+    {% for image in images %}{{ image.html }}{% endfor %}
+{% endfor %}</pre>
+        <p>Media with no value for the field are grouped under an empty-string key.</p>
+        <h3>findBy, withMeta, hasMeta, metaKeys</h3>
+        <ul>
+            <li><code>findBy(field, value, operator = '==')</code> returns the <b>first</b> matching medium (or nothing).</li>
+            <li><code>withMeta()</code> returns only the media that have a <code>.meta.yaml</code> metafile, dropping bare files.</li>
+            <li>On an individual medium, <code>hasMeta</code> is <code>true</code> when it has a metafile, and <code>metaKeys</code> lists the keys it defines:</li>
+        </ul>
+        <pre class="language-twig">{% for image in page.media.withMeta() %}
+    {% if image.hasMeta %}&lt;em&gt;{{ image.metaKeys|join(', ') }}&lt;/em&gt;{% endif %}
+{% endfor %}</pre>
+        <p class="note">These methods read any key present in the <code>.meta.yaml</code> sidecar — Grav core makes no assumptions about which keys exist. When you filter the same media over the <a href="https://learn.getgrav.org/17/2/api/endpoints/media">REST API</a>, the filterable fields are instead constrained to the metadata schema configured for the API plugin.</p>
+        <h2>Video Options</h2>
+        <p>In-line video control options are another capability baked into Grav. These options, added in-line with the file name, give you the ability to determine an embedded video's <code>autoplay</code>, <code>controls</code>, and <code>loop</code> settings.</p>
+        <p>Here is an example:</p>
+        <pre class="language-markdown">![video.mov](video.mov?loop=1&amp;controls=0&amp;autoplay=1&amp;muted)</pre>
+        <p>The options are as follows:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Attribute</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>autoplay</td>
+                    <td>Enables (<code>1</code>) or Disables (<code>0</code>) autoplay for the video on pageload.</td>
+                </tr>
+                <tr>
+                    <td>controls</td>
+                    <td>Enables (<code>1</code>) or Disables (<code>0</code>) media controls for the embedded video.</td>
+                </tr>
+                <tr>
+                    <td>loop</td>
+                    <td>Enables (<code>1</code>) or Disables (<code>0</code>) automatic looping for the video, replaying it as it ends.</td>
+                </tr>
+                <tr>
+                    <td>muted</td>
+                    <td>Mute video and generally allow it to autoplay.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

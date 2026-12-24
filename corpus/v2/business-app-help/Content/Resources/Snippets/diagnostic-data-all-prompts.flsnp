@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head />
+    <body>
+        <ul>
+            <li><p><b>Diagnostic data</b>: All prompts (inputs) and responses (outputs) are stored securely in Business Central for a period of 20 days to facilitate responding to support requests. This diagnostic data is stored alongside your Business Central company data within the same geographic and compliance boundary. The data doesn't count against database quotas. Prompts and responses might include company data and personal data. The data can only be accessed by Microsoft personnel as part of a customer support request. Organizations implementing Customer Lockbox policies will receive a data access request for their approval before Microsoft can access this data as part of a support request. Learn more about lockbox in <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/security/security-online#customer-lockbox">Business Central security</a>.</p> <p>Microsoft doesn't use your company data, prompts, or responses to train AI models. Learn more in <a href="https://go.microsoft.com/fwlink/?linkid=2236010">Dynamics 365 terms for Azure OpenAI-powered features</a>.</p></li>
+            <li><p><b>Usage data</b>: Microsoft collects the minimum data required to operate and improve the Business Central service, including anonymized data about your use of AI. Usage data doesn't include prompts (inputs) or responses (outputs), and it doesn't include customer data or personal data.</p></li>
+            <li><p><b>Feedback</b>: Microsoft collects feedback that users provide using the like (thumbs up) or dislike (thumbs down) icons in the UI. When you give feedback, we record whether you liked or disliked something, the dislike reason (if you share one), and which AI feature your feedback is about.</p> <p>We don't automatically collect your prompt (input), or the AI response (output) when you give feedback.</p></li>
+        </ul>
+    </body>
+</html>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>2-Factor Authentication</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>2-Factor Authentication</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Profile" /></p>
+        <p>2-factor authentication (2FA) is an excellent security measure that uses a rolling-clock style authentication method that generates six-digit codes you can use in addition to your username and password to access the Admin.</p>
+        <p>To take advantage of this feature, you'll want to download a 2FA-supporting app such as <a href="https://authy.com/">Authy</a> or <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&amp;hl=en">Google Authenticator</a>. This app will act as a virtual key ring for authentication codes.</p>
+        <h2>How to Set it Up</h2>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Setting 2-factor authentication up in Grav is easy. All you need to do is navigate to <b>Plugins &gt; Admin Panel &gt; Basics</b> in the Admin.</p>
+        <p>Here, you will find 2-Factor Authentication. You can choose to turn this feature on by selecting <b>Yes</b>. This will enable users to set up 2-factor authentication on their accounts.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Now, you can select your avatar image to access your user profile settings. Next, you will want to set the <b>2FA Enabled</b> option to <b>Yes</b>.</p>
+        <p>A QR code will appear along with a 2FA secret key. Write the key down and put it somewhere safe.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Using your authenticator app of choice, scan the QR code or enter the secret key to register your 2FA key. Save your profile page to lock in your 2FA settings.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>A purple 2FA badge will now appear next to your name in the sidebar. This badge lets you know that 2FA is active on the account.</p>
+        <p>You can now log out and log back in. You will be greeted with the same username and password fields, but once you enter this information, you will be asked to provide an additional six-digit code. This code is in your authenticator app. It resets every 30 seconds, so the code is only good during that short period. A new code will generate to replace it.</p>
+        <p>That's it! You now have a more secure Grav site!</p>
+        <p>Oh, and if you want to change your 2FA key, all you need to do is hit the big red <b>Regenerate</b> button.</p>
+        <h2>Frequently Asked Questions</h2>
+        <h4>What Happens if I lose access to my 2FA device?</h4>
+        <p>Don't worry! All is not lost.</p>
+        <p>Your 2FA status and hashed key are stored in your site's file system on your user YAML file. For example, if your user account is <code>admin</code>, navigate to <b>ROOT/user/accounts/admin.yaml</b> and look for these two lines:</p>
+        <pre class="language-yaml">twofa_enabled: true
+twofa_secret: RQX46XTTBK7QMMB6VR4RAUNWOYVXXTSR</pre>
+        <p>Simply set <b>twofa_enabled</b> to <code>false</code> and save. You should now be able to access your site using just your username and password. Alternatively, you can use the <b>twofa_secret</b> to register your account on your authenticator app of choice.</p>
+        <h4>What if my 2FA secret is compromised?</h4>
+        <p>If you believe your 2FA secret may be compromised, you can generate a new key and invalidate the old one by selecting the big red <b>Regenerate</b> button in your user profile settings from the Admin.</p>
+    </body>
+</html>

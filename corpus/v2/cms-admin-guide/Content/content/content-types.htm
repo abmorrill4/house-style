@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Content Types</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Content Types</h1>
+        <h2>Default Content Type</h2>
+        <p>As is typical with most web platforms, Grav's default content type is <b>HTML</b>. This means that when a user requests a route in their browser, for example: <code>/blog/new-macbook-pros-soon</code>, because there is no file extension Grav assumes you are requesting an HTML page.</p>
+        <p>If your page was defined by a page with filename of <code>blog-item.md</code>, Grav in turn looks for a Twig template called <code>blog-item.html.twig</code> to render the page.</p>
+        <p>If the user requested the type explicitly via <code>/blog/new-macbook-pros-soon.html</code>, Grav would still look for that same <code>blog-item.html.twig</code> file.</p>
+        <h2>Other Content Types</h2>
+        <p>Grav is a flexible platform however, and can actually serve up any content type you could wish for (<code>xml</code>, <code>rss</code>, <code>json</code>, <code>pdf</code>, etc.), you just have to provide a way to render it appropriately.</p>
+        <p>If you were to request a route with a <code>.xml</code> extension, for example: <code>/blog.xml</code>, instead of using the regular <code>blog.html.twig</code> template to render it, Grav looks for a template called <code>blog.xml.twig</code>. You would need to ensure that template outputs the appropriate XML structure.</p>
+        <h3>Example with JSON files</h3>
+        <p>A particular common way to access files is via a <code>.json</code> extension. This allows data to be requested via JSON files that are easily processed by JavaScript.</p>
+        <p>Say you wanted the <b>frontmatter</b> and <b>content</b> of a particular page in JSON format, and that page was defined in a file called <code>item.md</code>. All you would need to do is to provide a Twig template called <code>item.json.twig</code>. You could put this in your theme's <code>templates/</code> folder, or if you were using a plugin to load custom templates, you could add it there.</p>
+        <p>The contents of this <code>item.json.twig</code> file could look something like:</p>
+        <pre class="language-twig">{% set payload = {frontmatter: page.header, content: page.content}  %}
+{{ payload|json_encode|raw }}</pre>
+        <p>All this Twig file does is create an array with the page header as <b>frontmatter</b> and page <b>content</b>, then uses the Twig <code>json_encode</code> filter to encode it.</p>
+        <p>When a user requests the url <code>/blog/new-macbook-pros-soon.json</code>, this new Twig file would be used and the output sent would be in the format:</p>
+        <pre class="language-json">{
+   "frontmatter":{
+      "title":"New Macbook Pros Arriving Soon",
+      "date": "14:23 08/01/2016",
+      "taxonomy":{
+         "category":[
+            "blog"
+         ],
+         "tag":[
+            "apple",
+            "mbpr",
+            "laptops"
+         ]
+      }
+   },
+   "content":"&lt;p&gt;this has an -&amp;gt; arrow here and &lt;strong&gt;bold&lt;/strong&gt; here&lt;/p&gt;\n&lt;blockquote&gt;\n&lt;p&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec ultricies tristique nulla et mattis. Phasellus id massa eget nisl congue blandit sit amet id ligula. Praesent et nulla eu augue tempus sagittis. Mauris faucibus nibh et nibh cursus in vestibulum sapien egestas. Curabitur ut lectus tortor. Sed ipsum eros, egestas ut eleifend non, elementum vitae eros.\n-- &lt;cite&gt; Ronald Wade&lt;/cite&gt;&lt;/p&gt;\n&lt;/blockquote&gt;\n&lt;p&gt;Mauris felis diam, pellentesque vel lacinia ac, dictum a nunc. Mauris mattis nunc sed mi sagittis et facilisis tortor volutpat. Etiam tincidunt urna mattis erat placerat placerat ac eu tellus.&lt;/p&gt;\n&lt;p&gt;This is a new paragraph&lt;/p&gt;\n&lt;p&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec ultricies tristique nulla et mattis.&lt;/p&gt;"
+}</pre>
+        <p>This is valid JSON that can easily be parsed and processed by JavaScript. Easy Peasy!</p>
+        <h2>Custom Content Types</h2>
+        <p>In order to send the data with the appropriate content type, Grav needs to know the MIME type that the browser expects in order for it to render that content type. Grav knows about most of the standard content types as defined in the <code>system/config/media.yaml</code> file. If you wish to handle a content type that is not provided, you just need to add an entry to this file.</p>
+        <p>For example, if you wish to be able to render iCal calendar events, you would need to add this media type to the <code>media.yaml</code>:</p>
+        <pre class="language-yaml">  ics:
+    type: iCal
+    thumb: media/thumb.png
+    mime: text/calendar</pre>
+        <p>This defines the <code>.ics</code> file extension as an <code>iCal</code> file with mime type: <code>text/calendar</code>. Then all you need to do is provide the appropriate <code>.ics.twig</code> template to render any file you request of this type.</p>
+    </body>
+</html>

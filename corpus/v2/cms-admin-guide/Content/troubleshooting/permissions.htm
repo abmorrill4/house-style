@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Permissions</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Permissions</h1>
+        <p>Depending on your hosting environment, permissions may or may not be an issue you need to concern yourself with. The important thing to understand is that there is a potential issue if the user you use to edit your files on the file-system is different from the user that PHP runs under (usually the webserver), or at the very least, the two users don't have <b>Read/Write</b> access to these files.</p>
+        <p>First, find out which user Apache or Nginx runs with by running the following command For Apache:</p>
+        <pre>ps aux | grep -v root | grep apache | cut -d\  -f1 | sort | uniq</pre>
+        <p>For Nginx:</p>
+        <pre>ps aux | grep -v root | grep nginx | cut -d\  -f1 | sort | uniq</pre>
+        <p>And find out which user owns the file in your grav directory by running</p>
+        <pre>ls -l</pre>
+        <p>Being a file-based CMS, Grav needs to write to the file-system in order to create cache and log files. There are three main scenarios:</p>
+        <ol>
+            <li><h5>PHP/Webserver runs with the same user that edits the files. (Preferred)</h5> <p>This is the approach used by most <b>shared hosting</b> setups and also works well for local development. The blog post we wrote regarding <a href="https://getgrav.org/blog/mac-os-x-apache-setup-multiple-php-versions">MacOS Yosemite, Apache, and PHP</a> outlines how to configure Apache to run as your personal user account. This approach is not considered secure enough to use on a dedicated web host, so the second or third option should be used.</p></li>
+            <li><h5>PHP/Webserver runs with different accounts but same Group</h5> <p>By using a shared Group between your user and PHP/Webserver account with <code>775</code> and <code>664</code> permissions you ensure that even though you have two different accounts, both will have <b>Read/Write</b> access to the files. You should also probably set a <code>umask 0002</code> on the root so that new files are created with the proper permissions.</p></li>
+            <li><h5>Different accounts, fix permissions manually</h5> <p>The last approach is to have completely different accounts and just update the ownership and permissions of the files after editing to ensure that the PHP/Webserver user can <b>Read/Write</b> appropriately.</p></li>
+        </ol>
+        <p>A simple <b>permissions-fixing</b> shell script can be used to do this:</p>
+        <pre class="language-bash">#!/bin/sh
+chown -R joeblow:staff .
+find . -type f -exec chmod 664 {} \;
+find ./bin -type f -exec chmod 775 {} \;
+find . -type d -exec chmod 775 {} \;
+find . -type d -exec chmod +s {} \;</pre>
+        <p>You can use this file and edit as needed for the appropriate user and group that works for your setup. What this script basically does, is:</p>
+        <ol>
+            <li>Changes the current directory, all files and subfolder to <code>joeblow</code> and <code>staff</code> ownership</li>
+            <li>Finds all the files from the current directory down and sets the permissions to <code>664</code> so they are <code>RW</code> for User &amp; Group and <code>R</code> for Others.</li>
+            <li>Finds all the folders from the current directory down and sets the permissions to <code>775</code> so they are <code>RWX</code> for User &amp; Group and <code>RX</code> for Others.</li>
+            <li>Sets the <b>ownership</b> of all directories to ensure that User and Group changes are maintained</li>
+        </ol>
+        <h3>Image Cache folder permissions</h3>
+        <p>If image files in the cache folder are written with the wrong permissions, try setting in your <code>user/config/system.yaml</code> file,</p>
+        <pre class="language-yaml">images:
+  cache_perms: '0775'</pre>
+        <p>if the <code>images</code> property is already present, just add <code>cache_perms: '0775'</code> at the end of it.</p>
+        <p>If this does still not work, create a <code>setup.php</code> file in the root Grav folder (the one with <code>index.php</code>), and add</p>
+        <pre class="language-php">&lt;?php
+umask(0002);</pre>
+        <p>into it.</p>
+        <p>If you already have a <code>setup.php</code> file, just add this line to the top. This file is commonly used for multisite setup, but being called in every Grav call, you can also use it for other uses.</p>
+        <h3>Co-hosting with a WordPress site</h3>
+        <p>In general, Grav can be installed in a root level folder of an existing WordPress site and the two CMS will co-exist nicely. (Remember to set Base Rewrite in the Grav folder's htaccess.) If you are encountering permissions errors with cache files when accessing the Admin and/or viewing Grav pages, check to see if WP-Engine is installed for this WordPress site. If it is, you will need to contact their support to create an exception for the Grav folder from their aggressive distributed cache service.</p>
+        <h3>SELinux-specific advice</h3>
+        <p>If the above suggestions still do not work, run</p>
+        <p><code>chcon -Rv system_u:object_r:httpd_sys_rw_content_t:s0 ./</code> into the Grav root folder.</p>
+        <p>References:</p>
+        <ul>
+            <li><a href="https://unix.stackexchange.com/questions/337704/selinux-is-preventing-nginx-from-writing-via-php-fpm">https://unix.stackexchange.com/questions/337704/selinux-is-preventing-nginx-from-writing-via-php-fpm</a></li>
+            <li><a href="https://github.com/getgrav/grav/issues/912#issuecomment-227627196">https://github.com/getgrav/grav/issues/912#issuecomment-227627196</a></li>
+            <li><a href="http://stopdisablingselinux.com/">http://stopdisablingselinux.com</a></li>
+            <li><a href="http://stackoverflow.com/questions/28786047/failed-to-open-stream-on-file-put-contents-in-php-on-centos-7">http://stackoverflow.com/questions/28786047/failed-to-open-stream-on-file-put-contents-in-php-on-centos-7</a></li>
+            <li><a href="http://www.serverlab.ca/tutorials/linux/web-servers-linux/configuring-selinux-policies-for-apache-web-servers/">http://www.serverlab.ca/tutorials/linux/web-servers-linux/configuring-selinux-policies-for-apache-web-servers/</a></li>
+        </ul>
+    </body>
+</html>

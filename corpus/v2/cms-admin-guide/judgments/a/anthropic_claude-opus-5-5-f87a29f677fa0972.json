@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6084,
+    "output": 1237,
+    "usd": 0.049076
+  },
+  "answers": [
+    {
+      "item": "f650e6fe58f6f1b4",
+      "rule": "google:word-list/469",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[12]",
+      "start": 84,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'MIME type' to mean media type, which is exactly what the rule targets."
+    },
+    {
+      "item": "f693e2a397c3a852",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[6]",
+      "start": 72,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the team's own instruction."
+    },
+    {
+      "item": "f6e30ae6858b7e40",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[27]/td[2]",
+      "start": 37,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' appears in a descriptive table cell, which is the team's own prose."
+    },
+    {
+      "item": "f72dc4a31c3f8659",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[134]",
+      "start": 41,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose."
+    },
+    {
+      "item": "f76e5a573ff9d036",
+      "rule": "google:pluralization/18",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/p[7]",
+      "start": 91,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'categorie(s)' is a plural in parentheses in the team's own prose."
+    },
+    {
+      "item": "f8d8977afe2bafcc",
+      "rule": "google:word-list/296",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[13]/tbody[1]/tr[9]/td[2]",
+      "start": 92,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used without the comma, as in the rule's example."
+    },
+    {
+      "item": "f940731c5f5b9e0e",
+      "rule": "google:word-list/134",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[4]",
+      "start": 188,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own instructions."
+    },
+    {
+      "item": "f9fc241d0c0a1b4a",
+      "rule": "google:word-list/244",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[9]",
+      "start": 198,
+      "end": 202,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose."
+    },
+    {
+      "item": "f9fd6a8b5d9f5854",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[38]",
+      "start": 133,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose."
+    },
+    {
+      "item": "fb2566661dce0b69",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[14]",
+      "start": 12,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is used as a verb in the team's own prose."
+    },
+    {
+      "item": "fb632fb43ad07b30",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[30]",
+      "start": 51,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "fbc04b8ae6c9e206",
+      "rule": "google:dashes/4",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[1]",
+      "start": 139,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The en dash is used as a parenthetical dash rather than in a numeric range."
+    },
+    {
+      "item": "fbf661297026a9d1",
+      "rule": "google:word-list/387",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[151]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In-line' is used as an adjective modifying 'video control options'."
+    },
+    {
+      "item": "fcadad4aa9f80798",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 113,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' is used as an adjective modifying 'caching' in the team's own prose."
+    },
+    {
+      "item": "fd8233bdea968014",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[12]",
+      "start": 63,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose."
+    },
+    {
+      "item": "fe336aeb281e49d2",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[18]",
+      "start": 205,
+      "end": 215,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host names' appears in the team's own prose."
+    },
+    {
+      "item": "fe4f7e8a5c12733c",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[5]",
+      "start": 121,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-relative wording in the team's prose."
+    },
+    {
+      "item": "febfe2df1d2a89ee",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h2 to h4, skipping a level."
+    }
+  ]
+}

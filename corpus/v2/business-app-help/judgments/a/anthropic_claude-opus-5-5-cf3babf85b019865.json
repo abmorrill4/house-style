@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7051,
+    "output": 1367,
+    "usd": 0.055544
+  },
+  "answers": [
+    {
+      "item": "3f32809d26ee61c2",
+      "rule": "structure:AltText",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[1]/li[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "3ff8588d0614209b",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/faqs-marketing-text.htm",
+      "block": "/html/body/p[7]",
+      "start": 126,
+      "end": 133,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "4188e9a27ddd49b7",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 53,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is the team's descriptive wording, not part of the UI label, so it should be 'dialog'."
+    },
+    {
+      "item": "41fafc831cc060f8",
+      "rule": "google:word-list/727",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/p[4]",
+      "start": 70,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose and can be reworded."
+    },
+    {
+      "item": "42db7a979da0f99e",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text and is not marked decorative."
+    },
+    {
+      "item": "42ee2c55747c52aa",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/faqs-marketing-text.htm",
+      "block": "/html/body/p[4]",
+      "start": 137,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own sentence."
+    },
+    {
+      "item": "43bf99aa4a07f27d",
+      "rule": "structure:AltText",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[4]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text and is not marked decorative."
+    },
+    {
+      "item": "4469bc56e32c394f",
+      "rule": "google:translation/51",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/p[11]",
+      "start": 105,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is vague phrasing the rule targets."
+    },
+    {
+      "item": "46080b70fff2dae9",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[2]",
+      "start": 44,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The body text uses 'ad-hoc' as a modifier, which the rule says to write as 'ad hoc'."
+    },
+    {
+      "item": "484b8e78a0894a24",
+      "rule": "google:word-list/125",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[2]/li[3]",
+      "start": 82,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' is a generic control descriptor after the label 'Default Bin', so it should be 'checkbox'."
+    },
+    {
+      "item": "4a835b6dab5d2812",
+      "rule": "company:terminology/3",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[20]",
+      "start": 385,
+      "end": 392,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Microsoft Entra tenants' is a specific Microsoft Entra product term, not the product's organization concept."
+    },
+    {
+      "item": "4c4de45adf95ce94",
+      "rule": "google:dashes/4",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ul[2]/li[2]",
+      "start": 133,
+      "end": 134,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The en dash sits between letters, not digits, so it matches the rule's pattern and the team's own prose should avoid it."
+    },
+    {
+      "item": "4c986e33725804a8",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/h3[30]",
+      "start": 7,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in the heading should be straight."
+    },
+    {
+      "item": "4d0a5c845c6cdbcd",
+      "rule": "google:word-list/125",
+      "file": "Content/across/across-how-publish-web-service.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 11,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' in the team's instruction should be 'checkbox'."
+    },
+    {
+      "item": "4d378ae6c3e84c52",
+      "rule": "structure:AltText",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text and is not marked decorative."
+    },
+    {
+      "item": "4d8a0e0830e02c17",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[7]",
+      "start": 363,
+      "end": 364,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly closing quotation mark is in the team's prose and should be straight."
+    },
+    {
+      "item": "4ee89f1c217629ea",
+      "rule": "structure:AltText",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text and is not marked decorative."
+    },
+    {
+      "item": "4f4e1e5b466733fa",
+      "rule": "structure:AltText",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text and is not marked decorative."
+    }
+  ]
+}

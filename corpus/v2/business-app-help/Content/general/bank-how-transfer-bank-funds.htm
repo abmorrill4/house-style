@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Transfer bank funds</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Transfer bank funds</h1>
+        <p>You might sometimes need to transfer an amount from one bank account in Business Central to another. To do this, you must post the transaction on the <b>General Journals</b> page. The task varies depending on whether the bank accounts use the same currency or different currencies.</p>
+        <h2>To post a transfer between bank accounts with the same currency code</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>General Journals</b>, and then choose the related link.</p></li>
+            <li><p>On a journal line, fill in the <b>Posting Date</b> and <b>Document No.</b> fields.</p></li>
+            <li><p>In the <b>Account Type</b> field, select <b>Bank Account</b>.</p></li>
+            <li><p>In the <b>Account No.</b> field, select the bank from which you want to transfer the funds.</p></li>
+            <li><p>In the <b>Amount</b> field, enter the amount to be transferred.</p> <p>Next, you must specify the balancing account. If you can't see the relevant fields, then choose the <b>Show More Columns</b> action to view all available fields.</p></li>
+            <li><p>In the <b>Bal. Account Type</b> field, select <b>Bank Account</b>.</p></li>
+            <li><p>In the <b>Bal. Account No.</b> field, select the bank account to which you want to transfer the funds.</p></li>
+            <li><p>Post the journal.</p></li>
+        </ol>
+        <h2>To post a transfer between bank accounts with different currency codes</h2>
+        <p>To transfer funds between bank accounts that use different currencies, you must post two general journal lines.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>General Journals</b>, and then choose the related link.</p></li>
+            <li><p>Create two journal lines, and fill in the <b>Posting Date</b> and <b>Document No.</b> fields.</p></li>
+            <li><p>On the first journal line, in the <b>Type</b> field, select <b>Bank Account</b>.</p></li>
+            <li><p>In the <b>Account No.</b> field, select the bank account from which you want to transfer the funds.</p></li>
+            <li><p>In the <b>Amount</b> field, enter the amount in the currency of the bank account with or without a minus sign.</p> <p class="tip">An amount without a sign is a debit, and an amount with a minus sign is a credit.</p> <p class="note">Some companies prefer to transfer between accounts on separate journal lines. Other companies prefer to post everything on one journal line by using a balancing account. Check with your local expert if you're not sure what to do.</p><p class="note">If your company prefers to use a balancing account, then set the <b>Bal. Account Type</b> field to <b>Bank Account</b>, and set the <b>Bal. Account No.</b> field to the bank account to which you want to transfer the funds. Then proceed to step 9 or 10.</p><p class="note">If your company prefers to use a separate journal line, then move on to the next step.</p></li>
+            <li><p>On the second journal line, in the <b>Type</b> field, select <b>Bank Account</b>.</p></li>
+            <li><p>In the <b>Account No.</b> field, select the bank account to which you want to transfer the funds.</p></li>
+            <li><p>In the <b>Amount</b> field, enter the amount in the currency of the bank account with or without a minus sign.</p> <p class="tip">An amount without a sign is a debit, and an amount with a minus sign is a credit.</p></li>
+            <li><p>If the exchange rates used in the journal are different than the exchange rates on the <b>Currency Exchange Rates</b> page, enter a new journal line for the exchange rate gain or loss.</p> <ol><li><p>Enter <b>G/L Account</b> in the <b>Account Type</b> field.</p></li><li><p>Enter the G/L account number for exchange rate gain or loss in the <b>Account No.</b> field.</p></li><li><p>Enter the exchange rate gain or loss in the <b>Amount</b> field with or without a minus sign.</p></li></ol> <p class="tip">An amount without a sign is a debit, and an amount with a minus sign is a credit.</p></li>
+            <li><p>Post the journal.</p></li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/bank-manage-bank-accounts">Reconciling Bank Accounts</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bank-setup-banking">Setting Up Banking</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-general-journals">Work with General Journals</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with Business Central</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

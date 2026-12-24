@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6615,
+    "output": 1716,
+    "usd": 0.06078
+  },
+  "answers": [
+    {
+      "item": "3bc306172931e561",
+      "rule": "google:translation/52",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[63]",
+      "start": 158,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'make use of' appears in the team's own prose and can become 'use'."
+    },
+    {
+      "item": "3bf31d549379b6a8",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[14]",
+      "start": 5,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' is the team's own prose for a generic web server."
+    },
+    {
+      "item": "3d58c3055c81b82e",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[4]",
+      "start": 36,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host name' is generic prose and should be 'hostname'."
+    },
+    {
+      "item": "3dcc84b1ebbcb219",
+      "rule": "google:tone/22",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/ol[2]/li[2]",
+      "start": 9,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in the team's own instructional prose."
+    },
+    {
+      "item": "3ecc515024326e79",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[6]",
+      "start": 99,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose can be reworded."
+    },
+    {
+      "item": "3ef596e5c9b5004e",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 8,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen is used as a separator in the team's own list text, which the rule's purpose covers."
+    },
+    {
+      "item": "3fde9e52daf1b4c9",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[12]/tbody[1]/tr[3]/td[2]",
+      "start": 56,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in a descriptive table cell written by the team."
+    },
+    {
+      "item": "407f1bd1bc849736",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/p[4]",
+      "start": 15,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin Panel' is the name of the Grav plugin whose options page is meant."
+    },
+    {
+      "item": "40892e487b2bf418",
+      "rule": "structure:HardCoded",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/h2[4]",
+      "start": 18,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "This is a third-party reference URL, not the team's own contact or site URL that would be a white-label variable."
+    },
+    {
+      "item": "40c4ac4d82c84c6e",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[9]",
+      "start": 57,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is subjective filler in the team's prose."
+    },
+    {
+      "item": "411117d07fd33168",
+      "rule": "google:headings/32",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'the'."
+    },
+    {
+      "item": "41e2ab7cd843bf86",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[2]",
+      "start": 165,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's prose should be 'for example,'."
+    },
+    {
+      "item": "423cd9251e7c9dfb",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[13]",
+      "start": 194,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's prose."
+    },
+    {
+      "item": "4261341b078eac87",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 79,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin panel' refers to Grav's Admin Panel plugin, which is the product's name."
+    },
+    {
+      "item": "426cb7e9fc2892c2",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose should be capitalized."
+    },
+    {
+      "item": "42a6395f1056dfc3",
+      "rule": "company:plain-language/10",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'This link' refers to the example code link being explained, not to vague link text."
+    },
+    {
+      "item": "42ed1023b08d0041",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[16]",
+      "start": 4,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-active' is an -ly adverb compound with an unneeded hyphen."
+    },
+    {
+      "item": "438eadf788530fc3",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[17]",
+      "start": 11,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in the team's own prose."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+ "id": "business-app-help",
+ "title": "Business Central help",
+ "description": "Help for Microsoft Dynamics 365 Business Central, from the public documentation repository: procedures, concepts, reference, FAQ and troubleshooting. The source's real wording, with no planted defects. Product names are the source's own.",
+ "importVariables": [],
+ "licence": {
+  "spdx": "CC-BY-4.0",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "Text from MicrosoftDocs/dynamics365smb-docs under Creative Commons Attribution 4.0 International (LICENSE); code in it under the MIT licence (LICENSE-CODE). Changes: converted from Markdown to Flare XHTML, include files expanded, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Dynamics 365 Business Central documentation (business-central)",
+   "url": "https://github.com/MicrosoftDocs/dynamics365smb-docs",
+   "commit": "50626bf4dafa98f63fb17372524a9b9fea7cadb9",
+   "commitDate": "2026-12-18T19:04:13Z",
+   "retrieved": "2026-12-24",
+   "licence": "CC-BY-4.0",
+   "licenceFile": "LICENSE, LICENSE-CODE and ThirdPartyNotices at the repository root of that commit",
+   "paths": [
+    "business-central/*.md",
+    "business-central/includes/*.md"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Top-level pages of business-central with a title and ms.topic, 2,000 to 16,000 characters, at most 35% table rows and 40% code lines, no TOC or release-wave pages; 40 procedures, 20 concepts, up to 8 reference and 10 FAQ or troubleshooting pages, each group in FNV-1a order of the file name.",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ }
+}

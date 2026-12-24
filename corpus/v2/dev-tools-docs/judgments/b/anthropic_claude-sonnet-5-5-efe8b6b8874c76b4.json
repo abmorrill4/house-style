@@ -1,0 +1,66 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 2435,
+    "output": 371,
+    "usd": 0.00858
+  },
+  "answers": [
+    {
+      "item": "fe210ada0295be5d",
+      "rule": "google:headings/32",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Understanding the property inputs' is an -ing verb followed by 'the', exactly the pattern the rule targets."
+    },
+    {
+      "item": "fe7b899ae495fdc5",
+      "rule": "google:timeless-documentation/18",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/p[13]",
+      "start": 55,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'eventually' here means 'in the end' (an app that will end up obfuscated), not a plan about future product features, so the rule's purpose doesn't apply."
+    },
+    {
+      "item": "fe8ed0bc35060556",
+      "rule": "google:slashes/8",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[4]/li[2]/p[1]",
+      "start": 35,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' is used in running prose and can be rewritten, e.g. 'or' or 'and', as the rule requires."
+    },
+    {
+      "item": "ff6623c8488464cd",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/ol[10]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step is exactly what the rule says to change to 'Click'."
+    },
+    {
+      "item": "fffaf5e46cb7d37e",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[1]/ul[1]/li[2]/ul[1]/li[2]",
+      "start": 53,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' means 'at this moment' in describing the present state of property values, not a timeless-doc claim about product support; the rule targets time-relative statements, though here it's redundant, so the rule still arguably applies."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5847,
+    "output": 922,
+    "usd": 0.020914
+  },
+  "answers": [
+    {
+      "item": "50b1dfa063faf990",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 87,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' used as a verb in prose, which the rule says to rewrite as 'sign in'."
+    },
+    {
+      "item": "515ddaf5224195e9",
+      "rule": "google:word-list/296",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[3]",
+      "start": 122,
+      "end": 133,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used in running prose and matches the pattern the rule flags, so it applies."
+    },
+    {
+      "item": "5236ef7c01c4b6de",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 134,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own instruction and should be deleted."
+    },
+    {
+      "item": "523fb4eaff593069",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 103,
+      "end": 116,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' refers to a date that is later than now, not to product plans, so the rule's reason does not apply."
+    },
+    {
+      "item": "52536ab71b20ac47",
+      "rule": "google:tone/22",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[113]",
+      "start": 122,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in ordinary prose is what the rule says to avoid."
+    },
+    {
+      "item": "531d8945f0cf7524",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/page-security.htm",
+      "block": "/html/body/p[6]",
+      "start": 52,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own prose."
+    },
+    {
+      "item": "5407b3641da69dd2",
+      "rule": "company:plain-language/1",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[23]",
+      "start": 115,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizes' appears in the team's prose, and 'uses' is the plain word."
+    },
+    {
+      "item": "5432a5d9095480fa",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own list item text, so the rule applies."
+    },
+    {
+      "item": "553868ad87cca384",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 24,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own list item text, so the rule applies."
+    },
+    {
+      "item": "556c3a4a9add2404",
+      "rule": "google:word-list/456",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[7]",
+      "start": 85,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' is lowercase in prose where the rule requires 'Markdown'."
+    },
+    {
+      "item": "5636fa3db48c4459",
+      "rule": "google:ui-elements/68",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[12]",
+      "start": 140,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Ctrl' names a keyboard key in instructional prose, and the rule says to spell out modifier key names."
+    },
+    {
+      "item": "563f984b3203bf75",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[5]",
+      "start": 224,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler at the start of an instruction."
+    },
+    {
+      "item": "56c3080437e15fb3",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/invalid-security-token.htm",
+      "block": "/html/body/p[1]",
+      "start": 35,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Admin panel' is the term the rule says to avoid, and here it names the page in prose rather than a UI label."
+    },
+    {
+      "item": "57069fe9a10e02aa",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[19]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler at the start of the instruction."
+    },
+    {
+      "item": "5719d4935168384c",
+      "rule": "google:word-list/456",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 38,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' is lowercase in prose, where the rule requires 'Markdown'."
+    },
+    {
+      "item": "589c06a2cfad15fd",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[6]",
+      "start": 8,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose."
+    },
+    {
+      "item": "58dd09a5df1a2766",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 30,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own text."
+    },
+    {
+      "item": "591a9cad207df567",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[15]",
+      "start": 47,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in ordinary prose is what the rule says to avoid."
+    }
+  ]
+}

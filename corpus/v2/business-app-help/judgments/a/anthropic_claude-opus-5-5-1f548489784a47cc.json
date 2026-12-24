@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7042,
+    "output": 791,
+    "usd": 0.043988
+  },
+  "answers": [
+    {
+      "item": "7e690942e2384e05",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/general/intercompany-allocate-costs.htm",
+      "block": "/html/body/ol[1]/li[9]/ol[1]/li[10]",
+      "start": 43,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own instruction uses 'Hover over', which the rule replaces with 'Point to'."
+    },
+    {
+      "item": "7ed38d502477c755",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-autofill.htm",
+      "block": "/html/body/ul[3]/li[2]/p[2]",
+      "start": 251,
+      "end": 252,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Curly apostrophe in the team's own prose falls under the straight-quotes rule."
+    },
+    {
+      "item": "7ef39a8da8c20f8e",
+      "rule": "google:word-list/46",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/p[16]",
+      "start": 72,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' appears in the team's own prose, which the rule says to rewrite."
+    },
+    {
+      "item": "7f3b37add17c5cb8",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/inventory/inventory-item-variants.htm",
+      "block": "/html/body/p[1]",
+      "start": 125,
+      "end": 132,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'quickly' here describes how fast combinations grow, not a subjective ease claim about a task."
+    },
+    {
+      "item": "80530853413b9aad",
+      "rule": "structure:AltText",
+      "file": "Content/across/across-teams-tab.htm",
+      "block": "/html/body/ol[2]/li[5]/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "8226106cc2290ae4",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin/admin-sandbox-environments.htm",
+      "block": "/html/body/p[1]",
+      "start": 38,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose."
+    },
+    {
+      "item": "82d7a51856d6f1dd",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "83b0d5feb3b33d81",
+      "rule": "company:plain-language/5",
+      "file": "Content/Resources/Snippets/you-can-easily-track.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the snippet's prose."
+    },
+    {
+      "item": "84659b58d8fdfe8c",
+      "rule": "structure:AltText",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "84b5746e92f5636f",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/ui/ui-accessibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' describes a user action in the team's own table text."
+    },
+    {
+      "item": "8502b5cca7cda238",
+      "rule": "structure:AltText",
+      "file": "Content/general/qms-production-output-testing.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "85e9e850cb65a0ad",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-suggest-sales-lines-with-copilot.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "865b2648a172d9fc",
+      "rule": "google:word-list/207",
+      "file": "Content/service/service-how-to-work-on-service-tasks.htm",
+      "block": "/html/body/ol[5]/li[6]/p[1]",
+      "start": 16,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' in the team's prose should be 'dialog'."
+    },
+    {
+      "item": "8a166335d862b6c7",
+      "rule": "structure:AltText",
+      "file": "Content/general/value-chain-howto-transfer.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "8aad9b59770d0cf5",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "8aed60424b9b93d5",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "8b02d72f775fc4f7",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 67,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own instruction uses 'Hover over', which the rule replaces."
+    },
+    {
+      "item": "8c26007e13d45845",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    }
+  ]
+}

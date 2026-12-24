@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Purchase items for a sale by creating purchase invoices</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Purchase items for a sale by creating purchase invoices</h1>
+        <p>From sales orders and sales invoices, you can use functions to quickly create purchase documents for missing item quantities that are required by the sale. You can use two different functions depending on the document type.</p>
+        <p class="note">This functionality is for replenishing sales items into your own inventory. To purchase items for direct delivery from your vendor to your customer, you must create a drop shipment. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-drop-shipment">Make Drop Shipments</a>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Function</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Create Purchase Orders</b></td>
+                    <td>From a sales order, this function creates a purchase order for each vendor of items on the sales order. You can edit the purchase quantity before you create the purchase orders. Only unavailable sales quantities are suggested.</td>
+                </tr>
+                <tr>
+                    <td><b>Create Purchase Invoice</b></td>
+                    <td>From a sales order and from a sales invoice, this function creates a purchase invoice for a selected vendor for all lines or selected lines on the sales document. The full sales quantity is suggested.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Create one or more purchase orders from a sales order</h2>
+        <p>To create a purchase order for each unavailable item quantity on the sales order, you use the <b>Create Purchase Orders</b> function.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Sales Orders</b>, and then choose the related link.</p></li>
+            <li><p>Open a sales order that you want to purchase items for.</p></li>
+            <li><p>Choose the <b>Create Purchase Orders</b> action.</p> <p>The <b>Create Purchase Orders</b> page opens showing a line for each different item on the sales order. Lines for both fully available sales quantities and unavailable sales quantities (grayed) are shown by default. You can choose the <b>Show Unavailable</b> action to only see lines for unavailable sales quantities.</p> <p>The <b>Quantity to Purchase</b> field contains the unavailable sales quantity by default.</p></li>
+            <li><p>To purchase another quantity than the unavailable sales quantity, edit the value in the <b>Quantity to Purchase</b> field.</p> <p class="note">You can also change the <b>Quantity to Purchase</b> field on grayed lines even though they represent fully available sales quantities.</p></li>
+            <li><p>Choose the <b>OK</b> button.</p> <p>A purchase order is created for each vendor of items on the sales order, including any quantity changes that you made on the <b>Create Purchase Orders</b> page.</p></li>
+            <li><p>Proceed to process the purchase order or orders, for example, by editing or adding purchase order lines. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a>.</p></li>
+        </ol>
+        <h2>Create a purchase invoice from a sales order or sales invoice</h2>
+        <p>To create a single purchase invoice for one or more lines on a sales document by first selecting which vendor to buy from, you use the <b>Create Purchase Invoice</b> function.</p>
+        <p class="note">This function creates a purchase invoice for the exact item quantity on the selected sales document. To change the purchase quantity, you must edit the purchase invoice after it's created.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Sales Invoices</b>, and then choose the related link.</p></li>
+            <li><p>Open a sales invoice that you want to purchase items for.</p></li>
+            <li><p>Select one or more sales invoice lines that you want to use on the purchase invoice. To use all the sales invoice lines, select either all of them or don't select any lines.</p></li>
+            <li><p>Choose the <b>Create Purchase Invoice</b> action.</p></li>
+            <li><p>Select either <b>All Lines</b> or <b>Selected Lines</b>, and then choose the <b>OK</b> button.</p></li>
+            <li><p>In the list of vendors that appears, select the vendor that you want to buy all the items from, and then choose the <b>OK</b> button.</p> <p>A purchase invoice is created that contains one, more than one, or all the lines on the sales invoice.</p></li>
+            <li><p>Proceed to process the purchase invoice, for example, by editing or adding purchase invoice lines. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a>.</p></li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-manage-purchasing">Purchasing</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-invoice-sales">Invoice Sales</a><br /> <MadCap:xref href="purchasing-how-register-new-vendors.htm">Register New Vendors</MadCap:xref><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with Business Central</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

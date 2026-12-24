@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>500 Internal Server Error</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>500 Internal Server Error</h1>
+        <blockquote><p>The server encountered an internal error or misconfiguration and was unable to complete your request.</p><p>Please contact the server administrator at webmaster@localhost to inform them of the time this error occurred, and the actions you performed just before this error.</p><p>More information about this error may be available in the server error log. Apache/2.4.7 Server at localhost Port 80</p></blockquote>
+        <p>This error can be triggered by the following:</p>
+        <ul>
+            <li>server misconfiguration (httpd.conf)</li>
+            <li>.htaccess issues</li>
+            <li>mod_security or similar</li>
+        </ul>
+        <h3>Test PHP is Working</h3>
+        <p>The first thing you should do is ensure PHP is working properly on your server, and Grav is not the direct cause of the issue. To test this simply create a temporary file (remove it afterwards for security!) in the root of your Grav folder called <code>info.php</code>. This file should have the following PHP code:</p>
+        <pre class="language-php">&lt;?php phpinfo();</pre>
+        <p>Then point your browser at this file: <code>http://my-site.example/your_grav_directory/info.php</code>. You should get a report page listing all the information related to the PHP configuration including version and extensions loaded.</p>
+        <h3>Check permissions</h3>
+        <p>A 500 error can be triggered by having the wrong permissions. Check <MadCap:xref href="permissions.htm">the permissions guide</MadCap:xref></p>
+        <h3>Register Globals Issue</h3>
+        <p>Some people who have recently upgraded to PHP 5.5 from version 5.4 or 5.3, may still have some out of date settings in their <code>php.ini</code> file. One item that can cause a <b>500 Internal Server Error</b> is the <code>register_globals</code> setting. Simply remove or comment out the line:</p>
+        <pre class="language-apache">register_global = On</pre>
+        <p>Then restart your Apache server.</p>
+        <h3>ThreadStackSize on Windows</h3>
+        <p>If your server is running on Windows, you could be getting a 500 Internal Server Error due to the fact that the <b>ThreadStackSize</b> is much too small. Simply append this code to the bottom of your <code>httpd.conf</code> file:</p>
+        <pre class="language-apache">&lt;IfModule mpm_winnt_module&gt;
+  ThreadStackSize 8388608
+&lt;/IfModule&gt;</pre>
+        <p>Then restart your Apache server.</p>
+        <h3>Options -Indexes</h3>
+        <p>Grav uses a <code>-Indexes</code> option to force no directory listings of folders. Some hosts do not like Apache <code>.htaccess</code> manipulating the <code>Options</code> setting.</p>
+        <p>We have seen reports that simply commenting out this line in Grav's <code>.htaccess</code> file can fix the Internal Server error problems for users in this situation:</p>
+        <pre class="language-apache"># Prevent file browsing
+#Options -Indexes</pre>
+        <h3>RewriteBase problems</h3>
+        <p>Have had some reports of 500 Internal Server Errors without setting the RewriteBase, on 1&amp;1 hosting (but can apply to others too). Try changing</p>
+        <pre class="language-apache"># RewriteBase /</pre>
+        <p>to</p>
+        <pre class="language-apache">RewriteBase /</pre>
+        <p>(Credit: <a href="http://ahcox.com/webdev/1and1-internal-server-error-grav/">http://ahcox.com/webdev/1and1-internal-server-error-grav/</a>)</p>
+        <h3>Admin Panel Navigation</h3>
+        <p>When navigating through Grav's admin panel, <b>Internal Server Error</b> message appears in the top left. This is due to incorrect permissions on your /cache folder.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Internal Server Error" /></p>
+        <p>If this error is popping up the chances are you haven't set the correct permission on the /cache folder, rather than just making the folder writable you need to make it recursively writable. Running the below command from within your Grav directory should sort out the problem.</p>
+        <pre class="language-bash">sudo chmod 755 cache/ -R</pre>
+    </body>
+</html>

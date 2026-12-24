@@ -1,0 +1,165 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5567,
+    "output": 1070,
+    "usd": 0.043668
+  },
+  "answers": [
+    {
+      "item": "ecd2cc8b3d2f9475",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "ecf61edc0c176e3a",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/ui/ui-accessibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over the tile' is the team's own instruction wording, which the rule targets."
+    },
+    {
+      "item": "ed45d05302a30bea",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin/admin-cancel.htm",
+      "block": "/html/body/p[1]",
+      "start": 159,
+      "end": 168,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Currently' here describes the user's present subscription status, not a temporary product state that would date the docs."
+    },
+    {
+      "item": "edf122152081b21c",
+      "rule": "structure:AltText",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "f03feeab5a999ea6",
+      "rule": "structure:HardCoded",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[2]",
+      "start": 208,
+      "end": 226,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The address is an illustrative example ID, not a contact email that would vary per white-label brand."
+    },
+    {
+      "item": "f2d29e263bc8c3f5",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/purchasing/purchasing-how-register-new-vendors.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 66,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over a field' is the team's own procedural wording, which the rule targets."
+    },
+    {
+      "item": "f33cfa71775e7edd",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/projects/projects-how-manage-budgets.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 48,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over a field' is the team's own procedural wording, which the rule targets."
+    },
+    {
+      "item": "f7684ef9386bb7c3",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's own prose, which the rule forbids."
+    },
+    {
+      "item": "f880a20803c77ecc",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "f9cc1132d0f6a704",
+      "rule": "google:tone/22",
+      "file": "Content/across/across-teams-tab.htm",
+      "block": "/html/body/p[17]",
+      "start": 18,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text uses an exclamation point in promotional prose, which the rule discourages."
+    },
+    {
+      "item": "fb6bfd784848020f",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "fc07d386ac418aef",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 52,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over a field' is the team's own procedural wording, which the rule targets."
+    },
+    {
+      "item": "fd8a6743fa4060e5",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/quick-start-business-central.htm",
+      "block": "/html/body/p[6]",
+      "start": 4,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is subjective wording of the kind the rule bans."
+    },
+    {
+      "item": "ff7e023fb9e1887e",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    }
+  ]
+}

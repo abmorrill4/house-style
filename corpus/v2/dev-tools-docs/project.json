@@ -1,0 +1,100 @@
+{
+ "id": "dev-tools-docs",
+ "title": "Flutter tools and install documentation",
+ "description": "Developer documentation for Flutter's tools, installation, platform setup, testing, deployment and packages. The source's real wording, with no planted defects. Product names are the source's own.",
+ "licence": {
+  "spdx": "CC-BY-3.0",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "The repository's LICENSE at this commit: content under Creative Commons Attribution 3.0, code samples under the BSD licence quoted in that file. The site's footer says 4.0. Changes: converted from Markdown to Flare XHTML, includes and template syntax resolved, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Flutter documentation (flutter/website, sites/docs/src/content)",
+   "url": "https://github.com/flutter/website",
+   "commit": "a7db6b49218adcf06407fa7bee85d85a8551d1ae",
+   "commitDate": "2026-12-23T18:07:49-08:00",
+   "retrieved": "2026-12-24",
+   "licence": "CC-BY-3.0 (code samples BSD)",
+   "licenceFile": "LICENSE at the repository root of that commit",
+   "paths": [
+    "sites/docs/src/content/{tools,install,testing,deployment,packages-and-plugins}/**/*.md",
+    "sites/docs/src/content/platform-integration/*/setup.md",
+    "sites/docs/src/_includes/**/*.md",
+    "sites/docs/src/data/site.yml"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Every page under tools, install, testing, deployment, packages-and-plugins and platform-integration/*/setup.md, without the DevTools release notes, with at least 600 characters of text, at most 40% table rows and 55% code lines.",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ },
+ "split": {
+  "rule": "FNV-1a 64-bit over the file path, modulo 100; 50 and above is test (about half of the files)",
+  "files": 72,
+  "testFiles": 37,
+  "topics": 67,
+  "testTopics": 36,
+  "test": [
+   "Content/Resources/Snippets/if-you-haven-t.flsnp",
+   "Content/deployment/android.htm",
+   "Content/deployment/cd.htm",
+   "Content/deployment/flavors-linux.htm",
+   "Content/deployment/flavors-windows.htm",
+   "Content/deployment/flavors.htm",
+   "Content/deployment/macos.htm",
+   "Content/deployment/web.htm",
+   "Content/deployment/windows.htm",
+   "Content/install/about.htm",
+   "Content/install/archive.htm",
+   "Content/install/manual.htm",
+   "Content/install/troubleshoot.htm",
+   "Content/install/upgrade.htm",
+   "Content/packages-and-plugins/developing-packages.htm",
+   "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+   "Content/packages-and-plugins/using-packages.htm",
+   "Content/platform-setup/linux.htm",
+   "Content/platform-setup/web.htm",
+   "Content/platform-setup/windows.htm",
+   "Content/testing/debugging.htm",
+   "Content/testing/native-debugging.htm",
+   "Content/testing/testing-plugins.htm",
+   "Content/tools/android-studio.htm",
+   "Content/tools/devtools/android-studio.htm",
+   "Content/tools/devtools/cpu-profiler.htm",
+   "Content/tools/devtools/debugger.htm",
+   "Content/tools/devtools/deep-links.htm",
+   "Content/tools/devtools/extensions.htm",
+   "Content/tools/devtools/inspector.htm",
+   "Content/tools/devtools/logging.htm",
+   "Content/tools/devtools/network.htm",
+   "Content/tools/editors.htm",
+   "Content/tools/flutter-fix.htm",
+   "Content/tools/sdk.htm",
+   "Content/tools/vs-code.htm",
+   "Content/tools/widget-previewer.htm"
+  ]
+ },
+ "counts": {
+  "topics": 67,
+  "snippetFiles": 5,
+  "snippetBlocks": 22,
+  "variables": 0,
+  "xrefs": 242,
+  "externalLinks": 811,
+  "dropDowns": 16,
+  "tables": 17,
+  "codeBlocks": 544,
+  "inlineCode": 2578,
+  "kbd": 138,
+  "noteParagraphs": 184,
+  "blockQuotes": 2,
+  "images": 234,
+  "imagesWithoutAlt": 0
+ },
+ "labels": {
+  "handLabels": 0
+ }
+}

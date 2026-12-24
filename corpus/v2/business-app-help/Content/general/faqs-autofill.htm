@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Responsible AI FAQ for Autofill (preview)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Responsible AI FAQ for Autofill (preview)</h1>
+        <p>These frequently asked questions (FAQ) describe the AI effect of Copilot’s Autofill feature in Business Central.</p>
+        <h2>What is Autofill?</h2>
+        <p>Manually entering data can be time-consuming and error-prone, both for casual users of Business Central and expert users who are tasked with entering records throughout their workday.</p>
+        <p>Microsoft Copilot is an AI-powered assistant that sparks creativity, boosts productivity, and eliminates tedious tasks. Copilot uses AI to suggest and fill out field values automatically on your page, instead of typing or looking up things across screens. You can choose to keep or discard the suggestions.</p>
+        <p>With <b>Auto paste</b>, you can also get suggestions based on text that you copied to your clipboard. Copilot matches the copied information to supported fields on a card or document page.</p>
+        <h2>What are the capabilities of Autofill?</h2>
+        <p>When you request suggestions from a field, Copilot uses information about the page and its fields, along with values already entered on the page, as context. If the selected field already contains a value, Copilot can use that value as a starting point for suggestions.</p>
+        <p>Copilot uses the mechanisms in the following table to provide suggestions. Suggested values aren't always AI-generated. However, Copilot always uses AI to determine which mechanisms apply and whether a suggestion is sufficiently relevant to the record.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mechanism</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Most Frequently Used</td>
+                    <td>The value most frequently assigned to records in your company. The suggested value isn't computed using AI and comes directly from your Business Central data.</td>
+                </tr>
+                <tr>
+                    <td>Most Recently Used</td>
+                    <td>For fields that reference another table, the value is the most recently used reference or the most recently viewed record for that table. The suggested value isn't computed using AI and comes directly from your Business Central data.</td>
+                </tr>
+                <tr>
+                    <td>Lookup selection</td>
+                    <td>For fields that reference another table and have a short list of possible choices, AI is used to intelligently select from the possible values.</td>
+                </tr>
+                <tr>
+                    <td>AI-generated</td>
+                    <td>AI is used to intelligently generate the suggested value based on general knowledge available to AI.</td>
+                </tr>
+                <tr>
+                    <td>Web Search</td>
+                    <td>For fields that typically contain publicly available information, Copilot searches the web for potential matches and provides suggestions. AI is used to extract and match the best suggested value.</td>
+                </tr>
+                <tr>
+                    <td>Clipboard</td>
+                    <td>When you select <b>Auto paste</b>, Copilot uses text from your clipboard to suggest field values. AI is used to match the copied information to fields on the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <ul>
+            <li>Copilot runs under your user context. It only has access to data that you already have access to. Your assigned permissions and all other security and compliance controls also apply when you use Copilot.</li>
+            <li>Web search is available from version 26.4 and above. The feature requires that you turn on <b>Bing Search</b> on the <b>Copilot &amp; agent capabilities</b> page. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a>.</li>
+        </ul>
+        <h2>What is the intended use of Autofill?</h2>
+        <p>Autofill is an assistive feature intended to help people enter data into Business Central. It isn't designed to run autonomously and enter data on behalf of others. Since the suggestions aren't automatically saved to Business Central, you must review and accept each field for it to be saved.</p>
+        <p>When you choose to keep a suggestion, you're saving the change to Business Central as if you entered that value yourself without the assistance of Copilot.</p>
+        <p>When you leave the page or record, any suggestions that you didn't choose to keep are automatically discarded.</p>
+        <p>Suggested values are displayed directly within the field editing experience, making it easy for you to review each suggestion and choose to keep, discard, or replace the suggestion.</p>
+        <p>The same review and acceptance requirements apply to <b>Auto paste</b>. Copy only text that you intend to use with Copilot, and check that the suggested values match the copied information before accepting them.</p>
+        <h2>How was Autofill evaluated? What metrics are used to measure performance?</h2>
+        <p>This feature is built in accordance with Microsoft's Responsible AI Standard. Learn more about responsible AI from Microsoft in <a href="https://aka.ms/RAI">Empowering responsible AI practices</a>.</p>
+        <p>The feature underwent extensive AI testing using Business Central's demonstration data and other fictitious business data. Testing covered various fields and pages from Business Central. Copilot’s output was evaluated for accuracy of suggested values, selection of the appropriate mechanism to suggest a value, grounding of suggested values in database data, and other metrics.</p>
+        <p>To ensure customer safety and data protection, this feature underwent rigorous testing to detect and deflect harmful content, jailbreaks, and other risks.</p>
+        <h2>How does Microsoft monitor the quality of generated content?</h2>
+        <p>Microsoft has various automated systems in place to ensure that output from Copilot is of the highest quality. Automated systems also detect abuse, and ensure safety for our customers and their data by filtering harmful content.</p>
+        <p>Microsoft might disable the Copilot features for selected customers if abuse of the functionality is detected.</p>
+        <p>Users have the opportunity to provide feedback to every Copilot response and report inaccurate or inappropriate content to help Microsoft improve this feature. If you encounter inappropriate content, report it to Microsoft by using this feedback form: <a href="https://go.microsoft.com/fwlink/?linkid=2249810">Report abuse</a>. We analyze user feedback on the feature and use it to help us improve responses.</p>
+        <p>You provide feedback by using the <b>like</b> (thumbs up) or <b>dislike</b> (thumbs down) icon in the information about an individual suggestion or for all suggestions in the group of fields.</p>
+        <h2>What are the AI limitations of Autofill? How can users minimize the effect of the limitations when using the system?</h2>
+        <ul>
+            <li><p>General AI limitations</p> <p>AI systems are valuable tools but they're nondeterministic. The content they generate might not be accurate. It's important to use your judgment to review and verify responses before making decisions that could affect stakeholders like customers and partners.</p></li>
+            <li><p>Geographic and language availability</p> <p>This Copilot feature is available in all supported <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/compliance/apptest-countries-and-translations">Business Central countries/regions</a>. However, the feature uses Microsoft Azure OpenAI Service, which is currently available for Business Central in some geographies. If your environment is located in a country/region where Azure OpenAI Service isn't available, administrators must allow data to move across geographies. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ai-copilot-data-movement">Copilot data movement across geographies</a>.</p> <p>The feature is validated and supported in English only. While it can be used in other languages, it might not function as intended. Language quality might vary based on the user's interaction or system settings, which might impact accuracy and the user experience. The quality of answers can also be lower if the language setting for the user in Business Central differs from the primary language of the business data in the Business Central database. When Copilot searches the web, websites that aren't in English language may result in lower quality suggestions or no suggestions.</p> <p>Learn more in <a href="https://learn.microsoft.com/dynamics365/copilot-agents-region-language-availability">Copilot country/region availability and supported languages</a>.</p></li>
+            <li><p>Certain industry, product, and subject limitations</p> <p>Organizations that operate in some business domains, such as medical, drugs, legal, and weapons, might experience lower quality or limited output from Copilot due to the sensitive nature of that domain.</p></li>
+            <li><p>Clipboard suggestions</p> <p><b>Auto paste</b> requires clipboard access in your browser and text on the clipboard. It doesn't extract information from an image copied without text. Copilot might match copied information to the wrong field or suggest an incorrect value, so review each suggestion before accepting it. Date and time fields and currency code fields can receive clipboard suggestions even though they don't offer the field-level Copilot icon. Other field restrictions still apply. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/autofill-fields-with-copilot#availability">Autofill fields with Copilot</a>.</p></li>
+        </ul>
+        <h2>How does Auto paste use my clipboard?</h2>
+        <p>Business Central reads text from your clipboard to show it in the <b>Clipboard</b> pane when clipboard access is allowed. When you select <b>Auto paste</b>, the clipboard text is sent with the request to the Copilot service to generate field suggestions. Granting clipboard access doesn't automatically save copied information to a record.</p>
+        <p>You can hide the copied text in the pane by turning off <b>Show content</b>. This setting only controls whether the pane displays the text. It doesn't prevent the text from being used when you select <b>Auto paste</b>. To prevent Business Central from reading the clipboard, block clipboard access in your browser's site settings.</p>
+        <h2>How does Autofill treat data residency?</h2>
+        <p>The Autofill feature relies on Azure OpenAI Service and Bing Search to provide suggestions.</p>
+        <ul>
+            <li><p>Azure OpenAI Service</p> <p>Learn more about data residency and Azure OpenAI Service in <a href="https://learn.microsoft.com/dynamics365/business-central/azure-openai-data">Azure OpenAI Service and Business Central data</a> and <a href="https://learn.microsoft.com/dynamics365/business-central/ai-copilot-data-movement">Copilot data movement across geographies</a>.</p></li>
+            <li><p>Bing Search</p> <p>Service endpoints are available in the US only and Bing Search operates under different terms. If your Business Central environment is deployed to any other Azure geography, Business Central connects to the Bing Search service outside your environment’s geographic region or compliance boundary. When you use Autofill to find suggestions for fields of public domain, only the input prompt is sent to the Bing Search service. This information is processed and not stored for more than one day.</p> <p>To prevent Autofill from connecting to the Bing Search service, turn off the <b>Enable Bing Search</b> toggle on the <b>Copilot &amp; agent capabilities</b> page. Learn more about how Copilot searches the web using Bing in <a href="https://learn.microsoft.com/dynamics365/business-central/ai-search-web-copilot">Searching the web with Copilot (preview)</a>.</p></li>
+        </ul>
+        <h2>What does Autofill offer for security?</h2>
+        <p>When Autofill is used on fields of public domain, it searches the web powered by Bing Search. To ensure security and safety, Business Central applies various mechanisms such as content filtering and malicious site detection to reduce risk from these websites.</p>
+        <p>Learn more about how Copilot searches the web in <a href="https://learn.microsoft.com/dynamics365/business-central/ai-search-web-copilot">Searching the web with Copilot (preview)</a>.</p>
+        <h2>What data does Microsoft collect and how is it used?</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-microsoft-privacy-statement.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/diagnostic-data-all-prompts.flsnp" />
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/autofill-fields-with-copilot">Autofill fields with Copilot</a><br /> <a href="https://learn.microsoft.com/dynamics365/faqs-copilot-data-security-privacy?toc=/dynamics365/business-central/toc.json">FAQ for Copilot data security and privacy</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/azure-openai-data">Azure OpenAI Service and Business Central data</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ai-copilot-data-movement">Copilot data movement across geographies</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

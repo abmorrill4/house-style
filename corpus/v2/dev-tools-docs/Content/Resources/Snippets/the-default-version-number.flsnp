@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head />
+    <body>
+        <p>The default version number of the app is <code>1.0.0</code>. To update it, navigate to the <code>pubspec.yaml</code> file and update the following line:</p>
+    </body>
+</html>

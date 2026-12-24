@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Code formatting</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Code formatting</h1>
+        <p>While your code might follow any preferred style—in our experience—teams of developers might find it more productive to:</p>
+        <ul>
+            <li>Have a single, shared style, and</li>
+            <li>Enforce this style through automatic formatting.</li>
+        </ul>
+        <p>The alternative is often tiring formatting debates during code reviews, where time might be better spent on code behavior rather than code style.</p>
+        <h2>Automatically formatting code in VS Code</h2>
+        <p>Install the <code>Flutter</code> extension (see <MadCap:xref href="vs-code.htm">VS Code setup</MadCap:xref>) to get automatic formatting of code in VS Code.</p>
+        <p>To automatically format the code in the current source code window, right-click in the code window and select <code>Format Document</code>. You can add a keyboard shortcut to this VS Code <b>Preferences</b>.</p>
+        <p>To automatically format code whenever you save a file, set the <code>editor.formatOnSave</code> setting to <code>true</code>.</p>
+        <h2>Automatically formatting code in Android Studio and IntelliJ</h2>
+        <p>Install the <code>Dart</code> plugin (see <MadCap:xref href="android-studio.htm">Android Studio and IntelliJ setup</MadCap:xref>) to get automatic formatting of code in Android Studio and IntelliJ. To format your code in the current source code window:</p>
+        <ul>
+            <li>On macOS, press <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>L</kbd>.</li>
+            <li>On Windows and Linux, press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd>.</li>
+        </ul>
+        <p>Android Studio and IntelliJ also provide a checkbox named <b>Format code on save</b> on the Flutter page in <b>Preferences</b> on macOS or <b>Settings</b> on Windows and Linux. This option corrects formatting in the current file when you save it.</p>
+        <h2>Automatically formatting code with the <code>dart</code> command</h2>
+        <p>To correct code formatting in the command line interface (CLI), run the <code>dart format</code> command:</p>
+        <pre class="language-console">$ dart format path1 path2 [...]</pre>
+        <p>To learn more about the Dart formatter, check out the dart.dev docs on <a href="https://dart.dev/tools/dart-format"><code>dart format</code></a>.</p>
+    </body>
+</html>

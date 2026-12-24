@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7034,
+    "output": 1387,
+    "usd": 0.055876
+  },
+  "answers": [
+    {
+      "item": "2dd7ac0f99576e13",
+      "rule": "google:dashes/7",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[5]",
+      "start": 197,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced double hyphen is used as a dash in the team's own prose, which is exactly the pattern the rule targets."
+    },
+    {
+      "item": "2f078988b0c9673f",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/dashboard.htm",
+      "block": "/html/body/p[18]",
+      "start": 118,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' refers to the site's frontend in the team's prose, so the word-list entry applies."
+    },
+    {
+      "item": "2f194ecd01845a43",
+      "rule": "google:word-list/244",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[29]/td[2]",
+      "start": 38,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in a team-written description in the table cell, so the rule applies."
+    },
+    {
+      "item": "2f4a60600cfdf0f8",
+      "rule": "google:word-list/727",
+      "file": "Content/troubleshooting/invalid-security-token.htm",
+      "block": "/html/body/ul[1]/li[4]/p[1]",
+      "start": 155,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via Admin' is ordinary team prose that the rule asks to rewrite."
+    },
+    {
+      "item": "308503c180d97015",
+      "rule": "google:word-list/746",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[6]",
+      "start": 158,
+      "end": 167,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' is a common noun in the team's own sentence, not a product name or quoted title."
+    },
+    {
+      "item": "30936385c260df87",
+      "rule": "google:word-list/203",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[18]",
+      "start": 33,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired thumbnail' is the team's own wording, of the kind the rule tells writers to rewrite."
+    },
+    {
+      "item": "30b2b591b0238b03",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h5[25]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h5 follows the h3 'Combinations' and skips level 4."
+    },
+    {
+      "item": "30c6cbd5b6b46be2",
+      "rule": "company:plain-language/2",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can simply become 'To'."
+    },
+    {
+      "item": "312a565367ee598e",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/accounts-groups.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used in the team's own permission description, and the rule asks to replace it."
+    },
+    {
+      "item": "3151c0d7c286cbdf",
+      "rule": "google:word-list/39",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[28]",
+      "start": 114,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in team prose and can become 'lets you'."
+    },
+    {
+      "item": "317570f70eca37c4",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[2]",
+      "start": 11,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in the field description can become 'lets you'."
+    },
+    {
+      "item": "3181ee1e9ee9cf94",
+      "rule": "google:word-list/296",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[22]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is followed directly by a value without a comma, which matches the rule's own example."
+    },
+    {
+      "item": "3247e45e95cfc4e3",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[6]",
+      "start": 128,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is vague wording in the team's prose and appears on the rule's list."
+    },
+    {
+      "item": "326e051f4e77a9da",
+      "rule": "structure:LinkText",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' does not say where the link goes."
+    },
+    {
+      "item": "3275f9ecdea82c08",
+      "rule": "google:word-list/377",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[2]",
+      "start": 43,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in a team-written table description."
+    },
+    {
+      "item": "330c066b6488344c",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 straight to h3, skipping a level."
+    },
+    {
+      "item": "3399bf5f64eed2b4",
+      "rule": "google:word-list/377",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[62]",
+      "start": 98,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own prose paragraph."
+    },
+    {
+      "item": "345a860e78520702",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[58]",
+      "start": 335,
+      "end": 342,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'doing things simply' uses 'simply' as a manner adverb meaning 'in a simple way', not as filler, so deleting it would change the meaning."
+    }
+  ]
+}

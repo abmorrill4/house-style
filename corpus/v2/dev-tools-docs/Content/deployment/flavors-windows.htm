@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up Flutter flavors for Windows</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up Flutter flavors for Windows</h1>
+        <p>This guide shows you how to create Flutter flavors for Windows desktop apps.</p>
+        <p class="note">To create app flavors for other platforms, visit the pages on setting up flavors for:</p>
+        <ul>
+            <li><MadCap:xref href="flavors.htm">Android</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-ios.htm">iOS and macOS</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-linux.htm">Linux</MadCap:xref></li>
+        </ul>
+        <h2>Overview</h2>
+        <p>A Flutter flavor represents a collection of settings that define how a specific version of your app builds and runs. For example, a flavor can determine the window title, application icon, API endpoint, asset set, and logging configuration for a build.</p>
+        <p class="note">Built-in support for flavors on Windows requires Flutter 3.47 or later.</p>
+        <p>On Windows, Flutter uses <a href="https://cmake.org/">CMake</a> to configure and build the native desktop runner. When you run <code>flutter run</code> or <code>flutter build</code> with the <code>--flavor</code> flag, Flutter writes the flavor name into <code>windows/flutter/ephemeral/generated_config.cmake</code> as the <code>FLUTTER_APP_FLAVOR</code> variable, and isolates the build outputs in a flavor-specific directory.</p>
+        <p class="important">The <code>generated_config.cmake</code> file is included from <code>windows/flutter/CMakeLists.txt</code>, so <code>FLUTTER_APP_FLAVOR</code> only becomes visible in your top-level <code>CMakeLists.txt</code> <b>after</b> the <code>add_subdirectory(${FLUTTER_MANAGED_DIR})</code> line. Any <code>if(DEFINED FLUTTER_APP_FLAVOR)</code> block placed before that line is silently skipped.</p>
+        <p>The following table illustrates the build directories that Flutter creates when a project defines two flavors (<code>staging</code>, <code>production</code>) and two build modes (<code>debug</code>, <code>release</code>):</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Flavor</th>
+                    <th>Build mode</th>
+                    <th>Output directory</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>staging</td>
+                    <td>debug</td>
+                    <td><code>build/windows/&lt;arch&gt;/staging/runner/Debug/</code></td>
+                </tr>
+                <tr>
+                    <td>production</td>
+                    <td>debug</td>
+                    <td><code>build/windows/&lt;arch&gt;/production/runner/Debug/</code></td>
+                </tr>
+                <tr>
+                    <td>staging</td>
+                    <td>release</td>
+                    <td><code>build/windows/&lt;arch&gt;/staging/runner/Release/</code></td>
+                </tr>
+                <tr>
+                    <td>production</td>
+                    <td>release</td>
+                    <td><code>build/windows/&lt;arch&gt;/production/runner/Release/</code></td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Create and run flavors</h2>
+        <p>Passing <code>--flavor</code> works on Windows without any CMake configuration. Existing Flutter projects support flavors with no template updates or configuration changes required. When you pass <code>--flavor</code>, Flutter isolates the build directory, populates <code>appFlavor</code>, and filters flavor-specific assets automatically.</p>
+        <p>To try flavors with a sample project, complete the following steps:</p>
+        <ol>
+            <li><p>Create a new Flutter project called <code>flavors_example</code>:</p> <pre class="language-console">$ flutter create flavors_example
+$ cd flavors_example</pre></li>
+            <li><p>Verify that your flavors run correctly:</p> <p>Run the <code>staging</code> flavor:</p> <pre class="language-console">$ flutter run -d windows --flavor staging</pre> <p>Run the <code>production</code> flavor:</p> <pre class="language-console">$ flutter run -d windows --flavor production</pre></li>
+        </ol>
+        <p>To customize native runner settings for each flavor—such as the window title or application icon—refer to <a href="https://docs.flutter.dev/deployment/flavors-windows#customize-configurations">Customize configurations</a>.</p>
+        <h2>Launch a flavor</h2>
+        <p>After you define flavors for your app, run, build, or test a specific flavor using the <code>--flavor</code> flag with the Flutter CLI.</p>
+        <h3>Run a flavor in debug mode</h3>
+        <p>To run a specific flavor during development, pass the <code>--flavor</code> option to <code>flutter run</code>:</p>
+        <pre class="language-console">$ flutter run -d windows --flavor &lt;flavor_name&gt;</pre>
+        <p>Replace <code>&lt;flavor_name&gt;</code> with the name of your flavor (for example, <code>staging</code> or <code>production</code>).</p>
+        <h3>Build a release binary</h3>
+        <p>To build a release executable for a specific flavor, pass the <code>--flavor</code> option to <code>flutter build</code>:</p>
+        <pre class="language-console">$ flutter build windows --flavor &lt;flavor_name&gt;</pre>
+        <p>Flutter outputs the compiled executable to <code>build/windows/&lt;arch&gt;/&lt;flavor_name&gt;/runner/Release/</code>.</p>
+        <h3>Run tests with a flavor</h3>
+        <p>The <code>--flavor</code> option also works with <code>flutter test</code> and <code>flutter drive</code>, allowing you to run unit, widget, or integration tests against a specific flavor configuration:</p>
+        <pre class="language-console">$ flutter test --flavor &lt;flavor_name&gt;</pre>
+        <h2>Use flavors in Flutter code</h2>
+        <p>After adding flavors, you can adjust app behavior—such as selecting API endpoints, toggling features, or setting analytics keys—based on the active flavor.</p>
+        <p>The Flutter framework provides the <code>appFlavor</code> constant in the <code>services</code> library, which identifies the flavor used to run or build your app.</p>
+        <ol>
+            <li><p><b>Import the services library:</b></p> <p>Add the following import to your Dart file:</p> <pre class="language-dart">import 'package:flutter/services.dart';</pre></li>
+            <li><p><b>Read the flavor value:</b></p> <p>Use the <code>appFlavor</code> constant in your application logic (often in <code>main()</code>) to handle flavor-specific configuration:</p> <pre class="language-dart">void main() {
+  if (appFlavor == 'production') {
+    Config.apiUrl = 'https://api.example.com';
+  } else if (appFlavor == 'staging') {
+    Config.apiUrl = 'https://staging.api.example.com';
+  }
+
+  runApp(const MyApp());
+}</pre> <p class="note">The value of <code>appFlavor</code> matches the string passed to the <code>--flavor</code> flag. If you omit <code>--flavor</code>, <code>appFlavor</code> matches the <a href="https://docs.flutter.dev/deployment/flavors-windows#set-default-flavor">default flavor</a> configured in <code>pubspec.yaml</code>. If neither is specified, <code>appFlavor</code> is <code>null</code>.</p></li>
+        </ol>
+        <h2>Customize configurations</h2>
+        <p>To differentiate the native Windows runner per flavor—such as giving each flavor a unique window title or application icon—configure CMake to generate the runner source and resource files using <code>configure_file</code>.</p>
+        <h3>Configure CMake for native settings</h3>
+        <p>CMake evaluates <code>windows/runner/CMakeLists.txt</code> after <code>FLUTTER_APP_FLAVOR</code> is defined. You can inspect this variable to configure flavor-specific values, then use <code>configure_file</code> to substitute them into template files for the C++ runner (<code>main.cpp</code>) and the Windows resource script (<code>Runner.rc</code>).</p>
+        <p>In <code>windows/runner/CMakeLists.txt</code>, add the following block before the <code>add_executable(${BINARY_NAME} ...)</code> line:</p>
+        <pre class="language-cmake"># Configure flavor-specific settings.
+if(DEFINED FLUTTER_APP_FLAVOR)
+  if(FLUTTER_APP_FLAVOR STREQUAL "staging")
+    set(RUNNER_APP_ICON "staging.ico")
+    set(WINDOW_TITLE "Staging App")
+  elseif(FLUTTER_APP_FLAVOR STREQUAL "production")
+    set(RUNNER_APP_ICON "production.ico")
+    set(WINDOW_TITLE "Production App")
+  endif()
+else()
+  set(RUNNER_APP_ICON "app_icon.ico")
+  set(WINDOW_TITLE "${BINARY_NAME}")
+endif()
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
+  @ONLY
+)
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/Runner.rc.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Runner.rc"
+  @ONLY
+)</pre>
+        <p class="note">Because <code>configure_file</code> generates <code>main.cpp</code> and <code>Runner.rc</code> in the source directory at build time, add both generated files to your project's <code>.gitignore</code>:</p>
+        <pre class="language-gitignore">windows/runner/main.cpp
+windows/runner/Runner.rc</pre>
+        <p class="note">Commit the <code>.in</code> template files to version control instead.</p>
+        <h3>Create distinct window titles</h3>
+        <p>To display a flavor-specific window title when the app launches:</p>
+        <ol>
+            <li><p>Rename <code>windows/runner/main.cpp</code> to <code>windows/runner/main.cpp.in</code>.</p></li>
+            <li><p>In <code>windows/runner/main.cpp.in</code>, find where <code>window.Create</code> is called and replace the hardcoded title with <code>@WINDOW_TITLE@</code>:</p> <pre class="language-cpp">  if (!window.Create(L"@WINDOW_TITLE@", origin, size)) {
+    return EXIT_FAILURE;
+  }</pre> <p>When CMake configures the build, it replaces <code>@WINDOW_TITLE@</code> with the window title for the selected flavor.</p></li>
+        </ol>
+        <h3>Create distinct app icons</h3>
+        <p>To provide unique desktop icons for each flavor:</p>
+        <ol>
+            <li><p>Prepare your icon files in <code>.ico</code> format (for example, <code>staging.ico</code> and <code>production.ico</code>) and place them in <code>windows/runner/resources/</code> alongside the default <code>app_icon.ico</code>.</p></li>
+            <li><p>Rename <code>windows/runner/Runner.rc</code> to <code>windows/runner/Runner.rc.in</code>.</p></li>
+            <li><p>In <code>windows/runner/Runner.rc.in</code>, locate the <code>IDI_APP_ICON</code> line and update the icon path to use <code>@RUNNER_APP_ICON@</code>:</p> <pre class="language-rc">IDI_APP_ICON            ICON                    "resources\\@RUNNER_APP_ICON@"</pre> <p>You can also update the metadata strings, such as <code>FileDescription</code> and <code>ProductName</code>, to use <code>@WINDOW_TITLE@</code>:</p> <pre class="language-rc">VALUE "FileDescription", "@WINDOW_TITLE@" "\0"
+VALUE "ProductName",     "@WINDOW_TITLE@" "\0"</pre></li>
+        </ol>
+        <h3>Bundle assets by flavor</h3>
+        <p>If you have assets that only apply to a specific flavor, configure Flutter to only bundle those assets when building that flavor. This prevents unused assets from increasing your application bundle size.</p>
+        <p>To bundle assets conditionally, add the <code>flavors</code> list to an asset entry in <code>pubspec.yaml</code>:</p>
+        <pre class="language-yaml">flutter:
+  assets:
+    - assets/common/
+    - path: assets/staging/
+      flavors:
+        - staging
+    - path: assets/production/
+      flavors:
+        - production</pre>
+        <p>To learn more, consult the <MadCap:xref href="../tools/pubspec.htm"><code>assets</code> field</MadCap:xref> in <MadCap:xref href="../tools/pubspec.htm">Flutter pubspec options</MadCap:xref>.</p>
+        <h3>Set a default flavor</h3>
+        <p>To specify a flavor to use when running or building without the <code>--flavor</code> flag, add the <code>default-flavor</code> property to <code>pubspec.yaml</code>:</p>
+        <pre class="language-yaml">flutter:
+  default-flavor: staging</pre>
+        <p>To learn more, consult the <MadCap:xref href="../tools/pubspec.htm"><code>default-flavor</code> field</MadCap:xref> in <MadCap:xref href="../tools/pubspec.htm">Flutter pubspec options</MadCap:xref>.</p>
+        <h2>More information</h2>
+        <p>For more information on flavors and desktop deployment, consult the following resources:</p>
+        <ul>
+            <li><MadCap:xref href="flavors.htm">Set up Flutter flavors for Android</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-ios.htm">Set up Flutter flavors for iOS and macOS</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-linux.htm">Set up Flutter flavors for Linux</MadCap:xref></li>
+            <li><MadCap:xref href="windows.htm">Build and release a Windows desktop app</MadCap:xref></li>
+        </ul>
+    </body>
+</html>

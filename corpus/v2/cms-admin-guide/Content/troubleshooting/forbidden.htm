@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>403 Forbidden</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>403 Forbidden</h1>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>There is an obscure but persistent issue with <b>Apache</b> on <b>Windows</b> causing a 403 forbidden error.</p>
+        <p>Basically, Apache won't allow the <code>:</code> in the URL that works on other systems due to a security concern based on the fact that windows paths can have colons in them: <code>C:\some\path</code>.</p>
+        <p>We have addressed this by providing a configurable option for the parameter separator that is defaulting to <code>:</code></p>
+        <p>Simply edit your <code>user/config/system.yaml</code> and add this at the top:</p>
+        <pre class="language-yaml">param_sep: ';'</pre>
+        <p>This will configure Grav to use a semicolon, rather than a colon for parameters such as <code>http://my-site.example/blog/tag:something</code> will now be: <code>http://my-site.example/blog/tag;something</code>.</p>
+        <h2>403 issue in Admin</h2>
+        <p>If you have <code>mod_security</code> installed, we had reports of rule 350147 (http://wiki.atomicorp.com/wiki/index.php/WAF_350147) triggering a false positive. Whitelist that rule, or ask your hosting provider support to do it.</p>
+        <pre class="language-yaml">ModSecurity: [file "/etc/httpd/conf/modsecurity.d/rules/tortix/modsec/50_plesk_basic_asl_rules.conf"] [line "308"] [id "350147"] [rev "143"] [msg "Protected by Atomicorp.com Basic Non-Realtime WAF Rules: Potentially Untrusted Web Content Detected"] [data ""] [severity "CRITICAL"] Access denied with code 403 (phase 2). Match of "rx ((?:submit(?:\\+| )?(request)?(?:\\+| )?&gt;+|&lt;&lt;(?:\\+| )remove|(?:sign ?in|log ?(?:in|out)|next|modifier|envoyer|add|continue|weiter|account|results|select)?(?:\\+| )?&gt;+)$|^&lt; ?\\??(?: |\\+)?xml|^&lt;samlp|^&gt;&gt; ?$)" against "ARGS:notifications" required. [hostname "mydomain"] [uri "/grav/admin/notifications.json/task:processNotifications"] [unique_id "WXoYHcpkEKz0qCI66845gQAAAAo"], referer: http://mydomain/grav/admin/tools</pre>
+    </body>
+</html>
