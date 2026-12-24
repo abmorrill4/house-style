@@ -202,7 +202,7 @@ namespace FlareAI.Core.Style
             foreach (var f in files.Take(limit))
             {
                 XmlDocument doc;
-                try { doc = FlareAI.Core.Editing.SafeXml.Load(f); } catch (Exception) { continue; }
+                try { doc = FlareAI.Core.Editing.SafeXml.Load(f, true); } catch (Exception) { continue; }
                 var body = BlockSelector.FindBody(doc);
                 if (body == null) continue;
                 foreach (XmlElement el in body.SelectNodes(".//*"))

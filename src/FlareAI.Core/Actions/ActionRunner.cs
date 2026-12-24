@@ -235,7 +235,7 @@ namespace FlareAI.Core.Actions
                 var f = MapToRun(lines[h.Index], h);
                 if (f != null) findings.Add(f); else inVariables++;
             }
-            if (inVariables > 0) Diagnostics.Log("Lint: " + Plural.Of(inVariables, "finding") + " inside variable values skipped");
+            if (inVariables > 0) Diagnostics.Log("Lint: " + Plural.Of(inVariables, "finding") + " with no editable text skipped");
             try
             {
                 int errs = 0, warns = 0, sugs = 0;
@@ -468,7 +468,7 @@ namespace FlareAI.Core.Actions
             foreach (var s in line.Segments)
                 if (s.Offset < end && start < s.Offset + s.Text.Length && s.Text.Length > 0) pieces.Add(s);
             var first = pieces.Find(s => s.Run != null && s.Run.Value.Trim().Length > 0);
-            if (first == null) return null; // entirely inside variable values (or whitespace)
+            if (first == null) return null; // entirely inside variable values, or in whitespace no fix can reach
             var from = Math.Max(start, first.Offset) - first.Offset;
             var to = Math.Min(end, first.Offset + first.Text.Length) - first.Offset;
             // Only a hit wholly inside one run can be fixed mechanically; one that spans markup or a variable
