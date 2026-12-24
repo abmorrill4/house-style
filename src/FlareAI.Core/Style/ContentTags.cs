@@ -81,7 +81,7 @@ namespace FlareAI.Core.Style
                     else if (n == "footnote") tags.Add("Footnotes");
                     else if (n == "equation") tags.Add("Math");
                 }
-                var text = b.InnerText;
+                var text = TextLines.InnerTextOf(b);
                 if (Digit.IsMatch(text)) tags.Add("Numbers");
                 if (Domainish.IsMatch(text)) tags.Add("Examples");
                 if (Mathish.IsMatch(text)) tags.Add("Math");

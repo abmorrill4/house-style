@@ -283,7 +283,17 @@ function Invoke-RibbonMenu([Parameter(Mandatory)][string]$Button, [Parameter(Man
     } 10 "menu item $Item under $Button"
     Write-Host "   (menu item $Item`: $($m.ControlType), invoke $($m.Patterns.Invoke.IsSupported))"
     if ($m.Patterns.Invoke.IsSupported) { $m.Patterns.Invoke.Pattern.Invoke() }
-    else { $m.Click() }   # a writer's click: moves the mouse there
+    else {
+        # The popup slides open. A click sent while it is still moving lands where the item was, so wait until the
+        # item has stopped (two reads of its rectangle agree) before clicking where a writer would.
+        $seen = $null; $deadline = (Get-Date).AddSeconds(5)
+        while ((Get-Date) -lt $deadline) {
+            $r = $m.BoundingRectangle
+            if ($null -ne $seen -and $r -eq $seen -and $r.Width -gt 0) { break }
+            $seen = $r; Start-Sleep -Milliseconds 150
+        }
+        $m.Click()   # a writer's click: moves the mouse there
+    }
 }
 
 <# One field of this run's plugin settings (settings.json in the run folder). Never the API key, and never the whole file. #>

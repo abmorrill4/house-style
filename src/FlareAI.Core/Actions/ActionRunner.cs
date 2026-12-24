@@ -609,7 +609,7 @@ namespace FlareAI.Core.Actions
         /// <summary>The unit's content tags and its visible text (reads the DOM: call on the thread that owns it).</summary>
         private static GuideScope ScopeOf(IList<XmlNode> blocks)
         {
-            return GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(b => b.InnerText).ToArray()));
+            return GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(TextLines.InnerTextOf).ToArray()));
         }
 
         private static bool Contains(XmlNode block, StyleFinding f)
