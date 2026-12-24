@@ -76,7 +76,9 @@ The scorer reads `ScoreFinding` objects, from JSONL in either shape (property na
 
 Offsets win when present. Without them the scorer falls back to text: the flagged text and the quote overlap when equal or one contains the
 other (ignoring case and whitespace runs; the shorter one needs two characters with a letter or digit, or is a single punctuation mark).
-A label without a quote, matched with a finding whose block is unknown, overlaps only if the finding's rule is in the label's `rules`.
+A label without a quote covers a finding with offsets when the finding's block is that element or inside it, never when the label's element is nested in
+the finding's block. Matched with a finding whose block is unknown, it overlaps only if the finding's rule is in the label's `rules`. A finding marked
+`unpositioned` matches no label.
 `layer` is the part of the rule id before the colon, and `ai` for AI findings.
 
 ## Scoring
@@ -88,7 +90,7 @@ Per finding, the first that applies:
 3. **Wrong rule**: overlaps a verified violation, rule not accepted (right text, other rule). Counted separately; it is the #34/#54 symptom. Counts against precision.
 4. **Ambiguous**: overlaps only ambiguous, proposed or disputed labels. Excluded from precision and from coverage.
 5. **FP**: inside a block-complete block (rules match, finding's block known) but overlapping no violation.
-6. **Unscored**: no label speaks about it.
+6. **Unscored**: no label speaks about it. (**Unpositioned**: the producer could not place the finding; counted on its own.)
 
 Per verified violation: **Detected** (a TP finding overlaps it), **WrongRuleOnly** (only wrong-rule findings do), **FN** (no finding at all).
 

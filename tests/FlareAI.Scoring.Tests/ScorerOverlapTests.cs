@@ -387,5 +387,26 @@ namespace FlareAI.Scoring.Tests
             foreach (var d in ScoreReport.Dimensions) Assert.NotNull(j[d]);
             Assert.Equal(1, (int)j["overall"]["tp"]);
         }
+
+        [Fact]
+        public void Whole_element_label_nested_in_a_positioned_findings_block_does_not_cover_it()
+        {
+            var code = B.Clean(null, "*", LabelKind.Exempt, "/html/body/ol[1]/li[1]/pre[1]");
+            var r = B.Run(new[] { code }, new[] { B.At(0, 3, block: "/html/body/ol[1]/li[1]") });
+            Assert.Equal(Outcome.Unscored, r.Findings[0].Outcome);
+            r = B.Run(new[] { code }, new[] { B.At(0, 3, block: "/html/body/ol[1]/li[1]/pre[1]") });
+            Assert.Equal(Outcome.FalsePositive, r.Findings[0].Outcome);
+        }
+
+        [Fact]
+        public void Unpositioned_finding_matches_no_label_and_is_counted()
+        {
+            var finding = B.Text("go!");
+            finding.Unpositioned = true;
+            var r = B.Run(new[] { B.Violation("go!") }, new[] { finding });
+            Assert.Equal(Outcome.Unpositioned, r.Findings[0].Outcome);
+            Assert.Equal(1, r.Overall.Unpositioned);
+            Assert.Equal(0, r.Overall.Detected);
+        }
     }
 }

@@ -192,6 +192,34 @@ namespace FlareAI.Scoring
             if (sb.Length > start) runs.Add(new TextRun { Start = start, End = sb.Length, Node = node });
         }
 
+        /// <summary>
+        /// Where character <paramref name="index"/> of a text node lands in the block's plain text (the node's length gives the end of its text),
+        /// or -1 when the node contributes nothing to this block.
+        /// </summary>
+        public static int OffsetOf(BlockText block, XmlNode node, int index)
+        {
+            foreach (var run in block.Runs)
+            {
+                if (run.Node != node) continue;
+                int at = run.Start;
+                bool space = at == 0 || block.Text[at - 1] == ' ';
+                string value = node.Value;
+                for (int i = 0; i < index && i < value.Length; i++)
+                {
+                    char ch = value[i];
+                    if (char.IsWhiteSpace(ch) && ch != '\u00A0')
+                    {
+                        if (space) continue;
+                        space = true;
+                    }
+                    else space = false;
+                    at++;
+                }
+                return Math.Min(at, block.Text.Length);
+            }
+            return -1;
+        }
+
         /// <summary>Every block element with non-empty plain text, in document order.</summary>
         public static IEnumerable<BlockText> Blocks(XmlDocument doc, Func<string, string> variable)
         {
