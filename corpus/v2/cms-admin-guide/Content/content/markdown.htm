@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Markdown Syntax</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Markdown Syntax</h1>
+        <p>Let's face it: Writing content for the Web is tiresome. WYSIWYG editors help alleviate this task, but they generally result in horrible code, or worse yet, ugly web pages.</p>
+        <p><b>Markdown</b> is a better way to write <b>HTML</b>, without all the complexities and ugliness that usually accompanies it.</p>
+        <p>Some of the key benefits are:</p>
+        <ol>
+            <li>Markdown is simple to learn, with minimal extra characters, so it's also quicker to write content.</li>
+            <li>Less chance of errors when writing in markdown.</li>
+            <li>Produces valid XHTML output.</li>
+            <li>Keeps the content and the visual display separate, so you cannot mess up the look of your site.</li>
+            <li>Write in any text editor or Markdown application you like.</li>
+            <li>Markdown is a joy to use!</li>
+        </ol>
+        <p>John Gruber, the author of Markdown, puts it like this:</p>
+        <blockquote><p>The overriding design goal for Markdown’s formatting syntax is to make it as readable as possible. The idea is that a Markdown-formatted document should be publishable as-is, as plain text, without looking like it’s been marked up with tags or formatting instructions. While Markdown’s syntax has been influenced by several existing text-to-HTML filters, the single biggest source of inspiration for Markdown’s syntax is the format of plain text email. -- John Gruber</p></blockquote>
+        <p>Grav ships with built-in support for <a href="https://daringfireball.net/projects/markdown/">Markdown</a> and <a href="https://michelf.ca/projects/php-markdown/extra/">Markdown Extra</a>. You must enable <b>Markdown Extra</b> in your <code>system.yaml</code> configuration file.</p>
+        <p>Without further delay, let us go over the main elements of Markdown and what the resulting HTML looks like:</p>
+        <p class="caution">Bookmark this page for easy future reference!</p>
+        <h2>Headings</h2>
+        <p>Headings from <code>h1</code> through <code>h6</code> are constructed with a <code>#</code> for each level:</p>
+        <pre class="language-markdown"># h1 Heading
+## h2 Heading
+### h3 Heading
+#### h4 Heading
+##### h5 Heading
+###### h6 Heading</pre>
+        <p>Renders to:</p>
+        <h1>h1 Heading</h1>
+        <h2>h2 Heading</h2>
+        <h3>h3 Heading</h3>
+        <h4>h4 Heading</h4>
+        <h5>h5 Heading</h5>
+        <h6>h6 Heading</h6>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;h1&gt;h1 Heading&lt;/h1&gt;
+&lt;h2&gt;h2 Heading&lt;/h2&gt;
+&lt;h3&gt;h3 Heading&lt;/h3&gt;
+&lt;h4&gt;h4 Heading&lt;/h4&gt;
+&lt;h5&gt;h5 Heading&lt;/h5&gt;
+&lt;h6&gt;h6 Heading&lt;/h6&gt;</pre>
+        <h2>Comments</h2>
+        <p>Comments should be HTML compatible</p>
+        <pre class="language-html">&lt;!--
+This is a comment
+--&gt;</pre>
+        <p>Comment below should <b>NOT</b> be seen:</p>
+        <h2>Horizontal Rules</h2>
+        <p>The HTML <code>&lt;hr&gt;</code> element is for creating a "thematic break" between paragraph-level elements. In markdown, you can create a <code>&lt;hr&gt;</code> with any of the following:</p>
+        <ul>
+            <li><code>___</code>: three consecutive underscores</li>
+            <li><code>---</code>: three consecutive dashes</li>
+            <li><code>***</code>: three consecutive asterisks</li>
+        </ul>
+        <p>renders to:</p>
+        <h2>Body Copy</h2>
+        <p>Body copy written as normal, plain text will be wrapped with <code>&lt;p&gt;&lt;/p&gt;</code> tags in the rendered HTML.</p>
+        <p>So this body copy:</p>
+        <pre class="language-markdown">Lorem ipsum dolor sit amet, graecis denique ei vel, at duo primis mandamus. Et legere ocurreret pri, animal tacimates complectitur ad cum. Cu eum inermis inimicus efficiendi. Labore officiis his ex, soluta officiis concludaturque ei qui, vide sensibus vim ad.</pre>
+        <p>renders to this HTML:</p>
+        <pre class="language-html">&lt;p&gt;Lorem ipsum dolor sit amet, graecis denique ei vel, at duo primis mandamus. Et legere ocurreret pri, animal tacimates complectitur ad cum. Cu eum inermis inimicus efficiendi. Labore officiis his ex, soluta officiis concludaturque ei qui, vide sensibus vim ad.&lt;/p&gt;</pre>
+        <p>A <b>line break</b> can be done with 2 spaces followed by 1 return.</p>
+        <h2>Inline HTML</h2>
+        <p>If you need a certain HTML tag (with a class) you can simply use HTML:</p>
+        <pre class="language-html">Paragraph in Markdown.
+
+&lt;div class="class"&gt;
+    This is &lt;b&gt;HTML&lt;/b&gt;
+&lt;/div&gt;
+
+Paragraph in Markdown.</pre>
+        <h2>Emphasis</h2>
+        <h3>Bold</h3>
+        <p>For emphasizing a snippet of text with a heavier font-weight.</p>
+        <p>The following snippet of text is <b>rendered as bold text</b>.</p>
+        <pre class="language-markdown">**rendered as bold text**</pre>
+        <p>renders to:</p>
+        <p><b>rendered as bold text</b></p>
+        <p>and this HTML:</p>
+        <pre class="language-html">&lt;strong&gt;rendered as bold text&lt;/strong&gt;</pre>
+        <h3>Italics</h3>
+        <p>For emphasizing a snippet of text with italics.</p>
+        <p>The following snippet of text is <i>rendered as italicized text</i>.</p>
+        <pre class="language-markdown">_rendered as italicized text_</pre>
+        <p>renders to:</p>
+        <p><i>rendered as italicized text</i></p>
+        <p>and this HTML:</p>
+        <pre class="language-html">&lt;em&gt;rendered as italicized text&lt;/em&gt;</pre>
+        <h3>Strikethrough</h3>
+        <p>In GFM (GitHub flavored Markdown) you can do strikethroughs.</p>
+        <pre class="language-markdown">~~Strike through this text.~~</pre>
+        <p>Which renders to:</p>
+        <p>Strike through this text.</p>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;del&gt;Strike through this text.&lt;/del&gt;</pre>
+        <h2>Blockquotes</h2>
+        <p>For quoting blocks of content from another source within your document.</p>
+        <p>Add <code>&gt;</code> before any text you want to quote.</p>
+        <pre class="language-markdown">&gt; **Fusion Drive** combines a hard drive with a flash storage (solid-state drive) and presents it as a single logical volume with the space of both drives combined.</pre>
+        <p>Renders to:</p>
+        <blockquote><p><b>Fusion Drive</b> combines a hard drive with a flash storage (solid-state drive) and presents it as a single logical volume with the space of both drives combined.</p></blockquote>
+        <p>and this HTML:</p>
+        <pre class="language-html">&lt;blockquote&gt;
+  &lt;p&gt;&lt;strong&gt;Fusion Drive&lt;/strong&gt; combines a hard drive with a flash storage (solid-state drive) and presents it as a single logical volume with the space of both drives combined.&lt;/p&gt;
+&lt;/blockquote&gt;</pre>
+        <p>Blockquotes can also be nested:</p>
+        <pre class="language-markdown">&gt; Donec massa lacus, ultricies a ullamcorper in, fermentum sed augue.
+Nunc augue augue, aliquam non hendrerit ac, commodo vel nisi.
+&gt;&gt; Sed adipiscing elit vitae augue consectetur a gravida nunc vehicula. Donec auctor
+odio non est accumsan facilisis. Aliquam id turpis in dolor tincidunt mollis ac eu diam.</pre>
+        <p>Renders to:</p>
+        <blockquote><p>Donec massa lacus, ultricies a ullamcorper in, fermentum sed augue. Nunc augue augue, aliquam non hendrerit ac, commodo vel nisi.</p><blockquote><p>Sed adipiscing elit vitae augue consectetur a gravida nunc vehicula. Donec auctor odio non est accumsan facilisis. Aliquam id turpis in dolor tincidunt mollis ac eu diam.</p></blockquote></blockquote>
+        <h2>Notices</h2>
+        <p class="warning">The old mechanism for notices overriding the block quote syntax (<code>&gt;&gt;&gt;</code>) has been deprecated. Notices are now handled via a dedicated plugin called <a href="https://github.com/getgrav/grav-plugin-markdown-notices">Markdown Notices</a></p>
+        <h2>Lists</h2>
+        <h3>Unordered</h3>
+        <p>A list of items in which the order of the items does not explicitly matter.</p>
+        <p>You may use any of the following symbols to denote bullets for each list item:</p>
+        <pre class="language-markdown">* valid bullet
+- valid bullet
++ valid bullet</pre>
+        <p>For example</p>
+        <pre class="language-markdown">+ Lorem ipsum dolor sit amet
++ Consectetur adipiscing elit
++ Integer molestie lorem at massa
++ Facilisis in pretium nisl aliquet
++ Nulla volutpat aliquam velit
+  - Phasellus iaculis neque
+  - Purus sodales ultricies
+  - Vestibulum laoreet porttitor sem
+  - Ac tristique libero volutpat at
++ Faucibus porta lacus fringilla vel
++ Aenean sit amet erat nunc
++ Eget porttitor lorem</pre>
+        <p>Renders to:</p>
+        <ul>
+            <li>Lorem ipsum dolor sit amet</li>
+            <li>Consectetur adipiscing elit</li>
+            <li>Integer molestie lorem at massa</li>
+            <li>Facilisis in pretium nisl aliquet</li>
+            <li>Nulla volutpat aliquam velit <ul><li>Phasellus iaculis neque</li><li>Purus sodales ultricies</li><li>Vestibulum laoreet porttitor sem</li><li>Ac tristique libero volutpat at</li></ul></li>
+            <li>Faucibus porta lacus fringilla vel</li>
+            <li>Aenean sit amet erat nunc</li>
+            <li>Eget porttitor lorem</li>
+        </ul>
+        <p>And this HTML</p>
+        <pre class="language-html">&lt;ul&gt;
+  &lt;li&gt;Lorem ipsum dolor sit amet&lt;/li&gt;
+  &lt;li&gt;Consectetur adipiscing elit&lt;/li&gt;
+  &lt;li&gt;Integer molestie lorem at massa&lt;/li&gt;
+  &lt;li&gt;Facilisis in pretium nisl aliquet&lt;/li&gt;
+  &lt;li&gt;Nulla volutpat aliquam velit
+    &lt;ul&gt;
+      &lt;li&gt;Phasellus iaculis neque&lt;/li&gt;
+      &lt;li&gt;Purus sodales ultricies&lt;/li&gt;
+      &lt;li&gt;Vestibulum laoreet porttitor sem&lt;/li&gt;
+      &lt;li&gt;Ac tristique libero volutpat at&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Faucibus porta lacus fringilla vel&lt;/li&gt;
+  &lt;li&gt;Aenean sit amet erat nunc&lt;/li&gt;
+  &lt;li&gt;Eget porttitor lorem&lt;/li&gt;
+&lt;/ul&gt;</pre>
+        <h3>Ordered</h3>
+        <p>A list of items in which the order of items does explicitly matter.</p>
+        <pre class="language-markdown">1. Lorem ipsum dolor sit amet
+2. Consectetur adipiscing elit
+3. Integer molestie lorem at massa
+4. Facilisis in pretium nisl aliquet
+5. Nulla volutpat aliquam velit
+6. Faucibus porta lacus fringilla vel
+7. Aenean sit amet erat nunc
+8. Eget porttitor lorem</pre>
+        <p>Renders to:</p>
+        <ol>
+            <li>Lorem ipsum dolor sit amet</li>
+            <li>Consectetur adipiscing elit</li>
+            <li>Integer molestie lorem at massa</li>
+            <li>Facilisis in pretium nisl aliquet</li>
+            <li>Nulla volutpat aliquam velit</li>
+            <li>Faucibus porta lacus fringilla vel</li>
+            <li>Aenean sit amet erat nunc</li>
+            <li>Eget porttitor lorem</li>
+        </ol>
+        <p>And this HTML:</p>
+        <pre class="language-html">&lt;ol&gt;
+  &lt;li&gt;Lorem ipsum dolor sit amet&lt;/li&gt;
+  &lt;li&gt;Consectetur adipiscing elit&lt;/li&gt;
+  &lt;li&gt;Integer molestie lorem at massa&lt;/li&gt;
+  &lt;li&gt;Facilisis in pretium nisl aliquet&lt;/li&gt;
+  &lt;li&gt;Nulla volutpat aliquam velit&lt;/li&gt;
+  &lt;li&gt;Faucibus porta lacus fringilla vel&lt;/li&gt;
+  &lt;li&gt;Aenean sit amet erat nunc&lt;/li&gt;
+  &lt;li&gt;Eget porttitor lorem&lt;/li&gt;
+&lt;/ol&gt;</pre>
+        <p><b>TIP</b>: If you just use <code>1.</code> for each number, Markdown will automatically number each item. For example:</p>
+        <pre class="language-markdown">1. Lorem ipsum dolor sit amet
+1. Consectetur adipiscing elit
+1. Integer molestie lorem at massa
+1. Facilisis in pretium nisl aliquet
+1. Nulla volutpat aliquam velit
+1. Faucibus porta lacus fringilla vel
+1. Aenean sit amet erat nunc
+1. Eget porttitor lorem</pre>
+        <p>Renders to:</p>
+        <ol>
+            <li>Lorem ipsum dolor sit amet</li>
+            <li>Consectetur adipiscing elit</li>
+            <li>Integer molestie lorem at massa</li>
+            <li>Facilisis in pretium nisl aliquet</li>
+            <li>Nulla volutpat aliquam velit</li>
+            <li>Faucibus porta lacus fringilla vel</li>
+            <li>Aenean sit amet erat nunc</li>
+            <li>Eget porttitor lorem</li>
+        </ol>
+        <h2>Code</h2>
+        <h3>Inline code</h3>
+        <p>Wrap inline snippets of code with <code>`</code>.</p>
+        <pre class="language-markdown">In this example, `&lt;section&gt;&lt;/section&gt;` should be wrapped as **code**.</pre>
+        <p>Renders to:</p>
+        <p>In this example, <code>&lt;section&gt;&lt;/section&gt;</code> should be wrapped with <b>code</b>.</p>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;p&gt;In this example, &lt;code&gt;&amp;lt;section&amp;gt;&amp;lt;/section&amp;gt;&lt;/code&gt; should be wrapped with &lt;strong&gt;code&lt;/strong&gt;.&lt;/p&gt;</pre>
+        <h3>Indented code</h3>
+        <p>Or indent several lines of code by at least four spaces, as in:</p>
+        <pre>
+  // Some comments
+  line 1 of code
+  line 2 of code
+  line 3 of code</pre>
+        <p>Renders to:</p>
+        <pre>// Some comments
+line 1 of code
+line 2 of code
+line 3 of code</pre>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;pre&gt;
+  &lt;code&gt;
+    // Some comments
+    line 1 of code
+    line 2 of code
+    line 3 of code
+  &lt;/code&gt;
+&lt;/pre&gt;</pre>
+        <h3>Block code "fences"</h3>
+        <p>Use "fences" <code>```</code> to block in multiple lines of code with a language attribute</p>
+        <pre>
+```
+Sample text here...
+```</pre>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;pre language-html&gt;
+  &lt;code&gt;Sample text here...&lt;/code&gt;
+&lt;/pre&gt;</pre>
+        <h3>Syntax highlighting</h3>
+        <p>GFM, or "GitHub Flavored Markdown" also supports syntax highlighting. To activate it, simply add the file extension of the language you want to use directly after the first code "fence", <code>```js</code>, and syntax highlighting will automatically be applied in the rendered HTML. For example, to apply syntax highlighting to JavaScript code:</p>
+        <pre>
+```js
+grunt.initConfig({
+  assemble: {
+    options: {
+      assets: 'docs/assets',
+      data: 'src/data/*.{json,yml}',
+      helpers: 'src/custom-helpers.js',
+      partials: ['src/partials/**/*.{hbs,md}']
+    },
+    pages: {
+      options: {
+        layout: 'default.hbs'
+      },
+      files: {
+        './': ['src/templates/pages/index.hbs']
+      }
+    }
+  }
+};
+```</pre>
+        <p>Renders to:</p>
+        <pre class="language-js">grunt.initConfig({
+  assemble: {
+    options: {
+      assets: 'docs/assets',
+      data: 'src/data/*.{json,yml}',
+      helpers: 'src/custom-helpers.js',
+      partials: ['src/partials/**/*.{hbs,md}']
+    },
+    pages: {
+      options: {
+        layout: 'default.hbs'
+      },
+      files: {
+        './': ['src/templates/pages/index.hbs']
+      }
+    }
+  }
+};</pre>
+        <p class="note">For syntax highlighting to work, the <a href="https://github.com/getgrav/grav-plugin-highlight">Highlight plugin</a> needs to be installed and enabled. It in turn utilizes a jquery plugin, so jquery needs to be loaded in your theme too.</p>
+        <h2>Tables</h2>
+        <p>Tables are created by adding pipes as dividers between each cell, and by adding a line of dashes (also separated by bars) beneath the header. Note that the pipes do not need to be vertically aligned.</p>
+        <pre class="language-markdown">| Option | Description |
+| ------ | ----------- |
+| data   | path to data files to supply the data that will be passed into templates. |
+| engine | engine to be used for processing templates. Handlebars is the default. |
+| ext    | extension to be used for dest files. |</pre>
+        <p>Renders to:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>data</td>
+                    <td>path to data files to supply the data that will be passed into templates.</td>
+                </tr>
+                <tr>
+                    <td>engine</td>
+                    <td>engine to be used for processing templates. Handlebars is the default.</td>
+                </tr>
+                <tr>
+                    <td>ext</td>
+                    <td>extension to be used for dest files.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>And this HTML:</p>
+        <pre class="language-html">&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Option&lt;/th&gt;
+      &lt;th&gt;Description&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;data&lt;/td&gt;
+      &lt;td&gt;path to data files to supply the data that will be passed into templates.&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;engine&lt;/td&gt;
+      &lt;td&gt;engine to be used for processing templates. Handlebars is the default.&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;ext&lt;/td&gt;
+      &lt;td&gt;extension to be used for dest files.&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+        <h3>Right aligned text</h3>
+        <p>Adding a colon on the right side of the dashes below any heading will right align text for that column.</p>
+        <pre class="language-markdown">| Option | Description |
+| ------:| -----------:|
+| data   | path to data files to supply the data that will be passed into templates. |
+| engine | engine to be used for processing templates. Handlebars is the default. |
+| ext    | extension to be used for dest files. |</pre>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>data</td>
+                    <td>path to data files to supply the data that will be passed into templates.</td>
+                </tr>
+                <tr>
+                    <td>engine</td>
+                    <td>engine to be used for processing templates. Handlebars is the default.</td>
+                </tr>
+                <tr>
+                    <td>ext</td>
+                    <td>extension to be used for dest files.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Links</h2>
+        <h3>Basic link</h3>
+        <pre class="language-markdown">[Assemble](https://assemble.io)</pre>
+        <p>Renders to (hover over the link, there is no tooltip):</p>
+        <p><a href="https://assemble.io">Assemble</a></p>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;a href="https://assemble.io"&gt;Assemble&lt;/a&gt;</pre>
+        <h3>Add a title</h3>
+        <pre class="language-markdown">[Upstage](https://github.com/upstage/ "Visit Upstage!")</pre>
+        <p>Renders to (hover over the link, there should be a tooltip):</p>
+        <p><a href="https://github.com/upstage/">Upstage</a></p>
+        <p>HTML:</p>
+        <pre class="language-html">&lt;a href="https://github.com/upstage/" title="Visit Upstage!"&gt;Upstage&lt;/a&gt;</pre>
+        <h3>Named Anchors</h3>
+        <p>Named anchors enable you to jump to the specified anchor point on the same page. For example, each of these chapters:</p>
+        <pre class="language-markdown"># Table of Contents
+  * [Chapter 1](#chapter-1)
+  * [Chapter 2](#chapter-2)
+  * [Chapter 3](#chapter-3)</pre>
+        <p>will jump to these sections:</p>
+        <pre class="language-markdown">## Chapter 1 &lt;a id="chapter-1"&gt;&lt;/a&gt;
+Content for chapter one.
+
+## Chapter 2 &lt;a id="chapter-2"&gt;&lt;/a&gt;
+Content for chapter one.
+
+## Chapter 3 &lt;a id="chapter-3"&gt;&lt;/a&gt;
+Content for chapter one.</pre>
+        <p><b>NOTE</b> that specific placement of the anchor tag seems to be arbitrary. They are placed inline here since it seems to be unobtrusive, and it works.</p>
+        <h2>Images</h2>
+        <p>Images have a similar syntax to links but include a preceding exclamation point.</p>
+        <pre class="language-markdown">![Minion](https://octodex.github.com/images/minion.png)</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Minion" /></p>
+        <p>or:</p>
+        <pre class="language-markdown">![Alt text](https://octodex.github.com/images/stormtroopocat.jpg "The Stormtroopocat")</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Alt text" /></p>
+        <p>Like links, images also have a footnote style syntax:</p>
+        <pre class="language-markdown">![Alt text][id]</pre>
+        <p><img src="../Resources/Images/screenshot.png" alt="Alt text" /></p>
+        <p>With a reference later in the document defining the URL location:</p>
+        <pre>[id]: https://octodex.github.com/images/dojocat.jpg  "The Dojocat"</pre>
+    </body>
+</html>

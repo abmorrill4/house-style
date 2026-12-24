@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>(Obsolete) Update custom report layouts</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>(Obsolete) Update custom report layouts</h1>
+        <p class="note">Custom report layouts feature is an obsolete feature that is being phased out. Instead, you should start creating custom layouts (also called user-defined layouts) as described <a href="https://learn.microsoft.com/dynamics365/ui-get-started-layouts">here</a>.</p>
+        <p>These procedures apply only to versions that still include the legacy pages. For the current workflow, learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-manage-report-layouts">Manage report and document layouts</a>.</p>
+        <p>Occasionally, you may need to update a custom report layout after the report's dataset changes. If a report layout requires updating, you'll get an error when you try to preview, print, or save the report.</p>
+        <p>You can automatically update a report layout from the error message that appears when you run the report by choosing the <b>Yes</b> button on the error message. Or, in advance of running reports, you can update specific report layouts or all custom report layouts that might be affected by dataset changes.</p>
+        <p>You also have the option to test updates without applying the required changes to the custom report layouts. This enables you to see what changes will be applied to the report layout and identify possible issues in the process. From the test results, you can open the custom report layouts directly for editing to fix any issues. We recommend that you test the report layout update before you apply the updates.</p>
+        <p>Not all report dataset changes can be automatically updated in the report layouts. Some changes require you to manually edit the report layout. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-update-report-layouts#UpdateLimitations">Limitations of custom report layout updates</a>.</p>
+        <h2>Update one or more custom report layouts</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Report Layout Selection</b>, and then choose the related link.</p></li>
+            <li><p>To update one layout, select its report, choose <b>Custom Layouts</b>, then select the layout on the <b>Custom Report Layouts</b> page and choose <b>Update Layout</b>. To update all custom layouts, choose <b>Update All layouts</b> on the <b>Report Layout Selection</b> page.</p></li>
+        </ol>
+        <p>If no errors occur, the updates are applied to the report layouts. If errors occur, a message lists them. You must then manually edit the custom report layout to fix the errors. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-update-report-layouts#FixErrors">Fix layout update errors</a>.</p>
+        <h2>Test custom report layout updates</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Report Layout Selection</b>, and then choose the related link.</p></li>
+            <li><p>On the <b>Report Layout Selection</b> page, choose <b>Test Layout Updates</b>.</p></li>
+        </ol>
+        <p>Changes to the report layouts are tested but not applied. The <b>Report Layout Update Log</b> page shows the status of potential updates for each report layout. If there are errors, you can open the report layout from the log to fix them. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-update-report-layouts#FixErrors">Fix layout update errors</a>.</p>
+        <h2>Limitations of custom report layout updates</h2>
+        <p>The automatic update can apply supported dataset changes to custom report layouts. However, it can't handle the following changes:</p>
+        <ul>
+            <li>Deleted fields, labels, or data items.</li>
+            <li>Duplicate field names in the report layout after a field has been renamed in the dataset. Treat this condition as a design error.</li>
+            <li>Upgrade scenarios where multiple iterations of a report layout cause multiple rename actions on the same fields, labels, or data items.</li>
+        </ul>
+        <p>If the update process detects any one of these issues, the update cannot be applied. You will have to fix the issues manually, for example by editing the report layout in Word, or programmatically by using upgrade codeunits.</p>
+        <h2>Fix layout update errors</h2>
+        <p>If you get an error message when you update or test report layout updates, you most likely will have to modify the report layout to fix the problem. Read the error message to help determine the cause of the problem.</p>
+        <p>The most typical problem occurs when a field that is used on the layout has been removed from the report dataset. In this case, you will see a line in the error message that states that an item has been removed. To fix this issue, you will have to modify the layout and remove the field in question.</p>
+        <p>Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-how-create-custom-report-layout#ModifyCustomLayout">Create and modify a custom report layout</a>.</p>
+        <p>After you modify the layout, try to update the layout again.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/ui-manage-report-layouts">Managing Report Layouts</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-report">Work with Reports, Batch Jobs, and XMLports</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

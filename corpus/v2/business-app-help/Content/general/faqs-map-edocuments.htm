@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>FAQ for mapping e-documents with purchase orders using Copilot (preview)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>FAQ for mapping e-documents with purchase orders using Copilot (preview)</h1>
+        <p>These frequently asked questions (FAQ) describe the AI impact of <b>E-documents Matching Assistance</b> feature in <MadCap:variable name="General.ProductName" />.</p>
+        <p class="note">This Copilot capability is deprecated. The <b>Map E-Document Lines with Copilot</b> and <b>Match Purchase Order with Copilot</b> actions are replaced by the <b>Payables Agent</b>, which uses AI to match incoming purchase invoices with open purchase orders. The actions still work in current versions, but start using the Payables Agent instead. You can also match purchase order lines manually. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/payables-agent">Payables Agent</a>.</p>
+        <h2>What is E-documents Matching Assistance?</h2>
+        <p>Electronic documents (e-documents) serve as the foundation for modern business transactions. They represent critical paperwork such as invoices and receipts that flow in both directions through delivery and receipt. You can generate and transmit electronic invoices digitally in a structured format that facilitates automated invoice processing. However, handling incoming digital invoices can be more intricate for accounts payable teams.</p>
+        <p>In small and medium-sized businesses (SMBs), the accounts payable team plays a pivotal role in accurately tracking vendor obligations. Their primary responsibility is to accurately record incoming invoices. Achieving precision can require effort, particularly when they reconcile external invoices from vendors with existing purchase orders. Discrepancies in codes, descriptions, and units of measurement often present challenges because these elements might not match across different systems and companies. Also, unexpected costs, such as transportation fees, might appear as separate line items that need manual adjustment. Accountants must also include invoice numbers and dates in the documents. Importantly, the relationship between purchase orders and external invoices isn't always one-to-one. You might receive multiple external invoices for the same purchase order.</p>
+        <p>Historically, <MadCap:variable name="General.ProductName" /> could generate new purchase invoices based on received electronic invoices. However, manually matching invoices with existing purchase orders was a time-consuming and error-prone process.</p>
+        <p><b>E-documents Matching Assistance</b> uses generative AI to streamline this process by automating the analysis of external electronic invoices. The feature allows accountants to ask Copilot to match lines on incoming electronic invoices with lines on purchase orders in <MadCap:variable name="General.ProductName" />.</p>
+        <h2>What are capabilities of the E-documents Matching Assistance?</h2>
+        <p>Copilot provides AI-powered assistance to match received digital invoice with existing purchase orders in <MadCap:variable name="General.ProductName" />. Copilot matches lines based on the information:</p>
+        <ul>
+            <li>Similarity of descriptions</li>
+            <li>Units of measure</li>
+            <li>Quantities available for invoicing</li>
+            <li>Amounts</li>
+        </ul>
+        <p>Copilot identifies similar descriptions if they have proper unit of measures and the prices, but it can also find matches in more complex cases. For example, it can identify whether an electronic invoice has two lines with a variant of the same item, and just one line in the purchase order. <MadCap:variable name="General.ProductName" /> matches these lines as long as the descriptions are similar and the prices are the same.</p>
+        <p>Copilot doesn't connect to your e-documents endpoint service to retrieve or send digital vouchers. This task remains fully within your control and is a prerequisite to using Copilot's assistance. This condition is true, regardless of whether the digital documents are added to <MadCap:variable name="General.ProductName" /> using a connection with an endpoint service or entered manually.</p>
+        <h2>What is the intended use of the E-documents Matching Assistance?</h2>
+        <p>The goal of the <b>E-documents Matching Assistance</b> feature is to assist the accounts payable team match existing purchase orders with incoming electronic invoices. Much of this activity revolves around string matching. <MadCap:variable name="General.ProductName" /> offers a feature that automates some of this activity. LLMs (large language models) have been identified as an opportunity to supplement that feature and further reduce manual effort.</p>
+        <h2>How was E-documents Matching Assistance evaluated? What metrics are used to measure performance?</h2>
+        <p>This feature was tested using combinations of the following information:</p>
+        <ul>
+            <li>External item descriptions</li>
+            <li>Units of measure</li>
+            <li>Quantities and amounts</li>
+            <li>Standard item descriptions</li>
+            <li>Different languages</li>
+            <li>Other parameters that cover the typical variations and data limits for each field</li>
+        </ul>
+        <p>Test data represents both typical use and use by bad actors. Performance was measured compared to manual matching the same data in electronic invoices and purchase orders.</p>
+        <h2>What are the limitations of E-documents Matching Assistance? How can users minimize the impact of the E-documents Matching Assistance limitations when using the system?</h2>
+        <p><b>E-documents Matching Assistance</b> performs best when external (e-invoice) and internal (<MadCap:variable name="General.ProductName" />) item descriptions, and unit of measures are all in the same language. Mixed languages or mixed language of item descriptions often result in fewer matches and suggestions.</p>
+        <p>Suggested matching of items from e-invoices with items in purchase orders performs best in English language. Although you can use this feature in any language that <MadCap:variable name="General.ProductName" /> supports, you might experience fewer item matches in other languages. Learn more in the section <a href="https://learn.microsoft.com/dynamics365/business-central/faqs-map-edocuments#in-which-geographies-and-languages-is-e-documents-matching-assistance-available">In which geographies and languages is E-documents Matching Assistance available?</a>.</p>
+        <h2>In which geographies and languages is E-documents Matching Assistance available?</h2>
+        <p>This Copilot feature is available in all supported <a href="https://learn.microsoft.com/dynamics365/business-central/dev-itpro/compliance/apptest-countries-and-translations">Business Central countries/regions</a>. However, the feature uses Microsoft Azure OpenAI Service, which is currently available for Business Central in some geographies. If your environment is located in a country/region where Azure OpenAI Service isn't available, administrators must allow data to move across geographies. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ai-copilot-data-movement">Copilot data movement across geographies</a>.</p>
+        <p>The feature is validated and supported in English only. While it can be used in other languages, it might not function as intended. Language quality might vary based on the user's interaction or system settings, which might impact accuracy and the user experience. The quality of answers can also be lower if the language setting for the user in Business Central differs from the primary language of the business data in the <MadCap:variable name="General.ProductName" /> database. When Copilot searches the web, websites that aren't in English language may result in lower quality suggestions or no suggestions.</p>
+        <p>Learn more in <a href="https://learn.microsoft.com/dynamics365/copilot-agents-region-language-availability">Copilot country/region availability and supported languages</a>.</p>
+        <h2>What operational factors and settings allow for effective and responsible use of the feature?</h2>
+        <p>Copilot supplements the mapping algorithm that <MadCap:variable name="General.ProductName" /> already provides and maps the lines that the algorithm didn't.</p>
+        <h3>What is expected of users while using E-Documents Matching Assistance?</h3>
+        <p>After you map incoming electronic invoices with purchase orders, you must map the lines on the documents.</p>
+        <p>The <b>Purchase Order Mapping</b> page shows all lines from both of documents. Here, you can do the mapping manually, which can be difficult if there are many lines.</p>
+        <p>You can use <b>E-Documents Matching Assistance</b> to map lines based on the following criteria:</p>
+        <ul>
+            <li>Similarity in their descriptions</li>
+            <li>Units of measure</li>
+            <li>Quantities available for invoicing</li>
+            <li>Amounts</li>
+        </ul>
+        <p>Copilot's matches might be incorrect or incomplete. You should always review their accuracy before you choose to keep them. Copilot’s matches and suggestions are saved in <MadCap:variable name="General.ProductName" /> when you choose <b>Keep it</b> and exit Copilot. You can edit and correct any matches or suggestions before you choose to keep them.</p>
+        <h3>What is expected of administrators and users when operating E-Documents Matching Assistance?</h3>
+        <p>Users, such as accountants or others who receive e-invoices, should always review the accuracy of matches and suggestions provided by Copilot before choosing to keep them. We recommend that you review the purchase order lines to verify their accuracy and find any discrepancies. You decide whether to use the <b>E-Documents Matching Assistance</b>. Even when the <b>E-Documents Matching Assistance</b> is enabled by administrators and available, you can still choose to use it always, sometimes, or never.</p>
+        <p>Administrators make the overall decision on whether to use Copilot in <MadCap:variable name="General.ProductName" />. If they enable Copilot, administrators should ensure they grant access to the appropriate.</p>
+        <ul>
+            <li>We don't support the feature for <MadCap:variable name="General.ProductName" /> on-premises or in private clouds.</li>
+            <li>Partners can't extend this feature. Partner developers can't modify, replace, or extend this feature.</li>
+        </ul>
+        <h2>Is Copilot the only way to match e-documents to purchase orders?</h2>
+        <p>No, whether you use Copilot is up to you. <MadCap:variable name="General.ProductName" /> offers non-AI-powered ways to match items from received electronic invoice with items on purchase orders in <MadCap:variable name="General.ProductName" />. Organizations can also use both approaches at the same time.</p>
+        <h2>How do I give feedback about AI-generated content?</h2>
+        <p>Each time Copilot provides matches or suggestions, you can provide feedback to Microsoft directly from the Copilot window, using the <b>Like</b> and <b>Dislike</b> controls. Your feedback remains anonymous, and we use this data to improve the quality of the service.</p>
+        <h2>What data does Microsoft collect and how is it used?</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-microsoft-privacy-statement.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/diagnostic-data-all-prompts.flsnp" />
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/finance-edocuments-overview">E-Documents overview</a><br /> <MadCap:xref href="map-edocuments-with-copilot.htm">Map e-documents to purchase order lines with Copilot</MadCap:xref><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ai-copilot-data-movement">Copilot data movement across geographies</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

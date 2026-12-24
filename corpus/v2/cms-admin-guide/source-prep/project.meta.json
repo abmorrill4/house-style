@@ -1,0 +1,32 @@
+{
+ "id": "cms-admin-guide",
+ "title": "Grav admin guide",
+ "description": "The classic Admin Panel guide of the Grav content management system, with the basics, content, troubleshooting and security chapters of the Grav 1.7 documentation. The source's real wording, with no planted defects. Product names are the source's own.",
+ "importVariables": [],
+ "licence": {
+  "spdx": "MIT",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "Text from getgrav/grav-learn under the MIT licence (LICENSE). Changes: converted from Markdown to Flare XHTML, shortcodes resolved, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Grav documentation, version 1.7 (getgrav/grav-learn, pages/17)",
+   "url": "https://github.com/getgrav/grav-learn",
+   "commit": "171dfaad7ca3299812c0330a47243e3fedd38350",
+   "commitDate": "2026-12-21T16:45:32-07:00",
+   "retrieved": "2026-12-24",
+   "licence": "MIT",
+   "licenceFile": "LICENSE at the repository root of that commit",
+   "paths": [
+    "pages/17/{01.basics,02.content,05.admin-panel,11.troubleshooting,13.security}/**/{doc,chapter}.md"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Every page of pages/17 chapters 05.admin-panel, 01.basics, 02.content, 11.troubleshooting and 13.security with at least 500 characters of text, at most 60% code lines and 40% table rows (80% in the Admin Panel chapter).",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ }
+}

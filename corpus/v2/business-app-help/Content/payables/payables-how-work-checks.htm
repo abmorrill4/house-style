@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Make check payments</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Make check payments</h1>
+        <p>You can issue electronic and manual checks in <MadCap:variable name="General.ProductName" />. Both methods use the payment journal to issue checks to vendors. You can also void checks and view check ledger entries.</p>
+        <p>The following procedure shows how to pay a vendor with a computer checks by:</p>
+        <ul>
+            <li>Applying the payment to the relevant vendor invoice.</li>
+            <li>Printing the check.</li>
+            <li>Posting the payment as paid.</li>
+        </ul>
+        <p>These steps result in positive vendor ledger entries that are applied to negative bank ledger entries, and physical checks for processing in the bank.</p>
+        <p>You can pay with two types of checks. For both types, the <b>Bal. Account Type</b> or the <b>Account Type</b> field must contain <b>Bank Account</b>.</p>
+        <ul>
+            <li><b>Computer Check</b>: Select this option if you want to print a check for the amount on the payment journal line. You must print the checks before you can post the journal lines.</li>
+            <li><b>Manual Check</b>: Select this option if you created a check manually and want to create a corresponding check ledger entry for this amount. By using this option, you can't print the check.</li>
+        </ul>
+        <p class="note">To ensure that your bank only clears validated checks and amounts, you can send them a file with vendor, check, and payment information. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-positive-pay">Export a Positive Pay file</a>.</p>
+        <p class="important">Your printer must be correctly set up with the check forms, and you must define which check layout to use. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-define-check-layouts">Select a Check Layout</a>. Alternatively, you can send the check as a PDF file, for example.</p>
+        <p>You can print up to 10 invoices on a page for a check stub. If a check applies to more than 10 invoices, when you print the stub we void the check on the first page and print the word VOID on the check. We then print the remainder of the invoices and the total check amount on the second page.</p>
+        <h2>To pay a vendor invoice with a check</h2>
+        <p>The following steps describe how to pay a vendor by check. The steps are similar to refund a customer by check.</p>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Payment Journals</b>, and then choose the related link.</p></li>
+            <li><p>Fill in the payment journal lines. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/payables-how-post-payments-refunds">Record Payments and Refunds</a>.</p></li>
+            <li><p>In the <b>Payment Method Code</b> field, select <b>Check</b>.</p></li>
+            <li><p>Choose the <b>Print Check</b> action.</p></li>
+            <li><p>On the <b>Check</b> page, fill in the fields as necessary. Hover over a field to read a short description.</p></li>
+            <li><p>If your printer is set up to print checks, choose the <b>Print</b> button. Otherwise, choose the <b>Send to</b> button, select the <b>PDF Document</b> option, choose the <b>OK</b> button, and then print the PDF document.</p> <p>You can now send the physical checks to the vendors.</p></li>
+            <li><p>Choose the <b>Post</b> action.</p> <p>The payment is applied to the vendor and paid. Fully applied vendor ledger entries and bank ledger entries are created.</p></li>
+        </ol>
+        <p class="note">If you want to print and pay checks in more than one currency from different bank accounts, you must run the <b>Print Check</b> batch job separately for each currency and specify the appropriate bank account.</p>
+        <h2>To cancel printed checks that aren't posted</h2>
+        <p>You can cancel unposted checks after you printed them by using the <b>Void Check</b> action on the <b>Payment Journal</b> page.</p>
+        <ol>
+            <li>On the <b>Payment Journal</b> page, choose the <b>Void Check</b>, and then choose which checks to cancel.</li>
+        </ol>
+        <h2>To void checks</h2>
+        <p>After you post a check payment, you can only cancel (void) a check from the resulting bank ledger entries.</p>
+        <p class="important">If the check is applied to an invoice, unapply the payment first so that the invoice can be repaid. To learn more, go to <a href="https://learn.microsoft.com/dynamics365/business-central/payables-how-apply-purchase-transactions-manually#to-unapply-an-application-of-vendor-entries">To unapply an application of vendor entries</a>. The steps are the same for customers. After you unapply the payment, void the check. If the check was printed but didn't pay an invoice, then choose <b>Void Check Only</b> as described in this section.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Bank Accounts</b>, and then choose the related link.</li>
+            <li>Select the relevant bank account, and then choose the <b>Check Ledger Entries</b> action.</li>
+            <li>On the <b>Check Ledger Entries</b> page, choose the <b>Void Check</b> action.</li>
+            <li>Select the <b>Void Check Only</b> checkbox.</li>
+            <li>Choose the <b>OK</b> button.</li>
+        </ol>
+        <h2>To view a summary of posted checks</h2>
+        <p>If you want to review posted checks, for example to verify multiple checks paid to one vendor, you can use the <b>Bank Account - Check Details</b> report.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Bank Account - Check Details</b>, and then choose the related link.</li>
+            <li>Set filters as relevant, and then choose the <b>Preview</b> button.</li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/payables-make-payments">Making Payments</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/payables-manage-payables">Managing Payables</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bank-setup-banking">Setting Up Banking</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-positive-pay">Export a Positive Pay file</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

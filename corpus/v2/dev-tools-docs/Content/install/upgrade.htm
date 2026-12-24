@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Upgrade Flutter</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Upgrade Flutter</h1>
+        <p>No matter which one of the Flutter release channels you follow, you can use the <code>flutter</code> command to upgrade your Flutter SDK or the packages that your app depends on.</p>
+        <h2>Upgrade the Flutter SDK</h2>
+        <p>To update the Flutter SDK use the <code>flutter upgrade</code> command:</p>
+        <pre class="language-console">$ flutter upgrade</pre>
+        <p>This command gets the most recent version of the Flutter SDK that's available on your current Flutter channel.</p>
+        <p>If you are using the <b>stable</b> channel and want an even more recent version of the Flutter SDK, switch to the <b>beta</b> channel using <code>flutter channel beta</code>, and then run <code>flutter upgrade</code>.</p>
+        <h3>Keep informed</h3>
+        <p>We publish <a href="https://docs.flutter.dev/release/breaking-changes">migration guides</a> for known breaking changes.</p>
+        <p>We send announcements regarding these changes to the <a href="https://groups.google.com/forum/#!forum/flutter-announce">Flutter announcements mailing list</a>.</p>
+        <p>To avoid being broken by future versions of Flutter, consider submitting your tests to our <a href="https://github.com/flutter/tests">test registry</a>.</p>
+        <h2>Switching Flutter channels</h2>
+        <p>Flutter has two release channels: <b>stable</b> and <b>beta</b>.</p>
+        <h3>The <b>stable</b> channel</h3>
+        <p>We recommend the <b>stable</b> channel for new users and for production app releases. The team updates this channel about every three months. The channel might receive occasional hot fixes for high-severity or high-impact issues.</p>
+        <p>The continuous integration for the Flutter team's plugins and packages includes testing against the latest <b>stable</b> release.</p>
+        <p>The latest documentation for the <b>stable</b> branch is at: <a href="https://api.flutter.dev">https://api.flutter.dev</a></p>
+        <h3>The <b>beta</b> channel</h3>
+        <p>The <b>beta</b> channel has the latest stable release. This is the most recent version of Flutter that we have heavily tested. This channel has passed all our public testing, has been verified against test suites for Google products that use Flutter, and has been vetted against <a href="https://github.com/flutter/tests">contributed private test suites</a>. The <b>beta</b> channel receives regular hot fixes to address newly discovered important issues.</p>
+        <p>The <b>beta</b> channel is essentially the same as the <b>stable</b> channel but updated monthly instead of quarterly. Indeed, when the <b>stable</b> channel is updated, it is updated to the latest <b>beta</b> release.</p>
+        <h3>Other channels</h3>
+        <p>We currently have one other channel, <b>main</b> (previously known as <b>master</b>). People who <a href="https://github.com/flutter/flutter/blob/main/CONTRIBUTING.md">contribute to Flutter</a> use this channel.</p>
+        <p>This channel is not as thoroughly tested as the <b>beta</b> and <b>stable</b> channels.</p>
+        <p>We do not recommend using this channel as it is more likely to contain serious regressions.</p>
+        <p>The latest documentation for the <b>main</b> branch is at: <a href="https://main-api.flutter.dev">https://main-api.flutter.dev</a></p>
+        <h3>Change channels</h3>
+        <p>To view your current channel, use the following command:</p>
+        <pre class="language-console">$ flutter channel</pre>
+        <p>To change to another channel, use <code>flutter channel &lt;channel-name&gt;</code>. Once you've changed your channel, use <code>flutter upgrade</code> to download the latest Flutter SDK and dependent packages for that channel. For example:</p>
+        <pre class="language-console">$ flutter channel beta
+$ flutter upgrade</pre>
+        <h2>Switch to a specific Flutter version</h2>
+        <p>To switch to a specific Flutter version:</p>
+        <ol>
+            <li><p>Find your desired <b>Flutter version</b> on the <MadCap:xref href="archive.htm">Flutter SDK archive</MadCap:xref>.</p></li>
+            <li><p>Navigate to the Flutter SDK:</p> <pre class="language-console">$ cd /path/to/flutter</pre> <p class="tip">You can find the Flutter SDK's path using <code>flutter doctor --verbose</code>.</p></li>
+            <li><p>Use <code>git checkout</code> to switch to your desired <b>Flutter version</b>. Use the version exactly as it appears in the archive. For example, to switch to Flutter 3.32.0:</p> <pre class="language-console">$ git checkout 3.32.0</pre></li>
+            <li><p>To finish the switch and confirm the version, run <code>flutter --version</code>:</p> <pre class="language-console">$ flutter --version</pre> <p>You don't need to build the SDK yourself. The first time you run a <code>flutter</code> command after switching, the tool rebuilds itself and downloads the files that it needs.</p></li>
+        </ol>
+        <h2>Upgrade packages</h2>
+        <p>If you've modified your <code>pubspec.yaml</code> file, or you want to update only the packages that your app depends upon (instead of both the packages and Flutter itself), then use one of the <code>flutter pub</code> commands.</p>
+        <p>To update to the <i>latest compatible versions</i> of all the dependencies listed in the <code>pubspec.yaml</code> file, use the <code>upgrade</code> command:</p>
+        <pre class="language-console">$ flutter pub upgrade</pre>
+        <p>To update to the <i>latest possible version</i> of all the dependencies listed in the <code>pubspec.yaml</code> file, use the <code>upgrade --major-versions</code> command:</p>
+        <pre class="language-console">$ flutter pub upgrade --major-versions</pre>
+        <p>This also automatically update the constraints in the <code>pubspec.yaml</code> file.</p>
+        <p>To identify out-of-date package dependencies and get advice on how to update them, use the <code>outdated</code> command. For details, see the Dart <a href="https://dart.dev/tools/pub/cmd/pub-outdated"><code>pub outdated</code> documentation</a>.</p>
+        <pre class="language-console">$ flutter pub outdated</pre>
+        <h2>Troubleshooting</h2>
+        <h3>Windows: "Filename too long" error</h3>
+        <p>When running <code>flutter upgrade</code> on Windows, you might encounter an error like the following:</p>
+        <pre class="language-text">error: unable to create file ...: Filename too long</pre>
+        <p>This occurs because the path to a file in the Flutter SDK exceeds the default maximum path length limit on Windows.</p>
+        <p>To resolve this issue, consider installing the Flutter SDK at a shorter path. For example, install Flutter at <code>C:\Flutter</code> instead of something longer like <code>C:\Users\&lt;user name&gt;\Documents\flutter</code>.</p>
+        <p>Otherwise, do the following:</p>
+        <ol>
+            <li><p>Enable long paths support in Git:</p> <pre class="language-console">$ git config --system core.longpaths true</pre> <p>If the command fails with a permission error, try running your terminal as an administrator.</p></li>
+            <li><p>Enable long paths in Windows:</p> <pre class="language-console">New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force</pre> <p>This command requires administrator privileges.</p></li>
+        </ol>
+    </body>
+</html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Ad-hoc analysis of fixed assets data</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Ad-hoc analysis of fixed assets data</h1>
+        <p>This article explains how to use the <b>Data Analysis</b> feature to analyze fixed assets data directly from list pages and queries. You don't have to run a report or switch to another application, such as Excel. The feature provides an interactive and versatile way to calculate, summarize, and examine data. Instead of running reports using options and filters, you can add multiple tabs that represent different tasks or views on the data. Some examples are "Total assets," "Depreciations over time," or any other view you can imagine. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/analysis-mode">Analyze list and query data with analysis mode</a>.</p>
+        <p>Use the following list pages to start doing ad-hoc analysis of fixed assets processes:</p>
+        <ul>
+            <li><a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a></li>
+            <li><a href="https://businesscentral.dynamics.com/?page=20&amp;layout=analysis">General Ledger Entries</a></li>
+        </ul>
+        <h2>Fixed assets ad-hoc analysis scenarios</h2>
+        <p>Use the <b>Data Analysis</b> feature for quick fact checking and ad-hoc analysis:</p>
+        <ul>
+            <li>If you don't want to run a report.</li>
+            <li>If a report for your specific need doesn't exist.</li>
+            <li>If you want to quickly iterate to get a good overview on a part of your business.</li>
+        </ul>
+        <p>The following sections provide examples of fixed assets scenarios in <MadCap:variable name="General.ProductName" />.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Area</th>
+                    <th>To...</th>
+                    <th>Open this page in analysis mode</th>
+                    <th>Using these fields</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/ad-hoc-analysis-fa#example-fixed-assets-current-value">Fixed Assets (Current value)</a></td>
+                    <td>Track asset value, both across all assets and on a single asset.</td>
+                    <td><a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a></td>
+                    <td><b>Depreciation Book Code</b>, <b>FA No.</b>, <b>FA Posting Date</b>, <b>FA Posting Type</b>, and <b>Amount</b></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/ad-hoc-analysis-fa#example-asset-value-changes-over-time">Asset value changes over time</a></td>
+                    <td>Track asset value changes over time.</td>
+                    <td><a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a></td>
+                    <td><b>FA Posting Type</b>, <b>FA Posting Date</b>, and <b>Amount</b></td>
+                </tr>
+                <tr>
+                    <td><a href="https://learn.microsoft.com/dynamics365/business-central/ad-hoc-analysis-fa#example-fixed-asset-depreciations-over-time">Fixed asset depreciations over time</a></td>
+                    <td>Track depreciations over time, both across all assets and on a single asset.</td>
+                    <td><a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a></td>
+                    <td><b>Depreciation Book Code</b>, <b>FA No.</b>, <b>FA Posting Date Year</b>, <b>FA Posting Date Month</b>, <b>Amount</b>, and <b>FA Posting Type</b></td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Example: fixed assets current value</h3>
+        <p>To track the value of one or more fixed assets, follow these steps:</p>
+        <ol>
+            <li>Open the <a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a> list, and choose <b>Enter analysis mode</b> <img src="../Resources/Images/screenshot.png" /> to turn on analysis mode.</li>
+            <li>Go to the <b>Columns</b> menu and remove all columns (select the box next to the <b>Search</b> field on the right).</li>
+            <li>Drag the <b>Depreciation Book Code</b> and <b>FA No.</b> fields to the <b>Row Groups</b> area.</li>
+            <li>Choose the <b>FA Posting Date</b> and <b>FA Posting Type</b> fields.</li>
+            <li>Drag the <b>Amount</b> field to the <b>Values</b> area.</li>
+            <li>Rename your analysis tab to <b>Asset overview - value</b>, or something that describes this analysis.</li>
+        </ol>
+        <p>The following image shows the result of these steps.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Example of how to do data analysis on the FA Ledger Entries page to see the value of an asset." /></p>
+        <p class="note">This analysis sums all selected ledger entries, which can include postings that don't contribute to the asset's book value. Keep depreciation books separate when comparing values.</p>
+        <h3>Example: asset value changes over time</h3>
+        <p>To track asset value changes over time, follow these steps:</p>
+        <ol>
+            <li>Open the <a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a> list, and choose <b>Enter analysis mode</b> <img src="../Resources/Images/screenshot.png" /> to turn on analysis mode.</li>
+            <li>Go to the <b>Columns</b> menu and remove all columns (select the box next to the <b>Search</b> field on the right).</li>
+            <li>Turn on the <b>Pivot Mode</b> toggle (located above the <b>Search</b> field on the right).</li>
+            <li>Drag the <b>FA Posting Type</b> field to the <b>Row Groups</b> area.</li>
+            <li>Drag the <b>FA Posting Date Year</b> and <b>FA Posting Date Month</b> fields to the <b>Column Labels</b> area.</li>
+            <li>Drag the <b>Amount</b> field to the <b>Values</b> area.</li>
+            <li>Rename your analysis tab to <b>Asset value changes over time</b>, or something that describes this analysis.</li>
+        </ol>
+        <p>The following image shows the result of these steps.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Example of how to do data analysis on the FA Ledger Entries page to see asset value changes over time." /></p>
+        <p>Filter <b>Depreciation Book Code</b> to one depreciation book so that the analysis doesn't combine values from different books.</p>
+        <h3>Example: fixed asset depreciations over time</h3>
+        <p>To track depreciation for one or more fixed assets, follow these steps:</p>
+        <ol>
+            <li>Open the <a href="https://businesscentral.dynamics.com/?page=5604&amp;layout=analysis">FA Ledger Entries</a> list, and choose <b>Enter analysis mode</b> <img src="../Resources/Images/screenshot.png" /> to turn on analysis mode.</li>
+            <li>Go to the <b>Columns</b> menu and remove all columns (select the box next to the <b>Search</b> field on the right).</li>
+            <li>Turn on the <b>Pivot Mode</b> toggle (located above the <b>Search</b> field on the right).</li>
+            <li>Drag the <b>Depreciation Book Code</b> and <b>FA No.</b> fields to the <b>Row Groups</b> area.</li>
+            <li>Drag the <b>FA Posting Date Year</b> and <b>FA Posting Date Month</b> fields to the <b>Column Labels</b> area.</li>
+            <li>Drag the <b>Amount</b> field to the <b>Values</b> area.</li>
+            <li>In the <b>FA Posting Type</b> filter field, choose <b>Depreciation</b>.</li>
+            <li>Rename your analysis tab to <b>Depreciations over time</b>, or something that describes this analysis.</li>
+        </ol>
+        <p>The following image shows the result of these steps.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Example of how to do data analysis on the FA Ledger Entries page to see depreciation over time." /></p>
+        <h2>Use the Fixed Assets Ad-hoc Analysis query</h2>
+        <p>You can use the <a href="https://businesscentral.dynamics.com/?query=123">Fixed Assets Ad-hoc Analysis</a> query to analyze fixed asset ledger entries. The query adds additional information to the ledger entries, such as the fixed asset class, subclass, location, and depreciation book.</p>
+        <h2>Data foundation for ad-hoc analysis on fixed assets</h2>
+        <p>When you post fixed asset journals, <MadCap:variable name="General.ProductName" /> creates entries in the <b>FA Ledger Entry</b> table, except for maintenance postings, which use the <b>Maintenance Ledger Entry</b> table. Therefore, ad-hoc analysis on fixed assets is typically done on the <a href="https://businesscentral.dynamics.com/?page=5604">FA Ledger Entries</a> page.</p>
+        <p>You might also want to use the <a href="https://businesscentral.dynamics.com/?query=123">Fixed Assets Ad-hoc Analysis</a> query.</p>
+        <h2>Contributors</h2>
+        <p>Microsoft maintains this article. Parts of the examples were originally written by the following contributor.</p>
+        <ul>
+            <li><a href="https://www.linkedin.com/in/aldona-stec-25283bb1">Aldona Stec</a> | <MadCap:variable name="General.ProductName" /> Consultant</li>
+        </ul>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/analysis-mode">Analyze list and query data with analysis mode</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/fa-analytics-overview">Fixed assets analytics overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/reports-bi-reporting">Analytics, business intelligence, and reporting overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/fa-manage">Fixed assets overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <p>Start a <a href="https://go.microsoft.com/fwlink/?linkid=847861">free trial!</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

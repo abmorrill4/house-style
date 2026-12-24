@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Editor (Security)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Editor (Security)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Security Tab &gt; Page Access" /></p>
+        <p>This section defines frontend access to the page.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Menu Visibility Requires Access</b></td>
+                    <td>Set to Yes if page should be shown in menus only if user can access them.</td>
+                </tr>
+                <tr>
+                    <td><b>Page Access</b></td>
+                    <td>User with following access permissions can access the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><img src="../Resources/Images/screenshot.png" alt="Security Tab &gt; Page Permissions" /></p>
+        <p>This section defines administration access to the page.</p>
+        <p>Page specific CRUD ACL works by using user groups only. In addition, it has two special groups named <code>authors</code> and <code>defaults</code>, which give special access to page owners, and a default fallback to all logged in users.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Inherit Permissions</b></td>
+                    <td>Inherit ACL from parent page.</td>
+                </tr>
+                <tr>
+                    <td><b>Page Authors</b></td>
+                    <td>Members of Page Authors have owner level access to this page defined in special 'Authors' page group.</td>
+                </tr>
+                <tr>
+                    <td><b>Page Groups</b></td>
+                    <td>Members of Page Groups have special access to this page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>For more information how the CRUD permissions work, please check <MadCap:xref href="page-permissions.htm">Page Permissions</MadCap:xref>.</p>
+    </body>
+</html>

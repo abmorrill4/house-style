@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flutter's build modes</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flutter's build modes</h1>
+        <p>The Flutter tooling supports three modes when compiling your app, and a headless mode for testing. You choose a compilation mode depending on where you are in the development cycle. Are you debugging your code? Do you need profiling information? Are you ready to deploy your app?</p>
+        <p>A quick summary for when to use which mode is as follows:</p>
+        <ul>
+            <li>Use <a href="https://docs.flutter.dev/testing/build-modes#debug">debug</a> mode during development, when you want to use <MadCap:xref href="../tools/hot-reload.htm">hot reload</MadCap:xref>.</li>
+            <li>Use <a href="https://docs.flutter.dev/testing/build-modes#profile">profile</a> mode when you want to analyze performance.</li>
+            <li>Use <a href="https://docs.flutter.dev/testing/build-modes#release">release</a> mode when you are ready to release your app.</li>
+        </ul>
+        <p>The rest of the page details these modes.</p>
+        <ul>
+            <li>To learn about the headless testing mode, refer to the engine wiki's docs on <a href="https://github.com/flutter/flutter/blob/main/docs/engine/Flutter's-modes.md">Flutter's build modes</a>.</li>
+            <li>To learn how to detect the build mode, check out the <a href="https://retroportalstudio.medium.com/check-for-debug-release-mode-in-flutter-apps-d8d545f20da3">Check for Debug/Release Mode in Flutter Apps</a> blog post.</li>
+        </ul>
+        <h2>Debug</h2>
+        <p>In <i>debug mode</i>, the app is set up for debugging on the physical device, emulator, or simulator.</p>
+        <p>Debug mode for mobile apps mean that:</p>
+        <ul>
+            <li><a href="https://dart.dev/language/error-handling#assert">Assertions</a> are enabled.</li>
+            <li>Service extensions are enabled.</li>
+            <li>Compilation is optimized for fast development and run cycles (but not for execution speed, binary size, or deployment).</li>
+            <li>Debugging is enabled, and tools supporting source level debugging (such as <MadCap:xref href="../tools/devtools/about.htm">DevTools</MadCap:xref>) can connect to the process.</li>
+        </ul>
+        <p>Debug mode for a web app means that:</p>
+        <ul>
+            <li>The build is <i>not</i> minified and tree shaking has <i>not</i> been performed.</li>
+            <li>The app is compiled with the <a href="https://dart.dev/tools/dartdevc">dartdevc</a> compiler for easier debugging.</li>
+        </ul>
+        <p>By default, <code>flutter run</code> compiles to debug mode. Your IDE supports this mode. Android Studio, for example, provides a <b>Run &gt; Debug...</b> menu option, as well as a green bug icon overlaid with a small triangle on the project page.</p>
+        <ul>
+            <li>Hot reload works <i>only</i> in debug mode.</li>
+            <li>The emulator and simulator execute <i>only</i> in debug mode.</li>
+            <li>Application performance can be janky in debug mode. Measure performance in <a href="https://docs.flutter.dev/testing/build-modes#profile">profile</a> mode on an actual device.</li>
+        </ul>
+        <h2>Release</h2>
+        <p>Use <i>release mode</i> for deploying the app, when you want maximum optimization and minimal footprint size. For mobile, release mode (which is not supported on the simulator or emulator), means that:</p>
+        <ul>
+            <li>Assertions are disabled.</li>
+            <li>Debugging information is stripped out.</li>
+            <li>Debugging is disabled.</li>
+            <li>Compilation is optimized for fast startup, fast execution, and small package sizes.</li>
+            <li>Service extensions are disabled.</li>
+        </ul>
+        <p>Release mode for a web app means that:</p>
+        <ul>
+            <li>The build is minified and tree shaking has been performed.</li>
+            <li>The app is compiled with the <a href="https://dart.dev/tools/dart2js">dart2js</a> compiler for best performance.</li>
+        </ul>
+        <p>The command <code>flutter run --release</code> compiles to release mode. Your IDE supports this mode. Android Studio, for example, provides a <b>Run &gt; Run...</b> menu option, as well as a triangular green run button icon on the project page. You can compile to release mode for a specific target with <code>flutter build &lt;target&gt;</code>. For a list of supported targets, use <code>flutter help build</code>.</p>
+        <p>For more information, see the docs on releasing <MadCap:xref href="../deployment/ios.htm">iOS</MadCap:xref> and <MadCap:xref href="../deployment/android.htm">Android</MadCap:xref> apps.</p>
+        <h2>Profile</h2>
+        <p>In <i>profile mode</i>, some debugging ability is maintained—enough to profile your app's performance. Profile mode is disabled on the emulator and simulator, because their behavior is not representative of real performance. On mobile, profile mode is similar to release mode, with the following differences:</p>
+        <ul>
+            <li>Some service extensions, such as the one that enables the performance overlay, are enabled.</li>
+            <li>Tracing is enabled, and tools supporting source-level debugging (such as <MadCap:xref href="../tools/devtools/about.htm">DevTools</MadCap:xref>) can connect to the process.</li>
+        </ul>
+        <p>Profile mode for a web app means that:</p>
+        <ul>
+            <li>The build is <i>not</i> minified but tree shaking has been performed.</li>
+            <li>The app is compiled with the <a href="https://dart.dev/tools/dart2js">dart2js</a> compiler.</li>
+            <li>DevTools can't connect to a Flutter web app running in profile mode. Use Chrome DevTools to <a href="https://developers.google.com/web/tools/chrome-devtools/evaluate-performance/performance-reference">generate timeline events</a> for a web app.</li>
+        </ul>
+        <p>Your IDE supports this mode. Android Studio, for example, provides a <b>Run &gt; Profile...</b> menu option. The command <code>flutter run --profile</code> compiles to profile mode.</p>
+        <p class="note">Use the <MadCap:xref href="../tools/devtools/about.htm">DevTools</MadCap:xref> suite to profile your app's performance.</p>
+        <p>For more information on the build modes, see <a href="https://github.com/flutter/flutter/blob/main/docs/engine/Flutter's-modes.md">Flutter's build modes</a>.</p>
+    </body>
+</html>

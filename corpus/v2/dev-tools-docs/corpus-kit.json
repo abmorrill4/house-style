@@ -1,0 +1,371 @@
+{
+  "name": "dev-tools-docs",
+  "topics": [
+    {
+      "path": "Content/deployment/android.htm",
+      "title": "Build and release an Android app",
+      "source": "deployment/android.html"
+    },
+    {
+      "path": "Content/deployment/cd.htm",
+      "title": "Continuous delivery with Flutter",
+      "source": "deployment/cd.html"
+    },
+    {
+      "path": "Content/deployment/flavors-ios.htm",
+      "title": "Set up Flutter flavors for iOS and macOS",
+      "source": "deployment/flavors-ios.html"
+    },
+    {
+      "path": "Content/deployment/flavors-linux.htm",
+      "title": "Set up Flutter flavors for Linux",
+      "source": "deployment/flavors-linux.html"
+    },
+    {
+      "path": "Content/deployment/flavors-windows.htm",
+      "title": "Set up Flutter flavors for Windows",
+      "source": "deployment/flavors-windows.html"
+    },
+    {
+      "path": "Content/deployment/flavors.htm",
+      "title": "Set up Flutter flavors for Android",
+      "source": "deployment/flavors.html"
+    },
+    {
+      "path": "Content/deployment/ios.htm",
+      "title": "Build and release an iOS app",
+      "source": "deployment/ios.html"
+    },
+    {
+      "path": "Content/deployment/linux.htm",
+      "title": "Build and release a Linux app to the Snap Store",
+      "source": "deployment/linux.html"
+    },
+    {
+      "path": "Content/deployment/macos.htm",
+      "title": "Build and release a macOS app",
+      "source": "deployment/macos.html"
+    },
+    {
+      "path": "Content/deployment/obfuscate.htm",
+      "title": "Obfuscate Dart code",
+      "source": "deployment/obfuscate.html"
+    },
+    {
+      "path": "Content/deployment/web.htm",
+      "title": "Build and release a web app",
+      "source": "deployment/web.html"
+    },
+    {
+      "path": "Content/deployment/windows.htm",
+      "title": "Build and release a Windows desktop app",
+      "source": "deployment/windows.html"
+    },
+    {
+      "path": "Content/install/add-to-path.htm",
+      "title": "Add Flutter to your PATH",
+      "source": "install/add-to-path.html"
+    },
+    {
+      "path": "Content/install/archive.htm",
+      "title": "Flutter SDK archive",
+      "source": "install/archive.html"
+    },
+    {
+      "path": "Content/install/about.htm",
+      "title": "Install and set up Flutter",
+      "source": "install/index.html"
+    },
+    {
+      "path": "Content/install/manual.htm",
+      "title": "Install Flutter manually",
+      "source": "install/manual.html"
+    },
+    {
+      "path": "Content/install/troubleshoot.htm",
+      "title": "Troubleshooting installation",
+      "source": "install/troubleshoot.html"
+    },
+    {
+      "path": "Content/install/uninstall.htm",
+      "title": "Uninstall Flutter",
+      "source": "install/uninstall.html"
+    },
+    {
+      "path": "Content/install/upgrade.htm",
+      "title": "Upgrade Flutter",
+      "source": "install/upgrade.html"
+    },
+    {
+      "path": "Content/install/with-vs-code.htm",
+      "title": "Install Flutter with VS Code",
+      "source": "install/with-vs-code.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/background-processes.htm",
+      "title": "Background processes",
+      "source": "packages-and-plugins/background-processes.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/dependency-management.htm",
+      "title": "Package dependency management",
+      "source": "packages-and-plugins/dependency-management.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/developing-packages.htm",
+      "title": "Developing packages & plugins",
+      "source": "packages-and-plugins/developing-packages.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/favorites.htm",
+      "title": "Flutter Favorite program",
+      "source": "packages-and-plugins/favorites.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "title": "Swift Package Manager for app developers",
+      "source": "packages-and-plugins/swift-package-manager/for-app-developers.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "title": "Swift Package Manager for plugin authors",
+      "source": "packages-and-plugins/swift-package-manager/for-plugin-authors.html"
+    },
+    {
+      "path": "Content/packages-and-plugins/using-packages.htm",
+      "title": "Using packages",
+      "source": "packages-and-plugins/using-packages.html"
+    },
+    {
+      "path": "Content/platform-setup/android.htm",
+      "title": "Set up Android development",
+      "source": "platform-setup/android.html"
+    },
+    {
+      "path": "Content/platform-setup/ios.htm",
+      "title": "Set up iOS development",
+      "source": "platform-setup/ios.html"
+    },
+    {
+      "path": "Content/platform-setup/linux.htm",
+      "title": "Set up Linux development",
+      "source": "platform-setup/linux.html"
+    },
+    {
+      "path": "Content/platform-setup/macos.htm",
+      "title": "Set up macOS development",
+      "source": "platform-setup/macos.html"
+    },
+    {
+      "path": "Content/platform-setup/web.htm",
+      "title": "Set up web development",
+      "source": "platform-setup/web.html"
+    },
+    {
+      "path": "Content/platform-setup/windows.htm",
+      "title": "Set up Windows development",
+      "source": "platform-setup/windows.html"
+    },
+    {
+      "path": "Content/testing/build-modes.htm",
+      "title": "Flutter's build modes",
+      "source": "testing/build-modes.html"
+    },
+    {
+      "path": "Content/testing/common-errors.htm",
+      "title": "Common Flutter errors",
+      "source": "testing/common-errors.html"
+    },
+    {
+      "path": "Content/testing/debugging.htm",
+      "title": "Debug Flutter apps",
+      "source": "testing/debugging.html"
+    },
+    {
+      "path": "Content/testing/errors.htm",
+      "title": "Handling errors in Flutter",
+      "source": "testing/errors.html"
+    },
+    {
+      "path": "Content/testing/native-debugging.htm",
+      "title": "Use a native language debugger",
+      "source": "testing/native-debugging.html"
+    },
+    {
+      "path": "Content/testing/overview.htm",
+      "title": "Testing Flutter apps",
+      "source": "testing/overview.html"
+    },
+    {
+      "path": "Content/testing/plugins-in-tests.htm",
+      "title": "Plugins in Flutter tests",
+      "source": "testing/plugins-in-tests.html"
+    },
+    {
+      "path": "Content/testing/testing-plugins.htm",
+      "title": "Testing plugins",
+      "source": "testing/testing-plugins.html"
+    },
+    {
+      "path": "Content/tools/android-studio.htm",
+      "title": "Android Studio and IntelliJ",
+      "source": "tools/android-studio.html"
+    },
+    {
+      "path": "Content/tools/devtools/android-studio.htm",
+      "title": "Run DevTools from Android Studio",
+      "source": "tools/devtools/android-studio.html"
+    },
+    {
+      "path": "Content/tools/devtools/app-size.htm",
+      "title": "Use the app size tool",
+      "source": "tools/devtools/app-size.html"
+    },
+    {
+      "path": "Content/tools/devtools/cli.htm",
+      "title": "Run DevTools from the command line",
+      "source": "tools/devtools/cli.html"
+    },
+    {
+      "path": "Content/tools/devtools/console.htm",
+      "title": "Use the Debug console",
+      "source": "tools/devtools/console.html"
+    },
+    {
+      "path": "Content/tools/devtools/cpu-profiler.htm",
+      "title": "Use the CPU profiler view",
+      "source": "tools/devtools/cpu-profiler.html"
+    },
+    {
+      "path": "Content/tools/devtools/custom-tool.htm",
+      "title": "Build custom tooling in Flutter and Dart DevTools",
+      "source": "tools/devtools/custom-tool.html"
+    },
+    {
+      "path": "Content/tools/devtools/debugger.htm",
+      "title": "Use the debugger",
+      "source": "tools/devtools/debugger.html"
+    },
+    {
+      "path": "Content/tools/devtools/deep-links.htm",
+      "title": "Validate deep links",
+      "source": "tools/devtools/deep-links.html"
+    },
+    {
+      "path": "Content/tools/devtools/extensions.htm",
+      "title": "DevTools extensions",
+      "source": "tools/devtools/extensions.html"
+    },
+    {
+      "path": "Content/tools/devtools/about.htm",
+      "title": "Flutter and Dart DevTools",
+      "source": "tools/devtools/index.html"
+    },
+    {
+      "path": "Content/tools/devtools/inspector.htm",
+      "title": "Use the Flutter inspector",
+      "source": "tools/devtools/inspector.html"
+    },
+    {
+      "path": "Content/tools/devtools/logging.htm",
+      "title": "Use the Logging view",
+      "source": "tools/devtools/logging.html"
+    },
+    {
+      "path": "Content/tools/devtools/memory.htm",
+      "title": "Use the Memory view",
+      "source": "tools/devtools/memory.html"
+    },
+    {
+      "path": "Content/tools/devtools/network.htm",
+      "title": "Use the Network View",
+      "source": "tools/devtools/network.html"
+    },
+    {
+      "path": "Content/tools/devtools/performance.htm",
+      "title": "Use the Performance view",
+      "source": "tools/devtools/performance.html"
+    },
+    {
+      "path": "Content/tools/devtools/vscode.htm",
+      "title": "Run DevTools from VS Code",
+      "source": "tools/devtools/vscode.html"
+    },
+    {
+      "path": "Content/tools/editors.htm",
+      "title": "Flutter editor support",
+      "source": "tools/editors.html"
+    },
+    {
+      "path": "Content/tools/flutter-fix.htm",
+      "title": "Flutter fix",
+      "source": "tools/flutter-fix.html"
+    },
+    {
+      "path": "Content/tools/formatting.htm",
+      "title": "Code formatting",
+      "source": "tools/formatting.html"
+    },
+    {
+      "path": "Content/tools/hot-reload.htm",
+      "title": "Hot reload",
+      "source": "tools/hot-reload.html"
+    },
+    {
+      "path": "Content/tools/property-editor.htm",
+      "title": "Flutter Property Editor",
+      "source": "tools/property-editor.html"
+    },
+    {
+      "path": "Content/tools/pubspec.htm",
+      "title": "Flutter pubspec options",
+      "source": "tools/pubspec.html"
+    },
+    {
+      "path": "Content/tools/sdk.htm",
+      "title": "Flutter SDK overview",
+      "source": "tools/sdk.html"
+    },
+    {
+      "path": "Content/tools/vs-code.htm",
+      "title": "Visual Studio Code",
+      "source": "tools/vs-code.html"
+    },
+    {
+      "path": "Content/tools/widget-previewer.htm",
+      "title": "Flutter Widget Previewer",
+      "source": "tools/widget-previewer.html"
+    }
+  ],
+  "variables": {},
+  "snippets": [
+    "Content/Resources/Snippets/if-you-haven-t.flsnp",
+    "Content/Resources/Snippets/if-you-ve-already.flsnp",
+    "Content/Resources/Snippets/the-default-version-number.flsnp",
+    "Content/Resources/Snippets/these-instructions-are-configured.flsnp",
+    "Content/Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp"
+  ],
+  "altDropped": [
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
+    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png"
+  ],
+  "warnings": []
+}

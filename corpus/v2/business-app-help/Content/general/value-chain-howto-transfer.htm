@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Sustainability value chain in transfers</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Sustainability value chain in transfers</h1>
+        <p>To use the sustainability value chain with transfer orders, you must enable the <b>Enable Value Chain Tracking</b> field on the <b>Sustainability Setup</b> page.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Sustainability Setup</b>, and then select the related link.</li>
+            <li>Check whether the basic setup already exists. If it doesn't, follow <a href="https://learn.microsoft.com/dynamics365/business-central/finance-sustainability-setup">these instructions</a> to set it up.</li>
+            <li>On the <b>Procurement</b> FastTab, select the <b>Enable Value Chain tracking</b> field.</li>
+            <li>Close the page.</li>
+        </ol>
+        <h2>Work with transfer orders</h2>
+        <p>To learn how to work with transfer orders, go to <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-transfer-between-locations#to-transfer-items-with-a-transfer-order">To transfer items with a transfer order</a>.</p>
+        <p>To use transfer orders in the sustainability value chain process, you must add the carbon equivalent (CO2e) emission that you produce in the transfer process. For example, if you transfer goods by truck. You can add it in the <b>Total CO2e</b> field for each line on a transfer order. The value is the total emissions for the item quantities on the lines.</p>
+        <p>After you post a transfer order, you can find entries related to the transfer on the <b>Posted Transfer Shipment</b> page. To find the entries, follow these steps:</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Posted transfer shipments</b>, and then select the related link.</li>
+            <li>Open the <b>Posted Transfer Shipment</b> you want to check, and then choose the <b>Find entries</b> action.</li>
+            <li>On the <b>Find entries</b> page, choose <b>Sustainability Value Entry</b> to review the transactions related to this document.</li>
+            <li>Close the page.</li>
+        </ol>
+        <p class="note">Regardless of whether you select the <b>Direct Transfer</b> field on the <b>Transfer Order</b> page, <MadCap:variable name="General.ProductName" /> creates sustainability value entries only for transactions related to the posted transfer shipment. For an item that uses <b>Average</b>, the transactions update the item's <b>CO2e per Unit</b> by using the average method.</p>
+        <p>If an item uses <b>Specific</b> in the <b>Carbon Tracking Method</b> field, assign the lot on the transfer line. <MadCap:variable name="General.ProductName" /> carries the CO2e for the applied item entry through the transfer instead of using the item's average value. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/value-chain-howto-setup#choose-how-to-track-carbon-for-an-item">Choose how to track carbon for an item</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/value-chain-howto-overview">Sustainability Value Chain Overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-manage-sustainability">Sustainability Management overview</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-sustainability-setup">Sustainability setup</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-sustainability-journal">Record sustainability entries</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

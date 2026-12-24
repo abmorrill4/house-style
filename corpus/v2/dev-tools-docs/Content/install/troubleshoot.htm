@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Troubleshooting installation</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Troubleshooting installation</h1>
+        <p>This page describes some common installation issues that new Flutter users have encountered and offers suggestions on how to resolve them.</p>
+        <p>If you are still experiencing problems after using this page, consider reaching out to any of the resources listed under <a href="https://docs.flutter.dev/install/troubleshoot#community-support">community support channels</a>. To add a topic to this page or make a correction, you can <a href="https://github.com/flutter/website/issues/new">file an issue</a> or submit a <a href="https://github.com/flutter/website/pulls">pull request</a> on GitHub.</p>
+        <h2>Get the Flutter SDK</h2>
+        <h3>Unable to find the <code>flutter</code> command</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>When you try to run the <code>flutter</code> command, the console fails to find it. The error usually looks as follows:</p>
+        <pre class="language-plaintext">'flutter' is not recognized as an internal or external command operable program or batch file</pre>
+        <p>Error messages on macOS and Linux could look slightly different from the one on Windows.</p>
+        <p><b>Explanation and suggestions</b></p>
+        <p>Did you add Flutter to the <code>PATH</code> environment variable for your platform? On Windows, follow these <a href="https://www.wikihow.com/Change-the-PATH-Environment-Variable-on-Windows">instructions for adding a command to your path</a>.</p>
+        <p>If you've already <MadCap:xref href="../tools/vs-code.htm">set up VS Code</MadCap:xref> for Flutter development, you can use the Flutter extension's <b>Locate SDK</b> prompt to identify the location of your <code>flutter</code> folder.</p>
+        <p>See also: <a href="https://dartcode.org/docs/configuring-path-and-environment-variables/">Configuring PATH and Environment Variables - Dart Code</a></p>
+        <h3>Flutter in special folders</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>Running your Flutter project produces an error like the following:</p>
+        <pre class="language-plaintext">The Flutter SDK is installed in a protected folder and may not function correctly.
+Please move the SDK to a location that is user-writable without Administration permissions and restart.</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>On Windows, this usually happens when Flutter is installed in a directory like <code>C:\Program Files\</code> that requires elevated privileges. Try relocating Flutter to a different folder, such as <code>C:\src\flutter</code>.</p>
+        <h3>Invoke-Expression: You cannot call a method on a null-valued expression</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>When running <code>flutter doctor</code> on Windows, you might see an error like:</p>
+        <pre class="language-plaintext">Invoke-Expression : You cannot call a method on a null-valued expression.
+At ...\update_engine_version.ps1:60 char:20</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>This error typically occurs when the <code>SystemRoot</code> environment variable is missing or when the PowerShell execution policy prevents the script from running correctly.</p>
+        <p>To resolve this:</p>
+        <ol>
+            <li><p><b>Run as Administrator</b>: Open your PowerShell terminal as an Administrator.</p></li>
+            <li><p><b>Check Environment Variables</b>: Ensure the <code>SystemRoot</code> environment variable is set (usually to <code>C:\Windows</code>). You can check its value by running <code>echo $env:SystemRoot</code> in your PowerShell terminal.</p></li>
+            <li><p><b>Check Execution Policy</b>: If the issue persists, you might need to adjust your execution policy. Run the following command in an Administrator PowerShell window:</p> <pre class="language-powershell">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</pre></li>
+        </ol>
+        <h2>Android setup</h2>
+        <h3>Having multiple versions of Java installed</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>The command <code>flutter doctor --android-licenses</code> fails. Running <code>flutter doctor --verbose</code> gives an error message like the following:</p>
+        <pre class="language-plaintext">java.lang.UnsupportedClassVersionError: com/android/prefs/AndroidLocationsProvider
+has been compiled by a more recent version of the Java Runtime (class file version 55.0),
+this version of the Java Runtime only recognizes class file versions up to 52.0</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>The error occurs when an older version of the Java Development Kit (JDK) is installed on your computer.</p>
+        <p>If you don't need multiple versions of Java, uninstall existing JDKs from your computer. Flutter automatically uses the JDK included in Android Studio.</p>
+        <p>If you do need another version of Java, try the workaround described in <a href="https://github.com/flutter/flutter/issues/106416#issuecomment-1522198064">this GitHub issue</a> until a long-term solution is implemented. For more information, check out the <a href="https://docs.flutter.dev/release/breaking-changes/android-java-gradle-migration-guide">Android Java Gradle migration guide</a> or <a href="https://stackoverflow.com/questions/75328050/">flutter doctor --android-licenses not working due to java.lang.UnsupportedClassVersionError - Stack Overflow</a>.</p>
+        <h3><code>cmdline-tools</code> component is missing</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>The <code>flutter doctor</code> command complains that the <code>cmdline-tools</code> are missing from the Android toolchain. For example:</p>
+        <pre class="language-plaintext">] Android toolchain - develop for Android devices (Android SDK version 33.0.2)
+    • Android SDK at C:\Users\My PC\AppData\Local\Android\sdk
+    X cmdline-tools component is missing</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>The easiest way to get the cmdline-tools is through the SDK Manager in Android Studio. To do this, use the following instructions:</p>
+        <ol>
+            <li>Open the SDK Manager from Android Studio by selecting <b>Tools &gt; SDK Manager</b> from the menu bar.</li>
+            <li>Select the latest Android SDK (or a specific version that your app requires), Android SDK Command-line Tools, and Android SDK Build-Tools.</li>
+            <li>Click <b>Apply</b> to install the selected artifacts.</li>
+        </ol>
+        <p><img src="../Resources/Images/screenshot.png" alt="Android Studio SDK Manager" /></p>
+        <p>If you're not using Android Studio, you can download the tools using the <a href="https://developer.android.com/studio/command-line/sdkmanager">sdkmanager</a> command-line tool.</p>
+        <h3>Android license status unknown</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>When running <code>flutter doctor</code>, you see an error indicating that the Android license status is unknown:</p>
+        <pre class="language-plaintext">] Android toolchain - develop for Android devices
+    ! Android license status unknown.
+      Run `flutter doctor --android-licenses` to accept the SDK licenses.
+      See https://flutter.dev/to/macos-android-setup for more details.</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>This issue occurs when you haven't accepted the Android SDK licenses yet, or when <code>flutter doctor</code> can't locate the necessary Android SDK command-line tools to check license status.</p>
+        <p>To resolve this issue:</p>
+        <ol>
+            <li><p>Ensure that the <b>Android SDK Command-line Tools</b> component is installed:</p> <ol><li>Open Android Studio.</li><li>Open the SDK Manager (<b>Tools &gt; SDK Manager</b> or <b>More Actions &gt; SDK Manager</b>).</li><li>Switch to the <b>SDK Tools</b> tab.</li><li>Select <b>Android SDK Command-line Tools (latest)</b>.</li><li>Click <b>Apply</b>, then <b>OK</b> to install the component.</li></ol></li>
+            <li><p>Run the license agreement command in your terminal:</p> <pre class="language-console">$ flutter doctor --android-licenses</pre></li>
+            <li><p>Review and accept each license by entering <code>y</code> when prompted.</p></li>
+            <li><p>Run <code>flutter doctor</code> again to verify that all licenses are accepted:</p> <pre class="language-console">$ flutter doctor</pre></li>
+        </ol>
+        <h2>macOS setup</h2>
+        <h3>SocketException: Send failed, OS Error: No route to host, errno = 65</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>On macOS, the <code>flutter run</code> command produces an error like:</p>
+        <pre class="language-plaintext">$ flutter run
+Launching lib/main.dart in debug mode...
+...
+Installing and launching...
+Oops; flutter has exited unexpectedly: "SocketException: Send failed (OS Error: No route to host, errno = 65), address = 0.0.0.0, port = 5353".</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>This issue is related to macOS permissions.</p>
+        <p>To fix this:</p>
+        <ol>
+            <li><p>Upgrade your Flutter SDK to the latest version.</p></li>
+            <li><p>Open <b>System Settings</b> &gt; <b>Privacy &amp; Security</b> &gt; <b>Local Network</b>. Toggle on the permission for all the code editors and terminals you use to launch Flutter apps. You might need to restart your code editor, terminal, and physical device.</p></li>
+        </ol>
+        <h2>Other problems</h2>
+        <h3>Exit code 69</h3>
+        <p><b>What does this issue look like?</b></p>
+        <p>Running a <code>flutter</code> command produces an "exit code: 69" error, as shown in the following example:</p>
+        <pre class="language-plaintext">Running "flutter pub get" in flutter_tools...
+Resolving dependencies in .../flutter/packages/flutter_tools... (28.0s)
+Got TLS error trying to find package test at https://pub.dev/.
+pub get failed
+command:
+".../flutter/bin/cache/dart-sdk/bin/
+dart __deprecated_pub --color --directory
+.../flutter/packages/flutter_tools get --example"
+pub env: {
+  "FLUTTER_ROOT": ".../flutter",
+  "PUB_ENVIRONMENT": "flutter_cli:get",
+  "PUB_CACHE": ".../.pub-cache",
+}
+exit code: 69</pre>
+        <p><b>Explanation and suggestions</b></p>
+        <p>This issue is related to networking. Try the following instructions to troubleshoot:</p>
+        <ul>
+            <li>Check your internet connection. Make sure that you're connected to the internet and that your connection is stable.</li>
+            <li>Restart your devices, including your computer and networking equipment.</li>
+            <li>Use a VPN to help to bypass any restrictions that might prevent you from connecting to the network.</li>
+            <li>If you have tried all of these steps and are still getting the error, print out verbose logs with the <code>flutter doctor -v</code> command and ask for help in one of the <a href="https://docs.flutter.dev/install/troubleshoot#community-support">community support channels</a>.</li>
+        </ul>
+        <h2>Community support</h2>
+        <p>The Flutter community is helpful and welcoming. If none of the above suggestions solves your installation issue, consider asking for support from one of the following channels:</p>
+        <ul>
+            <li><a href="https://www.reddit.com/r/flutterhelp/">/r/flutterhelp</a> on Reddit</li>
+            <li><a href="https://discord.gg/rflutterdev">/r/flutterdev</a> on Discord, particularly the <code>install-and-setup</code> channel on this server.</li>
+            <li><a href="https://stackoverflow.com">StackOverflow</a>, in particular, questions tagged with <a href="https://stackoverflow.com/questions/tagged/flutter">#flutter</a> or <a href="https://stackoverflow.com/questions/tagged/dart">#dart</a>.</li>
+        </ul>
+        <p>To be respectful of everyone's time, search the archive for a similar issue before posting a new one.</p>
+    </body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head/>
+    <body>
+        <p class="note">If you've already installed Flutter, ensure that it's <MadCap:xref href="../../install/upgrade.htm">up to date</MadCap:xref>.</p>
+    </body>
+</html>

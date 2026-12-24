@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Editor (Advanced)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Editor (Advanced)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-page-editor-in.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/it-s-essentially-a.flsnp" />
+        <p>In this page, we will go over the features and functionality found in the <b>Advanced</b> tab of the <b>Page Editor</b>.</p>
+        <MadCap:snippetBlock src="../Resources/Snippets/accessing-the-pages-functionality.flsnp" />
+        <p class="warning">You might notice the check boxes to the left of some of the options in this area of the admin. These boxes indicate that you would like to override the default values for this page. Leaving them unchecked reverts to blank or default states.</p>
+        <h3>Settings</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>The <b>Settings</b> area focuses on various critical options for your page. This is where you would go to change the name of the folder the page is stored in, its parent, and the template used when displaying the page.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Folder Numeric Prefix</td>
+                    <td>Numeric prefix that provides manual ordering and implies visibility.</td>
+                </tr>
+                <tr>
+                    <td>Folder Name</td>
+                    <td>Sets the name of the folder the page is contained in.</td>
+                </tr>
+                <tr>
+                    <td>Parent</td>
+                    <td>Sets the parent of the current page. This can be - Root- for top-level pages, or specific pages to have them appear as subpages.</td>
+                </tr>
+                <tr>
+                    <td>Display Template</td>
+                    <td>Sets the template (provided by the theme) to be applied to the page. This has a direct effect on how the page looks.</td>
+                </tr>
+                <tr>
+                    <td>Body Classes</td>
+                    <td>Classes entered in this field are applied to the body of the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Ordering</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>The <b>Ordering</b> section gives you the ability to configuring page ordering of non-numbered folders.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Page Order</td>
+                    <td>Enables you to configure the ordering for the page.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Overrides</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>Overrides are those options that give your page extra functionality, set its slug to something different than the default one based on the folder name, caching settings, navigation visibility, and make a page unreachable via a direct URL.</p>
+        <p>You can also use this area to turn on and off various processes for the page, such as Twig which enables you to inject Twig into your page content and have it render.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Options</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Menu</td>
+                    <td>The string to be used in a menu. If not set, <b>Title</b> will be used.</td>
+                </tr>
+                <tr>
+                    <td>Slug</td>
+                    <td>The slug variable allows you to specifically set the page's portion of the URL.</td>
+                </tr>
+                <tr>
+                    <td>Process</td>
+                    <td>Processes you would like to have run, and made available in the page's content.</td>
+                </tr>
+                <tr>
+                    <td>Default Child Template</td>
+                    <td>Sets a default page type for child pages.</td>
+                </tr>
+                <tr>
+                    <td>Routable</td>
+                    <td>Sets whether or not this page is reachable by a URL. If disabled, the page will not be reachable on the front end.</td>
+                </tr>
+                <tr>
+                    <td>Caching</td>
+                    <td>Enables or disables caching for the page.</td>
+                </tr>
+                <tr>
+                    <td>Visible</td>
+                    <td>Determines if a page is visible in the navigation.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Route Overrides</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Options</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Default Route</td>
+                    <td>Enter a new default route.</td>
+                </tr>
+                <tr>
+                    <td>Canonical Route</td>
+                    <td>Enter a new value for to use for the canonical routing.</td>
+                </tr>
+                <tr>
+                    <td>Route Aliases</td>
+                    <td>Create route aliases.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Admin Specific Overrides</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Options</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Children Display Order</td>
+                    <td>Set the order children are displayed in. You can choose folder name or collection definition.</td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

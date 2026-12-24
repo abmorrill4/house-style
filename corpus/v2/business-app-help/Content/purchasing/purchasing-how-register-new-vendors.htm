@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Register new vendors</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Register new vendors</h1>
+        <p>Vendors provide the products you sell. Each vendor you purchase from must be registered with a vendor card.</p>
+        <p>Before you register new vendors, you must set up various purchase codes to select from when you fill in vendor cards. After all the required master data is created, you can add unique characteristics for a vendor, such as prioritize the vendor for payment purposes or list items that the vendor and other vendors supply. Another group of setup tasks for vendors is to record your agreements concerning discounts, prices, and payment methods. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-setup-purchasing">Setting Up Purchasing</a>.</p>
+        <p>Vendor cards hold the information required to buy products from each vendor. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a> and <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-how-register-new-items">Register New Items</a>.<br /><br /></p>
+        <h2>Add new vendors</h2>
+        <p>You can add new vendors manually, by filling out the <b>Vendor Card</b> page, or you can use templates that contain predefined information. For example, you can create templates for different types of vendor profiles. Using templates saves time when adding new vendors, and helps ensure the information is correct each time.</p>
+        <p class="note">If vendor templates exist for different vendor types, when you create a new vendor you can select the appropriate template. If only one vendor template exists, new vendors always use that template.</p>
+        <p>After you create a template, you can use the <b>Apply Template</b> action to apply it to one or more selected vendors. To create a template, fill in the information you want to reuse on the <b>Vendor Card</b> page, then save it as a template. Learn more in the <MadCap:xref href="purchasing-how-register-new-vendors.htm">Save the Vendor Card Page as a template</MadCap:xref> section.</p>
+        <p class="tip">It can be helpful to personalize the <b>Vendor Template</b> page when you create a template. For example, if you want to add a field that isn't already displayed on the page. Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/ui-personalization-user#start-personalizing-by-using-the-personalization-mode">Personalize your workspace</a>.</p>
+        <p>You can also create a vendor from a contact. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/marketing-create-contact-companies#create-a-customer-vendor-employee-or-bank-account-from-a-contact">Creating a customer, vendor, employee, or bank account from a contact</a>.</p>
+        <p>Remit-to addresses are used when you print checks to pay your vendors, and vendors can have multiple remit-to addresses for payments. For example, a vendor might supply an item from a subsidiary company, but wants to receive payment at their headquarters. <MadCap:variable name="General.ProductName" /> lets you set up multiple mailing addresses for each vendor, and you can choose the correct location to send payments to on an invoice-by-invoice basis.</p>
+        <p>You specify remit-to addresses on <b>Vendor Card</b> pages, and on the <b>Shipping &amp; Payments</b> FastTab on purchase orders and invoices. The remit-to code on the vendor ledger entry is assigned when you create payment journal lines by using:</p>
+        <ul>
+            <li>The <b>Pay Vendor</b> or <b>Create Payment</b> actions on the <b>Vendors</b> list page or <b>Vendor Card</b> page.</li>
+            <li>The <b>Apply Entries</b> action on a payment journal.</li>
+        </ul>
+        <p>You can overwrite this value.</p>
+        <h3>Create a new vendor</h3>
+        <ol>
+            <li><p>Choose the <img src="../Resources/Images/screenshot.png" alt="Lightbulb that opens the Tell Me feature 2." /> icon, enter <b>Vendors</b>, and then choose the related link.</p></li>
+            <li><p>On the <b>Vendors</b> page, Choose <b>New</b>.</p> <p>If more than one vendor template exists, then a page opens from which you can select a vendor template. In that case, follow the next two steps.</p> <ol><li>On the <b>Select a template for a new vendor</b> page, choose the template that you want to use for the new vendor card.</li><li>Choose the <b>OK</b> button. A new vendor card opens with some fields filled with information from the template.</li></ol></li>
+            <li><p>Proceed to fill or change fields on the vendor card as necessary. Hover over a field to read a short description.</p></li>
+        </ol>
+        <p class="tip">If you don't know the invoicing address to be used for every invoice from a vendor, don't fill in the <b>No.</b> field on the <b>General</b> FastTab. Instead, choose the pay-to vendor number after you fill in a purchase quote, order, or invoice header.</p>
+        <p>The vendor is now registered, and the vendor card is ready to use on purchase documents.</p>
+        <p>If you want to use this vendor card as a template when you create new vendor cards, you can save it as a vendor template. Learn more in the <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-register-new-vendors#save-the-vendor-card-as-a-template">Save the vendor card as a template</a> section.</p>
+        <h3>Delete or edit vendor information</h3>
+        <p>You can edit the information on vendor cards at any time. However, if you posted a transaction for a vendor, you can't delete the card because you might need the ledger entries for auditing. To delete vendor cards with ledger entries, contact your Microsoft partner to do so through code.</p>
+        <ul>
+            <li><p>You can change the International Bank Account Number (IBAN) on a vendor bank account without the change affecting your historical credit transfer register entries. Credit transfer register entries store the <i>Recipient IBAN</i> and the <i>Recipient Bank Account No.</i> specified in the <b>Vendor Bank Account</b> and <b>Recipient Name</b> fields from the <b>Vendor Card</b> page when the entries were created.</p></li>
+            <li><p>You can add alternative addresses on vendor cards by choosing the <b>Order Addresses</b> action.</p></li>
+        </ul>
+        <h2>Save the vendor card as a template</h2>
+        <ol>
+            <li>On the <b>Vendor Card</b> page, choose the <b>Save as Template</b> action. The <b>Vendor Template</b> page opens showing the vendor card as a template.</li>
+            <li>Fill in the fields as necessary. Hover over a field to read a short description.</li>
+            <li>To reuse dimensions in templates, choose the <b>Dimensions</b> action. The <b>Dimension Templates</b> page opens showing any dimension codes set up for the vendor.</li>
+            <li>Edit or enter dimension codes to apply to new vendor cards created using the template.</li>
+            <li>After you complete the new vendor template, choose <b>OK</b>.<br /> The vendor template is added to the list of vendor templates. You can use it to create new vendor cards.</li>
+        </ol>
+        <h2>Use self-billed invoices for vendors</h2>
+        <p>By using self-billing, your organization can create purchase invoices on behalf of a vendor under a self-billing agreement. This agreement can improve accuracy, accelerate processing, and eliminate delays caused by missing or inconsistent supplier‑issued invoices. By using automated layouts, posting rules, and vendor configuration, you can streamline both compliance and internal controls while ensuring clean financial records. You can assign a separate number series to each vendor. Separate sequences help you meet compliance requirements and reduce numbering errors.</p>
+        <h3>Set up a self-billing vendor</h3>
+        <ol>
+            <li>Create the number series that you want to use for the vendor's self-billed purchase invoices. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-create-number-series">Create number series</a>.</li>
+            <li>Open the vendor on the <b>Vendor Card</b> page.</li>
+            <li>On the <b>Invoicing</b> FastTab, turn on <b>Self-Billing Agreement</b>.</li>
+            <li>In the <b>Self-Billing Invoice Nos.</b> field, select the number series for the vendor.</li>
+        </ol>
+        <p>When you create a purchase invoice for the vendor, either directly or from a purchase order, <MadCap:variable name="General.ProductName" /> marks the invoice as self-billed. When you post the invoice, the system assigns the <b>Vendor Invoice No.</b> from the vendor's <b>Self-Billing Invoice Nos.</b> series. Each vendor can use a separate sequence.</p>
+        <p>If <b>Self-Billing Invoice Nos.</b> is blank, the system uses <b>Posted Self-Billing Inv. Nos.</b> from the <b>Purchases &amp; Payables Setup</b> page. The vendor-specific setting takes precedence over this global setting. If both fields are blank, you can't post the self-billed invoice.</p>
+        <p class="note">The vendor-specific self-billing series assigns the <b>Vendor Invoice No.</b> The posted purchase invoice's <b>No.</b> uses the normal <b>Posted Invoice Nos.</b> series from the <b>Purchases &amp; Payables Setup</b> page.</p>
+        <p>Before you turn off <b>Self-Billing Agreement</b> for a vendor, clear the <b>Self-Billing Invoice Nos.</b> field.</p>
+        <p>The <b>Posted Purchase Invoice – Self-Billing Invoice</b> report layout shows buyer company information, vendor details, VAT information, and other invoice information.</p>
+        <p>In the Danish version, posting can create <b>Digital Vouchers</b> when self-billing is enabled. Vendors with a self-billing agreement can't receive inbound e-documents for accounts payable. This restriction helps prevent duplicate or conflicting purchase documents.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-merge-duplicate-records">Merge Duplicate Records</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-create-number-series">Create Number Series</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-set-up-vendors-bank-accounts">Set Up Vendor Bank Account</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-setup-purchasers">Set Up Purchasers</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-manage-purchasing">Purchasing</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/purchasing-how-record-purchases">Record Purchases</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/across-online-maps">Use Online Maps to Find Locations and Directions</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

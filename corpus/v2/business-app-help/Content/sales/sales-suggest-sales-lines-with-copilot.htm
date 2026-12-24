@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Suggest lines on sales documents with Copilot (preview)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Suggest lines on sales documents with Copilot (preview)</h1>
+        <p>This article explains how to create sales documents faster by letting Copilot suggest the items to add to lines on sales documents for your customers.</p>
+        <h2>Sales line suggestions</h2>
+        <p>Sales line suggestion can assist with creating lines on sales documents such as sales quotes, orders, and invoices based on structured input or natural language. The feature isn't a general-purpose chat, but a highly specific and integrated experience that you can use on sales documents. The feature offers two distinct skills that help you find data about individual products or entire documents.</p>
+        <ul>
+            <li><p>Find products</p> <p>Information that describes products is stored in multiple places in <MadCap:variable name="General.ProductName" />. For example, item numbers and descriptions are stored in the <b>Item</b> table, multiple barcodes are stored in the <b>Item Reference</b> table, and product properties are stored in the <b>Item Attributes</b> table. While you might prompt for <i>Red bicycle</i>, the actual product might be <i>Crimson tourer</i>, where <i>Bicycle</i> is a product category and <i>red</i> is an attribute.</p></li>
+            <li><p>Find documents by reference</p> <p>People often repeat a previous order, or at least use it as a starting point. But it might be tricky to find the right order in a stack of orders. You might remember some of the order's ID, which can be a company-assigned number or a reference number received from a customer. Being able to use prompts such as <i>Need last invoice from April</i> should help you find an order faster.</p></li>
+        </ul>
+        <h2>Supported languages</h2>
+        <p>This Copilot feature is validated and supported in English only. While it can be used in other languages, it might not function as intended. Language quality might vary based on the user's interaction or system settings, which might impact accuracy and the user experience. Learn more in <a href="https://learn.microsoft.com/dynamics365/copilot-agents-region-language-availability">Copilot country/region availability and supported languages</a>.</p>
+        <h2>Prerequisites</h2>
+        <ul>
+            <li>Your administrator activates the <b>Sales Line Suggestions</b> capability on the <b>Copilot &amp; agent capabilities</b> page. Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a>.</li>
+        </ul>
+        <h2>Examples of prompts</h2>
+        <p>Suggest sales lines with Copilot can handle a wide variety of prompt input. This section offers examples of prompts for various scenarios we tested.</p>
+        <h3>Sample inquiry to repeat a document</h3>
+        <p>Prompt: <i>Need all the products from invoice 103031</i></p>
+        <h3>During a phone call, you quickly type a list of required products and quantities, but aren't always exact and sometimes use internal product names</h3>
+        <p>Prompt: <i>2 Red Kids Biicycle</i></p>
+        <p>The prompt works, even with multiple typos.</p>
+        <h3>A user copies an inquiry from an inbound communication and pastes it onto the Sales Lines Suggestions page</h3>
+        <p>Prompt: <i>Hello, I'm interested in buying some accessories for my XXXX Laptop, such as a wireless mouse, a keyboard cover, and a laptop bag. I wonder if you have any recommendations or suggestions for these items. Do you have any special offers or discounts for loyal customers like me? Kind regards, M</i></p>
+        <p>Note that XXXX Laptop isn't included in search.</p>
+        <h2>Options for matching keywords in prompts</h2>
+        <p>When you search for an item using a FullText index, we extract both primary and extra keywords. For example, we break down the search term "Red Coffee Table" into primary keywords "Coffee" and "Table," and some synonyms and other keywords, such as "Red."</p>
+        <p>When you enter your prompt in the <b>Suggest Sales Lines</b> window, the <b>Matching</b> field offers the following options for matching criteria:</p>
+        <ul>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/sales-suggest-sales-lines-with-copilot#permissive-matching-criteria">Permissive</a> means that all keywords are optional. This option typically generates the most suggestions.</li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/sales-suggest-sales-lines-with-copilot#balanced-matching-criteria">Balanced</a> is a blend of required and optional keywords. This option typically generates fewer suggestions.</li>
+            <li><a href="https://learn.microsoft.com/dynamics365/business-central/sales-suggest-sales-lines-with-copilot#precise-matching-criteria">Precise</a> means that all keywords are required. This option typically generates the fewest suggestions.</li>
+        </ul>
+        <p>The following sections provide examples of how matching works. The examples are based on a prompt for "Red Coffee Table" and you have the following fictitious items:</p>
+        <ul>
+            <li>Red Coffee Table</li>
+            <li>Blue Coffee Table</li>
+            <li>Green Coffee Table</li>
+            <li>Red Side Table</li>
+            <li>Dining Table</li>
+        </ul>
+        <h3>Permissive matching criteria</h3>
+        <p>The primary keywords "Coffee" and "Table" are optional. The extra keyword "Red" is optional. This search returns items such as:</p>
+        <ul>
+            <li>Red Coffee Table</li>
+            <li>Blue Coffee Table</li>
+            <li>Green Coffee Table</li>
+            <li>Red Side Table</li>
+            <li>Dining Table</li>
+        </ul>
+        <h3>Balanced matching criteria</h3>
+        <p>The primary keywords "Coffee" and "Table" are required. The extra keyword "Red" is optional. This search returns items such as:</p>
+        <ul>
+            <li>Red Coffee Table</li>
+            <li>Blue Coffee Table</li>
+            <li>Green Coffee Table</li>
+        </ul>
+        <h3>Precise matching criteria</h3>
+        <p>The primary keywords "Coffee" and "Table" are required. The extra keyword "Red" is required. This search returns items such as:</p>
+        <ul>
+            <li>Red Coffee Table</li>
+        </ul>
+        <h2>Suggest lines on a sales document</h2>
+        <p>This process describes how to suggest lines on a sales order. The steps are the same for sales quotes and invoices.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Sales Order</b>, and then choose the related link.</li>
+            <li>Open a sales order or create a new one.</li>
+            <li>On the <b>Lines</b> FastTab, choose <b>Suggest sales lines</b>.</li>
+            <li>In the <b>Suggested sales lines</b> window, enter your prompt or select one from the prompt guides.</li>
+        </ol>
+        <h2>Review, save, discard, or regenerate suggestions</h2>
+        <p>After Copilot suggests the items to add to lines, review its suggestions and decide whether they're what you want:</p>
+        <ul>
+            <li>To discard a single proposed line, select it in the list, and then choose the <b>Delete Line</b> action.</li>
+            <li>To discard all proposed lines and close the Copilot window, choose the Discard button (trash can) next to the <b>Insert</b> button.</li>
+            <li>To transfer the lines shown in the Copilot window, choose <b>Insert</b>.</li>
+        </ul>
+        <p>There's a <b>Confidence</b> field that displays <b>High (80+)</b>, <b>Medium (60-80)</b>, and <b>Low (60-)</b> scores and points you to lines that need attention.</p>
+        <p>This step confirms that you want to transfer the lines to a sales document. You can delete or edit the transferred lines there as well, or delete the whole document.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/faq-sales-suggest-sales-lines-with-copilot">FAQ for Sales Line Suggestions with Copilot</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/enable-ai">Configure Copilot and agent capabilities</a></p>
+    </body>
+</html>

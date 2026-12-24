@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Obfuscate Dart code</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Obfuscate Dart code</h1>
+        <h2>What is code obfuscation?</h2>
+        <p><a href="https://en.wikipedia.org/wiki/Obfuscation_(software)">Code obfuscation</a> is the process of modifying an app's binary to make it harder for humans to understand. Obfuscation hides function and class names in your compiled Dart code, replacing each symbol with another symbol, making it difficult for an attacker to reverse engineer your proprietary app.</p>
+        <h2>Limitations and warnings</h2>
+        <p><b>Flutter's code obfuscation works only on a <MadCap:xref href="../testing/build-modes.htm">release build</MadCap:xref>.</b></p>
+        <p class="warning">It is a <b>poor security practice</b> to store secrets in an app.</p>
+        <p>Obfuscating your code does <i>not</i> encrypt resources nor does it protect against reverse engineering. It only renames symbols with more obscure names.</p>
+        <p>Web apps don't support obfuscation. A web app can be <a href="https://en.wikipedia.org/wiki/Minification_(programming)">minified</a>, which provides a similar result. When you build a release version of a Flutter web app, the web compiler minifies the app. To learn more, see <MadCap:xref href="web.htm">Build and release a web app</MadCap:xref>.</p>
+        <h2>Supported targets</h2>
+        <p>The following build targets support the obfuscation process described on this page:</p>
+        <ul>
+            <li><code>aar</code></li>
+            <li><code>apk</code></li>
+            <li><code>appbundle</code></li>
+            <li><code>ios</code></li>
+            <li><code>ios-framework</code></li>
+            <li><code>ipa</code></li>
+            <li><code>linux</code></li>
+            <li><code>macos</code></li>
+            <li><code>macos-framework</code></li>
+            <li><code>windows</code></li>
+        </ul>
+        <p>For detailed information about the command line options available for a build target, run the following command. The <code>--obfuscate</code> and <code>--split-debug-info</code> options should be listed in the output. If they aren't, you'll need to install a newer version of Flutter to obfuscate your code.</p>
+        <pre class="language-console">$ flutter build &lt;build-target&gt; -h</pre>
+        <ul>
+            <li><code>&lt;build-target&gt;</code>: The build target. For example, <code>apk</code>.</li>
+        </ul>
+        <h2>Obfuscate your app</h2>
+        <p>To obfuscate your app and create a symbol map, use the <code>flutter build</code> command in release mode with the <code>--obfuscate</code> and <code>--split-debug-info</code> options. If you want to debug your obfuscated app in the future, you will need the symbol map.</p>
+        <ol>
+            <li><p>Run the following command to obfuscate your app and generate a SYMBOLS file:</p> <pre class="language-console">$ flutter build &lt;build-target&gt; \
+   --obfuscate \
+   --split-debug-info=/&lt;symbols-directory&gt;</pre> <ul><li><code>&lt;build-target&gt;</code>: The build target. For example, <code>apk</code>.</li><li><code>&lt;symbols-directory&gt;</code>: The directory where the SYMBOLS file should be placed. For example, <code>out/android</code>.</li></ul> <p class="note">On Windows x64, the build generates a PDB file (<code>app.windows-x64.pdb</code>) instead of a SYMBOLS file.</p></li>
+            <li><p>Once you've obfuscated your binary, <b>backup the SYMBOLS file</b> (or the PDB file on Windows x64). You might need this if you lose your original SYMBOLS file (or PDB file) and you want to de-obfuscate a stack trace.</p></li>
+        </ol>
+        <h2>Read an obfuscated stack trace</h2>
+        <p>To debug a stack trace created by an obfuscated app, use the following steps to make it human readable:</p>
+        <p class="note">On Windows x64, <code>--split-debug-info</code> generates a PDB file instead of a SYMBOLS file, and the <code>flutter symbolize</code> command doesn't support PDB files. To read a stack trace from an obfuscated Windows x64 build, load the PDB file in a Windows debugger such as WinDbg.</p>
+        <ol>
+            <li><p>Find the matching SYMBOLS file. For example, a crash from an Android arm64 device would need <code>app.android-arm64.symbols</code>.</p></li>
+            <li><p>Provide both the stack trace (stored in a file) and the SYMBOLS file to the <code>flutter symbolize</code> command.</p> <pre class="language-console">$ flutter symbolize \
+   -i &lt;stack-trace-file&gt; \
+   -d &lt;obfuscated-symbols-file&gt;</pre> <ul><li><code>&lt;stack-trace-file&gt;</code>: The file path for the stacktrace. For example, <code>???</code>.</li><li><code>&lt;obfuscated-symbols-file&gt;</code>: The file path for the symbols file that contains the obfuscated symbols. For example, <code>out/android/app.android-arm64.symbols</code>.</li></ul> <p>For more information about the <code>symbolize</code> command, run <code>flutter symbolize -h</code>.</p></li>
+        </ol>
+        <h2>Read an obfuscated name</h2>
+        <p>You can generate a JSON file that contains an obfuscation map. An obfuscation map is a JSON array with pairs of original names and obfuscated names. For example, <code>["MaterialApp", "ex", "Scaffold", "ey"]</code>, where <code>ex</code> is the obfuscated name of <code>MaterialApp</code>.</p>
+        <p>To generate an obfuscation map, use the following command:</p>
+        <pre class="language-console">$ flutter build &lt;build-target&gt; \
+   --obfuscate \
+   --split-debug-info=/&lt;symbols-directory&gt; \
+   --extra-gen-snapshot-options=--save-obfuscation-map=/&lt;obfuscation-map-file&gt;</pre>
+        <ul>
+            <li><code>&lt;build-target&gt;</code>: The build target. For example, <code>apk</code>.</li>
+            <li><code>&lt;symbols-directory&gt;</code>: The directory where the symbols should be placed. For example, <code>out/android</code></li>
+            <li><code>&lt;obfuscation-map-file&gt;</code>: The file path where the JSON obfuscation map should be placed. For example, <code>out/android/map.json</code></li>
+        </ul>
+        <h2>Caveat</h2>
+        <p>Be aware of the following when coding an app that will eventually be an obfuscated binary.</p>
+        <ul>
+            <li><p>Code that relies on matching specific class, function, or library names will fail. For example, the following call to <code>expect()</code> won't work in an obfuscated binary:</p> <pre class="language-dart">expect(foo.runtimeType.toString(), equals('Foo'));</pre></li>
+            <li><p>Enum names are not obfuscated currently.</p></li>
+        </ul>
+    </body>
+</html>

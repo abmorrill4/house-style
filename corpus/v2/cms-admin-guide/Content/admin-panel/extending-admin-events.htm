@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Admin Event Hooks</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Admin Event Hooks</h1>
+        <p>The Admin plugin has multiple event hooks that can be used during the <a href="https://learn.getgrav.org/17/plugins/grav-lifecycle">Grav Lifecycle</a>. See the general plugin documentation for using event hooks in the <a href="https://learn.getgrav.org/17/plugins">Plugins</a> chapter.</p>
+        <h2>Available Admin Event Hooks</h2>
+        <ul>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminTaskExecute</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminCreatePageFrontmatter</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminSave</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminAfterSave</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminAfterSaveAs</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminAfterDelete</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminAfterAddMedia</MadCap:xref></li>
+            <li><MadCap:xref href="extending-admin-events.htm">onAdminAfterDelMedia</MadCap:xref></li>
+        </ul>
+        <h2>Enabling an Admin Event Hook</h2>
+        <p>Admin event hooks are called the <a href="https://learn.getgrav.org/17/plugins/plugin-tutorial#step-6-determine-if-the-plugin-should-run">same way</a> that the core event hooks are called.</p>
+        <h3>onAdminTaskExecute</h3>
+        <p>The Admin plugin fires various tasks, depending on user interaction. Tasks might include logout, login, save, 2faverify, etc. After the task completes, this event hook fires.</p>
+        <h3>onAdminCreatePageFrontmatter</h3>
+        <p>While creating a new page, this event is fired after the header data is initially set to allow plugins to programmatically manipulate the frontmatter.</p>
+        <h3>onAdminSave</h3>
+        <p>Use admin event <code>onAdminSave()</code> to manipulate the page object data <code>$object</code> before it is saved to the filesystem.</p>
+        <h3>onAdminAfterSave</h3>
+        <p>After saving the page in the administration panel, this event is fired.</p>
+        <h3>onAdminAfterSaveAs</h3>
+        <p>When creating a folder via the panel, this event fires immediately after creating the new folder and performing a standard cache clear.</p>
+        <h3>onAdminAfterDelete</h3>
+        <p>Fires after a page or folder is deleted. It is immediately followed by a standard cache clear.</p>
+        <h3>onAdminAfterAddMedia</h3>
+        <p>Fires after an add media task completes, but before the confirmation message is displayed.</p>
+        <h3>onAdminAfterDelMedia</h3>
+        <p>Fires after a delete media task completes, but before the confirmation message is displayed.</p>
+    </body>
+</html>

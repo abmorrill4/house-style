@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Analyze Actual Amounts Versus Budgeted Amounts</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Analyze Actual Amounts Versus Budgeted Amounts</h1>
+        <p>As a part of gathering, analyzing, and sharing your company data, you view actual amounts compared to budgeted amounts for all accounts and for several periods.</p>
+        <p>To analyze budgeted amounts, you must first create general ledger (G/L) budgets. Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-create-budgets">Create G/L Budgets</a>.</p>
+        <h2>View a G/L budget</h2>
+        <p>In a budget with dimensions, you can filter the entries and see specific budgets.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>G/L Budgets</b>, then choose the related link.</li>
+            <li>On the <b>G/L Budgets</b> page, open the budget you want to view.</li>
+            <li>At the top of the page, fill in the fields necessary to define what is shown. Hover over a field to read a short description.</li>
+        </ol>
+        <p class="note">If you've selected <b>Period</b> in either the <b>Show as Lines</b> or <b>Show as Columns</b> field, then you must fill in the <b>View by</b> field. If you have not selected <b>Period</b> in either of those fields, enter the appropriate period in the <b>Date Filter</b> field.</p>
+        <p class="note">Only entries from the general ledger budget with the filter codes you enter on the <b>Filters</b> FastTab are included in the calculation. Budget entries without any or with other filter codes are not included. As long as the filter remains on the page, the budget only displays entries with those filter codes.</p>
+        <p class="tip">Use the <b>Edit Budget</b> action to modify the budget. On the budget page, choose an amount to view the underlying general ledger budget entries.</p>
+        <h2>View actual and budgeted amounts for all accounts</h2>
+        <p>You can view general ledger budgets and compare them with actual figures in several areas of <MadCap:variable name="General.ProductName" />.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Chart of Accounts</b>, then choose the related link.</li>
+            <li>On the <b>Chart of Accounts</b> page, choose the <b>G/L Balance/Budget</b> action.</li>
+            <li>On the <b>Options</b> FastTab, fill in the fields as necessary to define what is displayed in the table.</li>
+            <li>Hover over a field on the table to read a short description about the displayed amount.</li>
+        </ol>
+        <p class="note">The filters you set on the page header will be applied to both general ledger and budget entries.</p>
+        <p>The leftmost columns contain the chart of accounts. Of the five columns on the rightmost side, the first four columns show actual and budgeted debit and credit amounts for each account. The fifth column shows the proportional relationship between the actual and the budgeted amounts on the general ledger account.</p>
+        <p class="tip">Use the <b>View by</b> field on the <b>G/L Balance/Budget</b> page to select the period length. Use the <b>View as</b> field to select the way the amounts will be calculated, either <b>Net Change</b> or <b>Balance at Date</b>. Choose the <b>Previous Period</b> or <b>Next Period</b> action to change the period.</p>
+        <h2>To view actual and budgeted amounts for several periods</h2>
+        <p>Instead of viewing the actual and budgeted amounts for all accounts within a single period, you can view a number of periods for a single account.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Chart of Accounts</b>, then choose the related link.</li>
+            <li>On the <b>Chart of Accounts</b> page, select the relevant general ledger account, then choose the <b>G/L Account Balance/Budget</b> action.</li>
+            <li>On the <b>Options</b> FastTab, fill in the fields as necessary to define what is displayed in the table.</li>
+            <li>On the <b>Lines</b> FastTab, hover over a field on the table to read a short description about the displayed amount.</li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/bi">Financial Business Intelligence</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bi-how-work-account-schedule">Work with Financial Reports</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance">Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-setup-finance">Setting Up Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-general-ledger">The General Ledger and the Chart of Accounts</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

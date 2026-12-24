@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Analyze data for some or all values of a dimension</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Analyze data for some or all values of a dimension</h1>
+        <p>You can set up financial report dimension perspectives to analyze data for some or all of a dimension's values in one report. For example, if you want to analyze data for all of the departments that are dimension values for the Department dimension. After you create a perspective, you can use it in multiple reports.</p>
+        <h2>View report results</h2>
+        <p>When you send a report to PDF, the dimension perspective creates a report for each dimension value and organizes them in rows. You might notice a mismatch between the number of pages that the PDF viewer lists and the number of pages that the report includes. The mismatch can happen because each page has multiple reports, but the PDF viewer thinks there's one page for each report.</p>
+        <p>Financial report dimension perspectives also work if you send your report results to Excel. The worksheet contains a tab for the main report, and tabs for each dimension value.</p>
+        <h2>Set up a financial report dimension perspective</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Financial Report Dimension Perspective</b>, and then choose the related link.</p></li>
+            <li><p>In the <b>Name</b> field, enter a name that indicates the use or subject of the perspective.</p></li>
+            <li><p>In the <b>Description</b> field, enter a brief description of the perspective.</p></li>
+            <li><p>Optionally, in the <b>Analysis View</b> field, specify the view that you want to apply to the results. Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/bi-how-analyze-data-dimension">Analyze data by dimensions</a>.</p></li>
+            <li><p>In the <b>Internal Description</b> field, provide more context about the perspective, for example, so someone else can quickly understand what it does. The final report doesn't show this description.</p></li>
+            <li><p>Choose the <b>Edit definition</b> action.</p></li>
+            <li><p>In the <b>Perspective Type</b> field, specify how you want to total values for the perspective.</p> <p class="tip">The <b>Custom</b> perspective type lets you set up more advanced totaling. For example, you can set up a perspective to total multiple dimension values from multiple dimensions. Learn more at <a href="https://learn.microsoft.com/dynamics365/business-central/bi-analyze-data-dimension-perspective#set-up-custom-totaling">Set up custom totaling</a>.</p></li>
+        </ol>
+        <h2>Set up custom totaling</h2>
+        <p>If you specify <b>Custom</b> as the perspective type for a perspective, you can set up your perspective to total amounts across dimensions to meet your specific needs.</p>
+        <p>In the <b>Perspective Header</b> field, indicate what the totaling includes, and then use the other fields to specify your combinations.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/finance-financial-reporting-view-a-report">View a financial report on-screen, as a PDF, or in Excel</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bi-how-work-account-schedule">Prepare financial reporting with financial data and account categories</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

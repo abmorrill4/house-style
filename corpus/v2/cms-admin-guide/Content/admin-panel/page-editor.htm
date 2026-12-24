@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Editor (Content)</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Editor (Content)</h1>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-page-editor-in.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/it-s-essentially-a.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/accessing-the-pages-functionality.flsnp" />
+        <p>Tabs that appear in the <b>Page Editor</b> are not universal. There are a default set of form fields that are commonly found in Grav themes, however these can vary between themes. The admin pulls form field information from a number of sources including the theme and the template used for the specific page.</p>
+        <p class="caution">The tabs and options represented in this documentation are by default. Theme developers have the ability to add their own options to these tabs, or even to do away with these tabs and replace them with something entirely different. We are documenting a common-case scenario based on the Antimatter theme to serve as an example.</p>
+        <p>In this page, we will go over the features and functionality found in the <b>Content</b> tab of the <b>Page Editor</b>.</p>
+        <h3>Controls</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>Along the top of the page, you will find the administrative controls that enable you to save, delete, copy, and move your page. Additionally, you can hit the <b>Back</b> button to get back to the main <b>Pages</b> area of the admin.</p>
+        <p>The <b>Save</b> and <b>Delete</b> buttons are pretty self-explanatory. They save and delete the currently-accessed page, respectively.</p>
+        <p>Selecting the <b>Move</b> button activates a popup that gives you the ability to assign a new parent to the page. You have the same option in the <b>Advanced</b> tab.</p>
+        <p><b>Copy</b> creates a duplicate of your current page, appending a <code>-2</code> (or other numeric prefix if <code>-2</code> is already in use) to the end of the folder name. You can change both the folder name and title as you see fit.</p>
+        <h3>Title</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>The title of a page is typically set during that page's creation, however you can edit it after the fact here. Note that changing the page's title here will not have a direct impact on the folder name (which is used for navigation purposes) but it will change what people see on the front end.</p>
+        <h3>Page Editor Content</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>This is the heart of the Page Editor. It is where your page's content body is written and edited. It features many powerful tools typically only found in premium browser-based text editors.</p>
+        <p>For example, you can switch between edit and preview views using the and buttons located in the upper-right area of the editor.</p>
+        <p>Because Grav's content is primarily based in markdown, the editing shortcuts automatically append markdown tags to your content. For example, highlighting a block of text and selecting the <b>B</b> icon surrounds the highlighted area with <code>**(selected area)**</code> bold tags.</p>
+        <p>Here is a breakdown of the tools found in the content editor:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tool</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td />
+                    <td>Adds <b>Bold</b> tags to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Adds <i>Italic</i> tags to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Adds Strikethrough tags to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Adds <a href="https://getgrav.org">links</a> to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Adds media to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Adds quote tags to your content.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Creates an unordered list.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Creates an ordered list.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Activates the edit view.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Activates the content preview.</td>
+                </tr>
+                <tr>
+                    <td />
+                    <td>Toggles to a full-page edit or preview view.</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Page Media</h3>
+        <p><img src="../Resources/Images/screenshot.png" alt="Admin Page Editor" /></p>
+        <p>The <b>Page Media</b> section at the bottom of the <b>Content</b> tab is all about media files for your page. These files exist in the same folder as the page's markdown file. Uploading new media files is as simple as <b>dragging-and-dropping</b> a file, or <b>tapping</b> in the white area of the section. This will bring up a file selector that enables you to pick files for upload.</p>
+        <p>Already have media files you'd like to insert into your page? Just move your mouse cursor over the image thumbnail and <b>drag-and-drop</b> the image into the editor.</p>
+        <p>Alternatively you can select <b>Insert</b> option on the image thumbnail. This will insert the media directly into your page's content.</p>
+        <p>You can also delete media files by selecting <b>Delete</b>.</p>
+    </body>
+</html>

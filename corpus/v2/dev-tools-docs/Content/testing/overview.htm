@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Testing Flutter apps</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Testing Flutter apps</h1>
+        <p>The more features your app has, the harder it is to test manually. Automated tests help ensure that your app performs correctly before you publish it, while retaining your feature and bug fix velocity.</p>
+        <p>Automated testing falls into a few categories:</p>
+        <ul>
+            <li>A <a href="https://docs.flutter.dev/testing/overview#unit-tests"><i>unit test</i></a> tests a single function, method, or class.</li>
+            <li>A <a href="https://docs.flutter.dev/testing/overview#widget-tests"><i>widget test</i></a> (in other UI frameworks referred to as <i>component test</i>) tests a single widget.</li>
+            <li>An <a href="https://docs.flutter.dev/testing/overview#integration-tests"><i>integration test</i></a> tests a complete app or a large part of an app.</li>
+        </ul>
+        <p>Generally speaking, a well-tested app has many unit and widget tests, tracked by <a href="https://en.wikipedia.org/wiki/Code_coverage">code coverage</a>, plus enough integration tests to cover all the important use cases. This advice is based on the fact that there are trade-offs between different kinds of testing, seen below.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tradeoff</th>
+                    <th>Unit</th>
+                    <th>Widget</th>
+                    <th>Integration</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Confidence</b></td>
+                    <td>Low</td>
+                    <td>Higher</td>
+                    <td>Highest</td>
+                </tr>
+                <tr>
+                    <td><b>Maintenance cost</b></td>
+                    <td>Low</td>
+                    <td>Higher</td>
+                    <td>Highest</td>
+                </tr>
+                <tr>
+                    <td><b>Dependencies</b></td>
+                    <td>Few</td>
+                    <td>More</td>
+                    <td>Most</td>
+                </tr>
+                <tr>
+                    <td><b>Execution speed</b></td>
+                    <td>Quick</td>
+                    <td>Quick</td>
+                    <td>Slow</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Unit tests</h2>
+        <p>A <i>unit test</i> tests a single function, method, or class. The goal of a unit test is to verify the correctness of a unit of logic under a variety of conditions. External dependencies of the unit under test are generally <a href="https://docs.flutter.dev/cookbook/testing/unit/mocking">mocked out</a>. Unit tests generally don't read from or write to disk, render to screen, or receive user actions from outside the process running the test. For more information regarding unit tests, you can view the following recipes or run <code>flutter test --help</code> in your terminal.</p>
+        <p class="note">If you're writing unit tests for code that uses plugins and you want to avoid crashes, check out <MadCap:xref href="plugins-in-tests.htm">Plugins in Flutter tests</MadCap:xref>. If you want to test your Flutter plugin, check out <MadCap:xref href="testing-plugins.htm">Testing plugins</MadCap:xref>.</p>
+        <h3>Recipes</h3>
+        <ul>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/unit/introduction">Introduction to unit testing</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/unit/mocking">Mock dependencies using Mockito</a></li>
+        </ul>
+        <h2>Widget tests</h2>
+        <p>A <i>widget test</i> (in other UI frameworks referred to as <i>component test</i>) tests a single widget. The goal of a widget test is to verify that the widget's UI looks and interacts as expected. Testing a widget involves multiple classes and requires a test environment that provides the appropriate widget lifecycle context.</p>
+        <p>For example, the Widget being tested should be able to receive and respond to user actions and events, perform layout, and instantiate child widgets. A widget test is therefore more comprehensive than a unit test. However, like a unit test, a widget test's environment is replaced with an implementation much simpler than a full-blown UI system.</p>
+        <h3>Recipes</h3>
+        <ul>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/widget/introduction">Introduction to widget testing</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/widget/finders">Find widgets using finders</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/widget/scrolling">Handling scrolling in widget tests</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/widget/tap-drag">Tap, drag, and enter text in widget tests</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/widget/orientation">Test different orientations</a></li>
+        </ul>
+        <h2>Integration tests</h2>
+        <p>An <i>integration test</i> tests a complete app or a large part of an app. The goal of an integration test is to verify that all the widgets and services being tested work together as expected. Furthermore, you can use integration tests to verify your app's performance.</p>
+        <p>Generally, an <i>integration test</i> runs on a real device or an OS emulator, such as iOS Simulator or Android Emulator. The app under test is typically isolated from the test driver code to avoid skewing the results.</p>
+        <p>The Flutter SDK includes the <a href="https://github.com/flutter/flutter/tree/main/packages/integration_test"><code>integration_test</code></a> package. However, this package can't interact with native platform UI, such as permission dialogs, notifications, or platform views. For apps that need native interactions, you can use the <a href="https://pub.dev/packages/patrol"><code>patrol</code></a> package, an open-source framework that extends Flutter's testing capabilities with native platform support.</p>
+        <p>For more information on how to write integration tests, see the <a href="https://docs.flutter.dev/cookbook/testing/integration/introduction">integration testing page</a>.</p>
+        <h3>Recipes</h3>
+        <ul>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/integration/introduction">Integration testing concepts</a></li>
+            <li><a href="https://docs.flutter.dev/testing/integration-tests">Write and run a Flutter integration test</a></li>
+            <li><a href="https://patrol.leancode.co/documentation/write-your-first-test">Write and run a Patrol integration test</a></li>
+            <li><a href="https://docs.flutter.dev/cookbook/testing/integration/profiling">Measure performance with an integration test</a></li>
+        </ul>
+        <h2>Continuous integration services</h2>
+        <p>Continuous integration (CI) services allow you to run your tests automatically when pushing new code changes. This provides timely feedback on whether the code changes work as expected and do not introduce bugs.</p>
+        <p>For information on running tests on various continuous integration services, see the following:</p>
+        <ul>
+            <li><MadCap:xref href="../deployment/cd.htm">Continuous delivery using fastlane with Flutter</MadCap:xref></li>
+            <li><a href="https://blog.appcircle.io/article/flutter-ci-cd-github-ios-android-web#">Test Flutter apps on Appcircle</a></li>
+            <li><a href="https://flutter.dev/blog/test-flutter-apps-on-travis">Test Flutter apps on Travis</a></li>
+            <li><a href="https://cirrus-ci.org/examples/#flutter">Test Flutter apps on Cirrus</a></li>
+            <li><a href="https://blog.codemagic.io/getting-started-with-codemagic/">Codemagic CI/CD for Flutter</a></li>
+            <li><a href="https://docs.codemagic.io/integrations/patrol-integration/">Codemagic CI/CD for Patrol</a></li>
+            <li><a href="https://devcenter.bitrise.io/en/getting-started/quick-start-guides/getting-started-with-flutter-apps">Flutter CI/CD with Bitrise</a></li>
+        </ul>
+    </body>
+</html>

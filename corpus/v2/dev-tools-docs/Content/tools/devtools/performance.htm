@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the Performance view</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the Performance view</h1>
+        <p class="note">The DevTools performance view works for Flutter mobile and desktop apps. For web apps, Flutter adds timeline events to the performance panel of Chrome DevTools instead. To learn about profiling web apps, check out <a href="https://docs.flutter.dev/perf/web-performance">Debugging web performance</a>.</p>
+        <p>The performance page can help you diagnose performance problems and UI jank in your application. This page offers timing and performance information for activity in your application. It consists of several tools to help you identify the cause of poor performance in your app:</p>
+        <ul>
+            <li>Flutter frames chart (Flutter apps only)</li>
+            <li>Frame analysis tab (Flutter apps only)</li>
+            <li>Timeline events trace viewer (all native Dart applications)</li>
+            <li>Advanced debugging tools (Flutter apps only)</li>
+        </ul>
+        <p class="note"><b>Use a <MadCap:xref href="../../testing/build-modes.htm">profile build</MadCap:xref> of your application to analyze performance.</b> Frame rendering times aren't indicative of release performance when running in debug mode. Run your app in profile mode, which still preserves useful debugging information.</p>
+        <p>The performance view also supports importing and exporting of data snapshots. For more information, check out the <a href="https://docs.flutter.dev/tools/devtools/performance#import-and-export">Import and export</a> section.</p>
+        <h2>What is a frame in Flutter?</h2>
+        <p>Flutter is designed to render its UI at 60 frames per second (fps), or 120 fps on devices capable of 120Hz updates. Each render is called a <i>frame</i>. This means that, approximately every 16ms, the UI updates to reflect animations or other changes to the UI. A frame that takes longer than 16ms to render causes jank (jerky motion) on the display device.</p>
+        <h2>Flutter frames chart</h2>
+        <p>This chart contains Flutter frame information for your application. Each bar set in the chart represents a single Flutter frame. The bars are color-coded to highlight the different portions of work that occur when rendering a Flutter frame: work from the UI thread and work from the raster thread.</p>
+        <p>This chart contains Flutter frame timing information for your application. Each pair of bars in the chart represents a single Flutter frame. Selecting a frame from this chart updates the data that is displayed below in the <a href="https://docs.flutter.dev/tools/devtools/performance#frame-analysis-tab">Frame analysis</a> tab or the <a href="https://docs.flutter.dev/tools/devtools/performance#timeline-events-tab">Timeline events</a> tab.</p>
+        <p>The flutter frames chart updates when new frames are drawn in your app. To pause updates to this chart, click the pause button to the right of the chart. This chart can be collapsed to provide more viewing space for data below by clicking the <b>Flutter frames</b> button above the chart.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a Flutter frames chart" /></p>
+        <p>The pair of bars representing each Flutter frame are color-coded to highlight the different portions of work that occur when rendering a Flutter frame: work from the UI thread and work from the raster thread.</p>
+        <h3>UI</h3>
+        <p>The UI thread executes Dart code in the Dart VM. This includes code from your application as well as the Flutter framework. When your app creates and displays a scene, the UI thread creates a layer tree, a lightweight object containing device-agnostic painting commands, and sends the layer tree to the raster thread to be rendered on the device. Do <b>not</b> block this thread.</p>
+        <h3>Raster</h3>
+        <p>The raster thread executes graphics code from the Flutter Engine. This thread takes the layer tree and displays it by talking to the GPU (graphic processing unit). You can't directly access the raster thread or its data, but if this thread is slow, it's a result of something you've done in the Dart code. Skia, the graphics library, runs on this thread. <a href="https://docs.flutter.dev/perf/impeller">Impeller</a> also uses this thread.</p>
+        <p>Sometimes a scene results in a layer tree that is easy to construct, but expensive to render on the raster thread. In this case, you need to figure out what your code is doing that is causing rendering code to be slow. Specific kinds of workloads are more difficult for the GPU. They might involve unnecessary calls to <code>saveLayer()</code>, intersecting opacities with multiple objects, and clips or shadows in specific situations.</p>
+        <p>For more information on profiling, check out <a href="https://docs.flutter.dev/perf/ui-performance#identifying-problems-in-the-gpu-graph">Identifying problems in the GPU graph</a>.</p>
+        <h3>Jank (slow frame)</h3>
+        <p>The frame rendering chart shows jank with a red overlay. A frame is considered to be janky if it takes more than ~16 ms to complete (for 60 FPS devices). To achieve a frame rendering rate of 60 FPS (frames per second), each frame must render in ~16 ms or less. When this target is missed, you may experience UI jank or dropped frames.</p>
+        <p>For more information on how to analyze your app's performance, check out <a href="https://docs.flutter.dev/perf/ui-performance">Flutter performance profiling</a>.</p>
+        <h3>Shader compilation</h3>
+        <p>Shader compilation occurs when a shader is first used in your Flutter app. Frames that perform shader compilation are marked in dark red:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of shader compilation for a frame" /></p>
+        <p>For more information on how to reduce shader compilation jank, check out <a href="https://docs.flutter.dev/perf/rendering-performance">Reduce shader compilation jank on mobile</a>.</p>
+        <h2>Frame analysis tab</h2>
+        <p>Selecting a janky frame (slow, colored in red) from the Flutter frames chart above shows debugging hints in the Frame analysis tab. These hints help you diagnose jank in your app, and notify you of any expensive operations that we have detected that might have contributed to the slow frame time.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the frame analysis tab" /></p>
+        <h2>Timeline events tab</h2>
+        <p>The timeline events chart shows all event tracing from your application. The Flutter framework emits timeline events as it works to build frames, draw scenes, and track other activity such as HTTP request timings and garbage collection. These events show up here in the Timeline. You can also send your own Timeline events using the dart:developer <a href="https://api.flutter.dev/flutter/dart-developer/Timeline-class.html"><code>Timeline</code></a> and <a href="https://api.flutter.dev/flutter/dart-developer/TimelineTask-class.html"><code>TimelineTask</code></a> APIs.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a timeline events tab" />For help with navigating and using the trace viewer, click the <b>?</b> button at the top right of the timeline events tab bar. To refresh the timeline with new events from your application, click the refresh button (also in the upper right corner of the tab controls).</p>
+        <h2>Advanced debugging tools</h2>
+        <h3>Enhance tracing</h3>
+        <p>To view more detailed tracing in the timeline events chart, use the options in the enhance tracing dropdown:</p>
+        <p class="note">Frame times might be negatively affected when these options are enabled.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of enhanced tracing options" /></p>
+        <p>To see the new timeline events, reproduce the activity in your app that you are interested in tracing, and then select a frame to inspect the timeline.</p>
+        <h3>Track widget builds</h3>
+        <p>To see the <code>build()</code> method events in the timeline, enable the <b>Track Widget Builds</b> option. The name of the widget is shown in the timeline event.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of track widget builds" /></p>
+        <p><a href="https://www.youtube.com/watch/_EYk-E29edo?t=623">Watch this video for an example of tracking widget builds</a></p>
+        <h3>Track layouts</h3>
+        <p>To see render object layout events in the timeline, enable the <b>Track Layouts</b> option:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of track layouts" /></p>
+        <p><a href="https://www.youtube.com/watch/_EYk-E29edo?t=676">Watch this video for an example of tracking layouts</a></p>
+        <h3>Track paints</h3>
+        <p>To see render object paint events in the timeline, enable the <b>Track Paints</b> option:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of track paints" /></p>
+        <p><a href="https://www.youtube.com/watch/_EYk-E29edo?t=748">Watch this video for an example of tracking paints</a></p>
+        <h3>Set tracing options in code</h3>
+        <p>The options in the enhance tracing dropdown are reset every time your app restarts. To keep one of them on while you work on a performance problem, set the matching debug flag in your app's <code>main()</code> function before calling <code>runApp()</code>:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>DevTools option</th>
+                    <th>Debug flag</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Trace widget builds</b></td>
+                    <td><a href="https://api.flutter.dev/flutter/widgets/debugProfileBuildsEnabled.html"><code>debugProfileBuildsEnabled</code></a></td>
+                </tr>
+                <tr>
+                    <td><b>Trace user-created widget builds</b></td>
+                    <td><a href="https://api.flutter.dev/flutter/widgets/debugProfileBuildsEnabledUserWidgets.html"><code>debugProfileBuildsEnabledUserWidgets</code></a></td>
+                </tr>
+                <tr>
+                    <td><b>Trace layouts</b></td>
+                    <td><a href="https://api.flutter.dev/flutter/rendering/debugProfileLayoutsEnabled.html"><code>debugProfileLayoutsEnabled</code></a></td>
+                </tr>
+                <tr>
+                    <td><b>Trace paints</b></td>
+                    <td><a href="https://api.flutter.dev/flutter/rendering/debugProfilePaintsEnabled.html"><code>debugProfilePaintsEnabled</code></a></td>
+                </tr>
+            </tbody>
+        </table>
+        <pre class="language-dart">import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+void main() {
+  if (!kReleaseMode) {
+    debugProfileBuildsEnabled = true;
+    debugProfileLayoutsEnabled = true;
+    debugProfilePaintsEnabled = true;
+  }
+  runApp(const MyApp());
+}</pre>
+        <p>These flags have the same overhead as the DevTools options, so remove them when you're done. They work in debug and profile mode, and are ignored in release mode.</p>
+        <h2>More debugging options</h2>
+        <p>To diagnose performance problems related to rendering layers, toggle off a rendering layer. These options are enabled by default.</p>
+        <p>To see the effects on your app's performance, reproduce the activity in your app. Then select the new frames in the frames chart to inspect the timeline events with the layers disabled. If raster time has significantly decreased, excessive use of the effects you disabled might be contributing to the jank you saw in your app.</p>
+        <dl>
+            <dt><b>Render Clip layers</b></dt>
+            <dd>Disable this option to check whether excessive use of clipping is affecting performance. If performance improves with this option disabled, try to reduce the use of clipping effects in your app.</dd>
+            <dt><b>Render Opacity layers</b></dt>
+            <dd>Disable this option to check whether excessive use of opacity effects are affecting performance. If performance improves with this option disabled, try to reduce the use of opacity effects in your app.</dd>
+            <dt><b>Render Physical Shape layers</b></dt>
+            <dd>Disable this option to check whether excessive use of physical modeling effects are affecting performance, such as shadows or elevation. If performance improves with this option disabled, try to reduce the use of physical modeling effects in your app.</dd>
+        </dl>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of more debugging options" /></p>
+        <p>To turn off these layers from code instead, set <a href="https://api.flutter.dev/flutter/rendering/debugDisableClipLayers.html"><code>debugDisableClipLayers</code></a>, <a href="https://api.flutter.dev/flutter/rendering/debugDisableOpacityLayers.html"><code>debugDisableOpacityLayers</code></a>, or <a href="https://api.flutter.dev/flutter/rendering/debugDisablePhysicalShapeLayers.html"><code>debugDisablePhysicalShapeLayers</code></a> to <code>true</code> in your app's <code>main()</code> function. These flags only take effect in debug mode.</p>
+        <h2>Import and export</h2>
+        <p>DevTools supports importing and exporting performance snapshots. Clicking the export button (upper-right corner above the frame rendering chart) downloads a snapshot of the current data on the performance page. To import a performance snapshot, you can drag and drop the snapshot into DevTools from any page. <b>Note that DevTools only supports importing files that were originally exported from DevTools.</b></p>
+        <h2>Other resources</h2>
+        <p>To learn how to monitor an app's performance and detect jank using DevTools, check out a guided <a href="https://medium.com/@fluttergems/mastering-dart-flutter-devtools-performance-view-part-8-of-8-4ae762f91230">Performance View tutorial</a>.</p>
+    </body>
+</html>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Inspect production output</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Inspect production output</h1>
+        <p>Follow this Contoso Coffee walkthrough to inspect an Airpot production operation. First, post setup time without creating an inspection. Then, change a posting condition so that recording run time creates an inspection with a sample of <b>5</b> units.</p>
+        <p>Learn more about posting conditions in <a href="https://learn.microsoft.com/dynamics365/business-central/qms-setup#configure-production-inspections">Configure production inspections</a>.</p>
+        <h2>Prerequisites</h2>
+        <p>You need the <b>Quality Management</b> app, the <b>Premium</b> experience, and permission to post production output. To configure tests, templates, and rules, you also need the <b>Quality Admin &amp; Supervisor</b> permission set.</p>
+        <p>For the example, generate the <b>Quality Management</b> and <b>Manufacturing</b> modules in a demonstration company. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/qms-contoso-coffee-demo-data">Set up Contoso Coffee demo data for quality management</a>.</p>
+        <p>Contoso Coffee wants to check the Airpot reservoir and electrical continuity during the electrical-wiring operation. Use item <b>SP-SCM1009</b>, routing <b>SP-SCM1009-SERIAL</b>, and a production quantity of <b>15</b>.</p>
+        <p>The example focuses on time postings at intermediate operation <b>20</b>. Process other routing operations and component consumption as part of the production process. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-post-output-quantity">Batch post output and run times</a>.</p>
+        <h2>Prepare the production template and rule</h2>
+        <ol>
+            <li><p>Open <b>Quality Tests</b>, and then create the following Boolean tests. For each test, set <b>Pass Condition</b> to <b>Yes</b> and <b>Pass Description</b> to <b>PASS</b>.</p> <table><thead><tr><th>Code</th><th>Description</th></tr></thead><tbody><tr><td><b>RESERVOIRLEAK</b></td><td>Reservoir leak check</td></tr><tr><td><b>ELECCONTINUITY</b></td><td>Electrical continuity check</td></tr></tbody></table> <p>The reservoir leak test reflects the Airpot reservoir, tubing, and sealed connections. The electrical continuity test reflects the electrical-wiring operation in its routing.</p></li>
+            <li><p>Open the <b>Quality Inspection Templates</b> page, and then open <b>PRODUCTION</b>.</p></li>
+            <li><p>In the <b>Sample Source</b> field, choose <b>Fixed Quantity</b>, and then enter <b>5</b> in the <b>Sample Amount</b> field.</p></li>
+            <li><p>Configure the template with only the <b>RESERVOIRLEAK</b> and <b>ELECCONTINUITY</b> tests for this demonstration. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/qms-quality-templates">Create quality inspection templates</a>.</p></li>
+            <li><p>Open <b>Quality Inspection Generation Rules</b>.</p></li>
+            <li><p>Open the rule with sort order <b>50</b> and template <b>PRODUCTION</b>.</p></li>
+            <li><p>Verify that the rule's <b>Table</b> is <b>Prod. Order Routing Line</b>.</p></li>
+            <li><p>Use the <b>Condition Filter</b> to set <b>Routing No.</b> to <b>SP-SCM1009-SERIAL</b> and <b>Operation No.</b> to <b>20</b>.</p></li>
+            <li><p>Use the <b>Item Filter</b> to set <b>No.</b> to <b>SP-SCM1009</b>.</p></li>
+            <li><p>Verify that <b>Activation Trigger</b> is <b>Manual or Automatic</b>.</p></li>
+            <li><p>In the <b>Production Order Trigger</b> field, choose <b>When Production Output is posted</b>.</p></li>
+        </ol>
+        <h2>Create the production order</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Released Production Orders</b>, and then choose the related link.</p></li>
+            <li><p>Choose <b>New</b>.</p></li>
+            <li><p>On the production order, enter the following values:</p> <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Source Type</td><td><b>Item</b></td></tr><tr><td>Source No.</td><td><b>SP-SCM1009</b>, Airpot</td></tr><tr><td>Quantity</td><td><b>15</b></td></tr><tr><td>Location Code</td><td><b>MAIN</b></td></tr></tbody></table></li>
+            <li><p>Choose <b>Refresh Production Order</b>, and then confirm the refresh.</p></li>
+            <li><p>On the routing, verify routing <b>SP-SCM1009-SERIAL</b> and operations <b>10</b>, <b>20</b>, <b>30</b>, and <b>40</b>.</p></li>
+            <li><p>Note the production order number so you can identify its inspections and ledger entries.</p></li>
+        </ol>
+        <h2>Exclude setup-time postings from inspections</h2>
+        <ol>
+            <li><p>Open the <b>Quality Management Setup</b> page, and record the current <b>Prod. trigger output condition</b> value.</p></li>
+            <li><p>Set <b>Prod. trigger output condition</b> to <b>Only with Quantity</b>.</p> <p>This setting affects the whole company. Restore the recorded value when you finish the demonstration.</p></li>
+            <li><p>Open the <b>Output Journals</b> page, and then select an empty journal batch for this demonstration. Enter one line for the production order, item <b>SP-SCM1009</b>, and operation <b>20</b>.</p></li>
+            <li><p>In the <b>Setup Time</b> field, enter <b>22</b> minutes. Keep <b>Run Time</b>, <b>Output Quantity</b>, and <b>Scrap Quantity</b> at <b>0</b>. Verify the posting date. If the <b>Setup Time</b> field isn't shown, add the field through <a href="https://learn.microsoft.com/dynamics365/business-central/ui-personalization-user">personalization</a>.</p></li>
+            <li><p>Choose the <b>Post</b> action, and then confirm the posting.</p></li>
+            <li><p>On the production order, open <b>Routing</b>, and then choose the <b>Show Quality Inspections</b> action. The list is filtered to the production order. Verify that no inspection was created. <b>Only with Quantity</b> excludes this setup-time-only posting.</p></li>
+        </ol>
+        <h2>Create an inspection from a run-time posting</h2>
+        <ol>
+            <li>Open the <b>Quality Management Setup</b> page, and in the <b>Prod. trigger output condition</b> field, choose <b>Any Output Entry (time or quantity)</b>.</li>
+            <li>Return to the output journal batch. Enter a new line for the same production order, item <b>SP-SCM1009</b>, and operation <b>20</b>.</li>
+            <li>In the <b>Run Time</b> field, enter <b>18</b> minutes. Keep <b>Setup Time</b>, <b>Output Quantity</b>, and <b>Scrap Quantity</b> at <b>0</b>. Choose the <b>Post</b> action, and then confirm the posting.</li>
+            <li>On the production order routing, choose <b>Show Quality Inspections</b> again. Open the new inspection for operation <b>20</b>.</li>
+            <li>Verify <b>Quantity (Base)</b> of <b>15</b> and <b>Sample Size</b> of <b>5</b>.</li>
+            <li>Enter <b>Yes</b> for <b>RESERVOIRLEAK</b> and <b>ELECCONTINUITY</b>, and then choose the <b>Finish</b> action.</li>
+            <li>Verify that the inspection is <b>Finished</b> with a <b>PASS</b> result and <b>Passed Quantity</b> of <b>5</b>. The passed quantity doesn't include the other <b>10</b> units.</li>
+        </ol>
+        <h2>Restore the company setting</h2>
+        <p>On the <b>Quality Management Setup</b> page, restore the recorded <b>Prod. trigger output condition</b> value.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/qms-contoso-coffee-demo-data">Set up Contoso Coffee demo data for quality management</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-manual-test-creation">Work with quality inspections</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-test-generation-rules">Set up quality inspection generation rules</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/production-how-to-post-output-quantity">Batch post output and run times</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-non-compliant-processing">Process items that failed a quality inspection</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

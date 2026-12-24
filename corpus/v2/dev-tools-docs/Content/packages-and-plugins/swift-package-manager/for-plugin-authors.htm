@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Swift Package Manager for plugin authors</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Swift Package Manager for plugin authors</h1>
+        <p class="note">As of the 3.44 release, Flutter uses <a href="https://www.swift.org/documentation/package-manager/">Swift Package Manager</a> to manage iOS and macOS native dependencies. Flutter continues to support CocoaPods in maintenance mode, however, the CocoaPods registry permanently becomes <a href="https://blog.cocoapods.org/CocoaPods-Specs-Repo/">read-only on December 2, 2026</a>.</p>
+        <p>For information on how to turn SwiftPM off and on, visit <MadCap:xref href="for-app-developers.htm">Swift Package Manager for app developers</MadCap:xref>.</p>
+        <h2>How to add Swift Package Manager support to an existing Flutter plugin</h2>
+        <p>This guide shows how to add Swift Package Manager support to a plugin that already supports CocoaPods. This ensures the plugin is usable by all Flutter projects.</p>
+        <p>Flutter plugins should support <i>both</i> Swift Package Manager and CocoaPods until further notice.</p>
+        <p>Swift Package Manager adoption will be gradual. As of Flutter 3.44, plugins that don't support CocoaPods aren't usable by projects that haven't migrated to Swift Package Manager yet. Plugins that don't support Swift Package Manager can cause problems for projects that have migrated. Please migrate your plugins as soon as possible.</p>
+        <p><b>Swift plugin</b></p>
+        <p>Replace <code>plugin_name</code> throughout this guide with the name of your plugin. The example below uses <code>ios</code>, replace <code>ios</code> with <code>macos</code> or <code>darwin</code>, as applicable.</p>
+        <ol>
+            <li><p>Ensure that you are using Flutter 3.44 or later. This enables SwiftPM by default.</p></li>
+            <li><p>Start by creating a directory under the <code>ios</code>, <code>macos</code>, and/or <code>darwin</code> directories. Name this new directory the name of the platform package.</p>  <ul><li>plugin_name/ <ul><li>ios/ <ul><li>...</li><li><b>plugin_name/</b></li></ul></li></ul></li></ul> </li>
+            <li><p>Within this new directory, create the following files/directories:</p> <ul><li><code>Package.swift</code> (file)</li><li><code>Sources</code> (directory)</li><li><code>Sources/plugin_name</code> (directory)</li></ul> <p>Your plugin should look like:</p>  <ul><li>plugin_name/ <ul><li>ios/ <ul><li>...</li><li>plugin_name/ <ul><li><b>Package.swift</b></li><li><b>Sources/</b> <ul><li><b>plugin_name/</b></li></ul></li></ul></li></ul></li></ul></li></ul> </li>
+            <li><p>Use the following template in the <code>Package.swift</code> file:</p> <pre class="language-swift">// swift-tools-version: 5.9
+// The swift-tools-version declares the minimum version of Swift required to build this package.
+
+import PackageDescription
+
+let package = Package(
+    // TODO: Update your plugin name.
+    name: "plugin_name",
+    platforms: [
+        // TODO: Update the platforms your plugin supports.
+        // If your plugin only supports iOS, remove `.macOS(...)`.
+        // If your plugin only supports macOS, remove `.iOS(...)`.
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],
+    products: [
+        // TODO: Update your library and target names.
+        // If the plugin name contains "_", replace with "-" for the library name.
+        .library(name: "plugin-name", targets: ["plugin_name"])
+    ],
+    dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
+    ],
+    targets: [
+        .target(
+            // TODO: Update your target name.
+            name: "plugin_name",
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework")
+            ],
+            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (e.g. if it uses any required reason APIs), update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                // .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ]
+        )
+    ]
+)</pre></li>
+            <li><p>Update the <a href="https://developer.apple.com/documentation/packagedescription/supportedplatform">supported platforms</a> in your <code>Package.swift</code> file.</p> <pre class="language-swift">    platforms: [
+        // TODO: Update the platforms your plugin supports.
+        // If your plugin only supports iOS, remove `.macOS(...)`.
+        // If your plugin only supports macOS, remove `.iOS(...)`.
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],</pre></li>
+            <li><p>Update the package, library, and target names in your <code>Package.swift</code> file.</p> <pre class="language-swift">let package = Package(
+    // TODO: Update your plugin name.
+    name: "plugin_name",
+    platforms: [
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],
+    products: [
+        // TODO: Update your library and target names.
+        // If the plugin name contains "_", replace with "-" for the library name
+        .library(name: "plugin-name", targets: ["plugin_name"])
+    ],
+    dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
+    ],
+    targets: [
+        .target(
+            // TODO: Update your target name.
+            name: "plugin_name",
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework")
+            ],
+            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (e.g. if it uses any required reason APIs), update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                // .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ]
+        )
+    ]
+)</pre> <p class="note">If the plugin name contains <code>_</code>, the library name must be a <code>-</code> separated version of the plugin name.</p></li>
+            <li><p>If your plugin has a <a href="https://developer.apple.com/documentation/bundleresources/privacy_manifest_files"><code>PrivacyInfo.xcprivacy</code> file</a>, move it to <code>ios/plugin_name/Sources/plugin_name/PrivacyInfo.xcprivacy</code> and uncomment the resource in the <code>Package.swift</code> file.</p> <pre class="language-swift">            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (e.g. if it uses any required reason APIs), update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ],</pre></li>
+            <li><p>Move any resource files from <code>ios/Assets</code> to <code>ios/plugin_name/Sources/plugin_name</code> (or a subdirectory). Add the resource files to your <code>Package.swift</code> file, if applicable. For more instructions, visit <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package">Bundling resources with a Swift package</a>.</p></li>
+            <li><p>Move all files from <code>ios/Classes</code> to <code>ios/plugin_name/Sources/plugin_name</code>.</p></li>
+            <li><p>Add <code>FlutterFramework</code> as a dependency.</p> <p>If your <code>Package.swift</code> doesn't already include <code>FlutterFramework</code>, add it:</p> <pre class="language-swift">dependencies: [
+    .package(name: "FlutterFramework", path: "../FlutterFramework")
+],
+targets: [
+    .target(
+        // TODO: Update your target name.
+        name: "plugin_name",
+        dependencies: [
+            .product(name: "FlutterFramework", package: "FlutterFramework")
+        ],
+        // ...
+    )
+]</pre></li>
+            <li><p>Set your plugin's minimum Dart and Flutter versions.</p> <p><code>FlutterFramework</code> requires Flutter 3.41 or later. In the <code>pubspec.yaml</code> file of the package that contains <code>Package.swift</code>, set the <code>environment</code> constraints to at least the following versions:</p> <pre class="language-yaml">environment:
+  sdk: ^3.11.0
+  flutter: "&gt;=3.41.0"</pre></li>
+            <li><p>The <code>ios/Assets</code>, <code>ios/Resources</code>, and <code>ios/Classes</code> directories should now be empty and can be deleted.</p></li>
+            <li><p>If your plugin uses <a href="https://pub.dev/packages/pigeon">Pigeon</a>, update your Pigeon input file.</p> <pre class="language-dart">  kotlinOptions: KotlinOptions(),
+  javaOut: 'android/app/src/main/java/io/flutter/plugins/Messages.java',
+  javaOptions: JavaOptions(),
+- swiftOut: 'ios/Classes/messages.g.swift',
++ swiftOut: 'ios/plugin_name/Sources/plugin_name/messages.g.swift',
+  swiftOptions: SwiftOptions(),</pre></li>
+            <li><p>Update your <code>Package.swift</code> file with any customizations you might need.</p> <ol><li><p>In Xcode, open the <code>ios/plugin_name/</code> directory.</p></li><li><p>In Xcode, open your <code>Package.swift</code> file. Verify Xcode doesn't produce any warnings or errors for this file.</p> <p class="tip">If Xcode doesn't show any files, quit Xcode (<b>Xcode &gt; Quit Xcode</b>) and reopen.</p><p class="tip">If Xcode doesn't update after you make a change, try clicking <b>File &gt; Packages &gt; Reset Package Caches</b>.</p></li><li><p>If your <code>ios/plugin_name.podspec</code> file has <a href="https://guides.cocoapods.org/syntax/podspec.html#dependency">CocoaPods <code>dependency</code></a>s, add the corresponding <a href="https://developer.apple.com/documentation/packagedescription/package/dependency">Swift Package Manager dependencies</a> to your <code>Package.swift</code> file.</p></li><li><p>If your package must be linked explicitly <code>static</code> or <code>dynamic</code> (<a href="https://developer.apple.com/documentation/packagedescription/product/library(name:type:targets:)">not recommended by Apple</a>), update the <a href="https://developer.apple.com/documentation/packagedescription/product">Product</a> to define the type:</p> <pre class="language-swift">products: [
+    .library(name: "plugin-name", type: .static, targets: ["plugin_name"])
+],</pre></li><li><p>Make any other customizations. For more information on how to write a <code>Package.swift</code> file, visit <a href="https://developer.apple.com/documentation/packagedescription"><code>PackageDescription</code></a>.</p> <p class="tip">If you add targets to your <code>Package.swift</code> file, use unique names. This avoids conflicts with targets from other packages.</p></li></ol></li>
+            <li><p>Update your <code>ios/plugin_name.podspec</code> to point to new paths.</p> <pre class="language-ruby">- s.source_files = 'Classes/**/*.swift'
+- s.resource_bundles = {'plugin_name_privacy' =&gt; ['Resources/PrivacyInfo.xcprivacy']}
++ s.source_files = 'plugin_name/Sources/plugin_name/**/*.swift'
++ s.resource_bundles = {'plugin_name_privacy' =&gt; ['plugin_name/Sources/plugin_name/PrivacyInfo.xcprivacy']}</pre></li>
+            <li><p>Update loading of resources from bundle to use <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#Access-a-resource-in-code"><code>Bundle.module</code></a>.</p> <pre class="language-swift">#if SWIFT_PACKAGE
+     let settingsURL = Bundle.module.url(forResource: "image", withExtension: "jpg")
+#else
+     let settingsURL = Bundle(for: Self.self).url(forResource: "image", withExtension: "jpg")
+#endif</pre> <p class="note"><code>Bundle.module</code> only works if there are resources <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#Explicitly-declare-or-exclude-resources">defined in the <code>Package.swift</code> file</a> or <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#:~:text=Xcode%20detects%20common%20resource%20types%20for%20Apple%20platforms%20and%20treats%20them%20as%20a%20resource%20automatically">automatically included by Xcode</a>. Otherwise, using <code>Bundle.module</code> results in an error.</p></li>
+            <li><p>If your <code>.gitignore</code> doesn't include <code>.build/</code> and <code>.swiftpm/</code> directories, you'll want to update your <code>.gitignore</code> to include:</p> <pre class="language-text">.build/
+.swiftpm/</pre> <p>Commit your plugin's changes to your version control system.</p></li>
+            <li><p>Verify the plugin still works with CocoaPods.</p> <ol><li><p>Turn off Swift Package Manager.</p> <pre class="language-sh">flutter config --no-enable-swift-package-manager</pre></li><li><p>Navigate to the plugin's example app.</p> <pre class="language-sh">cd path/to/plugin/example/</pre></li><li><p>Ensure the plugin's example app builds and runs.</p> <pre class="language-sh">flutter run</pre></li><li><p>Navigate to the plugin's top-level directory.</p> <pre class="language-sh">cd path/to/plugin/</pre></li><li><p>Run CocoaPods validation lints.</p> <pre class="language-sh">pod lib lint ios/plugin_name.podspec  --configuration=Debug --skip-tests --use-modular-headers --use-libraries</pre> <pre class="language-sh">pod lib lint ios/plugin_name.podspec  --configuration=Debug --skip-tests --use-modular-headers</pre></li></ol></li>
+            <li><p>Verify the plugin works with Swift Package Manager.</p> <ol><li><p>Turn on Swift Package Manager.</p> <pre class="language-sh">flutter config --enable-swift-package-manager</pre></li><li><p>Navigate to the plugin's example app.</p> <pre class="language-sh">cd path/to/plugin/example/</pre></li><li><p>Ensure the plugin's example app builds and runs.</p> <pre class="language-sh">flutter run</pre> <p class="note">Using the Flutter CLI to run the plugin's example app with the Swift Package Manager feature turned on migrates the project to add Swift Package Manager integration.</p><p class="note">This raises the example app's Flutter SDK requirement.</p><p class="note">If you'd like to run the example app using an older Flutter SDK version that your plugin supports, don't commit the migration's changes to your version control system. If needed, you can always <MadCap:xref href="for-app-developers.htm">undo the Swift Package Manager migration</MadCap:xref>.</p></li><li><p>In Xcode, open the plugin's example app. Ensure that <b>Package Dependencies</b> shows in the left <b>Project Navigator</b>.</p></li></ol></li>
+            <li><p>Verify tests pass.</p> <ul><li><p><b>If your plugin has native unit tests (XCTest), make sure you also <MadCap:xref href="for-plugin-authors.htm">update unit tests in the plugin's example app</MadCap:xref>.</b></p></li><li><p>Follow instructions for <MadCap:xref href="../../testing/testing-plugins.htm">testing plugins</MadCap:xref>.</p></li></ul></li>
+        </ol>
+        <p><b>Objective-C plugin</b></p>
+        <p>Replace <code>plugin_name</code> throughout this guide with the name of your plugin. The example below uses <code>ios</code>, replace <code>ios</code> with <code>macos</code> or <code>darwin</code>, as applicable.</p>
+        <ol>
+            <li><p>Ensure that you are running Flutter 3.44 or later. This enables SwiftPM by default.</p></li>
+            <li><p>Start by creating a directory under the <code>ios</code>, <code>macos</code>, and/or <code>darwin</code> directories. Name this new directory the name of the platform package.</p>  <ul><li>plugin_name/ <ul><li>ios/ <ul><li>...</li><li><b>plugin_name/</b></li></ul></li></ul></li></ul> </li>
+            <li><p>Within this new directory, create the following files/directories:</p> <ul><li><code>Package.swift</code> (file)</li><li><code>Sources</code> (directory)</li><li><code>Sources/plugin_name</code> (directory)</li><li><code>Sources/plugin_name/include</code> (directory)</li><li><code>Sources/plugin_name/include/plugin_name</code> (directory)</li><li><code>Sources/plugin_name/include/plugin_name/.gitkeep</code> (file) <ul><li>This file ensures the directory is committed. You can remove the <code>.gitkeep</code> file if other files are added to the directory.</li></ul></li></ul> <p>Your plugin should look like:</p>  <ul><li>plugin_name/ <ul><li>ios/ <ul><li>...</li><li>plugin_name/ <ul><li><b>Package.swift</b></li><li><b>Sources/plugin_name/include/plugin_name/</b> <ul><li><b>.gitkeep/</b></li></ul></li></ul></li></ul></li></ul></li></ul> </li>
+            <li><p>Use the following template in the <code>Package.swift</code> file:</p> <pre class="language-swift">// swift-tools-version: 5.9
+// The swift-tools-version declares the minimum version of Swift required to build this package.
+
+import PackageDescription
+
+let package = Package(
+    // TODO: Update your plugin name.
+    name: "plugin_name",
+    platforms: [
+        // TODO: Update the platforms your plugin supports.
+        // If your plugin only supports iOS, remove `.macOS(...)`.
+        // If your plugin only supports macOS, remove `.iOS(...)`.
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],
+    products: [
+        // TODO: Update your library and target names.
+        // If the plugin name contains "_", replace with "-" for the library name
+        .library(name: "plugin-name", targets: ["plugin_name"])
+    ],
+    dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
+    ],
+    targets: [
+        .target(
+            // TODO: Update your target name.
+            name: "plugin_name",
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework")
+            ],
+            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (in other words, if it uses any required reason APIs),
+                // update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                // .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ],
+            cSettings: [
+                // TODO: Update your plugin name.
+                .headerSearchPath("include/plugin_name")
+            ]
+        )
+    ]
+)</pre></li>
+            <li><p>Update the <a href="https://developer.apple.com/documentation/packagedescription/supportedplatform">supported platforms</a> in your <code>Package.swift</code> file.</p> <pre class="language-swift">    platforms: [
+        // TODO: Update the platforms your plugin supports.
+        // If your plugin only supports iOS, remove `.macOS(...)`.
+        // If your plugin only supports macOS, remove `.iOS(...)`.
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],</pre></li>
+            <li><p>Update the package, library, and target names in your <code>Package.swift</code> file.</p> <pre class="language-swift">let package = Package(
+    // TODO: Update your plugin name.
+    name: "plugin_name",
+    platforms: [
+        .iOS("13.0"),
+        .macOS("10.15")
+    ],
+    products: [
+        // TODO: Update your library and target names.
+        // If the plugin name contains "_", replace with "-" for the library name
+        .library(name: "plugin-name", targets: ["plugin_name"])
+    ],
+    dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
+    ],
+    targets: [
+        .target(
+            // TODO: Update your target name.
+            name: "plugin_name",
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework")
+            ],
+            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (for example, if it uses any required reason APIs),
+                // update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                // .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ],
+            cSettings: [
+                // TODO: Update your plugin name.
+                .headerSearchPath("include/plugin_name")
+            ]
+        )
+    ]
+)</pre> <p class="note">If the plugin name contains <code>_</code>, the library name must be a <code>-</code> separated version of the plugin name.</p></li>
+            <li><p>If your plugin has a <a href="https://developer.apple.com/documentation/bundleresources/privacy_manifest_files"><code>PrivacyInfo.xcprivacy</code> file</a>, move it to <code>ios/plugin_name/Sources/plugin_name/PrivacyInfo.xcprivacy</code> and uncomment the resource in the <code>Package.swift</code> file.</p> <pre class="language-swift">            resources: [
+                // TODO: If your plugin requires a privacy manifest
+                // (for example, if it uses any required reason APIs),
+                // update the PrivacyInfo.xcprivacy file
+                // to describe your plugin's privacy impact, and then uncomment this line.
+                // For more information, visit:
+                // https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
+                .process("PrivacyInfo.xcprivacy"),
+
+                // TODO: If you have other resources that need to be bundled with your plugin, refer to
+                // the following instructions to add them:
+                // https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package
+            ],</pre></li>
+            <li><p>Move any resource files from <code>ios/Assets</code> to <code>ios/plugin_name/Sources/plugin_name</code> (or a subdirectory). Add the resource files to your <code>Package.swift</code> file, if applicable. For more instructions, visit <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package">https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package</a>.</p></li>
+            <li><p>Move any public headers from <code>ios/Classes</code> to <code>ios/plugin_name/Sources/plugin_name/include/plugin_name</code>.</p> <ul><li><p>If you're unsure which headers are public, check your <code>podspec</code> file's <a href="https://guides.cocoapods.org/syntax/podspec.html#public_header_files"><code>public_header_files</code></a> attribute. If this attribute isn't specified, all of your headers were public. You should consider whether you want all of your headers to be public.</p></li><li><p>The <code>pluginClass</code> defined in your <code>pubspec.yaml</code> file must be public and within this directory.</p></li></ul></li>
+            <li><p>Handling <code>modulemap</code>.</p> <p>Skip this step if your plugin does not have a <code>modulemap</code>.</p> <p>If you're using a <code>modulemap</code> for CocoaPods to create a Test submodule, consider removing it for Swift Package Manager. Note that this makes all public headers available through the module.</p> <p>To remove the <code>modulemap</code> for Swift Package Manager but keep it for CocoaPods, exclude the <code>modulemap</code> and umbrella header in the plugin's <code>Package.swift</code> file.</p> <p>The example below assumes the <code>modulemap</code> and umbrella header are located in the <code>ios/plugin_name/Sources/plugin_name/include</code> directory.</p> <pre class="language-swift">  .target(
+      name: "plugin_name",
+      dependencies: [],
++     exclude: ["include/cocoapods_plugin_name.modulemap", "include/plugin_name-umbrella.h"],</pre> <p>If you want to keep your unit tests compatible with both CocoaPods and Swift Package Manager, you can try the following:</p> <pre class="language-objc">  @import plugin_name;
+- @import plugin_name.Test;
++ #if __has_include(&lt;plugin_name/plugin_name-umbrella.h&gt;)
++   @import plugin_name.Test;
++ #endif</pre> <p>If you would like to use a custom <code>modulemap</code> with your Swift package, refer to <a href="https://github.com/apple/swift-package-manager/blob/main/Documentation/Usage.md#creating-c-language-targets">Swift Package Manager's documentation</a>.</p></li>
+            <li><p>Move all remaining files from <code>ios/Classes</code> to <code>ios/plugin_name/Sources/plugin_name</code>.</p></li>
+            <li><p>The <code>ios/Assets</code>, <code>ios/Resources</code>, and <code>ios/Classes</code> directories should now be empty and can be deleted.</p></li>
+            <li><p>Add <code>FlutterFramework</code> as a dependency.</p> <p>If your <code>Package.swift</code> doesn't already include <code>FlutterFramework</code>, add it:</p> <pre class="language-swift">dependencies: [
+    .package(name: "FlutterFramework", path: "../FlutterFramework")
+],
+targets: [
+    .target(
+        // TODO: Update your target name.
+        name: "plugin_name",
+        dependencies: [
+            .product(name: "FlutterFramework", package: "FlutterFramework")
+        ],
+        // ...
+    )
+]</pre></li>
+            <li><p>Set your plugin's minimum Dart and Flutter versions.</p> <p><code>FlutterFramework</code> requires Flutter 3.41 or later. In the <code>pubspec.yaml</code> file of the package that contains <code>Package.swift</code>, set the <code>environment</code> constraints to at least the following versions:</p> <pre class="language-yaml">environment:
+  sdk: ^3.11.0
+  flutter: "&gt;=3.41.0"</pre></li>
+            <li><p>If your header files are no longer in the same directory as your implementation files, you should update your import statements.</p> <p>For example, imagine the following migration:</p> <ul><li><p>Before:</p> <pre class="language-plaintext">ios/Classes/
+├── PublicHeaderFile.h
+└── ImplementationFile.m</pre></li><li><p>After:</p> <pre class="language-plaintext">ios/plugin_name/Sources/plugin_name/
+└── include/plugin_name/
+   └── PublicHeaderFile.h
+└── ImplementationFile.m</pre></li></ul> <p>In this example, the import statements in <code>ImplementationFile.m</code> should be updated:</p> <pre class="language-objc">- #import "PublicHeaderFile.h"
++ #import "./include/plugin_name/PublicHeaderFile.h"</pre></li>
+            <li><p>If your plugin uses <a href="https://pub.dev/packages/pigeon">Pigeon</a>, update your Pigeon input file.</p> <pre class="language-dart">  javaOptions: JavaOptions(),
+- objcHeaderOut: 'ios/Classes/messages.g.h',
+- objcSourceOut: 'ios/Classes/messages.g.m',
++ objcHeaderOut: 'ios/plugin_name/Sources/plugin_name/messages.g.h',
++ objcSourceOut: 'ios/plugin_name/Sources/plugin_name/messages.g.m',
+  copyrightHeader: 'pigeons/copyright.txt',</pre> <p>If your <code>objcHeaderOut</code> file is no longer within the same directory as the <code>objcSourceOut</code>, you can change the <code>#import</code> using <code>ObjcOptions.headerIncludePath</code>:</p> <pre class="language-dart">  javaOptions: JavaOptions(),
+- objcHeaderOut: 'ios/Classes/messages.g.h',
+- objcSourceOut: 'ios/Classes/messages.g.m',
++ objcHeaderOut: 'ios/plugin_name/Sources/plugin_name/include/plugin_name/messages.g.h',
++ objcSourceOut: 'ios/plugin_name/Sources/plugin_name/messages.g.m',
++ objcOptions: ObjcOptions(
++   headerIncludePath: './include/plugin_name/messages.g.h',
++ ),
+  copyrightHeader: 'pigeons/copyright.txt',</pre> <p>Run Pigeon to re-generate its code with the latest configuration.</p></li>
+            <li><p>Update your <code>Package.swift</code> file with any customizations you might need.</p> <ol><li><p>In Xcode, open the <code>ios/plugin_name/</code> directory.</p></li><li><p>In Xcode, open your <code>Package.swift</code> file. Verify that Xcode doesn't produce any warnings or errors for this file.</p> <p class="tip">If Xcode doesn't show any files, quit Xcode (<b>Xcode &gt; Quit Xcode</b>) and reopen.</p><p class="tip">If Xcode doesn't update after you make a change, try clicking <b>File &gt; Packages &gt; Reset Package Caches</b>.</p></li><li><p>If your <code>ios/plugin_name.podspec</code> file has <a href="https://guides.cocoapods.org/syntax/podspec.html#dependency">CocoaPods <code>dependency</code></a>s, add the corresponding <a href="https://developer.apple.com/documentation/packagedescription/package/dependency">Swift Package Manager dependencies</a> to your <code>Package.swift</code> file.</p></li><li><p>If your package must be linked explicitly <code>static</code> or <code>dynamic</code> (<a href="https://developer.apple.com/documentation/packagedescription/product/library(name:type:targets:)">not recommended by Apple</a>), update the <a href="https://developer.apple.com/documentation/packagedescription/product">Product</a> to define the type:</p> <pre class="language-swift">products: [
+    .library(name: "plugin-name", type: .static, targets: ["plugin_name"])
+],</pre></li><li><p>Make any other customizations. For more information on how to write a <code>Package.swift</code> file, visit <a href="https://developer.apple.com/documentation/packagedescription">https://developer.apple.com/documentation/packagedescription</a>.</p> <p class="tip">If you add targets to your <code>Package.swift</code> file, use unique names. This avoids conflicts with targets from other packages.</p></li></ol></li>
+            <li><p>Update your <code>ios/plugin_name.podspec</code> to point to new paths.</p> <pre class="language-ruby">- s.source_files = 'Classes/**/*.{h,m}'
+- s.public_header_files = 'Classes/**/*.h'
+- s.module_map = 'Classes/cocoapods_plugin_name.modulemap'
+- s.resource_bundles = {'plugin_name_privacy' =&gt; ['Resources/PrivacyInfo.xcprivacy']}
++ s.source_files = 'plugin_name/Sources/plugin_name/**/*.{h,m}'
++ s.public_header_files = 'plugin_name/Sources/plugin_name/include/**/*.h'
++ s.module_map = 'plugin_name/Sources/plugin_name/include/cocoapods_plugin_name.modulemap'
++ s.resource_bundles = {'plugin_name_privacy' =&gt; ['plugin_name/Sources/plugin_name/PrivacyInfo.xcprivacy']}</pre></li>
+            <li><p>Update loading of resources from bundle to use <code>SWIFTPM_MODULE_BUNDLE</code>:</p> <pre class="language-objc">#if SWIFT_PACKAGE
+   NSBundle *bundle = SWIFTPM_MODULE_BUNDLE;
+ #else
+   NSBundle *bundle = [NSBundle bundleForClass:[self class]];
+ #endif
+ NSURL *imageURL = [bundle URLForResource:@"image" withExtension:@"jpg"];</pre> <p class="note"><code>SWIFTPM_MODULE_BUNDLE</code> only works if there are actual resources (either <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#Explicitly-declare-or-exclude-resources">defined in the <code>Package.swift</code> file</a> or <a href="https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#:~:text=Xcode%20detects%20common%20resource%20types%20for%20Apple%20platforms%20and%20treats%20them%20as%20a%20resource%20automatically">automatically included by Xcode</a>). Otherwise, using <code>SWIFTPM_MODULE_BUNDLE</code> results in an error.</p></li>
+            <li><p>If your <code>ios/plugin_name/Sources/plugin_name/include</code> directory only contains a <code>.gitkeep</code>, you'll want to update your <code>.gitignore</code> to include the following:</p> <pre class="language-text">!.gitkeep</pre> <p>Run <code>flutter pub publish --dry-run</code> to ensure the <code>include</code> directory is published.</p></li>
+            <li><p>Commit your plugin's changes to your version control system.</p></li>
+            <li><p>Verify the plugin still works with CocoaPods.</p> <ol><li><p>Turn off Swift Package Manager:</p> <pre class="language-sh">flutter config --no-enable-swift-package-manager</pre></li><li><p>Navigate to the plugin's example app.</p> <pre class="language-sh">cd path/to/plugin/example/</pre></li><li><p>Ensure the plugin's example app builds and runs.</p> <pre class="language-sh">flutter run</pre></li><li><p>Navigate to the plugin's top-level directory.</p> <pre class="language-sh">cd path/to/plugin/</pre></li><li><p>Run CocoaPods validation lints:</p> <pre class="language-sh">pod lib lint ios/plugin_name.podspec  --configuration=Debug --skip-tests --use-modular-headers --use-libraries</pre> <pre class="language-sh">pod lib lint ios/plugin_name.podspec  --configuration=Debug --skip-tests --use-modular-headers</pre></li></ol></li>
+            <li><p>Verify the plugin works with Swift Package Manager.</p> <ol><li><p>Turn on Swift Package Manager:</p> <pre class="language-sh">flutter config --enable-swift-package-manager</pre></li><li><p>Navigate to the plugin's example app.</p> <pre class="language-sh">cd path/to/plugin/example/</pre></li><li><p>Ensure the plugin's example app builds and runs.</p> <pre class="language-sh">flutter run</pre> <p class="note">Using the Flutter CLI to run the plugin's example app with the Swift Package Manager feature turned on migrates the project to add Swift Package Manager integration.</p><p class="note">This raises the example app's Flutter SDK requirement.</p><p class="note">If you'd like to run the example app using an older Flutter SDK version that your plugin supports, don't commit the migration's changes to your version control system. If needed, you can always <MadCap:xref href="for-app-developers.htm">undo the Swift Package Manager migration</MadCap:xref>.</p></li><li><p>In Xcode, open the plugin's example app. Ensure that <b>Package Dependencies</b> shows in the left <b>Project Navigator</b>.</p></li></ol></li>
+            <li><p>Verify tests pass.</p> <ul><li><p><b>If your plugin has native unit tests (XCTest), make sure you also <MadCap:xref href="for-plugin-authors.htm">update unit tests in the plugin's example app</MadCap:xref>.</b></p></li><li><p>Follow instructions for <MadCap:xref href="../../testing/testing-plugins.htm">testing plugins</MadCap:xref>.</p></li></ul></li>
+        </ol>
+        <h2>(Optional, but recommended) Add plugin as local package in example app</h2>
+        <p>If your plugin includes an example, it is recommended to add the plugin as a local package in the example app. This is not required, but provides better Xcode support when editing the plugin's source code in the example app. Visit <a href="https://github.com/flutter/flutter/issues/179032">issue #179032</a>.</p>
+        <h3>Add plugin as local package</h3>
+        <ol>
+            <li><p>In a terminal navigate to <code>my_plugin</code>.</p></li>
+            <li><p>In Xcode, run the following command to open the example app's workspace, (replace <code>ios</code> with <code>macos</code> as appropriate):</p></li>
+        </ol>
+        <pre class="language-bash">open example/ios/Runner.xcworkspace</pre>
+        <ol>
+            <li><p>Right click <b>Flutter</b> &gt; <b>Add Files to “Runner”</b>.</p> <p><img src="../../Resources/Images/screenshot.png" alt="Add Files to Runner" /></p></li>
+            <li><p>Select <code>my_plugin/ios/my_plugin</code> (or <code>macos</code> or <code>darwin</code>, as appropriate).</p></li>
+            <li><p>Make sure “Reference files in place” is selected (it should be the default), and click <b>Finish</b>.</p> <p><img src="../../Resources/Images/screenshot.png" alt="Select Reference files in place" /></p></li>
+        </ol>
+        <p>This adds the plugin as a local package, but it's referenced by absolute path, which isn't desirable for distribution. To change it to a relative path, use the following instructions.</p>
+        <h3>Change to relative path</h3>
+        <ol>
+            <li><p>Copy “Full Path” for plugin from the File Inspector.</p> <p><img src="../../Resources/Images/screenshot.png" alt="Copy Full Path" /></p></li>
+            <li><p>In terminal: <code>open -a Xcode example/ios/Runner.xcodeproj/project.pbxproj</code></p></li>
+            <li><p>Find the following:</p> <pre class="language-text">path = [COPIED FULL PATH]; sourceTree = "&lt;absolute&gt;"  </pre> <p>For example:</p> <pre class="language-text">path = /Users/username/path/to/my_plugin/ios/my_plugin; sourceTree = "&lt;absolute&gt;"</pre></li>
+            <li><p>And replace with relative path:</p> <pre class="language-text">path = ../../ios/my_plugin; sourceTree = "&lt;group&gt;"</pre> <p>(Adjust <code>ios</code> to <code>macos</code> or <code>darwin</code> as needed).</p></li>
+        </ol>
+        <h2>How to update unit tests in a plugin's example app</h2>
+        <p>If your plugin has native XCTests, you might need to update them to work with Swift Package Manager if one of the following is true:</p>
+        <ul>
+            <li>You're using a CocoaPod dependency for the test.</li>
+            <li>Your plugin is explicitly set to <code>type: .dynamic</code> in its <code>Package.swift</code> file.</li>
+        </ul>
+        <p>To update your unit tests:</p>
+        <ol>
+            <li><p>In Xcode, open your <code>example/ios/Runner.xcworkspace</code>.</p></li>
+            <li><p>If you were using a CocoaPod dependency for tests, such as <code>OCMock</code>, you'll want to remove it from your <code>Podfile</code> file.</p> <pre class="language-ruby">  target 'RunnerTests' do
+    inherit! :search_paths
+
+-   pod 'OCMock', '3.5'
+  end</pre> <p>Then in the terminal, run <code>pod install</code> in the <code>plugin_name_ios/example/ios</code> directory.</p></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the <b>+</b> button and add any test-only dependencies by searching for them in the top right search bar.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="note">OCMock uses unsafe build flags and can only be used if targeted by commit. <code>fe1661a3efed11831a6452f4b1a0c5e6ddc08c3d</code> is the commit for the 3.9.3 version.</p></li>
+            <li><p>Ensure the dependency is added to the <code>RunnerTests</code> Target.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the <b>Add Package</b> button.</p></li>
+            <li><p>If you've explicitly set your plugin's library type to <code>.dynamic</code> in its <code>Package.swift</code> file (<a href="https://developer.apple.com/documentation/packagedescription/product/library(name:type:targets:)">not recommended by Apple</a>), you'll also need to add it as a dependency to the <code>RunnerTests</code> target.</p> <ol><li><p>Ensure <code>RunnerTests</code> <b>Build Phases</b> has a <b>Link Binary With Libraries</b> build phase:</p> <img src="../../Resources/Images/screenshot.png" /> <p>If the build phase doesn't exist already, create one. Click the button and then click <b>New Link Binary With Libraries Phase</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li><li><p>Navigate to <b>Package Dependencies</b> for the project.</p></li><li><p>Click the button.</p></li><li><p>In the dialog that opens, click the <b>Add Local...</b> button.</p></li><li><p>Navigate to <code>plugin_name/plugin_name_ios/ios/plugin_name_ios</code> and click the <b>Add Package</b> button.</p></li><li><p>Ensure that it's added to the <code>RunnerTests</code> target and click the <b>Add Package</b> button.</p></li></ol></li>
+            <li><p>Ensure tests pass <b>Product &gt; Test</b>.</p></li>
+        </ol>
+    </body>
+</html>

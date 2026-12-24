@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Headers / Frontmatter</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Headers / Frontmatter</h1>
+        <p>The page headers (alternatively known as frontmatter) at the top of a page are completely optional, you do not need them at all for a page to display within Grav. There are 3 primary types of pages (<b>Standard</b>, <b>Listing</b>, and <b>Modular</b>) within Grav, and each has relevant headers.</p>
+        <p class="warning">Headers are also known as <b>Page Frontmatter</b> and are commonly referred to as such so as not to be confused with HTTP Headers.</p>
+        <h2>Basic Page Headers</h2>
+        <p>There are a number of basic header options available.</p>
+        <h3>Cache Enable</h3>
+        <pre class="language-yaml">cache_enable: false</pre>
+        <p>By default, Grav will cache the contents of the page file to ensure things run as fast as possible. There are advanced scenarios where you do not want the page to be cached.</p>
+        <p>An example of this is when you are using dynamic Twig variables in your content. The <code>cache_enable</code> variable allows this behavior to be overridden. We will cover Twig Content variables in a later chapter. Valid values are <code>true</code> or <code>false</code>.</p>
+        <h3>Date</h3>
+        <pre class="language-yaml">date: 01/01/2020 3:14pm</pre>
+        <p>The <code>date</code> variable allows you to specifically set a date associated with this page. This is often used to indicate when a post was created and can be used for display or sort-order purposes. If not set, this defaults to the last <b>modified time</b> of the page.</p>
+        <p class="warning">Dates in the <code>m/d/y</code> or <code>d-m-y</code> formats are disambiguated by looking at the separator between the various components: if the separator is a slash (<code>/</code>), then the <b>American</b> <code>m/d/y</code> is assumed; whereas if the separator is a dash (<code>-</code>) or a dot (<code>.</code>), then the <b>European</b> <code>d.m.y</code> format is assumed.</p>
+        <h3>Menu</h3>
+        <pre class="language-yaml">menu: My Page</pre>
+        <p>The <code>menu</code> variable lets you set the text to be used in the navigation. There are several layers of fall-backs for the menu, so if no <code>menu</code> variable is set, Grav will try to use the <code>title</code> variable.</p>
+        <h3>Published</h3>
+        <pre class="language-yaml">published: true</pre>
+        <p>By default, a page is <b>published</b> unless you explicitly set <code>published: false</code> or via a <code>publish_date</code> being in the future, or <code>unpublish_date</code> in the past. Valid values are <code>true</code> or <code>false</code>.</p>
+        <h3>Slug</h3>
+        <pre class="language-yaml">slug: my-page-slug</pre>
+        <p>The <code>slug</code> variable allows you to specifically set the page's portion of the URL. For example: <code>http://my-site.example/my-page-slug</code> would be the URL if you set the <code>slug</code> above. If the <code>slug</code> is not set in the page, Grav falls back to using the folder name (without any numerical prefixes).</p>
+        <p><a href="http://en.wikipedia.org/wiki/Semantic_URL#Slug">Slugs</a> are generally entirely lowercase, with accented characters replaced by letters from the English alphabet and whitespace characters replaced by a dash or an underscore. While future versions of Grav will support spaces in slugs, having blank spaces or capital lettering is not recommended.</p>
+        <p>For example: If a blog post's title is <code>Blog Post Example</code>, the recommended slug would be <code>blog-post-example</code>.</p>
+        <h3>Taxonomy</h3>
+        <pre class="language-yaml">taxonomy:
+    category: blog
+    tag: [sample, demo, grav]</pre>
+        <p>A very useful header variable, <code>taxonomy</code> lets you assign values to <b>taxonomy</b> you defined as valid types in the <MadCap:xref href="../basics/grav-configuration.htm">Site Configuration</MadCap:xref> file.</p>
+        <p>If the taxonomy is not defined in that file, it will be ignored. In this example, the page is defined as being in the <code>blog</code> category, and has the tags: <code>sample</code>, <code>demo</code>, and <code>grav</code>. These taxonomies can be used to find these pages from other pages, plugins and even themes. The <a href="https://learn.getgrav.org/17/content/taxonomy">Taxonomy</a> chapter will cover this concept in more detail.</p>
+        <h3>Title</h3>
+        <p>If you have no headers at all, you will not have any control over the title of the page as it shows in the browser and search engines. For this reason, it is recommended to <i>at least</i> put the <code>title</code> variable in the header of the page:</p>
+        <pre class="language-yaml">title: Title of my Page</pre>
+        <p>If the <code>title</code> variable is not set, Grav has a fallback solution, and will try to use the capitalized <code>slug</code> variable.</p>
+        <h2>Advanced Headers</h2>
+        <p>These are still important but less commonly used. They can be used to provide advanced functionality within your page.</p>
+        <h3>Append URL extension</h3>
+        <pre class="language-yaml">append_url_extension: '.json'</pre>
+        <p>Allows the page to override the default extension and set one programmatically. It will also set the appropriate header attributes for the response.</p>
+        <h3>Cache-Control</h3>
+        <pre class="language-yaml">cache_control: max-age=604800</pre>
+        <p>Can be blank for no setting, or a <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control">valid</a> <code>cache-control</code> text value.</p>
+        <p class="warning">Make sure you're using <code>no-cache</code> if the page contains information that can change based on the user. Otherwise the content can leak to other users. <MadCap:xref href="headers.htm">Expires</MadCap:xref> setting if set to <code>expires: 0</code> has the same effect.</p>
+        <h3>Date Format</h3>
+        <pre class="language-yaml">dateformat: 'Y-m-d H:i:s'</pre>
+        <p>Overrides the default Grav configuration for date formats and lets it be set at the page level. You can use any of the <a href="https://www.php.net/manual/en/function.date.php">PHP date formats</a> available.</p>
+        <h3>Debugger</h3>
+        <p>When you enable the debugger via the <code>system.yaml</code> configuration file, the debugger will display on every page. There are cases where this may not be desirable or may cause conflicts with the output. Such an example is when you are requesting a page that is intended to return rendered HTML to an Ajax call. This should not have the debugger injected into the resulting data. To disable the debugger on this page you can use the <code>debugger</code> page header:</p>
+        <pre class="language-yaml">debugger: false</pre>
+        <h3>ETag</h3>
+        <pre class="language-yaml">etag: true</pre>
+        <p>Enable or disable on a page level whether or not to display an ETag header variable with a unique value. <code>false</code> by default unless overridden in your <code>system.yaml</code>.</p>
+        <h3>Expires</h3>
+        <pre class="language-yaml">expires: 604800</pre>
+        <p>Page expires time in seconds (604800 seconds = 7 days).</p>
+        <p class="warning">Make sure you're using <code>expires: 0</code> if the page contains information that can change based on the user. Otherwise the content can leak to other users. See also <MadCap:xref href="headers.htm">Cache-Control</MadCap:xref> setting.</p>
+        <h3>External Url</h3>
+        <pre class="language-yaml">external_url: https://www.example.com/foo/bar</pre>
+        <p>Allows you to override the dynamically generated URL with one you explicitly provide.</p>
+        <h3>HTTP Response Code</h3>
+        <pre class="language-yaml">http_response_code: 404</pre>
+        <p>Allows the dynamic setting of an HTTP Response Code.</p>
+        <h3>Language</h3>
+        <pre class="language-yaml">language: fr</pre>
+        <p>This allows you to override the language for a particular page.</p>
+        <h3>LastModified</h3>
+        <pre class="language-yaml">last_modified: true</pre>
+        <p>Enable or disable on a page level whether or not to display a Last Modified header variable with modified date. <code>false</code> by default unless overridden in your <code>system.yaml</code>.</p>
+        <h3>Lightbox</h3>
+        <pre class="language-yaml">lightbox: true</pre>
+        <p>Although strictly speaking this is not a standard page header, it is a common way to enable the loading of a standard lightbox JavaScript and CSS for a page. By default the core <code>antimatter</code> theme does not load the prerequisites to enable lightbox capabilities of images, be sure to install a lightbox plugin such as <b>Featherlight</b>, which is available via GPM.</p>
+        <h3>Login Redirect Here</h3>
+        <pre class="language-yaml">login_redirect_here: false</pre>
+        <p>The <code>login_redirect_here</code> header enables you to determine whether or not someone is kept on that page after logging in through the <a href="https://github.com/getgrav/grav-plugin-login">Grav Login Plugin</a>. Setting this header to <code>false</code> will forward someone to the prior page after a successful login.</p>
+        <p>A <code>true</code> setting here will enable the person to stay on the current page after a successful login. This is also the default setting, which applies if there is no <code>login_redirect_here</code> header in the frontmatter.</p>
+        <p>You can override this default behavior by forcing a standard location by specifying an explicit option in your Login configuration YAML:</p>
+        <pre class="language-yaml">redirect_after_login: '/profile'</pre>
+        <p>This will always take you to the <code>/profile</code> route after a successful login.</p>
+        <h3>Markdown</h3>
+        <pre class="language-yaml">  markdown:
+    extra: false
+    auto_line_breaks: false
+    auto_url_links: false
+    escape_markup: false
+    special_chars:
+      '&gt;': 'gt'
+      '&lt;': 'lt'</pre>
+        <table>
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>extra:</b></td>
+                    <td>Enable support for Markdown Extra (GFM by default)</td>
+                </tr>
+                <tr>
+                    <td><b>auto_line_breaks:</b></td>
+                    <td>Enable automatic line breaks</td>
+                </tr>
+                <tr>
+                    <td><b>auto_url_links:</b></td>
+                    <td>Enable automatic HTML links</td>
+                </tr>
+                <tr>
+                    <td><b>escape_markup:</b></td>
+                    <td>Escape markup tags into entities</td>
+                </tr>
+                <tr>
+                    <td><b>special_chars:</b></td>
+                    <td>List of special characters to automatically convert to</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>You can enable these globally via your <code>user/config/system.yaml</code> configuration file, or you can override this global setting <i>per-page</i> with this <code>markdown</code> header option.</p>
+        <h3>Never Cache Twig</h3>
+        <pre class="language-yaml">never_cache_twig: true</pre>
+        <p>Enabling this will allow you to add a processing logic that can change dynamically on each page load, rather than caching the results and storing it for each page load. This can be enabled/disabled site-wide in the <b>system.yaml</b>, or on a specific page. Can be set <code>true</code> or <code>false</code>.</p>
+        <p>This is a subtle change, but one that is especially useful in modular pages as it keeps you from having to constantly disable caching when you're working with it. The page is still cached, but not the Twig. The Twig is processed after the cached content is retrieved. For modular forms, it now works with just this setting rather than having to disable the modular page cache.</p>
+        <p class="caution">This is not compatible with <code>twig_first: true</code> currently because all processing is happening in the one Twig call.</p>
+        <h3>Process</h3>
+        <pre class="language-yaml">process:
+	markdown: false
+	twig: true</pre>
+        <p>Processing of the page is another advanced capability. By default Grav will process <code>markdown</code> but will <b>not</b> process <code>twig</code> in a page. This choice to not process Twig by default is purely for performance reasons as this is not a commonly needed feature. The <code>process</code> variable allows you to override this behavior.</p>
+        <p>You may want to disable <code>markdown</code> on a particular page if you want to use 100% HTML in your page and not have the markdown process run at all. Also it allows a plugin to process content in another manner completely. Valid values are <code>true</code> or <code>false</code>.</p>
+        <p>There are situations when you want to use Twig templating functionality in your content, and this is accomplished by setting the <code>twig</code> variable to true.</p>
+        <h3>Process Twig First</h3>
+        <pre class="language-yaml">twig_first: false</pre>
+        <p>If set to <code>true</code> Twig processing will occur before any Markdown processing. This can be particularly useful if your Twig generates markdown that needs to be available in order to be processed by the Markdown compiler. One thing to note, if have <code>cache_enable: false</code> <b>and</b> <code>twig_first: true</code> page caching is effectively disabled.</p>
+        <h3>Publish Date</h3>
+        <pre class="language-yaml">publish_date: 01/23/2020 13:00</pre>
+        <p>Optional field, but can provide a date to automatically trigger publication. Valid values are any string date values that <a href="https://php.net/manual/en/function.strtotime.php">strtotime()</a> supports.</p>
+        <h3>Redirect</h3>
+        <pre class="language-yaml">redirect: '/some/custom/route'</pre>
+        <p>or</p>
+        <pre class="language-yaml">redirect: 'http://someexternalsite.com'</pre>
+        <p>You can redirect to another internal or external page right from a page header. Of course this means this page will not be displayed, but the page can still be in a collection, menu, etc because it will exist as a page within Grav.</p>
+        <p>You can also append a redirect code to a URL by using square brackets:</p>
+        <pre class="language-yaml">redirect: '/some/custom/route[303]'</pre>
+        <h3>Routes</h3>
+        <pre class="language-yaml">routes:
+  default: '/my/example/page'
+  canonical: '/canonical/url/alias'
+  aliases:
+    - '/some/other/route'
+    - '/can-be-any-valid-slug'</pre>
+        <p>You can now provide a <b>default route</b> that overrides the standard route structure as defined by the folder structure.</p>
+        <p>You can also specify a specific <b>canonical route</b> that can be used in themes to output a canonical link:</p>
+        <pre class="language-html">&lt;link rel="canonical" href="https://my-site.example/dresses/green-dresses-are-awesome" /&gt;</pre>
+        <p>Lastly, you can specify an array of <b>route aliases</b> that can be used as alternative routes for a particular page.</p>
+        <h3>Routable</h3>
+        <pre class="language-yaml">routable: false</pre>
+        <p>By default, all pages are <b>routable</b>. This means that they can be reached by pointing your browser to the URL of the page. However, you may need to create a page that is created to hold specific content, but it is meant to be called directly by a plugin, other content, or even a theme directly. A good example of this is a <code>404 Error</code> page.</p>
+        <p>Grav automatically looks for a page with the route <code>/error</code> if another page cannot be found. With this being an actual page within Grav, you would have complete control over what this page looks like. You probably do not want people accessing this page directly in their browser, however, so this page commonly has its <code>routable</code> variable set to false. Valid values are <code>true</code> or <code>false</code>.</p>
+        <h3>SSL</h3>
+        <pre class="language-yaml">ssl: true</pre>
+        <p>You can now enable a specific page to be forced with SSL <b>on</b> or <b>off</b>. This <b>only works</b> with the <code>absolute_urls: true</code> option set in the <code>system.yaml</code> configuration. This is because to be able to switch back and forth between SSL and non-SSL pages, you must be using full URLs with the protocol and host included.</p>
+        <h3>Summary</h3>
+        <pre class="language-yaml">summary:
+  enabled: true
+  format: short | long
+  size: int</pre>
+        <p>The <b>summary</b> option configures what the <code>page.summary()</code> method returns. This is most often used in a blog-listing type scenario, but can be used anytime you need a synopsis or summary of the page content. The scenarios are as follows:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>enabled:</b></td>
+                    <td>Switch off page summary (the summary returns the same as the page content)</td>
+                </tr>
+                <tr>
+                    <td><b>format:</b></td>
+                    <td><ul><li><code>long</code> = Any summary delimiter of the content will be ignored</li><li><code>short</code> = Detect and truncate content up to summary delimiter position</li></ul></td>
+                </tr>
+            </tbody>
+        </table>
+        <p>The <code>size</code> attribute has different meanings when the format is set to <code>short</code> and <code>long</code>:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Short Size</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>size: 0</b></td>
+                    <td>If no summary delimiter is found, the summary equals the page content, otherwise the content will be truncated up to summary delimiter position</td>
+                </tr>
+                <tr>
+                    <td><b>size:</b> <code>int</code></td>
+                    <td>Always truncate the content after <b>int</b> chars. If a summary delimiter was found, then truncate content up to summary delimiter position</td>
+                </tr>
+            </tbody>
+        </table>
+        <table>
+            <thead>
+                <tr>
+                    <th>Long Size</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>size: 0</b></td>
+                    <td>Summary equals the entire page content</td>
+                </tr>
+                <tr>
+                    <td><b>size:</b> <code>int</code></td>
+                    <td>The content will be truncated after <b>int</b> chars, independent of summary delimiter position</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Template</h3>
+        <pre class="language-yaml">template: custom</pre>
+        <p>As explained in <MadCap:xref href="content-pages.htm">the previous chapter</MadCap:xref>, the template from the theme that is used to render a page is based on the filename of the <code>.md</code> file.</p>
+        <p>So a file called <code>default.md</code>, will use the <code>default</code> template in the active theme. You can, of course, override this behavior by simply setting the <code>template</code> variable in the header and choosing a different template.</p>
+        <p>In the example above, the page will use the <code>custom</code> template from the theme. This variable exists because you may need to change the template of a page programmatically from a plugin.</p>
+        <h3>Template Format</h3>
+        <pre class="language-yaml">template_format: xml</pre>
+        <p>Traditionally, if you want a page to output a specific format (ie: xml, json, etc.) you needed to append the format to the url. For example, entering <code>http://my-site.example/sitemap.xml</code> would tell the browser to render the content using the <code>xml</code> twig template ending in <code>.xml.twig</code>. This is all well and good, because we love doing things simply in Grav.</p>
+        <p>Using the <code>template_format</code> page header, we can tell the browser how to render the page without any need for extensions in the URL. By entering <code>template_format: xml</code> in our <code>sitemap</code> page, we can make <code>http://my-site.example/sitemap</code> work for us without having to append <code>.xml</code> to the end of it.</p>
+        <p>We <a href="https://github.com/getgrav/grav-plugin-sitemap/commit/00c23738bdbfe9683627bf0f99bda12eab9505d5#diff-190081f40350c0272970d9171f3437a2">used this method</a> with the <a href="https://github.com/getgrav/grav-plugin-sitemap">Grav Sitemap Plugin</a>.</p>
+        <h3>Unpublish Date</h3>
+        <pre class="language-yaml">unpublish_date: 05/17/2020 00:32</pre>
+        <p>Optional field, but can provide a date to automatically trigger un-publication. Valid values are any string date values that <a href="https://php.net/manual/en/function.strtotime.php">strtotime()</a> supports.</p>
+        <h3>Visible</h3>
+        <pre class="language-yaml">visible: false</pre>
+        <p>By default, a page is <b>visible</b> in the <b>navigation</b> if the surrounding folder has a numerical prefix, i.e. <code>/01.home</code> is visible, while <code>/error</code> is <b>not visible</b>. This behavior can be overwritten by setting the <code>visible</code> variable in the header. Valid values are <code>true</code> or <code>false</code>.</p>
+        <h2>Custom Page Headers</h2>
+        <p>Of course, you can create your own custom page headers using any valid YAML syntax. These would be page-specific and be available for any plugin, or theme to make use of. A good example of this would be to set some variable specific to a sitemap plugin, such as:</p>
+        <pre class="language-yaml">sitemap:
+    changefreq: monthly
+    priority: 1.03</pre>
+        <p>The significance of these headers is that Grav does not use them by default. They are only read by the <b>sitemap plugin</b> to determine how often this particular page is modified and what its priority should be.</p>
+        <p>Any page header such as this should be documented, and generally, there will be some default value that will be used if the page does not provide it.</p>
+        <p>Another example would be to store page-specific data that could then be used by Twig in the content of the page.</p>
+        <p>For example, you might have want to associate some author reference for the page. If you added these YAML settings to the page header:</p>
+        <pre class="language-yaml">author:
+    name: Sandy Johnson
+    twitter: @sandyjohnson
+    bio: Sandy is a freelance journalist and author of several publications on open source CMS platforms.</pre>
+        <p>You could then access them from Twig:</p>
+        <pre class="language-twig">&lt;section id="author-details"&gt;
+    &lt;h2&gt;{{ page.header.author.name|e }}&lt;/h2&gt;
+    &lt;p&gt;{{ page.header.author.bio|e }}&lt;/p&gt;
+    &lt;span&gt;Contact: &lt;a href="https://twitter.com/{{ page.header.author.twitter|e }}"&gt;&lt;i class="fa fa-twitter"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/span&gt;
+&lt;/section&gt;</pre>
+        <p>If the variable name <a href="https://github.com/getgrav/grav/issues/1957#issuecomment-723236844">contains a special character like a dash</a> you should use <a href="https://twig.symfony.com/doc/1.x/functions/attribute.html">twigs attribute function</a>:</p>
+        <p><code>attribute(page.header, 'plugin-name').active</code></p>
+        <h2>Meta Page Headers</h2>
+        <p>Meta headers allow you to set the <a href="http://www.w3schools.com/tags/tag_meta.asp">standard set of HTML <b> tags</b></a> for each page as well as <a href="http://ogp.me/">OpenGraph</a>, <a href="https://developers.facebook.com/docs/sharing/best-practices">Facebook</a>, and <a href="https://dev.twitter.com/cards/overview">Twitter</a>.</p>
+        <h4>Standard Metatag examples</h4>
+        <pre class="language-yaml">metadata:
+    refresh: 30
+    generator: 'Grav'
+    description: 'Your page description goes here'
+    keywords: 'HTML, CSS, XML, JavaScript'
+    author: 'John Smith'
+    robots: 'noindex, nofollow'
+    my_key: 'my_value'</pre>
+        <p>This will produce the HTML:</p>
+        <pre class="language-twig">&lt;meta name="generator" content="Grav" /&gt;
+&lt;meta name="description" content="Your page description goes here" /&gt;
+&lt;meta http-equiv="refresh" content="30" /&gt;
+&lt;meta name="keywords" content="HTML, CSS, XML, JavaScript" /&gt;
+&lt;meta name="author" content="John Smith" /&gt;
+&lt;meta name="robots" content="noindex, nofollow" /&gt;
+&lt;meta name="my_key" content="my_value" /&gt;</pre>
+        <p>All HTML5 metatags are supported.</p>
+        <h4>OpenGraph Metatag examples</h4>
+        <pre class="language-yaml">metadata:
+    'og:title': The Rock
+    'og:type': video.movie
+    'og:url': http://www.imdb.com/title/tt0117500/
+    'og:image': http://ia.media-imdb.com/images/rock.jpg</pre>
+        <p>This will produce the HTML:</p>
+        <pre class="language-html">&lt;meta name="og:title" property="og:title" content="The Rock" /&gt;
+&lt;meta name="og:type" property="og:type" content="video.movie" /&gt;
+&lt;meta name="og:url" property="og:url" content="http://www.imdb.com/title/tt0117500/" /&gt;
+&lt;meta name="og:image" property="og:image" content="http://ia.media-imdb.com/images/rock.jpg" /&gt;</pre>
+        <p>For a full outline of all OpenGraph metatags that can be used, please consult the <a href="http://ogp.me/">official documentation</a>.</p>
+        <h4>Facebook Metatag examples</h4>
+        <pre class="language-yaml">metadata:
+    'fb:app_id': your_facebook_app_id</pre>
+        <p>This will produce the HTML:</p>
+        <pre class="language-html">&lt;meta name="fb:app_id" property="fb:app_id" content="your_facebook_app_id" /&gt;</pre>
+        <p>Facebook mostly uses OpenGraph metatags, but there are some Facebook-specific tags and these are supported automatically by Grav.</p>
+        <h4>Twitter Metatag examples</h4>
+        <pre class="language-yaml">metadata:
+    'twitter:card' : summary
+    'twitter:site' : @flickr
+    'twitter:title' : Your Page Title
+    'twitter:description' : Your page description can contain summary information
+    'twitter:image' : https://farm6.staticflickr.com/5510/14338202952_93595258ff_z.jpg</pre>
+        <p>This will produce the HTML:</p>
+        <pre class="language-twig">&lt;meta name="twitter:card" property="twitter:card" content="summary" /&gt;
+&lt;meta name="twitter:site" property="twitter:site" content="@flickr" /&gt;
+&lt;meta name="twitter:title" property="twitter:title" content="Your Page Title" /&gt;
+&lt;meta name="twitter:description" property="twitter:description" content="Your page description can contain summary information" /&gt;
+&lt;meta name="twitter:image" property="twitter:image" content="https://farm6.staticflickr.com/5510/14338202952_93595258ff_z.jpg" /&gt;</pre>
+        <p>For a full outline of all Twitter metatags that can be used, please consult the <a href="https://dev.twitter.com/cards/overview">official documentation</a>.</p>
+        <p>This really provides a lot of flexibility and power.</p>
+        <h2>Frontmatter.yaml</h2>
+        <p>An advanced feature that can come in handy for some power users is the ability to use common frontmatter values via a <code>frontmatter.yaml</code> file located in the page folder. This is particular useful when working with multi-language sites where you may wish to share a portion of the frontmatter between all the language versions of a given page.</p>
+        <p>To take advantage of this, simply create a <code>frontmatter.yaml</code> file alongside your page's <code>.md</code> file and add any valid frontmatter values. For example:</p>
+        <pre class="language-yaml">metadata:
+    generator: 'Super Grav'
+    description: Give your page a powerup with Grav!</pre>
+        <p class="warning">If a header is defined in both frontmatter.yaml and in page frontmatter, the page values is used, frontmatter.yaml values are overridden.</p>
+        <p class="tip">Utilizing frontmatter.yaml is a file-side feature and is <b>not supported</b> by the admin plugin.</p>
+    </body>
+</html>

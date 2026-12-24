@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Grav Server Error</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Grav Server Error</h1>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Server errors are almost always caused by misconfiguration of Grav. Something unexpected happened and because of that Grav is unable to recover and serve the page.</p>
+        <p>When you see this message it means your server is running in <code>Production</code> mode to hide potentially sensitive information from displaying to your users. The error itself will be stored in the <code>logs/grav.log</code> file. Please examine this file to determine the exact nature of the error.</p>
+        <p>Possible reasons include:</p>
+        <ul>
+            <li>Server errors are caused by out-of-date configuration</li>
+            <li>Incorrect file permissions which prevents Grav from writing data</li>
+            <li>Changes in the file-system that Grav is not yet aware about</li>
+            <li>Errors in parsing configuration due to invalidly formatted configuration files</li>
+        </ul>
+        <p class="note">If you have the <b>Grav Administration</b> plugin installed, you can browse the Server Errors from there. By clicking the individual errors you can see the debug pages even if the debugger was turned off.</p>
+        <h2>Out-of-date configuration</h2>
+        <p>The first thing you should do is flush the cache to ensure that the configuration is up to date:</p>
+        <pre class="language-bash">bin/grav clearcache</pre>
+        <p class="caution">Before moving on, make sure that you do not have other file permission issues like this.</p>
+        <h2>Installation and configuration issues</h2>
+        <ul>
+            <li>system requirements</li>
+            <li>file permissions</li>
+            <li>installation issues</li>
+            <li>configuration issues</li>
+        </ul>
+    </body>
+</html>

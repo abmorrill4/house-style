@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Create Blanket Assembly Orders</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Create Blanket Assembly Orders</h1>
+        <p>You can use assembly management to customize an assembly item to a customer's request during the sales process. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/assembly-how-to-sell-items-assembled-to-order">Sell Items Assembled to Order</a>.</p>
+        <p>As with any other type of item, you can also create blanket sales orders for customized assembly items before periodically making the actual sales orders according to the blanket order agreement. This process involves several extra steps when you compare it to creating a regular blanket sales order, and it uses a variation of a linked assembly order, which is a blanket assembly order.</p>
+        <p class="note">Like all blanket orders, quantities on assembly blanket orders are only forecasts and are not operational until they are converted to actual assembly orders. Therefore, order functionality, such as availability calculation, reservation, and item tracking, is not active on blanket assembly orders.</p>
+        <h2>To create a blanket assembly order for an assemble-to-order item</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Blanket Sales Orders</b>, and then choose the related link.</p></li>
+            <li><p>Create a new blanket sales order with one line for an assembly item. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-to-create-blanket-sales-orders">Create Blanket Sales Orders</a>.</p></li>
+            <li><p>In the <b>Qty. to Assemble to Order</b> field on the blanket assembly order line, enter the full quantity.</p> <p class="note">You should not create blanket order agreements for a partial quantity. Therefore, you must enter the same quantity that you entered in the <b>Quantity</b> field on the blanket sales order line.</p></li>
+            <li><p>Choose the <b>Assemble to Order</b> action, and then choose the <b>Assemble-to-Order Lines</b> action. Alternatively, choose the <b>Qty. to Assemble to Order)</b> field on the line.</p></li>
+            <li><p>On the <b>Assemble-to-Order Lines</b> page, review or modify the assembly order lines according to the blanket order agreement that you have made with the customer. If you want to view more information, choose the <b>Show Document</b> action to open the complete blanket assembly order. You cannot change the contents of most fields, and you cannot post.</p></li>
+            <li><p>When you have adjusted the assembly order lines according to the blanket order agreement, close the <b>Assemble-to-Order Lines</b> page to return to the <b>Blanket Sales Order</b> page.</p></li>
+            <li><p>When the customer requests to create a sales order based on the agreed blanket sales order, create a sales order for the agreed assembly item or items. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-to-create-blanket-sales-orders">Create Blanket Sales Orders</a>.</p></li>
+        </ol>
+        <p>The linked blanket assembly order and any customizations are linked to that new sales order to prepare for assembly of the item or items to be sold.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/sales-how-to-create-blanket-sales-orders">Create Blanket Sales Orders</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/assembly-assemble-items">Assembly Management</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/assembly-how-work-assembly-boms">Work with Assembly BOMs</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/inventory-manage-inventory">Inventory</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/design-details-warehouse-management">Warehouse Management Overview</a> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

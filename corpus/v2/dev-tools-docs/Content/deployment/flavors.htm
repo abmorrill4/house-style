@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up Flutter flavors for Android</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up Flutter flavors for Android</h1>
+        <p>This guide shows you how to create Flutter flavors for an Android app.</p>
+        <h2>Overview</h2>
+        <p>A Flutter flavor when used with Android represents a unified term for various platform-specific features. For example, a flavor could determine which icon, app name, API key, feature flag, and logging level is associated with a specific version of your app.</p>
+        <p>If you want to create Flutter flavors for an Android app, you can do this in Flutter. In Android, a Flutter flavor is referred to as a <a href="https://developer.android.com/build/build-variants#product-flavors"><i>product flavor</i></a>.</p>
+        <p>The following illustrates an example of the Android <a href="https://developer.android.com/build/build-variants"><i>build variants</i></a> that are created when an Android app has two product flavors (<code>staging</code>, <code>production</code>) and two build types (<code>debug</code>, <code>release</code>):</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product flavors</th>
+                    <th>Build types</th>
+                    <th>Resulting build variants</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>staging</td>
+                    <td>debug</td>
+                    <td>stagingDebug<br />stagingRelease</td>
+                </tr>
+                <tr>
+                    <td>production</td>
+                    <td>release</td>
+                    <td>productionDebug<br />productionRelease</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Configure your product flavors</h2>
+        <p>Complete the following steps to add two Android product flavors called <code>staging</code> and <code>production</code> to a new Flutter project called <code>flavors_example</code>, and then test your project to make sure that the flavors work as expected.</p>
+        <ol>
+            <li><p>Create a new Flutter project called <code>flavors_example</code> with Kotlin as the preferred Android language. By default, the project includes the <code>debug</code> and <code>release</code> Android build types.</p> <pre class="language-console">$ flutter create --android-language kotlin flavors_example</pre></li>
+            <li><p>Add the product flavors called <code>staging</code> and <code>production</code> to the <code>flavors_example</code> project.</p> <ul><li><p>In the <code>flavors_example</code> project, navigate to the <code>android/app/</code> directory and open <code>build.gradle.kts</code>.</p></li><li><p>Inside the existing <code>android { ... }</code> block, add the following snippet after <code>defaultConfig { ... }</code>, at the same level as <code>buildTypes { ... }</code>. Keep the configuration already in the file.</p> <pre class="language-kotlin">flavorDimensions += "default"
+productFlavors {
+    create("staging") {
+        dimension = "default"
+        applicationIdSuffix = ".staging"
+    }
+    create("production") {
+        dimension = "default"
+        applicationIdSuffix = ".production"
+    }
+}</pre></li></ul></li>
+            <li><p>To make sure that you've set up everything correctly, run your app on the Android product flavors. You won't see any differences because the configuration settings haven't changed, but you do want to make sure that the app can run.</p> <ul><li><p>Start an Android emulator or connect a physical device with developer options enabled.</p></li><li><p>In the console, navigate to the <code>flavors_example</code> directory and enter the following command to test the <code>staging</code> flavor:</p> <pre class="language-console">$ flutter run --flavor staging</pre></li><li><p>Repeat the previous step for the <code>production</code> flavor.</p></li></ul></li>
+            <li><p>If everything runs, you're ready to customize your configurations. For more information, see <a href="https://docs.flutter.dev/deployment/flavors#customize-configurations">Customize configurations</a>.</p></li>
+        </ol>
+        <h2>Launch a flavor</h2>
+        <p>After you've created the product flavors for an Android app, you can launch a specific product flavor through Flutter.</p>
+        <p>You can launch a product flavor with the Flutter CLI using the following steps:</p>
+        <ol>
+            <li><p>Start an Android emulator or connect a physical device with developer options enabled.</p></li>
+            <li><p>In the console, navigate to the <code>flavors_example</code> directory and enter the following command:</p></li>
+        </ol>
+        <pre class="language-console">$ flutter (run | build &lt;subcommand&gt;) --flavor &lt;flavor_name&gt;</pre>
+        <ul>
+            <li><p><code>(run | build &lt;subcommand&gt;)</code>: Replace this with one of the following:</p> <ul><li><code>run</code>: Runs the app in debug mode.</li><li><code>build</code>: Builds either an APK or an appbundle. <ul><li><code>&lt;subcommand&gt;</code>: Either <code>apk</code> or <code>appbundle</code>.</li></ul></li></ul></li>
+            <li><p><code>&lt;flavor_name&gt;</code>: Replace this with the name of your Android product flavor (for example: <code>staging</code>, <code>production</code>).</p></li>
+        </ul>
+        <p>Example:</p>
+        <pre class="language-console">$ flutter build apk --flavor staging</pre>
+        <h2>Use flavors in Flutter code</h2>
+        <p>After you've configured your product flavors, you can change your app's behavior—such as pointing to different API endpoints or changing the theme—based on the active flavor.</p>
+        <p>The Flutter framework provides the <code>appFlavor</code> constant, which retrieves the name of the current flavor as a <code>String</code>. This value matches the flavor name passed to the <code>--flavor</code> flag during the <code>flutter run</code> or <code>flutter build</code> process.</p>
+        <h3>Access the current flavor</h3>
+        <ol>
+            <li><p><b>Import the services library:</b> To access the <code>appFlavor</code> constant, add the following import to your Dart file:</p> <pre class="language-dart">import 'package:flutter/services.dart';</pre></li>
+            <li><p><b>Check the flavor value:</b> Use the <code>appFlavor</code> constant in your application logic (often in <code>main()</code>) to handle flavor-specific configurations:</p> <pre class="language-dart">void main() {
+  // appFlavor will match the flavor name from build.gradle.kts
+  if (appFlavor == 'production') {
+    // Logic for production environment
+    Config.apiUrl = 'https://api.flavors_example.com';
+  } else if (appFlavor == 'staging') {
+    // Logic for staging environment
+    Config.apiUrl = 'https://staging.api.flavors_example.com';
+  }
+
+  runApp(const MyApp());
+}</pre> <p class="note">The value of <code>appFlavor</code> matches the name of the product flavor you defined in your <code>build.gradle.kts</code> file (for example, <code>staging</code> or <code>production</code>). If no flavor is specified during the build, <code>appFlavor</code> returns <code>null</code>.</p></li>
+        </ol>
+        <h2>Customize configurations</h2>
+        <p>After you've added product flavors, you can customize them for your Android app.</p>
+        <h3>Create a distinct app display name</h3>
+        <p>If you have multiple product flavors, a distinct app name can quickly identify which flavor your deployed app is using.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Distinct app names in menu" /></p>
+        <p>The following steps show how to add distinct app display names for two product flavors called <code>staging</code> and <code>production</code> in a project called <code>flavors_example</code>.</p>
+        <ol>
+            <li><p>Create flavor-specific resource directories:</p> <ul><li><p>Navigate to the <code>android/app/src</code> directory.</p></li><li><p>Create a directory called <code>staging/res/values</code>.</p></li><li><p>Navigate to the <code>staging/res/values</code> directory.</p></li><li><p>Create the following <code>strings.xml</code> file:</p> <pre class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;resources&gt;
+    &lt;string name="app_name"&gt;Flavors staging&lt;/string&gt;
+&lt;/resources&gt;</pre> <p class="note">If your project sets <code>app_name</code> with <code>resValue()</code> in <code>build.gradle.kts</code>, builds with Android Gradle Plugin (AGP) 9.0 or later fail by default with an error such as <code>Product Flavor &lt;flavor_name&gt; contains custom resource values, but the feature is disabled.</code> To fix this, remove those <code>resValue()</code> calls and define <code>app_name</code> in <code>strings.xml</code> files as shown in this step.</p></li><li><p>Repeat the previous steps for the <code>production</code> flavor, and set the value of <code>app_name</code> to <code>Flavors production</code>.</p></li></ul></li>
+            <li><p>Update <code>AndroidManifest.xml</code> in your IDE:</p> <ul><li><p>In the <code>flavors_example</code> project, navigate to <code>android/app/src/main</code> and open <code>AndroidManifest.xml</code>.</p></li><li><p>Replace the value for <code>android:label</code> with <code>@string/app_name</code>.</p> <pre class="language-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;application
+      android:label="@string/app_name"
+      ...
+    /&gt;
+/&gt;</pre></li></ul></li>
+            <li><p>Launch the app for each product flavor (<code>staging</code>, <code>production</code>) and check to make sure that the app display name has changed for each.</p> <ul><li><p>To launch a product flavor, see the steps in <a href="https://docs.flutter.dev/deployment/flavors#launching-your-app-flavors">Launch a flavor</a>.</p></li><li><p>In the Android App Emulator, go to the list of apps. You should see one for <code>Flavors p...</code> and <code>Flavors s...</code>.</p></li><li><p>To see more information for <code>Flavors p...</code> or <code>Flavors s...</code>, long-press the icon for one of them and select <code>App info</code>.</p></li></ul></li>
+        </ol>
+        <h3>Create distinct icons</h3>
+        <p>If you have multiple product flavors, a distinct icon for each configuration can help you quickly identify which flavor your deployed app is using.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Distinct icons" /></p>
+        <p>The following steps show how to add a distinct icon for two product flavors called <code>staging</code> and <code>production</code> in a project called <code>flavors_example</code>.</p>
+        <ol>
+            <li><p>Prepare your icons:</p> <ul><li><p>Design your <code>staging</code> icon and <code>production</code> icon in the design tool of your choice.</p></li><li><p>Generate versions of the <code>staging</code> icon and <code>production</code> icon in the following sizes and them in <code>PNG</code> format:</p> <ul><li>mipmap-mdpi (48x48 pixels)</li><li>mipmap-hdpi (72x72 pixels)</li><li>mipmap-xhdpi (96x96 pixels)</li><li>mipmap-xxhdpi (144x144 pixels)</li><li>mipmap-xxxhdpi (192x192 pixels)</li></ul></li></ul> <p class="note">You can use a tool like <a href="https://www.appicon.co/">App Icon Generator</a> to generate the versions of your icons.</p></li>
+            <li><p>Create flavor-specific resource directories:</p> <ul><li><p>Navigate to the <code>android/app/src</code> directory.</p></li><li><p>Create a directory called <code>staging/res</code>.</p></li><li><p>Navigate to the <code>staging/res</code> directory.</p></li><li><p>Create the following <code>mipmap</code> directories and move the versions of the <code>staging</code> icon into them:</p> <ul><li><code>mipmap-mdpi/48x48_staging.png</code></li><li><code>mipmap-hdpi/72x72_staging.png</code></li><li><code>mipmap-xhdpi/96x96_staging.png</code></li><li><code>mipmap-xxhdpi/144x144_staging.png</code></li><li><code>mipmap-xxxhdpi/192x192_staging.png</code></li></ul></li><li><p>Repeat the previous steps for the <code>production</code> flavor directories and icons.</p></li><li><p>Rename all of the icons to <code>ic_launcher.png</code>.</p></li></ul></li>
+            <li><p>Double-check the configurations in <code>AndroidManifest.xml</code> in your IDE:</p> <ul><li><p>In the <code>flavors_example</code> project, navigate to <code>android/app/src/main</code> and open <code>AndroidManifest.xml</code>.</p></li><li><p>Make sure that the value for <code>android:icon</code> is <code>@mipmap/ic_launcher</code>.</p></li></ul></li>
+            <li><p>Launch the app for each product flavor (<code>staging</code>, <code>production</code>) and check to make sure that the app icon has changed for each. To launch a product flavor, see the steps in <a href="https://docs.flutter.dev/deployment/flavors#launching-your-app-flavors">Launch a flavor</a>.</p></li>
+        </ol>
+        <p class="note">If an existing app still shows its default icon, check the icon references in the merged manifest for the selected build variant. If your app specifies <code>android:roundIcon</code>, check that resource too. If the app uses <a href="https://developer.android.com/develop/ui/compose/system/icon_design_adaptive">adaptive icons</a>, override the adaptive icon XML or its foreground and background resources in each flavor's <code>res</code> directory. Replacing the PNG files alone leaves the adaptive icon in place on Android 8.0 and later.</p>
+        <h3>Bundle assets</h3>
+        <p>If you have assets that are only used in a specific flavor in your app, you can configure them to only be bundled into your app when launching that flavor. This prevents your app bundle size from being bloated by unused assets. To bundle assets for each flavor, add the <code>flavors</code> subfield to the <code>assets</code> field in your project's pubspec. To learn more, see the <MadCap:xref href="../tools/pubspec.htm"><code>assets</code> field</MadCap:xref> in <MadCap:xref href="../tools/pubspec.htm">Flutter pubspec options</MadCap:xref>.</p>
+        <h3>Set a default flavor</h3>
+        <p>You can have your app use a specific flavor when you launch your app without specifying a flavor. To do this, you need to add the <code>default-flavor</code> field to your project's pubspec. To learn more, see the <MadCap:xref href="../tools/pubspec.htm"><code>default-flavor</code> field</MadCap:xref> in <MadCap:xref href="../tools/pubspec.htm">Flutter pubspec options</MadCap:xref>.</p>
+        <h3>Add unique build settings</h3>
+        <p>If you have additional build settings that you would like to configure for a specific Android product flavor, see Android's <a href="https://developer.android.com/build/build-variants">Configure build variants</a>.</p>
+        <p>While it is possible to set <code>abiFilters</code> in product flavors, it is not recommended. Prefer configuring <code>abiFilters</code> in <code>defaultConfig</code> when possible. When setting <code>abiFilters</code> in product flavors, pass <code>-Pdisable-abi-filtering=true</code> when running <code>flutter build</code> or <code>flutter run</code>.</p>
+        <h2>More information</h2>
+        <p>For more information on creating and using flavors, check out the following resources:</p>
+        <ul>
+            <li><MadCap:xref href="flavors-ios.htm">Set up Flutter flavors for iOS and macOS</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-linux.htm">Set up Flutter flavors for Linux</MadCap:xref></li>
+            <li><MadCap:xref href="flavors-windows.htm">Set up Flutter flavors for Windows</MadCap:xref></li>
+            <li><a href="https://medium.com/@animeshjain/build-flavors-in-flutter-android-and-ios-with-different-firebase-projects-per-flavor-27c5c5dac10b">Build flavors in Flutter (Android and iOS) with Firebase</a></li>
+            <li><a href="https://codewithandrea.com/articles/flutter-firebase-multiple-flavors-flutterfire-cli/">How to Setup Flutter &amp; Firebase with Multiple Flavors using the FlutterFire CLI</a></li>
+        </ul>
+    </body>
+</html>

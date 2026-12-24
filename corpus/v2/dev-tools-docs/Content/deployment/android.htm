@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Build and release an Android app</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Build and release an Android app</h1>
+        <p>To test an app, you can use <code>flutter run</code> at the command line, or the <b>Run</b> and <b>Debug</b> options in your IDE.</p>
+        <p>When you're ready to prepare a <i>release</i> version of your app, for example to <a href="https://developer.android.com/distribute">publish to the Google Play Store</a>, this page can help. Before publishing, you might want to put some finishing touches on your app. This guide explains how to perform the following tasks:</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/deployment/android#add-a-launcher-icon">Add a launcher icon</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#enable-material-components">Enable Material Components</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#sign-the-app">Sign the app</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#shrink-your-code-with-r8">Shrink your code with R8</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#enable-multidex-support">Enable multidex support</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#review-the-app-manifest">Review the app manifest</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#review-the-gradle-build-configuration">Review the build configuration</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#build-the-app-for-release">Build the app for release</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#publish-to-the-google-play-store">Publish to the Google Play Store</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#update-the-apps-version-number">Update the app's version number</a></li>
+            <li><a href="https://docs.flutter.dev/deployment/android#android-release-faq">Android release FAQ</a></li>
+        </ul>
+        <p class="note">Throughout this page, <code>[project]</code> refers to the directory that contains your application. While following these instructions, substitute <code>[project]</code> with your app's directory.</p>
+        <h2>Add a launcher icon</h2>
+        <p>When a new Flutter app is created, it has a default launcher icon. To learn about customizing this icon, check out the <a href="https://pub.dev/packages/flutter_launcher_icons">flutter_launcher_icons</a> package.</p>
+        <p>Alternatively, you can do it manually using the following steps:</p>
+        <ol>
+            <li><p>Review the Android <a href="https://developer.android.com/develop/ui/views/launch/icon_design_adaptive">adaptive icon guidelines</a> for icon design and sizing specifications.</p></li>
+            <li><p>In the <code>[project]/android/app/src/main/res/</code> directory, place your icon files in folders named using <a href="https://developer.android.com/guide/topics/resources/providing-resources#AlternativeResources">configuration qualifiers</a>. The default <code>mipmap-</code> folders demonstrate the correct naming convention.</p></li>
+            <li><p>In <code>AndroidManifest.xml</code>, update the <a href="https://developer.android.com/guide/topics/manifest/application-element"><code>application</code></a> tag's <code>android:icon</code> attribute to reference icons from the previous step (for example, <code>&lt;application android:icon="@mipmap/ic_launcher" ...</code>).</p></li>
+            <li><p>To verify that the icon has been replaced, run your app and inspect the app icon in the Launcher.</p></li>
+        </ol>
+        <h2>Enable Material Components</h2>
+        <p>If your app uses <a href="https://docs.flutter.dev/platform-integration/android/platform-views">platform views</a>, you might want to enable Material Components by following the steps described in the <a href="https://m3.material.io/develop/android/mdc-android">Getting Started guide for Android</a>.</p>
+        <p>For example:</p>
+        <ol>
+            <li>Add the dependency on Android's Material in <code>&lt;my-app&gt;/android/app/build.gradle.kts</code>:</li>
+        </ol>
+        <p><b>Kotlin</b></p>
+        <pre class="language-kotlin">dependencies {
+    // ...
+    implementation("com.google.android.material:material:&lt;version&gt;")
+    // ...
+}</pre>
+        <p><b>Groovy</b></p>
+        <pre class="language-groovy">dependencies {
+    // ...
+    implementation 'com.google.android.material:material:&lt;version&gt;'
+    // ...
+}</pre>
+        <p>To find out the latest version, visit <a href="https://maven.google.com/web/index.html#com.google.android.material:material">Google Maven</a>.</p>
+        <ol>
+            <li><p>Set the light theme in <code>&lt;my-app&gt;/android/app/src/main/res/values/styles.xml</code>:</p> <pre class="language-xml">- &lt;style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar"&gt;
++ &lt;style name="NormalTheme" parent="Theme.MaterialComponents.Light.NoActionBar"&gt;</pre></li>
+            <li><p>Set the dark theme in <code>&lt;my-app&gt;/android/app/src/main/res/values-night/styles.xml</code>:</p> <pre class="language-xml">- &lt;style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar"&gt;
++ &lt;style name="NormalTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar"&gt;</pre></li>
+        </ol>
+        <h2>Sign the app</h2>
+        <p>To publish on the Play Store, you must sign your app with a digital certificate.</p>
+        <p>Android uses two signing keys: <i>upload</i> and <i>app signing</i>.</p>
+        <ul>
+            <li>Developers upload an <code>.aab</code> or <code>.apk</code> file signed with an <i>upload key</i> to the Play Store.</li>
+            <li>The end-users download the <code>.apk</code> file signed with an <i>app signing key</i>.</li>
+        </ul>
+        <p>To create your app signing key, use Play App Signing as described in the <a href="https://support.google.com/googleplay/android-developer/answer/7384423?hl=en">official Play Store documentation</a>.</p>
+        <p>To sign your app, use the following instructions.</p>
+        <h3>Create an upload keystore</h3>
+        <p>If you have an existing keystore, skip to the next step. If not, create one using one of the following methods:</p>
+        <ol>
+            <li><p>Follow the <a href="https://developer.android.com/studio/publish/app-signing#generate-key">Android Studio key generation steps</a>.</p></li>
+            <li><p>Run the following command at the command line:</p> <p>On macOS or Linux, use the following command:</p> <pre class="language-console">keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA \
+        -storetype JKS -keysize 2048 -validity 10000 -alias upload</pre> <p>On Windows, use the following command in PowerShell:</p> <pre class="language-ps">keytool -genkey -v -keystore $env:USERPROFILE\upload-keystore.jks `
+        -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 `
+        -alias upload</pre> <p>This command stores the <code>upload-keystore.jks</code> file in your home directory. If you want to store it elsewhere, change the argument you pass to the <code>-keystore</code> parameter. <b>However, keep the <code>keystore</code> file private; don't check it into public source control!</b></p> <ul><li><p>The <code>keytool</code> command might not be in your path—it's part of Java, which is installed as part of Android Studio. For the concrete path, run <code>flutter doctor -v</code> and locate the path printed after 'Java binary at:'. Then use that fully qualified path replacing <code>java</code> (at the end) with <code>keytool</code>. If your path includes space-separated names, such as <code>Program Files</code>, use platform-appropriate notation for the names. For example, on macOS and Linux use <code>Program\ Files</code>, and on Windows use <code>"Program Files"</code>.</p></li><li><p>The <code>-storetype JKS</code> flag specifies the <code>JKS</code> keystore format instead of the default <code>PKCS12</code> format used since Java 9 (such as JDK 17 and JDK 21).</p></li></ul></li>
+        </ol>
+        <h3>Reference the keystore from the app</h3>
+        <p>Create a file named <code>[project]/android/key.properties</code> that contains a reference to your keystore. Don't include the angle brackets (<code>&lt; &gt;</code>), which indicate that the text serves as a placeholder for your values:</p>
+        <pre class="language-properties">storePassword=&lt;password-from-previous-step&gt;
+keyPassword=&lt;password-from-previous-step&gt;
+keyAlias=upload
+storeFile=&lt;keystore-file-location&gt;</pre>
+        <p>The <code>storeFile</code> might be located at <code>/Users/&lt;user name&gt;/upload-keystore.jks</code> on macOS or <code>C:\\Users\\&lt;user name&gt;\\upload-keystore.jks</code> on Windows.</p>
+        <p class="note">The Windows path to <code>keystore.jks</code> must be specified with double backslashes: <code>\\</code>.</p>
+        <p class="warning">Keep the <code>key.properties</code> file private; don't check it into public source control.</p>
+        <h3>Configure signing in Gradle</h3>
+        <p>When building your app in release mode, configure Gradle to use your upload key. To configure Gradle, edit the <code>&lt;project&gt;/android/app/build.gradle.kts</code> file.</p>
+        <ol>
+            <li><p>Define and load the keystore properties file before the <code>android</code> property block.</p></li>
+            <li><p>Set the <code>keystoreProperties</code> object to load the <code>key.properties</code> file:</p></li>
+        </ol>
+        <p><b>Kotlin</b></p>
+        <pre class="language-kotlin">+ import java.util.Properties
++ import java.io.FileInputStream
++
+  plugins {
+     ...
+  }
++
++ val keystoreProperties = Properties()
++ val keystorePropertiesFile = rootProject.file("key.properties")
++ if (keystorePropertiesFile.exists()) {
++     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
++ }
++
+  android {
+     ...
+  }</pre>
+        <p><b>Groovy</b></p>
+        <pre class="language-groovy">+ import java.util.Properties
++ import java.io.FileInputStream
++
+  plugins {
+     ...
+  }
++
++ def keystoreProperties = new Properties()
++ def keystorePropertiesFile = rootProject.file('key.properties')
++ if (keystorePropertiesFile.exists()) {
++     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
++ }
++
+  android {
+     ...
+  }</pre>
+        <ol>
+            <li>Add the signing configuration before the <code>buildTypes</code> property block inside the <code>android</code> property block:</li>
+        </ol>
+        <p><b>Kotlin</b></p>
+        <pre class="language-kotlin">  android {
+      // ...
+
++     signingConfigs {
++         create("release") {
++             keyAlias = keystoreProperties.getProperty("keyAlias")
++             keyPassword = keystoreProperties.getProperty("keyPassword")
++             storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
++             storePassword = keystoreProperties.getProperty("storePassword")
++         }
++     }
+      buildTypes {
+          release {
+              // TODO: Add your own signing config for the release build.
+              // Signing with the debug keys for now,
+              // so `flutter run --release` works.
+-             signingConfig = signingConfigs.getByName("debug")
++             signingConfig = signingConfigs.getByName("release")
+          }
+      }
+  ...
+  }</pre>
+        <p><b>Groovy</b></p>
+        <pre class="language-groovy">  android {
+      // ...
+
++     signingConfigs {
++         release {
++             keyAlias = keystoreProperties['keyAlias']
++             keyPassword = keystoreProperties['keyPassword']
++             storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
++             storePassword = keystoreProperties['storePassword']
++         }
++     }
+      buildTypes {
+          release {
+              // TODO: Add your own signing config for the release build.
+              // Signing with the debug keys for now,
+              // so `flutter run --release` works.
+-             signingConfig = signingConfigs.debug
++             signingConfig = signingConfigs.release
+          }
+      }
+  ...
+  }</pre>
+        <p>Flutter now signs all release builds.</p>
+        <p class="note">You might need to run <code>flutter clean</code> after changing the Gradle file. This prevents cached builds from affecting the signing process.</p>
+        <p>To learn about signing your app, check out <a href="https://developer.android.com/studio/publish/app-signing.html#generate-key">Sign your app</a> on the Android developer docs.</p>
+        <h3>Post-quantum cryptography (PQC) hybrid signing (Android 17+)</h3>
+        <p>Android 17 introduces the v3.2 APK Signature Scheme. This scheme combines classical signatures (such as RSA or EC) with ML-DSA signatures to enable post-quantum cryptography (PQC) hybrid signing. This future-proofs your app's signing identity against the potential threat of attacks that make use of quantum computing.</p>
+        <ul>
+            <li><b>Apps using Play App Signing</b>: If you use Play App Signing, you can wait for Google Play to give you the option to upgrade to a hybrid signature using a PQC key generated by Google Play.</li>
+            <li><b>Apps using self-managed keys</b>: If you manage your own signing keys, you can use updated Android build tools (such as <code>apksigner</code>) to rotate to a hybrid identity, combining a PQC key with a new classical key. Note that you must create a new classical key; you cannot reuse the older one.</li>
+        </ul>
+        <p>For details, consult the <a href="https://developer.android.com/about/versions/17/features#pqc-apk-signing">Android documentation on PQC APK signing</a>.</p>
+        <h2>Shrink your code with R8</h2>
+        <p><a href="https://developer.android.com/studio/build/shrink-code">R8</a> is the new code shrinker from Google. It's enabled by default when you build a release APK or AAB. To disable R8, pass the <code>--no-shrink</code> flag to <code>flutter build apk</code> or <code>flutter build appbundle</code>.</p>
+        <p class="note">Obfuscation and minification can considerably extend the compile time of an Android application.</p>
+        <p class="note">The <code>--[no-]shrink</code> flag has no effect. Code shrinking is always enabled in release builds. For details, visit <a href="https://developer.android.com/studio/build/shrink-code">Shrink, obfuscate, and optimize your app</a>.</p>
+        <h2>Enable multidex support</h2>
+        <p>Multidex support is built natively into Android API 21 and later. Because Flutter's <a href="https://docs.flutter.dev/reference/supported-platforms">supported deployment platforms</a> require Android API 24 or later, Flutter apps don't need manual multidex configuration.</p>
+        <p>To learn how Android handles multidex on older API levels, consult the official <a href="https://developer.android.com/studio/build/multidex">Android documentation</a>.</p>
+        <h2>Review the app manifest</h2>
+        <p>Review the default <a href="https://developer.android.com/guide/topics/manifest/manifest-intro">App Manifest</a> file:</p>
+        <pre class="language-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;application
+        android:label="[project]"
+        ...
+    &lt;/application&gt;
+    ...
+    &lt;uses-permission android:name="android.permission.INTERNET"/&gt;
+&lt;/manifest&gt;</pre>
+        <p>Verify the following values:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tag</th>
+                    <th>Attribute</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="https://developer.android.com/guide/topics/manifest/application-element"><code>application</code></a></td>
+                    <td>Edit the <code>android:label</code> in the <a href="https://developer.android.com/guide/topics/manifest/application-element"><code>application</code></a> tag to reflect the final name of the app.</td>
+                    <td />
+                </tr>
+                <tr>
+                    <td><a href="https://developer.android.com/guide/topics/manifest/uses-permission-element"><code>uses-permission</code></a></td>
+                    <td>Add the <code>android.permission.INTERNET</code> <a href="https://developer.android.com/guide/topics/manifest/uses-permission-element">permission</a> value to the <code>android:name</code> attribute if your app needs Internet access. The standard template doesn't include this tag but allows Internet access during development to enable communication between Flutter tools and a running app.</td>
+                    <td />
+                </tr>
+            </tbody>
+        </table>
+        <h2>Review the Gradle build configuration</h2>
+        <p>To verify the Android build configuration, review the <code>android</code> block in the default <a href="https://developer.android.com/studio/build/#module-level">Gradle build script</a> found at <code>[project]/android/app/build.gradle.kts</code>:</p>
+        <pre class="language-kotlin">android {
+    namespace = "com.example.[project]"
+    // Any value starting with "flutter." gets its value from
+    // the Flutter Gradle plugin.
+    // To change from these defaults, make your changes in this file.
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    ...
+
+    defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.example.[project]"
+        // You can update the following values to match your application needs.
+        // For details, see https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        ...
+    }
+}</pre>
+        <h3>Application ID</h3>
+        <p>The <code>applicationId</code> is the unique identifier for your app on the Google Play Store and on developers' devices.</p>
+        <p class="important">Review the <code>applicationId</code> in <code>defaultConfig</code> and ensure it is unique. Typically, this is a reverse domain name, such as <code>com.example.myapp</code>. Once you upload your app to the Play Store, you cannot change the Application ID.</p>
+        <p>If you update the <code>applicationId</code> and <code>namespace</code> properties, you must also update the <code>package</code> statement in your <code>MainActivity.kt</code> or <code>MainActivity.java</code> file and move the file to the corresponding directory structure.</p>
+        <p>For example:</p>
+        <ul>
+            <li>In Kotlin, if your new ID is <code>com.example.myapp</code>, move your <code>MainActivity</code> file to <code>android/app/src/main/kotlin/com/example/myapp/MainActivity.kt</code> and ensure the first line is <code>package com.example.myapp</code>.</li>
+            <li>In Java, move your <code>MainActivity</code> file to <code>android/app/src/main/java/com/example/myapp/MainActivity.java</code> and ensure the first line is <code>package com.example.myapp</code>.</li>
+        </ul>
+        <h3>Android SDK versions</h3>
+        <p>The Flutter tooling sets default values for the Android SDK versions:</p>
+        <ul>
+            <li><b><code>compileSdk</code></b>: The version of the Android SDK used to compile the app.</li>
+            <li><b><code>minSdk</code></b>: The minimum Android version that the app supports.</li>
+            <li><b><code>targetSdk</code></b>: The Android version the app is designed and tested to run on.</li>
+        </ul>
+        <p>These default values (<code>flutter.compileSdkVersion</code>, etc.) are managed by Flutter to ensure compatibility with the framework and plugins. You typically <b>do not</b> need to change these unless:</p>
+        <ol>
+            <li><b>You need a newer API</b>: If you are using a plugin or feature that requires a higher <code>minSdk</code> than Flutter's default, you can manually set it to a higher version number (for example, <code>minSdk = 24</code>).</li>
+            <li><b>You need to lock versions</b>: If you want to prevent automatic updates to these versions when upgrading Flutter, you can replace the default variables with specific integer values.</li>
+        </ol>
+        <h3>Version code and name</h3>
+        <p>The <code>versionCode</code> and <code>versionName</code> are automatically set from your <code>pubspec.yaml</code> file (using the <code>version: 1.0.0+1</code> field). You generally don't need to modify these in the Gradle file.</p>
+        <h2>Build the app for release</h2>
+        <p>You have two possible release formats when publishing to the Play Store.</p>
+        <ul>
+            <li>App bundle (preferred)</li>
+            <li>APK</li>
+        </ul>
+        <p class="note">The Google Play Store prefers the app bundle format. To learn about Android App Bundles, visit <a href="https://developer.android.com/guide/app-bundle">About Android App Bundles</a>.</p>
+        <h3>Build an app bundle</h3>
+        <p>This section describes how to build a release app bundle. If you completed the signing steps, the app bundle will be signed. At this point, you might consider <MadCap:xref href="obfuscate.htm">obfuscating your Dart code</MadCap:xref> to make it more difficult to reverse engineer. Obfuscating your code involves adding flags to your build command and maintaining additional files to de-obfuscate stack traces.</p>
+        <p>From the command line:</p>
+        <ol>
+            <li>Enter <code>cd [project]</code><br /></li>
+            <li>Run <code>flutter build appbundle</code><br /> (Running <code>flutter build</code> defaults to a release build.)</li>
+        </ol>
+        <p>The release bundle for your app is created at <code>[project]/build/app/outputs/bundle/release/app.aab</code>.</p>
+        <p>By default, the app bundle contains your Dart code and the Flutter runtime compiled for <a href="https://developer.android.com/ndk/guides/abis#v7a">armeabi-v7a</a> (ARM 32-bit), <a href="https://developer.android.com/ndk/guides/abis#arm64-v8a">arm64-v8a</a> (ARM 64-bit), and <a href="https://developer.android.com/ndk/guides/abis#86-64">x86-64</a> (x86 64-bit).</p>
+        <h3>Test the app bundle</h3>
+        <p>An app bundle can be tested in multiple ways. This section describes two.</p>
+        <h4>Offline using the bundle tool</h4>
+        <ol>
+            <li>If you haven't done so already, download <code>bundletool</code> from its <a href="https://github.com/google/bundletool/releases/latest">GitHub repository</a>.</li>
+            <li><a href="https://developer.android.com/studio/command-line/bundletool#generate_apks">Generate a set of APKs</a> from your app bundle.</li>
+            <li><a href="https://developer.android.com/studio/command-line/bundletool#deploy_with_bundletool">Deploy the APKs</a> to connected devices.</li>
+        </ol>
+        <h4>Online using Google Play</h4>
+        <ol>
+            <li>Upload your bundle to Google Play to test it. You can use the internal test track, or the alpha or beta channels to test the bundle before releasing it in production.</li>
+            <li>Follow the steps to <a href="https://developer.android.com/studio/publish/upload-bundle">upload your bundle</a> to the Play Store.</li>
+        </ol>
+        <h3>Build an APK</h3>
+        <p>Although app bundles are preferred over APKs, there are stores that don't yet support app bundles. In this case, build a release APK for each target ABI (Application Binary Interface).</p>
+        <p>If you completed the signing steps, the APK will be signed. At this point, you might consider <MadCap:xref href="obfuscate.htm">obfuscating your Dart code</MadCap:xref> to make it more difficult to reverse engineer. Obfuscating your code involves adding flags to your build command.</p>
+        <p>From the command line:</p>
+        <ol>
+            <li><p>Enter <code>cd [project]</code>.</p></li>
+            <li><p>Run <code>flutter build apk --split-per-abi</code>. (The <code>flutter build</code> command defaults to <code>--release</code>.)</p></li>
+        </ol>
+        <p>This command results in three APK files:</p>
+        <ul>
+            <li><code>[project]/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk</code></li>
+            <li><code>[project]/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk</code></li>
+            <li><code>[project]/build/app/outputs/flutter-apk/app-x86_64-release.apk</code></li>
+        </ul>
+        <p>Removing the <code>--split-per-abi</code> flag results in a fat APK that contains your code compiled for <i>all</i> the target ABIs. Such APKs are larger in size than their split counterparts, causing the user to download native binaries that aren't applicable to their device's architecture.</p>
+        <p>When using split APKs, the framework adds <code>ABI_VERSION * 1000</code> to the version code. This is because the Google Play Store <a href="https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions">doesn't allow</a> multiple APKs for the same app to have the same version code. To force the default version code, specify the <code>-P force-version-code-ignoring-abi=true</code> flag during the build.</p>
+        <h3>Install an APK on a device</h3>
+        <p>Follow these steps to install the APK on a connected Android-powered device.</p>
+        <p>From the command line:</p>
+        <ol>
+            <li>Connect your Android-powered device to your computer with a USB cable.</li>
+            <li>Enter <code>cd [project]</code>.</li>
+            <li>Run <code>flutter install</code>.</li>
+        </ol>
+        <h2>Publish to the Google Play Store</h2>
+        <p>To learn about publishing your app to the Google Play Store, consult the <a href="https://developer.android.com/distribute">Google Play launch</a> documentation.</p>
+        <h2>Update the app's version number</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-default-version-number.flsnp" />
+        <pre class="language-yaml">version: 1.0.0+1</pre>
+        <p>The version number is three numbers separated by dots, such as <code>1.0.0</code> in the preceding example, followed by an optional build number, such as <code>1</code> in the preceding example, separated by a <code>+</code>.</p>
+        <p>Both the version and the build number can be overridden in Flutter's build by specifying <code>--build-name</code> and <code>--build-number</code>, respectively.</p>
+        <p>In Android, <code>build-name</code> is used as <code>versionName</code> while <code>build-number</code> is used as <code>versionCode</code>. For details, refer to <a href="https://developer.android.com/studio/publish/versioning">Version your app</a> in the Android documentation.</p>
+        <p>When you rebuild the app for Android, any updates in the version number from the pubspec file update the <code>versionName</code> and <code>versionCode</code> in the <code>local.properties</code> file.</p>
+        <h2>Android release FAQ</h2>
+        <p>Here are some commonly asked questions about deployment for Android apps.</p>
+        <h3>When should I build app bundles versus APKs?</h3>
+        <p>The Google Play Store recommends that you deploy app bundles over APKs because they allow a more efficient delivery of the application to your users. However, if you're distributing your application by means other than the Play Store, an APK might be your only option.</p>
+        <h3>What is a fat APK?</h3>
+        <p>A <a href="https://en.wikipedia.org/wiki/Fat_binary">fat APK</a> is a single APK that contains binaries for multiple ABIs embedded within it. This has the benefit that the single APK runs on multiple architectures and thus has wider compatibility, but it has the drawback that its file size is much larger, causing users to download and store more bytes when installing your application. When building APKs instead of app bundles, it is strongly recommended to build split APKs, as described in <a href="https://docs.flutter.dev/deployment/android#build-an-apk">build an APK</a> using the <code>--split-per-abi</code> flag.</p>
+        <h3>What are the supported target architectures?</h3>
+        <p>When building your application in release mode, Flutter apps can be compiled for <a href="https://developer.android.com/ndk/guides/abis#v7a">armeabi-v7a</a> (ARM 32-bit), <a href="https://developer.android.com/ndk/guides/abis#arm64-v8a">arm64-v8a</a> (ARM 64-bit), and <a href="https://developer.android.com/ndk/guides/abis#86-64">x86-64</a> (x86 64-bit).</p>
+        <h3>How do I sign the app bundle created by <code>flutter build appbundle</code>?</h3>
+        <p>Check out <a href="https://docs.flutter.dev/deployment/android#sign-the-app">Sign the app</a>.</p>
+        <h3>How do I build a release from within Android Studio?</h3>
+        <p>In Android Studio, open the existing <code>android/</code> folder under your app's folder. Then, select <b>build.gradle (Module: app)</b> in the project panel:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="The Gradle build script menu in Android Studio." /></p>
+        <p>Next, select the build variant. Click <b>Build &gt; Select Build Variant</b> in the main menu. Select any of the variants in the <b>Build Variants</b> panel (debug is the default):</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="The build variant menu in Android Studio with Release selected." /></p>
+        <p>The resulting app bundle or APK files are located in <code>build/app/outputs</code> within your app's folder.</p>
+        <h3>How to tell if an apk uses Flutter?</h3>
+        <p>You can use the <a href="https://developer.android.com/tools/apkanalyzer"><code>apkanalyzer</code></a> tool and list the files:</p>
+        <pre class="language-sh">apkanalyzer files list --files-only &lt;SOME-APK&gt;</pre>
+        <p>Then look for a file in <code>/lib/&lt;ARCH&gt;/libflutter.so</code>.</p>
+        <p>For example, the following should return a number greater than 0:</p>
+        <pre class="language-sh">apkanalyzer files list some-flutter-app.apk | grep flutter.so | wc -l</pre>
+        <p><b>Why this works</b></p>
+        <p>Flutter depends on C++ code used by the Flutter engine. In Android, this code is bundled with the Flutter framework and the developer's Dart code as a native library called <code>libflutter.so</code>. The Java/Android tooling renames the <code>flutter</code> library with the <code>lib</code> prefix and handles library location across architectures. This is how some reverse engineer an APK to identify it as a Flutter app.</p>
+        <h4>Secondary Evaluation:</h4>
+        <p>Run <code>apkanalyzer manifest print &lt;SOME-APK&gt;</code> and look for a <code>&lt;meta-data&gt;</code> tag with <code>android:name="flutterEmbedding"</code> and <code>android:value="2"</code>.</p>
+        <p>This command, <code>apkanalyzer manifest print some-flutter-app.apk | grep flutterEmbedding -C 2</code>, returns the following output:</p>
+        <pre>&lt;meta-data
+   android:name="flutterEmbedding"
+   android:value="2" /&gt;</pre>
+        <p><b>Why this works</b></p>
+        <p>Flutter's v2 Android embedding sets <code>flutterEmbedding</code> to <code>2</code>. (<a href="https://flutter.dev/blog/whats-new-in-flutter-3-22">Flutter 3.22</a> removed support for building apps with the legacy v1 embedder, which previously used <code>1</code>.) This mechanism is not recommended because it's unclear how long the <code>flutterEmbedding</code> value will continue to be included in all Flutter apps. Additionally, this won't work for all libraries written in Flutter that are imported into Android apps as AAR dependencies.</p>
+        <h4>Non-technical evaluation</h4>
+        <ul>
+            <li>Download <a href="https://play.google.com/store/apps/details?id=com.fluttershark.fluttersharkapp&amp;pli=1">Flutter Shark</a> on a device and let it scan local apps.</li>
+            <li>Visit the <a href="https://flutterhunt.com/">Flutter Hunt</a> website.</li>
+        </ul>
+    </body>
+</html>

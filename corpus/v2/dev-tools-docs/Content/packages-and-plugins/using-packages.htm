@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Using packages</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Using packages</h1>
+        <p>Flutter supports using shared packages contributed by other developers to the Flutter and Dart ecosystems. This allows quickly building an app without having to develop everything from scratch.</p>
+        <p>This page discusses using both <a href="https://docs.flutter.dev/resources/glossary#package">packages</a> and <a href="https://docs.flutter.dev/resources/glossary#plugin">plugins</a>. To write a new package, see <MadCap:xref href="developing-packages.htm">developing packages</MadCap:xref>.</p>
+        <p>When you write an app, existing packages enable many use cases. For example, as of Flutter 3.47, <a href="https://docs.flutter.dev/ui">the stylized widget libraries have been moved out of core Flutter to packages that you can import</a>. Other existing packages enable your app to make network requests (<a href="https://docs.flutter.dev/cookbook/networking/fetch-data"><code>http</code></a>), handle navigation (<a href="https://pub.dev/packages/go_router"><code>go_router</code></a>), integrate with device APIs (<a href="https://pub.dev/packages/url_launcher"><code>url_launcher</code></a> and <a href="https://pub.dev/packages/battery_plus"><code>battery_plus</code></a>), and use third-party platform SDKs like Firebase (<a href="https://github.com/firebase/flutterfire">FlutterFire</a>).</p>
+        <h2>Using packages</h2>
+        <p>The following section describes how to use existing published packages.</p>
+        <h3>Searching for packages</h3>
+        <p>Packages are published to <a href="https://pub.dev">pub.dev</a>.</p>
+        <p>The <a href="https://pub.dev/flutter">Flutter landing page</a> on pub.dev displays top packages that are compatible with Flutter (those that declare dependencies generally compatible with Flutter), and supports searching among all published packages.</p>
+        <p>The <a href="https://pub.dev/flutter/favorites">Flutter Favorites</a> page on pub.dev lists the plugins and packages that have been identified as packages you should first consider using when writing your app. For more information on what it means to be a Flutter Favorite, see the <MadCap:xref href="favorites.htm">Flutter Favorites program</MadCap:xref>.</p>
+        <p>You can also browse the packages on pub.dev by filtering on <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Aandroid">Android</a>, <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Aios">iOS</a>, <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Aweb">web</a>, <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Alinux">Linux</a>, <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Awindows">Windows</a>, <a href="https://pub.dev/packages?q=sdk%3Aflutter+platform%3Amacos">macOS</a>, or any combination thereof.</p>
+        <h3>Adding a package dependency to an app using <code>flutter pub add</code></h3>
+        <p>To add the package <code>english_words</code> to an app:</p>
+        <ol>
+            <li><p>Use the <a href="https://dart.dev/tools/pub/cmd/pub-add"><code>pub add</code></a> command from inside the project directory</p> <ul><li><code>flutter pub add english_words</code></li></ul></li>
+            <li><p>Import it</p> <ul><li>Add a corresponding <code>import</code> statement in the Dart code.</li></ul></li>
+            <li><p>Stop and restart the app, if necessary</p> <ul><li>If the package brings platform-specific code (Kotlin/Java for Android, Swift/Objective-C for iOS), that code must be built into your app. Hot reload and hot restart only update the Dart code, so a full restart of the app might be required to avoid errors like <code>MissingPluginException</code> when using the package.</li></ul></li>
+        </ol>
+        <h3>Adding a package dependency to an app</h3>
+        <p>To add the package <code>english_words</code> to an app:</p>
+        <ol>
+            <li><p>Depend on it</p> <ul><li>Open the <code>pubspec.yaml</code> file located inside the app folder, and add <code>english_words: ^4.0.0</code> under <code>dependencies</code>.</li></ul></li>
+            <li><p>Install it</p> <ul><li>From the terminal: Run <code>flutter pub get</code>.<br /> <b>OR</b></li><li>From VS Code: Click <b>Get Packages</b> located in right side of the action ribbon at the top of <code>pubspec.yaml</code> indicated by the Download icon.</li><li>From Android Studio/IntelliJ: Click <b>Pub get</b> in the action ribbon at the top of <code>pubspec.yaml</code>.</li></ul></li>
+            <li><p>Import it</p> <ul><li>Add a corresponding <code>import</code> statement in the Dart code.</li></ul></li>
+            <li><p>Stop and restart the app, if necessary</p> <ul><li>If the package brings platform-specific code (Kotlin/Java for Android, Swift/Objective-C for iOS), that code must be built into your app. Hot reload and hot restart only update the Dart code, so a full restart of the app might be required to avoid errors like <code>MissingPluginException</code> when using the package.</li></ul></li>
+        </ol>
+        <h3>Removing a package dependency from an app using <code>flutter pub remove</code></h3>
+        <p>To remove the package <code>english_words</code> from an app:</p>
+        <ol>
+            <li>Use the <a href="https://dart.dev/tools/pub/cmd/pub-remove"><code>pub remove</code></a> command from inside the project directory <ul><li><code>flutter pub remove english_words</code></li></ul></li>
+        </ol>
+        <p>The <a href="https://pub.dev/packages/english_words/install">Installing tab</a>, available on any package page on pub.dev, is a handy reference for these steps.</p>
+        <p>For a complete example, see the <a href="https://docs.flutter.dev/packages-and-plugins/using-packages#english-words-example">english_words example</a> below.</p>
+        <h3>Conflict resolution</h3>
+        <p>Suppose you want to use <code>some_package</code> and <code>another_package</code> in an app, and both of these depend on <code>url_launcher</code>, but in different versions. That causes a potential conflict. The best way to avoid this is for package authors to use <a href="https://dart.dev/tools/pub/dependencies#version-constraints">version ranges</a> rather than specific versions when specifying dependencies.</p>
+        <pre class="language-yaml">dependencies:
+  url_launcher: ^5.4.0    # Good, any version &gt;= 5.4.0 but &lt; 6.0.0
+  image_picker: '5.4.3'   # Not as good, only version 5.4.3 works.</pre>
+        <p>If <code>some_package</code> declares the dependencies above and <code>another_package</code> declares a compatible <code>url_launcher</code> dependency like <code>'5.4.6'</code> or <code>^5.5.0</code>, pub resolves the issue automatically. Platform-specific dependencies on <a href="https://docs.gradle.org/current/userguide/declaring_dependencies.html">Gradle modules</a> and/or <a href="https://guides.cocoapods.org/syntax/podspec.html#dependency">CocoaPods</a> are solved in a similar way.</p>
+        <p>Even if <code>some_package</code> and <code>another_package</code> declare incompatible versions for <code>url_launcher</code>, they might actually use <code>url_launcher</code> in compatible ways. In this situation, the conflict can be resolved by adding a dependency override declaration to the app's <code>pubspec.yaml</code> file, forcing the use of a particular version.</p>
+        <p>For example, to force the use of <code>url_launcher</code> version <code>5.4.0</code>, make the following changes to the app's <code>pubspec.yaml</code> file:</p>
+        <pre class="language-yaml">dependencies:
+  some_package:
+  another_package:
+dependency_overrides:
+  url_launcher: '5.4.0'</pre>
+        <p>If the conflicting dependency is not itself a package, but an Android-specific library like <code>guava</code>, the dependency override declaration must be added to Gradle build logic instead.</p>
+        <p>To force the use of <code>guava</code> version <code>28.0</code>, make the following changes to the app's <code>android/build.gradle</code> file:</p>
+        <p><b>Kotlin</b></p>
+        <pre class="language-kotlin">configurations.all {
+    resolutionStrategy {
+        force("com.google.guava:guava:28.0-android")
+    }
+}</pre>
+        <p><b>Groovy</b></p>
+        <pre class="language-groovy">configurations.all {
+    resolutionStrategy {
+        force 'com.google.guava:guava:28.0-android'
+    }
+}</pre>
+        <p>CocoaPods doesn't currently offer dependency override functionality.</p>
+        <h2>Developing new packages</h2>
+        <p>If no package exists for your specific use case, you can <MadCap:xref href="developing-packages.htm">write a custom package</MadCap:xref>.</p>
+        <h2>Managing package dependencies and versions</h2>
+        <p>To minimize the risk of version collisions, specify a version range in the <code>pubspec.yaml</code> file.</p>
+        <h3>Package versions</h3>
+        <p>All packages have a version number, specified in the package's <code>pubspec.yaml</code> file. The current version of a package is displayed next to its name (for example, see the <a href="https://pub.dev/packages/url_launcher"><code>url_launcher</code></a> package), as well as a list of all prior versions (see <a href="https://pub.dev/packages/url_launcher/versions"><code>url_launcher</code> versions</a>).</p>
+        <p>To ensure that the app doesn't break when you update a package, specify a version range using one of the following formats.</p>
+        <ul>
+            <li><p><b>Ranged constraints:</b> Specify a minimum and maximum version.</p> <pre class="language-yaml">dependencies:
+  url_launcher: '&gt;=5.4.0 &lt;6.0.0'</pre></li>
+            <li><p><b>Ranged constraints using the <a href="https://dart.dev/tools/pub/dependencies#caret-syntax">caret syntax</a>:</b> Specify the version that serves as the inclusive minimum version. This covers all versions from that version to the next major version.</p> <pre class="language-yaml">dependencies:
+  collection: '^5.4.0'</pre> <p>This syntax means the same as the one noted in the first bullet.</p></li>
+        </ul>
+        <p>To learn more, check out <MadCap:xref href="dependency-management.htm">package dependency management</MadCap:xref> and the <a href="https://dart.dev/tools/pub/versioning">package versioning guide</a>.</p>
+        <h3>Updating package dependencies</h3>
+        <p>When running <code>flutter pub get</code> for the first time after adding a package, Flutter saves the concrete package version found in the <code>pubspec.lock</code> <a href="https://dart.dev/tools/pub/glossary#lockfile">lockfile</a>. This ensures that you get the same version again if you, or another developer on your team, run <code>flutter pub get</code>.</p>
+        <p>To upgrade to a new version of the package, for example to use new features in that package, run <code>flutter pub upgrade</code> to retrieve the highest available version of the package that is allowed by the version constraint specified in <code>pubspec.yaml</code>. Note that this is a different command from <code>flutter upgrade</code> or <code>flutter update-packages</code>, which both update Flutter itself.</p>
+        <h3>Dependencies on unpublished packages</h3>
+        <p>Packages can be used even when not published on pub.dev. For private packages, or for packages not ready for publishing, additional dependency options are available:</p>
+        <dl>
+            <dt><b>Path dependency</b></dt>
+            <dd><p>A Flutter app can depend on a package using a file system <code>path:</code> dependency. The path can be either relative or absolute. Relative paths are evaluated relative to the directory containing <code>pubspec.yaml</code>. For example, to depend on a package, packageA, located in a directory next to the app, use the following syntax:</p> <pre class="language-yaml">  dependencies:
+  packageA:
+    path: ../packageA/</pre></dd>
+            <dt><b>Git dependency</b></dt>
+            <dd><p>You can also depend on a package stored in a Git repository. If the package is located at the root of the repo, use the following syntax:</p> <pre class="language-yaml">  dependencies:
+    packageA:
+      git:
+        url: https://github.com/flutter/packageA.git</pre></dd>
+            <dt><b>Git dependency using SSH</b></dt>
+            <dd><p>If the repository is private and you can connect to it using SSH, depend on the package by using the repo's SSH url:</p> <pre class="language-yaml">  dependencies:
+    packageA:
+      git:
+        url: git@github.com:flutter/packageA.git</pre></dd>
+            <dt><b>Git dependency on a package in a folder</b></dt>
+            <dd><p>Pub assumes the package is located in the root of the Git repository. If that isn't the case, specify the location with the <code>path</code> argument. For example:</p> <pre class="language-yaml">dependencies:
+  packageA:
+    git:
+      url: https://github.com/flutter/packages.git
+      path: packages/packageA</pre> <p>Finally, use the <code>ref</code> argument to pin the dependency to a specific git commit, branch, or tag. For more details, see <a href="https://dart.dev/tools/pub/dependencies">Package dependencies</a>.</p></dd>
+        </dl>
+        <h2>Examples</h2>
+        <p>The following examples walk through the necessary steps for using packages.</p>
+        <h3>Example: Using the english_words package</h3>
+        <p>The <a href="https://pub.dev/packages/english_words"><code>english_words</code></a> package contains a few thousand of the most used English words plus some utility functions.</p>
+        <p>To use this package:</p>
+        <ol>
+            <li><p>Create a new project called <code>words_demo</code>.</p></li>
+            <li><p>Run <code>dart pub add english_words</code> to add the dependency.</p></li>
+            <li><p>Open <code>lib/main.dart</code> and replace its full contents with:</p> <pre class="language-dart">import 'package:english_words/english_words.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(home: DemoPage());
+  }
+}
+
+class DemoPage extends StatelessWidget {
+  const DemoPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(child: Text(generateWordPairs().first.asPascalCase)),
+    );
+  }
+}</pre></li>
+            <li><p>Run the app. The app's text should display a random English word pair.</p></li>
+        </ol>
+        <h3>Example: Using the url_launcher package to launch the browser</h3>
+        <p>The <a href="https://pub.dev/packages/url_launcher"><code>url_launcher</code></a> plugin package enables opening the default browser on the mobile platform to display a given URL, and is supported on Android, iOS, web, Windows, Linux, and macOS. This package is a special Dart package called a <i>plugin package</i> (or <i>plugin</i>), which includes platform-specific code.</p>
+        <p>To use this plugin:</p>
+        <ol>
+            <li><p>Create a new project called <code>launchdemo</code>.</p></li>
+            <li><p>Open <code>pubspec.yaml</code>, and add the <code>url_launcher</code> dependency:</p> <pre class="language-yaml">dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^5.4.0</pre></li>
+            <li><p>Run <code>flutter pub get</code> in the terminal, or click <b>Get Packages get</b> in VS Code.</p></li>
+            <li><p>Open <code>lib/main.dart</code> and replace its full contents with the following:</p> <pre class="language-dart">import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(home: DemoPage());
+  }
+}
+
+class DemoPage extends StatelessWidget {
+  const DemoPage({super.key});
+
+  void launchURL() {
+    launchUrl(Uri.parse('https://flutter.dev'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ElevatedButton(
+          onPressed: launchURL,
+          child: const Text('Show Flutter homepage'),
+        ),
+      ),
+    );
+  }
+}</pre></li>
+            <li><p>Run the app (or stop and restart it, if it was already running before adding the plugin). Click <b>Show Flutter homepage</b>. You should see the default browser open on the device, displaying the homepage for flutter.dev.</p></li>
+        </ol>
+        <h2>Install AI skills from packages</h2>
+        <p>Many <code>pub.dev</code> packages bundle official <b>package skills</b> that teach AI coding assistants how to use their APIs and follow recommended patterns.</p>
+        <p>If your project dependencies include skills, you can discover and install them into your local workspace with a single command:</p>
+        <pre class="language-bash">dart run skills@ get</pre>
+        <p>To learn more about how skills help coding assistants understand your dependencies, check out <a href="https://dart.dev/ai/package-skills">Package skills</a>.</p>
+    </body>
+</html>

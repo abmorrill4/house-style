@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Installation</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Installation</h1>
+        <p>Installation of Grav is a trivial process. In fact, there is no real installation. You have several options for installing Grav. The first – and simplest – way is to download the <b>zip</b> archive, and extract it. The second way is to install with <b>Composer</b>. The third way is to clone the source project directly from <b>GitHub</b>, and then run an included script command to install needed dependencies. There are <a href="https://learn.getgrav.org/17/basics/installation#further-options">more ways</a> that involve running bundled scripts.</p>
+        <h2>Check for PHP version</h2>
+        <p>Grav is incredibly easy to set up and get running. Be sure you have at least PHP version 7.3.6+ by going to the terminal and typing <code>php -v</code>:</p>
+        <pre class="language-bash">php -v
+PHP 7.3.18 (cli) (built: Jun  5 2020 11:06:30) ( NTS )
+Copyright (c) 1997-2018 The PHP Group
+Zend Engine v3.3.18, Copyright (c) 1998-2018 Zend Technologies
+    with Zend OPcache v7.3.18, Copyright (c) 1999-2018, by Zend Technologies</pre>
+        <h2>Option 1: Install from ZIP package</h2>
+        <p>The easiest way to install Grav is to download the ZIP package and extract it:</p>
+        <ol>
+            <li>Download the latest-and-greatest <b><a href="https://getgrav.org/download/core/grav/latest">Grav</a></b> or <b><a href="https://getgrav.org/download/core/grav-admin/latest">Grav + Admin</a></b> package.</li>
+            <li>Extract the ZIP file in the <a href="https://www.wordnik.com/words/webroot">webroot</a> of your web server, e.g. <code>~/webroot/grav</code></li>
+        </ol>
+        <p class="note">There are <a href="https://getgrav.org/downloads/skeletons">Skeleton</a>-packages available, which include the core Grav system, sample pages, plugins, and configuration. They are a great way to get started; all you have to do is <a href="https://getgrav.org/downloads/skeletons">download the Skeleton</a>-package you prefer, and follow the steps above.</p>
+        <p>You can also download any pre-packaged installation of a <a href="https://github.com/getgrav/grav/tags">tagged release</a> from getgrav.org. Use the format <code>https://getgrav.org/download/TYPE/PACKAGE/VERSION</code>.</p>
+        <ul>
+            <li><a href="https://getgrav.org/download/core/grav/1.7.0">getgrav.org/download/core/grav/1.7.0</a> downloads Grav Core v1.7.0</li>
+            <li><a href="https://getgrav.org/download/core/grav/1.7.0-rc.10?testing=true">getgrav.org/download/core/grav/1.7.0-rc.10?testing=true</a> downloads Grav Core v1.7.0-rc.10, a testing release</li>
+            <li><a href="https://getgrav.org/download/core/grav-admin/1.7.0">getgrav.org/download/core/grav-admin/1.7.0</a> downloads Grav Core with the Admin plugin, at Core v1.7.0</li>
+            <li><a href="https://getgrav.org/download/core/grav-admin/1.7.0-rc.10?testing=true">getgrav.org/download/core/grav-admin/1.7.0-rc.10?testing=true</a> downloads Grav Core v1.7.0-rc.10 with the Admin plugin, a testing release</li>
+            <li><a href="https://getgrav.org/download/core/grav-update/1.7.0">getgrav.org/download/core/grav-update/1.7.0</a> downloads the update package for Grav Core</li>
+            <li><a href="https://getgrav.org/download/plugins/flex-objects-json/0.1.0">getgrav.org/download/plugins/flex-objects-json/0.1.0</a> downloads the Flex Objects JSON plugin at v0.1.0</li>
+            <li><a href="https://getgrav.org/download/themes/quark/2.0.3">getgrav.org/download/themes/quark/2.0.3</a> downloads the Quark theme at v2.0.3</li>
+        </ul>
+        <p class="tip">If you downloaded the ZIP file and then plan to move it to your webroot, please move the <b>ENTIRE FOLDER</b> because it contains several hidden files (such as .htaccess) that will not be selected by default. The omission of these hidden files can cause problems when running Grav.</p>
+        <h2>Option 2: Install with composer</h2>
+        <p>The alternative method is to install Grav with <a href="https://getcomposer.org/doc/00-intro.md#installation-linux-unix-osx">composer</a>:</p>
+        <pre class="language-bash">composer create-project getgrav/grav ~/webroot/grav</pre>
+        <p>If you want to check out the bleeding edge version of Grav, add <code>1.x-dev</code> as an additional parameter:</p>
+        <pre class="language-bash">composer create-project getgrav/grav ~/webroot/grav 1.x-dev</pre>
+        <h2>Option 3: Install from GitHub</h2>
+        <p>Another method is to clone Grav from the GitHub repository, and then run a simple dependency installation script:</p>
+        <ol>
+            <li><p>Clone the Grav repository from <a href="https://github.com/getgrav/grav">GitHub</a> to a folder in the webroot of your server, e.g. <code>~/webroot/grav</code>. Launch a <b>terminal</b> or <b>console</b> and navigate to the webroot folder:</p> <pre class="language-bash">cd ~/webroot
+git clone -b master https://github.com/getgrav/grav.git</pre></li>
+            <li><p>Install the <b>vendor</b>, <b>plugin</b> and <b>theme dependencies</b> by using the <a href="https://learn.getgrav.org/17/advanced/grav-cli">Grav CLI application</a> <code>bin/grav</code>:</p> <pre class="language-bash">cd ~/webroot/grav
+bin/grav install</pre> <p>This installs the Composer <b>vendor dependencies</b> (using the bundled <code>bin/composer.phar</code> if Composer isn't installed globally), then <b>clones</b> the required plugins and themes from GitHub directly into this Grav installation. You don't need to run <code>composer install</code> first.</p> <p>If you also want Composer's <b>dev dependencies</b> (to run the tests, or for a development Docker image), run <code>composer install</code> <b>after</b> <code>bin/grav install</code>, not before. <code>bin/grav install</code> always runs Composer with <code>--no-dev</code>, so it removes any dev packages that are already installed.</p></li>
+        </ol>
+        <h2>Further options</h2>
+        <h3>Install with Docker</h3>
+        <p><a href="https://en.wikipedia.org/wiki/Docker_(software)">Docker</a> is an extremely efficient way to bootstrap platforms and services on both servers and local environments. If you are setting up several environments that need to be the same, or working collaboratively, it offers a simple way to ensure consistency between installations. If you are developing several Grav sites, you can streamline setting them up using Docker.</p>
+        <p>Stable Docker images are available that use <a href="https://github.com/getgrav/docker-grav">Apache</a> (the official image), <a href="https://github.com/dsavell/docker-grav">Nginx</a>, and <a href="https://github.com/hughbris/grav-daddy">Caddy</a> webservers. If you search, you will find more that you can try. With any image, make sure you create volumes to persist Grav's <code>user</code>, <code>backups</code>, and <code>logs</code> folders. (Backups and logs are optional if you don't need to keep that data.)</p>
+        <h3>Install on Cloudron</h3>
+        <p>Cloudron is a complete solution for running apps on your server and keeping them up-to-date and secure. On your Cloudron you can install Grav with a few clicks. If you host multiple sites, you can install them completely isolated from one another on the same server.</p>
+        <p><a href="https://cloudron.io/store/org.getgrav.cloudronapp.html"><img src="../Resources/Images/screenshot.png" alt="button: Cloudron install" /></a></p>
+        <p>The source code for the package can be found <a href="https://git.cloudron.io/cloudron/grav-app">here</a>.</p>
+        <h3>Install through Linode Marketplace</h3>
+        <p>If you use Linode servers, there is an <a href="https://www.linode.com/docs/marketplace-docs/guides/grav/">easy, documented method using Linode Marketplace</a>. This will set up a new Grav site on a new dedicated Linode virtual server. The virtual server will incur a periodic charge.</p>
+        <h2>Webservers</h2>
+        <h4>Apache/IIS/Nginx</h4>
+        <p>Using Grav with a web server such as Apache, IIS, or Nginx is as simple as extracting Grav into a folder under the <a href="https://www.wordnik.com/words/webroot">webroot</a>. All it requires to function is PHP 7.3.6 or higher, so you should make sure that your server instance meets that requirement. More information about Grav requirements can be found in the <MadCap:xref href="requirements.htm">requirements</MadCap:xref> chapter of this guide.</p>
+        <p>If your web root is, for example, <code>~/public_html</code> then you could extract it into this folder and reach it via <code>http://localhost</code>. If you extracted it into <code>~/public_html/grav</code> you would reach it via <code>http://localhost/grav</code>.</p>
+        <p class="note">Every web server must be configured. Grav ships with .htaccess by default, for Apache, and comes with some <a href="https://github.com/getgrav/grav/tree/master/webserver-configs">default server configuration files</a>, for <code>nginx</code>, <code>caddy server</code>, <code>iis</code>, and <code>lighttpd</code>. Use them accordingly when needed.</p>
+        <h4>Running Grav with the Built-in PHP Webserver</h4>
+        <p>You can run Grav using a simple command from Terminal / Command Prompt using the built-in PHP server available as long as you have PHP installed.</p>
+        <p>All you need to do is navigate to the root of your Grav install using the Terminal or Command Prompt and enter <code>bin/grav server</code>.</p>
+        <p class="caution">While technically all you need is PHP installed, if you install the <a href="https://symfony.com/download">Symfony CLI application</a> the server will provide an SSL certificate so you can use <code>https://</code> and make use of PHP-FPM for better performance.</p>
+        <p>Entering this command will present you with output similar to the following:</p>
+        <pre class="language-bash">➜ bin/grav server
+
+Grav Web Server
+===============
+
+Tailing Web Server log file (/Users/joeblow/.symfony/log/96e710135f52930318e745e901e4010d0907cec3.log)
+Tailing PHP-FPM log file (/Users/joeblow/.symfony/log/96e710135f52930318e745e901e4010d0907cec3/53fb8ec204547646acb3461995e4da5a54cc7575.log)
+Tailing PHP-FPM log file (/Users/joeblow/.symfony/log/96e710135f52930318e745e901e4010d0907cec3/53fb8ec204547646acb3461995e4da5a54cc7575.log)
+
+[OK] Web server listening
+The Web server is using PHP FPM 8.0.8
+https://127.0.0.1:8000
+
+[Web Server ] Jul 30 14:54:53 |DEBUG  | PHP    Reloading PHP versions
+[Web Server ] Jul 30 14:54:54 |DEBUG  | PHP    Using PHP version 8.0.8 (from default version in $PATH)
+[PHP-FPM    ] Jul  6 14:40:17 |NOTICE | FPM    fpm is running, pid 64992
+[PHP-FPM    ] Jul  6 14:40:17 |NOTICE | FPM    ready to handle connections
+[PHP-FPM    ] Jul  6 14:40:17 |NOTICE | FPM    fpm is running, pid 64992
+[PHP-FPM    ] Jul  6 14:40:17 |NOTICE | FPM    ready to handle connections
+[Web Server ] Jul 30 14:54:54 |INFO   | PHP    listening path="/usr/local/Cellar/php/8.0.8_2/sbin/php-fpm" php="8.0.8" port=65140
+[PHP-FPM    ] Jul 30 14:54:54 |NOTICE | FPM    fpm is running, pid 73709
+[PHP-FPM    ] Jul 30 14:54:54 |NOTICE | FPM    ready to handle connections
+[PHP-FPM    ] Jul 30 14:54:54 |NOTICE | FPM    fpm is running, pid 73709
+[PHP-FPM    ] Jul 30 14:54:54 |NOTICE | FPM    ready to handle connections</pre>
+        <p>Your terminal will also give you real-time updates of any activity on this ad hoc-style server. You can copy the URL provided in the <code>[OK] Web server listening</code> line and paste that into your browser of choice to access your site, including the administrator.</p>
+        <pre>https://127.0.0.1:8000</pre>
+        <p class="tip">This is a useful tool for quick development, and should <b>not</b> be used in place of a dedicated web server such as Apache or Nginx.</p>
+        <h2>Successful Installation</h2>
+        <p>The first time it loads, Grav pre-compiles some files. If you now refresh your browser, you will get a faster, cached version.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Grav Installed" /></p>
+        <p class="caution">In the previous examples, <b>$</b> represents the command prompt. This may look different on various platforms.</p>
+        <p>By default, Grav comes with some sample pages to give you something to get started with. Your site is already fully functional and you can configure it, add content, extend it, or customize it as much as you like.</p>
+        <h2>Installation &amp; Setup Problems</h2>
+        <p>If any issues are discovered during the initial page load (or after a cache-flush event) you may see an error page:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Grav with Problems" /></p>
+        <p>Please consult the <a href="https://learn.getgrav.org/17/troubleshooting">Troubleshooting</a> section for help regarding specific issues.</p>
+        <p class="warning">If you have issues with file permissions, please check the <MadCap:xref href="../troubleshooting/permissions.htm">Permissions Troubleshooting documentation</MadCap:xref>. Also, you could look at the <a href="https://learn.getgrav.org/17/webservers-hosting">Hosting Guides documentation</a> that has specific instructions for various hosting environments</p>
+        <h2>Grav Updates</h2>
+        <p>To keep your site up to date, please read <MadCap:xref href="updates.htm">Updating Grav &amp; Plugins</MadCap:xref>.</p>
+    </body>
+</html>

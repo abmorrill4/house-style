@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Report Template</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Report Template</h1>
+        <p>Short details including ID, Project's Full Name, Date, Risk-level. Eg:</p>
+        <ul>
+            <li>ID: CORE-2017-001</li>
+            <li>Project: Grav Core</li>
+            <li>Date: 17-06-2017</li>
+            <li>Risk-level: Less Critical</li>
+        </ul>
+        <p>Summary. Eg. "REST-API is publicly exposed without authentication required."</p>
+        <p>Title is "PROJECT_FULL: LEVEL, TARGET, ID", eg. <code>Grav Core: Less Critical, Access Bypass, CORE-2017-001</code>, where ID is "ID: PROJECT_SHORT-YEAR-INT(3)", eg. <code>CORE-2017-001</code>. ID should be incremented following previous report within the project, year. Date should be in <a href="https://learn.getgrav.org/content/headers#date">Grav-parsable format</a>.</p>
+        <h3>Advisory</h3>
+        <p>What users should do to solve the issue or to prevent the vulnerability. Eg. "Update to v1.2.2 of Grav Core", "Change PHP settings to <code>safe_mode = On</code>", "Ensure Server-configuration prevents access via HTTP/1.1".</p>
+        <h3>Description</h3>
+        <p>What the vulnerability exposes, why it is insecure, and how it would be used. Eg. "Public requests to /api could modify a page with a <code>POST</code> or <code>PATCH</code> request, without being authenticated."</p>
+        <h3>Versions affected</h3>
+        <p>Specific versions of Grav Core affected, including backward SemVer-ranges such as <code>1.1.x</code> and current SemVer-ranges such as <code>1.2.x</code> and specific versions such as <code>1.2.2</code>. Eg. "Core <code>v1.1.x</code>, discovered in <code>v1.1.5</code>."</p>
+        <h3>Solution</h3>
+        <p>How the vulnerability was fixed in code, with specific file-at-tag references, and what specific version afterwards has solved it, such as <code>1.2.2</code>. Eg. "Fixed in <a href="https://github.com/getgrav/grav/blob/1.1.4/system/src/Grav/Common/Page/Page.php#L94-L97">Grav/Common/Page/Page</a>, lines 94-97 at v1.1.4."</p>
+        <h3>Attribution</h3>
+        <p>Who reported the issue, who solved the issue, who coordinated the effort to solve the issue. Eg:</p>
+        <p>Reported by <a href="https://en.wikipedia.org/wiki/John_Doe">John Doe</a>, fixed by <a href="https://en.wikipedia.org/wiki/Placeholder_name#Computing">Foo</a>, <a href="https://en.wikipedia.org/wiki/Placeholder_name#Computing">Bar</a>, <a href="https://en.wikipedia.org/wiki/Placeholder_name#Computing">Alice</a>, and <a href="https://en.wikipedia.org/wiki/Placeholder_name#Computing">Bob</a>. Coordinated by the <a href="https://getgrav.org/about">core team</a>.</p>
+    </body>
+</html>

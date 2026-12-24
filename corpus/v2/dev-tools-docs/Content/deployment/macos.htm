@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Build and release a macOS app</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Build and release a macOS app</h1>
+        <p>This guide provides a step-by-step walkthrough of releasing a Flutter app to the <a href="https://developer.apple.com/app-store/submissions/">App Store</a>.</p>
+        <h2>Preliminaries</h2>
+        <p>Before beginning the process of releasing your app, ensure that it meets Apple's <a href="https://developer.apple.com/app-store/review/">App Review Guidelines</a>.</p>
+        <p>In order to publish your app to the App Store, you must first enroll in the <a href="https://developer.apple.com/programs/">Apple Developer Program</a>. You can read more about the various membership options in Apple's <a href="https://developer.apple.com/support/compare-memberships/">Choosing a Membership</a> guide.</p>
+        <h2>Register your app on App Store Connect</h2>
+        <p>Manage your app's life cycle on <a href="https://appstoreconnect.apple.com/">App Store Connect</a> (formerly iTunes Connect). You define your app name and description, add screenshots, set pricing, and manage releases to the App Store and TestFlight.</p>
+        <p>Registering your app involves two steps: registering a unique Bundle ID, and creating an application record on App Store Connect.</p>
+        <p>For a detailed overview of App Store Connect, see the <a href="https://developer.apple.com/support/app-store-connect/">App Store Connect</a> guide.</p>
+        <h3>Register a Bundle ID</h3>
+        <p>Every macOS application is associated with a Bundle ID, a unique identifier registered with Apple. To register a Bundle ID for your app, follow these steps:</p>
+        <ol>
+            <li>Open the <a href="https://developer.apple.com/account/resources/identifiers/list">App IDs</a> page of your developer account.</li>
+            <li>Click <b>+</b> to create a new Bundle ID.</li>
+            <li>Enter an app name, select <b>Explicit App ID</b>, and enter an ID.</li>
+            <li>Select the services your app uses, then click <b>Continue</b>.</li>
+            <li>On the next page, confirm the details and click <b>Register</b> to register your Bundle ID.</li>
+        </ol>
+        <h3>Create an application record on App Store Connect</h3>
+        <p>Register your app on App Store Connect:</p>
+        <ol>
+            <li>Open <a href="https://appstoreconnect.apple.com/">App Store Connect</a> in your browser.</li>
+            <li>On the App Store Connect landing page, click <b>My Apps</b>.</li>
+            <li>Click <b>+</b> in the top-left corner of the My Apps page, then select <b>New App</b>.</li>
+            <li>Fill in your app details in the form that appears. In the Platforms section, ensure that macOS is checked. Since Flutter does not currently support tvOS, leave that checkbox unchecked. Click <b>Create</b>.</li>
+            <li>Navigate to the application details for your app and select <b>App Information</b> from the sidebar.</li>
+            <li>In the General Information section, select the Bundle ID you registered in the preceding step.</li>
+        </ol>
+        <p>For a detailed overview, see <a href="https://help.apple.com/app-store-connect/#/dev2cd126805">Add an app to your account</a>.</p>
+        <h2>Review Xcode project settings</h2>
+        <p>This step covers reviewing the most important settings in the Xcode workspace. For detailed procedures and descriptions, see <a href="https://help.apple.com/xcode/mac/current/#/dev91fe7130a">Prepare for app distribution</a>.</p>
+        <p>Navigate to your target's settings in Xcode:</p>
+        <ol>
+            <li>In Xcode, open <code>Runner.xcworkspace</code> in your app's <code>macos</code> folder.</li>
+            <li>To view your app's settings, select the <b>Runner</b> project in the Xcode project navigator. Then, in the main view sidebar, select the <b>Runner</b> target.</li>
+            <li>Select the <b>General</b> tab.</li>
+        </ol>
+        <p>Verify the most important settings.</p>
+        <p>In the <b>Identity</b> section:</p>
+        <dl>
+            <dt><code>App Category</code></dt>
+            <dd>The app category under which your app will be listed on the Mac App Store. This cannot be none.</dd>
+            <dt><code>Bundle Identifier</code></dt>
+            <dd>The App ID you registered on App Store Connect.</dd>
+        </dl>
+        <p>In the <b>Deployment info</b> section:</p>
+        <dl>
+            <dt><code>Deployment Target</code></dt>
+            <dd>The minimum macOS version that your app supports. To check which versions of macOS that Flutter supports deploying to, check out Flutter's <a href="https://docs.flutter.dev/reference/supported-platforms">Supported deployment platforms</a>.</dd>
+        </dl>
+        <p>In the <b>Signing &amp; Capabilities</b> section:</p>
+        <dl>
+            <dt><code>Automatically manage signing</code></dt>
+            <dd>Whether Xcode should automatically manage app signing and provisioning. This is set <code>true</code> by default, which should be sufficient for most apps. For more complex scenarios, see the <a href="https://developer.apple.com/library/content/documentation/Security/Conceptual/CodeSigningGuide/Introduction/Introduction.html">Code Signing Guide</a>.</dd>
+            <dt><code>Team</code></dt>
+            <dd>Select the team associated with your registered Apple Developer account. If required, select <b>Add Account...</b>, then update this setting.</dd>
+        </dl>
+        <p>The <b>General</b> tab of your project settings should resemble the following:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Xcode Project Settings" /></p>
+        <p>For a detailed overview of app signing, see <a href="https://help.apple.com/xcode/mac/current/#/dev154b28f09">Create, export, and delete signing certificates</a>.</p>
+        <h2>Configuring the app's name, bundle identifier and copyright</h2>
+        <p>The configuration for the product identifiers are centralized in <code>macos/Runner/Configs/AppInfo.xcconfig</code>. For the app's name, set <code>PRODUCT_NAME</code>, for the copyright set <code>PRODUCT_COPYRIGHT</code>, and finally set <code>PRODUCT_BUNDLE_IDENTIFIER</code> for the app's bundle identifier.</p>
+        <h2>Updating the app's version number</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-default-version-number.flsnp" />
+        <p><code>version: 1.0.0+1</code></p>
+        <p>The version number is three numbers separated by dots, such as <code>1.0.0</code> in the example above, followed by an optional build number such as <code>1</code> in the example above, separated by a <code>+</code>.</p>
+        <p>Both the version and the build number can be overridden in Flutter's build by specifying <code>--build-name</code> and <code>--build-number</code>, respectively.</p>
+        <p>In macOS, <code>build-name</code> uses <code>CFBundleShortVersionString</code> while <code>build-number</code> uses <code>CFBundleVersion</code>. Read more about iOS versioning at <a href="https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html">Core Foundation Keys</a> on the Apple Developer's site.</p>
+        <h2>Add an app icon</h2>
+        <p>When a new Flutter app is created, a placeholder icon set is created. This step covers replacing these placeholder icons with your app's icons:</p>
+        <ol>
+            <li>Review the <a href="https://developer.apple.com/design/human-interface-guidelines/macos/icons-and-images/app-icon/">macOS App Icon</a> guidelines.</li>
+            <li>In the Xcode project navigator, select <code>Assets.xcassets</code> in the <code>Runner</code> folder. Update the placeholder icons with your own app icons.</li>
+            <li>Verify the icon has been replaced by running your app using <code>flutter run -d macos</code>.</li>
+        </ol>
+        <h2>Create a build archive with Xcode</h2>
+        <p>This step covers creating a build archive and uploading your build to App Store Connect using Xcode.</p>
+        <p>During development, you've been building, debugging, and testing with <i>debug</i> builds. When you're ready to ship your app to users on the App Store or TestFlight, you need to prepare a <i>release</i> build. At this point, you might consider <MadCap:xref href="obfuscate.htm">obfuscating your Dart code</MadCap:xref> to make it more difficult to reverse engineer. Obfuscating your code involves adding a couple flags to your build command.</p>
+        <p>In Xcode, configure the app version and build:</p>
+        <ol>
+            <li>Open <code>Runner.xcworkspace</code> in your app's <code>macos</code> folder. To do this from the command line, run the following command from the base directory of your application project.<pre class="language-console">open macos/Runner.xcworkspace</pre></li>
+            <li>Select <b>Runner</b> in the Xcode project navigator, then select the <b>Runner</b> target in the settings view sidebar.</li>
+            <li>In the Identity section, update the <b>Version</b> to the user-facing version number you wish to publish.</li>
+            <li>In the Identity section, update the <b>Build</b> identifier to a unique build number used to track this build on App Store Connect. Each upload requires a unique build number.</li>
+        </ol>
+        <p>Finally, create a build archive and upload it to App Store Connect:</p>
+        <ol>
+            <li>Create a release Archive of your application. From the base directory of your application project, run the following.<pre class="language-console">flutter build macos</pre></li>
+            <li>Open Xcode and select <b>Product &gt; Archive</b> to open the archive created in the previous step.</li>
+            <li>Click the <b>Validate App</b> button. If any issues are reported, address them and produce another build. You can reuse the same build ID until you upload an archive.</li>
+            <li>After the archive has been successfully validated, click <b>Distribute App</b>. You can follow the status of your build in the Activities tab of your app's details page on <a href="https://appstoreconnect.apple.com/">App Store Connect</a>.</li>
+        </ol>
+        <p>You should receive an email within 30 minutes notifying you that your build has been validated and is available to release to testers on TestFlight. At this point you can choose whether to release on TestFlight, or go ahead and release your app to the App Store.</p>
+        <p>For more details, see <a href="https://help.apple.com/xcode/mac/current/#/dev442d7f2ca">Upload an app to App Store Connect</a>.</p>
+        <h2>Create a build archive with Codemagic CLI tools</h2>
+        <p>This step covers creating a build archive and uploading your build to App Store Connect using Flutter build commands and <a href="https://github.com/codemagic-ci-cd/cli-tools">Codemagic CLI Tools</a> executed in a terminal in the Flutter project directory.</p>
+        <ol>
+            <li><p>Install the Codemagic CLI tools:</p> <pre class="language-bash">pip3 install codemagic-cli-tools</pre></li>
+            <li><p>You'll need to generate an <a href="https://appstoreconnect.apple.com/access/api">App Store Connect API Key</a> with App Manager access to automate operations with App Store Connect. To make subsequent commands more concise, set the following environment variables from the new key: issuer id, key id, and API key file.</p> <pre class="language-bash">export APP_STORE_CONNECT_ISSUER_ID=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+export APP_STORE_CONNECT_KEY_IDENTIFIER=ABC1234567
+export APP_STORE_CONNECT_PRIVATE_KEY=`cat /path/to/api/key/AuthKey_XXXYYYZZZ.p8`</pre></li>
+            <li><p>You need to export or create a Mac App Distribution and a Mac Installer Distribution certificate to perform code signing and package a build archive.</p> <p>If you have existing <a href="https://developer.apple.com/account/resources/certificates/list">certificates</a>, you can export the private keys by executing the following command for each certificate:</p> <pre class="language-bash">openssl pkcs12 -in &lt;certificate_name&gt;.p12 -nodes -nocerts | openssl rsa -out cert_key</pre> <p>Or you can create a new private key by executing the following command:</p> <pre class="language-bash">ssh-keygen -t rsa -b 2048 -m PEM -f cert_key -q -N ""</pre> <p>Later, you can have CLI tools automatically create a new Mac App Distribution and Mac Installer Distribution certificate. You can use the same private key for each new certificate.</p></li>
+            <li><p>Fetch the code signing files from App Store Connect:</p> <pre class="language-bash">app-store-connect fetch-signing-files YOUR.APP.BUNDLE_ID \
+    --platform MAC_OS \
+    --type MAC_APP_STORE \
+    --certificate-key=@file:/path/to/cert_key \
+    --create</pre> <p>Where <code>cert_key</code> is either your exported Mac App Distribution certificate private key or a new private key which automatically generates a new certificate.</p></li>
+            <li><p>If you do not have a Mac Installer Distribution certificate, you can create a new certificate by executing the following:</p> <pre class="language-bash">app-store-connect certificates create \
+    --type MAC_INSTALLER_DISTRIBUTION \
+    --certificate-key=@file:/path/to/cert_key \
+    --save</pre> <p>Use <code>cert_key</code> of the private key you created earlier.</p></li>
+            <li><p>Fetch the Mac Installer Distribution certificates:</p> <pre class="language-bash">app-store-connect certificates list \
+    --type MAC_INSTALLER_DISTRIBUTION \
+    --certificate-key=@file:/path/to/cert_key \
+    --save</pre></li>
+            <li><p>Set up a new temporary keychain to be used for code signing:</p> <pre class="language-bash">keychain initialize</pre> <p class="note"><b>Restore Login Keychain!</b></p><p class="note">After running <code>keychain initialize</code> you <b>must</b> run the following:<br /></p><p class="note"><code>keychain use-login</code></p><p class="note">This sets your login keychain as the default to avoid potential authentication issues with apps on your machine.</p></li>
+            <li><p>Now add the fetched certificates to your keychain:</p> <pre class="language-bash">keychain add-certificates</pre></li>
+            <li><p>Update the Xcode project settings to use fetched code signing profiles:</p> <pre class="language-bash">xcode-project use-profiles</pre></li>
+            <li><p>Install Flutter dependencies:</p> <pre class="language-bash">flutter packages pub get</pre></li>
+            <li><p>Install CocoaPods dependencies:</p> <pre class="language-bash">find . -name "Podfile" -execdir pod install \;</pre></li>
+            <li><p>Build the Flutter macOS project:</p> <pre class="language-bash">flutter build macos --release</pre></li>
+            <li><p>Package the app:</p> <pre class="language-bash">APP_NAME=$(find $(pwd) -name "*.app")
+PACKAGE_NAME=$(basename "$APP_NAME" .app).pkg
+xcrun productbuild --component "$APP_NAME" /Applications/ unsigned.pkg
+
+INSTALLER_CERT_NAME=$(keychain list-certificates \
+          | jq '[.[]
+            | select(.common_name
+            | contains("Mac Developer Installer"))
+            | .common_name][0]' \
+          | xargs)
+xcrun productsign --sign "$INSTALLER_CERT_NAME" unsigned.pkg "$PACKAGE_NAME"
+rm -f unsigned.pkg</pre></li>
+            <li><p>Publish the packaged app to App Store Connect:</p> <pre class="language-bash">app-store-connect publish \
+    --path "$PACKAGE_NAME"</pre></li>
+            <li><p>As mentioned earlier, don't forget to set your login keychain as the default to avoid authentication issues with apps on your machine:</p> <pre class="language-bash">keychain use-login</pre></li>
+        </ol>
+        <h2>Release your app on TestFlight</h2>
+        <p><a href="https://developer.apple.com/testflight/">TestFlight</a> allows developers to push their apps to internal and external testers. This optional step covers releasing your build on TestFlight.</p>
+        <ol>
+            <li>Navigate to the TestFlight tab of your app's application details page on <a href="https://appstoreconnect.apple.com/">App Store Connect</a>.</li>
+            <li>Select <b>Internal Testing</b> in the sidebar.</li>
+            <li>Select the build to publish to testers, then click <b>Save</b>.</li>
+            <li>Add the email addresses of any internal testers. You can add additional internal users in the <b>Users and Roles</b> page of App Store Connect, available from the dropdown menu at the top of the page.</li>
+        </ol>
+        <h2>Distribute to registered devices</h2>
+        <p>See <a href="https://help.apple.com/xcode/mac/current/#/dev295cc0fae">distribution guide</a> to prepare an archive for distribution to designated Mac computers.</p>
+        <h2>Release your app to the App Store</h2>
+        <p>When you're ready to release your app to the world, follow these steps to submit your app for review and release to the App Store:</p>
+        <ol>
+            <li>Select <b>Pricing and Availability</b> from the sidebar of your app's application details page on <a href="https://appstoreconnect.apple.com/">App Store Connect</a> and complete the required information.</li>
+            <li>Select the status from the sidebar. If this is the first release of this app, its status is <b>1.0 Prepare for Submission</b>. Complete all required fields.</li>
+            <li>Click <b>Submit for Review</b>.</li>
+        </ol>
+        <p>Apple notifies you when their app review process is complete. Your app is released according to the instructions you specified in the <b>Version Release</b> section.</p>
+        <p>For more details, see <a href="https://help.apple.com/xcode/mac/current/#/dev067853c94">Distribute an app through the App Store</a>.</p>
+        <h2>Troubleshooting</h2>
+        <p>The <a href="https://help.apple.com/xcode/mac/current/#/dev8b4250b57">Distribute your app</a> guide provides a detailed overview of the process of releasing an app to the App Store.</p>
+        <h2>Additional resources</h2>
+        <p>To learn how to package and distribute your Flutter desktop app for macOS the open source way, without using a paid Apple developer account, check out the step-by-step <a href="https://medium.com/@fluttergems/packaging-and-distributing-flutter-desktop-apps-the-missing-guide-part-1-macos-b36438269285">macOS packaging guide</a>.</p>
+    </body>
+</html>

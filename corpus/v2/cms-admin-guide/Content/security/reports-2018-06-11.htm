@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Grav Admin: Moderately Critical, Access Bypass, ADMIN-2018-001</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Grav Admin: Moderately Critical, Access Bypass, ADMIN-2018-001</h1>
+        <ul>
+            <li>ID: ADMIN-2018-001</li>
+            <li>Project: Grav Admin plugin</li>
+            <li>Date: 11-07-2018</li>
+            <li>Risk-level: Moderately Critical</li>
+        </ul>
+        <p>Admin tasks a have low level of access-specificity, DirectInstall especially should be allowed only by super-administrators.</p>
+        <h3>Advisory</h3>
+        <p>Upgrade to v1.8.6 of the Admin-plugin. The vulnerability is more pertinant to sites with multiple or many users, less so for few or single users.</p>
+        <h3>Description</h3>
+        <p>Certain tasks within the Admin-plugin interface were exposed to lower-level, registered, users. This allows users without the <code>admin.login</code> permissions to update the newsfeed, check for updates via GPM, process notifications, and reinstall packages. Users without <code>admin.pages</code> permissions could process Markdown, delete media, or change language. Users without the <code>admin.super</code> permissions, who can do all of this, could also perform direct installations via uploaded packages.</p>
+        <p>Users capable of performing low-level POST requests, with authenticated access to the Admin-plugin interface, could execute any of these tasks. Whilst the majority are not critical, especially direct installations would allow remote code execution.</p>
+        <h3>Versions affected</h3>
+        <p>Versions prior to 1.8.6 of the Admin-plugin are affected, discovered in 1.8.5.</p>
+        <h3>Solution</h3>
+        <p>Fixed in <a href="https://github.com/getgrav/grav-plugin-admin/blob/e87217a2426864669cc63740620f5bd702860874/classes/admincontroller.php">Admin/Classes/AdminController</a>, lines 879-882, 931-934, 981-984, 1024-1027, 1236-1244, 1873-1875, 2202-2205, 2231-2280 at <a href="https://github.com/getgrav/grav-plugin-admin/commit/e87217a2426864669cc63740620f5bd702860874">Jul 11, 2018, 11:30 PM GMT+2</a>.</p>
+        <h3>Attribution</h3>
+        <p>Reported by <a href="https://github.com/cure53-alex">cure53-alex</a>, fixed by <a href="https://github.com/rhukster">Andy Miller</a>.</p>
+    </body>
+</html>

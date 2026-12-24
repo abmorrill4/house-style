@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Create scheduled quality inspections</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Create scheduled quality inspections</h1>
+        <p>This article explains how to set up and use quality inspections that are created automatically and scheduled to run at regular intervals using job queue entries.</p>
+        <p>Scheduled inspections enable proactive quality management. They automatically generate quality inspections based on time intervals, rather than business transactions. Using a scheduled inspection approach is ideal for:</p>
+        <ul>
+            <li>Routine inspections that involve regular sampling of your in-stock inventory.</li>
+            <li>Shelf life monitoring where you periodically inspect items that are approaching expiration.</li>
+            <li>Environmental compliance inspections to meet time-based requirements.</li>
+            <li>Statistical quality control through systematic sampling programs.</li>
+            <li>Preventive quality assurance supported by proactive inspection schedules.</li>
+        </ul>
+        <h2>Understand scheduled inspections</h2>
+        <p>The following table illustrates the differences between scheduled and transaction-based inspections.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Transaction-Based</th>
+                    <th>Scheduled</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Trigger</td>
+                    <td>Business transactions (receipts, output)</td>
+                    <td>Time intervals</td>
+                </tr>
+                <tr>
+                    <td>Frequency</td>
+                    <td>Event-driven</td>
+                    <td>Regular intervals</td>
+                </tr>
+                <tr>
+                    <td>Purpose</td>
+                    <td>Process validation</td>
+                    <td>Proactive monitoring</td>
+                </tr>
+                <tr>
+                    <td>Coverage</td>
+                    <td>All processed items</td>
+                    <td>Sampled items</td>
+                </tr>
+                <tr>
+                    <td>Resource Planning</td>
+                    <td>Reactive</td>
+                    <td>Predictable</td>
+                </tr>
+            </tbody>
+        </table>
+        <h2>Set up scheduled inspections</h2>
+        <p>The following sections provide high-level steps to set up scheduled inspections.</p>
+        <h3>Configure quality templates</h3>
+        <p>Create templates specifically for scheduled inspections. The following are a few suggestions for things to think about when you do:</p>
+        <ul>
+            <li>For efficiency, use as simple a set of measurements as you can.</li>
+            <li>Focus on critical quality parameters.</li>
+            <li>Streamline the settings for regular runs.</li>
+        </ul>
+        <p>To learn more about quality inspection templates, go to <a href="https://learn.microsoft.com/dynamics365/business-central/qms-quality-templates">Create quality inspection templates</a>.</p>
+        <h3>Create inspection generation rules and set up a job queue entry</h3>
+        <p>Configure rules specifically for time-based inspection creation.</p>
+        <p>Scheduled processing uses any rule in the schedule group that isn't <b>Disabled</b>. The <b>Manual only</b> and <b>Automatic only</b> values control source actions and automatic triggers, but they don't exclude a rule from scheduled processing.</p>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Inspection Generation Rules</b>, and then choose the related link.</li>
+            <li>Create a new inspection generation rule for scheduled inspections.</li>
+            <li>Choose the <b>Schedule Group</b> field. You're prompted to create a job queue, followed by an option to view it. The next section describes the job queue settings.</li>
+        </ol>
+        <h3>Configure a job queue entry</h3>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Job queue entries</b>, and then choose the related link.</li>
+            <li>In the <b>Object Type to Run</b> field, choose <b>Report</b>.</li>
+            <li>In the <b>Object ID to Run</b> field, enter <b>20412</b>.</li>
+            <li>In the <b>Maximum No. of Attempts to Run</b> field, specify a number of retry attempts for failures.</li>
+            <li>In the <b>Rerun Delay (sec.)</b> field, specify how long to wait between retry attempts.</li>
+            <li>In the <b>Earliest Start Date/Time</b> field, specify when to begin scheduled inspections.</li>
+            <li>To schedule the job queue entry to run on a specific day of the week, on the <b>Recurrence</b> FastTab, turn on the relevant <b>Run on</b> weekday toggle. <ol><li>In the <b>Starting Time</b> field, specify the time of day to start the recurring job.</li><li>In the <b>Ending Time</b> field, specify the time of day to stop the recurring job.</li></ol></li>
+            <li>Select <b>Set Status to Ready</b> to enable the job queue entry.</li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/qms-manual-test-creation">Work with quality inspections</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-quality-templates">Creating Quality Inspection Templates</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-test-generation-rules">Setting Up Inspection Generation Rules</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-setup">Quality Management Setup and Configuration</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/qms-overview">Quality Management Overview</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Introduction</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Introduction</h1>
+        <p>The <b>Administration Panel</b> plugin for <a href="https://github.com/getgrav/grav">Grav</a> is a web GUI (graphical user interface) that provides a convenient way to configure Grav and easily create and modify pages. This will remain a totally optional plugin, and is not in any way required or needed to use Grav effectively. In fact, the admin interface provides an intentionally limited view to ensure it remains easy to use and not overwhelming. Power users will still prefer to work with the configuration files directly.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <h3>Features</h3>
+        <ul>
+            <li>User login with automatic password hashing</li>
+            <li>Forgot password functionality</li>
+            <li>Logged-in-user management</li>
+            <li>One click Grav core updates</li>
+            <li>Dashboard with maintenance status, site activity and latest page updates</li>
+            <li>Ajax-powered backup capability</li>
+            <li>Ajax-powered clear-cache capability</li>
+            <li>System configuration management</li>
+            <li>Site configuration management</li>
+            <li>Normal and Expert modes which allow editing via forms or YAML</li>
+            <li>Page listing with filtering and search</li>
+            <li>Page creation, editing, moving, copying, and deleting</li>
+            <li>Powerful syntax highlighting code editor with instant Grav-powered preview</li>
+            <li>Editor features, hot keys, toolbar, and distraction-free fullscreen mode</li>
+            <li>Drag-n-drop upload of page media files including drag-n-drop placement in the editor</li>
+            <li>One click theme and plugin updates</li>
+            <li>Plugin manager that allows listing and configuration of installed plugins</li>
+            <li>Theme manager that allows listing and configuration of installed themes</li>
+            <li>GPM-powered installation of new plugins and themes</li>
+            <li>ACL for admin users access to features</li>
+        </ul>
+        <h3>Support</h3>
+        <p>The Adminstration Panel is quite an ambitious plugin with lots of functionality that will give you a lot of power and flexibility when building out your Grav sites. So if you have any questions, problems, suggestions or find one of those rare bugs in it, please use one of the following ways to get support from us.</p>
+        <p>For <b>live chatting</b>, please use the <a href="https://chat.getgrav.org">Discord Chat Server</a> for discussions related to the admin plugin.</p>
+        <p>For <b>bugs, features, improvements</b>, please ensure you <a href="https://github.com/getgrav/grav-plugin-admin">create issues in the admin plugin GitHub repository</a>.</p>
+        <h3>Installation</h3>
+        <p>First ensure you are running the latest Grav version, <b>&lt;&lt; grav_version &gt;&gt; or later</b>. This is required for the admin plugin to run properly. Check for and upgrade to new Grav versions like this (<code>-f</code> forces a refresh of the GPM index):</p>
+        <pre class="language-bash">bin/gpm version -f
+bin/gpm selfupgrade</pre>
+        <p>The admin plugin actually requires the help of 3 other plugins, so to get the <b>admin</b> plugin to work you first need to install the <b>login</b>, <b>forms</b>, and <b>email</b> plugins. These are available via GPM, and because the plugin has dependencies you just need to proceed and install the admin plugin, and agree when prompted to install the others:</p>
+        <pre class="language-bash">bin/gpm install admin</pre>
+        <p>You can also <MadCap:xref href="faq.htm">install the plugin manually</MadCap:xref> if you are unable to use GPM on your system.</p>
+        <h3>Creating a User</h3>
+        <p>With the latest version of the Admin, you will be prompted to create an admin user account when you point your browser to your site. You must complete this step to ensure straight away a valid admin user is under your control.</p>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Simply fill out the form and click the <code>Create User</code> button.</p>
+        <p>The user information is stored in the <code>user/accounts/</code> folder of your Grav installation. You can edit the values manually or via the Admin plugin itself. You can also create new users manually or via the <code>bin/plugin login newuser</code> CLI command. More information is contained in the <MadCap:xref href="faq.htm">Admin FAQ</MadCap:xref>.</p>
+        <h3>Username and Password Complexity</h3>
+        <p>Regex patterns for usernames and passwords are defined in <code>system/config/system.yaml</code>.</p>
+        <p>The default pattern for users (<code>system.username_regex</code>) is only lowercase characters, digits, dashes, and underscores. Usernames must be between 3 - 16 characters in length.</p>
+        <p>The default pattern for passwords (<code>system.pwd_regex</code>) is a minimum of eight (8) characters, with at least one number, one uppercase, and one lowercase letter.</p>
+        <h3>Usage</h3>
+        <p>By default, you can access the admin by pointing your browser to <code>http://my-site.example/admin</code>. You can simply log in with the <code>username</code> and <code>password</code> set in the YAML file you configured earlier.</p>
+        <blockquote><p>After logging in, your <b>plaintext password</b> will be removed and replaced by an <b>encrypted</b> one.</p></blockquote>
+    </body>
+</html>

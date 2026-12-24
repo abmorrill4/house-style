@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Set up or change the chart of accounts</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Set up or change the chart of accounts</h1>
+        <p>The chart of accounts (COA) shows the ledger accounts that store your financial data. <MadCap:variable name="General.ProductName" /> includes a standard COA that's ready to support your business. You can, however, change the default accounts, and you can add new accounts.<br /><br /></p>
+        <h2>Add or change accounts</h2>
+        <p>From the COA, you can open each general ledger (G/L) account and add or change settings. Hover over a field to read a short description.</p>
+        <p>If necessary, you can use more than one line for a general ledger account name. On the <b>G/L Account Card</b> page, in the <b>Account</b> group, choose <b>Extended Texts</b>, and then fill in one or more lines with the account name and copied text.</p>
+        <p>For accounts of the <b>Total</b> account type, you must fill in the <b>Totaling</b> field. For <b>End-Total</b> accounts, this field is filled in automatically by the Indent function. After you set up the accounts, choose the <b>Process</b> action, then choose <b>Indent Chart of Accounts</b>.</p>
+        <p class="important">If you entered definitions in the <b>Totaling</b> fields for <b>End-Total</b> accounts before using the indent function, you must enter them again because the function overwrites the values in all <b>End-Total</b> fields.</p>
+        <h2>Delete accounts</h2>
+        <p>You can delete a general ledger account. However, before you delete it, the following conditions must be true:</p>
+        <ul>
+            <li>The balance on the account must be zero.</li>
+            <li>The <b>Allow G/L Acc. Deletion Before</b> field must be set on the <b>General Ledger Setup</b> page, and the account must not have ledger entries on or after that date.</li>
+            <li>If the <b>Check G/L Account Usage</b> field on the <b>General Ledger Setup</b> page is selected, the account must not be used in any posting groups or posting setup.</li>
+        </ul>
+        <p><MadCap:variable name="General.ProductName" /> prevents you from deleting a general ledger account that stores data that is needed in the chart of accounts.</p>
+        <p>You can also specify when to allow people to delete accounts. On the <b>General Ledger Setup</b> page, the <b>Block Deletion of G/L Accounts</b> toggle works together with the date in the <b>Check G/L Acc. Deletion After</b> field to act as an extra validation. If you turn on the <b>Block Deletion of G/L Accounts</b> toggle, you can't delete G/L accounts with ledger entries after the date in the <b>Check G/L Acc. Deletion After</b> field. To delete such an account, someone with access to the <b>General Ledger Setup</b> page must turn off the <b>Block Deletion of G/L Accounts</b> toggle.</p>
+        <p>Turning on the <b>Block Deletion of G/L Accounts</b> field is often a best practice, as is setting the date in the <b>Check G/L Acc. Deletion After</b> field, for example, to the date through which regulations require you to store finance data.</p>
+        <h3>Video guidance</h3>
+        <p>This video shows how to specify whether, and when, people can delete G/L accounts.</p>
+        <h2>Learning path: Set up the chart of accounts in Dynamics 365 Business Central</h2>
+        <p>Want to learn how to set up the chart of accounts in <MadCap:variable name="General.ProductName" />? Then start on the following learning path <a href="https://learn.microsoft.com/training/modules/chart-accounts-dynamics-365-business-central">Set up the chart of accounts in Dynamics 365 Business Central</a>.</p>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/finance-general-ledger">The General Ledger and the Chart of Accounts</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bank-manage-bank-accounts">Reconciling Bank Accounts</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-dimensions">Work with Dimensions</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/across-import-data-configuration-packages">Importing Data from Other Finance Systems</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/bi-how-work-account-schedule">Work with Financial Reports</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-product">Work with <MadCap:variable name="General.ProductName" /></a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/LocalFunctionality/France/how-to-close-income-statement-accounts">Close Income Statement Accounts in the French Version</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/LocalFunctionality/Australia/how-to-print-income-statements">Print Income Statements in the Australian Version</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/LocalFunctionality/NewZealand/how-to-print-income-statements">Print Income Statements in the New Zealand Version</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/LocalFunctionality/Spain/how-to-set-up-and-close-income-statement-balances">Set Up and Close Income Statement Balances in the Spanish Version</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/LocalFunctionality/Spain/how-to-indent-and-validate-chart-of-accounts">Indent and Validate the Chart of Accounts in the Spanish Version</a></p>
+        <h2>Start a <a href="https://go.microsoft.com/fwlink/?linkid=847861">free trial!</a></h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

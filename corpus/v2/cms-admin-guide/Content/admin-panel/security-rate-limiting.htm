@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flood Protection</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flood Protection</h1>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>Brute force attacks are a popular choice for website intruders. It could come in the form of someone you know trying to guess your password over and over until they are finally successful or a bot flooding your site with login attempts until eventually the password has been discovered.</p>
+        <p>Grav's flood protection (also known as rate limiting) feature makes these kinds of attacks exceptionally difficult. It allows you to set a number of failed login attempts within a specific amount of time before the account gets temporarily locked out. Additionally, you can restrict the amount of password reset requests applied to accounts before locking this feature out.</p>
+        <h2>What You'll Need</h2>
+        <p>This feature is managed through the <a href="https://github.com/getgrav/grav-plugin-login"><b>Login</b> plugin</a>, which should already be installed and enabled if you're using Admin Panel.</p>
+        <h2>How to Set it Up</h2>
+        <p><img src="../Resources/Images/screenshot.png" /></p>
+        <p>The settings for Grav's flood protection are found in the Login plugin. Simply navigate to <b>Admin &gt; Plugins &gt; Login</b> and select the <b>Security</b> tab.</p>
+        <p>Here, you can set the following:</p>
+        <ul>
+            <li>Maximum number of password resets before lockout</li>
+            <li>Password reset maximum interval</li>
+            <li>Maximum failed logins before lockout</li>
+            <li>Maximum failed logins interval</li>
+        </ul>
+        <p>This will enable you to determine how many failed password resets or logins are allowed in a set amount of time before lockout occurs. This log out is temporary and lasts as long as your set interval.</p>
+    </body>
+</html>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Server-side</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Server-side</h1>
+        <p>Protecting your Grav-installation server-side consists of using sensible options for your server and PHP. This guide does not cover settings for the server you run Grav on, nor ideal conditions, but rather highlights some tips and best practices in securing Grav or links to resources which detail how to secure the server. <b>This is relevant for a production-server, not local development, and not recommended for novice users!</b></p>
+        <h2>Grav and default configuration</h2>
+        <p>For Grav, you should always use an up-to-date directory-specific configuration relevant to your server. These are found in the <a href="https://github.com/getgrav/grav/tree/develop/webserver-configs">GitHub repository</a>. Further, periodically update your installation of Grav as new security-patches are implemented in new versions - for details consult the <a href="https://github.com/getgrav/grav/blob/develop/CHANGELOG.md">CHANGELOG</a>.</p>
+        <h2>PHP configuration</h2>
+        <p>Before meddling with PHP's configuration, be aware that most shared hosts that you rent hosting-space from will likely already have set up sensible, secure defaults. Also, in most cases they do not allow you to edit this yourself. Before disabling or changing any configuration, you should familiarize yourself with Grav's <a href="https://github.com/getgrav/grav/blob/develop/composer.json">requirements, including PHP-extensions</a> and how changes will affect them.</p>
+        <p>Generally, PHP's configuration is changed through <code>php.ini</code>. You can find the location of this file from the command-line with the <code>php --ini</code>-command, or if you do not have access to direct commands, create a file named <code>phpinfo.php</code> in your webservers public root folder that contains <code>&lt;?php phpinfo(); ?&gt;</code> and open it with your browser. The path will be listed under "Loaded Configuration File". Once located, delete the <code>phpinfo.php</code>-file.</p>
+        <p>Some general recommendations:</p>
+        <ul>
+            <li><b>Always keep your PHP-version up to date</b>: Use a <a href="https://php.net/supported-versions.php">supported version</a> of PHP, preferably one that is in active, stable development. For instance, PHP 5.6 and PHP 7.0 will only have security-fixes implemented until December 2018, whilst PHP 7.1 remains in active development alongside PHP 7.2.</li>
+            <li>Consider disabling the display of errors and PHP-version publicly: <a href="https://docs.php.earth/security/intro/#php-configuration">PHP.earth article</a>.</li>
+            <li>Use a separate user with restricted permissions to execute PHP for Grav: <a href="https://learn.getgrav.org/troubleshooting/permissions">Permissions in Docs</a>.</li>
+            <li>Use Suhosin for <a href="https://suhosin.org/stories/feature-list.html">advanced protection of PHP</a>.</li>
+        </ul>
+        <h2>Webserver configuration</h2>
+        <p>Common webserver, or HTTP server software includes Nginx and Apache, as well as more modern alternatives such as LiteSpeed or CaddyServer. The aforementioned <a href="https://github.com/getgrav/grav/tree/develop/webserver-configs">webserver configurations</a> include necessary defaults for Grav, but you can further secure the webserver through its configuration. Some relevant resources:</p>
+        <ul>
+            <li><a href="https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-on-ubuntu-14-04">How To Secure Nginx</a> on DigitalOcean, and <a href="https://www.cyberciti.biz/tips/linux-unix-bsd-nginx-webserver-security.html">Nginx WebServer Best Security Practices</a> on nixCraft.</li>
+            <li><a href="https://geekflare.com/apache-web-server-hardening-security/">Apache Web Server Hardening &amp; Security Guide</a> on Geek Flare, and <a href="https://www.tecmint.com/apache-security-tips/">Apache Web Server Security and Hardening Tips</a> on Tecmint.</li>
+            <li><a href="https://bobcares.com/blog/ways-of-improving-security-in-litespeed/">Ways of improving security in Litespeed</a> on Bobcares.</li>
+        </ul>
+        <h2>Server configuration</h2>
+        <p>You should <b>always keep your Operating System (OS) up to date</b>. OS' are vulnerable to exploits and intrusions, even more so than PHP, and should be updated as frequently as possible. Also, you should <b>always keep other software up to date</b>: Your installation is never just OS, PHP, and Grav. Other software packages are also risk-factors, and should be updated frequently.</p>
+        <p>To protect your users' connection to your site, you should enable and enforce <a href="https://docs.php.earth/security/ssl/">HTTPS with a SSL-certificate</a>. This ensures that all communication between the server and browser remains private and encrypted. Free certificates and services are available through for example <a href="https://letsencrypt.org/about/">Let's Encrypt</a> or <a href="https://www.cloudflare.com/ssl/">CloudFlare</a>.</p>
+        <p>If your server runs on Linux, enable <a href="https://selinuxproject.org/page/Main_Page">Security Enhanced Linux</a>. SELinux is typically enabled by default, and <a href="http://www.computerworld.com/article/2717423/security/why-selinux-is-more-work--but-well-worth-the-trouble.html">well worth the trouble</a> to have. Some more recommendations for SysAdmins are available on <a href="https://www.cyberciti.biz/tips/php-security-best-practices-tutorial.html">nixCraft</a>.</p>
+    </body>
+</html>

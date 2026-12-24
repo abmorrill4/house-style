@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Pages</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Pages</h1>
+        <p>In Grav-speak, <b>Pages</b> are the fundamental building blocks of your site. They are how you write content and provide navigation in the Grav system.</p>
+        <p>Combining content and navigation ensures that the system is intuitive to use for even the most inexperienced of content authors. However, this system, in conjunction with powerful taxonomy capabilities, is still powerful enough to handle complex content requirements.</p>
+        <p>Grav natively supports <b>3 types of Pages</b> that allow you to create a rich selection of web content. Those types are:</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="Grav Page Types" /></p>
+        <h4>Regular Page</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Regular Page" /></p>
+        <p>A regular Page is generally a single page such as a <b>blog post</b>, <b>contact form</b>, <b>error page</b> etc. This is the most common type of page that you will create. By default a Page is considered a regular page unless you tell Grav otherwise.</p>
+        <p>When you download and install the <b>Core Grav</b> package, you are greeted by a standard page. We covered creating a simple regular Page in the <MadCap:xref href="../basics/basic-tutorial.htm">Basic Tutorial</MadCap:xref>.</p>
+        <h4>Listing Page</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Listing Page" /></p>
+        <p>This is an extension of a regular Page. This is a page that has a reference to a collection of pages.</p>
+        <p>The most straightforward approach to setting this up is to create <b>child-pages</b> below the Listing Page. An example of this would be a <b>blog listing page</b>, where you would display a summary list of blog posts that exist as child-pages.</p>
+        <p>There is also some configuration settings to <b>control the order</b> of the listing as well as a <b>limit on the number of items</b>, and whether or not <b>pagination</b> should be enabled.</p>
+        <p class="caution">A sample <b>Blog Skeleton</b> using a <b>Listing Page</b> can be found in the <a href="https://getgrav.org/downloads/skeletons">Grav Downloads</a>.</p>
+        <h4>Modular Page</h4>
+        <p><img src="../Resources/Images/screenshot.png" alt="Modular Page" /></p>
+        <p>A <b>Modular Page</b> is a special type of listing page because it builds a <b>single page</b> from its <b>child pages</b> or <b>modules</b>. This allows for the ability to build very complex <b>one-page layouts</b> from Modules. This is accomplished by constructing the <b>Modular Page</b> from multiple <b>Modules</b> found in the modular page's primary folder.</p>
+        <p class="caution">A sample <b>One-Page Skeleton</b> using a <b>Modular Page</b> can be found in the <a href="https://getgrav.org/downloads/skeletons">Grav Downloads</a>.</p>
+        <p>Each of these page types follows the same basic structure, so before we can get into the nitty-gritty of each type, we must explain how pages in Grav are constructed.</p>
+        <p class="caution">A Module, because it is intended to be part of another page, is inherently not a page you can reach directly via a URL. Because of this, all module pages are by default set as <b>non-routable</b>.</p>
+        <h2>Folders</h2>
+        <p>All content pages are located in the <code>/user/pages</code> folder. Each <b>Page</b> should be placed in its own folder.</p>
+        <p class="caution">Folder names should also be valid <b>slugs</b>. Slugs are entirely lowercase, with accented characters replaced by letters from the Latin alphabet and whitespace characters replaced by a dash or an underscore, to avoid being encoded.</p>
+        <p>Grav understands that any integer value followed by a period will be solely for ordering, and is removed internally in the system. For example, if you have a folder named <code>01.home</code>, Grav will treat this folder as <code>home</code>, but will ensure that with default ordering, it comes before <code>02.blog</code>.</p>
+        <pre>/user
+└── /pages
+    ├── /01.home
+    │   ├── /_header
+    │   ├── /_features
+    │   ├── /_body
+    ├── /02.blog
+    │   ├── /blog-item-1
+    │   ├── /blog-item-2
+    │   ├── /blog-item-3
+    │   ├── /blog-item-4
+    │   └── /blog-item-5
+    ├── /03.about-us
+    └── /error</pre>
+        <p>Your site must have an entry-point so that it knows where to go when you point your browser to the root of your site. For example if you were to enter <code>http://my-site.example</code> in your browser, by default Grav expects an alias <code>home/</code>, but you can override the home-location by changing the <code>home.alias</code> option in the <MadCap:xref href="../basics/grav-configuration.htm">Grav configuration file</MadCap:xref>.</p>
+        <p><b>Modules</b> are identified by an underscore (<code>_</code>) before the folder name. This is a special folder type that is intended to be used only with <b>modular content</b>. These are <b>not routable</b> and <b>not visible</b> in the navigation. An example of a modular page setup would be a folder such as <code>user/pages/01.home</code>. Home is configured as a <b>modular page</b> that would contain a collection of <b>modules</b>, and would be constructed from the <code>_header</code>, <code>_features</code>, and <code>_body</code> folders within the home folder.</p>
+        <p>The textual name of each folder defaults to the <i>slug</i> that the system uses as part of the URL. For example if you have a folder such as <code>/user/pages/02.blog</code>, the slug for this page would default to <code>blog</code>, and the full URL would be <code>http://my-site.example/blog</code>. A blog item page, located in <code>/user/pages/02.blog/blog-item-5</code> would be accessible via <code>http://my-site.example/blog/blog-item-5</code>.</p>
+        <p>If no number is provided as a prefix of the folder name, the page is considered to be <b>invisible</b>, and will not show up in the navigation. An example of this would be the <code>error</code> page in the above folder-structure.</p>
+        <p class="caution">This can actually be overridden in the page itself by setting the <MadCap:xref href="headers.htm">visible parameter</MadCap:xref> in the headers.</p>
+        <h2>Ordering</h2>
+        <p>When dealing with collections, there are several options available to control how folders are ordered. The most important option is set in the <code>content.order.by</code> of the page configuration settings. The options are:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>default</b></td>
+                    <td>The order is based on the file system, i.e. <code>01.home</code> before <code>02.advark</code></td>
+                </tr>
+                <tr>
+                    <td><b>title</b></td>
+                    <td>The order is based on the title as defined in each page</td>
+                </tr>
+                <tr>
+                    <td><b>basename</b></td>
+                    <td>The order is based on the alphabetic folder without numeric order</td>
+                </tr>
+                <tr>
+                    <td><b>date</b></td>
+                    <td>The order is based on the date as defined in each page</td>
+                </tr>
+                <tr>
+                    <td><b>modified</b></td>
+                    <td>The order is based on the modified timestamp of the page</td>
+                </tr>
+                <tr>
+                    <td><b>folder</b></td>
+                    <td>The order is based on the folder name with any numerical prefix, i.e. <code>01.</code>, removed</td>
+                </tr>
+                <tr>
+                    <td><b>header.x</b></td>
+                    <td>The order is based on any page header field. i.e. <code>header.taxonomy.year</code>. Also a default can be added via a pipe. i.e. `header.taxonomy.year</td>
+                </tr>
+                <tr>
+                    <td><b>manual</b></td>
+                    <td>The order is based on the <code>order_manual</code> variable</td>
+                </tr>
+                <tr>
+                    <td><b>random</b></td>
+                    <td>The order is randomized</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>You can specifically define a manual order by providing a list of options to the <code>content.order.custom</code> configuration setting. This will work in conjunction with the <code>content.order.by</code> because it first tries to order the pages manually, but any pages not specified in the manual order, will fall through and be ordered by the ordering provided.</p>
+        <p class="caution">You can override the <b>default behavior</b> for folder ordering and the direction in which the ordering occurs by setting the <code>pages.order.dir</code> and the <code>pages.order.by</code> options in the <MadCap:xref href="../basics/grav-configuration.htm">Grav system configuration file</MadCap:xref>.</p>
+        <h2>Page File</h2>
+        <p>Within the page-folder, we create the actual page-file. The filename should end with <code>.md</code> to indicate that it is a Markdown-formatted file. Technically, it is Markdown with YAML FrontMatter, which sounds impressive but really is not a big deal at all. We will cover the details of the file-structure soon.</p>
+        <p>The important thing to understand is the name of the file directly references the name of the theme's template file that will be used to render. The standard name for the main template file is <b>default</b>, so the file would be named <code>default.md</code>.</p>
+        <p>You can, of course, name your file whatever you like, for example: <code>document.md</code>, which would make Grav look for a template file in the theme that matches, such as the <b>document.html.twig</b> Twig-template.</p>
+        <p class="caution">This behavior can be overridden in the page by setting the <MadCap:xref href="headers.htm">template parameter</MadCap:xref> in the headers.</p>
+        <p>An example page file could look like this:</p>
+        <pre class="language-yaml">---
+title: Page Title
+taxonomy:
+    category: blog
+---</pre>
+        <pre class="language-markdown"># Page Title
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque porttitor eu
+felis sed ornare. Sed a mauris venenatis, pulvinar velit vel, dictum enim. Phasellus
+ac rutrum velit. **Nunc lorem** purus, hendrerit sit amet augue aliquet, iaculis
+ultricies nisl. Suspendisse tincidunt euismod risus, _quis feugiat_ arcu tincidunt
+eget. Nulla eros mi, commodo vel ipsum vel, aliquet congue odio. Class aptent taciti
+sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Pellentesque
+velit orci, laoreet at adipiscing eu, interdum quis nibh. Nunc a accumsan purus.</pre>
+        <p>The settings between the pair of <code>---</code> markers are known as the YAML FrontMatter, and it is comprised of basic YAML settings for the page.</p>
+        <p>In this example, we are explicitly setting the title, as well the taxonomy to <b>blog</b> so we can filter it later. The content after the second <code>---</code> is the actual content that will be compiled and rendered as HTML on your site. This is written in <MadCap:xref href="markdown.htm">Markdown</MadCap:xref>, which will be covered in detail in a future chapter. Just know that the <code>#</code>, <code>**</code>, and <code>_</code> markers translate to <b>heading 1</b>, <b>bold</b>, and <b>italics</b>, respectively.</p>
+        <p class="caution">Ensure you save your <code>.md</code> files as <code>UTF-8</code>-encoded files. This will ensure they work with language-specific special characters.</p>
+        <h3>Summary Size and Separator</h3>
+        <p>There is a setting in the <code>site.yaml</code> file that lets you define a default size (in characters) of the summary that can be used via <code>page.summary()</code> to display a summary or synopsis of the page. This is particularly useful for blogs where you want to have a listing that contains just summary information, and not the full page content.</p>
+        <p>By default, this value is <code>300</code> characters. You can override this in your <code>user/config/site.yaml</code> file, but an even more useful approach is to use the manual <b>summary separator</b> also known as the <b>summary delimiter</b>: <code>===</code>.</p>
+        <p>You need to ensure you put this in your content with blank lines <b>above</b> and <b>below</b>. For example:</p>
+        <pre class="language-markdown">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+consequat.
+
+===
+
+Duis aute irure dolor in reprehenderit in voluptate velit esse
+cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</pre>
+        <p>This will use the text above the separator when referenced by <code>page.summary()</code> and the full page content when referenced by <code>page.content()</code>.</p>
+        <p class="caution">When using <code>page.summary()</code>, the summary size setting will be used if the separator is not found in the page content.</p>
+        <h3>Finding other Pages</h3>
+        <p>Grav has a useful feature that allows you to find another page and perform actions on that page. This can be accomplished with the <code>find()</code>-method that simply takes the <b>route</b> and returns a new Page-object.</p>
+        <p>This allows you to perform a wide variety of functionality from any page on your Grav site. For example, you may want to provide a list of all current projects on a particular project detail page:</p>
+        <pre class="language-twig"># All Projects
+&lt;ul&gt;
+{% for p in pages.find('/projects').children if p != page %}
+&lt;li&gt;&lt;a href="{{ p.url|e }}"&gt;{{ p.title|e }}&lt;/a&gt;&lt;/li&gt;
+{% endfor %}
+&lt;/ul&gt;</pre>
+        <p class="caution">The <code>pages</code>-object is unavailable when <a href="https://learn.getgrav.org/content/headers#process">processing Twig directly in Markdown-content</a>. However, the <code>page</code>-object and its inherited <code>find()</code>-method is, so you could use <code>{% for p in page.find('/projects').children %}</code> as a replacement for the above. Note that the <b>pages</b> refers to all the Pages available to Grav, and <b>page</b> refers to a single, and often the current, Page.</p>
+        <p>In the next sections, we will continue to dig into the specifics of a page and page collections in detail.</p>
+        <h3>contentMeta</h3>
+        <p>Referencing pages and content is straightforward, but what about the content that doesn't get rendered on the front-end along with the rest of the page?</p>
+        <p>When Grav reads page content, it stores this content in cache. That way, the next time the page is rendered it doesn't have to read all the content from the <code>.md</code> file. Generally, this content is all rendered to the front-end. However, there are instances where having some additional data stored alongside the page in the cache is useful.</p>
+        <p>This is where <code>contentMeta()</code> comes in. We use ContentMeta in our <a href="https://github.com/getgrav/grav-plugin-shortcode-core">Shortcode</a>-plugin to <a href="https://github.com/getgrav/grav-plugin-shortcode-core#sections-from-other-pages">retrieve sections from other pages</a> using shortcodes. For example:</p>
+        <pre class="language-twig">&lt;div id="author"&gt;{{ page.find('/my/custom/page').contentMeta.shortcodeMeta.shortcode.section.author|e }}&lt;/div&gt;</pre>
+        <p>We used this in Shortcode Core to store CSS and JS assets that the shortcode on the page requires, however this feature can be used to store just about any data structure you need.</p>
+    </body>
+</html>

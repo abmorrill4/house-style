@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Convert service contracts after a VAT rate change</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Convert service contracts after a VAT rate change</h1>
+        <p>Because the VAT rate change tool can't convert service contracts, these contracts must be converted manually. This article describes several alternative methods that you can use for service contract conversion.</p>
+        <p class="note">This article provides a high-level workflow.</p>
+        <p>The following procedure describes how to correct an invoice for a prepaid service contract that has been created a year in advance.</p>
+        <p class="note">For this example, you must change your work date to 01.01.2017.</p>
+        <h2>Correct an invoice for a prepaid service contract</h2>
+        <ol>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Service Contracts</b>, and then choose the related link.</li>
+            <li>Choose <b>New</b>.</li>
+            <li>Create a prepaid service contract for customer <b>20000</b>. Set <b>Starting Date</b> to <b>01.01.2017</b> and <b>Invoice Period</b> to <b>Year</b>.</li>
+            <li>To sign the contract, choose the <b>Sign Contract</b> action.</li>
+            <li>Choose <b>Create Service Invoice</b>.</li>
+            <li>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>Service Invoices</b>, and then choose the related link.</li>
+            <li>Open and post the service invoice.</li>
+        </ol>
+        <p class="note">Changing the unposted invoice doesn't update the service ledger entries that were created with it. VAT entries, however, are created when the invoice is posted. You can change the general product posting group and VAT product posting group on the unposted invoice, but those changes don't update the existing service ledger entries.</p>
+        <h3>Set up a VAT difference correction</h3>
+        <p>The following steps prepare the setup for a credit memo that includes only the VAT difference for the already invoiced period starting on <b>01.07.2017</b>. You must still create and post the credit memo. This type of correction affects financial entries but doesn't recreate the original service ledger entries.</p>
+        <ol>
+            <li>Create a new general ledger account for the VAT difference. This account is used for direct posting of the VAT correction.</li>
+            <li>Add a new line to the VAT posting setup.</li>
+        </ol>
+        <h2>Create contract expiration dates in contract lines</h2>
+        <p>The following procedure describes how to create new contracts by working with contract expiration dates in service contract lines.</p>
+        <ol>
+            <li>On the <b>Service Contract</b> page, set the contract expiration date to <b>30.06.2017</b>.</li>
+            <li>Choose the <b>Create Service Credit Memo</b> action to create a credit memo for July 2017 to December 2017.</li>
+            <li>Because the contract has expired, create a new contract for July 1, 2017 to December 31, 2017 with the new VAT rate.</li>
+        </ol>
+        <h3>Create a new credit memo</h3>
+        <p>The following procedure describes how to create a credit memo using <b>Get Prepaid Contract Entries</b>. This batch job creates credit memo lines from service ledger entries. It doesn't delete posted service ledger entries.</p>
+        <ol>
+            <li>Run the VAT rate change tool on July 1, 2017. The general product posting group or the VAT product posting group is changed. Learn more in <a href="https://learn.microsoft.com/dynamics365/business-central/finance-work-with-vat">Work with VAT on Sales and Purchases</a>.</li>
+            <li>After running the VAT rate change tool, enter a contract expiration date for the service contract. You can now delete the service contract line and create a new line that's identical to the old one.</li>
+            <li>Create a new invoice for January 2017 to December 2017 using the new VAT rate.</li>
+            <li>On the <b>Service Credit Memos</b> page, choose <b>New</b>, and enter the customer and other required header information.</li>
+            <li>Choose <b>Get Prepaid Contract Entries</b>, and filter to the relevant service contract.</li>
+            <li>Review the generated credit memo lines. Remove credit memo lines for January 2017 to June 2017 that you don't want to correct.</li>
+            <li>Verify the VAT rates and amounts on the credit memo and replacement invoice before posting them. Running <b>Get Prepaid Contract Entries</b> alone doesn't post the correction.</li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/service-how-to-create-service-contracts-and-service-contract-quotes">Work with Service Contracts and Service Contract Quotes</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance">Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-report-vat">Report VAT to Tax Authorities</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/finance-work-with-vat">Work with VAT on Sales and Purchases</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

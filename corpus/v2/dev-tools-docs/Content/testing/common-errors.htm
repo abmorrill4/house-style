@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Common Flutter errors</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Common Flutter errors</h1>
+        <h2>Introduction</h2>
+        <p>This page explains several frequently-encountered Flutter framework errors (including layout errors) and gives suggestions on how to resolve them. This is a living document with more errors to be added in future revisions, and your contributions are welcomed. Feel free to <a href="https://github.com/flutter/website/issues/new/choose">open an issue</a> or <a href="https://github.com/flutter/website/pulls">submit a pull request</a> to make this page more useful to you and the Flutter community.</p>
+        <h2>A solid red or grey screen when running your app</h2>
+        <p>Typically called a "red (or grey) screen of death", this is sometimes how Flutter lets you know that there's an error.</p>
+        <p>The red screen can appear when the app runs in debug or profile mode. The grey screen can appear when the app runs in release mode.</p>
+        <p>Generally, these errors occur when there's an uncaught exception (and you might need another try-catch block), or when there is some rendering error, such as an overflow error.</p>
+        <p>The following articles provide some useful insights on debugging this sort of error:</p>
+        <ul>
+            <li><a href="https://medium.com/@hpatilabhi10/flutter-errors-demystified-red-screen-errors-vs-debug-console-errors-acb3b8ed2625">Flutter errors demystified</a> by Abishek</li>
+            <li><a href="https://medium.com/@LordChris/understanding-and-addressing-the-grey-screen-in-flutter-5e72c31f408f">Understanding and addressing the grey screen in Flutter</a> by Christopher Nwosu-Madueke</li>
+            <li><a href="https://www.dhiwise.com/post/flutter-stuck-on-white-screen-understanding-and-fixing">Flutter stuck on white screen</a> by Kesar Bhimani</li>
+        </ul>
+        <h2>'A RenderFlex overflowed…'</h2>
+        <p>RenderFlex overflow is one of the most frequently encountered Flutter framework errors, and you've probably run into it already.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>When it happens, yellow and black stripes appear, indicating the area of overflow in the app UI. In addition, an error message displays in the debug console:</p>
+        <pre class="language-plaintext">The following assertion was thrown during layout:
+A RenderFlex overflowed by 1146 pixels on the right.
+
+The relevant error-causing widget was
+
+    Row      lib/errors/renderflex_overflow_column.dart:23
+
+The overflowing RenderFlex has an orientation of Axis.horizontal.
+The edge of the RenderFlex that is overflowing has been marked in the rendering
+with a yellow and black striped pattern. This is usually caused by the contents
+being too big for the RenderFlex.
+(Additional lines of this message omitted)</pre>
+        <p><b>How might you run into this error?</b></p>
+        <p>The error often occurs when a <code>Column</code> or <code>Row</code> has a child widget that isn't constrained in its size. For example, the code snippet below demonstrates a common scenario:</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  return Row(
+    children: [
+      const Icon(Icons.message),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Title', style: Theme.of(context).textTheme.headlineMedium),
+          const Text(
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed '
+            'do eiusmod tempor incididunt ut labore et dolore magna '
+            'aliqua. Ut enim ad minim veniam, quis nostrud '
+            'exercitation ullamco laboris nisi ut aliquip ex ea '
+            'commodo consequat.',
+          ),
+        ],
+      ),
+    ],
+  );
+}</pre>
+        <p>In the above example, the <code>Column</code> tries to be wider than the space the <code>Row</code> (its parent) can allocate to it, causing an overflow error. Why does the <code>Column</code> try to do that? To understand this layout behavior, you need to know how the Flutter framework performs layout:</p>
+        <p>"<i>To perform layout, Flutter walks the render tree in a depth-first traversal and <b>passes down size constraints</b> from parent to child… Children respond by <b>passing up a size</b> to their parent object within the constraints the parent established.</i>" – <a href="https://docs.flutter.dev/resources/architectural-overview#layout-and-rendering">Flutter architectural overview</a></p>
+        <p>In this case, the <code>Row</code> widget doesn't constrain the size of its children, nor does the <code>Column</code> widget. Lacking constraints from its parent widget, the second <code>Text</code> widget tries to be as wide as all the characters it needs to display. The self-determined width of the <code>Text</code> widget then gets adopted by the <code>Column</code>, which clashes with the maximum amount of horizontal space its parent, the <code>Row</code> widget, can provide.</p>
+        <p><b>How to fix it?</b></p>
+        <p>Well, you need to make sure the <code>Column</code> won't attempt to be wider than it can be. To achieve this, you need to constrain its width. One way to do it is to wrap the <code>Column</code> in an <code>Expanded</code> widget:</p>
+        <pre class="language-dart">return const Row(
+  children: [
+    Icon(Icons.message),
+    Expanded(
+      child: Column(
+        // code omitted
+      ),
+    ),
+  ],
+);</pre>
+        <p>Another way is to wrap the <code>Column</code> in a <code>Flexible</code> widget and specify a <code>flex</code> factor. In fact, the <code>Expanded</code> widget is equivalent to the <code>Flexible</code> widget with a <code>flex</code> factor of 1.0, as <a href="https://github.com/flutter/flutter/blob/c8e42b47f5ea8b5ff7bf2f2b0a2a8e765f1aa51d/packages/flutter/lib/src/widgets/basic.dart#L5166-L5174">its source code</a> shows. To further understand how to use the <code>Flex</code> widget in Flutter layouts, check out <a href="https://www.youtube.com/watch?v=CI7x0mAZiY0">this 90-second Widget of the Week video</a> on the <code>Flexible</code> widget.</p>
+        <p><b>Further information:</b></p>
+        <p>The resources linked below provide further information about this error.</p>
+        <ul>
+            <li><a href="https://www.youtube.com/watch?v=CI7x0mAZiY0">Flexible (Flutter Widget of the Week)</a></li>
+            <li><a href="https://flutter.dev/blog/how-to-debug-layout-issues-with-the-flutter-inspector#layout-problem-1-overflow-error">Debug an overflow error with the Flutter Inspector</a></li>
+            <li><a href="https://docs.flutter.dev/ui/layout/constraints">Understanding constraints</a></li>
+        </ul>
+        <h2>'RenderBox was not laid out'</h2>
+        <p>While this error is pretty common, it's often a side effect of a primary error occurring earlier in the rendering pipeline.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>The message shown by the error looks like this:</p>
+        <pre class="language-plaintext">RenderBox was not laid out:
+RenderViewport#5a477 NEEDS-LAYOUT NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE</pre>
+        <p><b>How might you run into this error?</b></p>
+        <p>Usually, the issue is related to violation of box constraints, and it needs to be solved by providing more information to Flutter about how you'd like to constrain the widgets in question. You can learn more about how constraints work in Flutter on the <a href="https://docs.flutter.dev/ui/layout/constraints">Understanding constraints</a> page.</p>
+        <p>The <code>RenderBox was not laid out</code> error is often caused by one of two other errors:</p>
+        <ul>
+            <li>'Vertical viewport was given unbounded height'</li>
+            <li>'An InputDecorator...cannot have an unbounded width'</li>
+        </ul>
+        <h2>'Vertical viewport was given unbounded height'</h2>
+        <p>This is another common layout error you could run into while creating a UI in your Flutter app.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>The message shown by the error looks like this:</p>
+        <pre class="language-plaintext">The following assertion was thrown during performResize():
+Vertical viewport was given unbounded height.
+
+Viewports expand in the scrolling direction to fill their container.
+In this case, a vertical viewport was given an unlimited amount of
+vertical space in which to expand. This situation typically happens when a
+scrollable widget is nested inside another scrollable widget.
+(Additional lines of this message omitted)</pre>
+        <p><b>How might you run into this error?</b></p>
+        <p>The error is often caused when a <code>ListView</code> (or other kinds of scrollable widgets such as <code>GridView</code>) is placed inside a <code>Column</code>. A <code>ListView</code> takes all the vertical space available to it, unless it's constrained by its parent widget. However, a <code>Column</code> doesn't impose any constraint on its children's height by default. The combination of the two behaviors leads to the failure of determining the size of the <code>ListView</code>.</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  return Center(
+    child: Column(
+      children: &lt;Widget&gt;[
+        const Text('Header'),
+        ListView(
+          children: const &lt;Widget&gt;[
+            ListTile(leading: Icon(Icons.map), title: Text('Map')),
+            ListTile(leading: Icon(Icons.subway), title: Text('Subway')),
+          ],
+        ),
+      ],
+    ),
+  );
+}</pre>
+        <p><b>How to fix it?</b></p>
+        <p>To fix this error, specify how tall the <code>ListView</code> should be. To make it as tall as the remaining space in the <code>Column</code>, wrap it using an <code>Expanded</code> widget (as shown in the following example). Otherwise, specify an absolute height using a <code>SizedBox</code> widget or a relative height using a <code>Flexible</code> widget.</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  return Center(
+    child: Column(
+      children: &lt;Widget&gt;[
+        const Text('Header'),
+        Expanded(
+          child: ListView(
+            children: const &lt;Widget&gt;[
+              ListTile(leading: Icon(Icons.map), title: Text('Map')),
+              ListTile(leading: Icon(Icons.subway), title: Text('Subway')),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}</pre>
+        <p><b>Further information:</b></p>
+        <p>The resources linked below provide further information about this error.</p>
+        <ul>
+            <li><a href="https://flutter.dev/blog/how-to-debug-layout-issues-with-the-flutter-inspector#layout-problem-2-unbounded-height-error">Debug an unbounded height error with the Flutter Inspector</a></li>
+            <li><a href="https://docs.flutter.dev/ui/layout/constraints">Understanding constraints</a></li>
+        </ul>
+        <h2>'An InputDecorator...cannot have an unbounded width'</h2>
+        <p>The error message suggests that it's also related to box constraints, which are important to understand to avoid many of the most common Flutter framework errors.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>The message shown by the error looks like this:</p>
+        <pre class="language-plaintext">The following assertion was thrown during performLayout():
+An InputDecorator, which is typically created by a TextField, cannot have an
+unbounded width.
+This happens when the parent widget does not provide a finite width constraint.
+For example, if the InputDecorator is contained by a `Row`, then its width must
+be constrained. An `Expanded` widget or a SizedBox can be used to constrain the
+width of the InputDecorator or the TextField that contains it.
+(Additional lines of this message omitted)</pre>
+        <p><b>How might you run into the error?</b></p>
+        <p>This error occurs, for example, when a <code>Row</code> contains a <code>TextFormField</code> or a <code>TextField</code> but the latter has no width constraint.</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('Unbounded Width of the TextField')),
+      body: const Row(children: [TextField()]),
+    ),
+  );
+}</pre>
+        <p><b>How to fix it?</b></p>
+        <p>As suggested by the error message, fix this error by constraining the text field using either an <code>Expanded</code> or <code>SizedBox</code> widget. The following example demonstrates using an <code>Expanded</code> widget:</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('Unbounded Width of the TextField')),
+      body: Row(children: [Expanded(child: TextFormField())]),
+    ),
+  );
+}</pre>
+        <h2>'Incorrect use of ParentData widget'</h2>
+        <p>This error is about missing an expected parent widget.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>The message shown by the error looks like this:</p>
+        <pre class="language-plaintext">The following assertion was thrown while looking for parent data:
+Incorrect use of ParentDataWidget.
+(Some lines of this message omitted)
+Usually, this indicates that at least one of the offending ParentDataWidgets
+listed above is not placed directly inside a compatible ancestor widget.</pre>
+        <p><b>How might you run into the error?</b></p>
+        <p>While Flutter's widgets are generally flexible in how they can be composed together in a UI, a small subset of those widgets expect specific parent widgets. When this expectation can't be satisfied in your widget tree, you're likely to encounter this error.</p>
+        <p>Here is an <i>incomplete</i> list of widgets that expect specific parent widgets within the Flutter framework. Feel free to submit a PR (using the doc icon in the top right corner of the page) to expand this list.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Widget</th>
+                    <th>Expected parent widget(s)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>Flexible</code></td>
+                    <td><code>Row</code>, <code>Column</code>, or <code>Flex</code></td>
+                </tr>
+                <tr>
+                    <td><code>Expanded</code> (a specialized <code>Flexible</code>)</td>
+                    <td><code>Row</code>, <code>Column</code>, or <code>Flex</code></td>
+                </tr>
+                <tr>
+                    <td><code>Positioned</code></td>
+                    <td><code>Stack</code></td>
+                </tr>
+                <tr>
+                    <td><code>TableCell</code></td>
+                    <td><code>Table</code></td>
+                </tr>
+            </tbody>
+        </table>
+        <p><b>How to fix it?</b></p>
+        <p>The fix should be obvious once you know which parent widget is missing.</p>
+        <h2>'setState called during build'</h2>
+        <p>The <code>build</code> method in your Flutter code isn't a good place to call <code>setState</code>, either directly or indirectly.</p>
+        <p><b>What does the error look like?</b></p>
+        <p>When the error occurs, the following message is displayed in the console:</p>
+        <pre class="language-plaintext">The following assertion was thrown building DialogPage(dirty, dependencies:
+[_InheritedTheme, _LocalizationsScope-[GlobalKey#59a8e]],
+state: _DialogPageState#f121e):
+setState() or markNeedsBuild() called during build.
+
+This Overlay widget cannot be marked as needing to build because the framework
+is already in the process of building widgets.
+(Additional lines of this message omitted)</pre>
+        <p><b>How might you run into the error?</b></p>
+        <p>In general, this error occurs when the <code>setState</code> method is called within the <code>build</code> method.</p>
+        <p>A common scenario where this error occurs is when attempting to trigger a <code>Dialog</code> from within the <code>build</code> method. This is often motivated by the need to immediately show information to the user, but <code>setState</code> should never be called from a <code>build</code> method.</p>
+        <p>The following snippet seems to be a common culprit of this error:</p>
+        <pre class="language-dart">Widget build(BuildContext context) {
+  // Don't do this.
+  showDialog&lt;void&gt;(
+    context: context,
+    builder: (context) {
+      return const AlertDialog(title: Text('Alert Dialog'));
+    },
+  );
+
+  return const Center(
+    child: Column(children: &lt;Widget&gt;[Text('Show Material Dialog')]),
+  );
+}</pre>
+        <p>This code doesn't make an explicit call to <code>setState</code>, but it's called by <code>showDialog</code>. The <code>build</code> method isn't the right place to call <code>showDialog</code> because <code>build</code> can be called by the framework for every frame, for example, during an animation.</p>
+        <p><b>How to fix it?</b></p>
+        <p>One way to avoid this error is to use the <code>Navigator</code> API to trigger the dialog as a route. In the following example, there are two pages. The second page has a dialog to be displayed upon entry. When the user requests the second page by clicking a button on the first page, the <code>Navigator</code> pushes two routes–one for the second page and another for the dialog.</p>
+        <pre class="language-dart">class FirstScreen extends StatelessWidget {
+  const FirstScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('First Screen')),
+      body: Center(
+        child: ElevatedButton(
+          child: const Text('Launch screen'),
+          onPressed: () {
+            // Navigate to the second screen using a named route.
+            Navigator.pushNamed(context, '/second');
+            // Immediately show a dialog upon loading the second screen.
+            Navigator.push(
+              context,
+              PageRouteBuilder&lt;void&gt;(
+                barrierDismissible: true,
+                opaque: false,
+                pageBuilder: (_, anim1, anim2) =&gt; const MyDialog(),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</pre>
+        <h2><code>The ScrollController is attached to multiple scroll views</code></h2>
+        <p>This error can occur when multiple scrolling widgets (such as <code>ListView</code>) appear on the screen at the same time. It's more likely for this error to occur on a web or desktop app, than a mobile app since it's rare to encounter this scenario on mobile.</p>
+        <p>For more information and to learn how to fix, check out the following video on <a href="https://api.flutter.dev/flutter/widgets/PrimaryScrollController-class.html"><code>PrimaryScrollController</code></a>:</p>
+        <h2>References</h2>
+        <p>To learn more about how to debug errors, especially layout errors in Flutter, check out the following resources:</p>
+        <ul>
+            <li><a href="https://flutter.dev/blog/how-to-debug-layout-issues-with-the-flutter-inspector">How to debug layout issues with the Flutter Inspector</a></li>
+            <li><a href="https://docs.flutter.dev/ui/layout/constraints">Understanding constraints</a></li>
+            <li><a href="https://docs.flutter.dev/resources/architectural-overview#layout-and-rendering">Flutter architectural overview</a></li>
+        </ul>
+    </body>
+</html>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Developers</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Developers</h1>
+        <p>When creating a plugin or theme for Grav, it is not only important to follow best practices, but to consider whether your work opens up any avenues of attack for potential intruders to a site. As Grav is a flat-file CMS and reliant on few dependencies, it is by nature more secure than similar systems, but insecure channels can be created inadvertently.</p>
+        <h2>Best practices</h2>
+        <p>These are some recommendations for how to best create a secure and trustworthy extension to Grav, and should be considered essential knowledge for any theme- or plugin-author</p>
+        <ul>
+            <li>When writing Twig-templates that output user-submitted information, always <a href="https://twig.symfony.com/doc/1.x/filters/escape.html">escape the input</a>, this also includes <a href="https://twig.symfony.com/doc/1.x/filters/raw.html">assets</a>.</li>
+            <li>PHP-code should <a href="https://php.net/manual/en/filter.filters.sanitize.php">sanitize</a> input and output.</li>
+            <li>Blueprints should prefer preset options: When possible, give the user a set of choices rather than raw input.</li>
+            <li>Be aware of how memory and processor-usage affect the extension, and avoid using system resources unjustifiably.</li>
+            <li>Use Grav's ecosystem of functionalities and procedures rather than writing untested code, and consider battle-tested <a href="https://packagist.org/">third-party libraries</a> if you need more.</li>
+            <li>Do not use <a href="https://www.owasp.org/index.php/PHP_Security_Cheat_Sheet#Other_Injection_Cheat_Sheet">unsafe PHP-functions</a>. Also, read <a href="https://php.net/manual/en/security.php">PHP's own recommendations</a> and the <a href="http://phpsec.org/projects/guide/">PHP Security Consortium's guide</a> on the subject.</li>
+            <li>Use error-specific <a href="https://php.net/manual/en/language.exceptions.php">exceptions</a>, not error reporting, for when a script should fail. Never include user, installation, or system data in exceptions or publicly visible debugging.</li>
+        </ul>
+        <h2>Flat-file CMS</h2>
+        <p>Grav has limited, modern <a href="https://learn.getgrav.org/basics/requirements">basic requirements</a>, and notably its flat-file architecture alleviates the need for a database. This is beneficial because a common attack-vector is a system's database. Sanitizing and securing input is a much harder task when the whole CMS relies on a database, and SQL-injection attacks can automatically try to execute SQL-statements even on remote hosts.</p>
+    </body>
+</html>

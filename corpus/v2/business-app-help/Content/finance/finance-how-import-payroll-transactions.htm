@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Import payroll transactions</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Import payroll transactions</h1>
+        <p>To account for salary payments and related transactions, you must import and post financial transactions made by your payroll provider to the general ledger. To do this, you first import a file that you receive from the payroll provider into the <b>General Journal</b> page. Then you map the external accounts in the payroll file to the relevant G/L accounts. Lastly, you post the payroll transactions according to the account mapping.</p>
+        <p class="note">To use this functionality, an extension for payroll import must be installed and enabled. The Ceridian Payroll and the Quickbooks Payroll File Import extensions are pre-installed in <MadCap:variable name="General.ProductName" />. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/ui-extensions">Customizing <MadCap:variable name="General.ProductName" /> Using Extensions</a>.</p>
+        <h2>To import a payroll file</h2>
+        <ol>
+            <li><p>Select <b>Search</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) <img src="../Resources/Images/screenshot.png" /> in the upper-right corner, enter <b>General Journals</b>, and then choose the related link.</p></li>
+            <li><p>In the relevant general journal batch, choose the <b>Import Payroll Transactions</b> action. An assisted setup guide opens.</p></li>
+            <li><p>Follow the steps on the <b>Import Payroll Transactions</b> page.</p> <p class="tip">In the step about mapping the external payroll records to your G/L accounts, the mappings that you make will be remembered next time the same records are imported. This will save you time as you do not have to manually fill in the <b>Account No.</b> field in the general journal every time you have imported recurring payroll transactions.</p> <p>When you choose the <b>OK</b> button in the assisted setup guide, the <b>General Journal</b> page is filled with lines representing the transactions that the payroll file contains and with the relevant accounts prefilled in the <b>G/L Account</b> fields according to mappings you made in the guide.</p></li>
+            <li><p>Edit or post the journal lines as for any other general ledger transactions. For more information, see <a href="https://learn.microsoft.com/dynamics365/business-central/finance-how-post-transactions-directly">Post Transactions Directly to the General Ledger</a>.</p></li>
+        </ol>
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/finance">Finance</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-extensions">Customizing <MadCap:variable name="General.ProductName" /> Using Extensions</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/ui-work-general-journals">Work with General Journals</a></p>
+        <MadCap:snippetBlock src="../Resources/Snippets/find-free-e-learning.flsnp" />
+    </body>
+</html>

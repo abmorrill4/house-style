@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the CPU profiler view</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the CPU profiler view</h1>
+        <p class="note">The CPU profiler view works with Dart CLI and mobile apps only. Use Chrome DevTools to <a href="https://developers.google.com/web/tools/chrome-devtools/evaluate-performance/">analyze performance</a> of a web app.</p>
+        <p>The CPU profiler view allows you to record and profile a session from your Dart or Flutter application. The profiler can help you solve performance problems or generally understand your app's CPU activity. The Dart VM collects CPU samples (a snapshot of the CPU call stack at a single point in time) and sends the data to DevTools for visualization. By aggregating many CPU samples together, the profiler can help you understand where the CPU spends most of its time.</p>
+        <p class="note"><b>If you are running a Flutter application, use a profile build to analyze performance.</b> CPU profiles are not indicative of release performance unless your Flutter application is run in profile mode.</p>
+        <h2>CPU profiler</h2>
+        <p>Start recording a CPU profile by clicking <b>Record</b>. When you are done recording, click <b>Stop</b>. At this point, CPU profiling data is pulled from the VM and displayed in the profiler views (Call tree, Bottom up, Method table, and Flame chart).</p>
+        <p>To load all available CPU samples without manually recording and stopping, you can click <b>Load all CPU samples</b>, which pulls all CPU samples that the VM has recorded and stored in its sample buffer and then displays those CPU samples in the profiler view.</p>
+        <p>By default, the VM's sample buffer is used as a ring buffer, meaning that once it has become full, new samples start overwriting the oldest ones in the buffer. To make the VM instead discard all samples collected after the sample buffer has become full, pass the <code>--profile-startup</code> flag to <code>dart run</code> or <code>flutter run</code>.</p>
+        <h3>Bottom up</h3>
+        <p>This table provides a bottom-up representation of a CPU profile. This means that each top-level method, or root, in the bottom-up table is actually the top method in the call stack for one or more CPU samples. In other words, each top-level method in a bottom-up table is a leaf node from the top-down table (the call tree). In this table, a method can be expanded to show its <i>callers</i>.</p>
+        <p>This view is useful for identifying expensive <i>methods</i> in a CPU profile. When a root node in this table has a high <i>self</i> time, that means that many CPU samples in this profile ended with that method on top of the call stack.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the Bottom-up view" />See the <a href="https://docs.flutter.dev/tools/devtools/cpu-profiler#guidelines">Guidelines</a> section below to learn how to enable the blue and green vertical lines seen in this image.</p>
+        <p>Tooltips can help you understand the values in each column:</p>
+        <dl>
+            <dt><b>Total time</b></dt>
+            <dd>For top-level methods in the bottom-up tree (stack frames that were at the top of at least one CPU sample), this is the time the method spent executing its own code, as well as the code for any methods that it called.</dd>
+            <dt><b>Self time</b></dt>
+            <dd>For top-level methods in the bottom-up tree (stack frames that were at the top of at least one CPU sample), this is the time the method spent executing only its own code.<br /><br /> For children methods in the bottom-up tree (the callers), this is the self time of the top-level method (the callee) when called through the child method (the caller).</dd>
+        </dl>
+        <p><b>Table element</b> (self time)<img src="../../Resources/Images/screenshot.png" alt="Screenshot of a bottom-up table" /></p>
+        <h3>Call tree</h3>
+        <p>This table provides a top-down representation of a CPU profile. This means that each top-level method in the call tree is a root of one or more CPU samples. In this table, a method can be expanded to show its <i>callees</i>.</p>
+        <p>This view is useful for identifying expensive <i>paths</i> in a CPU profile. When a root node in this table has a high <i>total</i> time, that means that many CPU samples in this profile started with that method on the bottom of the call stack.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a call tree table" />See the <a href="https://docs.flutter.dev/tools/devtools/cpu-profiler#guidelines">Guidelines</a> section below to learn how to enable the blue and green vertical lines seen in this image.</p>
+        <p>Tooltips can help you understand the values in each column:</p>
+        <dl>
+            <dt><b>Total time</b></dt>
+            <dd>Time that a method spent executing its own code as well as the code for any methods it called.</dd>
+            <dt><b>Self time</b></dt>
+            <dd>Time the method spent executing only its own code.</dd>
+        </dl>
+        <h3>Method table</h3>
+        <p>The method table provides CPU statistics for each method contained in a CPU profile. In the table on the left, all available methods are listed with their <b>total</b> and <b>self</b> time.</p>
+        <p><b>Total</b> time is the combined time that a method spent <b>anywhere</b> on the call stack, or in other words, the time a method spent executing its own code and any code for methods that it called.</p>
+        <p><b>Self</b> time is the combined time that a method spent on top of the call stack, or in other words, the time a method spent executing only its own code.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a call tree table" /></p>
+        <p>Selecting a method from the table on the left shows the call graph for that method. The call graph shows a method's callers and callees and their respective caller / callee percentages.</p>
+        <h3>Flame chart</h3>
+        <p>The flame chart view is a graphical representation of the <a href="https://docs.flutter.dev/tools/devtools/cpu-profiler#call-tree">Call tree</a>. This is a top-down view of a CPU profile, so in this chart, the top-most method calls the one below it. The width of each flame chart element represents the amount of time that a method spent on the call stack.</p>
+        <p>Like the Call tree, this view is useful for identifying expensive paths in a CPU profile.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of a flame chart" /></p>
+        <p>The help menu, which can be opened by clicking the <code>?</code> icon next to the search bar, provides information about how to navigate and zoom within the chart and a color-coded legend.<img src="../../Resources/Images/screenshot.png" alt="Screenshot of flame chart help" /></p>
+        <h3>CPU sampling rate</h3>
+        <p>DevTools sets a rate at which the VM collects CPU samples: 1 sample / 250 μs (microseconds). This is selected by default on the CPU profiler page as "Cpu sampling rate: medium". This rate can be modified using the selector at the top of the page.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of cpu sampling rate menu" /></p>
+        <p>The <b>low</b>, <b>medium</b>, and <b>high</b> sampling rates are 1,000 Hz, 4,000 Hz, and 20,000 Hz, respectively. It's important to know the trade-offs of modifying this setting.</p>
+        <p>A profile that was recorded with a <b>higher</b> sampling rate yields a more fine-grained CPU profile with more samples. This might affect performance of your app since the VM is being interrupted more often to collect samples. This also causes the VM's CPU sample buffer to overflow more quickly. The VM has limited space where it can store CPU sample information. At a higher sampling rate, the space fills up and begins to overflow sooner than it would have if a lower sampling rate was used. This means that you might not have access to CPU samples from the beginning of the recorded profile, depending on whether the buffer overflows during the time of recording.</p>
+        <p>A profile that was recorded with a lower sampling rate yields a more coarse-grained CPU profile with fewer samples. This affects your app's performance less, but you might have access to less information about what the CPU was doing during the time of the profile. The VM's sample buffer also fills more slowly, so you can see CPU samples for a longer period of app run time. This means that you have a better chance of viewing CPU samples from the beginning of the recorded profile.</p>
+        <h3>Filtering</h3>
+        <p>When viewing a CPU profile, you can filter the data by library, method name, or <a href="https://api.flutter.dev/flutter/dart-developer/UserTag-class.html"><code>UserTag</code></a>.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of filter by tag menu" /></p>
+        <h2>Guidelines</h2>
+        <p>When looking at a call tree or bottom up view, sometimes the trees can be very deep. To help with viewing parent-child relationships in a deep tree, enable the <b>Display guidelines</b> option. This adds vertical guidelines between parent and child in the tree.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of display options" /></p>
+        <h2>Other resources</h2>
+        <p>To learn how to use DevTools to analyze the CPU usage of a compute-intensive Mandelbrot app, check out a guided <a href="https://medium.com/@fluttergems/mastering-dart-flutter-devtools-cpu-profiler-view-part-6-of-8-31e24eae6bf8">CPU Profiler View tutorial</a>. Also, learn how to analyze CPU usage when the app uses isolates for parallel computing.</p>
+    </body>
+</html>

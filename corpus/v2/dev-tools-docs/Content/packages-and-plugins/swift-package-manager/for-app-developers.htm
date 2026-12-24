@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Swift Package Manager for app developers</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Swift Package Manager for app developers</h1>
+        <p class="note">As of the 3.44 release, Flutter uses <a href="https://www.swift.org/documentation/package-manager/">Swift Package Manager</a> to manage iOS and macOS native dependencies. Flutter continues to support CocoaPods in maintenance mode, however, the CocoaPods registry permanently becomes <a href="https://blog.cocoapods.org/CocoaPods-Specs-Repo/">read-only on December 2, 2026</a>.</p>
+        <h2>How to turn on Swift Package Manager</h2>
+        <p>As of the 3.44 release, Flutter's Swift Package Manager (SwiftPM) support is on by default. Upgrading Flutter and running your app automatically adds SwiftPM integration. This makes your project download the Swift packages that your Flutter plugins depend on. To use an older Flutter version, you might need to <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-swift-package-manager-integration">remove Swift Package Manager integration</a> from the app.</p>
+        <p>Note that Flutter falls back to CocoaPods for dependencies that don't yet support Swift Package Manager.</p>
+        <p>[Optional] To check if your project is using SwiftPM:</p>
+        <ol>
+            <li><p>In Xcode, run the app.</p></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <p>If you previously disabled SwiftPM, you might need to enable it with <code>flutter config --enable-swift-package-manager</code>.</p>
+        <p>If automatic migration works for you and all of your dependencies support Swift Package Manager, you can <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-cocoapods-integration">remove CocoaPods integration</a>.</p>
+        <h2>How to remove CocoaPods integration</h2>
+        <p><b>Flutter falls back to CocoaPods if any of your project dependencies do not support Swift Package Manager.</b> Ensure that all plugins in your project support Swift Package Manager before removing CocoaPods.</p>
+        <p class="note">If you have manually edited your <code>Podfile</code> to add CocoaPods dependencies or logic other than Flutter plugins, you must manually remove those changes.</p>
+        <p><b>iOS project</b></p>
+        <p>To remove CocoaPods from your project, use the following steps.</p>
+        <ol>
+            <li><p>To de-integrate CocoaPods from your Xcode projects, run:</p> <pre class="language-sh">cd ios
+pod deintegrate
+cd ..</pre></li>
+            <li><p>Delete CocoaPods-related files and directories:</p> <p>Delete <code>ios/Podfile</code>, <code>ios/Podfile.lock</code>, the <code>ios/Pods/</code> directory, and the <code>ios/.symlinks/</code> directory (if present).</p></li>
+            <li><p>Check your configuration files:</p> <p>In <code>ios/Flutter/Debug.xcconfig</code> and <code>ios/Flutter/Release.xcconfig</code>, remove any <code>#include</code> lines referencing <code>Pods/Target Support Files</code> or CocoaPods <code>.xcconfig</code> files if they are still present.</p></li>
+            <li><p>Clean and build your project to verify the migration:</p> <pre class="language-sh">flutter clean
+flutter pub get
+flutter run</pre></li>
+        </ol>
+        <p><b>macOS project</b></p>
+        <p>To remove CocoaPods from your project, use the following steps.</p>
+        <ol>
+            <li><p>To de-integrate CocoaPods from your Xcode projects, run:</p> <pre class="language-sh">cd macos
+pod deintegrate
+cd ..</pre></li>
+            <li><p>Delete CocoaPods-related files and directories:</p> <p>Delete <code>macos/Podfile</code>, the <code>macos/Pods/</code> directory, and the <code>macos/.symlinks/</code> directory (if present).</p></li>
+            <li><p>Check your configuration files:</p> <p>In <code>macos/Flutter/Flutter-Debug.xcconfig</code> and <code>macos/Flutter/Flutter-Release.xcconfig</code> remove any <code>#include</code> lines referencing <code>Pods/Target Support Files</code> or CocoaPods <code>.xcconfig</code> files if they are still present.</p></li>
+            <li><p>Clean and build your project to verify the migration:</p> <pre class="language-sh">flutter clean
+flutter pub get
+flutter run</pre></li>
+        </ol>
+        <h2>How to add Swift Package Manager integration manually</h2>
+        <p>When you upgrade to Flutter 3.44 or later and run your app, SwiftPM integration is automatically added. You only need these instructions if problems occurred and you need to manually add SwiftPM integration to your project.</p>
+        <p>Most developers do not need to do this.</p>
+        <p>If you experience a problem automatically migrating your project to SwiftPM, please <a href="https://github.com/flutter/flutter/issues/new?template=2_bug.yml">file an issue</a>. Include the error message and, if possible, include a copy of the following files in your issue:</p>
+        <ul>
+            <li><code>ios/Runner.xcodeproj/project.pbxproj</code></li>
+            <li><code>ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme</code> (or the xcsheme for the flavor used)</li>
+        </ul>
+        <p><b>iOS project</b></p>
+        <p>Migrating to SwiftPM requires updating the <code>ios/Runner.xcodeproj/project.pbxproj</code> and <code>ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme</code> files.</p>
+        <h3>Step 1: Add FlutterGeneratedPluginSwiftPackage package dependency</h3>
+        <ol>
+            <li><p>In Xcode, open <code>ios/Runner.xcworkspace</code>.</p></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the button.</p></li>
+            <li><p>In the dialog that opens, click <b>Add Local...</b>.</p></li>
+            <li><p>Navigate to <code>ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click <b>Add Package</b>.</p></li>
+            <li><p>Ensure that it's added to the <code>Runner</code> target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <h3>Step 2: Add Run Prepare Flutter Framework Script Pre-action</h3>
+        <p><b>The following steps must be completed for each flavor.</b></p>
+        <ol>
+            <li><p>Go to <b>Product &gt; Scheme &gt; Edit Scheme</b>.</p></li>
+            <li><p>Expand the <b>Build</b> section in the left sidebar.</p></li>
+            <li><p>Click <b>Pre-actions</b>.</p></li>
+            <li><p>Click the button and select <b>New Run Script Action</b> from the menu.</p></li>
+            <li><p>Click the <b>Run Script</b> title and change it to:</p> <pre class="language-plaintext">Run Prepare Flutter Framework Script</pre></li>
+            <li><p>Change the <b>Provide build settings from</b> to the <code>Runner</code> app.</p></li>
+            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" prepare</pre> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <h3>Step 3: Run app</h3>
+        <ol>
+            <li><p>In Xcode, run the app.</p></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that the app runs on the command line with <code>flutter run</code>.</p></li>
+        </ol>
+        <p><b>macOS project</b></p>
+        <p>Migrating to SwiftPM requires updating the <code>macos/Runner.xcodeproj/project.pbxproj</code> and <code>macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme</code> files.</p>
+        <h3>Step 1: Add FlutterGeneratedPluginSwiftPackage package dependency</h3>
+        <ol>
+            <li><p>In Xcode, open <code>macos/Runner.xcworkspace</code>.</p></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the button.</p></li>
+            <li><p>In the dialog that opens, click the <b>Add Local...</b>.</p></li>
+            <li><p>Navigate to <code>macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click the <b>Add Package</b>.</p></li>
+            <li><p>Ensure that it's added to the Runner Target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <h3>Step 2: Add Run Prepare Flutter Framework Script Pre-action</h3>
+        <p><b>The following steps must be completed for each flavor.</b></p>
+        <ol>
+            <li><p>Go to <b>Product &gt; Scheme &gt; Edit Scheme</b>.</p></li>
+            <li><p>Expand the <b>Build</b> section in the left sidebar.</p></li>
+            <li><p>Click <b>Pre-actions</b>.</p></li>
+            <li><p>Click the button and select <b>New Run Script Action</b> from the menu.</p></li>
+            <li><p>Click the <b>Run Script</b> title and change it to:</p> <pre class="language-plaintext">Run Prepare Flutter Framework Script</pre></li>
+            <li><p>Change the <b>Provide build settings from</b> to the <code>Runner</code> target.</p></li>
+            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT"/packages/flutter_tools/bin/macos_assemble.sh prepare</pre> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <h3>Step 3: Run app</h3>
+        <ol>
+            <li><p>In Xcode, run the app.</p></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that the app runs on the command line with <code>flutter run</code>.</p></li>
+        </ol>
+        <h3>Add to an existing app (add-to-app)</h3>
+        <p>To use SwiftPM, consult one of the following pages, as appropriate:</p>
+        <ul>
+            <li><a href="https://docs.flutter.dev/add-to-app/ios/project-setup">Integrate a Flutter app into your iOS project</a></li>
+            <li><a href="https://docs.flutter.dev/add-to-app/macos/project-setup">Integrate a Flutter app into your macOS project</a></li>
+        </ul>
+        <h3>Add to a custom Xcode target</h3>
+        <p>Your Flutter Xcode project can have custom <a href="https://developer.apple.com/documentation/xcode/configuring-a-new-target-in-your-project">Xcode targets</a> to build additional products, like frameworks or unit tests. You can add Swift Package Manager integration to these custom Xcode targets.</p>
+        <p>Follow the steps in <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-add-swift-package-manager-integration-manually">How to add Swift Package Manager integration</a>.</p>
+        <p>In <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#step-1-add-fluttergeneratedpluginswiftpackage-package-dependency">Step 1</a> for list item 6, use your custom target instead of the <code>Flutter</code> target.</p>
+        <p>In <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#step-2-add-run-prepare-flutter-framework-script-pre-action">Step 2</a> for list item 6, use your custom target instead of the <code>Flutter</code> target.</p>
+        <h2>How to remove Swift Package Manager integration</h2>
+        <p>When your app is modified to support SwiftPM, the Xcode project is updated to add Flutter plugin dependencies.</p>
+        <p>To undo this migration:</p>
+        <ol>
+            <li><p><a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-turn-off-swift-package-manager">Turn off Swift Package Manager</a>.</p></li>
+            <li><p>Clean your project:</p> <pre class="language-sh">flutter clean</pre></li>
+            <li><p>Open your app (<code>ios/Runner.xcworkspace</code> or <code>macos/Runner.xcworkspace</code>) in Xcode.</p></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p></li>
+            <li><p>Click the <code>FlutterGeneratedPluginSwiftPackage</code> package, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Navigate to <b>Frameworks, Libraries, and Embedded Content</b> for the <code>Runner</code> target.</p></li>
+            <li><p>Click <code>FlutterGeneratedPluginSwiftPackage</code>, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Go to <b>Product &gt; Scheme &gt; Edit Scheme</b>.</p></li>
+            <li><p>Expand the <b>Build</b> section in the left sidebar.</p></li>
+            <li><p>Click <b>Pre-actions</b>.</p></li>
+            <li><p>Expand <b>Run Prepare Flutter Framework Script</b>.</p></li>
+            <li><p>Click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+        </ol>
+        <h2>How to use a Swift Package Manager Flutter plugin that requires a higher OS version</h2>
+        <p>If a Swift Package Flutter Manager plugin requires a higher OS version than the project, you might get an error like this:</p>
+        <pre class="language-plaintext">Target Integrity (Xcode): The package product 'plugin_name_ios' requires minimum platform version 14.0 for the iOS platform, but this target supports 12.0</pre>
+        <p>To use the plugin:</p>
+        <ol>
+            <li><p>Open your app (<code>ios/Runner.xcworkspace</code> or <code>macos/Runner.xcworkspace</code>) in Xcode.</p></li>
+            <li><p>Increase your app's target <b>Minimum Deployments</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>If you updated your iOS app's <b>Minimum Deployments</b>, regenerate the iOS project's configuration files:</p> <pre class="language-sh">flutter build ios --config-only</pre></li>
+            <li><p>If you updated your macOS app's <b>Minimum Deployments</b>, regenerate the macOS project's configuration files:</p> <pre class="language-sh">flutter build macos --config-only</pre></li>
+        </ol>
+        <h2>How to turn off Swift Package Manager</h2>
+        <p>In general, don't do this. Remember that the CocoaPods registry becomes read-only on December 2, 2026 and disabling SwiftPM won't be allowed in the future.</p>
+        <p>Disabling Swift Package Manager causes Flutter to use CocoaPods for all dependencies. However, SwiftPM remains integrated with your project. To remove Swift Package Manager integration completely from your project, follow the <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-swift-package-manager-integration">How to remove Swift Package Manager integration</a> instructions.</p>
+        <h3>Turn off SwiftPM for a single project</h3>
+        <p>In the project's <code>pubspec.yaml</code> file, under the <code>flutter</code> section, set <code>enable-swift-package-manager</code> to <code>false</code> in the <code>config</code> subsection.</p>
+        <pre class="language-yaml"># The following section is specific to Flutter packages.
+flutter:
+  config:
+    enable-swift-package-manager: false</pre>
+        <p>This turns off Swift Package Manager for all contributors to this project.</p>
+        <h3>Turn off SwiftPM globally for all projects</h3>
+        <p>Run the following command:</p>
+        <pre class="language-sh">flutter config --no-enable-swift-package-manager</pre>
+        <p>This turns off Swift Package Manager for the current user.</p>
+        <p>If a project is incompatible with Swift Package Manager, all contributors need to run this command.</p>
+    </body>
+</html>

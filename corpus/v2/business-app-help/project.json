@@ -1,0 +1,102 @@
+{
+ "id": "business-app-help",
+ "title": "Business Central help",
+ "description": "Help for Microsoft Dynamics 365 Business Central, from the public documentation repository: procedures, concepts, reference, FAQ and troubleshooting. The source's real wording, with no planted defects. Product names are the source's own.",
+ "licence": {
+  "spdx": "CC-BY-4.0",
+  "file": "LICENSE",
+  "notice": "NOTICE.md",
+  "note": "Text from MicrosoftDocs/dynamics365smb-docs under Creative Commons Attribution 4.0 International (LICENSE); code in it under the MIT licence (LICENSE-CODE). Changes: converted from Markdown to Flare XHTML, include files expanded, pages selected, screenshots replaced by a placeholder."
+ },
+ "sources": [
+  {
+   "name": "Dynamics 365 Business Central documentation (business-central)",
+   "url": "https://github.com/MicrosoftDocs/dynamics365smb-docs",
+   "commit": "50626bf4dafa98f63fb17372524a9b9fea7cadb9",
+   "commitDate": "2026-12-18T19:04:13Z",
+   "retrieved": "2026-12-24",
+   "licence": "CC-BY-4.0",
+   "licenceFile": "LICENSE, LICENSE-CODE and ThirdPartyNotices at the repository root of that commit",
+   "paths": [
+    "business-central/*.md",
+    "business-central/includes/*.md"
+   ]
+  }
+ ],
+ "build": {
+  "script": "scripts/corpus-sources/build.ps1",
+  "injection": "none: no defects are planted",
+  "selection": "Top-level pages of business-central with a title and ms.topic, 2,000 to 16,000 characters, at most 35% table rows and 40% code lines, no TOC or release-wave pages; 40 procedures, 20 concepts, up to 8 reference and 10 FAQ or troubleshooting pages, each group in FNV-1a order of the file name.",
+  "generatedByUs": "Nothing. The topics hold the source's wording; screenshots are one generated grey placeholder image that keeps each image's alt text."
+ },
+ "split": {
+  "rule": "FNV-1a 64-bit over the file path, modulo 100; 50 and above is test (about half of the files)",
+  "files": 83,
+  "testFiles": 41,
+  "topics": 75,
+  "testTopics": 35,
+  "test": [
+   "Content/Resources/Snippets/applies-to-generally-available.flsnp",
+   "Content/Resources/Snippets/click-on-the-link.flsnp",
+   "Content/Resources/Snippets/diagnostic-data-all-prompts.flsnp",
+   "Content/Resources/Snippets/find-free-e-learning.flsnp",
+   "Content/Resources/Snippets/if-you-hold-down.flsnp",
+   "Content/Resources/Snippets/the-report-uses-data.flsnp",
+   "Content/across/across-how-publish-web-service.htm",
+   "Content/admin/admin-access-with-m365-license-faq.htm",
+   "Content/admin/admin-troubleshoot-sales-synchronization.htm",
+   "Content/bi/bi-analyze-data-dimension-perspective.htm",
+   "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+   "Content/design/design-details-outbound-warehouse-flow.htm",
+   "Content/fa/fa-how-setup-maintenance.htm",
+   "Content/finance/finance-how-import-payroll-transactions.htm",
+   "Content/finance/finance-how-to-correct-prepayments.htm",
+   "Content/finance/finance-how-to-create-prepayment-invoices.htm",
+   "Content/general/ad-hoc-analysis-fa.htm",
+   "Content/general/bank-create-bank-deposits.htm",
+   "Content/general/chat-with-copilot-faq.htm",
+   "Content/general/copilot-agents-region-language-availability.htm",
+   "Content/general/faqs-map-edocuments.htm",
+   "Content/general/faqs-marketing-text.htm",
+   "Content/general/map-edocuments-with-copilot.htm",
+   "Content/general/qms-lot-blocking-unblocking.htm",
+   "Content/general/qms-scheduled-test-creation.htm",
+   "Content/general/value-chain-howto-transfer.htm",
+   "Content/inventory/inventory-valuation-powerbi-kpis.htm",
+   "Content/production/production-handling-lot-sizes.htm",
+   "Content/production/production-how-to-create-a-forecast.htm",
+   "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+   "Content/projects/projects-how-setup-time-sheets.htm",
+   "Content/projects/projects-powerbi-project-timeline.htm",
+   "Content/purchasing/purchasing-how-purchase-products-sale.htm",
+   "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+   "Content/sales/sales-how-to-send-electronic-documents.htm",
+   "Content/service/service-how-to-work-on-service-tasks.htm",
+   "Content/ui/ui-extensions-data-replication.htm",
+   "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+   "Content/ui/ui-personalization-locked.htm",
+   "Content/ui/ui-search-faq.htm",
+   "Content/ui/ui-troubleshoot-self-signup.htm"
+  ]
+ },
+ "counts": {
+  "topics": 75,
+  "snippetFiles": 8,
+  "snippetBlocks": 109,
+  "variables": 213,
+  "xrefs": 20,
+  "externalLinks": 833,
+  "dropDowns": 0,
+  "tables": 34,
+  "codeBlocks": 2,
+  "inlineCode": 563,
+  "kbd": 162,
+  "noteParagraphs": 149,
+  "blockQuotes": 3,
+  "images": 110,
+  "imagesWithoutAlt": 81
+ },
+ "labels": {
+  "handLabels": 0
+ }
+}

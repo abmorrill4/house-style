@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Basic Tutorial</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Basic Tutorial</h1>
+        <p>Assuming you successfully <MadCap:xref href="installation.htm">installed Grav</MadCap:xref> with the instructions listed in the previous chapter, we can continue and play around with Grav a little to get you more comfortable.</p>
+        <p>Because Grav does not require a database, it is pretty easy to work with, without having to worry about causing issues between your Grav installation and any other significant data source. If something goes awry, you can generally recover very easily.</p>
+        <h2>Content Basics</h2>
+        <p>First, let us familiarize ourselves with where Grav stores content. We will go into more depth in a <MadCap:xref href="folder-structure.htm">future chapter</MadCap:xref>, but for the time being, you need to be aware that all our user content, is stored in the <code>user/pages/</code> folder of your Grav install.</p>
+        <p>Currently, there are two folders in the pages folder, the first one is called <code>01.home</code> and the second is <code>02.typography</code>. The <code>01.</code> portion of the folder is optional but provides a couple of things that can be handy.</p>
+        <p>Firstly, it lets you expressly define the order of your pages. For example, <code>01</code> will come before <code>02</code>, but <code>00</code> will come before <code>01</code>.</p>
+        <p>The other thing that the numeric portion of the folder name does is explicitly inform Grav this page should be visible in the menu. It is important to note that the numeric portion up to and including the <code>.</code> will be removed from URLs.</p>
+        <h2>Home Page Configuration</h2>
+        <p>There is an option in the <code>user/config/system.yaml</code> file that sets the location of the <b>home page</b>, in other words, where Grav points to when you reference the root of your site: <code>http://my-site.example</code>.</p>
+        <p>If you examine this configuration file in your install, you will see that it already points to the alias for <code>/home</code>. We can leave it like this in this example.</p>
+        <h2>Page Editing</h2>
+        <p>Pages in <b>Grav</b> are composed in <b>Markdown</b> syntax. Markdown is a plain text formatting syntax that a computer can readily parse and convert to HTML. It uses basic text symbols to indicate presentation (e.g. <b>bold</b>, <i>italics</i>, headings, lists, etc.), making it easy to write without needing to know the complexities of HTML. Benefits of Markdown include lower error rate, readability, ease of learning and use, etc.</p>
+        <p>You can read an <MadCap:xref href="../content/markdown.htm">extensive write-up of available syntax</MadCap:xref> with examples in the documentation, but for now, follow along.</p>
+        <p>Open the home page in your text editor. The file that controls the homepage is located in the <code>user/pages/01.home/</code> folder and is called <code>default.md</code>. All of the content you create will be created in the <code>user/pages/</code> folder in your Grav installation.</p>
+        <p>When you edit the page in a text editor, the content will look something like this:</p>
+        <pre class="language-yaml">---
+title: Home
+body_classes: title-center title-h1h2
+---</pre>
+        <pre class="language-markdown"># Say Hello to Grav!
+## installation successful...
+
+Congratulations! You have installed the **Base Grav Package** that provides a **simple page** and the default **Quark** theme to get you started.
+
+&gt; [!CAUTION]
+&gt; If you see a **404 Error** when you click `Typography` in the menu, please refer to the [troubleshooting guide](https://learn.getgrav.org/troubleshooting/page-not-found).</pre>
+        <p>Let us break this down a little so you can see how easy it is to write in Markdown. The stuff between the <code>---</code> indicators are the <MadCap:xref href="../content/headers.htm">Page Headers</MadCap:xref>, and these are written in a straightforward format called <a href="https://learn.getgrav.org/17/advanced/yaml">YAML</a>. This configuration block that sits in the <code>.md</code> file is commonly known as <b>YAML Front Matter</b>.</p>
+        <pre class="language-bash">title: Home
+body_classes: title-center title-h1h2</pre>
+        <p>This block sets the HTML title tag for the page (the text you see in the browser tab). You can also access this from your themes via the <code>page.title</code> attribute. There are a <MadCap:xref href="../content/headers.htm">few standard headers</MadCap:xref> that let you configure a variety of options for this page. Another example is <code>menu: Something</code> that lets you override the text used to display the name of the page in a menu. By default, Grav will use the title for the menu value.</p>
+        <pre class="language-markdown"># Say Hello to Grav!
+## installation successful...</pre>
+        <p>The <code>#</code> or <code>hashes</code> syntax in markdown indicates a title. A single <code>#</code> with a space and then text converts into an <code>&lt;h1&gt;</code> header in HTML. <code>##</code> or double hash would convert into an <code>&lt;h2&gt;</code> tag. Of course, this goes all the way up to the HTML valid <code>&lt;h6&gt;</code> tag which of course, would be six hashes: <code>###### My H6 Level Header</code>.</p>
+        <pre class="language-markdown">Congratulations! You have installed the **Base Grav Package** that provides a **simple page** and the default **Quark** theme to get you started.</pre>
+        <p>This is a simple paragraph that would have been wrapped in regular <code>&lt;p&gt;</code> tags when converted to HTML. The <code>**</code> markers indicate bold text or <code>&lt;strong&gt;</code>, formerly <code>&lt;b&gt;</code>, in HTML. Italic text is indicated by wrapping text in <code>_</code> markers.</p>
+        <pre class="language-markdown">&gt; [!CAUTION]
+&gt; If you see a **404 Error** when you click `Typography` in the menu, please refer to the [troubleshooting guide](https://learn.getgrav.org/troubleshooting/page-not-found).</pre>
+        <p>This section uses a custom markdown feature that is provided by the included <code>markdown-notices</code> plugin. This allows you to create simple notices by prefix a paragraph of text with a number of <code>!</code> (exclamation mark) symbols, from <code>!</code> to <code>!!!!</code>.</p>
+        <p>This overview should provide you with a few key pointers for writing Markdown, but you should check out our more <MadCap:xref href="../content/markdown.htm">detailed explanation</MadCap:xref> to get a thorough understanding.</p>
+        <p class="caution">Ensure you save your <code>.md</code> files as <code>UTF8</code> files. This will ensure they work with language-specific special characters.</p>
+        <h2>Adding a New Page</h2>
+        <p>Creating a new page is a simple affair in <b>Grav</b>. Just follow these simple steps:</p>
+        <ol>
+            <li>Navigate to your pages folder: <code>user/pages/</code> and create a new folder. In this example, we will use <a href="https://learn.getgrav.org/content/content-pages">explicit default ordering</a> and call the folder <code>03.mypage</code>.</li>
+            <li>Launch your text editor, create a new file, and paste in the following sample code:</li>
+        </ol>
+        <pre class="language-yaml">---
+title: My New Page
+---</pre>
+        <pre class="language-markdown"># My New Page!
+
+This is the body of **my new page** and I can easily use _Markdown_ syntax here.</pre>
+        <ol>
+            <li>Save this file in the <code>user/pages/03.mypage/</code> folder as <code>default.md</code>. This will tell <b>Grav</b> to render the page using the <b>default</b> template in the current theme: <code>user/themes/quark/templates/default.html.twig</code>.</li>
+            <li>That's it! Reload your browser to see your new page in the menu at the top.</li>
+        </ol>
+        <p>The page will automatically show up in the menu after the <b>"Typography"</b> menu item. If you wish to change the name that shows up in the menu, add: <code>menu: My Page</code> between the dashes in the page frontmatter.</p>
+        <p><b>Congratulations</b>, you have now successfully created a new page in Grav. There is much more you can do with Grav, so please continue reading to find out about more advanced capabilities and in-depth features.</p>
+        <p class="caution">If you have any issues accessing this new page, you are either missing an <code>.htaccess</code> file (Apache web server only) or you may need to edit the <code>RewriteBase</code> command in the <code>.htaccess</code> file. Please consult the <a href="https://learn.getgrav.org/17/troubleshooting">Troubleshooting</a> chapter for more information.</p>
+    </body>
+</html>

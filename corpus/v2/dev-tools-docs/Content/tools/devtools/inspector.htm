@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Use the Flutter inspector</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Use the Flutter inspector</h1>
+        <p class="note">The inspector works with all Flutter applications.</p>
+        <p>For information on how to locate DevTools screens in different IDEs, check out the <MadCap:xref href="about.htm">DevTools overview</MadCap:xref>.</p>
+        <h2>What is it?</h2>
+        <p>The Flutter widget inspector is a powerful tool for visualizing and exploring Flutter widget trees. The Flutter framework uses widgets as the core building block for anything from controls (such as text, buttons, and toggles), to layout (such as centering, padding, rows, and columns). The inspector helps you visualize and explore Flutter widget trees, and can be used for the following:</p>
+        <ul>
+            <li>understanding existing layouts</li>
+            <li>diagnosing layout issues</li>
+        </ul>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of the Flutter inspector window" /></p>
+        <h2>The Flutter inspector</h2>
+        <p>The Flutter inspector is enabled by default. It can be configured from the <a href="https://docs.flutter.dev/tools/devtools/inspector#inspector-settings">inspector settings dialog</a>.</p>
+        <h3>Debugging layout issues visually</h3>
+        <p>The following is a guide to the features available in the inspector's toolbar. When space is limited, the icon is used as the visual version of the label.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Select widget mode button" /><b>Select widget mode</b> : Enable this button in order to select a widget on the device to inspect it. To learn more, check out <a href="https://docs.flutter.dev/tools/devtools/inspector#inspecting-a-widget">Inspecting a widget</a>.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Show implementation widgets button" /><b>Show implementation widgets</b> : Enable this button in to show implementation widgets in the widget tree. To learn more, check out <a href="https://docs.flutter.dev/tools/devtools/inspector#use-the-widget-tree">Use the Widget Tree</a>.</p>
+        <dl>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Refresh tree icon" /><b>Refresh tree</b></dt>
+            <dd>Reload the current widget info.</dd>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Slow animations icon" /><b><a href="https://docs.flutter.dev/tools/devtools/inspector#slow-animations">Slow animations</a></b></dt>
+            <dd>Run animations 5 times slower to help fine-tune them.</dd>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Show guidelines mode icon" /><b><a href="https://docs.flutter.dev/tools/devtools/inspector#show-guidelines">Show guidelines</a></b></dt>
+            <dd>Overlay guidelines to assist with fixing layout issues.</dd>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Show baselines icon" /><b><a href="https://docs.flutter.dev/tools/devtools/inspector#show-baselines">Show baselines</a></b></dt>
+            <dd>Show baselines, which are used for aligning text. Can be useful for checking if text is aligned.</dd>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Highlight repaints icon" /><b><a href="https://docs.flutter.dev/tools/devtools/inspector#highlight-repaints">Highlight repaints</a></b></dt>
+            <dd>Show borders that change color when elements repaint. Useful for finding unnecessary repaints.</dd>
+            <dt><img src="../../Resources/Images/screenshot.png" alt="Highlight oversized images icon" /><b><a href="https://docs.flutter.dev/tools/devtools/inspector#highlight-oversized-images">Highlight oversized images</a></b></dt>
+            <dd>Highlights images that are using too much memory by inverting colors and flipping them.</dd>
+        </dl>
+        <h2>Inspecting a widget</h2>
+        <p>You can browse the interactive widget tree to view nearby widgets and see their field values.</p>
+        <p>To locate individual UI elements in the widget tree, click the <b>Select Widget Mode</b> button in the toolbar. This puts the app on the device into a "widget select" mode. Click any widget in the app's UI; this selects the widget on the app's screen, and scrolls the widget tree to the corresponding node. Toggle the <b>Select Widget Mode</b> button again to exit widget select mode.</p>
+        <p>When debugging layout issues, the key fields to look at are the <code>size</code> and <code>constraints</code> fields. The constraints flow down the tree, and the sizes flow back up. For more information on how this works, see <a href="https://docs.flutter.dev/ui/layout/constraints">Understanding constraints</a>.</p>
+        <h2>Flutter Widget Tree</h2>
+        <p>The Flutter Widget Tree allows you to visualize, understand and navigate your app's Widget tree.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of Flutter inspector with Widget Tree highlighted" /></p>
+        <h3>Use the Widget Tree</h3>
+        <h4>Viewing widgets created in your project</h4>
+        <p>By default, the Flutter Widget Tree includes all the widgets created in your root project's directory.</p>
+        <p>The parent-children relationships of the widgets are represented by a single vertical line (if the parent widget only has a single child) or through indentation (if the parent widget has multiple children.)</p>
+        <p>For example, for the following section of a widget tree:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of widget tree section" /></p>
+        <ul>
+            <li><code>Padding</code> has a single child <code>Row</code></li>
+            <li><code>Row</code> has three children: <code>Icon</code>, <code>SizedBox</code>, and <code>Flexible</code></li>
+            <li><code>Flexible</code> has a single child <code>Column</code></li>
+            <li><code>Column</code> has four children: <code>Text</code>, <code>Text</code>, <code>SizedBox</code>, and <code>Divider</code></li>
+        </ul>
+        <h4>Viewing all widgets</h4>
+        <p>To instead view all the widgets in your widget tree, including those that were created outside of your project, toggle on "Show implementation widgets".</p>
+        <p>The implementation widgets are shown in a lighter font than the widgets created in your project, thereby visually distinguishing them. They are also hidden behind collapsible groups which can be expanded via the inline expand buttons.</p>
+        <p>For example, here is the same section of a widget tree as above with implementation widgets shown:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of widget tree section showing implementation widgets" /></p>
+        <ul>
+            <li><code>Icon</code> has five implementation widgets collapsed beneath it</li>
+            <li>Both <code>Text</code> widgets have <code>RichText</code> implementation widget children</li>
+            <li><code>Divider</code> has nine implementation widgets collapsed beneath it</li>
+        </ul>
+        <h2>Flutter Widget Explorer</h2>
+        <p>The Flutter Widget Explorer helps you to better understand the inspected widget.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of Flutter inspector with Widget Explorer highlighted" /></p>
+        <h3>Use the Widget Explorer</h3>
+        <p>From the Flutter inspector, select a widget. The Widget Explorer will be shown on the right side of the window.</p>
+        <p>Depending on the selected widget, the Widget Explorer will include one or more of the following:</p>
+        <ul>
+            <li>Widget properties tab</li>
+            <li>Flex explorer tab</li>
+            <li>Render object tab</li>
+        </ul>
+        <h4>Widget properties tab</h4>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of widget properties tab" /></p>
+        <p>The properties tab shows you mini-view of your widget layout, including width, height, and padding, along with a list of properties on that widget.</p>
+        <p>These properties include whether or not the value matches the default value for the property argument.</p>
+        <h4>Render object tab</h4>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of render object tab" /></p>
+        <p>The render object tab displays all the properties set on the render object of the selected Flutter widget.</p>
+        <h4>Flex explorer tab</h4>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Image of flex explorer tab" /></p>
+        <p>When you select a flex widget (for example, <a href="https://api.flutter.dev/flutter/widgets/Row-class.html"><code>Row</code></a>, <a href="https://api.flutter.dev/flutter/widgets/Column-class.html"><code>Column</code></a>, <a href="https://api.flutter.dev/flutter/widgets/Flex-class.html"><code>Flex</code></a>) or a direct child of a flex widget, the flex explorer tool will appear in the Widget Explorer.</p>
+        <p>The flex explorer tool visualizes how <a href="https://api.flutter.dev/flutter/widgets/Flex-class.html"><code>Flex</code></a> widgets and their children are laid out. The explorer identifies the main axis and cross axis, as well as the current alignment for each (for example, start, end, and spaceBetween). It also shows details like flex factor, flex fit, and layout constraints.</p>
+        <p>Additionally, the explorer shows layout constraint violations and render overflow errors. Violated layout constraints are colored red, and overflow errors are presented in the standard "yellow-tape" pattern, as you might see on a running device. These visualizations aim to improve understanding of why overflow errors occur as well as how to fix them.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The flex explorer showing errors and device inspector" /></p>
+        <p>Clicking a widget in the flex explorer mirrors the selection on the on-device inspector. <b>Select Widget Mode</b> needs to be enabled for this. To enable it, click on the <b>Select Widget Mode</b> button in the inspector.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The Select Widget Mode button in the inspector" /></p>
+        <p>For some properties, like flex factor, flex fit, and alignment, you can modify the value via dropdown lists in the explorer. When modifying a widget property, you see the new value reflected not only in the flex explorer, but also on the device running your Flutter app. The explorer animates on property changes so that the effect of the change is clear. Widget property changes made from the layout explorer don't modify your source code and are reverted on hot reload.</p>
+        <h5>Interactive Properties</h5>
+        <p>The flex explorer supports modifying <a href="https://api.flutter.dev/flutter/widgets/Flex/mainAxisAlignment.html"><code>mainAxisAlignment</code></a>, <a href="https://api.flutter.dev/flutter/widgets/Flex/crossAxisAlignment.html"><code>crossAxisAlignment</code></a>, and <a href="https://api.flutter.dev/flutter/rendering/FlexParentData/flex.html"><code>FlexParentData.flex</code></a>. In the future, we may add support for additional properties such as <a href="https://api.flutter.dev/flutter/widgets/Flex/mainAxisSize.html"><code>mainAxisSize</code></a>, <a href="https://api.flutter.dev/flutter/widgets/Flex/textDirection.html"><code>textDirection</code></a>, and <a href="https://api.flutter.dev/flutter/rendering/FlexParentData/fit.html"><code>FlexParentData.fit</code></a>.</p>
+        <h6>mainAxisAlignment</h6>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The flex explorer changing main axis alignment" /></p>
+        <p>Supported values:</p>
+        <ul>
+            <li><code>MainAxisAlignment.start</code></li>
+            <li><code>MainAxisAlignment.end</code></li>
+            <li><code>MainAxisAlignment.center</code></li>
+            <li><code>MainAxisAlignment.spaceBetween</code></li>
+            <li><code>MainAxisAlignment.spaceAround</code></li>
+            <li><code>MainAxisAlignment.spaceEvenly</code></li>
+        </ul>
+        <h6>crossAxisAlignment</h6>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The flex explorer changing cross axis alignment" /></p>
+        <p>Supported values:</p>
+        <ul>
+            <li><code>CrossAxisAlignment.start</code></li>
+            <li><code>CrossAxisAlignment.center</code></li>
+            <li><code>CrossAxisAlignment.end</code></li>
+            <li><code>CrossAxisAlignment.stretch</code></li>
+        </ul>
+        <h6>FlexParentData.flex</h6>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The flex explorer changing flex factor" /></p>
+        <p>The flex explorer supports 7 flex options in the UI (null, 0, 1, 2, 3, 4, 5), but technically the flex factor of a flex widget's child can be any int.</p>
+        <h6>Flexible.fit</h6>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The flex explorer changing fit" /></p>
+        <p>The flex explorer supports the two different types of <a href="https://api.flutter.dev/flutter/rendering/FlexFit.html"><code>FlexFit</code></a>: <code>loose</code> and <code>tight</code>.</p>
+        <h2>Visual debugging</h2>
+        <p>The Flutter Inspector provides several options for visually debugging your app.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Inspector visual debugging options" /></p>
+        <h3>Slow animations</h3>
+        <p>When enabled, this option runs animations 5 times slower for easier visual inspection. This can be useful if you want to carefully observe and tweak an animation that doesn't look quite right.</p>
+        <p>This can also be set in code:</p>
+        <pre class="language-dart">import 'package:flutter/scheduler.dart';
+
+void setSlowAnimations() {
+  timeDilation = 5.0;
+}</pre>
+        <p>This slows the animations by 5x.</p>
+        <h4>See also</h4>
+        <p>The following links provide more info.</p>
+        <ul>
+            <li><a href="https://api.flutter.dev/flutter/scheduler/timeDilation.html">Flutter documentation: timeDilation property</a></li>
+        </ul>
+        <p>The following screen recordings show before and after slowing an animation.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screen recording showing normal animation speed" /><img src="../../Resources/Images/screenshot.png" alt="Screen recording showing slowed animation speed" /></p>
+        <h3>Show guidelines</h3>
+        <p>This feature draws guidelines over your app that display render boxes, alignments, paddings, scroll views, clippings and spacers.</p>
+        <p>This tool can be used for better understanding your layout. For instance, by finding unwanted padding or understanding widget alignment.</p>
+        <p>You can also enable this in code:</p>
+        <pre class="language-dart">import 'package:flutter/rendering.dart';
+
+void showLayoutGuidelines() {
+  debugPaintSizeEnabled = true;
+}</pre>
+        <h4>Render boxes</h4>
+        <p>Widgets that draw to the screen create a <a href="https://api.flutter.dev/flutter/rendering/RenderBox-class.html">render box</a>, the building blocks of Flutter layouts. They're shown with a bright blue border:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of render box guidelines" /></p>
+        <h4>Alignments</h4>
+        <p>Alignments are shown with yellow arrows. These arrows show the vertical and horizontal offsets of a widget relative to its parent. For example, this button's icon is shown as being centered by the four arrows:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of alignment guidelines" /></p>
+        <h4>Padding</h4>
+        <p>Padding is shown with a semi-transparent blue background:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of padding guidelines" /></p>
+        <h4>Scroll views</h4>
+        <p>Widgets with scrolling contents (such as list views) are shown with green arrows:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of scroll view guidelines" /></p>
+        <h4>Clipping</h4>
+        <p>Clipping, for example when using the <a href="https://api.flutter.dev/flutter/widgets/ClipRect-class.html">ClipRect widget</a>, are shown with a dashed pink line with a scissors icon:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of clip guidelines" /></p>
+        <h4>Spacers</h4>
+        <p>Spacer widgets are shown with a grey background, such as this <code>SizedBox</code> without a child:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot of spacer guidelines" /></p>
+        <h3>Show baselines</h3>
+        <p>This option makes all baselines visible. Baselines are horizontal lines used to position text.</p>
+        <p>This can be useful for checking whether text is precisely aligned vertically. For example, the text baselines in the following screenshot are slightly misaligned:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screenshot with show baselines enabled" /></p>
+        <p>The <a href="https://api.flutter.dev/flutter/widgets/Baseline-class.html">Baseline</a> widget can be used to adjust baselines.</p>
+        <p>A line is drawn on any <a href="https://api.flutter.dev/flutter/rendering/RenderBox-class.html">render box</a> that has a baseline set; alphabetic baselines are shown as green and ideographic as yellow.</p>
+        <p>You can also enable this in code:</p>
+        <pre class="language-dart">import 'package:flutter/rendering.dart';
+
+void showBaselines() {
+  debugPaintBaselinesEnabled = true;
+}</pre>
+        <h3>Highlight repaints</h3>
+        <p>This option draws a border around all <a href="https://api.flutter.dev/flutter/rendering/RenderBox-class.html">render boxes</a> that changes color every time that box repaints.</p>
+        <p>This rotating rainbow of colors is useful for finding parts of your app that are repainting too often and potentially harming performance.</p>
+        <p>For example, one small animation could be causing an entire page to repaint on every frame. Wrapping the animation in a <a href="https://api.flutter.dev/flutter/widgets/RepaintBoundary-class.html">RepaintBoundary widget</a> limits the repainting to just the animation.</p>
+        <p>Here the progress indicator causes its container to repaint:</p>
+        <pre class="language-dart">class EverythingRepaintsPage extends StatelessWidget {
+  const EverythingRepaintsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Repaint Example')),
+      body: const Center(child: CircularProgressIndicator()),
+    );
+  }
+}</pre>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screen recording of a whole screen repainting" /></p>
+        <p>Wrapping the progress indicator in a <code>RepaintBoundary</code> causes only that section of the screen to repaint:</p>
+        <pre class="language-dart">class AreaRepaintsPage extends StatelessWidget {
+  const AreaRepaintsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Repaint Example')),
+      body: const Center(
+        child: RepaintBoundary(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+}</pre>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Screen recording of a just a progress indicator repainting" /></p>
+        <p><code>RepaintBoundary</code> widgets have tradeoffs. They can help with performance, but they also have an overhead of creating a new canvas, which uses additional memory.</p>
+        <p>You can also enable this option in code:</p>
+        <pre class="language-dart">import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+
+void highlightRepaints() {
+  debugRepaintRainbowEnabled = true;
+}</pre>
+        <h3>Highlight oversized images</h3>
+        <p>This option highlights images that are too large by both inverting their colors and flipping them vertically:</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="A highlighted oversized image" /></p>
+        <p>The highlighted images use more memory than is required; for example, a large 5MB image displayed at 100 by 100 pixels.</p>
+        <p>Such images can cause poor performance, especially on lower-end devices and when you have many images, as in a list view, this performance hit can add up. Information about each image is printed in the debug console:</p>
+        <pre class="language-console">dash.png has a display size of 213×392 but a decode size of 2130×392, which uses an additional 2542KB.</pre>
+        <p>Images are deemed too large if they use at least 128KB more than required.</p>
+        <h4>Fixing images</h4>
+        <p>Wherever possible, the best way to fix this problem is resizing the image asset file so it's smaller.</p>
+        <p>If this isn't possible, you can use the <code>cacheHeight</code> and <code>cacheWidth</code> parameters on the <code>Image</code> constructor:</p>
+        <pre class="language-dart">class ResizedImage extends StatelessWidget {
+  const ResizedImage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset('dash.png', cacheHeight: 213, cacheWidth: 392);
+  }
+}</pre>
+        <p>This makes the engine decode this image at the specified size, and reduces memory usage (decoding and storage is still more expensive than if the image asset itself was shrunk). The image is rendered to the constraints of the layout or width and height regardless of these parameters.</p>
+        <p>This property can also be set in code:</p>
+        <pre class="language-dart">void showOversizedImages() {
+  debugInvertOversizedImages = true;
+}</pre>
+        <h4>More information</h4>
+        <p>You can learn more at the following link:</p>
+        <ul>
+            <li><a href="https://api.flutter.dev/flutter/rendering/debugInvertOversizedImages.html">Flutter documentation: debugInvertOversizedImages</a></li>
+        </ul>
+        <h2>Track widget creation</h2>
+        <p>Part of the functionality of the Flutter inspector is based on instrumenting the application code in order to better understand the source locations where widgets are created. The source instrumentation allows the Flutter inspector to present the widget tree in a manner similar to how the UI was defined in your source code. Without it, the tree of nodes in the widget tree are much deeper, and it can be more difficult to understand how the runtime widget hierarchy corresponds to your application's UI.</p>
+        <p>You can disable this feature by passing <code>--no-track-widget-creation</code> to the <code>flutter run</code> command.</p>
+        <p>Here are examples of what your widget tree might look like with and without track widget creation enabled.</p>
+        <p>Track widget creation enabled (default):</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The widget tree with track widget creation enabled" /></p>
+        <p>Track widget creation disabled (not recommended):</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The widget tree with track widget creation disabled" /></p>
+        <p>This feature prevents otherwise-identical <code>const</code> Widgets from being considered equal in debug builds. For more details, see the discussion on <MadCap:xref href="../../testing/debugging.htm">common problems when debugging</MadCap:xref>.</p>
+        <h2>Inspector settings</h2>
+        <p><img src="../../Resources/Images/screenshot.png" alt="The Flutter Inspector Settings dialog" /></p>
+        <h3>Enable hover inspection</h3>
+        <p>Hovering over any widget displays its properties and values.</p>
+        <p>Toggling this value enables or disables the hover inspection functionality.</p>
+        <h3>Enable widget tree auto-refreshing</h3>
+        <p>When enabled, the widget tree automatically refreshes after a hot-reload or a navigation event.</p>
+        <h3>Package directories</h3>
+        <p>By default, DevTools limits the widgets displayed in the widget tree to those created in the project's root directory. To see all widgets, including those created outside of a project's root directory, toggle on <a href="https://docs.flutter.dev/tools/devtools/inspector#debugging-layout-issues-visually">Show implementation widgets</a></p>
+        <p>In order to include other widgets in the default widget tree, a parent directory of theirs must be added to the Package Directories.</p>
+        <p>For example, consider the following directory structure:</p>
+        <pre class="language-plaintext">project_foo
+  pkgs
+    project_foo_app
+    widgets_A
+    widgets_B</pre>
+        <p>Running your app from <code>project_foo_app</code> displays only widgets from <code>project_foo/pkgs/project_foo_app</code> in the widget inspector tree.</p>
+        <p>To show widgets from <code>widgets_A</code> in the widget tree, add <code>project_foo/pkgs/widgets_A</code> to the package directories.</p>
+        <p>To display <i>all</i> widgets from your project root in the widget tree, add <code>project_foo</code> to the package directories.</p>
+        <p>Changes to your package directories persist the next time the widget inspector is opened for the app.</p>
+        <h2>Other resources</h2>
+        <p>For a demonstration of what's generally possible with the inspector, see the <a href="https://www.youtube.com/watch?v=JIcmJNT9DNI">DartConf 2018 talk</a> demonstrating the IntelliJ version of the Flutter inspector.</p>
+        <p>To learn how to visually debug layout issues using DevTools, check out a guided <a href="https://medium.com/@fluttergems/mastering-dart-flutter-devtools-flutter-inspector-part-2-of-8-bbff40692fc7">Flutter Inspector tutorial</a>.</p>
+    </body>
+</html>

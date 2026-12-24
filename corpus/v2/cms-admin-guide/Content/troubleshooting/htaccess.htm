@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>htaccess</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>htaccess</h1>
+        <p>Grav comes complete with its own <code>.htaccess</code> file. This file enables Grav to operate properly and should be kept in its root folder. You may encounter issues that can be resolved using the <code>.htaccess</code> file.</p>
+        <p>Apache is one of the most popular server solutions available today. It's free, and widely available just about everywhere. Unfortunately, Apache isn't perfect, and sometimes the <code>.htaccess</code> file can give you a headache. Don't worry, it's almost always fixable.</p>
+        <h2>How to Edit .htaccess in Windows and macOS</h2>
+        <p>The .htaccess file is a hidden file, meaning that by default, users of macOS and Windows will be unable to see this file in the file manager (Finder) unless they enable hidden files to be viewed.</p>
+        <p>In <b>macOS</b>:</p>
+        <ol>
+            <li>Open <b>Terminal</b>.</li>
+            <li>Enter <code>defaults write com.apple.finder AppleShowAllFiles YES</code> into the <b>Terminal</b> and hit <b>return</b>.</li>
+            <li>Enter <code>killall Finder</code> into the <b>Terminal</b> and hit <b>return</b>.</li>
+        </ol>
+        <p>You should now be able to see the <code>.htaccess</code> file in the root directory of the unzipped Grav folder. You can return your settings to their original hidden state by repeating the process and entering <code>NO</code> at the end of step 2 instead of <code>YES</code>.</p>
+        <p>In <b>Windows 10</b>:</p>
+        <ol>
+            <li>Open <b>File Explorer</b>.</li>
+            <li>Select the <b>View</b> tab.</li>
+            <li>Check the box next to <b>Hidden Items</b>.</li>
+        </ol>
+        <p>Unchecking this box will hide these hidden files again, returning the <b>File Explorer</b> to its default state.</p>
+        <h2>Testing .htaccess</h2>
+        <p>Let's say you go to your browser and navigate to your new Grav site and... it's not there! A big, bold message stating <code>Not Found</code> is where your beautiful Grav site should be. This is not a fun problem to have, but the solution could be as simple as adjusting your <code>.htaccess</code> file.</p>
+        <p>The first step in troubleshooting issues with the <code>.htaccess</code> file should be making sure that the file is actually being picked up and utilized by the server. Make sure the file is in the root directory of your Grav site where it should be, and that it is properly named <code>.htaccess</code> with a leading (<code>.</code>) period.</p>
+        <p>If the file is there, your next step is to give it a test and make sure your server is picking it up. This is a simple process that involves adding a single line at the top of the file.</p>
+        <p>To test, open up the <code>.htaccess</code> file in a text editor. Then, you'll want to create a new first line and place the text <code>Test.</code> and save.</p>
+        <p><img src="../Resources/Images/screenshot.png" alt="HTACCESS Test" /></p>
+        <p>This error doesn't solve your problem by itself, but it does let you know that the <code>.htaccess</code> in the root directory of your Grav site is the one your server is parsing.</p>
+        <p>If you don't receive this error, make sure you have the file in your site's root directory. This should be the file included with the original Grav install. This is one of the reasons we recommend unpacking the zipped Grav directory and moving that directory where you want your site to be on your server, rather than copying the files and pasting them. This ensures that all of the files and the directory structure is kept the same, avoiding issues like these.</p>
+        <h2>Troubleshooting a Broken .htaccess</h2>
+        <p>If nothing changed when you edited the .htaccess file, you may need to make sure that <code>.htaccess</code> is enabled. If not, your server won't even look for it in the first place.</p>
+        <p>Here's what you can do:</p>
+        <p>Find and open <code>httpd.conf</code> or <code>apache.conf</code> file in a text editor. In Windows, this will probably be Notepad or a text editor made for development. Word processors can add unnecessary information that could make the problem worse.</p>
+        <p>Next, you'll want to look for the <code>Directory</code> area of the file. There should be a block of text like this:</p>
+        <pre>    #
+    # AllowOverride controls what directives may be placed in .htaccess files.
+    # It can be "All", "None", or any combination of the keywords:
+    #   Options FileInfo AuthConfig Limit
+    #
+    AllowOverride All</pre>
+        <p>If <code>AllowOverride</code> is set to <code>None</code> or anything other than <code>All</code>, you will need to change it to <code>All</code> and save. This change will require a reset of your Apache server to register.</p>
+        <p>Once you have done this, give your site another test.</p>
+        <p>We've also included troubleshooting guides to help you should you encounter a <MadCap:xref href="page-not-found.htm">404</MadCap:xref> or <MadCap:xref href="internal-server-error.htm">500</MadCap:xref> internal server error while working with Grav.</p>
+        <h2>Htaccess Examples https://www.askapache.com/htaccess/</h2>
+    </body>
+</html>

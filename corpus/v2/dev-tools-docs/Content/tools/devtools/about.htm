@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Flutter and Dart DevTools</title>
+        <link href="../../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Flutter and Dart DevTools</h1>
+        <h2>What is DevTools?</h2>
+        <p>DevTools is a suite of performance and debugging tools for Dart and Flutter. <i>Flutter DevTools</i> and <i>Dart DevTools</i> refer to the same set of tools.</p>
+        <p><img src="../../Resources/Images/screenshot.png" alt="Dart DevTools Screens" /></p>
+        <p>For a video introduction to DevTools, check out the following deep dive and use-case walkthrough:</p>
+        <h2>What can I do with DevTools?</h2>
+        <p>Here are some of the things you can do with DevTools:</p>
+        <ul>
+            <li>Inspect the UI layout and state of a Flutter app.</li>
+            <li>Diagnose UI jank performance issues in a Flutter app.</li>
+            <li>CPU profiling for a Flutter or Dart app.</li>
+            <li>Network profiling for a Flutter app.</li>
+            <li>Source-level debugging of a Flutter or Dart app.</li>
+            <li>Debug memory issues in a Flutter or Dart command-line app.</li>
+            <li>View general log and diagnostics information about a running Flutter or Dart command-line app.</li>
+            <li>Analyze code and app size.</li>
+            <li>Validate deep links in your Android or iOS app.</li>
+        </ul>
+        <p>We expect you to use DevTools in conjunction with your existing IDE or command-line based development workflow.</p>
+        <h2>How to launch DevTools</h2>
+        <p>You can launch DevTools with the following tools:</p>
+        <ul>
+            <li><MadCap:xref href="vscode.htm">VS Code</MadCap:xref></li>
+            <li><MadCap:xref href="android-studio.htm">Android Studio/IntelliJ</MadCap:xref></li>
+            <li><MadCap:xref href="cli.htm">command line</MadCap:xref></li>
+        </ul>
+        <h2>Troubleshooting some standard issues</h2>
+        <p><b>Question</b>: My app looks janky or stutters. How do I fix it?</p>
+        <p><b>Answer</b>: Performance issues can cause <a href="https://docs.flutter.dev/perf/ui-performance">UI frames</a> to be janky and/or slow down some operations.</p>
+        <ol>
+            <li>To detect which code impacts concrete late frames, start at <MadCap:xref href="performance.htm">Performance &gt; Timeline</MadCap:xref>.</li>
+            <li>To learn which code takes the most CPU time in the background, use the <MadCap:xref href="cpu-profiler.htm">CPU profiler</MadCap:xref>.</li>
+        </ol>
+        <p>For more information, check out the <a href="https://docs.flutter.dev/perf">Performance</a> page.</p>
+        <p><b>Question</b>: I see a lot of garbage collection (GC) events occurring. Is this a problem?</p>
+        <p><b>Answer</b>: Frequent GC events might display on the DevTools &gt; Memory &gt; Memory chart. In most cases, it's not a problem.</p>
+        <p>If your app has frequent background activity with some idle time, Flutter might use that opportunity to collect the created objects without performance impact.</p>
+        <h2>Providing feedback</h2>
+        <p>Please give DevTools a try, provide feedback, and file issues in the <a href="https://github.com/flutter/devtools/issues">DevTools issue tracker</a>. Thanks!</p>
+        <h2>DevTools versioning</h2>
+        <p>DevTools is distributed as part of the Flutter SDK. To get access to the latest DevTools functionality, run <code>flutter upgrade</code> to get the most up-to-date version of Flutter. To access DevTools features before they hit the Flutter <code>stable</code> channel, consider switching to the <code>beta</code> or <code>main</code> channels.</p>
+        <h2>Other resources</h2>
+        <p>For more information on debugging and profiling Flutter apps, see the <MadCap:xref href="../../testing/debugging.htm">Debugging</MadCap:xref> page and, in particular, its list of <MadCap:xref href="../../testing/debugging.htm">other resources</MadCap:xref>.</p>
+        <p>For more information on using DevTools with Dart command-line apps, see the <a href="https://dart.dev/tools/dart-devtools">DevTools documentation on dart.dev</a>.</p>
+    </body>
+</html>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head>
+        <title>Responsible AI FAQ for Advanced Tell Me</title>
+        <link href="../Resources/Stylesheets/Default.css" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <h1>Responsible AI FAQ for Advanced Tell Me</h1>
+        <p>These frequently asked questions (FAQ) describe the AI impact of Advanced Tell Me in <MadCap:variable name="General.ProductName" />. Learn more about using Tell Me for searching in <a href="https://learn.microsoft.com/dynamics365/business-central/ui-search">Finding pages and information with Tell Me</a>.</p>
+        <h2>What is Advanced Tell Me?</h2>
+        <p>Advanced Tell Me is an AI-powered enhancement to the existing <b>Tell me what you want to do</b> (<kbd>Alt</kbd>+<kbd>Q</kbd>) feature. It provides semantic (meaning-based) search over product metadata—such as page captions, descriptions, additional search terms, and report or query metadata—so you can find pages, reports, and queries even when your wording doesn't match exact text.</p>
+        <h2>What can Advanced Tell Me do?</h2>
+        <p>Advanced Tell Me improves navigation and discoverability by:</p>
+        <ul>
+            <li>Matching natural language and acronym queries to semantically similar metadata entities (pages, reports, queries)</li>
+            <li>Returning relevant results when you use synonyms, alternate phrasing, or common Business Central abbreviations</li>
+            <li>Integrating into the existing <b>Tell me</b> pane and Report Explorer through an <b>Advanced</b> tab alongside keyword results</li>
+        </ul>
+        <h2>What is the intended use of Advanced Tell Me?</h2>
+        <p>Advanced Tell Me is intended to:</p>
+        <ul>
+            <li>Help you efficiently locate pages, reports, and queries in Business Central</li>
+            <li>Reduce reliance on exact keyword matching required by classic Tell Me</li>
+            <li>Provide intuitive, context-aware navigation</li>
+        </ul>
+        <p>It isn’t designed to search business data (records, transactions) or external content.</p>
+        <h2>How was Advanced Tell Me evaluated? What metrics measure performance?</h2>
+        <p>Evaluation used 12,118 English test cases derived from application metadata variations, covering:</p>
+        <ul>
+            <li>Single-word semantic matches to an object name</li>
+            <li>Multi-word phrases matching captions, additional search terms, or about/help text</li>
+            <li>Common Business Central abbreviations and acronyms</li>
+            <li>Paraphrased or synonym-rich queries</li>
+        </ul>
+        <p>Primary metric: target object appears within the top three results (precision@3). Quality gates required acceptable aggregate performance across all query classes.</p>
+        <p>The feature is built in accordance with Microsoft's Responsible AI Standard. <a href="https://aka.ms/RAI">Learn more about responsible AI from Microsoft</a>.</p>
+        <h2>How does Microsoft monitor quality and safety?</h2>
+        <p>Automated and manual evaluation pipelines monitor relevance, stability, and safety. Aggregated telemetry helps detect degradation or anomalous result patterns. User feedback supports iterative improvements.</p>
+        <p>You can report poor or unexpected results through standard feedback and support channels.</p>
+        <h2>What are the limitations of Advanced Tell Me and how can I mitigate them?</h2>
+        <h3>Limitations</h3>
+        <ul>
+            <li><b>Language:</b> Validated and supported in English only; other languages might yield reduced quality.</li>
+            <li><b>Metadata dependence:</b> Sparse or inaccurate captions, additional search terms, or about text lower result quality.</li>
+            <li><b>Scope:</b> Doesn’t search live business data or external sources—only product metadata.</li>
+            <li><b>Ranking variance:</b> The best match might not always appear first.</li>
+            <li><b>Not a data exploration tool:</b> It doesn't retrieve specific records by value (use other search or filtering features instead).</li>
+        </ul>
+        <h3>Mitigations</h3>
+        <ul>
+            <li>Use clear, descriptive queries (short phrases or natural language).</li>
+            <li>Enrich metadata (captions, additional search terms, about text) for custom objects.</li>
+            <li>Rephrase with distinctive domain terms if results are weak.</li>
+            <li>Fall back to the keyword tab for exact label searches.</li>
+        </ul>
+        <h2>What operational factors affect responsible use?</h2>
+        <ul>
+            <li><b>Feature management:</b> Advanced Tell Me can be turned on/off in <b>Feature Management</b>.</li>
+            <li><b>Metadata stewardship:</b> Regularly review and enrich metadata for custom pages, reports, or queries to maintain high-quality results.</li>
+            <li><b>User guidance:</b> Encourage users to review result context before navigating when similarly named objects exist.</li>
+        </ul>
+        <p>If prerequisites (like activation) aren’t met, the <b>Advanced</b> tab doesn't appear.</p>
+        <h2>What does Advanced Tell Me offer for security and compliance?</h2>
+        <ul>
+            <li>Runs under the signed-in user’s identity and respects existing permissions.</li>
+            <li>Surfaces only metadata for accessible objects.</li>
+            <li>Doesn’t expose restricted table data or bypass role-based security.</li>
+            <li>Doesn’t perform external web searches; processing stays within service boundaries.</li>
+        </ul>
+        <h2>How does Advanced Tell Me handle unsupported languages?</h2>
+        <p>Non-English queries receive best-effort matching, but relevance can degrade. If results are poor:</p>
+        <ul>
+            <li>Rephrase in English.</li>
+            <li>Try more domain-specific terms.</li>
+            <li>Use the classic (keyword) tab.</li>
+        </ul>
+        <h2>How do I provide feedback on Advanced Tell Me?</h2>
+        <p>Use the usual support or feedback channels to report:</p>
+        <ul>
+            <li>Missing expected results</li>
+            <li>Irrelevant matches</li>
+            <li>Ranking issues (correct item too low)</li>
+        </ul>
+        <p>Include the exact query and the object you expected.</p>
+        <h2>What data does Microsoft collect and how is it used?</h2>
+        <MadCap:snippetBlock src="../Resources/Snippets/the-microsoft-privacy-statement.flsnp" />
+        <MadCap:snippetBlock src="../Resources/Snippets/diagnostic-data-all-prompts.flsnp" />
+        <h2>Related information</h2>
+        <p><a href="https://learn.microsoft.com/dynamics365/business-central/ui-search">Finding pages and information with Tell Me</a><br /> <a href="https://learn.microsoft.com/dynamics365/business-central/faqs-chat-with-copilot">Responsible AI FAQ for Chat with Copilot</a></p>
+    </body>
+</html>
