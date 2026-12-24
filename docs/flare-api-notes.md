@@ -187,3 +187,10 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - Flare may return its own copy of an element in `GetXmlNodeList()`, so compare an image by its `src` as well as by reference.
 - `FlareDocumentAdapter.SelectNode` and `ImageSelection` (Core) do this: they work out where the image is from the text beside it, try
   selections from that place outwards (a few characters either way) until the image is reported, and select the text beside it when none is.
+
+## Whitespace and line breaks in the editor's DOM (verified Flare 2026 r2, tested live 2026-12-24)
+- A space that sits alone between two inline elements (`<i>log</i> <i>in</i>`) is not an `XmlNodeType.Text` node in the document
+  `GetXmlDocument()` returns. A walk that reads only `Text` nodes loses it and reads "login". `tests/e2e/tests/space-between-inlines.ps1`
+  fails on a build that reads only `Text` nodes and passes once whitespace nodes between inline content count as a space.
+- A `<br />` inside a paragraph carries no text. The words on each side touch unless the walk adds a separator
+  (`tests/e2e/tests/line-break-lint.ps1`).
