@@ -5,6 +5,7 @@ namespace B3.CoreKit
 {
     public partial interface IUrl : global::System.IComparable
     {
+        global::System.Uri ToSystemUri();
     }
     public abstract partial class PropertyChangedBase
     {
@@ -13,5 +14,24 @@ namespace B3.CoreKit
     public partial class Registry
     {
         protected Registry() { }
+    }
+    public partial class Url : global::B3.CoreKit.IUrl
+    {
+        public Url() { }
+        public Url(global::B3.CoreKit.IUrl @other) { }
+        public Url(global::B3.CoreKit.IUrl @parent, global::B3.CoreKit.IUrl @other) { }
+        public Url(global::B3.CoreKit.IUrl @parent, string @othersrc) { }
+        public Url(global::B3.CoreKit.IUrl @parent, string @fileName, string @ext) { }
+        public Url(string @parentSrc, string @otherSrc) { }
+        public Url(string @parentSrc, string @otherSrc, global::B3.CoreKit.UrlParseOptions @options) { }
+        public Url(string @path, global::B3.CoreKit.UrlParseOptions @options = (global::B3.CoreKit.UrlParseOptions)(0), global::System.UriKind @uriKind = (global::System.UriKind)(0)) { }
+        public Url(global::System.Environment.SpecialFolder @folder) { }
+        global::System.Uri global::B3.CoreKit.IUrl.ToSystemUri() { throw null; }
+        int global::System.IComparable.CompareTo(object @obj) { throw null; }
+    }
+    public enum UrlParseOptions : int
+    {
+        SuppressExceptions = 0,
+        ThrowExceptions = 1,
     }
 }

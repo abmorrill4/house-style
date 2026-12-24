@@ -25,7 +25,8 @@ namespace FlareAI.Flare
     /// </summary>
     internal sealed class EditorIntegration
     {
-        private readonly IHost _host;
+        private readonly Func<IEditorContext> _editors;
+        private readonly Func<FlareDocumentAdapter> _active;
         private readonly Func<FlareDocumentAdapter, ActionRunner> _lintRunner;
         private readonly Action _lintTopic, _rewrite, _ask, _lintProject;
         private readonly Action<CommandInfo> _rewritePreset;
@@ -43,10 +44,10 @@ namespace FlareAI.Flare
             public IDocument Doc;             // the wrapper we subscribed to
         }
 
-        public EditorIntegration(IHost host, Func<FlareDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
+        public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<FlareDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
                                  Action lintTopic, Action rewrite, Action ask, Action lintProject, Action<CommandInfo> rewritePreset = null)
         {
-            _host = host; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
+            _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
             _lintTopic = lintTopic; _rewrite = rewrite; _ask = ask; _lintProject = lintProject;
             FindingsPanel.Changed += panel => { var d = DocFor(panel.TopicPath); if (d != null) UpdateMarkers(d); };
             try { Directory.CreateDirectory(MarkerDir); foreach (var f in Directory.GetFiles(MarkerDir, "*.css")) File.Delete(f); } catch (Exception) { }
@@ -57,10 +58,9 @@ namespace FlareAI.Flare
         {
             try
             {
-                var ctx = _host.GetEditorContext();
-                foreach (var o in ctx.GetDocuments()) { var d = o as IDocument; if (d != null) Attach(d); }
-                var active = ctx.GetActiveDocument();
-                if (active != null) Attach(active);
+                var editors = _editors();
+                if (editors == null) return;   // the plugin has stopped
+                foreach (var o in editors.GetDocuments()) { var d = o as IDocument; if (d != null) Attach(d); }
             }
             catch (Exception ex) { Diagnostics.Log("editor attach", ex); }
         }
@@ -177,7 +177,9 @@ namespace FlareAI.Flare
 
         private bool IsOpenNow(string path)
         {
-            foreach (var o in _host.GetEditorContext().GetDocuments())
+            var editors = _editors();
+            if (editors == null) return true;   // the plugin has stopped: nothing is cleared
+            foreach (var o in editors.GetDocuments())
             {
                 var d = o as IDocument;
                 if (d != null && SamePath(SafePath(d), path)) return true;
@@ -300,8 +302,8 @@ namespace FlareAI.Flare
                 if (!PluginSettings.Load().ReportBeforeBuild || string.IsNullOrEmpty(anyProjectPath)) return;
                 var files = ActionRunner.ProjectFiles(anyProjectPath);
                 if (files.Count == 0) return;
-                var activeDoc = _host.GetEditorContext().GetActiveDocument();
-                var runner = activeDoc == null ? null : _lintRunner(new FlareDocumentAdapter(activeDoc));
+                var active = _active();
+                var runner = active == null ? null : _lintRunner(active);
                 if (runner == null) return;
                 var owner = _owner();
                 var open = PanelHost.ProjectPanel;

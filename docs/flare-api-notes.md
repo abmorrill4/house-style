@@ -27,6 +27,26 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `GetActiveDocument()` → `IDocument`; `GetDocuments()`; `OpenDocument(path[, EditorView])`
 - `GetMadCapSchema()` → `XmlSchema` of MadCap element names
 - event `DocumentSwitched`
+  - Not enough to follow the writer (verified Flare 2026 build 9643, `tests/e2e/tests/pane-follow.ps1`). On a tab click,
+    and on opening a topic while the editor has the focus, it is raised while `GetActiveDocument()` still returns the topic
+    being left, and often not again. The plugin also polls the active editor (`B3.AppKit.Editor.MainRootEditor.FindActiveEditor().CurrentUrl`).
+- `IHost.GetEditorContext()` builds a new context on every call (disassembled from `B3.PluginEngineKit`, Flare 2026
+  build 9643 and r2 build 9819). Each one subscribes three events on the root editor and wraps every open topic in an
+  `IDocument` that subscribes about 20 more on that editor. The context is `IDisposable`, and `Dispose` removes both.
+  The plugin keeps one context until `Stop`.
+- A kept context's `GetDocuments()` adds on `ContainedEditorAdded` and removes on close, and hands out the same
+  wrapper each time. Its `GetActiveDocument()` can lag a switch, so the plugin matches the active editor's
+  `CurrentUrl.ToSystemUri().LocalPath` against `GetSourceUrl()`.
+- `Editor.Open` pumps messages while the file loads (half a second or more, verified Flare 2026), so timers and clicks
+  can run inside it. The new editor is active before the context lists it, and listed by the time `Open` returns.
+- `ContainedEditorAdded` is raised only from `Editor.OpenContainedEditor`. `LoadPaneView`, `BuildSplitView` and
+  `MainNewContainedEditor` add editors without it (disassembled), which would leave a kept context blind to a topic. It
+  did not happen on real Flare (2026 build 9643 and r2 build 9819): after Reset Layout, Reload Layout, floating a topic
+  window and docking it, splitting the view, closing and reopening the project, opening a second project and restarting
+  Flare with topics open, the visible topic was found and Lint Topic and the pane follow worked. Layouts move the
+  existing editors, and reopened documents go through `OpenContainedEditor`.
+- `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
+  plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`

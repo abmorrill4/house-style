@@ -75,12 +75,16 @@ namespace FlareAI.Flare
                 GettingStarted.WatchTour();
                 CreateRibbon();
                 CreateToolStrip();
-                try { _host.GetEditorContext().DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
+                _stopped = false;
+                try { Editors.DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
                 try { _host.GetCompilerContext().CompileComplete += OnCompileComplete; } catch (Exception ex) { Diagnostics.Log("subscribe compile", ex); }
-                _editor = new EditorIntegration(_host, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset);
+                _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset);
                 try { _host.GetCompilerContext().CompileStart += OnCompileStart; } catch (Exception ex) { Diagnostics.Log("subscribe compile start", ex); }
                 _editor.AttachAll();
                 _activated = true;
+                _topicWatch = new System.Windows.Forms.Timer { Interval = 500 };
+                _topicWatch.Tick += WatchActiveTopic;
+                _topicWatch.Start();
                 // Last update's result / What's new, then the daily update check (background; per-user install only).
                 _updates = new UpdateFlow(() => _nav.GetParentForm(), PluginDirectory, Version);
                 try { _updates.Start(); } catch (Exception ex) { Diagnostics.Log("updates", ex); }
@@ -98,11 +102,15 @@ namespace FlareAI.Flare
 
         public void Stop()
         {
-            try { _host.GetEditorContext().DocumentSwitched -= OnDocumentSwitched; } catch (Exception) { }
+            _stopped = true;
+            try { if (_topicWatch != null) _topicWatch.Dispose(); } catch (Exception) { }   // before the context it reads
+            try { if (_editors != null) _editors.DocumentSwitched -= OnDocumentSwitched; } catch (Exception) { }
             try { _host.GetCompilerContext().CompileComplete -= OnCompileComplete; } catch (Exception) { }
             try { _host.GetCompilerContext().CompileStart -= OnCompileStart; } catch (Exception) { }
             try { if (_dispatcher != null) _dispatcher.UnhandledException -= OnDispatcherException; } catch (Exception) { }
             try { if (_editor != null) _editor.Stop(); } catch (Exception) { }
+            try { var context = _editors as IDisposable; if (context != null) context.Dispose(); } catch (Exception) { }
+            _editors = null;
             _style = null;
             try { _host.Dispose(); } catch (Exception ex) { Diagnostics.Log("Stop", ex); }
             _activated = false;
@@ -876,14 +884,29 @@ namespace FlareAI.Flare
         {
             try
             {
+                if (PostedToUi(() => OnCompileComplete(sender, e))) return;
                 var settings = PluginSettings.Load();
                 if (!settings.LlmExportAfterBuild) return;
                 var adapter = ActiveAdapter();
-                var output = NewestOutput(adapter == null ? null : adapter.SourcePath, TimeSpan.FromMinutes(10));
-                if (output == null) { Diagnostics.Log("LLM export: no fresh HTML output found after the build"); return; }
-                System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { Diagnostics.Log("LLM export after build: " + RunLlmExport(settings, output)); } catch (Exception ex) { Diagnostics.Log("LLM export", ex); } });
+                var topic = adapter == null ? null : adapter.SourcePath;
+                System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    try
+                    {
+                        var output = NewestOutput(topic, TimeSpan.FromMinutes(10));   // searches the Output folder: not on the UI thread
+                        if (output == null) { Diagnostics.Log("LLM export: no fresh HTML output found after the build"); return; }
+                        Diagnostics.Log("LLM export after build: " + RunLlmExport(settings, output));
+                    }
+                    catch (Exception ex) { ReportExportFailure(ex); }
+                });
             }
-            catch (Exception ex) { Diagnostics.Log("CompileComplete", ex); ErrorReporter.Background(OwnerForm, "House Style couldn't add the LLM-ready Markdown after the build.", ex); }
+            catch (Exception ex) { ReportExportFailure(ex); }
+        }
+
+        private void ReportExportFailure(Exception ex)
+        {
+            Diagnostics.Log("CompileComplete", ex);
+            ErrorReporter.Background(OwnerForm, "House Style couldn't add the LLM-ready Markdown after the build.", ex);
         }
 
         /// <summary>Exports the newest HTML output of the open project (or a folder the author picks) as Markdown + llms.txt.</summary>
@@ -1231,10 +1254,23 @@ namespace FlareAI.Flare
         private EditorIntegration _editor;
         private string _lastTopic;
 
+        /// <summary>
+        /// Flare raises the compile events from its build, which may not be the UI thread. The editor and its document list
+        /// are read and changed on the UI thread only, so <paramref name="handler"/> is posted there. True when it was.
+        /// </summary>
+        private bool PostedToUi(Action handler)
+        {
+            var form = OwnerForm;
+            if (form == null || !form.IsHandleCreated || !form.InvokeRequired) return false;
+            form.BeginInvoke(handler);
+            return true;
+        }
+
         private void OnCompileStart(object sender, EventArgs e)
         {
             try
             {
+                if (PostedToUi(() => OnCompileStart(sender, e))) return;
                 var active = ActiveAdapter();
                 _editor.OnCompileStart(active != null ? active.SourcePath : _lastTopic);
             }
@@ -1253,22 +1289,93 @@ namespace FlareAI.Flare
 
         private void OnDocumentSwitched(object sender, EventArgs e)
         {
+            NoteOpenDocuments();
+            FollowActiveTopic();
+        }
+
+        private void NoteOpenDocuments()
+        {
             try { if (_editor != null) _editor.AttachAll(); var a = ActiveAdapter(); if (a != null) _lastTopic = a.SourcePath; } catch (Exception ex) { Diagnostics.Log("editor", ex); }
+        }
+
+        private System.Windows.Forms.Timer _topicWatch;
+        private string _seenTopic;     // the active file at the last tick
+        private string _followedTopic; // see PaneFollow
+
+        /// <summary>
+        /// DocumentSwitched isn't enough to follow the writer: on a tab click, and when a topic opens while the editor has
+        /// the focus, Flare raises it while the document being left is still active, and not again. So the active
+        /// editor's file is watched too.
+        /// </summary>
+        private void WatchActiveTopic(object sender, EventArgs e)
+        {
+            try
+            {
+                var path = ActiveEditorPath();
+                if (!string.Equals(path, _seenTopic, StringComparison.OrdinalIgnoreCase)) { _seenTopic = path; NoteOpenDocuments(); }
+                FollowActiveTopic();
+            }
+            catch (Exception ex) { Diagnostics.Log("topic watch", ex); }
+        }
+
+        /// <summary>Moves the open Issues pane to the active topic. Safe to call at any time: a second call for one switch does nothing.</summary>
+        private void FollowActiveTopic()
+        {
+            string path = null;
             try
             {
                 var current = PanelHost.TopicPanel;
                 if (current == null || !PanelHost.IsOpen) return;
+                path = ActiveEditorPath();
+                var modal = false;
+                foreach (Form f in Application.OpenForms) if (f.Modal && f.Visible) modal = true;   // follow once it closes
+                var step = PaneFollow.Decide(true, PanelHost.TopicShown, current.IsBusy, modal, _followedTopic, current.TopicPath, path);
+                if (step == PaneStep.InStep) _followedTopic = path;
+                if (step != PaneStep.Follow) return;
                 var adapter = ActiveAdapter();
                 if (adapter == null || !adapter.IsEditableTopic) return;
-                var path = adapter.SourcePath ?? "";
-                if (string.Equals(path, current.TopicPath, StringComparison.OrdinalIgnoreCase)) return;
-                if (path.EndsWith(".flsnp", StringComparison.OrdinalIgnoreCase)) return;
-                // Style-guide topics list the very words they ban; following into one (e.g. via Guide ↗) would flood the panel.
-                if (path.IndexOf(@"\Resources\StyleGuide\", StringComparison.OrdinalIgnoreCase) >= 0) return;
+                _followedTopic = path;
                 var runner = NewRunner(adapter, true, true);
                 if (runner != null) ShowFindings(adapter, runner, false, LintChecksChoice.IsRulesOnly(PluginSettings.Load().LintChecks), front: false);
             }
-            catch (Exception ex) { Diagnostics.Log("DocumentSwitched", ex); ErrorReporter.Background(OwnerForm, "House Style couldn't lint the topic you opened.", ex); }
+            catch (Exception ex)
+            {
+                _followedTopic = path;   // one message for a topic that can't be linted, not one every tick
+                Diagnostics.Log("follow topic", ex);
+                ErrorReporter.Background(OwnerForm, "House Style couldn't lint the topic you opened.", ex);
+            }
+        }
+
+        private IEditorContext _editors;
+        private bool _stopped;
+
+        /// <summary>
+        /// Flare's editor, one context for the plugin's lifetime. IHost.GetEditorContext() builds a new one on every call,
+        /// and each stays subscribed to Flare's editor and to every open document until it is disposed (on Stop). Null after
+        /// Stop: a late call must not build a context that nothing would dispose.
+        /// </summary>
+        private IEditorContext Editors { get { return _stopped ? null : _editors ?? (_editors = _host.GetEditorContext()); } }
+
+        /// <summary>The file in Flare's active editor, read from Flare's window. The context's own active document can lag a switch.</summary>
+        private string ActiveEditorPath()
+        {
+            var main = OwnerForm as B3.AppKit.Editor;
+            var active = main == null ? null : main.MainRootEditor.FindActiveEditor();
+            var url = active == null ? null : active.CurrentUrl;
+            return url == null ? null : url.ToSystemUri().LocalPath;
+        }
+
+        /// <summary>The context's wrapper for an open document, else null.</summary>
+        private IDocument FindDocument(string path)
+        {
+            var editors = Editors;
+            if (editors == null) return null;
+            foreach (var o in editors.GetDocuments())
+            {
+                var d = o as IDocument;
+                if (d != null && string.Equals(d.GetSourceUrl(), path, StringComparison.OrdinalIgnoreCase)) return d;
+            }
+            return null;
         }
 
         /// <summary>Opens (or activates) a file in Flare's editor and wraps it; null if Flare can't open it.</summary>
@@ -1276,14 +1383,13 @@ namespace FlareAI.Flare
         {
             try
             {
-                var ctx = _host.GetEditorContext();
-                var wasOpen = false;
-                foreach (var d in ctx.GetDocuments())
-                {
-                    var open = d as IDocument;
-                    if (open != null && string.Equals(open.GetSourceUrl(), path, StringComparison.OrdinalIgnoreCase)) { wasOpen = true; break; }
-                }
-                var doc = ctx.OpenDocument(path);
+                var full = Path.GetFullPath(path);
+                var wasOpen = FindDocument(full) != null;
+                // Not IEditorContext.OpenDocument: it returns a new wrapper each time that stays subscribed to the editor.
+                var main = OwnerForm as B3.AppKit.Editor;
+                if (main == null) return null;
+                main.MainRootEditor.Open(new B3.CoreKit.Url(full));
+                var doc = FindDocument(full);
                 return doc == null ? null : new FlareDocumentAdapter(doc) { OpenedByPlugin = !wasOpen };
             }
             catch (Exception ex)
@@ -1298,13 +1404,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var ctx = _host.GetEditorContext();
-                if (ctx == null) return null;
-                foreach (var d in ctx.GetDocuments())
-                {
-                    var open = d as IDocument;
-                    if (open != null && string.Equals(open.GetSourceUrl(), path, StringComparison.OrdinalIgnoreCase)) return new FlareDocumentAdapter(open);
-                }
+                var open = FindDocument(path);
+                if (open != null) return new FlareDocumentAdapter(open);
             }
             catch (Exception ex) { Diagnostics.Log("find open " + path, ex); }
             return null;
@@ -1312,9 +1413,8 @@ namespace FlareAI.Flare
 
         private FlareDocumentAdapter ActiveAdapter()
         {
-            var ctx = _host.GetEditorContext();
-            if (ctx == null) return null;
-            var doc = ctx.GetActiveDocument();
+            var path = ActiveEditorPath();
+            var doc = path == null ? null : FindDocument(path);
             return doc == null ? null : new FlareDocumentAdapter(doc);
         }
 

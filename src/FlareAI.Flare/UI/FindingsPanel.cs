@@ -1366,7 +1366,7 @@ namespace FlareAI.Flare.UI
             }
             var tab = Slot == PaneSlot.Topic ? "topic" : "project";
             // id: every lint makes a new panel, so the same id means the same results, not a new lint.
-            return new { id = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this), title = Title, status = _status.Text, guideLine = _guideLine.Visible ? _guideLine.Text : null, reviewing = _reviewing, rulesOnly = _rulesOnly, rows, card = E2ECard(), tab, tabs = tabCaptions, walk = E2EWalk(), filter = new { level = _levelBox.Text, source = _sourceBox.Text } };
+            return new { id = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this), title = Title, topic = TopicPath, status = _status.Text, guideLine = _guideLine.Visible ? _guideLine.Text : null, reviewing = _reviewing, rulesOnly = _rulesOnly, rows, card = E2ECard(), tab, tabs = tabCaptions, walk = E2EWalk(), filter = new { level = _levelBox.Text, source = _sourceBox.Text } };
         }
 
         /// <summary>
@@ -2818,6 +2818,9 @@ namespace FlareAI.Flare.UI
             _lastSelected = selected;
             _session.OnSelected(f);
         }
+
+        /// <summary>For live tests: the busy state of a single AI call, without making one.</summary>
+        internal void E2ESetBusy(bool on) { Busy(on, "Busy…"); }
 
         private void Busy(bool on, string text)
         {

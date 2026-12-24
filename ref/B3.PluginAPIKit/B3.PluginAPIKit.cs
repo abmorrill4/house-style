@@ -3,12 +3,6 @@
 #pragma warning disable
 namespace B3.PluginAPIKit
 {
-    public enum EditorView : int
-    {
-        Xml = 0,
-        Text = 1,
-        None = 2,
-    }
     public partial interface ICompilerContext
     {
         event global::System.EventHandler CompileComplete;
@@ -41,20 +35,17 @@ namespace B3.PluginAPIKit
         void ReplaceDocumentNode(global::System.Xml.XmlNode @targetNode, global::System.Xml.XmlNode @newNode, bool @trackChange);
         bool Save();
         event global::System.EventHandler Saved;
-        void SetCursorPosition(int @position);
         void Select(string @searchString);
         void Select(global::System.Xml.XmlNode @node);
         global::B3.PluginAPIKit.ISelection Selection { get; }
+        void SetCursorPosition(int @position);
         void StartOperation(string @name = null);
         void UpdateView();
     }
     public partial interface IEditorContext
     {
         event global::System.EventHandler DocumentSwitched;
-        global::B3.PluginAPIKit.IDocument GetActiveDocument();
         global::System.Collections.Generic.IEnumerable<global::B3.PluginAPIKit.IDocument> GetDocuments();
-        global::B3.PluginAPIKit.IDocument OpenDocument(string @filePath);
-        global::B3.PluginAPIKit.IDocument OpenDocument(string @filePath, global::B3.PluginAPIKit.EditorView @view);
     }
     public partial interface IHost
     {

@@ -28,7 +28,7 @@ namespace FlareAI.Flare
         internal static readonly string[] Verbs =
         {
             "state", "command", "open", "click", "caret", "bodyXml", "acceptedText", "insertVariable", "insertBlocks", "insertRaw", "rowMenu", "dialogClick", "dialogSelect", "dialogType", "dialogTab", "dialogBounds",
-            "paneFocus", "paneFocusTab", "paneRow", "paneType", "paneMenu", "paneSize", "paneFloat", "paneDrawer", "bounds", "replace", "select", "save", "saveAs", "toast", "toastClick", "toastClose"
+            "paneFocus", "paneFocusTab", "paneRow", "paneType", "paneMenu", "paneSize", "paneFloat", "paneDrawer", "paneBusy", "bounds", "replace", "select", "save", "saveAs", "toast", "toastClick", "toastClose"
         };
 
         /// <summary>" (valid: a, b, c)" for an error message, cut after 30 names, or " (none)" when there are none.</summary>
@@ -151,6 +151,7 @@ namespace FlareAI.Flare
                 case "paneType": Type(Pane(), (string)c["name"], arg); return null;
                 case "paneMenu": Pane().E2EMenuPick(arg); return null;               // an item in the pane's open drop-down menu
                 case "paneSize": return SizePane(Pane(), (int)c["width"], (int)c["height"]);
+                case "paneBusy": Pane().E2ESetBusy((bool)c["on"]); return null;                              // as while an AI call runs
                 case "paneDrawer": Pane().E2ESetDrawerHeight((int)c["height"]); return null;                 // the details drawer's height, as if the writer dragged the divider
                 case "paneFloat": return FloatPane(Pane(), (int?)c["width"] ?? 0, (int?)c["height"] ?? 0);   // as Flare's own Float
                 case "bounds": return Bounds((string)c["kind"] == "toast" ? null : Pane(), (string)c["kind"], arg);           // read only: a pane control's rectangle on the screen, for the demo runner's real mouse

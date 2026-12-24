@@ -17,6 +17,11 @@ namespace B3.AppKit
     }
     public partial class Editor : global::B3.AppKit.CustomForm, global::B3.AppKit.IResponder, global::B3.AppKit.IResponderController, global::B3.AppKit.IPaneView, global::B3.AppKit.IKeyRouter
     {
+        public global::B3.CoreKit.IUrl CurrentUrl { get { throw null; } set { } }
+        public global::B3.AppKit.Editor FindActiveEditor(global::System.Func<global::B3.AppKit.Editor, bool> @predicate) { throw null; }
+        public global::B3.AppKit.Editor FindActiveEditor() { throw null; }
+        public global::B3.AppKit.Editor MainRootEditor { get { throw null; } }
+        public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
         protected Editor() { }
     }
@@ -35,11 +40,11 @@ namespace B3.AppKit
     }
     public partial interface IPaneDock : global::System.IDisposable
     {
+        void FloatPane(global::B3.AppKit.Pane @pane);
         global::B3.AppKit.Pane InstallPane(global::B3.AppKit.Pane @pane);
         void InstallPane(global::B3.AppKit.Pane @pane, global::B3.AppKit.Pane @parentPane, global::B3.AppKit.InstallPaneAction @action);
         global::System.Collections.Generic.IList<global::B3.AppKit.Pane> Panes { get; }
         void UninstallPane(global::B3.AppKit.Pane @pane);
-        void FloatPane(global::B3.AppKit.Pane @pane);
     }
     public partial interface IPaneView : global::B3.AppKit.IKeyRouter
     {
@@ -55,12 +60,12 @@ namespace B3.AppKit
         public Pane() { }
         public void BringPaneToFront(global::B3.AppKit.Pane @pane, bool @focus) { throw null; }
         public void BringPaneToFront(bool @focus = true) { throw null; }
-        public bool PerformClose() { throw null; }
         public bool IsFloating { get { throw null; } }
-        public void PerformFloating() { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
-        public global::System.Drawing.Size UndockedSize { get { throw null; } set { } }
+        public bool PerformClose() { throw null; }
+        public void PerformFloating() { throw null; }
         public string Title { get { throw null; } set { } }
+        public global::System.Drawing.Size UndockedSize { get { throw null; } set { } }
         public global::B3.AppKit.IPaneView View { get { throw null; } set { } }
     }
     public partial class PaneView : global::System.Windows.Forms.Panel, global::B3.AppKit.IPaneView, global::B3.AppKit.IKeyRouter, global::B3.AppKit.IResponder, global::B3.AppKit.IResponderController
