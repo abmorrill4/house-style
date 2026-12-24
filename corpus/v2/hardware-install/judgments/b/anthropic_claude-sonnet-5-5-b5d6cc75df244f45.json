@@ -1,0 +1,187 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6149,
+    "output": 809,
+    "usd": 0.020388
+  },
+  "answers": [
+    {
+      "item": "cff3ecbc670e551d",
+      "rule": "google:translation/52",
+      "file": "Content/cabling/connect-the-touch-display-to-a-board.htm",
+      "block": "/html/body/ol[4]/li[3]/p[3]",
+      "start": 7,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'four isn't available' contains no form of 'make use of', so the rule does not apply."
+    },
+    {
+      "item": "d164e43c1c91e386",
+      "rule": "company:claims/2",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/ol[1]/li[4]/ul[1]/li[2]/p[1]",
+      "start": 133,
+      "end": 143,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A perfect fit is guaranteed' is the team's own promise wording, which the rule targets."
+    },
+    {
+      "item": "d4d37fd41650d309",
+      "rule": "company:plain-language/9",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[6]",
+      "start": 124,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used where the reader should be addressed as 'you', and it is not followed by an excluded noun."
+    },
+    {
+      "item": "d6811bed2e5babbf",
+      "rule": "company:plain-language/3",
+      "file": "Content/mounting/mount-the-active-cooler.htm",
+      "block": "/html/body/p[4]",
+      "start": 77,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is plain team prose that should be 'before'."
+    },
+    {
+      "item": "d8020df31a38cc23",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/specifications/camera-i2c-and-gpio-pin-mapping.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[1]",
+      "start": 0,
+      "end": 3,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'Use' contains no curly quotation marks."
+    },
+    {
+      "item": "dea02c4b685859f6",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/cabling/pcie-connector.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h5 follows an h2, which skips levels 3 and 4."
+    },
+    {
+      "item": "e63f17ab355a61c4",
+      "rule": "company:plain-language/1",
+      "file": "Content/cabling/connect-the-touch-display-to-a-board.htm",
+      "block": "/html/body/p[10]",
+      "start": 13,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' is plain team prose and should be 'using'."
+    },
+    {
+      "item": "ebb6326911ef8c5e",
+      "rule": "google:headings/33",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/h1[1]",
+      "start": 8,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The heading has no '(optional)', so the pattern does not apply."
+    },
+    {
+      "item": "ecf9fadcc1ebabe3",
+      "rule": "company:plain-language/5",
+      "file": "Content/specifications/touch-display-specifications.htm",
+      "block": "/html/body/ul[6]/li[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own prose that should be deleted."
+    },
+    {
+      "item": "ed32474b06dcd811",
+      "rule": "company:plain-language/5",
+      "file": "Content/cabling/connect-one-camera-to-the-io-board.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in an instruction written by the team, so the rule applies."
+    },
+    {
+      "item": "f06379737b61408f",
+      "rule": "google:dates-times/31",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 28,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text has no date, so the date pattern does not apply."
+    },
+    {
+      "item": "f3e46ee521f60aee",
+      "rule": "structure:LinkText",
+      "file": "Content/mounting/set-up-the-smart-display-module.htm",
+      "block": "/html/body/ol[1]/li[2]/p[3]",
+      "start": 149,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text that doesn't say where the link goes."
+    },
+    {
+      "item": "f76d02dc9b0cff3d",
+      "rule": "company:plain-language/9",
+      "file": "Content/maintenance/remove-the-ir-filter.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 111,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used where the reader should be addressed as 'you'."
+    },
+    {
+      "item": "fb91c7b46c2432e2",
+      "rule": "google:word-list/244",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[15]",
+      "start": 47,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "fe891846a28584d9",
+      "rule": "company:claims/2",
+      "file": "Content/overview/touch-display-overview.htm",
+      "block": "/html/body/p[5]",
+      "start": 229,
+      "end": 243,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'free of charge' makes a pricing promise in the team's own text."
+    },
+    {
+      "item": "ff2dfcbfdd38ab45",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/specifications/ai-hat-models-compared.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[3]",
+      "start": 12,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'8GB' has no space between number and unit, so the rule applies in this table cell."
+    }
+  ]
+}

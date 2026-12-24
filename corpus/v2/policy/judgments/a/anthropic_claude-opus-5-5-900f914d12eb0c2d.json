@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6990,
+    "output": 924,
+    "usd": 0.04644
+  },
+  "answers": [
+    {
+      "item": "e4a078b524275b54",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[20]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text reproduces NIST SP 800-53 assessment objects verbatim."
+    },
+    {
+      "item": "e4a2ca80f16842ef",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[3]",
+      "start": 126,
+      "end": 137,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory text (45 CFR 164.501)."
+    },
+    {
+      "item": "e528db58100a6471",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[16]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 assessment text."
+    },
+    {
+      "item": "e5706fbdcaa0fa05",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[16]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 assessment text."
+    },
+    {
+      "item": "e572f057618d32fd",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[23]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 assessment text."
+    },
+    {
+      "item": "e5baa58c3d9814f0",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[10]",
+      "start": 55,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory text (45 CFR 164.506)."
+    },
+    {
+      "item": "e5f7a0085fc78caf",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[10]",
+      "start": 1061,
+      "end": 1069,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 control discussion."
+    },
+    {
+      "item": "e60bd0b49b96011d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h2[5]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "e6541e612332c59b",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[3]",
+      "start": 381,
+      "end": 385,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "e6719cccce6939d2",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[9]",
+      "start": 1002,
+      "end": 1003,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "e6934206764d6670",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 274,
+      "end": 281,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim Federal Register source citation from the CFR."
+    },
+    {
+      "item": "e693c19f402c6405",
+      "rule": "google:word-list/727",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[9]",
+      "start": 246,
+      "end": 249,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "e6c88e6f947da0a9",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[6]",
+      "start": 505,
+      "end": 513,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "e6eaa9507ce66d07",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h4[4]",
+      "start": 64,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces regulation text verbatim."
+    },
+    {
+      "item": "e70ddd76f3da1e46",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[8]",
+      "start": 93,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "e71255ee3fdf515d",
+      "rule": "google:slashes/8",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/p[9]",
+      "start": 43,
+      "end": 49,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA Security Rule text."
+    },
+    {
+      "item": "e71e3faf12e2bc05",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[4]/p[3]",
+      "start": 118,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA definitions text."
+    },
+    {
+      "item": "e76749a60abf67a2",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[18]",
+      "start": 37,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory text (45 CFR 164.512)."
+    }
+  ]
+}

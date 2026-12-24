@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5960,
+    "output": 1571,
+    "usd": 0.05526
+  },
+  "answers": [
+    {
+      "item": "00cffab02e900eec",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[12]/p[1]",
+      "start": 169,
+      "end": 183,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into white-label documentation instead of being inserted as a variable."
+    },
+    {
+      "item": "013c560d1a54aceb",
+      "rule": "company:plain-language/1",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/ul[1]/li[7]/p[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' in the team's own link text should be the plain word 'Using'."
+    },
+    {
+      "item": "01f1ae8f3cb54561",
+      "rule": "company:claims/2",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[3]/p[1]",
+      "start": 131,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'This feature is coming soon' promises a timeline, which the rule forbids."
+    },
+    {
+      "item": "0995ba429579d666",
+      "rule": "company:plain-language/1",
+      "file": "Content/files/access-webdav-accessing-files-using-macos.htm",
+      "block": "/html/body/h1[1]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' in the team's own heading should be 'using'."
+    },
+    {
+      "item": "0c86ffa565f299c5",
+      "rule": "google:word-list/411",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[5]/li[2]/p[1]",
+      "start": 23,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged word 'calendar' has nothing to do with the KB/s rule."
+    },
+    {
+      "item": "105aadfd0593a30d",
+      "rule": "company:plain-language/8",
+      "file": "Content/general/activity-rss-feed.htm",
+      "block": "/html/body/p[3]",
+      "start": 148,
+      "end": 157,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Blacklist' in the team's own note should be 'blocklist'."
+    },
+    {
+      "item": "10de3d82d1e86a43",
+      "rule": "google:word-list/251",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[16]",
+      "start": 232,
+      "end": 238,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged word 'option' is unrelated to the e-mail spelling rule."
+    },
+    {
+      "item": "14cb90e4169b605e",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[9]",
+      "start": 16,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The product name is part of a bold button label that must match the text the product shows on screen."
+    },
+    {
+      "item": "166746ae80524580",
+      "rule": "google:word-list/177",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 69,
+      "end": 79,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'can select' is unrelated to the curl rule."
+    },
+    {
+      "item": "1669b5802d534b22",
+      "rule": "google:hyphens/30",
+      "file": "Content/desktop/usage-systray-icon.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[1]/p[1]",
+      "start": 6,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged word 'date' contains no en dash between numbers."
+    },
+    {
+      "item": "1c0af3bf9117c133",
+      "rule": "google:word-list/650",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'Click your' contains no form of 'smartphone'."
+    },
+    {
+      "item": "1f2051a5b4ed79f4",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 280,
+      "end": 284,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "1f8e3254b006663a",
+      "rule": "company:plain-language/7",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[40]",
+      "start": 128,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Whitelist' in the team's own warning should be 'allowlist'."
+    },
+    {
+      "item": "2f8e0dde2cff8a5c",
+      "rule": "google:tone/22",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[5]/p[1]",
+      "start": 28,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends an ordinary procedure step, which the rule discourages."
+    },
+    {
+      "item": "3189debb6a55da9d",
+      "rule": "google:word-list/125",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[20]",
+      "start": 58,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'If you want' has nothing to do with the checkbox rule."
+    },
+    {
+      "item": "3194cb136cae3b3d",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[7]",
+      "start": 202,
+      "end": 210,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The product name is part of a bold button label that must match the text the product shows on screen."
+    },
+    {
+      "item": "31e5b9a1833796e9",
+      "rule": "company:claims/2",
+      "file": "Content/files/access-webdav-accessing-files-using-a-vendor-windows.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 97,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Delivery is guaranteed within one hour' is a promise the rule forbids."
+    },
+    {
+      "item": "34fbcc1cc219ed35",
+      "rule": "company:plain-language/1",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' in the team's own note should be the plain word 'Using'."
+    }
+  ]
+}

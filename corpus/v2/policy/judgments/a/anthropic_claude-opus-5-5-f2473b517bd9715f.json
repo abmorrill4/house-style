@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6844,
+    "output": 1350,
+    "usd": 0.054376
+  },
+  "answers": [
+    {
+      "item": "240a61b6b2f4f101",
+      "rule": "google:word-list/727",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/p[6]",
+      "start": 185,
+      "end": 188,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Discussion text is quoted word for word from the NIST SP 800-53 control."
+    },
+    {
+      "item": "2421695abba54964",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[40]",
+      "start": 153,
+      "end": 164,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text from 45 CFR 164.502."
+    },
+    {
+      "item": "242ba13e4324df2c",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 45,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in verbatim regulatory text from 45 CFR 164.105."
+    },
+    {
+      "item": "2442366a50c56e22",
+      "rule": "google:word-list/631",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[38]",
+      "start": 24,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Shall' here is the regulation's own wording, quoted verbatim."
+    },
+    {
+      "item": "24ec843ebf9299b3",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[8]/p[1]",
+      "start": 381,
+      "end": 385,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a statutory citation inside quoted regulatory text."
+    },
+    {
+      "item": "25241309d0ac99f8",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/p[1]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register source citation reproduced from the CFR."
+    },
+    {
+      "item": "258a6c67d610a8dd",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[1]/p[1]",
+      "start": 74,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulatory definition of 'health care'."
+    },
+    {
+      "item": "25dd13e919e11fec",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[16]",
+      "start": 175,
+      "end": 179,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a statutory citation inside quoted regulation."
+    },
+    {
+      "item": "25de3c250da4ff08",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[5]",
+      "start": 88,
+      "end": 99,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA definition text."
+    },
+    {
+      "item": "26070ad1e8bd78d7",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment objects are quoted verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "262ec5ff6b9114c2",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[16]/li[1]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment objects are quoted verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "26562ddef3572c76",
+      "rule": "google:pluralization/18",
+      "file": "Content/definitions/164-304-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[1]",
+      "start": 63,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'building(s)' is in the verbatim regulatory definition of Facility."
+    },
+    {
+      "item": "267a6a4c4e20afed",
+      "rule": "google:slashes/8",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/p[7]",
+      "start": 30,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is in the verbatim text of 45 CFR 164.312(b)."
+    },
+    {
+      "item": "26af7e0484962431",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[49]",
+      "start": 427,
+      "end": 438,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in the verbatim regulatory scope text."
+    },
+    {
+      "item": "26d9b09e5251f2ec",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[24]",
+      "start": 67,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register source citation reproduced from the CFR."
+    },
+    {
+      "item": "273770e7d1b047d2",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[40]",
+      "start": 140,
+      "end": 151,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'In order to' is in the verbatim text of 45 CFR 164.504."
+    },
+    {
+      "item": "276554880761cd73",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dd[3]/p[8]",
+      "start": 32,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a statutory citation inside quoted regulation."
+    },
+    {
+      "item": "277de80c3202ab0b",
+      "rule": "google:word-list/244",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/ul[11]/li[8]",
+      "start": 61,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment object text is quoted verbatim from NIST."
+    }
+  ]
+}

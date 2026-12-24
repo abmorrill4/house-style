@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5099,
+    "output": 919,
+    "usd": 0.038776
+  },
+  "answers": [
+    {
+      "item": "baf126f55971314c",
+      "rule": "google:word-list/244",
+      "file": "Content/transfers/change-a-transfer.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 12,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'menu' is not 'e.g.', so the rule does not match this text."
+    },
+    {
+      "item": "bc585cfab8e4d5dc",
+      "rule": "company:terminology/8",
+      "file": "Content/admin/review-feature-setting-history.htm",
+      "block": "/html/body/p[1]",
+      "start": 68,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'OpenId Connect' is a misspelling of the glossary term in the team's own prose."
+    },
+    {
+      "item": "bea3a6fff6099700",
+      "rule": "company:plain-language/8",
+      "file": "Content/wires/change-a-wire.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'On the main' contains no form of 'blacklist', so the rule does not match."
+    },
+    {
+      "item": "d02be057c30b6df8",
+      "rule": "project:terminology/4",
+      "file": "Content/billpay/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 109,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Contact your bank' in the team's own prose is exactly what the rule targets."
+    },
+    {
+      "item": "d0b399afb07aa469",
+      "rule": "project:terminology/3",
+      "file": "Content/mfa/review-verification-method-history.htm",
+      "block": "/html/body/p[2]",
+      "start": 58,
+      "end": 67,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Customers' in the team's own prose should be 'Members'."
+    },
+    {
+      "item": "d3225ca254bd306a",
+      "rule": "company:plain-language/2",
+      "file": "Content/deposit/remove-a-check-deposit.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 13,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' is wordy phrasing in the team's own prose and should be 'To'."
+    },
+    {
+      "item": "d3b4595cda1b0544",
+      "rule": "company:plain-language/10",
+      "file": "Content/business-users/change-a-sub-user.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 35,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text in the team's own prose."
+    },
+    {
+      "item": "d3d56d34ebeddc77",
+      "rule": "company:plain-language/3",
+      "file": "Content/deposit/remove-a-check-deposit.htm",
+      "block": "/html/body/p[2]",
+      "start": 70,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' in the team's own prose should be 'before'."
+    },
+    {
+      "item": "d4e2fd626e951286",
+      "rule": "company:terminology/9",
+      "file": "Content/billpay/change-a-payee.htm",
+      "block": "/html/body/p[2]",
+      "start": 121,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'SAML2' in the team's own prose should include the version as 'SAML 2.0'."
+    },
+    {
+      "item": "dc56eb2862ac59d1",
+      "rule": "company:claims/2",
+      "file": "Content/transfers/turn-on-transfer-alerts.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 69,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'coming soon' promises availability, which the rule forbids."
+    },
+    {
+      "item": "dc83aea2a9e2b07c",
+      "rule": "company:claims/2",
+      "file": "Content/sso/troubleshoot.htm",
+      "block": "/html/body/p[1]",
+      "start": 122,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'guaranteed' delivery within one hour is a timeline promise the rule forbids."
+    },
+    {
+      "item": "e0179936d575b559",
+      "rule": "structure:HardCoded",
+      "file": "Content/business-users/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 67,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The phone number is typed in directly rather than inserted as a white-label variable."
+    },
+    {
+      "item": "e6f98fe4b4ad1f10",
+      "rule": "google:word-list/244",
+      "file": "Content/cards/add-a-card-lock.htm",
+      "block": "/html/body/p[2]",
+      "start": 67,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should be 'for example,'."
+    },
+    {
+      "item": "e7105e9bdcea47b5",
+      "rule": "company:plain-language/4",
+      "file": "Content/branding/about.htm",
+      "block": "/html/body/p[1]",
+      "start": 87,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' in the team's own prose should be 'can'."
+    },
+    {
+      "item": "eaee3ea60868983e",
+      "rule": "company:terminology/8",
+      "file": "Content/billpay/remove-a-payee.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 55,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'OpenId Connect' is a misspelling of the glossary term in the team's own prose."
+    },
+    {
+      "item": "eb20024813db205f",
+      "rule": "company:plain-language/4",
+      "file": "Content/alerts/review-alert-history.htm",
+      "block": "/html/body/p[2]",
+      "start": 25,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'change right' does not contain 'is able to', so the rule does not match."
+    },
+    {
+      "item": "eee6ff8dc9960fb4",
+      "rule": "company:plain-language/8",
+      "file": "Content/billpay/review-payee-history.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 29,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' in the team's own prose should be 'blocklist'."
+    },
+    {
+      "item": "f6ad9d08b41a91c2",
+      "rule": "project:terminology/4",
+      "file": "Content/billpay/remove-a-payee.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 48,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Contact your bank' in the team's own prose is exactly what the rule targets."
+    }
+  ]
+}

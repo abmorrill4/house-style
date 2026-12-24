@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7737,
+    "output": 910,
+    "usd": 0.024574
+  },
+  "answers": [
+    {
+      "item": "15f5ae8a53d7d593",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[2]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text from a regulation reproduced verbatim, so the team can't reword it."
+    },
+    {
+      "item": "163d83720fa51cf4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[1]",
+      "start": 14,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading reproduced verbatim from the CFR; its period isn't the team's to remove."
+    },
+    {
+      "item": "1651c5be49ff1845",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h3[2]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim; the period is part of the legal text."
+    },
+    {
+      "item": "1668a396eb5c4e5b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/h2[3]",
+      "start": 80,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory text."
+    },
+    {
+      "item": "166ee4b40587adc0",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[9]",
+      "start": 730,
+      "end": 738,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text reproduced verbatim from the standard."
+    },
+    {
+      "item": "168e261e92781889",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[27]",
+      "start": 153,
+      "end": 161,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text."
+    },
+    {
+      "item": "16c2c8cf91f314d2",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[17]",
+      "start": 79,
+      "end": 83,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "U.S.C. is a statutory citation (United States Code) in quoted law, not the country abbreviation."
+    },
+    {
+      "item": "16d85d517ba1c345",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[44]",
+      "start": 335,
+      "end": 343,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text."
+    },
+    {
+      "item": "16f98d9404f8b920",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[52]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation in the regulation's source note, reproduced verbatim."
+    },
+    {
+      "item": "170a0c183d1ca0d0",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[1]",
+      "start": 75,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objective text is quoted from the standard."
+    },
+    {
+      "item": "17297b160627ef4e",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation list in the regulation's source note, verbatim."
+    },
+    {
+      "item": "17c3e1999cc98424",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[98]",
+      "start": 55,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text; 'health care provider' is the legal term."
+    },
+    {
+      "item": "17fb14af3477ef18",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[18]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "18195e41c9fb2f5e",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[4]",
+      "start": 308,
+      "end": 319,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    },
+    {
+      "item": "182b2b6117d08204",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[3]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "185806d20f213eee",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[2]",
+      "start": 101,
+      "end": 102,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "18a0f2b9994a481b",
+      "rule": "google:word-list/377",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[2]",
+      "start": 27,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text quoted verbatim from the standard."
+    },
+    {
+      "item": "18dd4abdf8e76848",
+      "rule": "google:word-list/435",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/p[1]",
+      "start": 225,
+      "end": 235,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim from the standard."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6656,
+    "output": 1294,
+    "usd": 0.052504
+  },
+  "answers": [
+    {
+      "item": "8fc146d1730d6e2b",
+      "rule": "google:word-list/638",
+      "file": "Content/desktop/usage-settings-dialog.htm",
+      "block": "/html/body/p[1]",
+      "start": 206,
+      "end": 213,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the team's own prose instruction using 'log out', which the rule says to rewrite."
+    },
+    {
+      "item": "8fcbd38072660a26",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step is the wording the rule replaces with 'Click'."
+    },
+    {
+      "item": "9030a37859ce8108",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[5]/p[1]",
+      "start": 4,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "905939969f157a26",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[27]",
+      "start": 43,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's own prose should be 'click'."
+    },
+    {
+      "item": "90ef2196fc288ebe",
+      "rule": "google:word-list/377",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/p[3]",
+      "start": 146,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's prose and should be 'that is'."
+    },
+    {
+      "item": "92351071eaa12e98",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/call-screenshare.htm",
+      "block": "/html/body/p[2]",
+      "start": 168,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on Allow' is the team's own instruction and should be 'click Allow'."
+    },
+    {
+      "item": "923fa5154aae85bd",
+      "rule": "google:word-list/638",
+      "file": "Content/files/encrypting-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 407,
+      "end": 414,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is the team's own wording and falls under the sign-in rule."
+    },
+    {
+      "item": "9285d0274258c491",
+      "rule": "google:word-list/638",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[2]",
+      "start": 81,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The flagged 'log out' is the team's own instruction, not the quoted banner text."
+    },
+    {
+      "item": "92bf8654f37becec",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[12]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text refers to 'the user' instead of addressing the reader as you."
+    },
+    {
+      "item": "93f1860ec351f12b",
+      "rule": "google:headings/32",
+      "file": "Content/files/external-storage-adding-your-own-external-storage.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'your', which the rule targets."
+    },
+    {
+      "item": "9426556dcf5015b0",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own note."
+    },
+    {
+      "item": "94af496c2a39ee5d",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/h3[2]",
+      "start": 18,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly quotation mark is used in the team's heading."
+    },
+    {
+      "item": "9526c364908f8011",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/p[5]",
+      "start": 124,
+      "end": 133,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "'https://' is a protocol scheme given as a literal, not a contact URL that should be a variable."
+    },
+    {
+      "item": "95484d3892fd2132",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/h3[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "95ee7fe48e61414b",
+      "rule": "google:word-list/260",
+      "file": "Content/files/access-webdav-accessing-files-using-a-vendor-windows.htm",
+      "block": "/html/body/p[1]",
+      "start": 135,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is the phrase the rule replaces with 'lets you'."
+    },
+    {
+      "item": "96324d9d5296b139",
+      "rule": "google:procedures/20",
+      "file": "Content/files/access-webdav-accessing-files-using-linux.htm",
+      "block": "/html/body/ol[1]/li[8]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The optional step starts with '(Optional)' instead of 'Optional:'."
+    },
+    {
+      "item": "96419025a2342bc7",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-accessing-files-using-linux.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 37,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is the team's own wording in a procedure step."
+    },
+    {
+      "item": "96eda03c59c2fd76",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/p[5]",
+      "start": 167,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own note."
+    }
+  ]
+}

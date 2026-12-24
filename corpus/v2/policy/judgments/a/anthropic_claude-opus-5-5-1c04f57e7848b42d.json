@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 8159,
+    "output": 1383,
+    "usd": 0.060296
+  },
+  "answers": [
+    {
+      "item": "fa000cc71638686d",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[8]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim paragraph heading from the HIPAA regulation (45 CFR 164.530), which the team cannot reword."
+    },
+    {
+      "item": "fa382b18bb5fe088",
+      "rule": "google:periods/21",
+      "file": "Content/audit/160-310-responsibilities-of-covered-entities-and-business-associates.htm",
+      "block": "/html/body/h2[3]",
+      "start": 32,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced word for word from the HIPAA regulation (45 CFR 160.310)."
+    },
+    {
+      "item": "fa703711bb754851",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[7]",
+      "start": 442,
+      "end": 446,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-2 discussion text verbatim."
+    },
+    {
+      "item": "fac9ce6d871ad299",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/p[4]",
+      "start": 706,
+      "end": 714,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 MP-6 discussion text verbatim."
+    },
+    {
+      "item": "fb433cca74979056",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/p[3]",
+      "start": 179,
+      "end": 189,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 CP-9 discussion text verbatim."
+    },
+    {
+      "item": "fb5fc37225900013",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[59]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item reproduces a NIST assessment object word for word."
+    },
+    {
+      "item": "fb9fe01f0fcb3428",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[2]",
+      "start": 134,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-5 discussion text verbatim."
+    },
+    {
+      "item": "fbf3214b076faebf",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 388,
+      "end": 392,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-5 discussion text verbatim."
+    },
+    {
+      "item": "fca6a7527fff7349",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/p[2]",
+      "start": 174,
+      "end": 182,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged word is in the regulation sentence quoted from 45 CFR 164.310, not in the team's added recommendation."
+    },
+    {
+      "item": "fcbbfc3967165f29",
+      "rule": "google:dates-times/27",
+      "file": "Content/Resources/Snippets/74-fr-42767-aug.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register source citation reproduced from the CFR."
+    },
+    {
+      "item": "fd0856d68acf5f39",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[11]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register source citation reproduced verbatim from the CFR."
+    },
+    {
+      "item": "fd0e2038b123f04b",
+      "rule": "google:word-list/347",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/p[13]",
+      "start": 5,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is verbatim HIPAA regulation text, and 'health care clearinghouse' is a defined legal term."
+    },
+    {
+      "item": "fdf17a062aea0cf7",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[1]",
+      "start": 249,
+      "end": 253,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-2 discussion text verbatim."
+    },
+    {
+      "item": "fe5504f9c60c274f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[13]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced from the HIPAA regulation text."
+    },
+    {
+      "item": "fee05df86fa2b4ea",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 334,
+      "end": 338,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-2 discussion text verbatim."
+    },
+    {
+      "item": "ff286f0fb8a81e07",
+      "rule": "google:word-list/435",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[5]",
+      "start": 230,
+      "end": 240,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 CA-2 discussion text verbatim."
+    },
+    {
+      "item": "ff31d88c0ba1b11b",
+      "rule": "google:word-list/120",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 663,
+      "end": 673,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note quotes the NIST SP 800-53 IA-2 discussion text verbatim."
+    },
+    {
+      "item": "ffa7804dbf66add8",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ps-8-personnel-sanctions.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item reproduces a NIST assessment object word for word."
+    }
+  ]
+}

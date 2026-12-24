@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7303,
+    "output": 934,
+    "usd": 0.023946
+  },
+  "answers": [
+    {
+      "item": "473185a5e5b47cca",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[66]",
+      "start": 147,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim from the HIPAA regulation (45 CFR 164.520), which the team cannot reword."
+    },
+    {
+      "item": "473e5034de7f0857",
+      "rule": "google:word-list/727",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 648,
+      "end": 651,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 control discussion text, not the team's own wording."
+    },
+    {
+      "item": "47e11089f5688333",
+      "rule": "google:slashes/8",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[7]",
+      "start": 266,
+      "end": 272,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text; the team cannot rewrite it."
+    },
+    {
+      "item": "480203539886eb07",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[10]",
+      "start": 485,
+      "end": 486,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly apostrophe in reproduced NIST control text; not the team's own wording."
+    },
+    {
+      "item": "48803baef5e5652a",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 136,
+      "end": 142,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Date in a Federal Register citation of a regulation, reproduced verbatim."
+    },
+    {
+      "item": "4891db04c8c57bd0",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[45]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment objective text."
+    },
+    {
+      "item": "48adbdb39eb1176a",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[38]",
+      "start": 223,
+      "end": 234,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text quoted verbatim from 45 CFR 164.512."
+    },
+    {
+      "item": "48dd80c6f4ea724f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[11]",
+      "start": 31,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading number and text taken verbatim from the regulation, including its period."
+    },
+    {
+      "item": "48e1a7223165a5f8",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[2]",
+      "start": 109,
+      "end": 120,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text from 45 CFR 164.510, and 'health care provider' is a defined regulatory term."
+    },
+    {
+      "item": "48e68ad126cf0b95",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[14]",
+      "start": 15,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "48eb7debd49abae5",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[1]/dl[1]/dd[1]/p[1]",
+      "start": 81,
+      "end": 82,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment text with curly apostrophe."
+    },
+    {
+      "item": "48f5c6c3f4f07dff",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[24]",
+      "start": 84,
+      "end": 92,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text quoted verbatim."
+    },
+    {
+      "item": "4929bf11d1d17896",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/dl[1]/dd[3]/p[1]",
+      "start": 152,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control parameter text."
+    },
+    {
+      "item": "49a3098acee41142",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[5]",
+      "start": 20,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduced verbatim from the regulation."
+    },
+    {
+      "item": "49c70cedacffacba",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[9]",
+      "start": 65,
+      "end": 76,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text, and 'health care operations' is a defined regulatory term."
+    },
+    {
+      "item": "49cc657aef54907c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/dl[21]/dd[1]/p[1]",
+      "start": 9,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment text."
+    },
+    {
+      "item": "49d90f4a5745ef8f",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/dl[20]/dd[1]/p[1]",
+      "start": 14,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment text."
+    },
+    {
+      "item": "49fae88ca930b710",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[21]",
+      "start": 11,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text quoted verbatim."
+    }
+  ]
+}

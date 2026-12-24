@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5999,
+    "output": 1005,
+    "usd": 0.022048
+  },
+  "answers": [
+    {
+      "item": "7eed9d1ce8a67f08",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[218]/li[1]",
+      "start": 99,
+      "end": 107,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Changelog describes the API's user in the third person; the rule wants the reader addressed as you, which doesn't fit here."
+    },
+    {
+      "item": "7f0c7e9c074fa729",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 6,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text is a parameter description with 'message(s)' as plural-in-parentheses, matching the rule's target pattern."
+    },
+    {
+      "item": "7f6e83a60ad03476",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 26,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'The user' here refers to the API caller/account in a parameter description, not the reader being addressed."
+    },
+    {
+      "item": "7fe27c2cc0b42745",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/mute-topic.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 23,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence, as the rule describes."
+    },
+    {
+      "item": "802389eb83183d57",
+      "rule": "google:word-list/252",
+      "file": "Content/reference/messages/remove-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 144,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'emojis' as a plural is exactly what the word list says to avoid."
+    },
+    {
+      "item": "8086c4e501622c6b",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[18]",
+      "start": 97,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to compute' is the plain-words case where 'to' suffices."
+    },
+    {
+      "item": "812edcf6e74ae183",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 28,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'the user' refers to a third-party user account property, not the reader."
+    },
+    {
+      "item": "81f373c75cb98ba6",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[12]/td[3]",
+      "start": 38,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'the user' refers to the account whose drafts are returned, not the reader."
+    },
+    {
+      "item": "829b63aceacd130c",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/messages/delete-message.htm",
+      "block": "/html/body/p[9]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' used as a plain preposition meaning before; rule applies."
+    },
+    {
+      "item": "829cddf1187ac693",
+      "rule": "google:periods/21",
+      "file": "Content/errors/invalid-api-key.htm",
+      "block": "/html/body/h3[1]",
+      "start": 78,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading text ends with a period, which the rule says to remove."
+    },
+    {
+      "item": "82ac91a682ee8671",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/server-and-organizations/export-realm.htm",
+      "block": "/html/body/p[6]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' means before here; rule applies."
+    },
+    {
+      "item": "82fd8213b1809dcf",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'The user's old password' describes an API parameter about the account holder, not the reader being addressed."
+    },
+    {
+      "item": "838995c193999000",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[5]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user groups' is a different usage: user groups is a compound noun; the regex lookahead allows 'group' but not 'groups' here, yet it still isn't about the reader."
+    },
+    {
+      "item": "85672944eafcb63b",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/p[14]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' meaning before; rule applies."
+    },
+    {
+      "item": "85939a6a38a6436c",
+      "rule": "google:periods/21",
+      "file": "Content/errors/admin-action-required.htm",
+      "block": "/html/body/h2[2]",
+      "start": 229,
+      "end": 230,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The flagged text is a long paragraph-like heading ending with a period, so the heading rule applies."
+    },
+    {
+      "item": "85d20f25a4d23293",
+      "rule": "google:tone/22",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/p[13]",
+      "start": 74,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation mark ends a sentence in prose; the rule says to avoid these."
+    },
+    {
+      "item": "86db05269259e7d6",
+      "rule": "structure:HardCoded",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[11]",
+      "start": 7,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is a literal link target to a third-party repository, and the rule concerns white-label placeholders for the team's own contact details."
+    },
+    {
+      "item": "86f11bd89a8ae680",
+      "rule": "company:plain-language/2",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to use them' can be replaced by 'To use them'."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7571,
+    "output": 1176,
+    "usd": 0.053804
+  },
+  "answers": [
+    {
+      "item": "0606e81a2e903c28",
+      "rule": "company:claims/2",
+      "file": "Content/mounting/mount-the-active-cooler-for-the-ai-kit.htm",
+      "block": "/html/body/p[1]",
+      "start": 205,
+      "end": 216,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"A larger heatsink is coming soon\" is the team's own wording and promises future availability."
+    },
+    {
+      "item": "10109e90cb24699a",
+      "rule": "company:plain-language/10",
+      "file": "Content/mounting/set-up-the-smart-display-module.htm",
+      "block": "/html/body/ol[1]/li[2]/p[3]",
+      "start": 149,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"click here\" does not say where the link goes."
+    },
+    {
+      "item": "2538d6b26f283289",
+      "rule": "company:plain-language/1",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[5]",
+      "start": 54,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"it connects\" contains no form of \"utilize\"."
+    },
+    {
+      "item": "261638558ee79e75",
+      "rule": "company:plain-language/7",
+      "file": "Content/power-on/real-time-clock-and-backup-battery.htm",
+      "block": "/html/body/p[14]",
+      "start": 24,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"cell for the\" contains no form of \"whitelist\"."
+    },
+    {
+      "item": "262338f2fe629e92",
+      "rule": "company:plain-language/9",
+      "file": "Content/unpacking/prepare-to-install-a-camera.htm",
+      "block": "/html/body/p[2]",
+      "start": 28,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"the user need\" talks about the reader in the third person instead of addressing them as you."
+    },
+    {
+      "item": "26e01ba5337225a9",
+      "rule": "structure:AltText",
+      "file": "Content/power-on/real-time-clock-and-backup-battery.htm",
+      "block": "/html/body/p[10]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "2f5e8135a4f8838b",
+      "rule": "company:plain-language/2",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 134,
+      "end": 145,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"in order to\" could simply be \"to\"."
+    },
+    {
+      "item": "3442c0f50bfa9fb3",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/mounting/seat-a-compute-module-5-in-the-jig.htm",
+      "block": "/html/body/p[5]",
+      "start": 75,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"2.6GB\" is the team's prose and lacks a space between the number and the unit."
+    },
+    {
+      "item": "46b8df8806708d7b",
+      "rule": "company:claims/2",
+      "file": "Content/unpacking/prepare-the-build-hat.htm",
+      "block": "/html/body/p[22]",
+      "start": 148,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Support for more mounting kits is coming soon\" promises future availability."
+    },
+    {
+      "item": "5456ac8aeb040895",
+      "rule": "company:plain-language/3",
+      "file": "Content/mounting/install-an-m-2-drive.htm",
+      "block": "/html/body/p[1]",
+      "start": 49,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"the M.2 HAT+\" contains no \"prior to\"."
+    },
+    {
+      "item": "5539d524b5ac11e4",
+      "rule": "structure:TableHeader",
+      "file": "Content/specifications/touch-display-2-specifications.htm",
+      "block": "/html/body/table[1]",
+      "start": 0,
+      "end": 245,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The header row uses bold td cells rather than th cells."
+    },
+    {
+      "item": "5cab758634f74d52",
+      "rule": "company:plain-language/10",
+      "file": "Content/cabling/connect-the-touch-display-2-to-a-lumora-5-board.htm",
+      "block": "/html/body/p[5]",
+      "start": 67,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"click here\" does not say where the link goes."
+    },
+    {
+      "item": "626f104942188c68",
+      "rule": "structure:LinkText",
+      "file": "Content/overview/how-the-ai-hat-works.htm",
+      "block": "/html/body/p[3]",
+      "start": 271,
+      "end": 281,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"click here\" does not say where the link goes."
+    },
+    {
+      "item": "79aba825beaa3180",
+      "rule": "company:plain-language/10",
+      "file": "Content/overview/how-the-ai-hat-works.htm",
+      "block": "/html/body/p[3]",
+      "start": 271,
+      "end": 281,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"click here\" does not say where the link goes."
+    },
+    {
+      "item": "7a100d814385850e",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/seat-a-compute-module-5-in-the-jig.htm",
+      "block": "/html/body/h2[1]",
+      "start": 5,
+      "end": 6,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged step number \"2\" is not \"IO\" or \"I-O\"."
+    },
+    {
+      "item": "7c02e3a545cd495b",
+      "rule": "google:tone/22",
+      "file": "Content/overview/m-2-hat-overview.htm",
+      "block": "/html/body/p[8]",
+      "start": 162,
+      "end": 163,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ending the sentence in the team's own prose is unnecessary."
+    },
+    {
+      "item": "818af26b8c8737e3",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/specifications/compute-module-memory-storage-and-wireless-variants.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 188,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"4GB\" is the team's prose and lacks a space between the number and the unit."
+    },
+    {
+      "item": "8af4806f0ee8fd64",
+      "rule": "google:tone/22",
+      "file": "Content/maintenance/programming-jig-troubleshooting.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 62,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ending this procedure step is unnecessary."
+    }
+  ]
+}

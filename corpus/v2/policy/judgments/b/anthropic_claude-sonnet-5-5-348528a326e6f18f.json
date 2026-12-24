@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6813,
+    "output": 1014,
+    "usd": 0.023766
+  },
+  "answers": [
+    {
+      "item": "ec3c670443acaa9c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[12]/li[1]",
+      "start": 24,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own assessment-objective wording uses 'and/or', which the rule says to rewrite."
+    },
+    {
+      "item": "ec48845cd9b16023",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[7]",
+      "start": 76,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' in NIST control discussion text is the team's own wording and the rule asks to address the reader as you, though here it refers to a third party."
+    },
+    {
+      "item": "ec74501c425498b2",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[6]",
+      "start": 227,
+      "end": 228,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Curly apostrophe in the team's own text, which the rule says to replace with a straight one."
+    },
+    {
+      "item": "ecd355846b93ba35",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[12]",
+      "start": 10,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is a verbatim regulation paragraph label ending in a period, and the regulation text is not the team's to reword."
+    },
+    {
+      "item": "ed85080251ca537a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[39]",
+      "start": 85,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quotes inside verbatim regulatory text are not the team's to change."
+    },
+    {
+      "item": "eda26a79da891659",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Assessment-objective bullet in the team's own text uses 'and/or', which the rule says to rewrite."
+    },
+    {
+      "item": "edc46c352a355584",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[10]/p[3]",
+      "start": 209,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text; the wording is not the team's to change."
+    },
+    {
+      "item": "edd67d992dbe2eb1",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[13]",
+      "start": 18,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text."
+    },
+    {
+      "item": "ede6e1d2a3d88cfd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-500-applicability.htm",
+      "block": "/html/body/p[11]",
+      "start": 11,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text."
+    },
+    {
+      "item": "edeee6099b8083c0",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/p[49]",
+      "start": 111,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation date within verbatim regulation text."
+    },
+    {
+      "item": "edf2131a74354ef1",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[8]",
+      "start": 96,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is a legal citation in verbatim regulation text, not the country abbreviation."
+    },
+    {
+      "item": "ee18fc0bb1f1ee60",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Assessment-objective bullet uses 'and/or', which the rule says to rewrite."
+    },
+    {
+      "item": "ee2161eff9d81f8d",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[7]",
+      "start": 7,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is a legal citation in regulatory text, not the country abbreviation."
+    },
+    {
+      "item": "ee45c7b7cb4192b7",
+      "rule": "google:word-list/435",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[4]",
+      "start": 638,
+      "end": 648,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own NIST discussion text uses 'life cycle' where the rule prefers 'lifecycle'."
+    },
+    {
+      "item": "eeea5c7b91f27050",
+      "rule": "google:slashes/8",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/ul[13]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Bullet uses 'and/or', which the rule says to rewrite."
+    },
+    {
+      "item": "eef7ac3f8304505e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[6]",
+      "start": 21,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is a verbatim regulation paragraph label whose period is part of the legal text."
+    },
+    {
+      "item": "ef301b3b5145ff06",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-316-refraining-from-intimidation-or-retaliation.htm",
+      "block": "/html/body/p[5]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation date in verbatim regulation text."
+    },
+    {
+      "item": "ef62d31a829e70d7",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Assessment-objective bullet uses 'and/or', which the rule says to rewrite."
+    }
+  ]
+}

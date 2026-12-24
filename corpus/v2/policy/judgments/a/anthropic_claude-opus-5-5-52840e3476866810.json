@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6971,
+    "output": 996,
+    "usd": 0.047804
+  },
+  "answers": [
+    {
+      "item": "c1fe06fd7b9862b8",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[8]",
+      "start": 96,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the NIST SP 800-53 control discussion, reproduced verbatim from an outside standard."
+    },
+    {
+      "item": "c1fe46279ebb1c2a",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/h2[1]",
+      "start": 15,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c202fc13b60223f0",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[7]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c2dcc7bdb7d5d2e1",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[20]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is a NIST assessment object, quoted verbatim from the standard."
+    },
+    {
+      "item": "c2e555d2c5694f83",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 45,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c31244f3761ec76b",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 90,
+      "end": 101,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is regulatory text that quotes defined legal terms."
+    },
+    {
+      "item": "c36edbc2de563041",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-500-applicability.htm",
+      "block": "/html/body/p[14]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation in the regulation, reproduced verbatim."
+    },
+    {
+      "item": "c37469dbbb2ce2a2",
+      "rule": "google:word-list/631",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[5]/p[7]",
+      "start": 119,
+      "end": 124,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is the verbatim text of a legal definition in the regulation."
+    },
+    {
+      "item": "c442a681465d2afc",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[14]",
+      "start": 36,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c4623ca311242eab",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[2]",
+      "start": 43,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c48f586139d7b64a",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h4[3]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c4bcf64ae3cb6c8a",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is a NIST assessment object, quoted verbatim from the standard."
+    },
+    {
+      "item": "c50625a1e72e0da6",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[14]",
+      "start": 120,
+      "end": 121,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is HIPAA regulation text, reproduced verbatim with its quotation marks."
+    },
+    {
+      "item": "c50df2942ddc6835",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/h2[3]",
+      "start": 79,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c531dc3d1baafdee",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[95]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation in the regulation, reproduced verbatim."
+    },
+    {
+      "item": "c635925ace2238f4",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/h2[2]",
+      "start": 61,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is HIPAA regulation text, reproduced verbatim."
+    },
+    {
+      "item": "c68a67d06d553cd9",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/dl[20]/dd[2]/p[1]",
+      "start": 56,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The parameter statement is NIST control text, reproduced verbatim."
+    },
+    {
+      "item": "c6c9694bc7083655",
+      "rule": "google:word-list/727",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/p[3]",
+      "start": 199,
+      "end": 202,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the NIST control discussion, reproduced verbatim from the standard."
+    }
+  ]
+}

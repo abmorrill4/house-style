@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7738,
+    "output": 1421,
+    "usd": 0.059372
+  },
+  "answers": [
+    {
+      "item": "e55dc7d3a8262bea",
+      "rule": "project:variables",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[10]",
+      "start": 49,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name sits inside a URL in a link target, which is a literal that must stay as is."
+    },
+    {
+      "item": "e6830373414419ec",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[51]",
+      "start": 230,
+      "end": 238,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to the introduction' is the team's own prose, and 'before' fits it."
+    },
+    {
+      "item": "e6d318bda28fa975",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[13]/li[1]",
+      "start": 298,
+      "end": 302,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own explanatory prose."
+    },
+    {
+      "item": "e6facb1d3216cb85",
+      "rule": "google:slashes/8",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[11]",
+      "start": 243,
+      "end": 249,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in ordinary prose and can be rewritten."
+    },
+    {
+      "item": "e7162d8f76f91d99",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[4]",
+      "start": 215,
+      "end": 223,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the end user of the client, a third party, not the developer reading the topic."
+    },
+    {
+      "item": "e89f6be85cbee558",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[30]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence in the team's own prose."
+    },
+    {
+      "item": "e8b5219986674cab",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[16]",
+      "start": 131,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-relative wording that the timeless rule targets, and it can be rewritten."
+    },
+    {
+      "item": "e9952b36c5e4ca16",
+      "rule": "company:plain-language/3",
+      "file": "Content/Resources/Snippets/changes-prior-to-12-2.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the changelog note can be replaced with 'Before'."
+    },
+    {
+      "item": "eb326d6b78761d00",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that the rule deletes."
+    },
+    {
+      "item": "ebe65137fbe818d8",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/channels/update-subscription-settings.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the changelog prose can be replaced with 'Before'."
+    },
+    {
+      "item": "ec1793e79109a312",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/server-and-organizations/get-realm-exports.htm",
+      "block": "/html/body/p[3]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the changelog prose can be replaced with 'Before'."
+    },
+    {
+      "item": "ec1c20560f173459",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/unauthorized.htm",
+      "block": "/html/body/p[2]",
+      "start": 40,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the account making the API request, not the developer reading the topic."
+    },
+    {
+      "item": "ec2aff7eb44dcba0",
+      "rule": "project:variables",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 183,
+      "end": 193,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed into prose where the variable should be inserted."
+    },
+    {
+      "item": "ecaf9871e489ec1e",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[17]/li[1]",
+      "start": 72,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's own prose."
+    },
+    {
+      "item": "edf19a1004621bd4",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 2141,
+      "end": 2149,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is a third party moving a topic, not the reader."
+    },
+    {
+      "item": "eea3d2f956a83571",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[11]",
+      "start": 223,
+      "end": 227,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's own prose."
+    },
+    {
+      "item": "eeb0edbf7528d598",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[3]",
+      "start": 275,
+      "end": 283,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the bot owner, a third party, not the reader."
+    },
+    {
+      "item": "eeed24e3cc594ff7",
+      "rule": "google:hyphens/15",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[31]",
+      "start": 234,
+      "end": 253,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'originally-uploaded' is an -ly adverb compound that doesn't need a hyphen."
+    }
+  ]
+}

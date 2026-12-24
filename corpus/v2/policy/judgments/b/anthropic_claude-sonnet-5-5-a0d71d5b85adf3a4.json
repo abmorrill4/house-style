@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7298,
+    "output": 908,
+    "usd": 0.023676
+  },
+  "answers": [
+    {
+      "item": "20cbd747694e9344",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[62]",
+      "start": 132,
+      "end": 143,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim from the HIPAA regulation (45 CFR), which the team cannot reword."
+    },
+    {
+      "item": "21366ec347befad8",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[25]",
+      "start": 28,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 160.103."
+    },
+    {
+      "item": "213726d6df4f4e44",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[9]",
+      "start": 22,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is reproduced from the regulation's numbering and titles verbatim."
+    },
+    {
+      "item": "21902d0252257df1",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/h2[2]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim from the CFR."
+    },
+    {
+      "item": "21af6056f53d0589",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[9]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53A control text, not the team's own wording."
+    },
+    {
+      "item": "21b578c2effa1b40",
+      "rule": "google:slashes/8",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[17]",
+      "start": 49,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.501."
+    },
+    {
+      "item": "21c8ac56d45cf05c",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 719,
+      "end": 723,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text, not the team's wording."
+    },
+    {
+      "item": "21f94d9efe1e3671",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[1]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "22388c01ac082d91",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 246,
+      "end": 257,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    },
+    {
+      "item": "22dac7c5dc359704",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.105."
+    },
+    {
+      "item": "22f3fe763c095210",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[6]",
+      "start": 39,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation subsection heading reproduced verbatim."
+    },
+    {
+      "item": "22f81c1bb2d8555a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[4]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation subsection heading reproduced verbatim."
+    },
+    {
+      "item": "2360d7b0c7149c0a",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dt[1]",
+      "start": 13,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Defined term in the regulation, verbatim legal text."
+    },
+    {
+      "item": "23898549bb391866",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[2]/p[1]",
+      "start": 419,
+      "end": 430,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition."
+    },
+    {
+      "item": "238a905f2c7bb42f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[11]",
+      "start": 59,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation subsection heading reproduced verbatim."
+    },
+    {
+      "item": "23b4070960e5c856",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/p[2]",
+      "start": 569,
+      "end": 577,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "23c412a4faebade3",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[6]",
+      "start": 21,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation subsection heading reproduced verbatim."
+    },
+    {
+      "item": "23f66598369ac932",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/h2[1]",
+      "start": 12,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation subsection heading reproduced verbatim."
+    }
+  ]
+}

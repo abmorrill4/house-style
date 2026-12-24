@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6595,
+    "output": 982,
+    "usd": 0.02301
+  },
+  "answers": [
+    {
+      "item": "4bbe22047d7896d3",
+      "rule": "google:hyphens/33",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 94,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen is used as a dash between words in the team's own prose, which the rule forbids."
+    },
+    {
+      "item": "4bcdf58745176fd1",
+      "rule": "google:word-list/207",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 73,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is the team's own wording describing a screen, so the word-list rule applies; the quoted screen name does not exempt it."
+    },
+    {
+      "item": "4bce9fca1d21e3c0",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 3,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text is a space before an em dash in a list item, which the rule prohibits."
+    },
+    {
+      "item": "4bdd64543b233255",
+      "rule": "structure:HardCoded",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[10]/li[4]/ul[1]/li[1]/p[1]",
+      "start": 54,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL typed literally in an example prompt, which the rule says should be a variable in white-label docs."
+    },
+    {
+      "item": "4c07731d203c28ef",
+      "rule": "google:headings/32",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Joining a chat' begins with an -ing verb followed by 'a', matching the rule."
+    },
+    {
+      "item": "4cc9ea04106b755f",
+      "rule": "company:plain-language/4",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[34]",
+      "start": 26,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'are able to' is plain prose that can be replaced with 'can'."
+    },
+    {
+      "item": "4e71bc9bdc3a332f",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[4]",
+      "start": 67,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used in the team's own prose where the reader should be addressed as 'you'."
+    },
+    {
+      "item": "4f06a99d034066a9",
+      "rule": "company:plain-language/4",
+      "file": "Content/groupware/mail-message-actions.htm",
+      "block": "/html/body/p[9]",
+      "start": 4,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'are able to' in the team's own prose should be 'can'."
+    },
+    {
+      "item": "4f6901704110f152",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Managing your calendars' starts with an -ing verb followed by 'your', which the rule targets."
+    },
+    {
+      "item": "4fc2e6f14e943cf1",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[20]",
+      "start": 204,
+      "end": 212,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's own instruction should be 'click'."
+    },
+    {
+      "item": "4fecab98fab55b7c",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[5]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step should be 'Click'."
+    },
+    {
+      "item": "4ffe73d2f3faefa5",
+      "rule": "google:word-list/177",
+      "file": "Content/files/access-webdav-accessing-files-using-curl.htm",
+      "block": "/html/body/p[2]",
+      "start": 203,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'cURL' in the note is used as the tool name in the team's prose and the rule requires 'curl'."
+    },
+    {
+      "item": "5016097b10fada32",
+      "rule": "google:word-list/638",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[1]",
+      "start": 55,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is the team's own prose verb, which the rule says to avoid."
+    },
+    {
+      "item": "50494c229c291cc3",
+      "rule": "google:word-list/619",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Scroll down' is directional language in the team's own instruction, which the rule forbids."
+    },
+    {
+      "item": "507a5a35a5dad46e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[8]/p[1]",
+      "start": 205,
+      "end": 206,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in the team's own prose should be straight per the rule."
+    },
+    {
+      "item": "507e5a566bc59fd9",
+      "rule": "google:word-list/29",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 64,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'ad-hoc' is hyphenated in the team's own prose, whereas the rule wants 'ad hoc'."
+    },
+    {
+      "item": "5101d015d7f357ac",
+      "rule": "google:dashes/3",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[42]",
+      "start": 264,
+      "end": 266,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "515451f452a9e75f",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[15]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative; it shows a calendar transparency screenshot."
+    }
+  ]
+}

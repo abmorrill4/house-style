@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6550,
+    "output": 1716,
+    "usd": 0.06052
+  },
+  "answers": [
+    {
+      "item": "c8787a976f112a82",
+      "rule": "company:plain-language/7",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[6]",
+      "start": 110,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The added note sentence is the team's own wording and uses 'whitelist'."
+    },
+    {
+      "item": "cc3f2260bd75a200",
+      "rule": "google:word-list/296",
+      "file": "Content/catalogue/system-and-communications-protection-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[129]/td[2]",
+      "start": 9,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'Malicious Code' does not match the 'for example' pattern."
+    },
+    {
+      "item": "cf146731542b9e9a",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[11]/p[1]",
+      "start": 56,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "d1f18fcb400943ec",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/blockquote[2]/p[1]",
+      "start": 77,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "d2417b7b73024b7b",
+      "rule": "company:plain-language/8",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/ul[21]/li[4]",
+      "start": 0,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'system configuration' contains no form of 'blacklist'."
+    },
+    {
+      "item": "d3d7819addd52f0f",
+      "rule": "google:dates-times/33",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[39]/li[1]",
+      "start": 58,
+      "end": 71,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'authenticator' is not a numeric date."
+    },
+    {
+      "item": "d42aac4f09232c0b",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 121,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "d95af3cd898b3cfe",
+      "rule": "google:word-list/203",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[4]/p[1]",
+      "start": 237,
+      "end": 244,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "d9e86c385e7c519b",
+      "rule": "google:hyphens/15",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[1]/p[1]",
+      "start": 19,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "dcaefb3fc8ce51ce",
+      "rule": "google:word-list/719",
+      "file": "Content/acceptable-use/ac-8-system-use-notification.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/ol[1]/li[1]/p[1]",
+      "start": 22,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "dd73349603fe35d4",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 105,
+      "end": 106,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is part of the verbatim NIST control text."
+    },
+    {
+      "item": "e14552a403bfa781",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[2]/p[1]",
+      "start": 13,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the NIST control text."
+    },
+    {
+      "item": "e29186b201b318c0",
+      "rule": "company:plain-language/8",
+      "file": "Content/acceptable-use/ps-8-personnel-sanctions.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 265,
+      "end": 274,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The appended sentence about vendors is the team's own wording and uses 'blacklist'."
+    },
+    {
+      "item": "e3f32bc30169bb0d",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 51,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'responsibilities' is not an abbreviated date."
+    },
+    {
+      "item": "e3f476eb1bca2330",
+      "rule": "company:claims/2",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[63]",
+      "start": 156,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The appended promise sentence is not regulation text and makes a guarantee."
+    },
+    {
+      "item": "e60277aa9d2aa2cd",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[60]/td[2]",
+      "start": 14,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'Pipelines' contains no curly quotation marks."
+    },
+    {
+      "item": "e785a195bb0807a4",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[64]",
+      "start": 148,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' is not in the actual regulation, which reads 'to', so the phrase is the team's own wording."
+    },
+    {
+      "item": "eaba172dfe6eba05",
+      "rule": "google:dates-times/33",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[45]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own summary table writes the date numerically."
+    }
+  ]
+}

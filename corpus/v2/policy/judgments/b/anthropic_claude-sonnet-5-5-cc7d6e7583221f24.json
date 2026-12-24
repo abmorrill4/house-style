@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7138,
+    "output": 1061,
+    "usd": 0.024886
+  },
+  "answers": [
+    {
+      "item": "5ba6168170a5550b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[2]",
+      "start": 13,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulatory text from 45 CFR 164.514, so the team cannot reword it."
+    },
+    {
+      "item": "5bfe7159c8345e90",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[3]",
+      "start": 35,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text (45 CFR 164.308), which the team cannot change."
+    },
+    {
+      "item": "5ce1fa4dd3e4267d",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[6]",
+      "start": 7,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is a legal citation of the United States Code in quoted regulation text, not the country name."
+    },
+    {
+      "item": "5d70c2baae8db10e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[5]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from 45 CFR 164.514 and must stay as published."
+    },
+    {
+      "item": "5d9b07e593964f58",
+      "rule": "google:word-list/244",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/p[4]",
+      "start": 616,
+      "end": 620,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST SP 800-53 control text, which is reproduced verbatim."
+    },
+    {
+      "item": "5ddbdcb2bc62db5e",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[5]/p[1]",
+      "start": 53,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a statutory citation (42 U.S.C.) inside quoted regulatory definition text."
+    },
+    {
+      "item": "5ddf59c7f73e97f5",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/dl[3]/dd[1]/p[1]",
+      "start": 71,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim NIST control text, so the team does not reword it."
+    },
+    {
+      "item": "5e2787357b31a7c4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[13]",
+      "start": 330,
+      "end": 341,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'organized health care arrangement' is a defined term in the quoted regulation, which is verbatim text."
+    },
+    {
+      "item": "5e27b69706521ade",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[16]",
+      "start": 463,
+      "end": 467,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST control discussion, reproduced verbatim."
+    },
+    {
+      "item": "5eefd1e30044f929",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[16]",
+      "start": 139,
+      "end": 144,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'shall' is in verbatim regulation text (45 CFR 164.404), not the team's own wording."
+    },
+    {
+      "item": "5f5ee9f7ba725eff",
+      "rule": "google:word-list/244",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/p[4]",
+      "start": 17,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim NIST control discussion that the team does not reword."
+    },
+    {
+      "item": "5f676cbc35435b2a",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/dl[4]/dd[1]/dl[1]/dd[7]/p[1]",
+      "start": 74,
+      "end": 82,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim NIST control text, which the team does not reword."
+    },
+    {
+      "item": "601c2b7ba1a4d35f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[8]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text (45 CFR 164.524) and must be kept as published."
+    },
+    {
+      "item": "6033cb37d9a1ef19",
+      "rule": "google:pluralization/18",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[2]/li[4]",
+      "start": 15,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'location(s)' is in a list quoted from NIST control text, which is verbatim."
+    },
+    {
+      "item": "60448e1d3e263e14",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[84]",
+      "start": 182,
+      "end": 193,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulation text from 45 CFR 164.502."
+    },
+    {
+      "item": "60bef7f5b1de38c8",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[30]/td[3]",
+      "start": 144,
+      "end": 152,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text quoted in a table, so it is not the team's own wording."
+    },
+    {
+      "item": "614d772e79ad5c68",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[10]/p[3]",
+      "start": 118,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim from the regulatory definition in 45 CFR 160.103."
+    },
+    {
+      "item": "61645addf037ec4c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[69]",
+      "start": 255,
+      "end": 266,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulation text from 45 CFR 164.520, including a defined term."
+    }
+  ]
+}

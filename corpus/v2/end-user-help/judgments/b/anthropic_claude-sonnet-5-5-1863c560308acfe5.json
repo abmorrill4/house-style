@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6890,
+    "output": 923,
+    "usd": 0.02301
+  },
+  "answers": [
+    {
+      "item": "0b505b756067fb89",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/macosfileprovider-supported-features.htm",
+      "block": "/html/body/ul[1]/li[5]/p[1]",
+      "start": 39,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'for example' inline, which matches the pattern the rule says to avoid."
+    },
+    {
+      "item": "0b53523a765a9da9",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/files/access-webdav-official-acme-hub-desktop-and-mobile-clients.htm",
+      "block": "/html/body/p[1]",
+      "start": 471,
+      "end": 479,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is subjective filler in the team's own prose and is on the rule's list."
+    },
+    {
+      "item": "0b96998a3080221f",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[8]",
+      "start": 160,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's prose refers to 'the user' instead of addressing the reader as 'you'."
+    },
+    {
+      "item": "0c06454718b45436",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-accessing-external-storage.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 6,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced em dash introduces an explanation in a list item, which the rule says to close up."
+    },
+    {
+      "item": "0ce8be0bea061da0",
+      "rule": "google:procedures/41",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/ol[2]/li[6]/p[1]",
+      "start": 46,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The phrase 'running the following command' is the team's own wording that the rule asks to avoid."
+    },
+    {
+      "item": "0d4f0ff2277c6b5e",
+      "rule": "google:headings/32",
+      "file": "Content/talk/open-conversations.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing form followed by 'an', as the rule describes."
+    },
+    {
+      "item": "0d6302f6e1e5d7dc",
+      "rule": "structure:AltText",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "0d8cee155df4f353",
+      "rule": "google:headings/32",
+      "file": "Content/files/using-e2ee.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with 'Adding an', matching the avoided -ing pattern."
+    },
+    {
+      "item": "0da771a4db3b2421",
+      "rule": "google:word-list/330",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[7]",
+      "start": 33,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'greyed out' describes unavailable icons in the team's prose, so the rule applies."
+    },
+    {
+      "item": "0df0646c60a5656d",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[10]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's prose says 'the user' instead of addressing the reader as 'you'."
+    },
+    {
+      "item": "0e79158cde5d6597",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[35]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule applies."
+    },
+    {
+      "item": "0eeb1dbe883f5c80",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/bots.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 10,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced em dash appears in the team's list item, which the rule asks to close up."
+    },
+    {
+      "item": "0f2a1e8d22bde879",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ul[1]/li[3]/p[1]",
+      "start": 76,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own text where 'for example,' is preferred."
+    },
+    {
+      "item": "0fc23ccaf6116301",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "100a293239edab9e",
+      "rule": "google:commas/10",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[3]/p[1]",
+      "start": 105,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The semicolon followed by 'otherwise' matches the pattern the rule avoids in the team's prose."
+    },
+    {
+      "item": "101957421c48d740",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/p[10]",
+      "start": 203,
+      "end": 210,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own instruction."
+    },
+    {
+      "item": "104315a60a72493d",
+      "rule": "google:word-list/285",
+      "file": "Content/files/deleted-file-management-how-the-deleted-files-app-manages-storage-space.htm",
+      "block": "/html/body/p[4]",
+      "start": 86,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is used in the team's prose where 'file system' is required."
+    },
+    {
+      "item": "1106678988c3c8ec",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' is the team's own instruction wording where 'Click' is required."
+    }
+  ]
+}

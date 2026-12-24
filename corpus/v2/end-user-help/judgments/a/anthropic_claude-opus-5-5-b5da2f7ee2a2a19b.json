@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6144,
+    "output": 1234,
+    "usd": 0.049256
+  },
+  "answers": [
+    {
+      "item": "f60faad32834fe06",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The procedure step uses 'Hover over', which the rule replaces with 'Point to'."
+    },
+    {
+      "item": "f64dee4c55e32f07",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/p[4]",
+      "start": 53,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own descriptive sentence, which the rule says to rewrite."
+    },
+    {
+      "item": "f6827612c7c89a6d",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler before a direct statement."
+    },
+    {
+      "item": "f70d7b184c706cc8",
+      "rule": "company:plain-language/5",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[6]",
+      "start": 195,
+      "end": 203,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own instruction."
+    },
+    {
+      "item": "f7c2ced41d27bb1b",
+      "rule": "google:word-list/638",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/p[10]",
+      "start": 137,
+      "end": 143,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in page' is the team's own wording, and the rule calls for 'sign-in'."
+    },
+    {
+      "item": "f7eb0edd64e60e26",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/p[9]",
+      "start": 187,
+      "end": 198,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' lacks the following comma the rule targets, in the team's own prose."
+    },
+    {
+      "item": "f8099e803d44d123",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[16]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "f8479de62657cb32",
+      "rule": "google:word-list/134",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/p[3]",
+      "start": 80,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own instruction."
+    },
+    {
+      "item": "f98b8a8e47d0aebd",
+      "rule": "google:word-list/39",
+      "file": "Content/files/deleted-file-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 127,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose."
+    },
+    {
+      "item": "f9de436071fb9c57",
+      "rule": "google:word-list/285",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 26,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem driver' is the team's own description, not a literal."
+    },
+    {
+      "item": "fa0f9bf4f80c99ca",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[30]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "fa4b27c34872bc9f",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[37]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "fb89604e68173081",
+      "rule": "google:word-list/251",
+      "file": "Content/talk/call-from-anywhere.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 82,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail' is in the team's own text, and the rule calls for 'email'."
+    },
+    {
+      "item": "fba2f26c4b8bf3db",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-file-change-detection.htm",
+      "block": "/html/body/p[1]",
+      "start": 123,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space around it, which the rule forbids."
+    },
+    {
+      "item": "fc434556c9126748",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[3]",
+      "start": 51,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Desktop Client' is part of the link text naming a specific manual, the 'Acme Hub Desktop Client Manual', so it is a title rather than a glossary term."
+    },
+    {
+      "item": "fc6afc9ec8cdf40b",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[30]",
+      "start": 156,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose."
+    },
+    {
+      "item": "fc8121d23dbd2720",
+      "rule": "google:cross-references/22",
+      "file": "Content/general/user-2fa-using-client-applications-with-two-factor-authenti.htm",
+      "block": "/html/body/p[1]",
+      "start": 272,
+      "end": 295,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for more information on' should be 'for more information about'."
+    },
+    {
+      "item": "fca9004fa8c1e329",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-responding-to-invitations.htm",
+      "block": "/html/body/p[1]",
+      "start": 56,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own instruction."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7335,
+    "output": 1680,
+    "usd": 0.06294
+  },
+  "answers": [
+    {
+      "item": "2709a769c95b4e4c",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[42]/td[5]",
+      "start": 76,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the account owner who makes the request, so the text can address the reader as 'you'."
+    },
+    {
+      "item": "284093676248b667",
+      "rule": "google:pluralization/18",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[60]",
+      "start": 62,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'user(s)' is a parenthetical plural, which the rule targets."
+    },
+    {
+      "item": "28bdccf65df3ec48",
+      "rule": "google:periods/22",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 419,
+      "end": 420,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "There is an extra space between sentences before 'New'."
+    },
+    {
+      "item": "28e6c5404c3de3c9",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 21,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user/bot that requests this endpoint' is the requester and could be addressed as 'you'."
+    },
+    {
+      "item": "2a9a09bcedfb5f14",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/cannot-deactivate-last-user.htm",
+      "block": "/html/body/p[3]",
+      "start": 225,
+      "end": 233,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the current, requesting user, who could be addressed as 'you'."
+    },
+    {
+      "item": "2aad5e9766612068",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[5]",
+      "start": 30,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the requester and could be addressed as 'you'."
+    },
+    {
+      "item": "2c3c2cc18cba0189",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/stream-wildcard-mention-not-allowed.htm",
+      "block": "/html/body/p[2]",
+      "start": 125,
+      "end": 133,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the sender making the request and could be addressed as 'you'."
+    },
+    {
+      "item": "2cd8c39e8471ad10",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/p[7]",
+      "start": 175,
+      "end": 178,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain use of 'via' that the rule asks writers to rewrite."
+    },
+    {
+      "item": "2d0a27682a4de696",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[53]/li[1]",
+      "start": 165,
+      "end": 173,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the third-party account being deactivated, not the reader, so 'you' cannot replace it."
+    },
+    {
+      "item": "2d41f4df71b83df9",
+      "rule": "google:tone/22",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/p[6]",
+      "start": 74,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends ordinary prose."
+    },
+    {
+      "item": "2e6e2f744e9abad7",
+      "rule": "google:word-list/676",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[14]/li[1]",
+      "start": 225,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Tarball' appears in the team's own prose and should be 'tar file'."
+    },
+    {
+      "item": "2f480fdfbf14ff9b",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[4]",
+      "start": 138,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain use of 'via' that the rule asks writers to rewrite."
+    },
+    {
+      "item": "3046bd89695416dc",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 170,
+      "end": 178,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the requester and could be addressed as 'you'."
+    },
+    {
+      "item": "3183771268c718b3",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/create-user-group.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 20,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user IDs' uses 'user' as a modifier in the compound 'user IDs', not as a reference to a person."
+    },
+    {
+      "item": "31c0907ef7262bad",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/ul[9]/li[1]/ul[1]/li[1]",
+      "start": 192,
+      "end": 200,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user with the unique user ID of 1234' is a third party, not the reader."
+    },
+    {
+      "item": "3242a1ecf3f90323",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 213,
+      "end": 217,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should be 'for example'."
+    },
+    {
+      "item": "327e4e6ab9373b86",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/update-user-group-members.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own prose should be 'before'."
+    },
+    {
+      "item": "32a5c115f39d2b99",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 73,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain use of 'via' that the rule asks writers to rewrite."
+    }
+  ]
+}

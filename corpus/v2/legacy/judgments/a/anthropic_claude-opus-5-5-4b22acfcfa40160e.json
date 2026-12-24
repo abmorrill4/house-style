@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 4921,
+    "output": 1241,
+    "usd": 0.044504
+  },
+  "answers": [
+    {
+      "item": "037cf800a21808de",
+      "rule": "structure:TableHeader",
+      "file": "Content/Reference/home_page.htm",
+      "block": "/html/body/table[1]/tr[1]/td[2]/table[1]",
+      "start": 0,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table's first row uses td cells rather than th header cells, so it has no header row."
+    },
+    {
+      "item": "0b4451d1a2057132",
+      "rule": "project:variables",
+      "file": "Content/Integrations/connect-a-connector.htm",
+      "block": "/html/body/p[4]",
+      "start": 6,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The support URL is typed out as a value instead of using the General.SupportUrl variable."
+    },
+    {
+      "item": "1242f7e2313dcc55",
+      "rule": "google:word-list/244",
+      "file": "Content/Scheduling/view-the-calendar.htm",
+      "block": "/html/body/p[2]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The note uses 'e.g.' in the team's own wording."
+    },
+    {
+      "item": "14d20adcbead2907",
+      "rule": "structure:AltText",
+      "file": "Content/Admin/back-up-the-database.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "151a44561666568f",
+      "rule": "company:claims/2",
+      "file": "Content/WorkOrders/export-work-orders-to-a-file.htm",
+      "block": "/html/body/p[5]",
+      "start": 38,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Pick another time' contains none of the listed words and promises no timeline, pricing or availability."
+    },
+    {
+      "item": "20d9eeda3996a3bc",
+      "rule": "company:plain-language/9",
+      "file": "Content/Scheduling/view-the-calendar.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader in third person, where the rule wants 'you'."
+    },
+    {
+      "item": "23b5c5c1d1ad3973",
+      "rule": "company:plain-language/10",
+      "file": "Content/Routes/Send_a_route_to_the_mobile_app_new.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Click here' does not say where the link goes."
+    },
+    {
+      "item": "2477a16d719464d9",
+      "rule": "structure:OneH1",
+      "file": "Content/Inventory/edit-a-part.htm",
+      "block": "/html/body/h1[2]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Related information' is a second h1 in a topic whose title is already the h1."
+    },
+    {
+      "item": "32d4f9fd5a36b73f",
+      "rule": "company:plain-language/4",
+      "file": "Content/Invoices/void-an-invoice.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 4,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'program fills' does not contain 'is able to' or 'are able to'."
+    },
+    {
+      "item": "35a661eaf3d91501",
+      "rule": "company:plain-language/5",
+      "file": "Content/Scheduling/About_Scheduling_new.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own list item."
+    },
+    {
+      "item": "3e42a487674e7349",
+      "rule": "google:tone/22",
+      "file": "Content/Admin/set-working-hours.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 22,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step ends with an exclamation point in the team's own wording."
+    },
+    {
+      "item": "41d815ef1e5beef2",
+      "rule": "company:plain-language/5",
+      "file": "Content/Scheduling/book-an-appointment.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own note."
+    },
+    {
+      "item": "4524fb4309673106",
+      "rule": "google:word-list/638",
+      "file": "Content/Admin/restore-a-backup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 4,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'program' is not one of the sign-in terms the rule lists."
+    },
+    {
+      "item": "4c2b74403fbb39ea",
+      "rule": "company:plain-language/5",
+      "file": "Content/Sites/WO_SearchForASite.htm",
+      "block": "/html/body/div[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the team's own sentence."
+    },
+    {
+      "item": "4e1fd91f49b38eb5",
+      "rule": "google:numbers/50",
+      "file": "Content/Reference/system-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimension '1280 x 1024' has spaces around the x, which the rule disallows."
+    },
+    {
+      "item": "4fafdb82e3285fb2",
+      "rule": "company:plain-language/3",
+      "file": "Content/Archive/Copy of Receive_Parts_Into_Stock.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' should be 'Before' under the rule."
+    },
+    {
+      "item": "51ea356abd259a2b",
+      "rule": "google:numbers/50",
+      "file": "Content/Technicians/SearchForATechnicianProfile.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 29,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'value in the' is not a dimension and does not match the pattern."
+    },
+    {
+      "item": "56c8f1b43a2d51a6",
+      "rule": "company:plain-language/4",
+      "file": "Content/Invoices/Print_an_invoice.htm",
+      "block": "/html/body/p[1]",
+      "start": 13,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' should be 'can' under the rule."
+    }
+  ]
+}

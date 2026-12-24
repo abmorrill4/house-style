@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7406,
+    "output": 2268,
+    "usd": 0.074984
+  },
+  "answers": [
+    {
+      "item": "bca4c52b2272f62a",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[6]",
+      "start": 206,
+      "end": 210,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own explanatory prose, which is exactly what the rule targets."
+    },
+    {
+      "item": "bd2a9cb83f1e5a0e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 252,
+      "end": 260,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the notification recipient in the payload, a third party rather than the reader, so rewriting it as 'you' would change the meaning."
+    },
+    {
+      "item": "bd9fa19b50ad90eb",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 23,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The parameter changes the caller's own display name, so this can be addressed to the reader ('your new display name')."
+    },
+    {
+      "item": "be592dcaa50f346c",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The relayrc API key is the reader's own key, so 'your API key' applies."
+    },
+    {
+      "item": "be80c94cebda75d8",
+      "rule": "project:variables",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 78,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out in the team's prose instead of being inserted as the variable."
+    },
+    {
+      "item": "be83d35dfc764e81",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[53]",
+      "start": 172,
+      "end": 181,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is time-bound wording in the team's own prose, which the rule tells writers to avoid."
+    },
+    {
+      "item": "be8ebfab8d14ba05",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 293,
+      "end": 301,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' refers to the mentioned recipient whose group is in question, not the reader."
+    },
+    {
+      "item": "bfa0a3de11c6d513",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/create-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 26,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own prose, as in the rule's example."
+    },
+    {
+      "item": "bfb432dc95dc5cac",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[3]",
+      "start": 161,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The combined feed belongs to the account making the request, so it can be addressed to the reader as 'your combined feed'."
+    },
+    {
+      "item": "bfdc7dd02fd663a2",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[120]/li[1]",
+      "start": 61,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The changelog describes events sent to a user's clients, a technical third party rather than the reader."
+    },
+    {
+      "item": "c06b14013900ea56",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-subscriptions.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The endpoint description can address the reader directly: 'channels you're subscribed to'."
+    },
+    {
+      "item": "c08788fa43531d6f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[11]",
+      "start": 288,
+      "end": 297,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is time-bound wording in the team's own prose."
+    },
+    {
+      "item": "c1108bb69dbb9854",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[2]",
+      "start": 110,
+      "end": 118,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The endpoint description can address the reader directly: 'invitations you can manage'."
+    },
+    {
+      "item": "c15e2d1040543cec",
+      "rule": "google:word-list/203",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[35]",
+      "start": 325,
+      "end": 332,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Desired' is used in the team's own prose, matching the rule's example."
+    },
+    {
+      "item": "c1b941dfca474087",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 192,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'I.e.' appears in the team's own explanatory prose."
+    },
+    {
+      "item": "c307d1e6511444be",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A capitalized 'Note that' is filler at the start of a sentence in the team's prose."
+    },
+    {
+      "item": "c3e37e5f1b7ff5d4",
+      "rule": "google:word-list/727",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 33,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own list-item prose, not inside a literal."
+    },
+    {
+      "item": "c448827d1f1e4a41",
+      "rule": "google:slashes/8",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[4]",
+      "start": 223,
+      "end": 229,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'And/or' appears in the team's own prose."
+    }
+  ]
+}

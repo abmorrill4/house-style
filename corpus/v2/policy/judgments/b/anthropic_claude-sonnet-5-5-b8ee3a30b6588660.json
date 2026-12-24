@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7749,
+    "output": 898,
+    "usd": 0.024478
+  },
+  "answers": [
+    {
+      "item": "000f465ad41ffaaf",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[38]",
+      "start": 55,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim text of a federal regulation (45 CFR 164.508); the team can't reword it."
+    },
+    {
+      "item": "0060c5172a9a4dfe",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[10]",
+      "start": 58,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text; 'health care' is the regulatory wording."
+    },
+    {
+      "item": "0063e621fcb30129",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[29]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading from reproduced regulation text; its punctuation is not the team's to change."
+    },
+    {
+      "item": "0080468a35a8f062",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 84,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quotes in quoted regulation text are reproduced verbatim."
+    },
+    {
+      "item": "00f40a42b6847b30",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h2[2]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim, including its period."
+    },
+    {
+      "item": "01d33d6f0c41f7c2",
+      "rule": "google:word-list/435",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[2]",
+      "start": 821,
+      "end": 831,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 control text; 'life cycle' is the standard's wording."
+    },
+    {
+      "item": "02446ac3abb08523",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h2[6]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "025a455261e527f9",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[3]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "027cdb32873e41e3",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[3]",
+      "start": 314,
+      "end": 325,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    },
+    {
+      "item": "02b60020f109a48c",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[5]",
+      "start": 25,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' in verbatim regulation text, which can't be reworded."
+    },
+    {
+      "item": "02bb6ba78c43931d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[10]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "02d707fd6200ff4f",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[14]/li[6]",
+      "start": 30,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text."
+    },
+    {
+      "item": "0326f962a1f69687",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[9]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment text."
+    },
+    {
+      "item": "0346919c1b0e33a1",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[2]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "037a7841bf75c608",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[73]",
+      "start": 264,
+      "end": 275,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'organized health care arrangement' is a regulatory term in verbatim text."
+    },
+    {
+      "item": "03b79abb5f4e10a0",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[15]",
+      "start": 421,
+      "end": 425,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "03d8b483e73b9a8a",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[18]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "05907d62840bdb5e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[47]/li[6]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly apostrophe in verbatim NIST text."
+    }
+  ]
+}

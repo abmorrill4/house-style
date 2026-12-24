@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6633,
+    "output": 949,
+    "usd": 0.022756
+  },
+  "answers": [
+    {
+      "item": "c535fc637e4dfcd1",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/p[6]",
+      "start": 248,
+      "end": 252,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'e.g.' in a parenthetical, so the rule applies."
+    },
+    {
+      "item": "c63d9d2703ac25a0",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[70]",
+      "start": 153,
+      "end": 161,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is a third party in API behavior text, not the reader being addressed, so 'you' would not fit."
+    },
+    {
+      "item": "c71e904263d3b8f8",
+      "rule": "google:periods/21",
+      "file": "Content/errors/failed-to-connect-bouncer.htm",
+      "block": "/html/body/h2[2]",
+      "start": 147,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading ending with a period is exactly what the rule forbids."
+    },
+    {
+      "item": "c745215d4bf09f05",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/get-users.htm",
+      "block": "/html/body/p[10]",
+      "start": 76,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via the API' is the team's own wording, matching the rule's example."
+    },
+    {
+      "item": "c8491c91d16addf6",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[41]",
+      "start": 71,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose is flagged correctly."
+    },
+    {
+      "item": "c93d37c2a0c1df7b",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[200]/li[1]",
+      "start": 122,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own sentence, so the rule applies."
+    },
+    {
+      "item": "ca05ebb3a656ff70",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/p[14]",
+      "start": 55,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is the team's own wording and can be replaced by 'before'."
+    },
+    {
+      "item": "ca7643171e27eafc",
+      "rule": "google:word-list/619",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/ol[11]/li[1]",
+      "start": 57,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'scroll down' is directional language in the team's own instruction."
+    },
+    {
+      "item": "caa47093a3a9fcc0",
+      "rule": "structure:HardCoded",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[10]",
+      "start": 7,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is a URL inside a link, a literal; the rule is about not typing URLs, but here it is link markup in a library list and still a literal that is not reworded."
+    },
+    {
+      "item": "cb442df0d9ac423a",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 240,
+      "end": 244,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own parenthetical prose is flagged correctly."
+    },
+    {
+      "item": "cc410010b50daf8a",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[19]",
+      "start": 123,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own prose is flagged correctly."
+    },
+    {
+      "item": "cc6c56b1b27d9ff7",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/mobile/remove-client-device.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is in the team's own prose and is flagged correctly."
+    },
+    {
+      "item": "cd29062146c855bd",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[214]/li[4]",
+      "start": 120,
+      "end": 128,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party user with a permission, not the reader, so addressing as 'you' doesn't apply."
+    },
+    {
+      "item": "cd3824a2e2a1d27f",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/navigation-views/add-navigation-view.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 30,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own wording matches the rule."
+    },
+    {
+      "item": "cd974f960584ed56",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[2]",
+      "start": 131,
+      "end": 134,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own wording matches the rule."
+    },
+    {
+      "item": "cde7062e401611ab",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/update-user-group.htm",
+      "block": "/html/body/p[6]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is the team's own wording and should be 'Before'."
+    },
+    {
+      "item": "ce4126bf7f52c4bc",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/mobile/register-push-device.htm",
+      "block": "/html/body/p[5]",
+      "start": 125,
+      "end": 133,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is a third party whose registrations are removed, not the reader."
+    },
+    {
+      "item": "ceb0ec1713189405",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[5]",
+      "start": 26,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party account in an API parameter description, not the reader."
+    }
+  ]
+}

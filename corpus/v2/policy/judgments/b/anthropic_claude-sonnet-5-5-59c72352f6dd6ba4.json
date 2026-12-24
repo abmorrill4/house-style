@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7306,
+    "output": 1012,
+    "usd": 0.024732
+  },
+  "answers": [
+    {
+      "item": "e77854fd505751ae",
+      "rule": "google:word-list/244",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/p[4]",
+      "start": 73,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own NIST-style discussion text uses 'e.g.' in prose, which the rule targets; not a verbatim legal quote."
+    },
+    {
+      "item": "e7b08ec250bcf744",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[3]",
+      "start": 89,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading ending with a period, which the rule says to avoid; though the text is a regulation heading reproduced from CFR, it is a heading."
+    },
+    {
+      "item": "e82de354db33975f",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[112]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation dates in a regulatory source note are reproduced verbatim from the regulation."
+    },
+    {
+      "item": "e8cf3da92c588bb3",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[68]",
+      "start": 110,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation date in the regulation's source note is verbatim legal text."
+    },
+    {
+      "item": "e8e9d0b0d3e6bc35",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dt[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the defined term 'Health care' in the regulation's definitions, verbatim legal text."
+    },
+    {
+      "item": "e8f7be8b34c1a94e",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h4[4]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading from regulation text reproduced verbatim, with paragraph label numbering."
+    },
+    {
+      "item": "e91c3e5582d02f46",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[9]/li[5]",
+      "start": 52,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Control assessment text from NIST, reproduced verbatim from the standard."
+    },
+    {
+      "item": "e93194ffae38fcbc",
+      "rule": "company:plain-language/2",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[37]/td[3]",
+      "start": 344,
+      "end": 355,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text reproduced verbatim from the CFR; 'in order to' is in the quoted law."
+    },
+    {
+      "item": "ea850b946fe9272b",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/dl[1]/dd[1]/p[1]",
+      "start": 4,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objective text reproduced verbatim from the standard."
+    },
+    {
+      "item": "eac691dc16764ec4",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 736,
+      "end": 744,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text reproduced verbatim; 'The user' there is an example scenario."
+    },
+    {
+      "item": "eacd1e909d851070",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[6]",
+      "start": 66,
+      "end": 77,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "eacf9dd2d0072e50",
+      "rule": "google:word-list/631",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[35]",
+      "start": 289,
+      "end": 294,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' in quoted regulatory text must stay as in the law."
+    },
+    {
+      "item": "eaf0543f18961499",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/ul[16]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text reproduced verbatim."
+    },
+    {
+      "item": "eb0df5bfe605405c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[47]",
+      "start": 43,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "eb53a474539801d2",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 110,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation dates in regulation source note, verbatim."
+    },
+    {
+      "item": "ec1eed5c6c29175a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h2[4]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim from the CFR."
+    },
+    {
+      "item": "ec21060ae31ab56c",
+      "rule": "google:word-list/189",
+      "file": "Content/security/sc-28-protection-of-information-at-rest.htm",
+      "block": "/html/body/p[4]",
+      "start": 70,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST discussion text reproduced verbatim from the standard."
+    },
+    {
+      "item": "ec3934b9e77f44ea",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[24]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation date in regulation source note, verbatim."
+    }
+  ]
+}

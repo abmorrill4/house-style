@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6995,
+    "output": 979,
+    "usd": 0.02378
+  },
+  "answers": [
+    {
+      "item": "3ad56bc8dc003825",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[8]",
+      "start": 22,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading in a regulation ends with a period, which matches the rule against periods on headings; the heading is the team's topic structure."
+    },
+    {
+      "item": "3bb32cdaec09a44c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[49]",
+      "start": 94,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is regulation wording with 'health care'; it is reproduced legal text, so not the team's to reword."
+    },
+    {
+      "item": "3bfecd6092e34ca7",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/p[49]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register citation date reproduced from the regulation, not the team's own wording."
+    },
+    {
+      "item": "3c3c343fe8c35139",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[14]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is NIST SP 800-53A assessment text reproduced verbatim, not the team's own wording."
+    },
+    {
+      "item": "3c5c29ad581c5e45",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[39]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is NIST assessment-object text reproduced verbatim from the standard."
+    },
+    {
+      "item": "3c9e670268f6e5aa",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-310-responsibilities-of-covered-entities-and-business-associates.htm",
+      "block": "/html/body/p[6]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register citation date in reproduced regulation text."
+    },
+    {
+      "item": "3d0bcb9dd42f03b9",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/p[3]",
+      "start": 109,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' occurs in verbatim regulation text, which the team can't reword."
+    },
+    {
+      "item": "3d303b957e898f06",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[9]/li[1]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment text reproduced verbatim from the standard."
+    },
+    {
+      "item": "3d7d2771f141a49c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[69]",
+      "start": 152,
+      "end": 163,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care operations' is a defined term in verbatim regulation text."
+    },
+    {
+      "item": "3d829ed0b5e02ed4",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[8]/p[1]",
+      "start": 191,
+      "end": 195,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is a legal citation in regulation text; the match is part of the abbreviation for United States Code, not the country."
+    },
+    {
+      "item": "3d8bdcf330462e69",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/h2[2]",
+      "start": 77,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading text is reproduced from the regulation with its period; verbatim legal text."
+    },
+    {
+      "item": "3de53280f8712b8b",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h4[2]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text including its period."
+    },
+    {
+      "item": "3dfc9f3ae796b3ce",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[5]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text including its period."
+    },
+    {
+      "item": "3e5de72c0e3a17f0",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h2[3]",
+      "start": 51,
+      "end": 52,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text including its period."
+    },
+    {
+      "item": "3e9d690beb4f5fae",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[2]",
+      "start": 99,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a verbatim regulatory definition using 'health care'."
+    },
+    {
+      "item": "3ed262b60e599106",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/p[3]",
+      "start": 215,
+      "end": 225,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is reproduced verbatim from the NIST standard."
+    },
+    {
+      "item": "3f38dd2c110cb53a",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[4]",
+      "start": 59,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' occurs in verbatim regulation text."
+    },
+    {
+      "item": "3f72b9e58866930e",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[24]",
+      "start": 203,
+      "end": 214,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim regulation text."
+    }
+  ]
+}

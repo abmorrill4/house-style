@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7192,
+    "output": 1193,
+    "usd": 0.052628
+  },
+  "answers": [
+    {
+      "item": "cdc98002dd3d9e0e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h3[2]",
+      "start": 53,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced word for word from the CFR regulation text, so the team cannot reword it."
+    },
+    {
+      "item": "ce220b572095b845",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[13]",
+      "start": 19,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim paragraph heading from the regulation."
+    },
+    {
+      "item": "ce49560233b82166",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[8]",
+      "start": 182,
+      "end": 193,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care' appears in quoted regulatory definition text."
+    },
+    {
+      "item": "ced7d9f404e1c8bb",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 207,
+      "end": 218,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care component' is verbatim regulation text and a defined legal term."
+    },
+    {
+      "item": "cede227ba5721225",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[6]",
+      "start": 15,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "cef336353053001b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[24]",
+      "start": 46,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    },
+    {
+      "item": "cf00ff2c9df22d6d",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[11]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a Federal Register source citation reproduced from the CFR."
+    },
+    {
+      "item": "cf4c92b0166a68a4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[10]/p[2]",
+      "start": 32,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care provider' is a defined term in verbatim regulation text."
+    },
+    {
+      "item": "cfa822a2b9d656f4",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[8]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is assessment-object text reproduced verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "cfc3f7ac9d1830e5",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[52]",
+      "start": 36,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase is verbatim regulation text."
+    },
+    {
+      "item": "cfd1370321ee63e1",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[4]",
+      "start": 49,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation standard heading."
+    },
+    {
+      "item": "cfdbe83c7795c2a0",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[9]",
+      "start": 244,
+      "end": 255,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged phrase is in verbatim regulation text, even though the block also contains an added link sentence."
+    },
+    {
+      "item": "d08c82d54d32e267",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[46]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a verbatim CFR source citation."
+    },
+    {
+      "item": "d0bbd5a286d8f9d1",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[1]/dd[8]/p[1]",
+      "start": 67,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a verbatim NIST organization-defined parameter statement."
+    },
+    {
+      "item": "d1742af042f33a66",
+      "rule": "google:word-list/244",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/p[1]",
+      "start": 712,
+      "end": 716,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the verbatim NIST control discussion."
+    },
+    {
+      "item": "d1a06b5b7233f8e0",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/h3[6]",
+      "start": 30,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the official NIST control enhancement title."
+    },
+    {
+      "item": "d216b5a737b65efa",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/p[3]",
+      "start": 127,
+      "end": 128,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note reproduces the NIST control discussion verbatim, including its apostrophes."
+    },
+    {
+      "item": "d248bef842ef16e0",
+      "rule": "google:periods/21",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/h2[3]",
+      "start": 17,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading."
+    }
+  ]
+}

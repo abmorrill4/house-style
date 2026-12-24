@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7450,
+    "output": 968,
+    "usd": 0.02458
+  },
+  "answers": [
+    {
+      "item": "05a6d41d592ce61c",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[9]",
+      "start": 18,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text (45 CFR 164.512); the heading is reproduced from the law, so the team cannot reword it."
+    },
+    {
+      "item": "05c76f8f0cdf0acf",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[24]",
+      "start": 16,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text using 'health care' as the law words it."
+    },
+    {
+      "item": "06644d24236f9621",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[16]",
+      "start": 393,
+      "end": 404,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.510."
+    },
+    {
+      "item": "066dd8c87f0e44ae",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[12]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation heading, not the team's own wording."
+    },
+    {
+      "item": "06b9f4e1cd9f25ed",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[8]",
+      "start": 53,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is reproduced from the regulation verbatim."
+    },
+    {
+      "item": "06f6c203feff96a7",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[17]",
+      "start": 459,
+      "end": 460,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Apostrophe in NIST control text reproduced verbatim from the standard."
+    },
+    {
+      "item": "0723c228e44dab88",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 377,
+      "end": 388,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text reproduced verbatim; 'health care component' is the law's wording (the added sentence doesn't change that)."
+    },
+    {
+      "item": "0845e113d68cf6e5",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-304-definitions.htm",
+      "block": "/html/body/p[2]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "A Federal Register citation reproduced from the regulation; the date format is source text."
+    },
+    {
+      "item": "085aa79d862bee73",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-414-administrative-requirements-and-burden-of-proof.htm",
+      "block": "/html/body/p[2]",
+      "start": 120,
+      "end": 125,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in verbatim regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "0863ce26cfa1ae2e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quotes in verbatim regulatory definition text."
+    },
+    {
+      "item": "08665b6c2051d5bf",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading copied from the regulation verbatim."
+    },
+    {
+      "item": "086de8df704fd2ef",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[20]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' appears in a NIST control text list, reproduced from the standard."
+    },
+    {
+      "item": "088286e98d48d28a",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[2]",
+      "start": 56,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'organized health care arrangement' is a defined regulatory term in verbatim text."
+    },
+    {
+      "item": "08a9d49177854820",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/dl[11]/dd[1]/p[1]",
+      "start": 22,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'log out' appears in verbatim NIST control text."
+    },
+    {
+      "item": "08ecd9c4d9d6e819",
+      "rule": "google:pluralization/18",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[15]",
+      "start": 460,
+      "end": 472,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'component(s)' is in verbatim regulation text."
+    },
+    {
+      "item": "092c193e518f3916",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[3]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text taken verbatim from the regulation."
+    },
+    {
+      "item": "096a12d5b8dc548a",
+      "rule": "google:pluralization/18",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[1]",
+      "start": 9,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'organization(s)' is in NIST assessment text reproduced verbatim."
+    },
+    {
+      "item": "0a2665593c63cc50",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[14]",
+      "start": 31,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduced verbatim from the regulation's text."
+    }
+  ]
+}

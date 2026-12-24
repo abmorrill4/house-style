@@ -1,0 +1,88 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 2545,
+    "output": 457,
+    "usd": 0.00966
+  },
+  "answers": [
+    {
+      "item": "e68fbed9e4411b97",
+      "rule": "google:word-list/638",
+      "file": "Content/Mobile/log-in-on-a-mobile-device.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading is the team's own wording and uses 'Log in' as a verb, which the rule says to avoid and rewrite as 'sign in'."
+    },
+    {
+      "item": "eb3d2112ce82daac",
+      "rule": "google:word-list/251",
+      "file": "Content/Admin/ConfigureEmail.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 51,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose uses 'e-mail' as a noun, which the rule says to write as 'email'."
+    },
+    {
+      "item": "f6db4e2349b4f867",
+      "rule": "company:plain-language/9",
+      "file": "Content/Admin/Reset_a_password_new.htm",
+      "block": "/html/body/p[6]",
+      "start": 138,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' here refers to a person in the procedure, not a compound like 'user name', so the rule to address the reader as 'you' or reword applies."
+    },
+    {
+      "item": "f79672a376dd52fe",
+      "rule": "project:variables",
+      "file": "Content/Resources/Snippets/ProductName.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed literally in a snippet instead of using the General.ProductName variable, which is what the rule forbids."
+    },
+    {
+      "item": "f87334e60a8285e9",
+      "rule": "google:word-list/251",
+      "file": "Content/Sites/Edit_A_Site_new.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose uses 'e-mail' as a modifier, which the rule says to write as 'email'."
+    },
+    {
+      "item": "fbb1fe865a470584",
+      "rule": "google:word-list/638",
+      "file": "Content/Admin/back-up-the-database.htm",
+      "block": "/html/body/p[3]",
+      "start": 46,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own prose, which the rule says to rewrite as 'sign in'."
+    },
+    {
+      "item": "fca4831b9907ebac",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/Customers - Export Customer Records To A File.doc.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose uses 'e-mail' as a noun, which the rule says to write as 'email'."
+    }
+  ]
+}

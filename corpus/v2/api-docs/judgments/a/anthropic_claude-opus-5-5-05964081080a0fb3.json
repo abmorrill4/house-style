@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7008,
+    "output": 1743,
+    "usd": 0.062892
+  },
+  "answers": [
+    {
+      "item": "8759a1f705094dd1",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 145,
+      "end": 153,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the third-party account whose mutes apply, not the developer reading the API docs, so it cannot be rewritten as 'you'."
+    },
+    {
+      "item": "879ccb4b5e00f100",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[61]",
+      "start": 102,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' means the mentioned user identified in the message, not the reader."
+    },
+    {
+      "item": "8822e8c6c721204d",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/get-users.htm",
+      "block": "/html/body/p[7]",
+      "start": 101,
+      "end": 109,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is the team's own wording and can be replaced with 'before'."
+    },
+    {
+      "item": "88704f237edefbfc",
+      "rule": "google:periods/21",
+      "file": "Content/errors/internal-server-error-on-bouncer.htm",
+      "block": "/html/body/h2[2]",
+      "start": 110,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The block is a heading, and its text ends with a period."
+    },
+    {
+      "item": "887c26cbabc02d91",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 229,
+      "end": 237,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is the team's own wording and can be replaced with 'Before'."
+    },
+    {
+      "item": "88c6dac15f0a8399",
+      "rule": "company:plain-language/5",
+      "file": "Content/reference/messages/get-read-receipts.htm",
+      "block": "/html/body/p[3]",
+      "start": 202,
+      "end": 209,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Easily' is one of the listed filler words and can be deleted without losing the point."
+    },
+    {
+      "item": "89c34be3bb39ea1f",
+      "rule": "google:slashes/8",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/p[4]",
+      "start": 43,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'And/or' appears in the team's own prose and should be rewritten."
+    },
+    {
+      "item": "8a343dfb627375ac",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 133,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E.g.' is used in the team's own prose and can become 'for example,'."
+    },
+    {
+      "item": "8aa7b12dc21070c1",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 205,
+      "end": 213,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user whose global settings apply, not the developer reading the docs."
+    },
+    {
+      "item": "8aefb041d5f41008",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/remove-reaction.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 131,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E.g.' is used in the team's own prose and can become 'for example,'."
+    },
+    {
+      "item": "8ba92ff509d0e28b",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1255,
+      "end": 1263,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user of a client app, distinct from the developer reading the docs."
+    },
+    {
+      "item": "8c24b4706edea6c2",
+      "rule": "project:variables",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 40,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out in the team's own prose, so the variable should be inserted instead."
+    },
+    {
+      "item": "8f553e225e79d9a3",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/update-user-group-members.htm",
+      "block": "/html/body/p[4]",
+      "start": 138,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' is used in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "8fdf5464e1629c19",
+      "rule": "google:headings/32",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading opens with an -ing verb followed by 'the', which is the pattern the rule targets."
+    },
+    {
+      "item": "901febf75c53b717",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/p[2]",
+      "start": 74,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can be shortened to 'to'."
+    },
+    {
+      "item": "904a73787bb4118f",
+      "rule": "google:periods/21",
+      "file": "Content/errors/user-deactivated.htm",
+      "block": "/html/body/h3[1]",
+      "start": 250,
+      "end": 251,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The block is a heading, and its text ends with a period."
+    },
+    {
+      "item": "9097c052b9c6fa09",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[71]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is the team's own wording and can be replaced with 'Before'."
+    },
+    {
+      "item": "90dae88cd15ff6df",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[5]",
+      "start": 42,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'I.e.' is used in the team's own prose and can become 'that is'."
+    }
+  ]
+}

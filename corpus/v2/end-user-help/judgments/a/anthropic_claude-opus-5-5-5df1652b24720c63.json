@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6761,
+    "output": 1570,
+    "usd": 0.058444
+  },
+  "answers": [
+    {
+      "item": "52c6900797d42bdb",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "52e176dd9476e1cf",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user's configuration' refers to the reader in the third person and could be rewritten as 'your configuration'."
+    },
+    {
+      "item": "53f50e45fee8abcd",
+      "rule": "google:dashes/3",
+      "file": "Content/files/tagging.htm",
+      "block": "/html/body/p[5]",
+      "start": 144,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "54bd22662dcfa53b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-sharing-files-from-external-storage.htm",
+      "block": "/html/body/p[1]",
+      "start": 89,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "54c95161d8a0f073",
+      "rule": "google:word-list/758",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[34]",
+      "start": 13,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used to mean want, which the rule targets."
+    },
+    {
+      "item": "55039bae4a3a1a72",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[48]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "5531858c7b5d12ff",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[6]",
+      "start": 132,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose."
+    },
+    {
+      "item": "55bb696e34d3f05f",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing form followed by 'an', which the rule targets."
+    },
+    {
+      "item": "55d2853130afade8",
+      "rule": "google:word-list/203",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[6]/MadCap:dropDownBody[1]/p[1]",
+      "start": 80,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in the team's own prose."
+    },
+    {
+      "item": "565f925c07a15fc1",
+      "rule": "structure:HardCoded",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[10]/li[2]/ul[1]/li[1]/p[1]",
+      "start": 36,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A product URL is hard-coded in the docs instead of being a variable."
+    },
+    {
+      "item": "56b2508edcba4864",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/sync-android-files-and-notifications.htm",
+      "block": "/html/body/ol[1]/li[2]/p[3]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user preferences' names a settings area, not the reader in the third person."
+    },
+    {
+      "item": "56ca49fe55c31741",
+      "rule": "google:word-list/45",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 56,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' is used in the team's prose, where the guide requires 'Android-powered device'."
+    },
+    {
+      "item": "574635e28f4940ff",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webgui-navigating-your-files.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 34,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "5756023f94bf5f84",
+      "rule": "company:plain-language/9",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/p[31]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' means a participant being banned, not the reader."
+    },
+    {
+      "item": "5758dda43fbbf2f7",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[12]/p[1]",
+      "start": 58,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's own prose."
+    },
+    {
+      "item": "584128481d5ac6b6",
+      "rule": "company:claims/2",
+      "file": "Content/files/deleted-file-management-what-happens-when-shared-files-are-deleted.htm",
+      "block": "/html/body/p[4]",
+      "start": 221,
+      "end": 231,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'not guaranteed' is a disclaimer, not a promise of availability."
+    },
+    {
+      "item": "590b43e475f8273e",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'Click on'."
+    },
+    {
+      "item": "591b5eb19ea156da",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[1]",
+      "start": 84,
+      "end": 95,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Acme Hub Sync Client' is a capitalized product name, not the generic glossary term."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7801,
+    "output": 905,
+    "usd": 0.024652
+  },
+  "answers": [
+    {
+      "item": "18eda9a64fd62458",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[9]/p[2]",
+      "start": 4,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is reproduced verbatim from the HIPAA regulation (45 CFR 160.103), so the team can't reword it."
+    },
+    {
+      "item": "1909bec70c137208",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[48]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is reproduced verbatim from the NIST SP 800-53 control catalog, so the team can't reword it."
+    },
+    {
+      "item": "195c7eb3b2c52f95",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[39]",
+      "start": 162,
+      "end": 173,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text from 45 CFR 164.502 reproduced verbatim."
+    },
+    {
+      "item": "19f0e8375c3d672d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[21]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is taken verbatim from the CFR section, so the period is part of the quoted regulation."
+    },
+    {
+      "item": "1aa7e85d4029cf75",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[15]",
+      "start": 594,
+      "end": 598,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text reproduced verbatim."
+    },
+    {
+      "item": "1ae64c4c6aca38ae",
+      "rule": "google:pluralization/18",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[22]/li[8]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim NIST control content."
+    },
+    {
+      "item": "1b2e8647a16909a4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[1]",
+      "start": 40,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim CFR text with its original punctuation."
+    },
+    {
+      "item": "1b6cf1688fe86f4b",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[49]/li[2]",
+      "start": 24,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim NIST control content."
+    },
+    {
+      "item": "1b6dbbf3ef659a32",
+      "rule": "google:word-list/203",
+      "file": "Content/audit/au-2-event-logging.htm",
+      "block": "/html/body/p[2]",
+      "start": 461,
+      "end": 467,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "1b9ec4468b94d8b8",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h2[1]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim CFR text."
+    },
+    {
+      "item": "1bd1362ebb7340a7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h2[3]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim CFR text."
+    },
+    {
+      "item": "1be0cd83f188275a",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[20]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation in the regulation is verbatim source text."
+    },
+    {
+      "item": "1c072be139bac337",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[4]",
+      "start": 32,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text."
+    },
+    {
+      "item": "1c77655addff5341",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[11]",
+      "start": 32,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim CFR text."
+    },
+    {
+      "item": "1c87b4442fdb08f9",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[5]",
+      "start": 93,
+      "end": 104,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text reproduced verbatim from 45 CFR 164.506."
+    },
+    {
+      "item": "1c8f793bc200140d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[7]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim CFR text."
+    },
+    {
+      "item": "1ca61fba39367ac0",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 510,
+      "end": 514,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text reproduced verbatim."
+    },
+    {
+      "item": "1d02db00cdb24a5d",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[3]",
+      "start": 239,
+      "end": 250,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    }
+  ]
+}

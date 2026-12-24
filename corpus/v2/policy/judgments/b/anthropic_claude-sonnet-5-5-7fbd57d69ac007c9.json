@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6815,
+    "output": 971,
+    "usd": 0.02334
+  },
+  "answers": [
+    {
+      "item": "9538a14d4a9148bf",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[13]",
+      "start": 87,
+      "end": 88,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a regulation heading reproduced verbatim from the CFR, so the team can't remove its period."
+    },
+    {
+      "item": "9570c499dd878cdd",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/h2[2]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR, so it isn't the team's wording to change."
+    },
+    {
+      "item": "95898f056b7f44eb",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[26]",
+      "start": 14,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care provider' is verbatim regulatory text from the CFR, so the team can't reword it."
+    },
+    {
+      "item": "958b3f0cd9ca492f",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[5]",
+      "start": 334,
+      "end": 338,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control discussion text, so the team can't reword it."
+    },
+    {
+      "item": "95cdb610dd970bec",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h2[4]",
+      "start": 51,
+      "end": 52,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "960f994e813e1d2c",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[5]",
+      "start": 26,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "96248167e992e0e1",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[2]",
+      "start": 41,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a NIST control enhancement title, reproduced verbatim from the standard."
+    },
+    {
+      "item": "9673ef6f45665e97",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[71]",
+      "start": 220,
+      "end": 231,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulatory text from the CFR."
+    },
+    {
+      "item": "969561a3a4c04292",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[11]",
+      "start": 17,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "969595356ea257dd",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[13]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control text, so the team can't reword it."
+    },
+    {
+      "item": "96fb044ac10c2cb3",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[2]",
+      "start": 18,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a NIST control enhancement title, reproduced verbatim from the standard."
+    },
+    {
+      "item": "9712dab71c13ab50",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 141,
+      "end": 149,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control assessment text, so the team can't reword it."
+    },
+    {
+      "item": "977143e02c2a81a0",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h4[1]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "9774fabe25b7db3e",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[4]/p[2]",
+      "start": 141,
+      "end": 152,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim regulatory definition from the CFR, so the team can't reword it."
+    },
+    {
+      "item": "985927c8fa188054",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[51]/li[5]",
+      "start": 30,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control text, so the team can't reword it."
+    },
+    {
+      "item": "987415ca760ccf7f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h2[3]",
+      "start": 79,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "98f3806d423aa4af",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[5]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text from the CFR."
+    },
+    {
+      "item": "9930e010cb41843e",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[2]",
+      "start": 18,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a NIST control enhancement title, reproduced verbatim from the standard."
+    }
+  ]
+}

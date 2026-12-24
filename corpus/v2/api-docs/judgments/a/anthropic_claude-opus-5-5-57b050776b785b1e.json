@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6887,
+    "output": 2123,
+    "usd": 0.070008
+  },
+  "answers": [
+    {
+      "item": "cec6aa4a6965a324",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[5]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here \"the user\" is the account making the API request, a third party, not the reader being addressed."
+    },
+    {
+      "item": "cf8100f0f521c37b",
+      "rule": "google:procedures/20",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/ol[16]/li[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step begins with \"(optional)\", which the rule replaces with \"Optional:\"."
+    },
+    {
+      "item": "cf98ca8bf4e5b4e1",
+      "rule": "google:word-list/758",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1651,
+      "end": 1657,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"wishes\" is ordinary prose that can be reworded with \"wants\"."
+    },
+    {
+      "item": "cfd467a0cdbf0634",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 8,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the client app's end user whose typing status is reported, not the reader."
+    },
+    {
+      "item": "d03d3a1cec274fb0",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/concepts/real-time-events.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h2 to h4 and skips a level."
+    },
+    {
+      "item": "d052f066107009b6",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[3]",
+      "start": 55,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the account whose access the API reflects, not the reader."
+    },
+    {
+      "item": "d0a73595ca7e7194",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[155]/li[1]",
+      "start": 206,
+      "end": 214,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" in this changelog entry is the API's subject account, not the reader."
+    },
+    {
+      "item": "d14fc7a8f0b99bad",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[23]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The paragraph opens with the capitalized filler \"Note that\"."
+    },
+    {
+      "item": "d1b486d9c872aa74",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[95]/li[2]",
+      "start": 141,
+      "end": 149,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the person reordering folders through a client, not the reader."
+    },
+    {
+      "item": "d27a921b17c471d8",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[3]",
+      "start": 92,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"via\" is ordinary prose and can be reworded."
+    },
+    {
+      "item": "d2fb779207d4561e",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[4]/td[3]",
+      "start": 193,
+      "end": 201,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the message sender, a third party and not the reader."
+    },
+    {
+      "item": "d3ba7732d51c5f59",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[4]",
+      "start": 21,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic addresses the reader as the owner of the API key (\"your relayrc file\"), so this could say \"your email address\"."
+    },
+    {
+      "item": "d3e96b7190c23b1f",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[2]",
+      "start": 33,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"i.e.\" appears in the team's own prose."
+    },
+    {
+      "item": "d590975e20285d99",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 779,
+      "end": 787,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the end user who receives the error from a client, distinct from the developer reading the page."
+    },
+    {
+      "item": "d5a9e6027278860f",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 86,
+      "end": 94,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the account that asked to move messages, a third party to the developer reader."
+    },
+    {
+      "item": "d6835198ee286b98",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/remove-alert-words.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 105,
+      "end": 113,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the account whose alert words are configured, not the reader."
+    },
+    {
+      "item": "d6ccf97bf936fce9",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 56,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"via\" is ordinary prose and can be reworded."
+    },
+    {
+      "item": "d749469816f6ba41",
+      "rule": "google:timeless-documentation/18",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[5]",
+      "start": 172,
+      "end": 182,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"eventually\" describes when garbage collection happens at runtime, not future product plans."
+    }
+  ]
+}

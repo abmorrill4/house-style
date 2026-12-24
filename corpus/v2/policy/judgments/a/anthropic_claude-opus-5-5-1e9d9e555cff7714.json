@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7957,
+    "output": 1248,
+    "usd": 0.056788
+  },
+  "answers": [
+    {
+      "item": "65c9b3f4bd937b7c",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h2[3]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading reproduces the HIPAA regulation text (45 CFR 164.310) word for word, period included."
+    },
+    {
+      "item": "65ca504f58d1acac",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[9]",
+      "start": 471,
+      "end": 472,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text, quoted word for word."
+    },
+    {
+      "item": "6640d26b3b5bad9a",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/ul[11]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a NIST SP 800-53 assessment object, reproduced word for word."
+    },
+    {
+      "item": "666c3934140a4547",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[3]/dd[2]/p[3]",
+      "start": 6,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care clearinghouse' is quoted from the regulation's definition in 45 CFR 160.103."
+    },
+    {
+      "item": "671cff018ee4ab8a",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[1]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "673ff2cf586aac4c",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h2[2]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.404."
+    },
+    {
+      "item": "674e5e374954c16a",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/h2[1]",
+      "start": 12,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.408."
+    },
+    {
+      "item": "675aeeea5568216d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[14]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.512."
+    },
+    {
+      "item": "676fb4eb0c0240f8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[11]",
+      "start": 49,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.512."
+    },
+    {
+      "item": "6796c7784b2cdad4",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date sits in a Federal Register source citation that is reproduced from the regulation."
+    },
+    {
+      "item": "680485338f71c6d5",
+      "rule": "google:word-list/719",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 543,
+      "end": 547,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is quoted NIST SP 800-53 text, and 'U.S. Government' is part of a proper name."
+    },
+    {
+      "item": "681f706c0a83e1fd",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[2]",
+      "start": 598,
+      "end": 599,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text, quoted word for word."
+    },
+    {
+      "item": "683036f4a7a12737",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h4[1]",
+      "start": 32,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.314."
+    },
+    {
+      "item": "68904be40887d8d8",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[6]",
+      "start": 40,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 164.308."
+    },
+    {
+      "item": "68ab2d9ae9871eac",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[26]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date sits in a Federal Register source citation that is reproduced from the regulation."
+    },
+    {
+      "item": "68f72bdcb3c2c120",
+      "rule": "google:periods/21",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/h2[2]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted word for word from 45 CFR 160.306."
+    },
+    {
+      "item": "691393b4be8993ec",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[8]",
+      "start": 128,
+      "end": 132,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'5 U.S.C. 552a' is a legal citation inside quoted regulation text."
+    },
+    {
+      "item": "69ac92285124314e",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 652,
+      "end": 660,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text, quoted word for word."
+    }
+  ]
+}

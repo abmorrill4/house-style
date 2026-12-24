@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6813,
+    "output": 1475,
+    "usd": 0.056752
+  },
+  "answers": [
+    {
+      "item": "ec3c670443acaa9c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[12]/li[1]",
+      "start": 24,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This assessment-object text is reproduced word for word from NIST SP 800-53A, so the team cannot reword it."
+    },
+    {
+      "item": "ec48845cd9b16023",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[7]",
+      "start": 76,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The control discussion is quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "ec74501c425498b2",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[6]",
+      "start": 227,
+      "end": 228,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe sits in a control discussion quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "ecd355846b93ba35",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[12]",
+      "start": 10,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the paragraph heading of a HIPAA regulation, reproduced verbatim."
+    },
+    {
+      "item": "ed85080251ca537a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[39]",
+      "start": 85,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The quotation marks are part of HIPAA regulatory text reproduced verbatim."
+    },
+    {
+      "item": "eda26a79da891659",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This assessment-object text is reproduced word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "edc46c352a355584",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[10]/p[3]",
+      "start": 209,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the HIPAA definition text in 45 CFR 160.103, quoted verbatim."
+    },
+    {
+      "item": "edd67d992dbe2eb1",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[13]",
+      "start": 18,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is regulatory text naming a statutory program, reproduced verbatim."
+    },
+    {
+      "item": "ede6e1d2a3d88cfd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-500-applicability.htm",
+      "block": "/html/body/p[11]",
+      "start": 11,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care clearinghouse' appears in HIPAA regulatory text quoted verbatim."
+    },
+    {
+      "item": "edeee6099b8083c0",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/p[49]",
+      "start": 111,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced verbatim."
+    },
+    {
+      "item": "edf2131a74354ef1",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[8]",
+      "start": 96,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a statutory citation in regulatory text reproduced verbatim."
+    },
+    {
+      "item": "ee18fc0bb1f1ee60",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This assessment-object text is reproduced word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "ee2161eff9d81f8d",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[7]",
+      "start": 7,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged 'U.S.' is part of the 'U.S.C.' citation in the verbatim regulatory definition, not the team's own sentence."
+    },
+    {
+      "item": "ee45c7b7cb4192b7",
+      "rule": "google:word-list/435",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[4]",
+      "start": 638,
+      "end": 648,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'System life cycle' comes from the NIST control discussion quoted verbatim, not from the team's added sentence."
+    },
+    {
+      "item": "eeea5c7b91f27050",
+      "rule": "google:slashes/8",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/ul[13]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This assessment-object text is reproduced word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "eef7ac3f8304505e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[6]",
+      "start": 21,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the paragraph heading of a HIPAA regulation, reproduced verbatim."
+    },
+    {
+      "item": "ef301b3b5145ff06",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-316-refraining-from-intimidation-or-retaliation.htm",
+      "block": "/html/body/p[5]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced verbatim."
+    },
+    {
+      "item": "ef62d31a829e70d7",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This assessment-object text is reproduced word for word from NIST SP 800-53A."
+    }
+  ]
+}

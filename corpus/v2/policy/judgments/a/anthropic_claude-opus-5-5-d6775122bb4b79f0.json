@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7562,
+    "output": 954,
+    "usd": 0.049328
+  },
+  "answers": [
+    {
+      "item": "af5e6eb2d37d478f",
+      "rule": "google:periods/21",
+      "file": "Content/audit/160-310-responsibilities-of-covered-entities-and-business-associates.htm",
+      "block": "/html/body/h2[1]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR § 160.310, so its period is not the team's to remove."
+    },
+    {
+      "item": "af8b96a6bd37efe9",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[154]",
+      "start": 331,
+      "end": 335,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is a legal citation inside verbatim regulatory text, not the country abbreviation the rule targets."
+    },
+    {
+      "item": "afc2a8048deeaeb0",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[7]/dd[1]/p[1]",
+      "start": 157,
+      "end": 166,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim control text from NIST SP 800-53, which the team cannot reword."
+    },
+    {
+      "item": "afe70986085e0af3",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[6]",
+      "start": 33,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text, and 'health care' is the defined legal term."
+    },
+    {
+      "item": "b00369a654b65ea9",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[11]/li[3]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST assessment-object text."
+    },
+    {
+      "item": "b01d644285416e1f",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[22]",
+      "start": 518,
+      "end": 529,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from § 164.510."
+    },
+    {
+      "item": "b0752f04c1aff1d5",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[9]",
+      "start": 116,
+      "end": 127,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text, and 'health care provider' is a defined legal term."
+    },
+    {
+      "item": "b09c493b00ddcbd2",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[10]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory paragraph heading text."
+    },
+    {
+      "item": "b0c6d00dbce0c22e",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[3]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory implementation-specification text."
+    },
+    {
+      "item": "b0ff7c9f9c1fe27b",
+      "rule": "google:word-list/435",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[1]",
+      "start": 219,
+      "end": 229,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim NIST discussion text for control PT-2."
+    },
+    {
+      "item": "b128bc7b89697851",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[8]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text."
+    },
+    {
+      "item": "b13187417bed4663",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "b16f3a7ac52d6415",
+      "rule": "google:word-list/727",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[1]/p[3]",
+      "start": 418,
+      "end": 421,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim definition text from § 160.103."
+    },
+    {
+      "item": "b18cd0453baa6e63",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[25]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation."
+    },
+    {
+      "item": "b195f6687da00351",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h4[2]",
+      "start": 23,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text."
+    },
+    {
+      "item": "b1b72c9a8dc67829",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST assessment-object text."
+    },
+    {
+      "item": "b24b9e07b5e11811",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[4]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text."
+    },
+    {
+      "item": "b29dfbc7c34a5846",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 95,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotation mark sits inside a verbatim regulatory definition from § 160.103."
+    }
+  ]
+}

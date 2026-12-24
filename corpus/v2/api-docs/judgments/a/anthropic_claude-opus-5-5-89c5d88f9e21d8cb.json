@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7169,
+    "output": 1784,
+    "usd": 0.064356
+  },
+  "answers": [
+    {
+      "item": "32cfa9ed40ab49f6",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[39]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that opens the team's own sentence."
+    },
+    {
+      "item": "34b20b71ec093cab",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "3528b114f99cd21e",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/update-user-group-members.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's prose can be replaced with 'Before'."
+    },
+    {
+      "item": "35a7c0e117be78be",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/remove-alert-words.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 82,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the account holder whose alert words are configured, not the reader the rule means."
+    },
+    {
+      "item": "35b50b561c17d6e3",
+      "rule": "company:plain-language/2",
+      "file": "Content/getting-started/http-headers.htm",
+      "block": "/html/body/p[7]",
+      "start": 73,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can be shortened to 'to' here."
+    },
+    {
+      "item": "35b82e98b0256b67",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[70]",
+      "start": 49,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is a user object looked up by ID, not the reader."
+    },
+    {
+      "item": "365facf8373627f1",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[60]/li[1]",
+      "start": 30,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own changelog prose, which the rule covers."
+    },
+    {
+      "item": "36e76c1a9f941d82",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 183,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user who toggles a message flag, not the developer reading the docs."
+    },
+    {
+      "item": "36f992cc36ada708",
+      "rule": "google:periods/21",
+      "file": "Content/errors/no-active-push-device.htm",
+      "block": "/html/body/h2[2]",
+      "start": 161,
+      "end": 162,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The period ends a descriptive sentence merged into the heading text, not a true heading title."
+    },
+    {
+      "item": "376ff51aaec9d4a8",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-subscriptions.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 93,
+      "end": 101,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'User' modifies 'IDs' as a compound noun ('user IDs') and does not refer to a person."
+    },
+    {
+      "item": "38977b6d0e47104d",
+      "rule": "google:slashes/8",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[5]",
+      "start": 238,
+      "end": 244,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'And/or' is in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "397bd981fa0e18a0",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/p[15]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that opens the sentence."
+    },
+    {
+      "item": "39c2f39f4256828e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[111]/li[1]",
+      "start": 102,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user making the subscription request, not the reader."
+    },
+    {
+      "item": "3a35a5ff407d4bec",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[5]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'User groups' is a compound product term, not a reference to a person."
+    },
+    {
+      "item": "3ae5cb808e5cf1b1",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1078,
+      "end": 1086,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user who lacks permission, distinct from the client developer reading the docs."
+    },
+    {
+      "item": "3b752873640d2032",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[2]",
+      "start": 99,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's prose should become 'for example,'."
+    },
+    {
+      "item": "3bf3fe4cf68f1a9c",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[6]",
+      "start": 147,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own changelog prose."
+    },
+    {
+      "item": "3c30e9ac0ad64c40",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[38]",
+      "start": 71,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own explanatory prose."
+    }
+  ]
+}

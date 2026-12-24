@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6337,
+    "output": 1451,
+    "usd": 0.054368
+  },
+  "answers": [
+    {
+      "item": "58b8586612d1d59a",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[8]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that opens the team's own sentence, so the rule applies."
+    },
+    {
+      "item": "59e244d64f669b52",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/getting-started/http-headers.htm",
+      "block": "/html/body/p[13]",
+      "start": 115,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-bound wording in the team's own prose, which is what this rule targets."
+    },
+    {
+      "item": "5a96ce680dc4ed85",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[5]",
+      "start": 27,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'message(s)' is a parenthetical plural in the team's own description text."
+    },
+    {
+      "item": "5ab81c851cd48aae",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[60]/td[5]",
+      "start": 43,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the server's user account being described, not the reader of the docs, so 'you' does not fit."
+    },
+    {
+      "item": "5b031eca2f51976f",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[8]/li[1]",
+      "start": 281,
+      "end": 289,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the subscribing end user described by the API, not the developer reading."
+    },
+    {
+      "item": "5bcf16bc8532b159",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-attachments.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 79,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the account whose uploads are returned, not the reader."
+    },
+    {
+      "item": "5eed6e045f234c6d",
+      "rule": "google:word-list/252",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 144,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'emojis' is used as a plural in prose, where the rule calls for 'emoji'."
+    },
+    {
+      "item": "5f2809c3475bde5a",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the subscribing user entity, not the reader."
+    },
+    {
+      "item": "5f37374756ce2798",
+      "rule": "google:word-list/425",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/p[1]",
+      "start": 18,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'11.0+' is a version range that the rule says to write as 'or later'."
+    },
+    {
+      "item": "5f85cd3456cc8e74",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[37]/li[2]",
+      "start": 221,
+      "end": 224,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own changelog prose."
+    },
+    {
+      "item": "5fc97b49f3641e8f",
+      "rule": "project:variables",
+      "file": "Content/reference/drafts/edit-saved-snippet.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 49,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out in prose, where the variable should be inserted instead."
+    },
+    {
+      "item": "5ffe4dcff02edacb",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[14]/td[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the user object whose ID is returned, not the reader."
+    },
+    {
+      "item": "608cc575003d3594",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/messages/get-message-history.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the team's own sentence."
+    },
+    {
+      "item": "60bde3b360604858",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/no-active-push-device.htm",
+      "block": "/html/body/h2[2]",
+      "start": 100,
+      "end": 108,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the account that would receive the push notification, not the reader."
+    },
+    {
+      "item": "612e2240ceda94ea",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/mobile/remove-client-device.htm",
+      "block": "/html/body/p[2]",
+      "start": 114,
+      "end": 122,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the mobile app's user who logs out, not the developer reading."
+    },
+    {
+      "item": "61a60b1570730d9f",
+      "rule": "company:plain-language/6",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1869,
+      "end": 1880,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler in the team's own explanatory prose."
+    },
+    {
+      "item": "6236d3d140fec990",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[16]",
+      "start": 45,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the account creating the invitation through the API, a third party rather than the reader."
+    },
+    {
+      "item": "62d88ee74fe5ea69",
+      "rule": "google:pluralization/18",
+      "file": "Content/getting-started/schedule-a-message.htm",
+      "block": "/html/body/h4[2]",
+      "start": 8,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'response(s)' is a parenthetical plural in the team's own heading."
+    }
+  ]
+}

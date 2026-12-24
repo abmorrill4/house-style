@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6073,
+    "output": 912,
+    "usd": 0.021266
+  },
+  "answers": [
+    {
+      "item": "00567c57119197d4",
+      "rule": "google:word-list/630",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[2]/p[1]",
+      "start": 24,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "SHA1 here is an environment variable's documented value in a table, likely a literal accepted value that must match the product."
+    },
+    {
+      "item": "0088370bd8d825aa",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-follow-up-reminders.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own prose and the rule applies."
+    },
+    {
+      "item": "010ce3b5b0801aeb",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step is exactly what the rule targets."
+    },
+    {
+      "item": "02435a612bb97470",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/groupware/contacts-mark-contacts-as-favorite.htm",
+      "block": "/html/body/p[4]",
+      "start": 38,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is the flagged phrase in the team's own instructions."
+    },
+    {
+      "item": "02e6b513de0047ef",
+      "rule": "google:word-list/39",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 51,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's own prose should be 'lets you'."
+    },
+    {
+      "item": "038eaf4503bea851",
+      "rule": "google:word-list/20",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 98,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'account name' appears as a label of a Windows setting where the UI uses this term; the user is told to change the name of the account, not enter a username."
+    },
+    {
+      "item": "0410ea9c4e8a25ed",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail.htm",
+      "block": "/html/body/p[1]",
+      "start": 80,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please ask' is filler/politeness the rule says to delete."
+    },
+    {
+      "item": "06184f1c1d9c98b3",
+      "rule": "google:word-list/377",
+      "file": "Content/files/access-webdav-accessing-files-using-macos.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 116,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own prose should be 'that is'."
+    },
+    {
+      "item": "06acc60592a1fa3b",
+      "rule": "google:word-list/134",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[11]/p[1]",
+      "start": 228,
+      "end": 236,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a step is what the rule targets."
+    },
+    {
+      "item": "07b3a117414c6258",
+      "rule": "project:variables",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 49,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "Here the product name is part of a file system path (literal) so it can't be replaced by a variable."
+    },
+    {
+      "item": "07e0518512343246",
+      "rule": "google:headings/32",
+      "file": "Content/files/access-webgui.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading begins with an -ing verb followed by 'your', matching the rule's intent."
+    },
+    {
+      "item": "08530348cb3673a3",
+      "rule": "google:word-list/134",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on Change' is a step instruction the rule targets."
+    },
+    {
+      "item": "098f72350fefce92",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "09a439366669e862",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-message-actions.htm",
+      "block": "/html/body/p[6]",
+      "start": 78,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler the rule says to delete."
+    },
+    {
+      "item": "09e18fc9487b578a",
+      "rule": "google:word-list/638",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[3]",
+      "start": 13,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own prose, which the rule flags, although the UI button text 'Log in with a device' is separate."
+    },
+    {
+      "item": "0ac4913f62102e44",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    },
+    {
+      "item": "0b28f86017923f98",
+      "rule": "google:word-list/207",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 114,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' in the team's prose should be 'dialog'."
+    },
+    {
+      "item": "0b2a656e6d131498",
+      "rule": "google:word-list/638",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[2]",
+      "start": 285,
+      "end": 292,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is the flagged term in the team's own prose."
+    }
+  ]
+}

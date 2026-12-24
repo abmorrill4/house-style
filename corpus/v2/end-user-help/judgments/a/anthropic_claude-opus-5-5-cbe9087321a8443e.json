@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6581,
+    "output": 1420,
+    "usd": 0.054724
+  },
+  "answers": [
+    {
+      "item": "11275b4a41f5cffe",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 21,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic's own wording refers to the reader as 'the user' and could address them as 'you'."
+    },
+    {
+      "item": "11779f8501fb42ff",
+      "rule": "company:plain-language/5",
+      "file": "Content/talk/attachments.htm",
+      "block": "/html/body/p[2]",
+      "start": 14,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instructional sentence."
+    },
+    {
+      "item": "11f2d8aae7d0969e",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'an', which is exactly what the rule targets."
+    },
+    {
+      "item": "131428333edd72f7",
+      "rule": "google:tone/22",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/p[2]",
+      "start": 134,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends an enthusiastic sentence in the team's own prose."
+    },
+    {
+      "item": "13d0962b676601d1",
+      "rule": "google:word-list/134",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[21]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' is used as an instruction and should be 'Click'."
+    },
+    {
+      "item": "141eb6923b2d6f79",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[20]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is the time-bound wording the rule asks writers to avoid."
+    },
+    {
+      "item": "1437e01629e45cf1",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[5]",
+      "start": 60,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' introduces an example without the comma the rule implies, as in the rule's own example."
+    },
+    {
+      "item": "149a682fbeb373f7",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-mark-contacts-as-favorite.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The content screenshot has no alt attribute."
+    },
+    {
+      "item": "14be5a83b79b4559",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 140,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is used for emphasis in the team's own instructional text."
+    },
+    {
+      "item": "14cedd986a3cfd2d",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[19]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The booking screenshot has no alt text."
+    },
+    {
+      "item": "14e9af5f4174a30b",
+      "rule": "google:word-list/244",
+      "file": "Content/general/activity-notification-settings.htm",
+      "block": "/html/body/p[4]",
+      "start": 40,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose and should be 'for example'."
+    },
+    {
+      "item": "14ef615f215a3a23",
+      "rule": "company:claims/3",
+      "file": "Content/desktop/macosfileprovider.htm",
+      "block": "/html/body/p[1]",
+      "start": 30,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'seamlessly' is a promise-style claim of the kind the rule avoids."
+    },
+    {
+      "item": "156c50aece8ad59a",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[13]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The settings screenshot has no alt text."
+    },
+    {
+      "item": "1576c80347e66ede",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[7]/p[1]",
+      "start": 6,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it in a list item the team wrote."
+    },
+    {
+      "item": "1620a14e7c9b1c31",
+      "rule": "google:word-list/260",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 33,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' should be 'lets you' under the rule."
+    },
+    {
+      "item": "1668c95a1f0856b9",
+      "rule": "google:word-list/425",
+      "file": "Content/desktop/installation.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 6,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'12.0+' is a version range written with a plus sign instead of 'or later'."
+    },
+    {
+      "item": "166ddd80a758d9f8",
+      "rule": "google:word-list/203",
+      "file": "Content/files/access-webdav-accessing-files-using-a-file-transfer-tool-2.htm",
+      "block": "/html/body/ul[1]/li[14]/p[1]",
+      "start": 11,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in the sense the rule avoids, as in its example."
+    },
+    {
+      "item": "16a7cfebce563be2",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[28]",
+      "start": 239,
+      "end": 262,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "This is a placeholder example of the identifier format, not a contact address that varies by brand."
+    }
+  ]
+}

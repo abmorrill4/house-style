@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6524,
+    "output": 1050,
+    "usd": 0.023548
+  },
+  "answers": [
+    {
+      "item": "32f78678bc35842a",
+      "rule": "google:word-list/727",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/h2[2]",
+      "start": 11,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own heading is used in the sense the rule targets and can be rewritten as 'with'."
+    },
+    {
+      "item": "3380a52f9540f0f7",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage.htm",
+      "block": "/html/body/p[1]",
+      "start": 164,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced em dash in the team's own prose breaks the closed-up em dash rule."
+    },
+    {
+      "item": "3395da1de5c93de8",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[50]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "33fa04897ee0965a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[2]",
+      "start": 8,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is subjective wording in the team's own text, which the rule covers."
+    },
+    {
+      "item": "34d47db73ac92575",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[15]",
+      "start": 40,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is the team's own wording and the rule asks for 'click'."
+    },
+    {
+      "item": "35084da188817ac4",
+      "rule": "google:word-list/134",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' sits in the team's own step; the UI label is the quoted part, not the flagged words."
+    },
+    {
+      "item": "360025d270067371",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[6]",
+      "start": 46,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should be 'for example,'."
+    },
+    {
+      "item": "360561feb05673c5",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/overview.htm",
+      "block": "/html/body/p[2]",
+      "start": 80,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own wording and the rule asks for 'lets you'."
+    },
+    {
+      "item": "368bbe8937a9d1e0",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "36d4e4176bcb2563",
+      "rule": "google:word-list/203",
+      "file": "Content/groupware/mail-calendar-integration.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 45,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' in the team's own instruction is what the rule targets."
+    },
+    {
+      "item": "370f1e50f8916c74",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/deleted-file-management-how-the-deleted-files-app-manages-storage-space.htm",
+      "block": "/html/body/p[7]",
+      "start": 198,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently' is used in a contrast with 'maximum age' and does not mean the present state of the product, but it is still the filler the rule targets; here it means at this moment as to storage need, a legitimate time-dependent sense."
+    },
+    {
+      "item": "378b20d43c1b9ad6",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[21]",
+      "start": 284,
+      "end": 293,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' describes the current product limitation, which is the time-bound wording the rule targets."
+    },
+    {
+      "item": "37b87095fc5feb05",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[19]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "38389e80aea5145b",
+      "rule": "structure:HardCoded",
+      "file": "Content/desktop/commandline-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[3]/p[1]",
+      "start": 24,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is a placeholder syntax example for a command-line option, not a real contact URL in white-label docs."
+    },
+    {
+      "item": "38412dc28597346e",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[3]/li[4]/dl[1]/dd[1]/ul[1]/li[1]/p[1]",
+      "start": 5,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle the' in the team's own wording matches the rule, which asks to describe the action instead."
+    },
+    {
+      "item": "38f0f79caf648763",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[6]",
+      "start": 73,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the person using the app in the team's own prose; the rule asks to address the reader as you."
+    },
+    {
+      "item": "3907caf9a5d24794",
+      "rule": "google:word-list/711",
+      "file": "Content/general/activity-notification-settings.htm",
+      "block": "/html/body/p[5]",
+      "start": 9,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'uncheck' is the team's own wording and the rule asks for 'clear'."
+    },
+    {
+      "item": "393ec3fc5defc718",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[5]/td[3]/p[1]",
+      "start": 30,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'for example' is already the preferred wording, and the pattern is just a regex pattern that matches the preferred phrase mid-sentence without a comma; the rule intends the comma form, so the flag is misapplied."
+    }
+  ]
+}

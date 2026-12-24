@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5919,
+    "output": 931,
+    "usd": 0.021148
+  },
+  "answers": [
+    {
+      "item": "4d98bb2062b33aee",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Dimensions written with spaced × instead of lowercase x with no spaces; the team's own spec text."
+    },
+    {
+      "item": "50820903a5278dbc",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 48,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Step says 'Run the following command' which the rule discourages."
+    },
+    {
+      "item": "50a99c8b6d80a520",
+      "rule": "google:procedures/41",
+      "file": "Content/cabling/connect-one-camera-to-the-io-board.htm",
+      "block": "/html/body/ol[1]/li[11]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Step uses 'Run the following command', matching the discouraged phrasing."
+    },
+    {
+      "item": "54e41f7eb81da794",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/p[13]",
+      "start": 87,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO' in 'Compute Module 4 IO Board' is a product name; though rule says I/O, the board name is a proper name."
+    },
+    {
+      "item": "55aa98843678802b",
+      "rule": "google:word-list/260",
+      "file": "Content/overview/global-shutter-camera-overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 117,
+      "end": 131,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in prose should be 'lets you'."
+    },
+    {
+      "item": "55f2b704dc93e0d0",
+      "rule": "google:word-list/758",
+      "file": "Content/safety/product-compliance-and-safety.htm",
+      "block": "/html/body/p[6]",
+      "start": 208,
+      "end": 212,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' used in the sense the rule discourages; should be 'want'."
+    },
+    {
+      "item": "56984ee198306c9e",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 8,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO board' in prose refers to the I/O board generically, so the rule applies."
+    },
+    {
+      "item": "56cc9147bdbedb1b",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-4-io-board.htm",
+      "block": "/html/body/p[2]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "Figure caption uses the product name 'Compute Module 4 IO Board'."
+    },
+    {
+      "item": "577b78ba202d7caa",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'Link' says nothing about where the link goes."
+    },
+    {
+      "item": "5834f991e92a572c",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/touch-display-specifications.htm",
+      "block": "/html/body/ul[2]/li[5]",
+      "start": 18,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The match is a misparse of '154.08 × 85.92 mm'; still a dimension with spaced ×, so the rule applies."
+    },
+    {
+      "item": "612e87dd5783d2ce",
+      "rule": "google:procedures/20",
+      "file": "Content/cabling/connect-the-touch-display-2-to-an-earlier-board.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Step begins with '(optional)', which the rule wants as 'Optional:'."
+    },
+    {
+      "item": "61cc83229b5dbe1b",
+      "rule": "company:plain-language/3",
+      "file": "Content/unpacking/prepare-to-install-a-camera.htm",
+      "block": "/html/body/p[1]",
+      "start": 48,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' in a caution is plain prose; should be 'before'."
+    },
+    {
+      "item": "6542ec5d6f883775",
+      "rule": "company:claims/3",
+      "file": "Content/power-on/recommended-power-supplies.htm",
+      "block": "/html/body/p[3]",
+      "start": 230,
+      "end": 240,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'seamlessly' is used as a claim about the product behavior, which the rule discourages."
+    },
+    {
+      "item": "65e643a2fd5068e4",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'Link' is not descriptive."
+    },
+    {
+      "item": "6617c94dae7c5a1e",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[4]",
+      "start": 7,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced × in dimensions; the rule applies."
+    },
+    {
+      "item": "66337fe1d7ad7978",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 7,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced × in dimensions; the rule applies."
+    },
+    {
+      "item": "681d036ea5019d34",
+      "rule": "company:plain-language/9",
+      "file": "Content/safety/product-compliance-and-safety.htm",
+      "block": "/html/body/p[4]",
+      "start": 348,
+      "end": 356,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in team prose should address the reader as you; though it refers to a third party's product here, it is still 'the user' wording."
+    },
+    {
+      "item": "68d47cbf4cc5404a",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'Link' is not descriptive."
+    }
+  ]
+}

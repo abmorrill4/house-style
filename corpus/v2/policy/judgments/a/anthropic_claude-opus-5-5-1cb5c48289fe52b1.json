@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6756,
+    "output": 984,
+    "usd": 0.046704
+  },
+  "answers": [
+    {
+      "item": "cb2dbd7e42cd8ddd",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim regulation 45 CFR 164.105, which the team is reproducing word for word."
+    },
+    {
+      "item": "cb3c076aa6b9105d",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[3]/p[3]",
+      "start": 93,
+      "end": 104,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 45 CFR 164.501, where \"covered health care provider\" is a defined legal term."
+    },
+    {
+      "item": "cb5328f2275954d3",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-304-definitions.htm",
+      "block": "/html/body/p[2]",
+      "start": 82,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation reproduced from the regulation."
+    },
+    {
+      "item": "cb6ce8e8fd5a0f7f",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[26]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text from the NIST SP 800-53A assessment objects."
+    },
+    {
+      "item": "cc262271d3708ff0",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/h2[1]",
+      "start": 86,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory paragraph text whose period is part of the official text."
+    },
+    {
+      "item": "cc32ef6f72702a50",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/p[4]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation from the regulation."
+    },
+    {
+      "item": "cc5539bd4fade0c2",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[5]",
+      "start": 208,
+      "end": 214,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim discussion text from the NIST control IA-5."
+    },
+    {
+      "item": "cc98a72a92dabe69",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[6]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 164.530(f)."
+    },
+    {
+      "item": "cca9a4769deb7b9c",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[1]",
+      "start": 136,
+      "end": 140,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"U.S.C.\" is a legal citation abbreviation inside verbatim regulatory text, not a use of U.S."
+    },
+    {
+      "item": "cce60e7b294bdc8b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[2]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 164.520."
+    },
+    {
+      "item": "ccfeaad43186d63c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[23]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text from the NIST assessment objects."
+    },
+    {
+      "item": "cd051b779f84674b",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[30]",
+      "start": 54,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 164.508."
+    },
+    {
+      "item": "cd1c0b398c71d2a0",
+      "rule": "google:word-list/519",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[5]",
+      "start": 418,
+      "end": 431,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text from the NIST control discussion."
+    },
+    {
+      "item": "cd28e2ed899a4fd3",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[13]",
+      "start": 104,
+      "end": 115,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text, and \"health care operations\" is a defined legal term."
+    },
+    {
+      "item": "cd46cef86f9e286b",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[23]/li[1]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text from the NIST assessment objects."
+    },
+    {
+      "item": "cd5e9fc653f8e724",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[18]",
+      "start": 162,
+      "end": 173,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 164.510."
+    },
+    {
+      "item": "cd8e5cf22b556335",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/p[1]",
+      "start": 138,
+      "end": 145,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation from the regulation."
+    },
+    {
+      "item": "cd92949fc8f9c3d7",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/h2[3]",
+      "start": 4,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 164.318(c)."
+    }
+  ]
+}

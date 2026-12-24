@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6595,
+    "output": 1527,
+    "usd": 0.05692
+  },
+  "answers": [
+    {
+      "item": "4755cc02ba707adc",
+      "rule": "google:word-list/518",
+      "file": "Content/releases/release-3-3-0.htm",
+      "block": "/html/body/ul[3]/li[9]",
+      "start": 26,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'OAuth2 token' is the team's own prose naming the protocol, which the rule says to write as OAuth 2.0."
+    },
+    {
+      "item": "4f14668434a24a58",
+      "rule": "google:word-list/189",
+      "file": "Content/index/upgrade-guide.htm",
+      "block": "/html/body/p[2]",
+      "start": 106,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'data store' in the team's own warning text should be 'datastore'."
+    },
+    {
+      "item": "53aeb62c1d8a9e02",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/new-1-3-0.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 77,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own release-note prose."
+    },
+    {
+      "item": "5458322c16b10031",
+      "rule": "google:word-list/518",
+      "file": "Content/releases/release-3-5-0.htm",
+      "block": "/html/body/ul[3]/li[9]",
+      "start": 280,
+      "end": 286,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'OAuth2 plugin instance' in running prose uses the nonstandard name the rule targets."
+    },
+    {
+      "item": "56ef5b5283981f8d",
+      "rule": "google:word-list/376",
+      "file": "Content/releases/new-3-5-0.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 129,
+      "end": 131,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "'Id' is part of the literal header name X-Orbit-Request-Id."
+    },
+    {
+      "item": "608d2bb68c41226f",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/new-2-1-0.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 60,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "67348488bb1b0a37",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/new-3-8-0.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 63,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "6b6bcf2c37b2bf52",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/release-2-4-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 163,
+      "end": 173,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Data Plane' does not follow the glossary spelling."
+    },
+    {
+      "item": "6ea9a2146e3c917a",
+      "rule": "google:word-list/244",
+      "file": "Content/upgrade/breaking-3-5-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 314,
+      "end": 318,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose."
+    },
+    {
+      "item": "754fd0b140442830",
+      "rule": "company:plain-language/6",
+      "file": "Content/releases/fixes-3-8-0.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 106,
+      "end": 117,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence."
+    },
+    {
+      "item": "77002bf9f63b3440",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/fixes-2-5-0.htm",
+      "block": "/html/body/ul[5]/li[2]",
+      "start": 52,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is one of the listed words, used here as vague wording."
+    },
+    {
+      "item": "83256670fb2ed1df",
+      "rule": "google:word-list/435",
+      "file": "Content/releases/new-2-1-0.htm",
+      "block": "/html/body/ul[5]/li[3]",
+      "start": 63,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'life cycle' should be 'lifecycle'."
+    },
+    {
+      "item": "84faff6e732ca17c",
+      "rule": "google:word-list/685",
+      "file": "Content/releases/new-1-1-0.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 80,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3rd party' should be 'third party'."
+    },
+    {
+      "item": "8b4ead2fde7462bf",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/new-2-3-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 51,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Data Plane' does not follow the glossary spelling."
+    },
+    {
+      "item": "8bb88d40572595e1",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/release-2-2-0.htm",
+      "block": "/html/body/ul[2]/li[5]",
+      "start": 137,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Control Plane' does not follow the glossary spelling."
+    },
+    {
+      "item": "907f7812ea2b53d0",
+      "rule": "google:hyphens/33",
+      "file": "Content/releases/new-1-1-0.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 20,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hyphen with spaces on both sides is used as a dash."
+    },
+    {
+      "item": "94dca4baa4642a71",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/index/roll-back.htm",
+      "block": "/html/body/p[1]",
+      "start": 55,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "9ac445d4fa6d2b01",
+      "rule": "google:pluralization/18",
+      "file": "Content/releases/release-1-3-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 249,
+      "end": 256,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'HTTP(s)' stands for HTTP/HTTPS, not a plural in parentheses."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 8293,
+    "output": 1005,
+    "usd": 0.026636
+  },
+  "answers": [
+    {
+      "item": "3636e065e8e5f8ae",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[2]/p[1]",
+      "start": 85,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' sits inside quoted NIST control text, which the team reproduces verbatim."
+    },
+    {
+      "item": "3801e3cd35ea1fad",
+      "rule": "google:procedures/40",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[3]/ol[1]/li[3]/p[1]",
+      "start": 196,
+      "end": 205,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'the above' occurs in quoted NIST control text that cannot be reworded."
+    },
+    {
+      "item": "3b738c79d092a8e4",
+      "rule": "structure:LinkText",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/blockquote[7]/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text and the team's own wording, so the rule applies."
+    },
+    {
+      "item": "3ea4b7b3649ee859",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[5]/p[1]",
+      "start": 32,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' is in quoted NIST control text that is reproduced verbatim."
+    },
+    {
+      "item": "44c2d8e58fda8b13",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[24]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 62,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's own text, so the rule applies."
+    },
+    {
+      "item": "481366d713ec75d6",
+      "rule": "google:word-list/244",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[6]/p[3]",
+      "start": 240,
+      "end": 244,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is a quoted regulation (45 CFR 160.103), so the wording is not the team's to change."
+    },
+    {
+      "item": "4b8f8fb4855edb43",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h4, skipping levels, so the rule applies."
+    },
+    {
+      "item": "4d2c648c79943b2c",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/h2[2]",
+      "start": 19,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The heading contains 'specifications', not 'prior to'; the flag is a false match."
+    },
+    {
+      "item": "585d96078b663784",
+      "rule": "structure:LinkText",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[5]",
+      "start": 301,
+      "end": 311,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text in the team's own note."
+    },
+    {
+      "item": "599c822fd211b984",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 147,
+      "end": 156,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'CAREFULLY' is in a statement required verbatim by regulation."
+    },
+    {
+      "item": "5a8b16d08e7677bd",
+      "rule": "company:plain-language/2",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/p[8]",
+      "start": 23,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' appears in the team's own text, so the rule applies."
+    },
+    {
+      "item": "5c721f336b64e4bb",
+      "rule": "company:plain-language/2",
+      "file": "Content/acceptable-use/ps-6-access-agreements.htm",
+      "block": "/html/body/blockquote[3]/ol[1]/li[2]/p[1]",
+      "start": 20,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST control text, which is reproduced verbatim."
+    },
+    {
+      "item": "5dfe2b01ffc523e5",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 42,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'e.g.' is in quoted NIST control text that is reproduced verbatim."
+    },
+    {
+      "item": "600f8d0ade63ed7b",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/p[1]",
+      "start": 117,
+      "end": 125,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' is in quoted NIST control text, so it is not the team's wording."
+    },
+    {
+      "item": "62cad074fef4e491",
+      "rule": "company:plain-language/1",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[10]",
+      "start": 14,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text, and the flagged word is actually 'Uses', so the rule does not apply."
+    },
+    {
+      "item": "62df1ea534a273a1",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 57,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' is in quoted NIST control text that is reproduced verbatim."
+    },
+    {
+      "item": "645c350df43895c7",
+      "rule": "company:plain-language/1",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[84]",
+      "start": 78,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted regulation, and 'utilize' there is a verbatim part of a legal text."
+    },
+    {
+      "item": "69e7caf341aca8cc",
+      "rule": "company:plain-language/4",
+      "file": "Content/retention/au-11-audit-record-retention.htm",
+      "block": "/html/body/blockquote[2]/p[1]",
+      "start": 114,
+      "end": 124,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST control text, which is reproduced verbatim."
+    }
+  ]
+}

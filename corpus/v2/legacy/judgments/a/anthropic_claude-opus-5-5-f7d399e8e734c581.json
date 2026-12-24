@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5902,
+    "output": 1279,
+    "usd": 0.049188
+  },
+  "answers": [
+    {
+      "item": "5bfa2ff05ac7fbad",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[54]/td[3]",
+      "start": 19,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The resolution cell is the team's own instruction text, and it ends with an exclamation point."
+    },
+    {
+      "item": "6263b0ccc2beed88",
+      "rule": "company:plain-language/9",
+      "file": "Content/Archive/Copy of Set_up_recurring_appointments.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text refers to the reader as 'the user' instead of addressing them as you."
+    },
+    {
+      "item": "63946717086a1b05",
+      "rule": "google:tone/22",
+      "file": "Content/Reports/WO_CreateACustomReport.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 51,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An ordinary instruction sentence ends with an exclamation point."
+    },
+    {
+      "item": "6b7fd1d7c6e489be",
+      "rule": "structure:TableHeader",
+      "file": "Content/WordImport/ReopenAClosedWorkOrderv5.htm",
+      "block": "/html/body/div[1]/table[1]",
+      "start": 0,
+      "end": 331,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The header row uses td cells with bold text, not th cells."
+    },
+    {
+      "item": "72fd9e170abc9b8d",
+      "rule": "google:word-list/251",
+      "file": "Content/Invoices/Create_an_invoice.htm",
+      "block": "/html/body/p[2]",
+      "start": 34,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'invoice' has nothing to do with the e-mail spelling rule."
+    },
+    {
+      "item": "75164bd65aae4c66",
+      "rule": "google:tone/22",
+      "file": "Content/Invoices/void-an-invoice.htm",
+      "block": "/html/body/p[3]",
+      "start": 28,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The note text ends with an exclamation point."
+    },
+    {
+      "item": "8ddfc615bb832586",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/glossary.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 53,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The glossary definition ends with an exclamation point."
+    },
+    {
+      "item": "91ef169dfd16d618",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[118]/td[2]",
+      "start": 7,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'not' contains no curly quotation marks."
+    },
+    {
+      "item": "929af368d3180c84",
+      "rule": "company:claims/2",
+      "file": "Content/Customers/edit-a-customer-record.htm",
+      "block": "/html/body/p[5]",
+      "start": 15,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Free of charge' is a pricing promise that the rule forbids."
+    },
+    {
+      "item": "988c468a5ce07c77",
+      "rule": "structure:HardCoded",
+      "file": "Content/Technicians/topic_194.htm",
+      "block": "/html/body/p[8]",
+      "start": 37,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A support URL is typed into the text instead of being a variable."
+    },
+    {
+      "item": "addcaebca107059e",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/Integrations/test-the-connection.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3 and skips a level."
+    },
+    {
+      "item": "b3d20e5af59827ab",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[9]/td[3]",
+      "start": 19,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The resolution cell is the team's own instruction text, and it ends with an exclamation point."
+    },
+    {
+      "item": "b4061c62746d68fa",
+      "rule": "google:word-list/244",
+      "file": "Content/WordImport/ExportReportsToAFilev2.htm",
+      "block": "/html/body/div[1]/p[6]",
+      "start": 31,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text uses 'e.g.' in the team's own note."
+    },
+    {
+      "item": "b6133cc1d67d709a",
+      "rule": "google:tone/22",
+      "file": "Content/Admin/ConfigureEmail.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 57,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An ordinary sentence ends with an exclamation point."
+    },
+    {
+      "item": "b8cccc3b7cb7bc5b",
+      "rule": "company:plain-language/9",
+      "file": "Content/WorkOrders/topic_751.htm",
+      "block": "/html/body/table[1]/tr[5]/td[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The field description refers to 'the user' instead of you."
+    },
+    {
+      "item": "c1f64dcc04b643be",
+      "rule": "company:plain-language/9",
+      "file": "Content/Reports/WO_CreateACustomReport.htm",
+      "block": "/html/body/div[1]/p[6]",
+      "start": 64,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'information' is not 'the user'."
+    },
+    {
+      "item": "c6d4a1257158baac",
+      "rule": "company:plain-language/1",
+      "file": "Content/Customers/RestoreAArchivedCustomerRecord.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilize' is used where 'use' would do."
+    },
+    {
+      "item": "c87e98a95f2e71aa",
+      "rule": "company:plain-language/2",
+      "file": "Content/WorkOrders/WO_ReopenAClosedWorkOrder.htm",
+      "block": "/html/body/div[1]/p[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can be shortened to 'To'."
+    }
+  ]
+}

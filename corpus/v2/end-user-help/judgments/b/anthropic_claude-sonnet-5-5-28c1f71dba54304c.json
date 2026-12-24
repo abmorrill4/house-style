@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6169,
+    "output": 932,
+    "usd": 0.021658
+  },
+  "answers": [
+    {
+      "item": "596a94d258e5b1c2",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-responding-to-invitations.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule on alt text applies."
+    },
+    {
+      "item": "59abde34ab9ed4d0",
+      "rule": "google:word-list/68",
+      "file": "Content/files/encrypting-files-files-not-encrypted.htm",
+      "block": "/html/body/p[2]",
+      "start": 265,
+      "end": 273,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'back-end' is used as a noun-like term in running prose, which the word list says to spell 'backend'."
+    },
+    {
+      "item": "59c3b3ab0c9cb16d",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-previewing-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 112,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule says must be closed up."
+    },
+    {
+      "item": "5ab1479dc511f186",
+      "rule": "google:word-list/432",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 84,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's' is used as a contraction of let us in the team's own instruction text."
+    },
+    {
+      "item": "5c350a45609374fc",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[15]",
+      "start": 45,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' is used here for a setting the user may want later, not for disclosing product plans, so the rule's purpose does not fit."
+    },
+    {
+      "item": "5f00880cc9742f8e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/h3[1]",
+      "start": 18,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading has curly quotation marks in the team's own text, which the rule says to replace with straight ones."
+    },
+    {
+      "item": "5f843aad9267b8a8",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-organize-your-contacts-with-contact-groups.htm",
+      "block": "/html/body/p[2]",
+      "start": 31,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own instruction text, matching the rule."
+    },
+    {
+      "item": "5f88a78155847b6f",
+      "rule": "google:word-list/244",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[13]/li[14]/p[1]",
+      "start": 28,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose in a list item."
+    },
+    {
+      "item": "5fe81f131d7f11a9",
+      "rule": "google:word-list/638",
+      "file": "Content/desktop/usage-add-account.htm",
+      "block": "/html/body/p[9]",
+      "start": 102,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Log in' is the verb in the team's own instruction text, which the rule says to avoid in favor of 'sign in'."
+    },
+    {
+      "item": "5fe931c33c336bde",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[23]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "6036b54e11f8fe90",
+      "rule": "google:word-list/727",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[3]",
+      "start": 32,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose, matching the rule."
+    },
+    {
+      "item": "603924c76ca8898f",
+      "rule": "google:word-list/727",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[14]/li[1]/p[1]",
+      "start": 14,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose in a list item, matching the rule."
+    },
+    {
+      "item": "608076a324fc973b",
+      "rule": "google:ui-elements/54",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Toggle the' tells the user to switch a setting, matching the pattern."
+    },
+    {
+      "item": "6198a239bc437391",
+      "rule": "google:word-list/711",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[10]",
+      "start": 93,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'uncheck' is used in the team's own prose for clearing a checkbox option."
+    },
+    {
+      "item": "62fb8ece266f77c9",
+      "rule": "google:word-list/285",
+      "file": "Content/files/quota.htm",
+      "block": "/html/body/p[11]",
+      "start": 88,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is used in the team's own prose, matching the word list rule."
+    },
+    {
+      "item": "637d8fe86fa3dc04",
+      "rule": "google:word-list/758",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/ol[4]/li[3]/p[1]",
+      "start": 69,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the team's own step text, where 'want' would work."
+    },
+    {
+      "item": "63ae989ba4302ed4",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "649223db8f952dd0",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[6]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own prose, matching the rule."
+    }
+  ]
+}

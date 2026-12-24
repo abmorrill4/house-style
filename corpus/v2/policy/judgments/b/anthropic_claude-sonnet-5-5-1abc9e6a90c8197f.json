@@ -1,0 +1,33 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 1674,
+    "output": 160,
+    "usd": 0.004948
+  },
+  "answers": [
+    {
+      "item": "ffd1673812811f1b",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[9]",
+      "start": 15,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is from 45 CFR § 164.501, regulatory text reproduced verbatim, so the team cannot reword 'health care'."
+    },
+    {
+      "item": "ffff441dfdff06a8",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[55]",
+      "start": 10,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 45 CFR § 164.520, including the defined term 'covered health care provider', which the team cannot change."
+    }
+  ]
+}

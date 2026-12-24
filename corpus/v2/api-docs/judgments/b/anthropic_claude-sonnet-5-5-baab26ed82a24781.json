@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6860,
+    "output": 981,
+    "usd": 0.02353
+  },
+  "answers": [
+    {
+      "item": "b0532a3ad7a866cd",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[29]",
+      "start": 91,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'e.g.' in the team's own sentence, which the rule says to replace with 'for example'."
+    },
+    {
+      "item": "b0c7a7c0a81207de",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/p[6]",
+      "start": 81,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is a third-person reference in the team's own prose, and the rule says to address the reader as you."
+    },
+    {
+      "item": "b0d2376b88e51049",
+      "rule": "project:variables",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[11]",
+      "start": 37,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name sits inside a URL path in a link, which is a literal that must match the real address."
+    },
+    {
+      "item": "b0e293a7f340232d",
+      "rule": "google:pluralization/18",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[60]",
+      "start": 142,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'user(s)' is a plural in parentheses in the team's own prose, which the rule bans."
+    },
+    {
+      "item": "b10d5552b7c018aa",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 68,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'e.g.' in a list item, which the rule says to replace."
+    },
+    {
+      "item": "b28763fb2d04dc98",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 584,
+      "end": 592,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' here refers to a third party in API behavior, not the reader, but the pattern is plainly matched in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "b2c6fbc51ad63538",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[68]/td[3]",
+      "start": 8,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is in the team's own description text, so the rule applies."
+    },
+    {
+      "item": "b2f5f98f503cca9e",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[4]/td[3]",
+      "start": 166,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose, not as a literal, so the rule applies."
+    },
+    {
+      "item": "b4a0702ac153c211",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 240,
+      "end": 244,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'i.e.' in the team's own description, which the rule says to replace with 'that is'."
+    },
+    {
+      "item": "b5806425ff8c6427",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "b6129dffa6846e17",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[154]/li[1]",
+      "start": 106,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' appears in the team's own changelog prose, so the rule applies."
+    },
+    {
+      "item": "b7718b16a5118ce9",
+      "rule": "company:plain-language/2",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/p[27]",
+      "start": 53,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "b849829c759af2e8",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' appears in the team's own description, so the rule applies."
+    },
+    {
+      "item": "b888b68ff6f08c94",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[24]/td[5]",
+      "start": 58,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' appears in the team's own description, so the rule applies."
+    },
+    {
+      "item": "b8e89ac7adbfa90c",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[50]/li[1]",
+      "start": 114,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' opens a sentence in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "bae1c82df513a2a3",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[25]",
+      "start": 90,
+      "end": 99,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently' is in the team's own prose, though it describes the client's present state rather than documentation timing, so the rule does not apply in its sense."
+    },
+    {
+      "item": "baf5a9fe411cc565",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/stream-wildcard-mention-not-allowed.htm",
+      "block": "/html/body/p[2]",
+      "start": 199,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "bb3d92155b2ad997",
+      "rule": "google:slashes/8",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 436,
+      "end": 442,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' joins two parameter names in the team's own prose, so the rule applies."
+    }
+  ]
+}

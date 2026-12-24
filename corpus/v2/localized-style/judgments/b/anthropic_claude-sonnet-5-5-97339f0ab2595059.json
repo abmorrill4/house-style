@@ -1,0 +1,198 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5826,
+    "output": 995,
+    "usd": 0.021602
+  },
+  "answers": [
+    {
+      "item": "8abad420b4a6048c",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/directory-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 77,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"the user\" refers to a third-party directory account holder, not the reader, so rewriting to \"you\" would change the meaning."
+    },
+    {
+      "item": "8d335afc44430af9",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The heading refers to a third-party user who sees an error, not the reader, so \"you\" would not fit."
+    },
+    {
+      "item": "8e7daf46043410ca",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-directory-sync.htm",
+      "block": "/html/body/p[4]",
+      "start": 44,
+      "end": 52,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"the user\" is a directory entry or other person, not the reader, so the rule's purpose of addressing the reader does not apply."
+    },
+    {
+      "item": "9314e9b41d35785e",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 57,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Describes the system flow for a third party who logs in, not the reader."
+    },
+    {
+      "item": "aefb2608fc70e719",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/roles-and-permissions.htm",
+      "block": "/html/body/p[3]",
+      "start": 85,
+      "end": 93,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Refers to another person whose sessions an admin ends, not the reader."
+    },
+    {
+      "item": "afd11deb2d9f7b76",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 160,
+      "end": 168,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"the user's page\" refers to another person's account page, not the reader."
+    },
+    {
+      "item": "b94e4c077a8a65e6",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/p[4]",
+      "start": 46,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The admin deletes a different person's account; \"the user\" is not the reader."
+    },
+    {
+      "item": "cb0c9eb56800105c",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The step tells the admin to select a user in the list, a third party; \"you\" would not work."
+    },
+    {
+      "item": "db9eb06ddb0f5a77",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The heading describes a third-party person who sees an error, not the reader."
+    },
+    {
+      "item": "dc76b4460f19adca",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The heading describes a third party unable to sign in, not the reader."
+    },
+    {
+      "item": "dcc291d61ccad349",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The step selects another person's account in the list, not the reader."
+    },
+    {
+      "item": "e3671c907395de62",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the person whose session was killed, not the reader."
+    },
+    {
+      "item": "ea251358d5ab6e3b",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/p[2]",
+      "start": 44,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The admin is told to ask a third-party user to reset the password, which is exactly the rule's example of a flag; the reader is the admin, so this is not another sense."
+    },
+    {
+      "item": "ebafdea8323967c3",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/api-tokens.htm",
+      "block": "/html/body/p[1]",
+      "start": 102,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"the user who created it\" may be the reader, but it generically refers to whoever created the token, which is a third-person role, not the reader."
+    },
+    {
+      "item": "ecbc6bdf1d80079b",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The overview describes the flow for an end user, not the reader."
+    },
+    {
+      "item": "f13a45728a7b6df7",
+      "rule": "company:plain-language/9",
+      "file": "Content/admin/export-reports.htm",
+      "block": "/html/body/p[1]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"the user list\" is a list of users, a noun modifier for the exported data, not a reference to the reader."
+    },
+    {
+      "item": "fdee99ee5922f2a4",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/add-a-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the newly added person who receives the message, not the reader."
+    }
+  ]
+}

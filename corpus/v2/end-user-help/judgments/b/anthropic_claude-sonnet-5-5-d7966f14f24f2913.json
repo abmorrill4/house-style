@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6284,
+    "output": 876,
+    "usd": 0.021328
+  },
+  "answers": [
+    {
+      "item": "b628fa94bc35b0a7",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 40,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Space before the em dash in the team's own prose breaks the closed-up rule."
+    },
+    {
+      "item": "b6410a25587d502e",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-file-controls.htm",
+      "block": "/html/body/p[1]",
+      "start": 86,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Space before the em dash in ordinary prose violates the rule."
+    },
+    {
+      "item": "b656a74466e8597d",
+      "rule": "google:word-list/68",
+      "file": "Content/files/encrypting-files-files-not-encrypted.htm",
+      "block": "/html/body/p[2]",
+      "start": 193,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose uses 'back-end' where the word list requires 'backend'."
+    },
+    {
+      "item": "b669998dafa3bdeb",
+      "rule": "google:word-list/177",
+      "file": "Content/files/access-webdav.htm",
+      "block": "/html/body/ul[1]/li[11]",
+      "start": 22,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'cURL' refers to the tool in prose, and the rule wants 'curl'."
+    },
+    {
+      "item": "b694f4adb1408284",
+      "rule": "google:word-list/231",
+      "file": "Content/files/access-webgui-uploading-and-creating-files.htm",
+      "block": "/html/body/dl[1]/dd[1]/p[1]",
+      "start": 81,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Describes a UI interaction in the team's prose; 'drag and drop' is flagged by the rule."
+    },
+    {
+      "item": "b6aadf3b009de011",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/client-features.htm",
+      "block": "/html/body/p[3]",
+      "start": 19,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'the user status app' uses 'the user' as part of a feature name, not to address the reader; the lookahead does not exclude 'status'."
+    },
+    {
+      "item": "b75542408e508d12",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 19,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in the team's own procedure step violates the word list."
+    },
+    {
+      "item": "b7c57bdf092bf26c",
+      "rule": "structure:AltText",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "b82803cb9ee572f3",
+      "rule": "company:plain-language/4",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[2]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'are able to' in the team's prose should be 'can'."
+    },
+    {
+      "item": "b8fa31162e05fd9e",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[4]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step violates the rule."
+    },
+    {
+      "item": "b948fe4f02b17938",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/ai-assistant-task-history.htm",
+      "block": "/html/body/p[1]",
+      "start": 74,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently selected' uses the discouraged time-relative word in the team's prose."
+    },
+    {
+      "item": "b9994571f1b5a43a",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img lacks alt text."
+    },
+    {
+      "item": "b9f047ee423c74e8",
+      "rule": "company:plain-language/5",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 320,
+      "end": 326,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler the rule says to delete in the team's prose."
+    },
+    {
+      "item": "ba38e3e4699289a6",
+      "rule": "google:headings/32",
+      "file": "Content/general/userpreferences-sharing-your-data-in-the-global-address-book.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading starts with an -ing verb followed by 'your', matching the rule's intent."
+    },
+    {
+      "item": "bad4b059bc5cbe45",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute."
+    },
+    {
+      "item": "bafc9d1fd1f67005",
+      "rule": "google:word-list/638",
+      "file": "Content/desktop/advanced-configuration-command-line-options.htm",
+      "block": "/html/body/p[6]",
+      "start": 35,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' used as a verb in prose should be 'sign in' under the rule."
+    },
+    {
+      "item": "bb3bb2ff9aec1b39",
+      "rule": "google:word-list/638",
+      "file": "Content/general/user-2fa-considerations.htm",
+      "block": "/html/body/p[1]",
+      "start": 27,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' as a verb in prose violates the word list."
+    },
+    {
+      "item": "bbcce29f18c902ac",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[27]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    }
+  ]
+}

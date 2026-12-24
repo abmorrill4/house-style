@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6038,
+    "output": 1516,
+    "usd": 0.054472
+  },
+  "answers": [
+    {
+      "item": "0a7fb9f975f8f2ce",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[167]/li[1]",
+      "start": 323,
+      "end": 334,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'permission in order to create' is the team's wordy phrasing, and 'permission to create' works."
+    },
+    {
+      "item": "1054161f71ada566",
+      "rule": "google:tone/22",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a plain table description in the team's own wording."
+    },
+    {
+      "item": "154ef471b3c14789",
+      "rule": "company:plain-language/1",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[20]/td[5]",
+      "start": 25,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' is in the team's own description text and can become 'use'."
+    },
+    {
+      "item": "1594b9d1fbbcf289",
+      "rule": "company:plain-language/2",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[11]",
+      "start": 112,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'permission in order to add' is wordy team prose that 'to' fixes."
+    },
+    {
+      "item": "16ef4db3d3e93a4d",
+      "rule": "google:tone/22",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[21]/td[5]",
+      "start": 4,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point has been added to a cell value in the team's own text."
+    },
+    {
+      "item": "2762fbfd9f6b3579",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[12]",
+      "start": 78,
+      "end": 88,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'permission' does not match the 'the user' pattern at all."
+    },
+    {
+      "item": "2b31835965a9d4fb",
+      "rule": "company:claims/2",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 477,
+      "end": 488,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Support for more formats is coming soon' promises future availability."
+    },
+    {
+      "item": "2c6895bbf7536272",
+      "rule": "company:plain-language/3",
+      "file": "Content/sdk/python-real-time-events.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to you start' is the team's heading, and 'Before' fits."
+    },
+    {
+      "item": "2e32fe2a7eb7f4d3",
+      "rule": "company:plain-language/3",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[7]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to Acme Relay 5.0' is the team's prose and can be 'Before'."
+    },
+    {
+      "item": "301fa0952a880f2c",
+      "rule": "google:word-list/469",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 32,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'message matching' has nothing to do with MIME types."
+    },
+    {
+      "item": "35a1badc37d7717e",
+      "rule": "structure:LinkText",
+      "file": "Content/reference/messages/check-messages-match-narrow.htm",
+      "block": "/html/body/p[4]",
+      "start": 193,
+      "end": 203,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    },
+    {
+      "item": "4417f9f1acd6da6f",
+      "rule": "company:plain-language/4",
+      "file": "Content/reference/invites/resend-email-invite.htm",
+      "block": "/html/body/p[3]",
+      "start": 7,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' in the team's prose can be 'can'."
+    },
+    {
+      "item": "45df957948c61174",
+      "rule": "google:tone/22",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[8]",
+      "start": 138,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a changelog sentence in the team's own text."
+    },
+    {
+      "item": "54c4cfae6035c419",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/outgoing-webhook-payload.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader who uses the token, so 'you' applies."
+    },
+    {
+      "item": "6797cd59fa8e65fa",
+      "rule": "google:procedures/20",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 104,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'in the raw' is not an '(Optional)' step prefix."
+    },
+    {
+      "item": "67a95ebfc9cfaa9e",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[100]/li[1]",
+      "start": 43,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Added a' is not one of the filler words."
+    },
+    {
+      "item": "690d22f132553d80",
+      "rule": "google:word-list/203",
+      "file": "Content/Resources/Snippets/install-the-client-library-2.flsnp",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Install' is not 'desire' or 'desired'."
+    },
+    {
+      "item": "697c67811c74d9a9",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user need to configure them with your identity' addresses the reader in third person."
+    }
+  ]
+}

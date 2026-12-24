@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6906,
+    "output": 859,
+    "usd": 0.044804
+  },
+  "answers": [
+    {
+      "item": "8c049e8f146045b8",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/mounting/mount-the-ai-kit-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 128,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'To do this' does not contain 'currently', so the rule has nothing to apply to."
+    },
+    {
+      "item": "8f7b10b67bcbda45",
+      "rule": "structure:LinkText",
+      "file": "Content/cabling/connect-the-touch-display-2-to-a-lumora-5-board.htm",
+      "block": "/html/body/p[5]",
+      "start": 67,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    },
+    {
+      "item": "900634e3c0bce2dc",
+      "rule": "company:plain-language/3",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 33,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is used in the team's own prose and should be 'before'."
+    },
+    {
+      "item": "a596c8d07480081f",
+      "rule": "google:units-of-measure/15",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[5]",
+      "start": 13,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'with sudo' is not a numeric range with units, so the pattern does not apply."
+    },
+    {
+      "item": "a5ced4be3f7ceac4",
+      "rule": "company:plain-language/5",
+      "file": "Content/mounting/mount-the-ai-kit-m-2-hat.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own prose."
+    },
+    {
+      "item": "a9405ad3b01a2bea",
+      "rule": "company:claims/2",
+      "file": "Content/mounting/set-up-the-smart-display-module.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 127,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A perfect fit is guaranteed' is a promise in the team's own text."
+    },
+    {
+      "item": "b39ae3624940ab6c",
+      "rule": "structure:HardCoded",
+      "file": "Content/specifications/recommended-camera-lenses.htm",
+      "block": "/html/body/p[1]",
+      "start": 95,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed directly into the doc text instead of being a variable."
+    },
+    {
+      "item": "b9140df0cad9879c",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/mounting/seat-a-compute-module-5-in-the-jig.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h1 directly, skipping levels."
+    },
+    {
+      "item": "ba35cc66e1f4495e",
+      "rule": "structure:HardCoded",
+      "file": "Content/overview/m-2-hat-overview.htm",
+      "block": "/html/body/p[5]",
+      "start": 190,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed directly into the doc text instead of being a variable."
+    },
+    {
+      "item": "bb0d098cccf9b6f3",
+      "rule": "company:plain-language/3",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[8]",
+      "start": 81,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is used in the team's own prose and should be 'before'."
+    },
+    {
+      "item": "bce8f187beaff27d",
+      "rule": "structure:AltText",
+      "file": "Content/maintenance/remove-the-ir-filter.htm",
+      "block": "/html/body/ol[1]/li[1]/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "bd580661d2ee19ba",
+      "rule": "company:plain-language/2",
+      "file": "Content/specifications/programming-jig-specifications.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 225,
+      "end": 245,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'For more information' does not contain 'in order to'."
+    },
+    {
+      "item": "bf3d107e8058cd18",
+      "rule": "company:plain-language/7",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[14]",
+      "start": 402,
+      "end": 411,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' appears in the team's own prose."
+    },
+    {
+      "item": "c134de244388ed73",
+      "rule": "google:tone/22",
+      "file": "Content/power-on/start-the-board-with-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[1]/ul[1]/li[3]/p[1]",
+      "start": 113,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the team's own instructional sentence."
+    },
+    {
+      "item": "c5c2c561a8062e7b",
+      "rule": "company:plain-language/9",
+      "file": "Content/indicators/monitor-on-screen-messages.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'The on-screen' does not refer to 'the user'; the match is spurious."
+    },
+    {
+      "item": "c7d15b2ae6c4eccd",
+      "rule": "google:word-list/20",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[7]/ol[1]/li[3]/p[2]",
+      "start": 15,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'the cable in' has nothing to do with 'account name'."
+    },
+    {
+      "item": "cb795a439ee62c7b",
+      "rule": "company:plain-language/1",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/ol[1]/li[4]/ul[1]/li[1]",
+      "start": 3,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' should be 'using' in the team's own prose."
+    },
+    {
+      "item": "cd267f8a972677a3",
+      "rule": "company:plain-language/7",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 81,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' appears in the team's own prose."
+    }
+  ]
+}

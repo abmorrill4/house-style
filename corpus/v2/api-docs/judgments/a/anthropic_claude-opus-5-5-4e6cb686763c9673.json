@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6760,
+    "output": 1529,
+    "usd": 0.05762
+  },
+  "answers": [
+    {
+      "item": "44b9824be1dcdf01",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/p[9]",
+      "start": 258,
+      "end": 266,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the API entity sending the message, not the reader being addressed, so rewriting it as 'you' does not fit."
+    },
+    {
+      "item": "4610ec04e531dbf8",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[9]",
+      "start": 101,
+      "end": 109,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' refers to the account whose access is checked by the API, not the reader."
+    },
+    {
+      "item": "46a156e3127a01fb",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/unsubscribe.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 59,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' describes a third-party user's permissions, not the reader."
+    },
+    {
+      "item": "46d058343c0e759b",
+      "rule": "google:word-list/296",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[15]",
+      "start": 96,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is followed directly by a phrase without the comma the rule intends."
+    },
+    {
+      "item": "4734b25519b79bca",
+      "rule": "project:variables",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/p[8]",
+      "start": 98,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed in the team's own prose, where the variable should be inserted."
+    },
+    {
+      "item": "47dffae37c0a21f5",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[2]",
+      "start": 97,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' means 'by means of' in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "492d8fd79bd99c57",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/h4[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h4 follows an h2 directly, skipping a level."
+    },
+    {
+      "item": "492e9a68aaf9ec4d",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/remove-attachment.htm",
+      "block": "/html/body/p[3]",
+      "start": 181,
+      "end": 184,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "4966eb1e6229aba2",
+      "rule": "google:timeless-documentation/18",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/p[7]",
+      "start": 331,
+      "end": 341,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'will eventually be removed' discloses future product plans, which is what the rule targets."
+    },
+    {
+      "item": "4971aff1d0983ba8",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[213]/li[2]",
+      "start": 137,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence."
+    },
+    {
+      "item": "4a135deb9361d490",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[32]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence."
+    },
+    {
+      "item": "4b33da7c07905482",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/p[18]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' can be replaced by 'Before'."
+    },
+    {
+      "item": "4db2531fa68e2d03",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 159,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used in a UI instruction, where the rule wants 'Point to'."
+    },
+    {
+      "item": "4dd8079e2dde9146",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/get-realm-export-consents.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 66,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' refers to each user in the returned data, not the reader."
+    },
+    {
+      "item": "4e79d64c06000171",
+      "rule": "google:word-list/676",
+      "file": "Content/reference/server-and-organizations/delete-realm-export.htm",
+      "block": "/html/body/p[5]",
+      "start": 78,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'tarball' appears in the team's own prose and should be 'tar file'."
+    },
+    {
+      "item": "4e8dff38b7fc347e",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/schedule-a-message.htm",
+      "block": "/html/body/h4[2]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h4 follows an h2 directly, skipping a level."
+    },
+    {
+      "item": "4f326bc7281a8923",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 66,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler that the rule says to delete."
+    },
+    {
+      "item": "4f857be30eec6928",
+      "rule": "google:word-list/244",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[4]",
+      "start": 144,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose and should be 'for example'."
+    }
+  ]
+}

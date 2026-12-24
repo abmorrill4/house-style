@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6337,
+    "output": 1084,
+    "usd": 0.023514
+  },
+  "answers": [
+    {
+      "item": "58b8586612d1d59a",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[8]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose starting a sentence with 'Note that', which is filler to delete."
+    },
+    {
+      "item": "59e244d64f669b52",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/getting-started/http-headers.htm",
+      "block": "/html/body/p[13]",
+      "start": 115,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in the team's own prose is implied by the documentation and can be rewritten."
+    },
+    {
+      "item": "5a96ce680dc4ed85",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[5]",
+      "start": 27,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'message(s)' is a parenthesized plural in the team's own description text."
+    },
+    {
+      "item": "5ab81c851cd48aae",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[60]/td[5]",
+      "start": 43,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to a generic end user in prose, so the rule to address the reader as you applies."
+    },
+    {
+      "item": "5b031eca2f51976f",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[8]/li[1]",
+      "start": 281,
+      "end": 289,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' in the changelog prose refers to a third party, not the reader; the rule does apply to team wording but this is a possessive of a generic user whose setting is described, so rewriting to 'you' would be wrong."
+    },
+    {
+      "item": "5bcf16bc8532b159",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-attachments.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 79,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is a generic third party who uploaded files, not the reader, though pattern matches the team's prose and the rule targets such wording."
+    },
+    {
+      "item": "5eed6e045f234c6d",
+      "rule": "google:word-list/252",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 144,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'emojis' as a plural in the team's own prose violates the word list."
+    },
+    {
+      "item": "5f2809c3475bde5a",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is a third-party subscriber, not the reader; rewriting to 'you' would change the meaning."
+    },
+    {
+      "item": "5f37374756ce2798",
+      "rule": "google:word-list/425",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/p[1]",
+      "start": 18,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'11.0+' is a version range written with plus in the team's prose; should be '11.0 or later'."
+    },
+    {
+      "item": "5f85cd3456cc8e74",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[37]/li[2]",
+      "start": 221,
+      "end": 224,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose should be reworded, e.g. 'using'."
+    },
+    {
+      "item": "5fc97b49f3641e8f",
+      "rule": "project:variables",
+      "file": "Content/reference/drafts/edit-saved-snippet.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 49,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Acme Relay' is the product name typed in prose and the variable should be inserted, though here it is part of 'Acme Relay-flavored Markdown' which is a format name."
+    },
+    {
+      "item": "5ffe4dcff02edacb",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[14]/td[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user's ID' describes a data field about a user, not the reader; rewriting to 'you' is inappropriate for API reference."
+    },
+    {
+      "item": "608cc575003d3594",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/messages/get-message-history.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own sentence starting with 'Note that' is filler to delete."
+    },
+    {
+      "item": "60bde3b360604858",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/no-active-push-device.htm",
+      "block": "/html/body/h2[2]",
+      "start": 100,
+      "end": 108,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' in the error description is a generic third party, not the reader."
+    },
+    {
+      "item": "612e2240ceda94ea",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/mobile/remove-client-device.htm",
+      "block": "/html/body/p[2]",
+      "start": 114,
+      "end": 122,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' logging out refers to the device owner, a third person, not the reader."
+    },
+    {
+      "item": "61a60b1570730d9f",
+      "rule": "company:plain-language/6",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1869,
+      "end": 1880,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' mid-paragraph in the team's own prose is filler that can be deleted."
+    },
+    {
+      "item": "6236d3d140fec990",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[16]",
+      "start": 45,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user creating the invitation' is a generic user, plausibly the reader, and pattern matches team prose."
+    },
+    {
+      "item": "62d88ee74fe5ea69",
+      "rule": "google:pluralization/18",
+      "file": "Content/getting-started/schedule-a-message.htm",
+      "block": "/html/body/h4[2]",
+      "start": 8,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'response(s)' in a heading is a parenthesized plural in the team's own text."
+    }
+  ]
+}

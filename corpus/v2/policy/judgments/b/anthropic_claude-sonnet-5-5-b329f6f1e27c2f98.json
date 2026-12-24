@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7452,
+    "output": 1006,
+    "usd": 0.024964
+  },
+  "answers": [
+    {
+      "item": "8d947a601be58fca",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[9]",
+      "start": 40,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, which the rule says to delete; the heading's wording is the team's own structure, though it comes from a regulation."
+    },
+    {
+      "item": "8d9b031fe11a6873",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quote is in text quoted from a regulation (CFR), which is reproduced verbatim and not the team's to change."
+    },
+    {
+      "item": "8db96e0123391906",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[1]",
+      "start": 272,
+      "end": 280,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'the user' is used in running text where the guide says to address the reader as you; here it refers to a third party's private key in a control parameter, which is verbatim NIST text."
+    },
+    {
+      "item": "8dd1a0feee8aa14d",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[9]",
+      "start": 95,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' appears in regulatory text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "8e1b8b4ef883ff67",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[6]",
+      "start": 206,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text uses 'health care component', which is a defined legal term."
+    },
+    {
+      "item": "8e4e321191111c37",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[2]",
+      "start": 142,
+      "end": 153,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care operations' is a defined regulatory term in verbatim text."
+    },
+    {
+      "item": "8e5c039b8fda7be4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[4]",
+      "start": 7,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care provider' is a defined term in verbatim regulation text."
+    },
+    {
+      "item": "8e61959935173103",
+      "rule": "google:pluralization/18",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[1]",
+      "start": 171,
+      "end": 183,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'component(s)' parenthetical plural is in verbatim regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "8e65193f5950614f",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 218,
+      "end": 225,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "8eb8f1001f6d7999",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[5]",
+      "start": 94,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, matching the rule; headings shouldn't end with periods."
+    },
+    {
+      "item": "8ebc16f24fdb21e4",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[6]",
+      "start": 94,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care provider' is a defined term in verbatim regulatory text."
+    },
+    {
+      "item": "8ebe3c8bcc69cc6c",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/p[3]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly apostrophe is in NIST control text reproduced verbatim."
+    },
+    {
+      "item": "8ef99ebd921e5f13",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[16]",
+      "start": 216,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'i.e.' appears in verbatim NIST control discussion text."
+    },
+    {
+      "item": "8f30b4fc2e0f63fd",
+      "rule": "google:dashes/3",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/h3[8]",
+      "start": 33,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a NIST control title reproduced verbatim, with a spaced em dash."
+    },
+    {
+      "item": "8f6952fb631441d9",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[3]",
+      "start": 55,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, matching the rule."
+    },
+    {
+      "item": "8f6d8c0f29757482",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[3]",
+      "start": 52,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, matching the rule."
+    },
+    {
+      "item": "8fd7574777b9e738",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[23]",
+      "start": 76,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim regulatory definition text."
+    },
+    {
+      "item": "900cdb5b938f7536",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[4]",
+      "start": 34,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, matching the rule."
+    }
+  ]
+}

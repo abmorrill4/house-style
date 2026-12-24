@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6985,
+    "output": 857,
+    "usd": 0.02254
+  },
+  "answers": [
+    {
+      "item": "c9cfee9a32e42606",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[6]",
+      "start": 46,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced em dash before 'a customisable overview' matches the closed-up rule."
+    },
+    {
+      "item": "ca408e2c91e398fe",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[16]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "ca5d9c46e8ce3d97",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "cb5faf9b756fe16c",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[6]",
+      "start": 160,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used where the reader should be addressed as 'you'."
+    },
+    {
+      "item": "cc3e71c5caccc5a5",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    },
+    {
+      "item": "cc488088c21e36a4",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[5]/p[1]",
+      "start": 27,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb of the kind the rule bans."
+    },
+    {
+      "item": "cc50113870d21548",
+      "rule": "google:numbers/2",
+      "file": "Content/general/user-2fa.htm",
+      "block": "/html/body/p[1]",
+      "start": 481,
+      "end": 484,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'2nd' is a numeral ordinal in running text; the rule says to spell it out."
+    },
+    {
+      "item": "cc51693d48df18bb",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 3,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point after 'Wow' matches the rule against exclamation points."
+    },
+    {
+      "item": "cc681c8b7feeed6a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/deleted-file-management-how-the-deleted-files-app-manages-storage-space.htm",
+      "block": "/html/body/p[8]",
+      "start": 362,
+      "end": 371,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule says to avoid."
+    },
+    {
+      "item": "cc9ac6255b0a80ea",
+      "rule": "google:word-list/203",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[5]/MadCap:dropDownBody[1]/ol[1]/li[2]/p[1]",
+      "start": 40,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in the step text and is the word the rule discourages."
+    },
+    {
+      "item": "ccdc49b81256feaf",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[10]/td[3]/p[1]",
+      "start": 25,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in a table cell is the team's own wording and matches the rule."
+    },
+    {
+      "item": "cce4332cb1e0f0da",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[5]",
+      "start": 97,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used and the rule says to use 'for example,'."
+    },
+    {
+      "item": "cd497269070169b3",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[17]",
+      "start": 106,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced em dash before 'at once' violates the closed-up rule."
+    },
+    {
+      "item": "ce965aec1d658e83",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/p[21]",
+      "start": 26,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose and the rule bans it."
+    },
+    {
+      "item": "cede316e06186fc9",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is a subjective adverb listed in the rule."
+    },
+    {
+      "item": "cf34eeb440f63337",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-file-change-detection.htm",
+      "block": "/html/body/p[1]",
+      "start": 156,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced em dash matches the pattern; the variable mention does not change that."
+    },
+    {
+      "item": "cf691a19efc44243",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/p[2]",
+      "start": 8,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' is used to describe pointing at a reaction, so the rule applies."
+    },
+    {
+      "item": "cfbd92504137f237",
+      "rule": "google:word-list/45",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[4]",
+      "start": 159,
+      "end": 173,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' appears in the team's prose, so the rule applies."
+    }
+  ]
+}

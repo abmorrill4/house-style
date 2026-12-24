@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6073,
+    "output": 1550,
+    "usd": 0.055292
+  },
+  "answers": [
+    {
+      "item": "00567c57119197d4",
+      "rule": "google:word-list/630",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[2]/p[1]",
+      "start": 24,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "SHA1 here is the literal value of the checksum environment variable, not prose wording the team can respell."
+    },
+    {
+      "item": "0088370bd8d825aa",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-follow-up-reminders.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own note."
+    },
+    {
+      "item": "010ce3b5b0801aeb",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step is exactly what the rule targets."
+    },
+    {
+      "item": "02435a612bb97470",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/groupware/contacts-mark-contacts-as-favorite.htm",
+      "block": "/html/body/p[4]",
+      "start": 38,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is the team's own instruction, and the rule replaces it with 'point to'."
+    },
+    {
+      "item": "02e6b513de0047ef",
+      "rule": "google:word-list/39",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 51,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own phrasing and should be 'lets you'."
+    },
+    {
+      "item": "038eaf4503bea851",
+      "rule": "google:word-list/20",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 98,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Account name' is the Windows display-name field, separate from the username entered just before, so 'username' would change the meaning."
+    },
+    {
+      "item": "0410ea9c4e8a25ed",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail.htm",
+      "block": "/html/body/p[1]",
+      "start": 80,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own note."
+    },
+    {
+      "item": "06184f1c1d9c98b3",
+      "rule": "google:word-list/377",
+      "file": "Content/files/access-webdav-accessing-files-using-macos.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 116,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own text uses 'i.e.', which the rule says to replace."
+    },
+    {
+      "item": "06acc60592a1fa3b",
+      "rule": "google:word-list/134",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[11]/p[1]",
+      "start": 228,
+      "end": 236,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step should be 'Click'."
+    },
+    {
+      "item": "07b3a117414c6258",
+      "rule": "project:variables",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 49,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name is part of a literal file path and must not be replaced with a variable."
+    },
+    {
+      "item": "07e0518512343246",
+      "rule": "google:headings/32",
+      "file": "Content/files/access-webgui.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'your', which matches the rule's intent."
+    },
+    {
+      "item": "08530348cb3673a3",
+      "rule": "google:word-list/134",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a procedure step should be 'Click'."
+    },
+    {
+      "item": "098f72350fefce92",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "09a439366669e862",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-message-actions.htm",
+      "block": "/html/body/p[6]",
+      "start": 78,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose."
+    },
+    {
+      "item": "09e18fc9487b578a",
+      "rule": "google:word-list/638",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[3]",
+      "start": 13,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The verb 'log in' in the team's prose should be 'sign in'; the flag is not on the button label."
+    },
+    {
+      "item": "0ac4913f62102e44",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "0b28f86017923f98",
+      "rule": "google:word-list/207",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 114,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' should be 'dialog'."
+    },
+    {
+      "item": "0b2a656e6d131498",
+      "rule": "google:word-list/638",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[2]",
+      "start": 285,
+      "end": 292,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is the team's own paraphrase of the banner, not quoted banner text."
+    }
+  ]
+}

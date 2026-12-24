@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6615,
+    "output": 1595,
+    "usd": 0.05836
+  },
+  "answers": [
+    {
+      "item": "9197ff8a8f38182a",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/p[16]",
+      "start": 264,
+      "end": 275,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Note that\" is filler at the start of the sentence and can be deleted."
+    },
+    {
+      "item": "91a9b79860a6ab25",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/set-typing-status-for-message-edit.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 8,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" here is the client app's end user, a third party, not the developer reading the docs."
+    },
+    {
+      "item": "91df0c55e6961f85",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/upload-custom-emoji.htm",
+      "block": "/html/body/p[2]",
+      "start": 58,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" refers to the account the API acts on behalf of, not the developer reading the docs."
+    },
+    {
+      "item": "91e14b68a87c945f",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 6,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the end user typing in the client, not the developer reader."
+    },
+    {
+      "item": "91f33ca00f3f8243",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 31,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is a newly created account, a third party rather than the reader."
+    },
+    {
+      "item": "9237ad441eae6741",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[31]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Note that\" is filler opening the sentence."
+    },
+    {
+      "item": "92875dbdb54b1ce4",
+      "rule": "google:word-list/676",
+      "file": "Content/reference/server-and-organizations/delete-realm-export.htm",
+      "block": "/html/body/p[3]",
+      "start": 189,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Tarball\" is the team's own wording and should be \"tar file\"."
+    },
+    {
+      "item": "92e41f2d28f2fc73",
+      "rule": "google:word-list/469",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 149,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"MIME types\" is used to mean media types in the team's prose."
+    },
+    {
+      "item": "92e6c70a4d9c61b9",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/real-time-events/delete-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 56,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Via\" is the team's own prose and can be rewritten, for example as \"by using\"."
+    },
+    {
+      "item": "93c8737892b58d62",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[15]",
+      "start": 90,
+      "end": 98,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the account whose history is searched, distinct from the developer addressed as \"you\"."
+    },
+    {
+      "item": "94dcf9a397ce0333",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 346,
+      "end": 354,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Prior to\" should be \"Before\"."
+    },
+    {
+      "item": "951feb8f451a45bd",
+      "rule": "google:periods/21",
+      "file": "Content/errors/request-variable-missing.htm",
+      "block": "/html/body/h3[1]",
+      "start": 182,
+      "end": 183,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The block labeled a heading contains full descriptive sentences, so it may be body text that was merged in during extraction."
+    },
+    {
+      "item": "955db504cfc14170",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[13]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Prior to\" should be \"Before\"."
+    },
+    {
+      "item": "955eb560aa9cd99f",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[217]/li[1]",
+      "start": 225,
+      "end": 233,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Prior to\" should be \"before\"."
+    },
+    {
+      "item": "9583ef0afb471067",
+      "rule": "project:variables",
+      "file": "Content/reference/drafts/create-saved-snippet.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 36,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out instead of inserted as the variable."
+    },
+    {
+      "item": "96091deab872db88",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/p[17]",
+      "start": 85,
+      "end": 93,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the end user of the web app, not the developer reader."
+    },
+    {
+      "item": "963eb3c78eeca047",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[33]/td[5]",
+      "start": 23,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"The user\" is the account whose settings are being described, a third party rather than the reader."
+    },
+    {
+      "item": "968855a1ce82997b",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/p[11]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Note that\" is filler opening the sentence."
+    }
+  ]
+}

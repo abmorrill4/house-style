@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6760,
+    "output": 1498,
+    "usd": 0.057
+  },
+  "answers": [
+    {
+      "item": "190d9c18398c4a00",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[122]/li[1]",
+      "start": 81,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "In this API changelog, 'the user' means the account the endpoint acts for, not the reader."
+    },
+    {
+      "item": "191d56413c7579dd",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[17]/td[5]",
+      "start": 75,
+      "end": 83,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the account whose settings the API changes, not the developer reading the topic."
+    },
+    {
+      "item": "1a63f5d9ded692d9",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[44]/td[5]",
+      "start": 76,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' refers to the end user's account, not the reader."
+    },
+    {
+      "item": "1ab3ca38ece13495",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a capitalized filler 'Note that' in the team's own prose, which the rule targets."
+    },
+    {
+      "item": "1b2889937334cc38",
+      "rule": "company:claims/2",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 165,
+      "end": 175,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Guaranteed' states a technical property of event IDs, not a promise about timelines, pricing or availability."
+    },
+    {
+      "item": "1d0592d7b6d4339f",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[3]",
+      "start": 166,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own prose and could be rewritten as 'through'."
+    },
+    {
+      "item": "1dc9e94794a7319e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/ul[9]/li[1]/ul[1]/li[1]",
+      "start": 343,
+      "end": 351,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is a specific other user identified by ID, not the reader."
+    },
+    {
+      "item": "1e0073dca6952d9a",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/p[9]",
+      "start": 183,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the person receiving notifications on a client, not the reader."
+    },
+    {
+      "item": "1fd23eb15ec9e8eb",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[13]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's prose can plainly become 'Before'."
+    },
+    {
+      "item": "214e7ec265ef4f1f",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/server-and-organizations/deactivate-custom-emoji.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a capitalized filler 'Note that', which the rule targets."
+    },
+    {
+      "item": "215bc3be17fac49e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[19]/li[4]",
+      "start": 63,
+      "end": 71,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account that completed the OAuth flow, not the reader."
+    },
+    {
+      "item": "21c330618d36a25a",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[29]/li[1]",
+      "start": 174,
+      "end": 182,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account owning the push registrations, not the reader."
+    },
+    {
+      "item": "229f49e6ad2cd9ec",
+      "rule": "structure:LinkText",
+      "file": "Content/general/about.htm",
+      "block": "/html/body/p[4]",
+      "start": 126,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' does not say where the link goes."
+    },
+    {
+      "item": "231a07ad5fb5a2f3",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/permission-denied.htm",
+      "block": "/html/body/p[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the API account in the request, not the reader."
+    },
+    {
+      "item": "24dc0b71d399c938",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[11]",
+      "start": 90,
+      "end": 98,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account accessing messages, not the reader."
+    },
+    {
+      "item": "26dcb6d4c8c6753d",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 111,
+      "end": 119,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user changing their email address, not the developer reading the topic."
+    },
+    {
+      "item": "26dced9f65aa48a6",
+      "rule": "google:word-list/758",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 60,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Wish' in the team's prose can become 'want'."
+    },
+    {
+      "item": "26ff1bc05a47eff2",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[2]",
+      "start": 15,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the authenticated account whose access is described, not the reader."
+    }
+  ]
+}

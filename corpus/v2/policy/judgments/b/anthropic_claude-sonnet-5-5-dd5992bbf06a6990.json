@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7158,
+    "output": 1042,
+    "usd": 0.024736
+  },
+  "answers": [
+    {
+      "item": "85c99dfe57a4fc14",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/p[36]",
+      "start": 5,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text reproduced verbatim from the CFR; the team cannot reword it."
+    },
+    {
+      "item": "85fc151e3199dd1f",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/ul[2]/li[5]",
+      "start": 23,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in the team's own bullet text breaks the straight-quote rule."
+    },
+    {
+      "item": "861026bafed13c95",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 330,
+      "end": 331,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Control text is a standard quoted from NIST SP 800-53, so the team's style rule does not apply."
+    },
+    {
+      "item": "8631c7fc51dcf347",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[1]",
+      "start": 161,
+      "end": 165,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The NIST control discussion is reproduced text, and the guide's 'i.e.' rule does not apply to it."
+    },
+    {
+      "item": "86404edb6325d216",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[9]",
+      "start": 24,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted regulation from the CFR, so the team cannot change 'health care'."
+    },
+    {
+      "item": "868e5f86dd4a800b",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[14]",
+      "start": 153,
+      "end": 164,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulatory language, so the team's word preference does not apply."
+    },
+    {
+      "item": "86c71b953a8f2033",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[5]",
+      "start": 35,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation text, so its period is part of the source."
+    },
+    {
+      "item": "8731456f90313f2b",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/p[4]",
+      "start": 10,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text, not the team's wording."
+    },
+    {
+      "item": "874fa1efcefdfa40",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[20]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR heading reproduced as published, so the team's no-period rule does not apply."
+    },
+    {
+      "item": "87f4e909cdb35d68",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[77]",
+      "start": 111,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "886e224c4f100f8a",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[47]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation reproduced verbatim."
+    },
+    {
+      "item": "88b9802e304e819b",
+      "rule": "google:word-list/727",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[1]/p[3]",
+      "start": 364,
+      "end": 367,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulatory definition text, so the team cannot rewrite 'via'."
+    },
+    {
+      "item": "88ba2351480c1f34",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 39,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes are part of the verbatim regulation text."
+    },
+    {
+      "item": "88f20288c1df7b18",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dt[1]",
+      "start": 10,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a defined term from the regulation, reproduced as published."
+    },
+    {
+      "item": "88fb4368877df88f",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[153]",
+      "start": 236,
+      "end": 240,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged 'U.S.' is part of the 'U.S.C.' statutory citation in quoted regulation text, so it cannot be changed to 'US'."
+    },
+    {
+      "item": "890a41f8b840bca5",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-5-privacy-notice.htm",
+      "block": "/html/body/p[5]",
+      "start": 201,
+      "end": 211,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST control discussion, so the team does not rewrite its wording."
+    },
+    {
+      "item": "89962d1098db9f96",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-304-definitions.htm",
+      "block": "/html/body/p[2]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a verbatim Federal Register citation."
+    },
+    {
+      "item": "89974cd4dd1e6d00",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[66]",
+      "start": 319,
+      "end": 330,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged 'health care' is in verbatim regulation text. The added recommendation sentence does not change that."
+    }
+  ]
+}

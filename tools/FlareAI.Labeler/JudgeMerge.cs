@@ -131,7 +131,7 @@ namespace FlareAI.Labeler
                 if (clash != null) { skip("overlaps " + clash.Id + " (" + clash.Kind + ") for the same rule"); continue; }
                 // label QA calls two labels on one span with the same label, kind and status duplicates, whatever their rules
                 Func<Label, bool> same = l => l.File == label.File && l.Block == label.Block && l.Kind == label.Kind && l.DefectKind == label.DefectKind
-                    && l.Quote == label.Quote && l.Prefix == label.Prefix && l.Suffix == label.Suffix && l.Status == label.Status;
+                    && l.Quote == label.Quote && (l.Prefix ?? "") == (label.Prefix ?? "") && (l.Suffix ?? "") == (label.Suffix ?? "") && l.Status == label.Status;
                 var twin = res.Added.FirstOrDefault(same);
                 if (twin != null)
                 {
@@ -139,7 +139,13 @@ namespace FlareAI.Labeler
                     continue;
                 }
                 var duplicate = existing.FirstOrDefault(same);
-                if (duplicate != null) { skip("would duplicate " + duplicate.Id + ", which lists other rules"); continue; }
+                if (duplicate != null)
+                {
+                    // The judges reached the verdict an existing label already gives this span for other rules: the rule joins it.
+                    if (!duplicate.Rules.Contains(f.Rule)) { duplicate.Rules.Add(f.Rule); res.Joined++; }
+                    foreach (var by in label.By) if (!duplicate.By.Contains(by)) duplicate.By.Add(by);
+                    continue;
+                }
 
                 label.Id = project.Name + "/J" + next++.ToString("0000", CultureInfo.InvariantCulture);
                 res.Added.Add(label);

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6564,
+    "output": 1438,
+    "usd": 0.055016
+  },
+  "answers": [
+    {
+      "item": "69c1a2cf7756b408",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[15]",
+      "start": 448,
+      "end": 459,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the HIPAA regulation (45 CFR 164.105), so the team can't reword it."
+    },
+    {
+      "item": "69def54c31950a99",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/dl[11]/dd[1]/p[1]",
+      "start": 130,
+      "end": 137,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim NIST SP 800-53 control text (AC-2(05)), not the team's own wording."
+    },
+    {
+      "item": "6a645b041921d882",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h4[5]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim with its period."
+    },
+    {
+      "item": "6a66b4206e8dd209",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[10]",
+      "start": 50,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.530(j)(2)."
+    },
+    {
+      "item": "6ad4155c570d752a",
+      "rule": "google:word-list/631",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[3]",
+      "start": 33,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The table cell quotes the regulation's applicability text word for word."
+    },
+    {
+      "item": "6b04b93c1bd0e712",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[19]",
+      "start": 215,
+      "end": 226,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from 45 CFR 164.105."
+    },
+    {
+      "item": "6b383e57fdf41f2e",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[1]/dd[3]/p[1]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a verbatim NIST SP 800-53 organization-defined parameter statement."
+    },
+    {
+      "item": "6bef150bb644569e",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 68,
+      "end": 79,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim regulatory text defining hybrid entity references."
+    },
+    {
+      "item": "6c092cbedb27d785",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[4]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading in 45 CFR 164.514, reproduced verbatim."
+    },
+    {
+      "item": "6c1c2ac578c767ca",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-5-privacy-notice.htm",
+      "block": "/html/body/p[3]",
+      "start": 1096,
+      "end": 1097,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 PT-5 discussion."
+    },
+    {
+      "item": "6c2858d7fa021346",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[3]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.530(c)(1)."
+    },
+    {
+      "item": "6c3a7f2109451023",
+      "rule": "google:pluralization/18",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[4]",
+      "start": 185,
+      "end": 197,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from 45 CFR 160.306."
+    },
+    {
+      "item": "6c94231dc9d3e22c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/h2[3]",
+      "start": 58,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's paragraph heading, reproduced verbatim."
+    },
+    {
+      "item": "6cdfd2c3d5714321",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[14]",
+      "start": 154,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 AC-3 discussion."
+    },
+    {
+      "item": "6d3218f61c33c390",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[87]",
+      "start": 14,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from 45 CFR 164.514."
+    },
+    {
+      "item": "6d34a4dbb6ac6ba6",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[24]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is a verbatim NIST assessment object from CP-9."
+    },
+    {
+      "item": "6d4ba2bccaff9558",
+      "rule": "google:word-list/403",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/p[3]",
+      "start": 222,
+      "end": 227,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 SC-8 discussion."
+    },
+    {
+      "item": "6d5d586c91b833c2",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/p[3]",
+      "start": 2,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from 45 CFR 164.318."
+    }
+  ]
+}

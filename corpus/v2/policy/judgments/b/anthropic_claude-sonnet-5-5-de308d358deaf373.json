@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6444,
+    "output": 1009,
+    "usd": 0.022978
+  },
+  "answers": [
+    {
+      "item": "2f3e25636e8bb775",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ps-8-personnel-sanctions.htm",
+      "block": "/html/body/p[1]",
+      "start": 261,
+      "end": 267,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team-authored discussion prose from the control text uses 'and/or' where a rewrite is called for."
+    },
+    {
+      "item": "2f65d7f59bf65d96",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/164-304-definitions.htm",
+      "block": "/html/body/dl[1]/dd[1]/p[1]",
+      "start": 170,
+      "end": 171,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly closing quote is in a regulatory definition reproduced word for word, so it is not the team's wording to change."
+    },
+    {
+      "item": "2f72425d6f161b15",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 176,
+      "end": 180,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's discussion prose, so the rule applies."
+    },
+    {
+      "item": "2f74dba822dc62bb",
+      "rule": "google:dashes/3",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/h3[10]",
+      "start": 23,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a control enhancement title reproduced from the source catalog, and it has a spaced em dash."
+    },
+    {
+      "item": "2fe9b7742c183778",
+      "rule": "google:slashes/8",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/p[3]",
+      "start": 21,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is in quoted regulatory text from the HIPAA rule, which is not the team's own wording."
+    },
+    {
+      "item": "301f8c02f3a785dd",
+      "rule": "google:dashes/3",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/h3[7]",
+      "start": 26,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the control enhancement title from the source catalog, which must be kept as published."
+    },
+    {
+      "item": "303c9978d03dfd9c",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[1]",
+      "start": 67,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The control assessment statement is reproduced verbatim from the standard."
+    },
+    {
+      "item": "309464d8d03cf839",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 165,
+      "end": 173,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The control assessment statement is reproduced verbatim from the standard."
+    },
+    {
+      "item": "30a09ea494ec7b69",
+      "rule": "google:dashes/3",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/h3[6]",
+      "start": 43,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the control enhancement title from the source catalog, so it is not the team's to reword."
+    },
+    {
+      "item": "30aa24ab0c9a7bdd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[102]",
+      "start": 217,
+      "end": 228,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is regulatory text quoted verbatim from the CFR."
+    },
+    {
+      "item": "30dca22a327bbd78",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[1]/p[1]",
+      "start": 6,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is a regulatory definition quoted verbatim from the CFR."
+    },
+    {
+      "item": "30f40540c591a88c",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[1]",
+      "start": 55,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'U.S.C.' is a statutory citation in regulation text, not the country abbreviation."
+    },
+    {
+      "item": "31010f54a85ce739",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "312c43dd40282ce7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h5[2]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "3144162a4f6fe141",
+      "rule": "company:plain-language/1",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[5]/p[9]",
+      "start": 63,
+      "end": 72,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is regulatory definition text quoted verbatim."
+    },
+    {
+      "item": "319b4a50939b2347",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[43]",
+      "start": 139,
+      "end": 147,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is regulation text quoted verbatim from the CFR."
+    },
+    {
+      "item": "31bb853c4536aaf9",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[4]",
+      "start": 45,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is CFR text quoted verbatim."
+    },
+    {
+      "item": "31d3b9ccc96e78b8",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[47]/li[1]",
+      "start": 19,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment object text is source material from the control catalog, quoted as published."
+    }
+  ]
+}

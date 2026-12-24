@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6761,
+    "output": 1027,
+    "usd": 0.023792
+  },
+  "answers": [
+    {
+      "item": "52c6900797d42bdb",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule on alt text applies."
+    },
+    {
+      "item": "52e176dd9476e1cf",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"The user's configuration\" refers to a generic user rather than addressing the reader as you, so the rule applies."
+    },
+    {
+      "item": "53f50e45fee8abcd",
+      "rule": "google:dashes/3",
+      "file": "Content/files/tagging.htm",
+      "block": "/html/body/p[5]",
+      "start": 144,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A space precedes the em dash, which the rule forbids."
+    },
+    {
+      "item": "54bd22662dcfa53b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-sharing-files-from-external-storage.htm",
+      "block": "/html/body/p[1]",
+      "start": 89,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a preceding space, so it breaks the closed-up dash rule."
+    },
+    {
+      "item": "54c95161d8a0f073",
+      "rule": "google:word-list/758",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[34]",
+      "start": 13,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"wish\" is used here in the sense the rule bans; want would work."
+    },
+    {
+      "item": "55039bae4a3a1a72",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[48]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule applies."
+    },
+    {
+      "item": "5531858c7b5d12ff",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[6]",
+      "start": 132,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Both \"e.g.\" uses are the team's own prose and should be \"for example,\"."
+    },
+    {
+      "item": "55bb696e34d3f05f",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Booking an appointment\" begins with an -ing verb followed by \"an\", matching the rule's concern."
+    },
+    {
+      "item": "55d2853130afade8",
+      "rule": "google:word-list/203",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[6]/MadCap:dropDownBody[1]/p[1]",
+      "start": 80,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"desired\" in the team's own prose is what the rule bans."
+    },
+    {
+      "item": "565f925c07a15fc1",
+      "rule": "structure:HardCoded",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[10]/li[2]/ul[1]/li[1]/p[1]",
+      "start": 36,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is part of an example prompt the user types, a literal, not a contact detail the docs present."
+    },
+    {
+      "item": "56b2508edcba4864",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/sync-android-files-and-notifications.htm",
+      "block": "/html/body/ol[1]/li[2]/p[3]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "\"the user preferences\" refers to a UI settings area, which is product text; the lookahead exclusions don't cover it, but it is the product's UI name."
+    },
+    {
+      "item": "56ca49fe55c31741",
+      "rule": "google:word-list/45",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 56,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Android device\" is in the team's prose and matches the word-list term."
+    },
+    {
+      "item": "574635e28f4940ff",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webgui-navigating-your-files.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 34,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"via\" in the team's own prose is banned by the rule."
+    },
+    {
+      "item": "5756023f94bf5f84",
+      "rule": "company:plain-language/9",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/p[31]",
+      "start": 33,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"the user or guest\" refers to a generic user in the team's own instruction, not addressing the reader as you."
+    },
+    {
+      "item": "5758dda43fbbf2f7",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[12]/p[1]",
+      "start": 58,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"i.e.\" is used in team prose, though it introduces a literal path, so the rule applies to the abbreviation."
+    },
+    {
+      "item": "584128481d5ac6b6",
+      "rule": "company:claims/2",
+      "file": "Content/files/deleted-file-management-what-happens-when-shared-files-are-deleted.htm",
+      "block": "/html/body/p[4]",
+      "start": 221,
+      "end": 231,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"guaranteed\" is used to disclaim a guarantee, not to promise anything, so the rule's concern doesn't apply."
+    },
+    {
+      "item": "590b43e475f8273e",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Click on\" in the team's own step text violates the rule."
+    },
+    {
+      "item": "591b5eb19ea156da",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[1]",
+      "start": 84,
+      "end": 95,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The glossary spelling is lowercase \"sync client\", and the text uses \"Sync Client\" in running prose, though it names a product, which is ambiguous."
+    }
+  ]
+}

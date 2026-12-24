@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6565,
+    "output": 1256,
+    "usd": 0.05138
+  },
+  "answers": [
+    {
+      "item": "0297d8701bf591ac",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/compute-module-4-datasheet.htm",
+      "block": "/html/body/p[1]",
+      "start": 65,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO Board' is part of the product name of the Compute Module 4 IO Board."
+    },
+    {
+      "item": "083d12e6e8d3bf0b",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/h2[3]",
+      "start": 53,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module IO Board' is a product name, not a generic use of I/O."
+    },
+    {
+      "item": "0842715a64817680",
+      "rule": "google:translation/51",
+      "file": "Content/specifications/compute-module-4-datasheet.htm",
+      "block": "/html/body/p[2]",
+      "start": 37,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is vague filler wording that the rule targets."
+    },
+    {
+      "item": "09f62f2e601bb499",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[7]/p[1]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module 5 IO board' is a product name."
+    },
+    {
+      "item": "09f7ceb9c15c2882",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/mounting/assemble-the-bumper.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 119,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's own prose."
+    },
+    {
+      "item": "0a722f1382fecb2b",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[5]",
+      "start": 32,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module 1/3/3+ IO board' is a product name."
+    },
+    {
+      "item": "0e1bb1402e5ee9bb",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "0f10fef1a05940e4",
+      "rule": "google:word-list/754",
+      "file": "Content/safety/power-supply-warnings.htm",
+      "block": "/html/body/p[5]",
+      "start": 5,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'white paper' in the team's own prose should be 'whitepaper'."
+    },
+    {
+      "item": "0ff705aeec800c5b",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/monitor-specifications.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The resolution uses a spaced multiplication sign instead of a lowercase x with no spaces."
+    },
+    {
+      "item": "140788be9f077844",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/p[5]",
+      "start": 107,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimensions use a spaced multiplication sign, which the rule disallows."
+    },
+    {
+      "item": "187e0b40d4430b22",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[14]",
+      "start": 86,
+      "end": 88,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module IO Board' is a product name."
+    },
+    {
+      "item": "1888b126875c59d4",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[4]",
+      "start": 7,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'run the following command' instead of focusing on what the command does."
+    },
+    {
+      "item": "1adfd904366639de",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 43,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module 5 IO Board' is a product name."
+    },
+    {
+      "item": "1b5383c8da6b4413",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/io-board-compatibility.htm",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO Boards' refers to the Lumora IO Board product line, a product term."
+    },
+    {
+      "item": "1bf4593bc2e531ab",
+      "rule": "google:word-list/39",
+      "file": "Content/overview/tv-hat-overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's own prose should be 'lets you'."
+    },
+    {
+      "item": "1ca5a35f0c73b7a7",
+      "rule": "company:plain-language/6",
+      "file": "Content/cabling/wire-an-external-trigger.htm",
+      "block": "/html/body/p[7]",
+      "start": 78,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A capitalized 'Note that' is used as filler at the start of a sentence."
+    },
+    {
+      "item": "1da79bae908e1d39",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' is not descriptive."
+    },
+    {
+      "item": "1fc5084bbedb3587",
+      "rule": "structure:LinkText",
+      "file": "Content/cabling/wire-the-audio-board.htm",
+      "block": "/html/body/p[1]",
+      "start": 94,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' does not say where the link goes."
+    }
+  ]
+}

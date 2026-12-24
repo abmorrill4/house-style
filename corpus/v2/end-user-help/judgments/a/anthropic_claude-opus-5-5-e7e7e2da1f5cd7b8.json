@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6410,
+    "output": 1438,
+    "usd": 0.0544
+  },
+  "answers": [
+    {
+      "item": "9717e5be24f5681b",
+      "rule": "company:plain-language/5",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[4]/li[1]/p[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own procedure step."
+    },
+    {
+      "item": "9737c4983834d565",
+      "rule": "google:word-list/285",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 112,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is ordinary prose here, not a literal, so it should be 'file system'."
+    },
+    {
+      "item": "9811e5e10d0200c6",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-responding-to-invitations.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot has no alt text and is not marked decorative."
+    },
+    {
+      "item": "985b96bb62c5c295",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[2]/li[7]/p[1]",
+      "start": 48,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own prose and should be 'that is'."
+    },
+    {
+      "item": "99ae1ca97361ca30",
+      "rule": "google:ellipses/10",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 10,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The '…' is the on-screen label of the button the user clicks, not a prose ellipsis."
+    },
+    {
+      "item": "9a9336b41d543489",
+      "rule": "company:plain-language/5",
+      "file": "Content/talk/messages-threaded-messages.htm",
+      "block": "/html/body/p[9]",
+      "start": 23,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in a descriptive sentence."
+    },
+    {
+      "item": "9ac0986315a77cb3",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-adding-your-own-external-storage.htm",
+      "block": "/html/body/p[4]",
+      "start": 117,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash is preceded by a space, which the rule prohibits."
+    },
+    {
+      "item": "9b8601fb67024de4",
+      "rule": "google:word-list/20",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[1]",
+      "start": 72,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'account name' refers to the login credential in the team's own prose, which the rule wants as 'username'."
+    },
+    {
+      "item": "9bc5826bccc6a553",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/using-e2ee.htm",
+      "block": "/html/body/p[9]",
+      "start": 234,
+      "end": 243,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-bound wording in the team's own prose."
+    },
+    {
+      "item": "9bc7f526911873f3",
+      "rule": "google:word-list/177",
+      "file": "Content/files/access-webdav-accessing-files-using-curl.htm",
+      "block": "/html/body/p[1]",
+      "start": 38,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'cURL' names the tool in prose and should be 'curl'."
+    },
+    {
+      "item": "9bda8cc1a9218e02",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/p[19]",
+      "start": 41,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "9c2c285c095d0be1",
+      "rule": "google:word-list/20",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[8]/p[1]",
+      "start": 98,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'account name' is the display name of the calendar account in Windows, not the login username."
+    },
+    {
+      "item": "9c4da31ee27c7332",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[25]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot has no alt text."
+    },
+    {
+      "item": "9c60e1f2c139aefe",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in 'We’ll' is the team's own prose."
+    },
+    {
+      "item": "9d9427c066f236c1",
+      "rule": "google:ui-elements/54",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[14]",
+      "start": 8,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle the checkbox' describes the user action with 'toggle', which the rule wants rewritten."
+    },
+    {
+      "item": "9e7105b3cfb82ecf",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/user-migration.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'The User' is part of the app name 'User Migration App', not a reference to the reader."
+    },
+    {
+      "item": "9ed4c1304c8131fe",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 186,
+      "end": 187,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose."
+    },
+    {
+      "item": "9f7cc4062e76f624",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/p[1]",
+      "start": 35,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    }
+  ]
+}

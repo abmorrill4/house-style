@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6391,
+    "output": 1440,
+    "usd": 0.054364
+  },
+  "answers": [
+    {
+      "item": "eb0c06a515c56b10",
+      "rule": "google:word-list/650",
+      "file": "Content/general/user-2fa-logging-in-with-two-factor-authentication.htm",
+      "block": "/html/body/p[6]",
+      "start": 74,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'smartphone', which the word list says to avoid."
+    },
+    {
+      "item": "ec0cad31c6a092c5",
+      "rule": "project:glossaryterms",
+      "file": "Content/desktop/overview.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading capitalizes a generic glossary term that the body itself writes in lowercase as 'desktop client'."
+    },
+    {
+      "item": "ec84d6f02b529777",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 110,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own procedure text and should be 'for example,'."
+    },
+    {
+      "item": "edc40cf9407a97f5",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/messages-setting-reminder-on-messages.htm",
+      "block": "/html/body/p[1]",
+      "start": 138,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own instructions."
+    },
+    {
+      "item": "edfcb9b1339a0e10",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/call-from-anywhere.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' starts a procedure step in the team's own wording."
+    },
+    {
+      "item": "ee3963090a765ed3",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/groupware/contacts-mark-contacts-as-favorite.htm",
+      "block": "/html/body/p[3]",
+      "start": 32,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' appears in the team's own instructions, and the rule says to use 'point to'."
+    },
+    {
+      "item": "eee901c9a1ee2df7",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 81,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a sentence in the team's own explanatory prose."
+    },
+    {
+      "item": "f06cd06dca55e237",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own procedure step."
+    },
+    {
+      "item": "f0a770b84b3f6533",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 21,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Sync Client' is part of the full product name 'Acme Hub Desktop Sync Client', so it is not the generic glossary term."
+    },
+    {
+      "item": "f10fac7ba26aab4e",
+      "rule": "google:headings/32",
+      "file": "Content/files/accessing.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb followed by 'your', which is exactly the construction the rule targets."
+    },
+    {
+      "item": "f1d2c9696d9cac19",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/h3[2]",
+      "start": 31,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly closing quotation mark appears in the team's own heading text."
+    },
+    {
+      "item": "f1e0fc46ad0ad47f",
+      "rule": "google:word-list/561",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[14]",
+      "start": 107,
+      "end": 112,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes a dialog in the team's own prose, and the rule says to use 'dialog' or 'menu'."
+    },
+    {
+      "item": "f24f020894235f8e",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[20]",
+      "start": 134,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own note text."
+    },
+    {
+      "item": "f39425481b248858",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[10]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "f417c6f33df6b0f5",
+      "rule": "google:headings/32",
+      "file": "Content/files/using-e2ee.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Encrypting a folder' matches the -ing heading construction the rule targets."
+    },
+    {
+      "item": "f41fa5975d7bef53",
+      "rule": "google:word-list/727",
+      "file": "Content/desktop/conflicts.htm",
+      "block": "/html/body/p[5]",
+      "start": 50,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "f56e726efb192860",
+      "rule": "google:word-list/134",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own procedure step."
+    },
+    {
+      "item": "f60a41ae1c03e595",
+      "rule": "google:word-list/134",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own procedure step."
+    }
+  ]
+}

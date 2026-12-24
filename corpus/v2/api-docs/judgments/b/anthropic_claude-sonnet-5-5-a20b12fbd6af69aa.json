@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6501,
+    "output": 1111,
+    "usd": 0.024112
+  },
+  "answers": [
+    {
+      "item": "50046cdeecfa27f5",
+      "rule": "google:word-list/244",
+      "file": "Content/getting-started/rest-overview.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 132,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'e.g.' in the team's own text, which the rule covers."
+    },
+    {
+      "item": "50b62c5017868b13",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 93,
+      "end": 101,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user IDs' is a parameter description of API users, not addressing the reader; 'the user' here modifies IDs and is not the reader (the lookahead exempts 'id' only when followed by word boundary... here 'IDs' not matched), so the pattern matches, but it is third-party users, not the reader."
+    },
+    {
+      "item": "50ca4af6144dd960",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/get-custom-emoji.htm",
+      "block": "/html/body/p[2]",
+      "start": 28,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's organization' refers to the API-calling account holder in reference text; rule is about addressing the reader, and here rewriting as 'your organization' would be plausible in team prose."
+    },
+    {
+      "item": "50e59e2c36f5ebef",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[138]/li[1]",
+      "start": 106,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Changelog entry refers to a deactivated third-party user, not the reader."
+    },
+    {
+      "item": "50fe75c118d847e6",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[5]",
+      "start": 42,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'i.e.' in team's own description; rule applies."
+    },
+    {
+      "item": "51400d3269cdbc7b",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[3]",
+      "start": 99,
+      "end": 107,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user's local time' refers to the profile owner shown to other users, not the reader."
+    },
+    {
+      "item": "51cf76f773b8a339",
+      "rule": "google:word-list/640",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/p[16]",
+      "start": 20,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Preceded by 'single-', so this is 'single sign-on', which the rule's lookbehind intends to exempt; the hyphen form escapes the lookbehind but it is still the single sign-on term."
+    },
+    {
+      "item": "5262dc5cf215c22d",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/remove-alert-words.htm",
+      "block": "/html/body/p[2]",
+      "start": 31,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's set of alert words' could be 'your' since the endpoint acts on the caller's own settings."
+    },
+    {
+      "item": "527ec749adabec82",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[23]/td[5]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user's default setting' refers to arbitrary subscribing users, not the reader."
+    },
+    {
+      "item": "52c6a9e06e7de2cf",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 31,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the invitee who will be created, not the reader."
+    },
+    {
+      "item": "52d48b47a210b7c9",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 184,
+      "end": 188,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'e.g.' in the team's own text; the rule applies."
+    },
+    {
+      "item": "536769d049c27d7f",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[77]/li[2]",
+      "start": 195,
+      "end": 203,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own prose, which the rule covers."
+    },
+    {
+      "item": "542950ca05b50dcd",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1799,
+      "end": 1807,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user desires' refers to the end user of the client app, not the reader, who is a client developer."
+    },
+    {
+      "item": "54e536a480e57ab2",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[55]/td[5]",
+      "start": 27,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'e.g.' in the team's own text; the rule applies."
+    },
+    {
+      "item": "5541d232b849ab4f",
+      "rule": "project:glossaryterms",
+      "file": "Content/reference/messages/render-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 137,
+      "end": 141,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the rest' is the ordinary English word, not the REST glossary term."
+    },
+    {
+      "item": "5575ccc41adbb092",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[18]",
+      "start": 55,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' in team's own changelog prose; the rule applies."
+    },
+    {
+      "item": "569b10b9e22730f8",
+      "rule": "google:hyphens/15",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[28]",
+      "start": 144,
+      "end": 163,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'originally-uploaded' is an -ly adverb plus participle with an unneeded hyphen; the rule applies."
+    },
+    {
+      "item": "5835fd1074951a90",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[6]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler, the exact pattern the rule targets."
+    }
+  ]
+}

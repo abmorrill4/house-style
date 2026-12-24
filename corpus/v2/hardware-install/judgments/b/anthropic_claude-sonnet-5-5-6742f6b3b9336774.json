@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6370,
+    "output": 1062,
+    "usd": 0.02336
+  },
+  "answers": [
+    {
+      "item": "1ff56761a49886eb",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text is just 'Link', which does not say where the link goes, so the rule applies."
+    },
+    {
+      "item": "21ee3b650ca4fe5a",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 7,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The flagged '25 × 24' uses the × symbol with spaces, which the dimensions rule says to write as a lowercase x with no spaces."
+    },
+    {
+      "item": "237763d13501e94d",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 50,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Run the following command to update' is the exact phrasing the rule discourages."
+    },
+    {
+      "item": "244adaf1515b2e16",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[16]",
+      "start": 34,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO' in the figure caption is the team's own wording and should be 'I/O', although the product name 'Compute Module IO Board' might be argued."
+    },
+    {
+      "item": "2458223f07dbf5b3",
+      "rule": "project:variables",
+      "file": "Content/power-on/recommended-power-supplies.htm",
+      "block": "/html/body/p[1]",
+      "start": 95,
+      "end": 101,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The product name 'Lumora' is typed as plain text instead of using the variable, but here it is part of the model name 'Lumora 400'."
+    },
+    {
+      "item": "26304050a4c3373c",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/h2[3]",
+      "start": 53,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module IO Board' is a hardware product name, so the heading follows the product name rather than the word-list rule."
+    },
+    {
+      "item": "2713c04014336d16",
+      "rule": "google:word-list/20",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[5]",
+      "start": 80,
+      "end": 92,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'administrator account name' is the team's own wording and should be 'username'."
+    },
+    {
+      "item": "2c5cc3a02c8fc81a",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 8,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO board' here refers to the hardware board, and the writer's own text should say 'I/O board'."
+    },
+    {
+      "item": "2d4bca02a017210c",
+      "rule": "google:dates-times/31",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[2]",
+      "start": 11,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The date 'December 6, 2023' appears mid-sentence followed by lowercase text, matching the pattern the rule covers."
+    },
+    {
+      "item": "350bc57856c30c2b",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 39,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO board' in running text is the team's own wording and should be 'I/O board'."
+    },
+    {
+      "item": "35d94ce4bf3b1a5a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[13]",
+      "start": 210,
+      "end": 219,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is timeless-documentation filler here, since the sentence describes what the programmes are showing."
+    },
+    {
+      "item": "35df74050397f4ec",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 71,
+      "end": 73,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'its IO Board (CM5IO)' is a product name tied to CM5IO, so the rule does not apply."
+    },
+    {
+      "item": "390c7bf5f8efe4c3",
+      "rule": "google:word-list/260",
+      "file": "Content/overview/smart-display-module-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 87,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is the team's own wording and should be 'lets you'."
+    },
+    {
+      "item": "415494a0c5a8e748",
+      "rule": "google:headings/32",
+      "file": "Content/cabling/wire-an-external-trigger.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Starting the camera' begins with an -ing verb followed by 'the', which matches the pattern."
+    },
+    {
+      "item": "421efb7251a4277d",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/maintenance/touch-display-2-troubleshooting.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 124,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is a subjective adverb in the team's own text, so the rule applies."
+    },
+    {
+      "item": "4364465217dde8c0",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[4]/li[2]",
+      "start": 28,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module IO Board' is the product name, but a procedural step uses it as the hardware name, so the rule does not apply."
+    },
+    {
+      "item": "47de6d024822b649",
+      "rule": "company:plain-language/3",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[2]",
+      "start": 26,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is used in the team's own text and should be 'before'."
+    },
+    {
+      "item": "4bedd6c96f0f6ee1",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[3]/li[1]",
+      "start": 74,
+      "end": 76,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module IO Board' is the product name."
+    }
+  ]
+}

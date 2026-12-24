@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6860,
+    "output": 1445,
+    "usd": 0.05634
+  },
+  "answers": [
+    {
+      "item": "b0532a3ad7a866cd",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[29]",
+      "start": 91,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose explaining the syntax, so the rule applies."
+    },
+    {
+      "item": "b0c7a7c0a81207de",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/p[6]",
+      "start": 81,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' here is the end user whose display color is described, not the developer reading the API docs, so it cannot be rewritten as 'you'."
+    },
+    {
+      "item": "b0d2376b88e51049",
+      "rule": "project:variables",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[11]",
+      "start": 37,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is part of a URL, which must stay as is."
+    },
+    {
+      "item": "b0e293a7f340232d",
+      "rule": "google:pluralization/18",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[60]",
+      "start": 142,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'user(s)' is a parenthetical plural in the team's own prose."
+    },
+    {
+      "item": "b10d5552b7c018aa",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 68,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose."
+    },
+    {
+      "item": "b28763fb2d04dc98",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 584,
+      "end": 592,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account making the API request, a third party described to the developer reader, not the reader."
+    },
+    {
+      "item": "b2c6fbc51ad63538",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[68]/td[3]",
+      "start": 8,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The field description refers to the end user's setting, not to the reader of the docs."
+    },
+    {
+      "item": "b2f5f98f503cca9e",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[4]/td[3]",
+      "start": 166,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten as 'by setting'."
+    },
+    {
+      "item": "b4a0702ac153c211",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 240,
+      "end": 244,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own prose."
+    },
+    {
+      "item": "b5806425ff8c6427",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the changelog note can be replaced with 'Before'."
+    },
+    {
+      "item": "b6129dffa6846e17",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[154]/li[1]",
+      "start": 106,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user making the request' is the API caller's account, not the reader, so 'you' does not fit."
+    },
+    {
+      "item": "b7718b16a5118ce9",
+      "rule": "company:plain-language/2",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/p[27]",
+      "start": 53,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' can simply be 'to'."
+    },
+    {
+      "item": "b849829c759af2e8",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The parameter description refers to the end user whose password is set, not the developer reader."
+    },
+    {
+      "item": "b888b68ff6f08c94",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[24]/td[5]",
+      "start": 58,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' refers to the end user viewing the UI, not the reader of the docs."
+    },
+    {
+      "item": "b8e89ac7adbfa90c",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[50]/li[1]",
+      "start": 114,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A capitalized 'Note that' is filler in the team's changelog prose."
+    },
+    {
+      "item": "bae1c82df513a2a3",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[25]",
+      "start": 90,
+      "end": 99,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently narrowed' describes a client's runtime state, not the documentation's point in time."
+    },
+    {
+      "item": "baf5a9fe411cc565",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/stream-wildcard-mention-not-allowed.htm",
+      "block": "/html/body/p[2]",
+      "start": 199,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the message sender in an API error description, not the reader."
+    },
+    {
+      "item": "bb3d92155b2ad997",
+      "rule": "google:slashes/8",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 436,
+      "end": 442,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own prose and can be rewritten."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6166,
+    "output": 1415,
+    "usd": 0.052964
+  },
+  "answers": [
+    {
+      "item": "6538a5a304b1bec5",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[12]",
+      "start": 91,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' is wordy team prose where 'to' works."
+    },
+    {
+      "item": "6573aa7e2de95fcf",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[5]",
+      "start": 3,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the requesting user account in the API, not the reader."
+    },
+    {
+      "item": "66e8515ba3716344",
+      "rule": "google:word-list/203",
+      "file": "Content/reference/messages/get-read-receipts.htm",
+      "block": "/html/body/p[3]",
+      "start": 280,
+      "end": 287,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is ordinary team wording that the rule targets."
+    },
+    {
+      "item": "680768903cd72e57",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[172]/li[1]",
+      "start": 104,
+      "end": 115,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that can be deleted."
+    },
+    {
+      "item": "68b107d15a65459e",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/get-users.htm",
+      "block": "/html/body/p[9]",
+      "start": 55,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' can be plainly replaced with 'before'."
+    },
+    {
+      "item": "693cf38a7a469c31",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[53]/li[1]",
+      "start": 131,
+      "end": 139,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the target user being deactivated, not the reader."
+    },
+    {
+      "item": "6c0f5d1f984daf64",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[225]/li[2]",
+      "start": 133,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is ordinary prose that the rule targets."
+    },
+    {
+      "item": "6d0ea25c86d91276",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[37]/li[1]",
+      "start": 146,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is ordinary prose that the rule targets."
+    },
+    {
+      "item": "6d5d2261eb15e39b",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 111,
+      "end": 115,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is in team prose and should be 'that is'."
+    },
+    {
+      "item": "6dd3523928efea68",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 430,
+      "end": 439,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently' describes a message's present state, not product availability over time."
+    },
+    {
+      "item": "7086e756ffa8fd4d",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[33]/td[5]",
+      "start": 88,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account whose time zone is shown to others, not the reader."
+    },
+    {
+      "item": "70b6328cf7fd4632",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/p[4]",
+      "start": 88,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is ordinary prose that the rule targets."
+    },
+    {
+      "item": "71259e69e35fc05b",
+      "rule": "company:claims/2",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 119,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'guaranteed' states a technical invariant, not a promise of timeline, pricing or availability."
+    },
+    {
+      "item": "7149ac3a45f393a0",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 25,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a UI instruction to the reader that uses 'hover over'."
+    },
+    {
+      "item": "71ae57d222787a7e",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 40,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is a user entity in the response data, not the reader."
+    },
+    {
+      "item": "726dc99a9e891e26",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[14]",
+      "start": 105,
+      "end": 113,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the acting account whose history is searched, distinct from the developer reader."
+    },
+    {
+      "item": "72ef8437e0ba0d31",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[5]",
+      "start": 8,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the end user of a client setting, not the reader."
+    },
+    {
+      "item": "73210c19dfd38a6a",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[206]/li[2]",
+      "start": 89,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the target user identified by email, not the reader."
+    }
+  ]
+}

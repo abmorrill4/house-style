@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6863,
+    "output": 1020,
+    "usd": 0.023926
+  },
+  "answers": [
+    {
+      "item": "3c5036419e072f08",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[225]/li[2]",
+      "start": 171,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten as 'with' or 'using'."
+    },
+    {
+      "item": "3c67be2ee50974db",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[1]",
+      "start": 158,
+      "end": 161,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own changelog prose is covered by the rule and can be rewritten."
+    },
+    {
+      "item": "3cab7e5206645f34",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the sentence and can be deleted."
+    },
+    {
+      "item": "3dc842df2bfaa4b3",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 85,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "3df980ea93eec384",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/messages/get-message-history.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 24,
+      "end": 28,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The 'i.e.' here is a garbled form of 'i.e.' in a parameter description, but it is actually part of a field name (topic names i.e. topic), so it is not the Latin abbreviation in prose use; the text is odd and the intended sense is unclear."
+    },
+    {
+      "item": "3f133c99534d6c3d",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 47,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "3f80ac051c6fea4d",
+      "rule": "google:word-list/244",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[10]",
+      "start": 28,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose and the rule says to use 'for example,'."
+    },
+    {
+      "item": "4009f4a1cc38fa44",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/users/remove-attachment.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' opens the sentence as filler and can be deleted."
+    },
+    {
+      "item": "40c9d4412bf22f33",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/topic-wildcard-mention-not-allowed.htm",
+      "block": "/html/body/p[2]",
+      "start": 124,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in the team's prose refers to a third party and the rule says to address the reader as you."
+    },
+    {
+      "item": "4161e020fbdb9ba3",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/install-client-bindings.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The first heading after h1 is h4, which skips levels 2 and 3."
+    },
+    {
+      "item": "41caf824c3f60176",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[18]/td[5]",
+      "start": 52,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in a parameter description refers to a third party, matching the pattern the rule targets."
+    },
+    {
+      "item": "41ef469e18352e44",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[14]",
+      "start": 199,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' here is a third party whose intent is described, not the reader, and the pattern matches in the team's own prose."
+    },
+    {
+      "item": "41f0977b7b94539a",
+      "rule": "project:glossaryterms",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 213,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'rest' here means 'the remainder', not the REST architecture term in the glossary."
+    },
+    {
+      "item": "426494e4b7067498",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "h4 follows h2 directly, skipping h3."
+    },
+    {
+      "item": "42b92d232d4877be",
+      "rule": "google:periods/21",
+      "file": "Content/errors/realm-deactivated.htm",
+      "block": "/html/body/h3[1]",
+      "start": 248,
+      "end": 249,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged period ends a sentence in a paragraph of text, not a heading, despite the block being labeled as a heading."
+    },
+    {
+      "item": "42cd0b2a5be498fb",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 694,
+      "end": 702,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is a third party in the team's own prose and matches the pattern."
+    },
+    {
+      "item": "4306c5647cf8d6e6",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[5]",
+      "start": 125,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own parameter description can be rewritten as 'using' or 'with'."
+    },
+    {
+      "item": "43afe257e51d2121",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' at the start is filler and can be deleted."
+    }
+  ]
+}

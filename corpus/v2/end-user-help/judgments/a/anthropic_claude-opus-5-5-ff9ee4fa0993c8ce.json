@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5985,
+    "output": 1613,
+    "usd": 0.0562
+  },
+  "answers": [
+    {
+      "item": "6b896a597b2a4086",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[23]",
+      "start": 59,
+      "end": 67,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"The user\" here refers to the reader, who should be addressed as you."
+    },
+    {
+      "item": "76a58c72d2a65dd0",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/user-2fa-using-client-applications-with-two-factor-authenti.htm",
+      "block": "/html/body/p[1]",
+      "start": 84,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"your password\" has nothing to do with the word 'currently'."
+    },
+    {
+      "item": "78349960667f71c6",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/general/activity-viewing-your-activity-stream.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 straight to h4 and skips levels."
+    },
+    {
+      "item": "7c4f3935e6cb8faa",
+      "rule": "google:tone/22",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/p[16]",
+      "start": 190,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends ordinary instructional prose."
+    },
+    {
+      "item": "84a52f27045c0307",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/quota.htm",
+      "block": "/html/body/p[10]",
+      "start": 242,
+      "end": 257,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "\"the total quota\" is not a misspelled glossary term, and the suggested \"sync client\" is unrelated."
+    },
+    {
+      "item": "89bbcff98abd3aad",
+      "rule": "google:word-list/706",
+      "file": "Content/desktop/conflicts.htm",
+      "block": "/html/body/p[7]",
+      "start": 65,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"its name that\" does not contain 'Typically'."
+    },
+    {
+      "item": "8cbd07bde3d60758",
+      "rule": "company:plain-language/1",
+      "file": "Content/desktop/commandline-credential-handling.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 93,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' appears in the team's own prose and could plainly be 'used'."
+    },
+    {
+      "item": "93e967a5a5abf735",
+      "rule": "google:tone/22",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[7]/tbody[1]/tr[3]/td[3]/p[1]",
+      "start": 17,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a descriptive table cell written by the team, not a literal value."
+    },
+    {
+      "item": "999f17332bbf6f4f",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[3]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in a list item and can be deleted."
+    },
+    {
+      "item": "9b47fb799d1650a5",
+      "rule": "company:plain-language/7",
+      "file": "Content/talk/messages-private-replies.htm",
+      "block": "/html/body/p[1]",
+      "start": 189,
+      "end": 198,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used in the team's own instruction and should be 'allowlist'."
+    },
+    {
+      "item": "9bade4ecd1dc782f",
+      "rule": "google:word-list/135",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[15]",
+      "start": 25,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "\"the navigation\" contains no 'right click' or 'double click' wording."
+    },
+    {
+      "item": "9c35d515d3b78339",
+      "rule": "google:word-list/134",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[1]/li[1]/ul[1]/li[1]/p[1]",
+      "start": 8,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text contains no 'click on'."
+    },
+    {
+      "item": "9e0dae62ea4df69f",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 10,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged UI label \"+ New contact\" contains no 'for example'."
+    },
+    {
+      "item": "9f778c9363b66f59",
+      "rule": "google:tone/22",
+      "file": "Content/general/userpreferences-restrict-who-can-see-your-profile-data.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 55,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends ordinary explanatory prose."
+    },
+    {
+      "item": "a073ad74d5e90a43",
+      "rule": "company:plain-language/2",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/p[7]",
+      "start": 14,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"name to a version\" contains no 'in order to'."
+    },
+    {
+      "item": "a1072c87b21b69e5",
+      "rule": "google:word-list/244",
+      "file": "Content/talk/conversations-1-private-one-to-one-conversations.htm",
+      "block": "/html/body/p[1]",
+      "start": 89,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "acc2aa81f231e308",
+      "rule": "structure:LinkText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[7]",
+      "start": 103,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"click here\" does not say where the link goes."
+    },
+    {
+      "item": "adf3f1ced952ac0d",
+      "rule": "google:hyphens/15",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[6]",
+      "start": 134,
+      "end": 148,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "\"upon receiving\" contains no hyphenated -ly adverb."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 2545,
+    "output": 388,
+    "usd": 0.01794
+  },
+  "answers": [
+    {
+      "item": "e68fbed9e4411b97",
+      "rule": "google:word-list/638",
+      "file": "Content/Mobile/log-in-on-a-mobile-device.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses 'Log in' in the team's own wording, which the sign-in rule targets."
+    },
+    {
+      "item": "eb3d2112ce82daac",
+      "rule": "google:word-list/251",
+      "file": "Content/Admin/ConfigureEmail.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 51,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail' appears in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "f6db4e2349b4f867",
+      "rule": "company:plain-language/9",
+      "file": "Content/Admin/Reset_a_password_new.htm",
+      "block": "/html/body/p[6]",
+      "start": 138,
+      "end": 146,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' here means a third party (the person whose password is reset), not the reader, so it can't be rewritten as 'you'."
+    },
+    {
+      "item": "f79672a376dd52fe",
+      "rule": "project:variables",
+      "file": "Content/Resources/Snippets/ProductName.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The snippet types the product name as plain text where the General.ProductName variable should be inserted."
+    },
+    {
+      "item": "f87334e60a8285e9",
+      "rule": "google:word-list/251",
+      "file": "Content/Sites/Edit_A_Site_new.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail address' in the team's prose should be 'email address'."
+    },
+    {
+      "item": "fbb1fe865a470584",
+      "rule": "google:word-list/638",
+      "file": "Content/Admin/back-up-the-database.htm",
+      "block": "/html/body/p[3]",
+      "start": 46,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, which the rule tells writers to avoid."
+    },
+    {
+      "item": "fca4831b9907ebac",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/Customers - Export Customer Records To A File.doc.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail' in the team's instruction text should be 'email'."
+    }
+  ]
+}

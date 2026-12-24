@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7014,
+    "output": 1431,
+    "usd": 0.056676
+  },
+  "answers": [
+    {
+      "item": "bc208ea186d5e65b",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[14]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "bd1e8dd77d0c4f02",
+      "rule": "google:word-list/39",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[1]",
+      "start": 19,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own descriptive prose."
+    },
+    {
+      "item": "bd2a993f85813fe5",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[33]",
+      "start": 102,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "This is a generic example.com URL pattern with placeholders, not a brand-specific address that should be a variable."
+    },
+    {
+      "item": "bd336a7dfaea0910",
+      "rule": "google:word-list/706",
+      "file": "Content/general/user-2fa.htm",
+      "block": "/html/body/p[1]",
+      "start": 260,
+      "end": 269,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' opens a sentence in the team's own prose, matching the rule's example."
+    },
+    {
+      "item": "bdeb6d1d32aaf6d1",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "be2b78cdce1fadc2",
+      "rule": "google:headings/32",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses an -ing form followed by 'a', like the rule's example."
+    },
+    {
+      "item": "bf1547738e110e28",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 22,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used inline in a procedure step, as in the rule's example."
+    },
+    {
+      "item": "bf1e58655ae244f0",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-compose-messages.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "c001f0ccd8cdd3d5",
+      "rule": "company:plain-language/1",
+      "file": "Content/groupware/mail-dashboard-integration.htm",
+      "block": "/html/body/p[3]",
+      "start": 14,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' appears in the team's own prose where 'use' fits."
+    },
+    {
+      "item": "c0b2272178cc14f4",
+      "rule": "google:ui-elements/54",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[15]",
+      "start": 60,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle the' describes the user action instead of stating it directly."
+    },
+    {
+      "item": "c0eb1eddb0165a78",
+      "rule": "google:word-list/561",
+      "file": "Content/desktop/autoupdate-basic-workflow.htm",
+      "block": "/html/body/p[5]",
+      "start": 220,
+      "end": 226,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'pop-up' is the team's own wording for an update dialog."
+    },
+    {
+      "item": "c13f6e2ef5a1c024",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/p[3]",
+      "start": 177,
+      "end": 185,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The reader here is an administrator, and 'the user' means the third-party end user, not the reader."
+    },
+    {
+      "item": "c15ac8e4705a4a84",
+      "rule": "company:plain-language/2",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' appears in the team's own instruction text."
+    },
+    {
+      "item": "c16d27a3a5fefae1",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in a procedure step."
+    },
+    {
+      "item": "c1b593d4a68b30a8",
+      "rule": "google:word-list/207",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 28,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is the team's own wording, not a quoted label."
+    },
+    {
+      "item": "c1bce1dc287d2040",
+      "rule": "company:plain-language/5",
+      "file": "Content/files/encrypting-files-sharing-encrypted-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 401,
+      "end": 409,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'Please' is inside a quoted warning banner that must match the product."
+    },
+    {
+      "item": "c1c475cca612632d",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[16]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader of this end-user help topic, who should be addressed as you."
+    },
+    {
+      "item": "c24f08155b5779eb",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[4]/li[3]/p[1]",
+      "start": 6,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it in the team's list text."
+    }
+  ]
+}

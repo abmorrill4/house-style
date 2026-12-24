@@ -1,0 +1,33 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1546,
+    "output": 228,
+    "usd": 0.010744
+  },
+  "answers": [
+    {
+      "item": "e97bf6f7b44cd887",
+      "rule": "google:word-list/771",
+      "file": "Content/reference/ui-label-reference.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "In a UI label reference table, 'Kill session' is the product's on-screen label and must match it; the next cell already describes it in the team's own words."
+    },
+    {
+      "item": "ebbd1744093ea697",
+      "rule": "project:terminology/12",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 113,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'again' has nothing to do with 'SAML2', so the rule does not apply."
+    }
+  ]
+}

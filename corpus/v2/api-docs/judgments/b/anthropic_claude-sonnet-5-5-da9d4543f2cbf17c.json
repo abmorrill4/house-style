@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6419,
+    "output": 905,
+    "usd": 0.021888
+  },
+  "answers": [
+    {
+      "item": "ef0c3705f31ca224",
+      "rule": "google:word-list/456",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 66,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The text/markdown media type is a literal value that must stay lowercase."
+    },
+    {
+      "item": "f0fed7b3288803a5",
+      "rule": "google:tone/22",
+      "file": "Content/getting-started/install-client-bindings.htm",
+      "block": "/html/body/p[7]",
+      "start": 20,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in 'No download required!' is the kind the rule says to avoid."
+    },
+    {
+      "item": "f1915eff672fa6cb",
+      "rule": "google:word-list/758",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 154,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used where 'want' works, so the word-list rule applies."
+    },
+    {
+      "item": "f1af17a68c74794c",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/navigation-views/get-navigation-views.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 36,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "API reference describing a user's data, not addressing the reader; 'you' would be wrong here."
+    },
+    {
+      "item": "f1c052652b43b50b",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 22,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'message(s)' is the parenthetical plural the rule prohibits."
+    },
+    {
+      "item": "f2ddb502e9f86cbf",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[18]",
+      "start": 157,
+      "end": 165,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Refers to an app's end user, a third party, so addressing the reader as 'you' would be wrong."
+    },
+    {
+      "item": "f309a7e1a9939e8b",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[235]/li[1]",
+      "start": 126,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in team prose, so the rule applies."
+    },
+    {
+      "item": "f3b4ffe985d7d834",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[3]",
+      "start": 152,
+      "end": 160,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Describes a third-party user logging in, not the reader."
+    },
+    {
+      "item": "f3c73af50ad93aad",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[14]",
+      "start": 147,
+      "end": 155,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Refers to the app's user editing a setting, not the reader."
+    },
+    {
+      "item": "f561f5d53b064cbb",
+      "rule": "google:word-list/469",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[17]/li[1]",
+      "start": 61,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'MIME type' is used for the media type in the team's prose, so the rule applies."
+    },
+    {
+      "item": "f56dcec2926298d3",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 258,
+      "end": 261,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in team prose, so the rule applies."
+    },
+    {
+      "item": "f571f20f2404a2ac",
+      "rule": "google:format-examples/6",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[3]/td[3]",
+      "start": 151,
+      "end": 164,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The '; for example' construction is what the rule bans."
+    },
+    {
+      "item": "f5cd1032e1439a35",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[1]",
+      "start": 247,
+      "end": 256,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used as time-relative wording that the rule bans."
+    },
+    {
+      "item": "f6be7e4bc59e97df",
+      "rule": "google:word-list/727",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 143,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in team prose, so the rule applies."
+    },
+    {
+      "item": "f6dd15b31bb2974a",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[26]/td[5]",
+      "start": 22,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Describes a setting chosen by the app's user, not the reader."
+    },
+    {
+      "item": "f6ea30a2f4582c90",
+      "rule": "google:hyphens/15",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 39,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'widely-accepted' is an -ly adverb with a hyphen, which the rule flags."
+    },
+    {
+      "item": "f7827008bdae5d7e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[188]/li[1]",
+      "start": 141,
+      "end": 149,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Refers to the app's user being shown an alert, not the reader."
+    },
+    {
+      "item": "f798c329930287d9",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[69]/td[5]",
+      "start": 36,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "Refers to the app's user in a setting description, not the reader."
+    }
+  ]
+}

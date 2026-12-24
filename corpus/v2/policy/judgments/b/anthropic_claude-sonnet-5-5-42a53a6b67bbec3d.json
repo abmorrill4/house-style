@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7137,
+    "output": 951,
+    "usd": 0.023784
+  },
+  "answers": [
+    {
+      "item": "a546382fca50b1c7",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[66]",
+      "start": 133,
+      "end": 144,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text (45 CFR 164.504) reproduced verbatim; the team can't reword it."
+    },
+    {
+      "item": "a59bf7e3f917e3f3",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[19]",
+      "start": 190,
+      "end": 201,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.105."
+    },
+    {
+      "item": "a6360eb56d8904c6",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[16]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading ending with a period, though it reproduces regulation text; the rule on headings applies to the team's headings, and this is regulatory heading text quoted verbatim."
+    },
+    {
+      "item": "a640a9980834085a",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[14]",
+      "start": 57,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "Name of a statute (Indian Health Care Improvement Act) in a verbatim regulation."
+    },
+    {
+      "item": "a66bdd4a7d62e0da",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[6]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory paragraph label that has been rendered as a heading."
+    },
+    {
+      "item": "a69b84b325632bed",
+      "rule": "google:hyphens/15",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[70]/td[2]",
+      "start": 7,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Control title from NIST catalog (Accept Externally-Proofed Identities), quoted text/name; the rule is about -ly adverb hyphens, and this is a fixed title."
+    },
+    {
+      "item": "a70808fbf9b5e42b",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-400-applicability.htm",
+      "block": "/html/body/p[1]",
+      "start": 33,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text using 'shall'."
+    },
+    {
+      "item": "a70bd8c54e2a92b7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[4]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory paragraph title reproduced verbatim from the CFR."
+    },
+    {
+      "item": "a80c0dc3b63153cd",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/p[7]",
+      "start": 68,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "a8471cae7b57078e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[7]",
+      "start": 10,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR paragraph title with period."
+    },
+    {
+      "item": "a8781a6d5d8977f8",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[8]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR paragraph heading."
+    },
+    {
+      "item": "a9494dbb86ed907c",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 257,
+      "end": 261,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "a95bf08f16163c68",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h4[5]",
+      "start": 68,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR paragraph heading."
+    },
+    {
+      "item": "a9706aed3c8a02dd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[6]",
+      "start": 198,
+      "end": 209,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "a99b8b4000fc4384",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[49]/li[1]",
+      "start": 24,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment objective text."
+    },
+    {
+      "item": "a9ae622bd55c382a",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[46]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim Federal Register citation date."
+    },
+    {
+      "item": "a9cb28e086328e13",
+      "rule": "google:word-list/690",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/p[2]",
+      "start": 40,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "a9cde3497096f37a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[9]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR paragraph heading."
+    }
+  ]
+}

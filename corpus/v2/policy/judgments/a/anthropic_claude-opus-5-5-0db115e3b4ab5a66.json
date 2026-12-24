@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7333,
+    "output": 1450,
+    "usd": 0.058332
+  },
+  "answers": [
+    {
+      "item": "7457fa2c49af24fc",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h5[4]",
+      "start": 9,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a paragraph designation quoted verbatim from the HIPAA regulation, so the team cannot reword it."
+    },
+    {
+      "item": "745a4afa4331b794",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/dl[1]/dd[1]/p[1]",
+      "start": 99,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This definition is quoted verbatim from 45 CFR 164.103."
+    },
+    {
+      "item": "748f8dbc05d228c4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[11]",
+      "start": 22,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulatory text reproduced verbatim from 45 CFR 164.526."
+    },
+    {
+      "item": "74a7455379009245",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h2[1]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the verbatim title of the standard in 45 CFR 164.310."
+    },
+    {
+      "item": "74c34799b732cfed",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[16]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is NIST SP 800-53 assessment text reproduced verbatim."
+    },
+    {
+      "item": "74e4098231ea5136",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[43]",
+      "start": 21,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged phrase sits in the verbatim regulatory sentence, not in the added team note."
+    },
+    {
+      "item": "75033c30c225879d",
+      "rule": "google:word-list/244",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[153]",
+      "start": 285,
+      "end": 289,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The parenthetical is part of the regulation's verbatim wording in 45 CFR 164.512."
+    },
+    {
+      "item": "75c69f19eb02dfac",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[19]",
+      "start": 16,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is quoted verbatim from 45 CFR 164.512."
+    },
+    {
+      "item": "75cb5603155e7f2b",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/p[2]",
+      "start": 233,
+      "end": 243,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text reproduced verbatim."
+    },
+    {
+      "item": "75eda4ad73af4ec7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[1]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulatory text reproduced verbatim from 45 CFR 164.512."
+    },
+    {
+      "item": "75eee76ddf3cde50",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[40]",
+      "start": 132,
+      "end": 133,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The quotation marks are part of the regulation's verbatim text in 45 CFR 164.508."
+    },
+    {
+      "item": "764a465e82b7da2d",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[1]",
+      "start": 16,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.404."
+    },
+    {
+      "item": "76679c51efd7c491",
+      "rule": "google:word-list/377",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[8]",
+      "start": 227,
+      "end": 231,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text reproduced verbatim."
+    },
+    {
+      "item": "772a3fd78b806b78",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[33]",
+      "start": 176,
+      "end": 187,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The paragraph is quoted verbatim from 45 CFR 164.502."
+    },
+    {
+      "item": "773e3f429bed935c",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[3]",
+      "start": 54,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the regulation's own mandatory wording, quoted verbatim from 45 CFR 164.410."
+    },
+    {
+      "item": "77515a60324e592f",
+      "rule": "google:word-list/631",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[14]/td[3]",
+      "start": 54,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The table cell quotes the text of 45 CFR 164.410(b) word for word."
+    },
+    {
+      "item": "785bc0037ee5df1b",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[173]",
+      "start": 150,
+      "end": 154,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "U.S.C. is part of a legal citation within quoted regulatory text, not the team's own use of U.S."
+    },
+    {
+      "item": "78876a157f262e99",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[2]",
+      "start": 601,
+      "end": 605,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The note is the NIST SP 800-53 discussion text reproduced verbatim."
+    }
+  ]
+}

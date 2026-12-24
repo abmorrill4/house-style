@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7468,
+    "output": 1312,
+    "usd": 0.056112
+  },
+  "answers": [
+    {
+      "item": "1d21d009f7ea76e6",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 899,
+      "end": 903,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the NIST SP 800-53 control discussion reproduced word for word, so the team cannot reword it."
+    },
+    {
+      "item": "1d62cd37f164195d",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[98]",
+      "start": 14,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the HIPAA regulation at 45 CFR 164.512."
+    },
+    {
+      "item": "1d809f0872dd9127",
+      "rule": "google:periods/21",
+      "file": "Content/audit/160-312-secretarial-action-regarding-complaints-and-compliance-reviews.htm",
+      "block": "/html/body/h2[2]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a paragraph heading from the regulation, reproduced verbatim with its period."
+    },
+    {
+      "item": "1d8a5329fb926f05",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[20]/li[1]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The item is an assessment object reproduced verbatim from the NIST standard."
+    },
+    {
+      "item": "1d9bf2e1fef5d0b6",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[57]",
+      "start": 163,
+      "end": 174,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the HIPAA regulation at 45 CFR 164.520."
+    },
+    {
+      "item": "1dbaefe68c0e9d29",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[9]/li[1]",
+      "start": 85,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The item is an assessment object reproduced verbatim from the NIST standard."
+    },
+    {
+      "item": "1dd840c4f5f833e1",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[11]",
+      "start": 96,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a statutory citation (U.S.C.) inside verbatim regulatory text."
+    },
+    {
+      "item": "1dfb64be5620e399",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[40]",
+      "start": 159,
+      "end": 160,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotation mark sits in verbatim regulatory text from 45 CFR 164.508."
+    },
+    {
+      "item": "1e59c9e71ab1b754",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[2]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The period belongs to the regulation's own paragraph heading, which is reproduced verbatim."
+    },
+    {
+      "item": "1e8f9622261b682f",
+      "rule": "google:word-list/727",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 762,
+      "end": 765,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "1e8ff26274f56f14",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 639,
+      "end": 647,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "1eba9bb687e869f4",
+      "rule": "google:slashes/8",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[4]",
+      "start": 18,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's implementation specification title, reproduced verbatim."
+    },
+    {
+      "item": "1f0e4e390fd3d821",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[68]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the Federal Register source citation, reproduced verbatim from the regulation."
+    },
+    {
+      "item": "2019678384773758",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[8]",
+      "start": 77,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The period belongs to the regulation's own paragraph heading, which is reproduced verbatim."
+    },
+    {
+      "item": "2076be14d2c3c257",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[8]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The period belongs to the regulation's own implementation specification heading, which is reproduced verbatim."
+    },
+    {
+      "item": "20abc838eb7718f2",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[42]/li[3]",
+      "start": 50,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The item is an assessment object reproduced verbatim from the NIST standard."
+    },
+    {
+      "item": "20bf993a8ac98c3b",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[15]",
+      "start": 98,
+      "end": 109,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the HIPAA regulation at 45 CFR 164.105."
+    },
+    {
+      "item": "20cada6bcfafd7ab",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 101,
+      "end": 102,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotation mark sits in the verbatim regulatory definition from 45 CFR 160.103."
+    }
+  ]
+}

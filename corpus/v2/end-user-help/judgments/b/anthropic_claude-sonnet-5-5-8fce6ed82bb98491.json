@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6234,
+    "output": 886,
+    "usd": 0.021328
+  },
+  "answers": [
+    {
+      "item": "69f406e51c586aaf",
+      "rule": "google:hyphens/30",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 14,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "En dash between digits in a step range, which the rule says should be a hyphen."
+    },
+    {
+      "item": "6a48f4f17c619e0e",
+      "rule": "google:word-list/203",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[7]",
+      "start": 92,
+      "end": 99,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "6a9237652255b26b",
+      "rule": "google:word-list/285",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is in the team's own prose and should be 'file system'."
+    },
+    {
+      "item": "6adb5f28d39500eb",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/contacts-organize-your-contacts-with-contact-groups.htm",
+      "block": "/html/body/p[3]",
+      "start": 61,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler that can be deleted."
+    },
+    {
+      "item": "6b9ef0eba7c42f66",
+      "rule": "google:word-list/45",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 56,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' in the team's own prose should be 'Android-powered device' per the rule."
+    },
+    {
+      "item": "6c0593a46ca75a10",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/p[1]",
+      "start": 54,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own heading-like text, so the rule applies."
+    },
+    {
+      "item": "6d2c4839f99d12f0",
+      "rule": "google:procedures/20",
+      "file": "Content/files/access-webdav-accessing-files-using-linux.htm",
+      "block": "/html/body/ol[1]/li[9]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Step begins with '(Optional)', which the rule says to replace with 'Optional:'."
+    },
+    {
+      "item": "6d9c06ce0da0f7a7",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on Filters' matches the rule 'click on'."
+    },
+    {
+      "item": "6f18d29800db29fd",
+      "rule": "google:word-list/685",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[45]",
+      "start": 62,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3rd-party' is in the team's own prose and should be 'third-party'."
+    },
+    {
+      "item": "6f32c88a6c803bd8",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "6f4ce35fcbd5cc1e",
+      "rule": "google:headings/32",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Joining a call' matches the -ing pattern."
+    },
+    {
+      "item": "701dd7ec38741826",
+      "rule": "google:word-list/260",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[11]",
+      "start": 17,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in the team's prose should be 'lets you'."
+    },
+    {
+      "item": "708183a099a526e1",
+      "rule": "google:word-list/134",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 279,
+      "end": 287,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on the label' matches the rule 'click on'."
+    },
+    {
+      "item": "7160ceab1bd27add",
+      "rule": "project:variables",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 21,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name is in a file path, a literal that must match the real directory name, so a variable is not appropriate."
+    },
+    {
+      "item": "71cd2c214a7ea0cc",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[32]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "72b9d321c1b1722e",
+      "rule": "google:word-list/244",
+      "file": "Content/files/access-webdav-official-acme-hub-desktop-and-mobile-clients.htm",
+      "block": "/html/body/p[3]",
+      "start": 127,
+      "end": 131,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose and should be 'for example'."
+    },
+    {
+      "item": "72dc59c28323c1fa",
+      "rule": "google:headings/32",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Setting your preferences' matches the -ing pattern."
+    },
+    {
+      "item": "73392e166bcfbc48",
+      "rule": "google:word-list/244",
+      "file": "Content/general/activity-viewing-your-activity-stream.htm",
+      "block": "/html/body/p[4]",
+      "start": 95,
+      "end": 99,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose, so the rule applies."
+    }
+  ]
+}

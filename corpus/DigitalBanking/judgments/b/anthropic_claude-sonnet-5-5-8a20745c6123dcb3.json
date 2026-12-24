@@ -1,0 +1,33 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 1583,
+    "output": 158,
+    "usd": 0.004746
+  },
+  "answers": [
+    {
+      "item": "f6cde5d1850e6914",
+      "rule": "company:plain-language/7",
+      "file": "Content/positive-pay/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 52,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own instruction text uses 'Whitelist' as a verb, which is the term the inclusive-language rule bans; it is not a UI label, quote or literal."
+    },
+    {
+      "item": "f8edf0c3ef41e63a",
+      "rule": "company:terminology/9",
+      "file": "Content/admin/review-feature-setting-history.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 39,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose writes 'SAML2' without the version, which is exactly what the rule says to change to 'SAML 2.0'."
+    }
+  ]
+}

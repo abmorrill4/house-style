@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7812,
+    "output": 1322,
+    "usd": 0.057688
+  },
+  "answers": [
+    {
+      "item": "b6f7dc5dc3b33d73",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[2]",
+      "start": 385,
+      "end": 396,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is verbatim HIPAA regulation text (45 CFR 164.501), not the team's own wording."
+    },
+    {
+      "item": "b708192dde8bbd0c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[10]",
+      "start": 263,
+      "end": 274,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flag falls in reproduced regulation text (45 CFR 164.506), which the team cannot reword."
+    },
+    {
+      "item": "b73f02f4386493c0",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[66]",
+      "start": 161,
+      "end": 172,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care clearinghouse' is quoted regulation language; the added team sentence does not change that."
+    },
+    {
+      "item": "b773aaca926abf56",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[16]",
+      "start": 342,
+      "end": 353,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text of 45 CFR 164.510."
+    },
+    {
+      "item": "b86632f906ab4a5d",
+      "rule": "google:slashes/8",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/ul[4]/li[3]",
+      "start": 25,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is reproduced NIST SP 800-53 assessment text, a standard the team cannot reword."
+    },
+    {
+      "item": "b87d402638a14e78",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[12]",
+      "start": 79,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a regulation paragraph heading reproduced verbatim, period included."
+    },
+    {
+      "item": "b89756b042003d2a",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-28-protection-of-information-at-rest.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST SP 800-53 text."
+    },
+    {
+      "item": "b8ad377c6b50cf42",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[1]",
+      "start": 22,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "b919d454ff6f8d36",
+      "rule": "google:slashes/8",
+      "file": "Content/security/appendix-a-to-subpart-c-security-standards-matrix.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[3]",
+      "start": 14,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The cell reproduces the HIPAA security standards matrix verbatim."
+    },
+    {
+      "item": "b942a1505157c224",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[4]",
+      "start": 22,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "b949124e84981f93",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[5]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "b96ab37c68d78dc3",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[3]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged text is regulation text from 45 CFR 160.404, which the team cannot reword."
+    },
+    {
+      "item": "b980d3229e31cab5",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h3[1]",
+      "start": 63,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "b991ca48caa7f7f5",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[9]/p[5]",
+      "start": 190,
+      "end": 201,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulation definition text."
+    },
+    {
+      "item": "b9d3b42d6e303e81",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[12]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "b9d6248ff9620b58",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/h3[2]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading itself is verbatim regulation text."
+    },
+    {
+      "item": "ba3e9345db9088e9",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/h2[5]",
+      "start": 15,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulation paragraph heading."
+    },
+    {
+      "item": "ba51788ebf03e91b",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[2]",
+      "start": 124,
+      "end": 125,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is reproduced NIST SP 800-53 discussion text."
+    }
+  ]
+}

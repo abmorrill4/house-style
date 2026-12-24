@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7633,
+    "output": 1061,
+    "usd": 0.025876
+  },
+  "answers": [
+    {
+      "item": "b325eea2a65f5c6f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[8]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is reproduced verbatim from the HIPAA regulation text, so its punctuation is not the team's to change."
+    },
+    {
+      "item": "b36c531a78840062",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 169,
+      "end": 173,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The NIST SP 800-53 control discussion is quoted standard text, not the team's own wording."
+    },
+    {
+      "item": "b37a2b09b4b16a11",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[11]",
+      "start": 673,
+      "end": 677,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The NIST control text is reproduced from the standard, so the team does not reword its 'e.g.'."
+    },
+    {
+      "item": "b38ebb043c373694",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[2]",
+      "start": 91,
+      "end": 95,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a legal citation (United States Code) in regulation text, not the country abbreviation."
+    },
+    {
+      "item": "b3bf2811564ea91b",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[20]",
+      "start": 69,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation text is reproduced verbatim, so its wording is not the team's to change."
+    },
+    {
+      "item": "b3e0602588e0faef",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[40]",
+      "start": 161,
+      "end": 162,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes belong to the quoted regulation text."
+    },
+    {
+      "item": "b470be1d336de83a",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/system-and-communications-protection-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[24]/td[2]",
+      "start": 15,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This table cell is a NIST control enhancement title, which must match the standard's wording; the spaced dash is part of the source title."
+    },
+    {
+      "item": "b4c8e745e01d155c",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 182,
+      "end": 193,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation text is reproduced verbatim, so its 'health care' is not the team's wording."
+    },
+    {
+      "item": "b4d4875b0ee9a36d",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[17]",
+      "start": 49,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading comes from the regulation text and is reproduced as published, so its trailing period is not the team's to remove."
+    },
+    {
+      "item": "b506e990f281841c",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[14]",
+      "start": 258,
+      "end": 262,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The NIST control text is quoted standard material, not the team's own wording."
+    },
+    {
+      "item": "b5ceaafb572c6e01",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[18]",
+      "start": 201,
+      "end": 212,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation text is reproduced verbatim, so its wording stays as published."
+    },
+    {
+      "item": "b5e5af456b8322cd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[12]",
+      "start": 103,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation text is reproduced verbatim, so its wording stays as published."
+    },
+    {
+      "item": "b6050ec363648d57",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h4[4]",
+      "start": 19,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation heading is reproduced verbatim, so its wording stays as published."
+    },
+    {
+      "item": "b6111828e2dcf698",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[8]",
+      "start": 84,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation, including its final period."
+    },
+    {
+      "item": "b615e03aba4f2358",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[15]",
+      "start": 285,
+      "end": 296,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The regulation text is reproduced verbatim, so its wording stays as published."
+    },
+    {
+      "item": "b64c44f43a813dbb",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[14]",
+      "start": 129,
+      "end": 130,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes belong to the regulation text, which is reproduced as published."
+    },
+    {
+      "item": "b6622cd51a458af6",
+      "rule": "google:word-list/435",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[2]",
+      "start": 298,
+      "end": 308,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The NIST control text is reproduced from the standard, so 'life cycle' stays as published."
+    },
+    {
+      "item": "b6f33f3feaba5a76",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item is reproduced NIST control text, so the team does not reword its 'and/or'."
+    }
+  ]
+}

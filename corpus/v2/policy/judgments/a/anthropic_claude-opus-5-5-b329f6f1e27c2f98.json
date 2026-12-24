@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7452,
+    "output": 1272,
+    "usd": 0.055248
+  },
+  "answers": [
+    {
+      "item": "8d947a601be58fca",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[9]",
+      "start": 40,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced word for word from the HIPAA regulation, 45 CFR 164.530."
+    },
+    {
+      "item": "8d9b031fe11a6873",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes are part of regulation text quoted verbatim from 45 CFR 164.105."
+    },
+    {
+      "item": "8db96e0123391906",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[1]",
+      "start": 272,
+      "end": 280,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim parameter text of NIST SP 800-53 control SC-12."
+    },
+    {
+      "item": "8dd1a0feee8aa14d",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[9]",
+      "start": 95,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Shall' appears in verbatim regulation text from 45 CFR 164.404."
+    },
+    {
+      "item": "8e1b8b4ef883ff67",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[6]",
+      "start": 206,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care component' is quoted regulatory text and a defined legal term."
+    },
+    {
+      "item": "8e4e321191111c37",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[2]",
+      "start": 142,
+      "end": 153,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged phrase is in the quoted regulation sentence, not in the team's added sentence."
+    },
+    {
+      "item": "8e5c039b8fda7be4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[10]/p[4]",
+      "start": 7,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase is in the verbatim regulatory definition text."
+    },
+    {
+      "item": "8e61959935173103",
+      "rule": "google:pluralization/18",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[1]",
+      "start": 171,
+      "end": 183,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Component(s)' is in verbatim text from 45 CFR 164.105."
+    },
+    {
+      "item": "8e65193f5950614f",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 218,
+      "end": 225,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register source citation is reproduced verbatim from the CFR."
+    },
+    {
+      "item": "8eb8f1001f6d7999",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[5]",
+      "start": 94,
+      "end": 95,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation paragraph text."
+    },
+    {
+      "item": "8ebc16f24fdb21e4",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[6]",
+      "start": 94,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged phrase is in the quoted regulation sentence, not in the team's added sentence."
+    },
+    {
+      "item": "8ebe3c8bcc69cc6c",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/p[3]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is in the verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "8ef99ebd921e5f13",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[16]",
+      "start": 216,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'i.e.' appears in the verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "8f30b4fc2e0f63fd",
+      "rule": "google:dashes/3",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/h3[8]",
+      "start": 33,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The spaced em dash is part of the official NIST control enhancement title."
+    },
+    {
+      "item": "8f6952fb631441d9",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[3]",
+      "start": 55,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation paragraph text."
+    },
+    {
+      "item": "8f6d8c0f29757482",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[3]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation paragraph text."
+    },
+    {
+      "item": "8fd7574777b9e738",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[23]",
+      "start": 76,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase is in the verbatim regulatory definition text."
+    },
+    {
+      "item": "900cdb5b938f7536",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[4]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulation paragraph text."
+    }
+  ]
+}

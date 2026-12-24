@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6708,
+    "output": 1611,
+    "usd": 0.059052
+  },
+  "answers": [
+    {
+      "item": "85a454023bddce43",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[4]/li[1]/p[1]",
+      "start": 6,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's list item uses a spaced em dash, which the rule says to close up."
+    },
+    {
+      "item": "868e82a75d701094",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[40]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "871fd0083e05cbd1",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing form followed by 'a', matching the example pattern."
+    },
+    {
+      "item": "8769241584047906",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[21]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "877a78617e823e25",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in the team's instructions should be 'Click'."
+    },
+    {
+      "item": "87d43864d660e6ab",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/talk/messages-setting-reminder-on-messages.htm",
+      "block": "/html/body/p[1]",
+      "start": 120,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' is used for the pointer action that the rule replaces with 'point to'."
+    },
+    {
+      "item": "88640b1b829d6728",
+      "rule": "google:headings/32",
+      "file": "Content/files/access-webgui-navigating-your-files.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with the -ing form 'Navigating' followed by 'your'."
+    },
+    {
+      "item": "88e58464878cd99c",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/call-recording.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 17,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's instruction should be 'click'."
+    },
+    {
+      "item": "8a15bdaa247956e9",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in the procedure step should be 'Click'."
+    },
+    {
+      "item": "8a3491ab17b7f54d",
+      "rule": "company:plain-language/9",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/p[8]",
+      "start": 82,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The text refers to the reader as 'the user' instead of 'you'."
+    },
+    {
+      "item": "8a41b167c3edbc20",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 238,
+      "end": 239,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the team's instructional sentence."
+    },
+    {
+      "item": "8a46dad5eeb90d4f",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/groupware/mail-outbox.htm",
+      "block": "/html/body/p[2]",
+      "start": 69,
+      "end": 82,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' refers to the user scheduling a later send time, not to product plans."
+    },
+    {
+      "item": "8adfe8ca22a3a235",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-availability-working-hours.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "8e33ad037dddaedb",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/p[3]",
+      "start": 93,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose and should be reworded."
+    },
+    {
+      "item": "8e633d385ed12dc9",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[1]",
+      "start": 187,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's instruction should be 'click'."
+    },
+    {
+      "item": "8eb65f8ee6a0b076",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-message-actions.htm",
+      "block": "/html/body/p[2]",
+      "start": 60,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is one of the listed filler words and appears in the team's own prose."
+    },
+    {
+      "item": "8ed958bf1aa050da",
+      "rule": "company:claims/3",
+      "file": "Content/files/encrypting-files.htm",
+      "block": "/html/body/p[2]",
+      "start": 128,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'seamless' is a listed promise word used as a claim about the product."
+    },
+    {
+      "item": "8fa3f249e952cf1e",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 115,
+      "end": 155,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "This is an illustrative example.com placeholder showing the URL format, not a real company URL that would be a variable."
+    }
+  ]
+}

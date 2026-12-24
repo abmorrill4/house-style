@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6370,
+    "output": 1930,
+    "usd": 0.06408
+  },
+  "answers": [
+    {
+      "item": "1ff56761a49886eb",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"Link\" does not say where the link goes."
+    },
+    {
+      "item": "21ee3b650ca4fe5a",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]",
+      "start": 7,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "These are dimensions written with a spaced × instead of a lowercase x with no spaces."
+    },
+    {
+      "item": "237763d13501e94d",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 50,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Run the following command\" is the exact phrasing the rule asks writers to replace with what the command does."
+    },
+    {
+      "item": "244adaf1515b2e16",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[16]",
+      "start": 34,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module IO Board\" is a product name."
+    },
+    {
+      "item": "2458223f07dbf5b3",
+      "rule": "project:variables",
+      "file": "Content/power-on/recommended-power-supplies.htm",
+      "block": "/html/body/p[1]",
+      "start": 95,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The flagged text is the product name, which the rule says to insert as a variable."
+    },
+    {
+      "item": "26304050a4c3373c",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/h2[3]",
+      "start": 53,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Lumora Compute Module IO Board\" is a product name."
+    },
+    {
+      "item": "2713c04014336d16",
+      "rule": "google:word-list/20",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[5]",
+      "start": 80,
+      "end": 92,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the team's own prose, and \"account name\" should be \"username\"."
+    },
+    {
+      "item": "2c5cc3a02c8fc81a",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 8,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"IO board\" refers to the product's IO Board name."
+    },
+    {
+      "item": "2d4bca02a017210c",
+      "rule": "google:dates-times/31",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[2]",
+      "start": 11,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A full date sits mid-sentence and is followed directly by lowercase text, which is the case the rule targets."
+    },
+    {
+      "item": "350bc57856c30c2b",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 39,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"IO board\" refers to the CM5 IO Board product name."
+    },
+    {
+      "item": "35d94ce4bf3b1a5a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[13]",
+      "start": 210,
+      "end": 219,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "\"currently\" describes what the channels are broadcasting live, not the state of the product or the documentation."
+    },
+    {
+      "item": "35df74050397f4ec",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 71,
+      "end": 73,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"IO Board (CM5IO)\" is a product name."
+    },
+    {
+      "item": "390c7bf5f8efe4c3",
+      "rule": "google:word-list/260",
+      "file": "Content/overview/smart-display-module-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 87,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"enables you to\" should be \"lets you\"."
+    },
+    {
+      "item": "415494a0c5a8e748",
+      "rule": "google:headings/32",
+      "file": "Content/cabling/wire-an-external-trigger.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing verb form."
+    },
+    {
+      "item": "421efb7251a4277d",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/maintenance/touch-display-2-troubleshooting.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 124,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"properly\" is the subjective wording the rule lists."
+    },
+    {
+      "item": "4364465217dde8c0",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[4]/li[2]",
+      "start": 28,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module IO Board\" is a product name."
+    },
+    {
+      "item": "47de6d024822b649",
+      "rule": "company:plain-language/3",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[2]",
+      "start": 26,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"prior to\" here can be replaced by \"before\"."
+    },
+    {
+      "item": "4bedd6c96f0f6ee1",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[3]/li[1]",
+      "start": 74,
+      "end": 76,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Lumora Compute Module IO Board\" is a product name."
+    }
+  ]
+}

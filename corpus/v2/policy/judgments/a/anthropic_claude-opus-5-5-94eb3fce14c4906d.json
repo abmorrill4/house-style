@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 8030,
+    "output": 929,
+    "usd": 0.0507
+  },
+  "answers": [
+    {
+      "item": "0d5a3ddb88f8da72",
+      "rule": "company:plain-language/5",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 637,
+      "end": 644,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is NIST SP 800-53 control discussion reproduced verbatim, not the team's own wording."
+    },
+    {
+      "item": "0d7435f9930994ba",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[5]",
+      "start": 21,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is part of the HIPAA regulation text reproduced verbatim."
+    },
+    {
+      "item": "0deee58b48fa72ab",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[8]",
+      "start": 321,
+      "end": 330,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is NIST SP 800-53 control discussion quoted verbatim."
+    },
+    {
+      "item": "0df47b47859f577c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[6]",
+      "start": 70,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is HIPAA regulation text quoted verbatim."
+    },
+    {
+      "item": "0e36cd819e334f13",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/h2[4]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "0e3baa0a6b103a06",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[4]",
+      "start": 95,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "0e82a87e48c4fc91",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[19]",
+      "start": 21,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "0edf74844755c3e9",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[90]",
+      "start": 189,
+      "end": 200,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is HIPAA regulation text quoted verbatim."
+    },
+    {
+      "item": "0f3db96995175ff1",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[2]",
+      "start": 12,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "0f9413ef529bfaa3",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[10]",
+      "start": 122,
+      "end": 130,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "0fac288b45a3d62a",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[48]",
+      "start": 180,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is HIPAA regulation text quoted verbatim."
+    },
+    {
+      "item": "102e2b56b755e726",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[1]",
+      "start": 19,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "106d15bbf606f7d3",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[19]/li[2]",
+      "start": 38,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The item is from the NIST assessment procedure, reproduced verbatim."
+    },
+    {
+      "item": "10cb7e558b981c2a",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[154]",
+      "start": 183,
+      "end": 187,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "U.S.C. is a legal citation inside quoted regulation text."
+    },
+    {
+      "item": "110629b424871b30",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[1]/dd[2]/p[2]",
+      "start": 7,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "U.S.C. is a legal citation inside quoted regulation text."
+    },
+    {
+      "item": "110c99b7205e7662",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 513,
+      "end": 521,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted NIST discussion describing a third party, not addressing the reader."
+    },
+    {
+      "item": "116ce5ad34f0d31c",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[6]",
+      "start": 20,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced verbatim."
+    },
+    {
+      "item": "12393b6400311955",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/p[49]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a Federal Register citation in quoted regulation text."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7542,
+    "output": 987,
+    "usd": 0.024954
+  },
+  "answers": [
+    {
+      "item": "56539e9466e7c60e",
+      "rule": "google:word-list/244",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/p[5]",
+      "start": 55,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose (NIST control discussion) uses 'e.g.' where the rule asks for 'for example'; nothing marks it as a quotation."
+    },
+    {
+      "item": "5669c5a018676a64",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[7]",
+      "start": 33,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A level 3 heading ends with a period, which the rule says to delete."
+    },
+    {
+      "item": "566d73434f0150d3",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[4]/p[3]",
+      "start": 209,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is regulatory text reproduced verbatim from the CFR definitions, so the team cannot reword it."
+    },
+    {
+      "item": "5683872d086afdf4",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 39,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quotes in verbatim CFR regulation text are not the team's to change."
+    },
+    {
+      "item": "569b227364706ac7",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[71]",
+      "start": 39,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text from 45 CFR 164.502, not the team's wording."
+    },
+    {
+      "item": "56d55a4bc0de4206",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[43]",
+      "start": 309,
+      "end": 319,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'purpose(s)' is verbatim regulation text, so the team cannot rewrite it."
+    },
+    {
+      "item": "56f05717e5438d54",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[5]",
+      "start": 243,
+      "end": 247,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's prose; the rule applies as written."
+    },
+    {
+      "item": "5711514d54cda06e",
+      "rule": "google:word-list/377",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[8]",
+      "start": 389,
+      "end": 393,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the prose and the rule says to use 'that is'."
+    },
+    {
+      "item": "5794ffb01191ed43",
+      "rule": "google:word-list/296",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[9]",
+      "start": 350,
+      "end": 361,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The pattern for 'for example' is a rewrite rule with no replacement; this is the team's own prose where 'for example' is already the preferred form, so the flag does not apply."
+    },
+    {
+      "item": "57a57b6cd7672ef6",
+      "rule": "google:word-list/435",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[2]",
+      "start": 227,
+      "end": 237,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'life cycle' in the team's prose should be 'lifecycle'."
+    },
+    {
+      "item": "57a7d8399b58c8fa",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[2]",
+      "start": 30,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A level 5 heading ends with a period, which the rule says to delete."
+    },
+    {
+      "item": "57e140a840012489",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-500-applicability.htm",
+      "block": "/html/body/p[14]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation, a verbatim source reference, not the team's own wording."
+    },
+    {
+      "item": "57f1baa97c0b99d1",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[3]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    },
+    {
+      "item": "581e3a134778ace1",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[44]",
+      "start": 21,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text from 45 CFR 164.502."
+    },
+    {
+      "item": "584702245d2a6960",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[2]/p[1]",
+      "start": 185,
+      "end": 186,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quote in verbatim regulation definition text."
+    },
+    {
+      "item": "584fb4c30f1846ce",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[7]",
+      "start": 72,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading ends with a period, which the rule says to delete."
+    },
+    {
+      "item": "58706099c00e1bc8",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[6]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quote in verbatim regulation text."
+    },
+    {
+      "item": "5874810adcf676c8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[8]",
+      "start": 42,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading ends with a period, which the rule says to delete."
+    }
+  ]
+}

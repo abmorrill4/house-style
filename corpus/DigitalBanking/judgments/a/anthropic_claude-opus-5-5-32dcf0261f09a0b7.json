@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5218,
+    "output": 1197,
+    "usd": 0.044812
+  },
+  "answers": [
+    {
+      "item": "505611408707226a",
+      "rule": "company:plain-language/5",
+      "file": "Content/profile/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 52,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please check' is filler 'please' in the team's own instruction."
+    },
+    {
+      "item": "551cad1c91083b9a",
+      "rule": "google:tone/22",
+      "file": "Content/transfers/about.htm",
+      "block": "/html/body/p[2]",
+      "start": 148,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in the team's own promotional prose is what the rule targets."
+    },
+    {
+      "item": "567543ef4e46375d",
+      "rule": "company:plain-language/10",
+      "file": "Content/business-users/faq.htm",
+      "block": "/html/body/p[1]",
+      "start": 78,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text that doesn't say where it goes."
+    },
+    {
+      "item": "5e6107e3f963a9cd",
+      "rule": "company:terminology/7",
+      "file": "Content/p2p/change-a-contact.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 42,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Identity Provider' is capitalized in ordinary prose, against the glossary spelling."
+    },
+    {
+      "item": "650fccb68a7eeb62",
+      "rule": "company:plain-language/1",
+      "file": "Content/deposit/faq.htm",
+      "block": "/html/body/p[2]",
+      "start": 93,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' should be the plain word 'use'."
+    },
+    {
+      "item": "694356227514374d",
+      "rule": "company:plain-language/3",
+      "file": "Content/branding/add-a-theme.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 31,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' should be 'before'."
+    },
+    {
+      "item": "71abe43308a9aa4d",
+      "rule": "company:plain-language/5",
+      "file": "Content/deposit/download-check-deposit-details.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 50,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is the filler phrase the rule names."
+    },
+    {
+      "item": "7f45430fdc5148ad",
+      "rule": "company:terminology/6",
+      "file": "Content/positive-pay/troubleshoot.htm",
+      "block": "/html/body/p[2]",
+      "start": 93,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Single Sign-On' in prose matches the rule's own example and should use the glossary spelling."
+    },
+    {
+      "item": "807cf44de457117e",
+      "rule": "company:plain-language/9",
+      "file": "Content/mfa/remove-a-verification-method.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 16,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader and should be 'you'."
+    },
+    {
+      "item": "83653539fa154e40",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/business-users/troubleshoot.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 straight to h3, skipping a level."
+    },
+    {
+      "item": "8c29490a04787d68",
+      "rule": "project:variables",
+      "file": "Content/messages/troubleshoot.htm",
+      "block": "/html/body/p[1]",
+      "start": 51,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out instead of inserted as the variable."
+    },
+    {
+      "item": "923d3bec3afdcecd",
+      "rule": "company:plain-language/1",
+      "file": "Content/loans/remove-a-loan-payment.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 21,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' should be the plain word 'use'."
+    },
+    {
+      "item": "9825601fd219d5b7",
+      "rule": "structure:AltText",
+      "file": "Content/reports/faq.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "9c1aedfd1562aa19",
+      "rule": "company:terminology/7",
+      "file": "Content/budget/settings.htm",
+      "block": "/html/body/p[1]",
+      "start": 62,
+      "end": 79,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'budget to see its' contains no form of 'identity provider', so the flag is a mismatch."
+    },
+    {
+      "item": "ad8a8e66299c78d5",
+      "rule": "structure:OneH1",
+      "file": "Content/savings/remove-a-savings-goal.htm",
+      "block": "/html/body/h1[2]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A second h1 appears in a topic that should have only one."
+    },
+    {
+      "item": "adaa40ee95b34825",
+      "rule": "company:plain-language/9",
+      "file": "Content/p2p/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 55,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader and should be 'you'."
+    },
+    {
+      "item": "b5a634eb171213ce",
+      "rule": "company:plain-language/4",
+      "file": "Content/branding/download-theme-details.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 42,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' should be 'can'."
+    },
+    {
+      "item": "b970145c7b16c669",
+      "rule": "project:terminology/4",
+      "file": "Content/login/download-trusted-device-details.htm",
+      "block": "/html/body/h1[1]",
+      "start": 9,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'trusted' is neither 'bank' nor 'credit union', so the flag is a mismatch."
+    }
+  ]
+}

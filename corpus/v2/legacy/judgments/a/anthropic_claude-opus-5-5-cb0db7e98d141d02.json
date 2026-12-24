@@ -1,0 +1,77 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 2325,
+    "output": 562,
+    "usd": 0.02054
+  },
+  "answers": [
+    {
+      "item": "d1084a2a4d1d4f52",
+      "rule": "structure:LinkText",
+      "file": "Content/Archive/Copy of Reopen_A_Closed_Work_Order.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Click here' does not say where the link goes."
+    },
+    {
+      "item": "d7e7f74182a4f584",
+      "rule": "company:plain-language/5",
+      "file": "Content/WordImport/Dashboard guide.doc.htm",
+      "block": "/html/body/div[1]/table[1]/tr[1]/td[2]/table[1]/tr[2]/td[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the team's own description of the module, which the rule says to delete."
+    },
+    {
+      "item": "e21b27fa5796fc75",
+      "rule": "company:plain-language/5",
+      "file": "Content/Customers/edit-a-customer-record.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in a procedure step and should be deleted."
+    },
+    {
+      "item": "e261f4f2eeb23c70",
+      "rule": "structure:HardCoded",
+      "file": "Content/Sites/delete-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 65,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the note instead of using a variable."
+    },
+    {
+      "item": "ed39cf1ca472c609",
+      "rule": "company:plain-language/1",
+      "file": "Content/Sites/print-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' is in the team's own prose and should be 'used'."
+    },
+    {
+      "item": "fa81b5fa2ec4453e",
+      "rule": "google:numbers/50",
+      "file": "Content/Reference/system-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screen resolution is a dimension written with a spaced x, which the rule says to rewrite."
+    }
+  ]
+}

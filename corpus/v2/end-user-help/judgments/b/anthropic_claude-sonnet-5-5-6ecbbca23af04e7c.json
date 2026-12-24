@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6251,
+    "output": 965,
+    "usd": 0.022152
+  },
+  "answers": [
+    {
+      "item": "dbca93be8e41309b",
+      "rule": "structure:HardCoded",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[4]",
+      "start": 65,
+      "end": 109,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is an example of what a generated share link looks like, not a contact URL the team would hardcode as a variable."
+    },
+    {
+      "item": "dc5cdf60d5152b1f",
+      "rule": "project:variables",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 19,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name is part of a Windows file path, a literal that must match the real folder name."
+    },
+    {
+      "item": "dc7dae5b710fe359",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[9]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' marks a temporary limitation and can be dropped by rewriting, as the rule intends."
+    },
+    {
+      "item": "dc9019ac55fcf670",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[17]",
+      "start": 51,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which matches the pattern the rule prohibits."
+    },
+    {
+      "item": "dd435b3dd69e0e42",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[15]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "de2c9e535e60b4eb",
+      "rule": "google:word-list/260",
+      "file": "Content/groupware/contacts-adding-and-managing-address-books.htm",
+      "block": "/html/body/p[1]",
+      "start": 206,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is used to mean makes it possible, which the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "de4f57e957257e14",
+      "rule": "project:variables",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/p[2]",
+      "start": 74,
+      "end": 82,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name appears inside an external URL, which is a literal that cannot be replaced by a variable."
+    },
+    {
+      "item": "de6651a6fd6d9fec",
+      "rule": "google:word-list/727",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/h2[2]",
+      "start": 37,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the heading is used in the sense the rule covers, so rewriting applies."
+    },
+    {
+      "item": "deac2b4fc21b1d0b",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[4]/li[5]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle a message' is a keyboard shortcut description using 'toggle' as a verb, which matches the pattern the rule flags."
+    },
+    {
+      "item": "df12d8af6bffeb0c",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-thread-summary.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler that should be deleted."
+    },
+    {
+      "item": "dfe4d74e7ff2e357",
+      "rule": "google:word-list/284",
+      "file": "Content/files/access-webgui-previewing-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' is used in running text, which the rule says to change to 'filename'."
+    },
+    {
+      "item": "e0098633a10bae7a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/p[2]",
+      "start": 27,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in 'don’t' breaks the straight-marks rule."
+    },
+    {
+      "item": "e096e417ea4f6f03",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used to refer to the reader instead of 'you'."
+    },
+    {
+      "item": "e0ca8677b757510f",
+      "rule": "google:word-list/638",
+      "file": "Content/general/user-2fa-logging-in-with-two-factor-authentication.htm",
+      "block": "/html/body/p[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb, which the rule says to replace with 'sign in'."
+    },
+    {
+      "item": "e136276e146e8eb4",
+      "rule": "google:word-list/411",
+      "file": "Content/desktop/commandline-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[14]/td[3]/p[1]",
+      "start": 24,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'KB/s' appears in the docs text, so the rule applies."
+    },
+    {
+      "item": "e1998f380c0b8a40",
+      "rule": "google:dates-times/9",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[7]",
+      "start": 299,
+      "end": 305,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'9:00AM' matches the pattern for times without a space before AM."
+    },
+    {
+      "item": "e1b82a50f884f060",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/p[3]",
+      "start": 60,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The space before the em dash matches the pattern the rule prohibits."
+    },
+    {
+      "item": "e1ec7c9edfeed51c",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/mail-quick-actions.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Allows you to' is the exact phrase the rule says to replace with 'lets you'."
+    }
+  ]
+}

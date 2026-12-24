@@ -1,0 +1,55 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 2301,
+    "output": 303,
+    "usd": 0.007632
+  },
+  "answers": [
+    {
+      "item": "f46fb0d789f69e6c",
+      "rule": "project:variables",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[1]/p[1]",
+      "start": 4,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The flagged 'Acme Hub' is the product name typed in running text describing the logo, and the rule calls for inserting the ProductName variable instead of typing it, so the flag applies."
+    },
+    {
+      "item": "f6cdf198afcde804",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/activity-activity-in-the-files-sidebar.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used as a third-person reader reference in the team's own prose, which the rule says to rewrite as 'you'."
+    },
+    {
+      "item": "fb786042cd4af879",
+      "rule": "company:plain-language/8",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/p[19]",
+      "start": 337,
+      "end": 346,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is the team's own wording in prose, and the inclusive-language rule applies to it."
+    },
+    {
+      "item": "fed8a53339b23fab",
+      "rule": "company:plain-language/2",
+      "file": "Content/general/userpreferences-restrict-who-can-see-your-profile-data.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 72,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' here means 'so that they can' and the flagged text is the team's own wording; replacing with 'to' would be ambiguous but the phrase still matches the plain-words rule."
+    }
+  ]
+}

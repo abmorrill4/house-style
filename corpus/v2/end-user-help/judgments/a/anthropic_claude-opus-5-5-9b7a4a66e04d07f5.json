@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6250,
+    "output": 1395,
+    "usd": 0.0529
+  },
+  "answers": [
+    {
+      "item": "9f84180bce36c66e",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "9ffa5605e19c74bc",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/p[11]",
+      "start": 15,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own instruction and can be deleted."
+    },
+    {
+      "item": "a053bf1db59729bf",
+      "rule": "company:plain-language/5",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 201,
+      "end": 209,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler that minimizes the task in the team's own text."
+    },
+    {
+      "item": "a295d1d7e6004024",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[2]",
+      "start": 86,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "a34ecea8f58c24bf",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[1]",
+      "start": 225,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is a filler word here and can be deleted without changing the meaning."
+    },
+    {
+      "item": "a3bc4a69a74375d7",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 13,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own text."
+    },
+    {
+      "item": "a3e61ed25ce3ae11",
+      "rule": "structure:AltText",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[8]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "a42edd12593fd2ac",
+      "rule": "google:word-list/456",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/p[7]",
+      "start": 127,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose should be capitalized."
+    },
+    {
+      "item": "a47a11f3de680964",
+      "rule": "google:pluralization/18",
+      "file": "Content/general/userpreferences-sharing-your-data-in-the-global-address-book.htm",
+      "block": "/html/body/p[5]",
+      "start": 47,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'server(s)' is a parenthetical plural in the team's prose."
+    },
+    {
+      "item": "a48da934b73d784f",
+      "rule": "google:word-list/134",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/ol[2]/li[1]/p[1]",
+      "start": 7,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in 'Double click on' is the wording the rule targets."
+    },
+    {
+      "item": "a6113b5abf8b7a10",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "a62ceaf38f5dfe96",
+      "rule": "google:word-list/711",
+      "file": "Content/files/tagging.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 9,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'uncheck' describes the user's action and should be 'clear'."
+    },
+    {
+      "item": "a7652f8758572aaf",
+      "rule": "google:word-list/39",
+      "file": "Content/talk/webinar.htm",
+      "block": "/html/body/p[1]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's prose should be 'lets you'."
+    },
+    {
+      "item": "a85cf508157193d3",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-navigating-your-files.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 51,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "a93386fe4f37ef94",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[3]",
+      "start": 35,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is the team's own instruction wording and should be 'sign in'."
+    },
+    {
+      "item": "a9f6020ad23e4770",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/call-during-a-call.htm",
+      "block": "/html/body/p[20]",
+      "start": 91,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "a9f6f4a250e78e5e",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-accessing-external-storage.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 5,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "aa853217d2bd1a8f",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[4]/li[4]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle a message' is the team's description of the action and matches the pattern."
+    }
+  ]
+}

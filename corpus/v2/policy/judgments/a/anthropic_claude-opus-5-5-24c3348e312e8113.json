@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7768,
+    "output": 1265,
+    "usd": 0.056372
+  },
+  "answers": [
+    {
+      "item": "9c8e595f87c91819",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[2]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced word for word from the HIPAA regulation, so the team cannot reword it."
+    },
+    {
+      "item": "9cc67338a85b493c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[22]",
+      "start": 538,
+      "end": 549,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care provider' is wording quoted from the HIPAA regulation."
+    },
+    {
+      "item": "9ce04809a4dd0973",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[14]",
+      "start": 209,
+      "end": 220,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care operations' is wording quoted from the HIPAA regulation."
+    },
+    {
+      "item": "9cea343e680d27b2",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of an amendment citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "9d1c0441f41b57c0",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 216,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is in control text quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "9da48497a59be2aa",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/au-9-protection-of-audit-information.htm",
+      "block": "/html/body/p[2]",
+      "start": 400,
+      "end": 408,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Prior to' is in discussion text quoted verbatim from the NIST standard."
+    },
+    {
+      "item": "9dc6ce8318635727",
+      "rule": "google:word-list/251",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[65]",
+      "start": 90,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'E-mail' is wording quoted from the HIPAA regulation."
+    },
+    {
+      "item": "9ddbbdc16aac67cd",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h4[3]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    },
+    {
+      "item": "9ea7c2e1c7c101f0",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/h2[3]",
+      "start": 13,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    },
+    {
+      "item": "9ebc4693e3ffd1d5",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[48]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'And/or' is in assessment-object text quoted verbatim from the NIST standard."
+    },
+    {
+      "item": "9ebdf86dbc8f932d",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[9]/p[4]",
+      "start": 37,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care operations' is wording quoted from the HIPAA regulation."
+    },
+    {
+      "item": "9ec2e32137a6f855",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[135]/td[2]",
+      "start": 24,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The cell gives the NIST control title exactly as the standard states it."
+    },
+    {
+      "item": "9f26bacd5b8db2e8",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 726,
+      "end": 734,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'The user' is in discussion text quoted verbatim from the NIST standard."
+    },
+    {
+      "item": "9f3b38f057c966f3",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[9]",
+      "start": 83,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    },
+    {
+      "item": "9f76225d7ee82716",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[1]",
+      "start": 159,
+      "end": 170,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care component' is a term quoted from the HIPAA regulation."
+    },
+    {
+      "item": "9fba15a7a5bef4ba",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 116,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The quotation mark is in text quoted verbatim from the regulation."
+    },
+    {
+      "item": "9fc323cc94207139",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dt[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care operations' is a defined term quoted verbatim from the regulation."
+    },
+    {
+      "item": "a03d941186dbd300",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[8]",
+      "start": 49,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    }
+  ]
+}

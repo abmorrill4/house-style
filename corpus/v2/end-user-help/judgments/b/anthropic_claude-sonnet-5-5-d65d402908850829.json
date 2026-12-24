@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5960,
+    "output": 1012,
+    "usd": 0.02204
+  },
+  "answers": [
+    {
+      "item": "00cffab02e900eec",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[12]/p[1]",
+      "start": 169,
+      "end": 183,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hard-typed phone number in white-label docs is exactly what the rule says should be a variable."
+    },
+    {
+      "item": "013c560d1a54aceb",
+      "rule": "company:plain-language/1",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/ul[1]/li[7]/p[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' is used in ordinary prose, though it is link text; it is the team's own wording and matches the plain-words rule."
+    },
+    {
+      "item": "01f1ae8f3cb54561",
+      "rule": "company:claims/2",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[3]/p[1]",
+      "start": 131,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'coming soon' is a promise of availability in the team's own text, which the rule prohibits."
+    },
+    {
+      "item": "0995ba429579d666",
+      "rule": "company:plain-language/1",
+      "file": "Content/files/access-webdav-accessing-files-using-macos.htm",
+      "block": "/html/body/h1[1]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' in a heading is the team's own wording and should be 'using'."
+    },
+    {
+      "item": "0c86ffa565f299c5",
+      "rule": "google:word-list/411",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[5]/li[2]/p[1]",
+      "start": 23,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'calendar' has nothing to do with the KB/s rule."
+    },
+    {
+      "item": "105aadfd0593a30d",
+      "rule": "company:plain-language/8",
+      "file": "Content/general/activity-rss-feed.htm",
+      "block": "/html/body/p[3]",
+      "start": 148,
+      "end": 157,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is used in the team's own wording and violates the inclusive language rule."
+    },
+    {
+      "item": "10de3d82d1e86a43",
+      "rule": "google:word-list/251",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[16]",
+      "start": 232,
+      "end": 238,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'option' is not 'e-mail', so the rule doesn't apply."
+    },
+    {
+      "item": "14cb90e4169b605e",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[9]",
+      "start": 16,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'Acme Hub' is typed as plain text in a sentence referring to a button label, but the product name should be the variable; here it is part of the UI button label, which must match the product."
+    },
+    {
+      "item": "166746ae80524580",
+      "rule": "google:word-list/177",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 69,
+      "end": 79,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'can select' has no connection to the cURL rule."
+    },
+    {
+      "item": "1669b5802d534b22",
+      "rule": "google:hyphens/30",
+      "file": "Content/desktop/usage-systray-icon.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[1]/p[1]",
+      "start": 6,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'date' is not a number range with an en dash."
+    },
+    {
+      "item": "1c0af3bf9117c133",
+      "rule": "google:word-list/650",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Click your' is not 'smartphone'; the rule does not match this text."
+    },
+    {
+      "item": "1f2051a5b4ed79f4",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 280,
+      "end": 284,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "1f8e3254b006663a",
+      "rule": "company:plain-language/7",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[40]",
+      "start": 128,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' appears in the team's own text and violates the inclusive language rule."
+    },
+    {
+      "item": "2f8e0dde2cff8a5c",
+      "rule": "google:tone/22",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[5]/p[1]",
+      "start": 28,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point at the end of a plain procedural step is the team's own wording, which the tone rule discourages."
+    },
+    {
+      "item": "3189debb6a55da9d",
+      "rule": "google:word-list/125",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[20]",
+      "start": 58,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'If you want' is unrelated to 'check box'."
+    },
+    {
+      "item": "3194cb136cae3b3d",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[7]",
+      "start": 202,
+      "end": 210,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'Acme Hub' is inside the button label the user clicks, which must match the product UI, so the variable rule does not apply."
+    },
+    {
+      "item": "31e5b9a1833796e9",
+      "rule": "company:claims/2",
+      "file": "Content/files/access-webdav-accessing-files-using-a-vendor-windows.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 97,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'guaranteed' is a promise in the team's own wording, which the rule prohibits."
+    },
+    {
+      "item": "34fbcc1cc219ed35",
+      "rule": "company:plain-language/1",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' is the team's own wording and should be 'Using'."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7618,
+    "output": 882,
+    "usd": 0.024056
+  },
+  "answers": [
+    {
+      "item": "aa052fa6a5a495ca",
+      "rule": "google:word-list/244",
+      "file": "Content/audit/ca-7-continuous-monitoring.htm",
+      "block": "/html/body/p[6]",
+      "start": 686,
+      "end": 690,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text, reproduced verbatim from an outside standard, so the team can't reword it."
+    },
+    {
+      "item": "aa3dc47eb0a22eca",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objective text reproduced verbatim from the standard."
+    },
+    {
+      "item": "aa9781955c4c6128",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 137,
+      "end": 144,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation in regulation text reproduced verbatim."
+    },
+    {
+      "item": "aac14e70cf450ccd",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/p[1]",
+      "start": 111,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation in regulation text reproduced verbatim."
+    },
+    {
+      "item": "ab703dee9ceb07d9",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[15]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is part of the regulation reproduced verbatim, including its period."
+    },
+    {
+      "item": "abcd026a9750f6ee",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[4]",
+      "start": 243,
+      "end": 247,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text reproduced verbatim."
+    },
+    {
+      "item": "ac55ceecdc7fa1f4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[1]",
+      "start": 63,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is regulatory text reproduced verbatim."
+    },
+    {
+      "item": "ac7600ded9916453",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[76]",
+      "start": 507,
+      "end": 518,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text (HIPAA) reproduced verbatim."
+    },
+    {
+      "item": "ac9b1f443e38fde0",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[68]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "ad37ea9a548f8b28",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[5]",
+      "start": 18,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading reproduced verbatim."
+    },
+    {
+      "item": "ad714e486cdf00d3",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/p[7]",
+      "start": 273,
+      "end": 277,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text reproduced verbatim."
+    },
+    {
+      "item": "ada0665e91fe7579",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-6-incident-reporting.htm",
+      "block": "/html/body/ul[16]/li[3]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objective reproduced verbatim."
+    },
+    {
+      "item": "ada3ed7b84a193e0",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/p[3]",
+      "start": 678,
+      "end": 679,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text reproduced verbatim."
+    },
+    {
+      "item": "ade8d7f25d96e18f",
+      "rule": "google:word-list/690",
+      "file": "Content/audit/au-3-content-of-audit-records.htm",
+      "block": "/html/body/p[1]",
+      "start": 114,
+      "end": 125,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text reproduced verbatim."
+    },
+    {
+      "item": "ae8e8770ffafc474",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[13]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading reproduced verbatim."
+    },
+    {
+      "item": "aede974305d2ab17",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/h2[2]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading reproduced verbatim."
+    },
+    {
+      "item": "af4307db533b7682",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[6]",
+      "start": 35,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading reproduced verbatim."
+    },
+    {
+      "item": "af43c250b21665b1",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[45]",
+      "start": 19,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim."
+    }
+  ]
+}

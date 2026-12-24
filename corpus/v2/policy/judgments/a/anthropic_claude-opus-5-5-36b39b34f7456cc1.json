@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7737,
+    "output": 1286,
+    "usd": 0.056668
+  },
+  "answers": [
+    {
+      "item": "15f5ae8a53d7d593",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[2]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim paragraph heading from the HIPAA regulation (45 CFR 164.502), which the team cannot reword."
+    },
+    {
+      "item": "163d83720fa51cf4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[1]",
+      "start": 14,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading reproduces the regulation's own paragraph heading word for word, including its period."
+    },
+    {
+      "item": "1651c5be49ff1845",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h3[2]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is quoted verbatim from 45 CFR 164.314."
+    },
+    {
+      "item": "1668a396eb5c4e5b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/h2[3]",
+      "start": 80,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.506."
+    },
+    {
+      "item": "166ee4b40587adc0",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[9]",
+      "start": 730,
+      "end": 738,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is reproduced verbatim from the NIST SP 800-53 discussion of control AU-6."
+    },
+    {
+      "item": "168e261e92781889",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[27]",
+      "start": 153,
+      "end": 161,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence quotes the text of 45 CFR 164.508 word for word."
+    },
+    {
+      "item": "16c2c8cf91f314d2",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[17]",
+      "start": 79,
+      "end": 83,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"U.S.C.\" is part of a verbatim statutory citation within the regulation's text."
+    },
+    {
+      "item": "16d85d517ba1c345",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[44]",
+      "start": 335,
+      "end": 343,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is verbatim regulatory text from 45 CFR 164.520."
+    },
+    {
+      "item": "16f98d9404f8b920",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[52]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a Federal Register source citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "170a0c183d1ca0d0",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[1]",
+      "start": 75,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a verbatim NIST assessment objective for control CA-2."
+    },
+    {
+      "item": "17297b160627ef4e",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a verbatim Federal Register amendment citation."
+    },
+    {
+      "item": "17c3e1999cc98424",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[98]",
+      "start": 55,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"health care\" is the regulation's own wording, quoted verbatim."
+    },
+    {
+      "item": "17fb14af3477ef18",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[18]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim heading from 45 CFR 164.512."
+    },
+    {
+      "item": "18195e41c9fb2f5e",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[4]",
+      "start": 308,
+      "end": 319,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is verbatim definition text from 45 CFR 164.501."
+    },
+    {
+      "item": "182b2b6117d08204",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[3]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.530."
+    },
+    {
+      "item": "185806d20f213eee",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[2]",
+      "start": 101,
+      "end": 102,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim regulatory text from 45 CFR 164.514."
+    },
+    {
+      "item": "18a0f2b9994a481b",
+      "rule": "google:word-list/377",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[2]",
+      "start": 27,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is quoted verbatim from the NIST SP 800-53 discussion of control AC-20."
+    },
+    {
+      "item": "18dd4abdf8e76848",
+      "rule": "google:word-list/435",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/p[1]",
+      "start": 225,
+      "end": 235,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is quoted verbatim from the NIST SP 800-53 discussion of control PT-3."
+    }
+  ]
+}

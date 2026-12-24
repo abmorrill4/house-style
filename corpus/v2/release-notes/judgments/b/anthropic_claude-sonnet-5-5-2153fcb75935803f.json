@@ -1,0 +1,99 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 3327,
+    "output": 470,
+    "usd": 0.011354
+  },
+  "answers": [
+    {
+      "item": "bbf03a3e79bd5c94",
+      "rule": "company:plain-language/6",
+      "file": "Content/releases/fixes-3-0-0.htm",
+      "block": "/html/body/ul[5]/li[1]",
+      "start": 0,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is inline code, an API function name, and contains no 'Note that' filler."
+    },
+    {
+      "item": "bd50005da2d7fe41",
+      "rule": "google:word-list/469",
+      "file": "Content/upgrade/breaking-3-0-0.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 56,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'removed in' is not 'MIME type'; the rule does not match this text."
+    },
+    {
+      "item": "d1be691ba94c722b",
+      "rule": "google:tone/22",
+      "file": "Content/index/change-types.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 55,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A table cell description ends with an exclamation point, which the rule says to avoid; the flag is valid."
+    },
+    {
+      "item": "e38be41288c70e56",
+      "rule": "google:word-list/362",
+      "file": "Content/releases/new-3-6-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 47,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'from 14 to' has nothing to do with 'host name'; the rule does not apply."
+    },
+    {
+      "item": "e43fabe6971076a9",
+      "rule": "company:plain-language/7",
+      "file": "Content/releases/release-3-0-0.htm",
+      "block": "/html/body/p[3]",
+      "start": 80,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used in the team's own prose, so the inclusive-language rule applies."
+    },
+    {
+      "item": "e637ee33a198cacc",
+      "rule": "company:plain-language/5",
+      "file": "Content/releases/fixes-3-7-0.htm",
+      "block": "/html/body/ul[2]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' at the start of the item is filler that can be deleted, as the rule says."
+    },
+    {
+      "item": "ec6b5819c31ff55a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/release-2-7-0.htm",
+      "block": "/html/body/ul[3]/li[5]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'Fixed DNS' contains none of the listed subjective adverbs; the flag is a mismatch."
+    },
+    {
+      "item": "f12b1b318b6f384b",
+      "rule": "google:word-list/103",
+      "file": "Content/releases/fixes-3-0-0.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 94,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'cache at startup' has no relation to 'blue-green'; the rule does not apply."
+    }
+  ]
+}

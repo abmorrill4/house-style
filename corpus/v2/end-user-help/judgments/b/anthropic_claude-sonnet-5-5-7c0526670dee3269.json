@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6598,
+    "output": 946,
+    "usd": 0.022656
+  },
+  "answers": [
+    {
+      "item": "64dd1f0123a5f2b4",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[2]/li[12]/p[1]",
+      "start": 58,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose use of 'i.e.' that the rule says to replace with 'that is'."
+    },
+    {
+      "item": "655c4f6e75b75d02",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[28]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative, so the accessibility rule applies."
+    },
+    {
+      "item": "656fb01042530f71",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Editing a proposal' matches the -ing heading pattern."
+    },
+    {
+      "item": "658f861325b5f089",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/talk/breakout-rooms.htm",
+      "block": "/html/body/p[2]",
+      "start": 19,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used as a time qualifier in the team's own note, which the rule discourages."
+    },
+    {
+      "item": "6636f12b9e52821b",
+      "rule": "google:dates-times/9",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[7]",
+      "start": 318,
+      "end": 324,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'9:30AM' matches the pattern for times written without a space before AM/PM."
+    },
+    {
+      "item": "66c97a2965ec13a9",
+      "rule": "google:headings/32",
+      "file": "Content/general/ai-assistant-running-a-task.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The H1 heading 'Running a task' matches the -ing heading pattern."
+    },
+    {
+      "item": "66f227c15a3e5496",
+      "rule": "google:word-list/134",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in a step is the phrase the rule says to avoid."
+    },
+    {
+      "item": "6706750616391858",
+      "rule": "google:word-list/260",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[9]",
+      "start": 55,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is the phrase the rule replaces with 'lets you'."
+    },
+    {
+      "item": "6727c208c0911f85",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[25]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is a time qualifier in the team's own note."
+    },
+    {
+      "item": "674d886c63159e96",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/groupware/mail-follow-up-reminders.htm",
+      "block": "/html/body/p[3]",
+      "start": 57,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb of the kind the rule says to avoid."
+    },
+    {
+      "item": "6811018c1ba19875",
+      "rule": "company:plain-language/2",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' is wordy, and the rule says to use 'to'."
+    },
+    {
+      "item": "6841901f78034f3a",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Managing multiple' matches the -ing heading pattern in an H1."
+    },
+    {
+      "item": "68545a2bb67b0d8b",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/ul[1]/li[3]/p[1]",
+      "start": 21,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' here means a date later than now, not a promise about future product plans, so the rule's purpose doesn't apply."
+    },
+    {
+      "item": "68a9971c3a411634",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/user-migration.htm",
+      "block": "/html/body/p[4]",
+      "start": 5,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'the User Migration App' is a product name, not the reader being called 'the user'."
+    },
+    {
+      "item": "68b6312a648be6c8",
+      "rule": "google:word-list/561",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[10]",
+      "start": 82,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' is used in prose to refer to the editor popup, which the rule says to replace with dialog or menu."
+    },
+    {
+      "item": "68be62478b3cad39",
+      "rule": "company:plain-language/5",
+      "file": "Content/talk/messages-setting-reminder-on-messages.htm",
+      "block": "/html/body/p[1]",
+      "start": 113,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the instruction and can be deleted."
+    },
+    {
+      "item": "698096058ee6fda1",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 226,
+      "end": 233,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb in the team's own prose."
+    },
+    {
+      "item": "69c5bad3a4d12b21",
+      "rule": "google:word-list/285",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[3]/p[1]",
+      "start": 69,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is in the team's own descriptive prose, so the word list rule applies."
+    }
+  ]
+}

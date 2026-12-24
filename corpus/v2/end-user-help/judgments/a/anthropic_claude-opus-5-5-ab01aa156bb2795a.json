@@ -1,0 +1,88 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 3273,
+    "output": 364,
+    "usd": 0.020372
+  },
+  "answers": [
+    {
+      "item": "fcce2905a0a2b369",
+      "rule": "google:word-list/432",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[5]/p[1]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's' is the team's own instructional wording in a procedure step, exactly what the rule targets."
+    },
+    {
+      "item": "fd2a3d8e322f1f8d",
+      "rule": "google:word-list/727",
+      "file": "Content/files/file-drop.htm",
+      "block": "/html/body/p[1]",
+      "start": 293,
+      "end": 296,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via email' is the team's own prose, and the rule says to avoid 'via'."
+    },
+    {
+      "item": "fe3225181303b774",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[1]",
+      "start": 270,
+      "end": 278,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' a contact in the list is the team's own instruction wording, which the rule covers."
+    },
+    {
+      "item": "fecdd98f65844fce",
+      "rule": "structure:AltText",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ffadd82f4d7218ad",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[8]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ffae142d22a361d0",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[28]",
+      "start": 234,
+      "end": 238,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose to introduce an example, which the rule covers."
+    },
+    {
+      "item": "fff389a4a2ceae5d",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    }
+  ]
+}
