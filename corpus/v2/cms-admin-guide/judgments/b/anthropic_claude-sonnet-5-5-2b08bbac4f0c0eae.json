@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6703,
+    "output": 972,
+    "usd": 0.023126
+  },
+  "answers": [
+    {
+      "item": "ebb1fe246ff43984",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[7]",
+      "start": 141,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'reach them via' in the team's own wording; the rule applies."
+    },
+    {
+      "item": "ebf82a68e03ef5c2",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[6]",
+      "start": 180,
+      "end": 194,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Own prose describing Gravatar 'enables you to' upload; rule applies."
+    },
+    {
+      "item": "ec163d298149a8ad",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[17]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' used in prose as a general word for the Markdown feature; the rule requires capitalization."
+    },
+    {
+      "item": "ec5f42a6674d866a",
+      "rule": "company:plain-language/3",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[4]/td[2]",
+      "start": 114,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'prior to' in the team's wording; replace with 'before'."
+    },
+    {
+      "item": "ec9c10a665104308",
+      "rule": "google:ui-elements/54",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[33]",
+      "start": 32,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggling the following value' is the team's own wording and matches the toggle pattern, so the rule applies."
+    },
+    {
+      "item": "ecd94b4013a38f66",
+      "rule": "google:word-list/296",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[14]",
+      "start": 54,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in prose matches the pattern and the rule's concern."
+    },
+    {
+      "item": "ed2b09f87b7c667d",
+      "rule": "google:word-list/745",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/h2[2]",
+      "start": 21,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading uses 'Webmaster' as a role term in the team's wording, which the rule discourages."
+    },
+    {
+      "item": "ed6db5bfb6923574",
+      "rule": "google:tone/22",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 173,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in the team's own prose; the rule says to avoid them."
+    },
+    {
+      "item": "eda74a9e54cc1ca1",
+      "rule": "google:word-list/758",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[13]",
+      "start": 20,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' in own prose; use want or need."
+    },
+    {
+      "item": "ee8991d1ef56da02",
+      "rule": "google:word-list/177",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 193,
+      "end": 197,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "cURL here names the PHP extension as shown in the PHP info output, a product name, not the command-line tool."
+    },
+    {
+      "item": "ef2dec4bb743d095",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[111]",
+      "start": 138,
+      "end": 145,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' before contact us is filler under the rule."
+    },
+    {
+      "item": "f1aace635402ad63",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[4]",
+      "start": 19,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please use' is filler the rule says to delete."
+    },
+    {
+      "item": "f253e5db0c2fbd7b",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 10,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flag is on a URI scheme alias followed by a dash separator in a list of stream names; spaced hyphen as a separator is what the rule targets, but the preceding '//' is not a letter, so the pattern's intent is not matched."
+    },
+    {
+      "item": "f291751641d9d7f9",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[17]",
+      "start": 189,
+      "end": 192,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in own prose; the rule applies."
+    },
+    {
+      "item": "f2ffa8ede2627e93",
+      "rule": "structure:AltText",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[18]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule is broken."
+    },
+    {
+      "item": "f3b120bfb3f4ba35",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The first heading after h1 is h3, skipping h2."
+    },
+    {
+      "item": "f50b034ccb2ec12f",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ol[1]/li[2]/h5[1]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Webserver' in a heading is a variant of 'web server' that the rule covers."
+    },
+    {
+      "item": "f5e5ae0249aa8bab",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[4]",
+      "start": 112,
+      "end": 123,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin Panel' refers to the Grav Admin plugin by name, used as the product name, not a generic page reference."
+    }
+  ]
+}

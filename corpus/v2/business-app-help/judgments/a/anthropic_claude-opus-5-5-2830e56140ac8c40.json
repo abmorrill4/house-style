@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6738,
+    "output": 1468,
+    "usd": 0.056312
+  },
+  "answers": [
+    {
+      "item": "8c617db8f0464bc1",
+      "rule": "google:word-list/46",
+      "file": "Content/production/production-handling-lot-sizes.htm",
+      "block": "/html/body/p[4]",
+      "start": 181,
+      "end": 190,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' is the team's own wording ending a sequence, which is exactly what the rule says to rewrite."
+    },
+    {
+      "item": "900b3b6de75e3be6",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/production/production-how-to-view-the-load-on-work-centers.htm",
+      "block": "/html/body/p[10]",
+      "start": 81,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently assigned' describes the live state of data on the page, not a time-bound claim about the product or documentation."
+    },
+    {
+      "item": "906b8e2c5972bb58",
+      "rule": "google:periods/21",
+      "file": "Content/inventory/inventory-valuation-powerbi-kpis.htm",
+      "block": "/html/body/h3[12]",
+      "start": 12,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The period belongs to the abbreviation in the app's measure name 'Decrease qty.', not end punctuation added to the heading."
+    },
+    {
+      "item": "931c489472245dbc",
+      "rule": "structure:AltText",
+      "file": "Content/general/bank-how-transfer-bank-funds.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "944f9ee466ae9a5d",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[3]/p[2]",
+      "start": 122,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'dialog box', which the rule replaces with 'dialog'."
+    },
+    {
+      "item": "97247f3a6dd5f215",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-setup-salespeople.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "98287c2c62fb2f8e",
+      "rule": "google:word-list/639",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[2]",
+      "start": 139,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'sign into' should be 'sign in to'."
+    },
+    {
+      "item": "98811c8554703956",
+      "rule": "structure:AltText",
+      "file": "Content/purchasing/purchasing-how-purchase-products-sale.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "98c4003911325ef7",
+      "rule": "structure:AltText",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "9a2409eeb3021c50",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/across/across-how-publish-web-service.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 38,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' in an instruction should be 'Point to'."
+    },
+    {
+      "item": "9a2525d3f52f5e4d",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "9bb35276a6e26641",
+      "rule": "google:word-list/706",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/p[7]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The sentence opens with 'Typically', which the rule targets."
+    },
+    {
+      "item": "9be370906348cdf7",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/ui/ui-extensions-data-replication.htm",
+      "block": "/html/body/p[6]",
+      "start": 83,
+      "end": 92,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently only supported' is the time-bound support statement the rule's example targets."
+    },
+    {
+      "item": "9c6758afa864afc9",
+      "rule": "google:word-list/260",
+      "file": "Content/ui/ui-extensions-data-replication.htm",
+      "block": "/html/body/p[2]",
+      "start": 261,
+      "end": 275,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' should be 'lets you'."
+    },
+    {
+      "item": "9c8ba13952961d86",
+      "rule": "structure:AltText",
+      "file": "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and isn't marked decorative."
+    },
+    {
+      "item": "9d778742635a5e17",
+      "rule": "google:ui-elements/54",
+      "file": "Content/design/design-details-inbound-warehouse-flow.htm",
+      "block": "/html/body/p[16]",
+      "start": 72,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'toggle' is a noun naming the control here, and 'on' is a preposition, so it isn't the verb use the rule targets."
+    },
+    {
+      "item": "a00c8bf264620c77",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 straight to h3, skipping a level."
+    },
+    {
+      "item": "a07cfb93129226e6",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/projects/projects-powerbi-app.htm",
+      "block": "/html/body/p[2]",
+      "start": 145,
+      "end": 152,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    }
+  ]
+}

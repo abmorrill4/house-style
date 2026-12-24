@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6354,
+    "output": 870,
+    "usd": 0.021408
+  },
+  "answers": [
+    {
+      "item": "203e03921628a634",
+      "rule": "google:word-list/39",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[28]",
+      "start": 5,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'allows you to' that the rule targets."
+    },
+    {
+      "item": "205ff37a7da81a4a",
+      "rule": "google:word-list/39",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[15]",
+      "start": 16,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'allows you to' in the team's own wording."
+    },
+    {
+      "item": "20fa95e96d7bd08c",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "215102d7fe494540",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[20]",
+      "start": 26,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'admin panel' is generic wording for the admin page and should use the product label."
+    },
+    {
+      "item": "215852127f3e71d9",
+      "rule": "google:word-list/746",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[6]",
+      "start": 251,
+      "end": 260,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'webserver' should be 'web server'."
+    },
+    {
+      "item": "21b2802dcfefc90b",
+      "rule": "google:word-list/377",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 39,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in a descriptive table cell is the team's own wording."
+    },
+    {
+      "item": "21ff2f9f40078937",
+      "rule": "google:word-list/155",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[34]",
+      "start": 90,
+      "end": 99,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'comprised of' in prose matches the pattern and is the team's own wording."
+    },
+    {
+      "item": "22c318c70755e949",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[12]",
+      "start": 123,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' used in prose, which the rule says to avoid."
+    },
+    {
+      "item": "232441086d4b72c1",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, so it breaks the rule."
+    },
+    {
+      "item": "233215beefe65754",
+      "rule": "google:hyphens/33",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[4]",
+      "start": 294,
+      "end": 297,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced hyphen used as a dash between words matches the rule's intent."
+    },
+    {
+      "item": "2345fec67bd5a4ef",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/security/reports-2017-06-17.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "239f68b058258b6a",
+      "rule": "google:word-list/177",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[14]/tbody[1]/tr[3]/td[2]",
+      "start": 83,
+      "end": 87,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The config text describes the tool curl and uses 'cURL', which the rule wants lowercased."
+    },
+    {
+      "item": "23ee5fbe7b59cfdb",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[141]",
+      "start": 31,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in prose, which the rule says to avoid."
+    },
+    {
+      "item": "2529eda9a7ee5e2c",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[38]",
+      "start": 45,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule says to avoid."
+    },
+    {
+      "item": "25801ad68bec20f6",
+      "rule": "google:dates-times/33",
+      "file": "Content/security/reports-2017-06-17.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 6,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A numeric date in DD-MM-YYYY format matches the rule's intent."
+    },
+    {
+      "item": "25853db48d9290ad",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[2]",
+      "start": 40,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' describes the Hover mode behavior of a UI setting, but the wording is prose and the rule applies."
+    },
+    {
+      "item": "25f484a4562ce855",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[8]",
+      "start": 276,
+      "end": 279,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in prose, which the rule says to avoid."
+    },
+    {
+      "item": "26781d085c21e885",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[11]",
+      "start": 28,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's prose."
+    }
+  ]
+}

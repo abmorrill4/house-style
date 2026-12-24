@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6827,
+    "output": 1283,
+    "usd": 0.052968
+  },
+  "answers": [
+    {
+      "item": "4450b5db88598443",
+      "rule": "company:plain-language/7",
+      "file": "Content/troubleshooting/forbidden.htm",
+      "block": "/html/body/p[7]",
+      "start": 149,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Whitelist' is the team's own instruction wording, which the inclusive-language rule targets."
+    },
+    {
+      "item": "44d59d2a5182547e",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[28]",
+      "start": 128,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's prose, which the rule says to delete."
+    },
+    {
+      "item": "44ed9d85666aed1e",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/getting-help.htm",
+      "block": "/html/body/p[4]",
+      "start": 93,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in ordinary team prose and should be rewritten."
+    },
+    {
+      "item": "451132b92ba46fcc",
+      "rule": "google:word-list/746",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/h4[2]",
+      "start": 35,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Webserver' is a generic term in the team's heading, not a product name."
+    },
+    {
+      "item": "4552a36ac8fe87ca",
+      "rule": "google:word-list/285",
+      "file": "Content/admin-panel/extending-admin-events.htm",
+      "block": "/html/body/p[5]",
+      "start": 99,
+      "end": 109,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' is ordinary prose, so the rule calls for 'file system'."
+    },
+    {
+      "item": "469da7271e6ef040",
+      "rule": "google:word-list/561",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[8]",
+      "start": 38,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes a UI element in prose; the rule asks for 'dialog' or 'menu' instead."
+    },
+    {
+      "item": "473edbc0336ea1b6",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 49,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used where 'want' fits."
+    },
+    {
+      "item": "48160f065e6c79f1",
+      "rule": "google:word-list/638",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 156,
+      "end": 162,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is the team's instruction wording, which the rule says to rewrite."
+    },
+    {
+      "item": "4880dfdac44ad920",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[7]",
+      "start": 106,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is vague, subjective wording in team prose."
+    },
+    {
+      "item": "48ab2698c27e5bed",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/dashboard.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "4946defed3e49c43",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/accounts-users.htm",
+      "block": "/html/body/p[3]",
+      "start": 30,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is ordinary team phrasing that should become 'lets you'."
+    },
+    {
+      "item": "4a237dcd7a431dd3",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[5]",
+      "start": 150,
+      "end": 157,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's prose."
+    },
+    {
+      "item": "4a788204f22848b0",
+      "rule": "google:hyphens/33",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/p[2]",
+      "start": 94,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hyphen with spaces on both sides is used as a dash between lowercase words."
+    },
+    {
+      "item": "4ab3c2c92e9f25be",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/h3[7]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Admin Panel' is the team's generic wording, not a quoted label."
+    },
+    {
+      "item": "4b042315de020960",
+      "rule": "google:word-list/456",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[138]",
+      "start": 299,
+      "end": 307,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose should be capitalized."
+    },
+    {
+      "item": "4db6541b6358c089",
+      "rule": "google:word-list/68",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[2]",
+      "start": 37,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'back-end' in team prose should be 'backend'."
+    },
+    {
+      "item": "4e6650cddc9da053",
+      "rule": "google:word-list/456",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[9]",
+      "start": 104,
+      "end": 112,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose should be capitalized."
+    },
+    {
+      "item": "509385935f3d6d2d",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[81]",
+      "start": 112,
+      "end": 115,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in ordinary team prose and should be rewritten."
+    }
+  ]
+}

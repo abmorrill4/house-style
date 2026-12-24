@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6361,
+    "output": 1189,
+    "usd": 0.049224
+  },
+  "answers": [
+    {
+      "item": "971914b7df640344",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[10]",
+      "start": 104,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own descriptive prose."
+    },
+    {
+      "item": "9740d8123932ce1c",
+      "rule": "google:word-list/277",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[6]",
+      "start": 26,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'unzip' is used as a verb in instructional prose, where 'extract' fits."
+    },
+    {
+      "item": "97a6f1012c76e7b2",
+      "rule": "google:word-list/561",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[8]",
+      "start": 79,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' names the dialog in the team's own prose."
+    },
+    {
+      "item": "97b403999fc51878",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/basics/updates.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The first h3 follows the h1 directly and skips h2."
+    },
+    {
+      "item": "97c8023520286857",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[2]",
+      "start": 15,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in a descriptive table cell can become 'lets you'."
+    },
+    {
+      "item": "984e95d4b9866730",
+      "rule": "google:slashes/8",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 73,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "988ee8b0e824af23",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[6]",
+      "start": 43,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "997f8a10f591f7f5",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[15]/td[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The permission description is the team's own wording and uses 'log in'."
+    },
+    {
+      "item": "9a68a123eb3390ba",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "9ab7f8a1d3d3cae3",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[16]",
+      "start": 103,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in an instruction."
+    },
+    {
+      "item": "9ad69496e81a0112",
+      "rule": "google:word-list/284",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[6]",
+      "start": 284,
+      "end": 293,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' appears in general prose and should be 'filename'."
+    },
+    {
+      "item": "9ae07e0a473f3032",
+      "rule": "google:translation/49",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[2]",
+      "start": 94,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'leverage' appears in the team's own prose."
+    },
+    {
+      "item": "9b44521107b10bcc",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/p[1]",
+      "start": 300,
+      "end": 309,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' is a general term in the team's prose."
+    },
+    {
+      "item": "9b5a06572dc52638",
+      "rule": "google:word-list/638",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[3]",
+      "start": 159,
+      "end": 165,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is a verb in the team's own prose."
+    },
+    {
+      "item": "9b5d0ac11537e062",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/extending-admin-events.htm",
+      "block": "/html/body/p[7]",
+      "start": 23,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "9bacf5b971486f6a",
+      "rule": "google:word-list/727",
+      "file": "Content/security/reports-2017-06-17.htm",
+      "block": "/html/body/p[4]",
+      "start": 196,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The example advisory text was written by the team, so 'via' can be rewritten."
+    },
+    {
+      "item": "9c7a1c855ad841b4",
+      "rule": "company:plain-language/1",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[84]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' is a plain-language target in the team's own note."
+    },
+    {
+      "item": "9d56c6e783f0fa45",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[2]",
+      "start": 50,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'Please' is part of the quoted on-screen message, which must match the product."
+    }
+  ]
+}

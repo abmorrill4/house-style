@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6856,
+    "output": 1190,
+    "usd": 0.051224
+  },
+  "answers": [
+    {
+      "item": "c840d96193067459",
+      "rule": "structure:AltText",
+      "file": "Content/across/across-how-to-view-archived-workflow-step-instances.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "c847c613baf8d65b",
+      "rule": "google:word-list/706",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[4]/li[3]",
+      "start": 159,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' is the team's own hedging wording, which is what this rule targets."
+    },
+    {
+      "item": "c9015918d6198d94",
+      "rule": "structure:AltText",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "c91a2536f6359c7c",
+      "rule": "google:word-list/706",
+      "file": "Content/admin/admin-troubleshoot-sales-synchronization.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 91,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' is the team's own hedging wording, which is what this rule targets."
+    },
+    {
+      "item": "cc468be0ab95938d",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "ccf01442b08e21e2",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[3]",
+      "start": 58,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'ad-hoc' is the team's own prose, so it should be 'ad hoc'."
+    },
+    {
+      "item": "cdea934cce5b9543",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "ce028b673ffa530e",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-setup-salespeople.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "cf150e8a1c41982a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/inventory/inventory-powerbi-inventory-overview.htm",
+      "block": "/html/body/p[5]",
+      "start": 184,
+      "end": 193,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'currently' describes demand data present in the system at a given time, not the product's state as documented."
+    },
+    {
+      "item": "cf41349b3b563456",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/chat-with-copilot-faq.htm",
+      "block": "/html/body/p[16]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Not currently' describes the product's present capability, which is the time-bound use the rule targets."
+    },
+    {
+      "item": "d147e57d7cefa451",
+      "rule": "structure:AltText",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "d2f31d9f407a11be",
+      "rule": "structure:AltText",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "d32e2c35d0a18adc",
+      "rule": "structure:AltText",
+      "file": "Content/finance/finance-how-to-create-prepayment-invoices.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "d3dcaa05dde7fd3a",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[5]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    },
+    {
+      "item": "d8a0d5a0ab0584f0",
+      "rule": "company:plain-language/6",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/p[9]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the team's own sentence."
+    },
+    {
+      "item": "d8d4b258fa9e0bdb",
+      "rule": "company:terminology/3",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 296,
+      "end": 302,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'tenant' refers to the account that owns users, which the rule says to call an organization."
+    },
+    {
+      "item": "db0ec06b0e96ae86",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[18]",
+      "start": 44,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Fixed Assets Ad-hoc Analysis' is the name of a product query object, used in link text."
+    },
+    {
+      "item": "db8514eb49886ee2",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and isn't marked decorative."
+    }
+  ]
+}

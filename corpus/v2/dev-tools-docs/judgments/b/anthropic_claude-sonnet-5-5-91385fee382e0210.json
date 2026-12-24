@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7050,
+    "output": 952,
+    "usd": 0.02362
+  },
+  "answers": [
+    {
+      "item": "bed78c3361654660",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb in the team's own prose, which the rule targets."
+    },
+    {
+      "item": "bf7547c5f5000e6b",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[1]/li[5]/ul[1]/li[3]/p[1]",
+      "start": 27,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in the team's prose; the rule says to use straight marks."
+    },
+    {
+      "item": "bf8710f2ec589942",
+      "rule": "company:plain-language/6",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' at sentence start is filler to delete, matching the rule."
+    },
+    {
+      "item": "bfa16d09dd0edd0d",
+      "rule": "google:lists/36",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/ol[3]/li[2]",
+      "start": 62,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "', etc.' ends a list of file extensions, which is exactly what the rule flags."
+    },
+    {
+      "item": "bfafc0c09f886902",
+      "rule": "google:word-list/296",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[13]",
+      "start": 111,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' matches the rule pattern in the team's own prose."
+    },
+    {
+      "item": "c1767fc04f81f0f4",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/packages-and-plugins/dependency-management.htm",
+      "block": "/html/body/p[29]",
+      "start": 200,
+      "end": 210,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Thoroughly' is a flagged subjective adverb in the team's own warning text."
+    },
+    {
+      "item": "c17b3dd93dcaf34d",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[10]",
+      "start": 106,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's prose and should be 'lets you'."
+    },
+    {
+      "item": "c25803f21193fee0",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[7]",
+      "start": 24,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instruction."
+    },
+    {
+      "item": "c27db6a92de5c11c",
+      "rule": "google:procedures/41",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/ol[4]/li[2]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step 'Run the following command' matches the discouraged phrasing."
+    },
+    {
+      "item": "c328b92ae6052553",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[10]",
+      "start": 300,
+      "end": 310,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Toggle the Select Widget Mode button' is the discouraged use of toggle; describe the action instead."
+    },
+    {
+      "item": "c3d363087657de8a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/devtools/android-studio.htm",
+      "block": "/html/body/p[6]",
+      "start": 134,
+      "end": 143,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently running' uses 'currently' in a different sense, meaning 'already running', not a time-bound claim; the rule targets time-sensitive wording."
+    },
+    {
+      "item": "c42a1e1e904d92bb",
+      "rule": "google:word-list/231",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/ol[7]/li[1]/p[1]",
+      "start": 48,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Drag and drop' used as an instruction matches the rule, which prescribes 'Drag'."
+    },
+    {
+      "item": "c4c82ef130ba7cda",
+      "rule": "google:cross-references/22",
+      "file": "Content/testing/overview.htm",
+      "block": "/html/body/p[11]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' in the team's prose should be 'about'."
+    },
+    {
+      "item": "c53627d3814d918f",
+      "rule": "google:tone/22",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[32]",
+      "start": 56,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in prose matches the rule against exclamation points."
+    },
+    {
+      "item": "c588c689e7a2f8c5",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/h3[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Adding a package...' starts with an -ing verb plus 'a', matching the rule."
+    },
+    {
+      "item": "c6d1f35c45f7e13c",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[6]/li[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, which violates the alt text rule."
+    },
+    {
+      "item": "c77f0f3a09dc8f58",
+      "rule": "google:word-list/203",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/ol[4]/li[6]/p[1]",
+      "start": 47,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in the team's own prose, and the rule says to avoid it."
+    },
+    {
+      "item": "c99df147672a81cd",
+      "rule": "google:hyphens/33",
+      "file": "Content/testing/errors.htm",
+      "block": "/html/body/p[15]",
+      "start": 119,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen used as a dash in prose violates the rule."
+    }
+  ]
+}

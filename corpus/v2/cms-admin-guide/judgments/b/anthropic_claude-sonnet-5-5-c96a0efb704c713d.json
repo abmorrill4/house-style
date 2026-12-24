@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6361,
+    "output": 910,
+    "usd": 0.021822
+  },
+  "answers": [
+    {
+      "item": "971914b7df640344",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[10]",
+      "start": 104,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "9740d8123932ce1c",
+      "rule": "google:word-list/277",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[6]",
+      "start": 26,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'unzip' used as a verb in ordinary instructions; the rule says use 'extract'."
+    },
+    {
+      "item": "97a6f1012c76e7b2",
+      "rule": "google:word-list/561",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[8]",
+      "start": 79,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes a dialog in prose, which the rule covers."
+    },
+    {
+      "item": "97b403999fc51878",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/basics/updates.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h1 is followed directly by h3, skipping h2."
+    },
+    {
+      "item": "97c8023520286857",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[2]",
+      "start": 15,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is not in the text; the flagged phrase 'enables you to' does match, and it means making something possible, as the rule intends."
+    },
+    {
+      "item": "984e95d4b9866730",
+      "rule": "google:slashes/8",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 73,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's prose and can be rewritten."
+    },
+    {
+      "item": "988ee8b0e824af23",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[6]",
+      "start": 43,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's prose, meaning 'through', is what the rule targets."
+    },
+    {
+      "item": "997f8a10f591f7f5",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[15]/td[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' used as a verb in the team's own description; the rule prefers 'sign in'."
+    },
+    {
+      "item": "9a68a123eb3390ba",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "9ab7f8a1d3d3cae3",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[16]",
+      "start": 103,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler and can be deleted."
+    },
+    {
+      "item": "9ad69496e81a0112",
+      "rule": "google:word-list/284",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[6]",
+      "start": 284,
+      "end": 293,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' is used as ordinary prose, and the rule prefers 'filename'."
+    },
+    {
+      "item": "9ae07e0a473f3032",
+      "rule": "google:translation/49",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[2]",
+      "start": 94,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'leverage' is used as a verb meaning 'use' in the team's prose."
+    },
+    {
+      "item": "9b44521107b10bcc",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/p[1]",
+      "start": 300,
+      "end": 309,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' in prose should be 'web server'."
+    },
+    {
+      "item": "9b5a06572dc52638",
+      "rule": "google:word-list/638",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[3]",
+      "start": 159,
+      "end": 165,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so the rule applies."
+    },
+    {
+      "item": "9b5d0ac11537e062",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/extending-admin-events.htm",
+      "block": "/html/body/p[7]",
+      "start": 23,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own sentence is a plain case for the rule."
+    },
+    {
+      "item": "9bacf5b971486f6a",
+      "rule": "google:word-list/727",
+      "file": "Content/security/reports-2017-06-17.htm",
+      "block": "/html/body/p[4]",
+      "start": 196,
+      "end": 199,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'via' sits inside a quoted example advisory string, so it is sample text rather than the team's own wording."
+    },
+    {
+      "item": "9c7a1c855ad841b4",
+      "rule": "company:plain-language/1",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[84]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' is plain prose that the rule maps to 'Using'."
+    },
+    {
+      "item": "9d56c6e783f0fa45",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[2]",
+      "start": 50,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The text is a quoted UI message that must match what the product shows."
+    }
+  ]
+}

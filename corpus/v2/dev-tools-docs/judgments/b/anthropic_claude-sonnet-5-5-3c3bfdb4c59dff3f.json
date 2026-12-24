@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7327,
+    "output": 897,
+    "usd": 0.023624
+  },
+  "answers": [
+    {
+      "item": "4e33d92f4ac626d2",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 205,
+      "end": 216,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose 'Note that you must create...' is filler the rule targets."
+    },
+    {
+      "item": "4ec3b11d9d27fa72",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[4]/li[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "4edff57226bf66e6",
+      "rule": "google:dates-times/31",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/p[31]",
+      "start": 85,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A date followed by a lowercase word mid-sentence matches the rule's pattern; the rewrite is warranted."
+    },
+    {
+      "item": "4ef0490647db3f5f",
+      "rule": "google:word-list/297",
+      "file": "Content/testing/plugins-in-tests.htm",
+      "block": "/html/body/ul[5]/li[3]",
+      "start": 77,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' at sentence start in the team's own prose is what the rule forbids."
+    },
+    {
+      "item": "50598fc36546514d",
+      "rule": "google:headings/32",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Configuring the...' begins with an -ing verb plus article, as the rule covers."
+    },
+    {
+      "item": "507b9b8a7e80cf8b",
+      "rule": "google:word-list/296",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 34,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in team prose matches the rule."
+    },
+    {
+      "item": "509276f0cb689128",
+      "rule": "google:word-list/155",
+      "file": "Content/packages-and-plugins/favorites.htm",
+      "block": "/html/body/p[6]",
+      "start": 35,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is comprised of' is the team's own wording and matches the avoided word."
+    },
+    {
+      "item": "5279673a116700f8",
+      "rule": "google:word-list/134",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 89,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in a step is prose and should be 'click'."
+    },
+    {
+      "item": "535457699c98f9bd",
+      "rule": "google:word-list/296",
+      "file": "Content/testing/testing-plugins.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in the team's own prose matches the rule."
+    },
+    {
+      "item": "540d71eeb9c8ef82",
+      "rule": "google:word-list/39",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/p[11]",
+      "start": 292,
+      "end": 305,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in prose should be 'lets you'."
+    },
+    {
+      "item": "5459d65c7ec75f7e",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[2]/dd[4]/p[1]",
+      "start": 277,
+      "end": 288,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that a snap declaration...' is filler; the point can be stated directly."
+    },
+    {
+      "item": "549db14202dc9e37",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/ol[2]/li[4]",
+      "start": 128,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the timeless rule says to avoid."
+    },
+    {
+      "item": "55f41183741b9898",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[5]/li[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "5664d67d7aeb5e33",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[108]",
+      "start": 202,
+      "end": 211,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle on' describes a UI action the rule says to rephrase."
+    },
+    {
+      "item": "57098314dfd7de26",
+      "rule": "google:pluralization/18",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/dl[4]/dd[3]",
+      "start": 66,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'implementations(s)' is a parenthetical plural, which the rule forbids."
+    },
+    {
+      "item": "574b9257e5c20616",
+      "rule": "google:headings/32",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Inspecting a widget' fits the -ing verb plus article pattern."
+    },
+    {
+      "item": "575c20ece4b43254",
+      "rule": "google:pluralization/18",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/table[1]/thead[1]/tr[1]/th[2]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'widget(s)' in a table header is a parenthetical plural the rule covers."
+    },
+    {
+      "item": "57bd04405f1e05ab",
+      "rule": "google:slashes/8",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[8]",
+      "start": 59,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in prose is what the rule forbids."
+    }
+  ]
+}

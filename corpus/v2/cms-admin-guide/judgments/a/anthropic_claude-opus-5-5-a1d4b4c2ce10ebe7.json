@@ -1,0 +1,22 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1445,
+    "output": 70,
+    "usd": 0.00718
+  },
+  "answers": [
+    {
+      "item": "ffcf9dab32ce91df",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[20]",
+      "start": 94,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is the team's own subjective wording describing how easy the task is, exactly what the rule targets."
+    }
+  ]
+}

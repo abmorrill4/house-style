@@ -1,0 +1,165 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5567,
+    "output": 770,
+    "usd": 0.018834
+  },
+  "answers": [
+    {
+      "item": "ecd2cc8b3d2f9475",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-to-set-up-and-publish-kpi-web-services-based-on-account-schedules.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "ecf61edc0c176e3a",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/ui/ui-accessibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' in a table cell describing a tile is the phrase the rule replaces with 'Point to'."
+    },
+    {
+      "item": "ed45d05302a30bea",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin/admin-cancel.htm",
+      "block": "/html/body/p[1]",
+      "start": 159,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used in the team's own prose and is the word the rule says to rewrite."
+    },
+    {
+      "item": "edf122152081b21c",
+      "rule": "structure:AltText",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "f03feeab5a999ea6",
+      "rule": "structure:HardCoded",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[2]",
+      "start": 208,
+      "end": 226,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The email address is a typed-in example of the contoso.com format, not a real contact address, so the white-label variable rule does not apply."
+    },
+    {
+      "item": "f2d29e263bc8c3f5",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/purchasing/purchasing-how-register-new-vendors.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 66,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over a field' is the phrase the rule replaces with 'Point to'."
+    },
+    {
+      "item": "f33cfa71775e7edd",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/projects/projects-how-manage-budgets.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 48,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' appears in the team's own instruction text, so the rule applies."
+    },
+    {
+      "item": "f7684ef9386bb7c3",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in 'today’s' is what the rule says to replace with a straight one."
+    },
+    {
+      "item": "f880a20803c77ecc",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "f9cc1132d0f6a704",
+      "rule": "google:tone/22",
+      "file": "Content/across/across-teams-tab.htm",
+      "block": "/html/body/p[17]",
+      "start": 18,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in link text that is a call-to-action label, which the rule says to avoid where possible, and it is the team's own wording."
+    },
+    {
+      "item": "fb6bfd784848020f",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "fc07d386ac418aef",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 52,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over a field' in a step is the phrase the rule replaces with 'Point to'."
+    },
+    {
+      "item": "fd8a6743fa4060e5",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/quick-start-business-central.htm",
+      "block": "/html/body/p[6]",
+      "start": 4,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is in the rule's list of subjective words and appears in the team's own prose, though 'Get up and running' is idiomatic."
+    },
+    {
+      "item": "ff7e023fb9e1887e",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    }
+  ]
+}

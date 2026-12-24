@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7011,
+    "output": 1493,
+    "usd": 0.057904
+  },
+  "answers": [
+    {
+      "item": "8dcafc5247b7c571",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[60]",
+      "start": 86,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instructional prose."
+    },
+    {
+      "item": "8eb153bc3c00f91f",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[23]",
+      "start": 338,
+      "end": 341,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose to mean 'at' or 'through' a URL."
+    },
+    {
+      "item": "8f19b7cc2480712f",
+      "rule": "google:word-list/177",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 25,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This first 'cURL' is the team's prose naming the tool, not quoted UI text."
+    },
+    {
+      "item": "8f6a8aec95f684d7",
+      "rule": "google:word-list/296",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[2]",
+      "start": 49,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in the team's own table description matches the rule's pattern and purpose."
+    },
+    {
+      "item": "8f8164c8cca6ce4b",
+      "rule": "google:word-list/727",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[28]",
+      "start": 55,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose to mean 'through' PHP streams."
+    },
+    {
+      "item": "8ff03f7776014431",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[17]",
+      "start": 104,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose before a URL."
+    },
+    {
+      "item": "921498ebe66ee402",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 7,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen serves as a dash separator in the team's list prose."
+    },
+    {
+      "item": "92b2f094f50bbb38",
+      "rule": "google:word-list/39",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[37]",
+      "start": 115,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose."
+    },
+    {
+      "item": "934bd678bbcab270",
+      "rule": "google:slashes/8",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[4]",
+      "start": 230,
+      "end": 236,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own prose."
+    },
+    {
+      "item": "93aad0410caac3bd",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h5[23]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h5 follows the h2 'Audio Actions' directly, skipping levels."
+    },
+    {
+      "item": "940ebd7ac128e426",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[7]",
+      "start": 182,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via GPM' is the team's prose meaning 'through' GPM."
+    },
+    {
+      "item": "944fa8fa8db5eac7",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[2]",
+      "start": 30,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' appears in the team's prose describing a feature."
+    },
+    {
+      "item": "94bbe7a3ea94052a",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/p[5]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' appears in the team's own advisory prose and can become 'before'."
+    },
+    {
+      "item": "953d4cb610924fd8",
+      "rule": "google:word-list/260",
+      "file": "Content/Resources/Snippets/the-page-editor-in.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 77,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' appears in the snippet's prose describing a feature."
+    },
+    {
+      "item": "96010309c9dc7306",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/accounts-users.htm",
+      "block": "/html/body/p[10]",
+      "start": 36,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in an instruction."
+    },
+    {
+      "item": "965b67f307343b34",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[11]",
+      "start": 283,
+      "end": 292,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' appears in the team's prose and should be 'frontend'."
+    },
+    {
+      "item": "96aafa81f3ab768a",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h3 follows the h1 directly, skipping h2."
+    },
+    {
+      "item": "96b9e3db46a24643",
+      "rule": "google:word-list/456",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[40]",
+      "start": 113,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' refers to the language in the team's prose, not a literal value."
+    }
+  ]
+}

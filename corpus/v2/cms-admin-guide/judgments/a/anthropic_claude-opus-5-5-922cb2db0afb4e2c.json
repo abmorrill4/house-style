@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5908,
+    "output": 1261,
+    "usd": 0.048852
+  },
+  "answers": [
+    {
+      "item": "0044dc9cb23979b8",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[2]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team-written table description uses 'Enables you to', which the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "0075f655fdbad20a",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/admin-panel/page-permissions.htm",
+      "block": "/html/body/p[11]",
+      "start": 144,
+      "end": 157,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'this may change in the future' hints at product plans, which is exactly what the rule targets."
+    },
+    {
+      "item": "00f3db25a4a2228d",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is used in the team's own prose to describe the present state, which the rule says to rewrite."
+    },
+    {
+      "item": "010deb592b707c37",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h1 to h3, skipping a level."
+    },
+    {
+      "item": "019f96fa50aad351",
+      "rule": "google:word-list/39",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[21]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's prose uses 'allows you to', which the rule replaces with 'lets you'."
+    },
+    {
+      "item": "01abcd42b1f9e29b",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "02a63b663374a017",
+      "rule": "google:word-list/68",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 35,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'back end' appears as a noun in the team's own description, so it should be 'backend'."
+    },
+    {
+      "item": "03886988e041293e",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[87]",
+      "start": 57,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's prose and should be rewritten."
+    },
+    {
+      "item": "038d8f7c99d52e52",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/accounts-users.htm",
+      "block": "/html/body/p[7]",
+      "start": 180,
+      "end": 194,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to upload' describes making something feasible, so 'lets you' fits."
+    },
+    {
+      "item": "03a4ba909ac33123",
+      "rule": "google:word-list/758",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 16,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'if you wish to' appears in the team's list item and should use 'want'."
+    },
+    {
+      "item": "03cce1ffd8eb77eb",
+      "rule": "google:timeless-documentation/20",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[11]",
+      "start": 81,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'presently installed' is a time-bound phrase the rule says to avoid."
+    },
+    {
+      "item": "044a3c0a6683abec",
+      "rule": "google:translation/51",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/p[2]",
+      "start": 165,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of areas' is the wordy phrase the rule targets."
+    },
+    {
+      "item": "0531f752927b20c6",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in explanatory text, not inside the literal path, so it should be 'for example'."
+    },
+    {
+      "item": "06ebbcf4ca51d3bc",
+      "rule": "google:word-list/746",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[2]",
+      "start": 51,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' in the team's table description should be spelled 'web server'."
+    },
+    {
+      "item": "06f0967ed9281434",
+      "rule": "google:word-list/456",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[8]",
+      "start": 38,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose refers to the language, which the rule says to capitalize."
+    },
+    {
+      "item": "07f722fc63c732ce",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 43,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'if you wish to' appears in the team's table text and should use 'want'."
+    },
+    {
+      "item": "08c840d5bff5d552",
+      "rule": "google:hyphens/33",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/p[2]",
+      "start": 39,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hyphen with spaces on both sides is used as a dash in the team's prose."
+    },
+    {
+      "item": "095b0c623caeacfc",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ol[1]/li[1]/h5[1]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Webserver' in the team's heading should be spelled 'Web server'."
+    }
+  ]
+}

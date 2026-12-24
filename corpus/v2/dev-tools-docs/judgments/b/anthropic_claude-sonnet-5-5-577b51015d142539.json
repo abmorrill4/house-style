@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6203,
+    "output": 966,
+    "usd": 0.022066
+  },
+  "answers": [
+    {
+      "item": "d6c9f49fe8128119",
+      "rule": "google:word-list/135",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[4]/li[1]/p[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Right click' is used as a verb in a step; the rule requires 'Right-click'."
+    },
+    {
+      "item": "d6e612d9ff32205e",
+      "rule": "google:tone/22",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[13]",
+      "start": 99,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in ordinary prose ('Thanks!') is what the rule discourages."
+    },
+    {
+      "item": "d768f972999b86d2",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/p[1]",
+      "start": 89,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb in the team's own prose, matching the rule."
+    },
+    {
+      "item": "d7e89c50bdb8034b",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/ul[5]/li[5]/p[1]",
+      "start": 52,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in the team's own prose is the word the timeless-documentation rule targets."
+    },
+    {
+      "item": "d8c2471dc75d5f6f",
+      "rule": "google:procedures/41",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 10,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' in a step matches the rule's discouraged phrasing."
+    },
+    {
+      "item": "da42800a9edd9025",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Supporting multiple Flutter instances' starts with an -ing verb followed by 'multiple', which the rule targets."
+    },
+    {
+      "item": "dab0a5569e10d80e",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[33]",
+      "start": 196,
+      "end": 204,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler that the rule says to delete."
+    },
+    {
+      "item": "dace155d5dd8e76c",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/editors.htm",
+      "block": "/html/body/p[8]",
+      "start": 8,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's prose, as the rule describes."
+    },
+    {
+      "item": "dc38c4b2a8eb518b",
+      "rule": "google:headings/32",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/h3[2]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Updating the plugins' starts with an -ing verb plus 'the', matching the rule."
+    },
+    {
+      "item": "dc5e6d4b9a06f475",
+      "rule": "google:headings/32",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/h3[5]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Opening a project...' starts with an -ing verb plus 'a', matching the rule."
+    },
+    {
+      "item": "dd233e9e5f771e43",
+      "rule": "google:tone/22",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[20]",
+      "start": 82,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "de9fa11c9d53bf54",
+      "rule": "google:word-list/596",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/dl[1]/dd[3]/p[1]",
+      "start": 101,
+      "end": 105,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo' is used in the team's prose, and the word list says to use 'repository'."
+    },
+    {
+      "item": "df0037c161679395",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/devtools/console.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a step violates the rule to use 'Click'."
+    },
+    {
+      "item": "e00632ce0432e5f2",
+      "rule": "google:word-list/425",
+      "file": "Content/tools/devtools/deep-links.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[3]",
+      "start": 194,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3.27+' is a version range that the rule says to write as 'or later'."
+    },
+    {
+      "item": "e18c3c0fd1a962ce",
+      "rule": "google:procedures/41",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/ol[5]/li[1]",
+      "start": 86,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' matches the discouraged phrasing in a procedure step."
+    },
+    {
+      "item": "e249b1f69dc4b48e",
+      "rule": "google:word-list/39",
+      "file": "Content/install/add-to-path.htm",
+      "block": "/html/body/p[1]",
+      "start": 114,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the exact phrase the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "e2cd2bd845df58bf",
+      "rule": "google:word-list/296",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[67]",
+      "start": 10,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used mid-sentence as in the rule's own example, which the pattern targets."
+    },
+    {
+      "item": "e346210f2bd12259",
+      "rule": "google:word-list/260",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[24]",
+      "start": 77,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is the phrase the rule says to replace with 'lets you'."
+    }
+  ]
+}

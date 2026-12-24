@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6490,
+    "output": 1211,
+    "usd": 0.05018
+  },
+  "answers": [
+    {
+      "item": "b25c282bf5480e89",
+      "rule": "google:word-list/285",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[1]/dd[3]",
+      "start": 252,
+      "end": 262,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' appears in the team's own prose, so it should be 'file system'."
+    },
+    {
+      "item": "b279541b4c85026b",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[1]/p[2]",
+      "start": 29,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses the generic 'run the following command' instead of saying what the command does."
+    },
+    {
+      "item": "b38fb6debaf43b59",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/performance.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link introduction uses 'For more information on' instead of 'about'."
+    },
+    {
+      "item": "b3cc238aef83b295",
+      "rule": "google:ellipses/10",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/h2[3]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The ellipsis is part of the quoted Flutter error message, which must match what the product shows."
+    },
+    {
+      "item": "b4c11266b990fca7",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/pubspec.htm",
+      "block": "/html/body/p[68]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link introduction uses 'For more information on' instead of 'about'."
+    },
+    {
+      "item": "b4fb0d7812e75d76",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 123,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's own prose."
+    },
+    {
+      "item": "b70b4f0809e3a03d",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/p[8]",
+      "start": 82,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is the subjective wording the rule lists."
+    },
+    {
+      "item": "b759f8bd6ac8ab4a",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/h3[11]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing form followed by 'your'."
+    },
+    {
+      "item": "b7e775b79ddb3e2a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/testing/testing-plugins.htm",
+      "block": "/html/body/p[4]",
+      "start": 35,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is the time-bound wording that timeless documentation avoids."
+    },
+    {
+      "item": "b962f7eb18d2b272",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[22]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link introduction uses 'For more information on' instead of 'about'."
+    },
+    {
+      "item": "b9d0bbef045011cd",
+      "rule": "google:timeless-documentation/18",
+      "file": "Content/tools/devtools/memory.htm",
+      "block": "/html/body/p[21]",
+      "start": 218,
+      "end": 228,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'eventually' describes the outcome of a runtime process, not future product plans."
+    },
+    {
+      "item": "bb141fd713ac76ae",
+      "rule": "company:plain-language/6",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[30]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the sentence."
+    },
+    {
+      "item": "bb95f54adc1f6669",
+      "rule": "google:word-list/135",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[4]/li[6]/p[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Double click' should be hyphenated."
+    },
+    {
+      "item": "bc5e7f9e8a1d2e48",
+      "rule": "google:slashes/8",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 52,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own instructional prose."
+    },
+    {
+      "item": "bd6e541ee3f377a3",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing form followed by 'a'."
+    },
+    {
+      "item": "be8a644fe37f7820",
+      "rule": "google:tone/22",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/p[22]",
+      "start": 56,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point appears in the team's own prose."
+    },
+    {
+      "item": "bea6d4515b512f09",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[107]",
+      "start": 97,
+      "end": 104,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler that the rule says to delete."
+    },
+    {
+      "item": "beceadd834ec5bbf",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/tools/flutter-fix.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is a pointer instruction that should be 'point to'."
+    }
+  ]
+}

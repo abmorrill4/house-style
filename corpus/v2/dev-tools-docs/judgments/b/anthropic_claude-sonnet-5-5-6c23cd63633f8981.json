@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6848,
+    "output": 1000,
+    "usd": 0.023696
+  },
+  "answers": [
+    {
+      "item": "42d89ba52bed2083",
+      "rule": "google:headings/32",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/h3[6]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading in the team's own wording starting with an -ing verb plus 'a' matches the rule's pattern exactly."
+    },
+    {
+      "item": "42fc30480c5740f7",
+      "rule": "google:timeless-documentation/17",
+      "file": "Content/deployment/web.htm",
+      "block": "/html/body/p[23]",
+      "start": 19,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'does not yet support' in the team's own note implies future change, which the rule targets, even though it describes a command-line flag."
+    },
+    {
+      "item": "4325200f8426f82d",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[1]",
+      "start": 77,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in prose that the rule says to replace with a straight one."
+    },
+    {
+      "item": "439faf37d64c2d3d",
+      "rule": "google:translation/49",
+      "file": "Content/platform-setup/ios.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Leverage' is used in a list item as link text, team's own wording, with a simpler alternative available."
+    },
+    {
+      "item": "44ce26348b14b894",
+      "rule": "google:translation/51",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/p[23]",
+      "start": 63,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A number of these' is the team's prose and matches the phrase the rule avoids."
+    },
+    {
+      "item": "44cf4d576f8aacd3",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[4]/li[3]/p[1]",
+      "start": 10,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly quote precedes a UI option label that must match the product's on-screen text, but the quote marks themselves are the writer's punctuation in prose, so the rule applies."
+    },
+    {
+      "item": "44f5e282ba3cddb1",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[7]/li[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, violating the alt text rule."
+    },
+    {
+      "item": "459c1bcafa45652a",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[88]",
+      "start": 78,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'5MB' lacks a space between number and unit, matching the rule."
+    },
+    {
+      "item": "45ec3dd8de0ac4ea",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/performance.htm",
+      "block": "/html/body/p[19]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' in prose matches the rule, which wants 'about'."
+    },
+    {
+      "item": "45f78073cfcee675",
+      "rule": "google:word-list/535",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ol[2]/li[2]/ul[1]/li[2]",
+      "start": 31,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file path' appears in team prose describing an argument, and the rule prefers 'path'."
+    },
+    {
+      "item": "4633c429c8231ebe",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/dependency-management.htm",
+      "block": "/html/body/p[32]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' in the team's prose matches the avoided phrase."
+    },
+    {
+      "item": "4930e8f46d1d60ac",
+      "rule": "google:headings/32",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading 'Creating a new project' matches the avoided -ing pattern."
+    },
+    {
+      "item": "49eb16535e4bd747",
+      "rule": "company:plain-language/5",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[2]/dd[4]/p[1]",
+      "start": 402,
+      "end": 409,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's prose, even though inside parentheses."
+    },
+    {
+      "item": "4ab965926fc351df",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/ol[8]/li[10]/p[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler that the rule says to delete."
+    },
+    {
+      "item": "4afca6889a138e61",
+      "rule": "google:translation/49",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 3,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'leverage' is used in team prose where 'use' would work."
+    },
+    {
+      "item": "4b5c53cdf8a144dc",
+      "rule": "google:word-list/596",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/ol[9]/li[1]",
+      "start": 55,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo' in prose should be 'repository' per the rule."
+    },
+    {
+      "item": "4d340db6dd1a2731",
+      "rule": "google:word-list/296",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/p[11]",
+      "start": 364,
+      "end": 375,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' without a following comma matches the pattern, and the rule's own example shows the form with a comma only as a counter-case; the pattern flags this as a style issue in team text."
+    },
+    {
+      "item": "4e2d1deacdec58d9",
+      "rule": "google:tone/22",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/p[13]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point after 'Congratulations' in prose matches the rule against exclamation points."
+    }
+  ]
+}

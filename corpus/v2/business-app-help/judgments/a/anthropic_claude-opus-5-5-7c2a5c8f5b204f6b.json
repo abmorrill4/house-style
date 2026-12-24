@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7156,
+    "output": 1195,
+    "usd": 0.052524
+  },
+  "answers": [
+    {
+      "item": "dbdfe3f0c65b1fcb",
+      "rule": "google:word-list/35",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[20]",
+      "start": 406,
+      "end": 409,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "'aka' here is part of the URL aka.ms/CDX, a literal web address."
+    },
+    {
+      "item": "dc3ff242e64ebb1a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/ui/ui-search-faq.htm",
+      "block": "/html/body/p[7]",
+      "start": 63,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective marketing-style wording in the team's own prose."
+    },
+    {
+      "item": "dd79e0afc681e05f",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[7]",
+      "start": 326,
+      "end": 327,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly opening quotation mark is used in the team's prose; the rule targets the mark, not the quoted words."
+    },
+    {
+      "item": "dee82390f89fa3d6",
+      "rule": "google:word-list/296",
+      "file": "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+      "block": "/html/body/p[9]",
+      "start": 359,
+      "end": 370,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is followed directly by a space without the comma the rule expects."
+    },
+    {
+      "item": "df4802af8c019445",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/faqs-map-edocuments.htm",
+      "block": "/html/body/p[15]",
+      "start": 154,
+      "end": 163,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-relative wording in the team's prose."
+    },
+    {
+      "item": "e13a6d5aeea72cc9",
+      "rule": "structure:AltText",
+      "file": "Content/production/production-how-to-create-a-forecast.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e13b684e36edb8b2",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/production/production-how-to-view-the-load-on-work-centers.htm",
+      "block": "/html/body/p[13]",
+      "start": 33,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's instructions."
+    },
+    {
+      "item": "e1d62f12f58c5dad",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[4]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e1de5150a4e73cb1",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e29b8af7b25f663d",
+      "rule": "structure:AltText",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e2bf9f081e36a526",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-howto-default.htm",
+      "block": "/html/body/ol[9]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e2d35338517ad307",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/h2[1]",
+      "start": 13,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses the hyphenated 'ad-hoc' in the team's own wording."
+    },
+    {
+      "item": "e3641ce612416576",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/ui/ui-accessibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is the team's own instruction text in a table, not a UI label."
+    },
+    {
+      "item": "e4a04a747a88e389",
+      "rule": "google:word-list/125",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[2]/li[4]",
+      "start": 105,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' is generic prose describing the control, not part of the field label 'Default Bin'."
+    },
+    {
+      "item": "e5c7f886a6c64f9d",
+      "rule": "google:word-list/46",
+      "file": "Content/finance/finance-recurring-invoicing.htm",
+      "block": "/html/body/p[2]",
+      "start": 428,
+      "end": 437,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' appears in the team's prose."
+    },
+    {
+      "item": "e6d053b3d966ac4f",
+      "rule": "structure:AltText",
+      "file": "Content/assembly/assembly-how-to-create-blanket-assembly-orders.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "e9c58a3bba7fbc00",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ec5c6636546c6e33",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 29,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe is used in the team's prose."
+    }
+  ]
+}

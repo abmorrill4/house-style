@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7239,
+    "output": 916,
+    "usd": 0.023638
+  },
+  "answers": [
+    {
+      "item": "c1428e40ffdd42fc",
+      "rule": "google:headings/32",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Adding a New Theme' starts with an -ing verb followed by 'a', matching the rule's pattern and intent."
+    },
+    {
+      "item": "c23987fbfb2e3590",
+      "rule": "google:word-list/432",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[121]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's' is used as a contraction of 'let us' in the team's own prose."
+    },
+    {
+      "item": "c295d211e5090962",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 follows the h1 directly, skipping h2."
+    },
+    {
+      "item": "c29718147e1d1585",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/modular.htm",
+      "block": "/html/body/p[12]",
+      "start": 36,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is used as a dash with spaces on both sides, which the rule forbids."
+    },
+    {
+      "item": "c2b2161d4b89e96e",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[79]",
+      "start": 61,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' in 'please consult' is filler the rule says to delete."
+    },
+    {
+      "item": "c3828336577b91f8",
+      "rule": "google:word-list/456",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[15]",
+      "start": 45,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose refers to Markdown and should be capitalized."
+    },
+    {
+      "item": "c48916c98cb2c744",
+      "rule": "google:slashes/8",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/p[13]",
+      "start": 272,
+      "end": 278,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' is used in the team's own prose and falls under the rule."
+    },
+    {
+      "item": "c653960e3f5e2662",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/server-error.htm",
+      "block": "/html/body/p[3]",
+      "start": 209,
+      "end": 217,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please examine' uses the filler 'please' in the team's own prose."
+    },
+    {
+      "item": "c6a032c2b1e6e3b8",
+      "rule": "structure:LinkText",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[13]/tbody[1]/tr[8]/td[2]",
+      "start": 68,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'here' does not say where the link goes."
+    },
+    {
+      "item": "c755d05a49983bd1",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The first h3 follows the h1 with no h2, skipping a level."
+    },
+    {
+      "item": "c7e9f69c6004ae5e",
+      "rule": "google:word-list/362",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[3]",
+      "start": 223,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host name' is written as two words in the team's prose where the rule wants 'hostname'."
+    },
+    {
+      "item": "c859a8a7c2550a0c",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[2]",
+      "start": 59,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'automatically-generated' is an -ly adverb with an unneeded hyphen."
+    },
+    {
+      "item": "c945bffcd13dc442",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 23,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own text and should be 'for example,'."
+    },
+    {
+      "item": "c956a90ef45b3360",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 follows the h1 directly, skipping h2."
+    },
+    {
+      "item": "c97fd8fc4532227a",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[6]",
+      "start": 73,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please move' uses filler 'please' in the team's own text."
+    },
+    {
+      "item": "c99ea4770ee72076",
+      "rule": "company:plain-language/6",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[11]",
+      "start": 111,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' begins a sentence capitalized, matching the rule's scope."
+    },
+    {
+      "item": "c9e148d880cec9f7",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 follows the h1 directly, skipping h2."
+    },
+    {
+      "item": "ca0f71ab68cebdaa",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[10]",
+      "start": 26,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-available' is an -ly adverb with an unneeded hyphen."
+    }
+  ]
+}

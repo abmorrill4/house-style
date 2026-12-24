@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7030,
+    "output": 1413,
+    "usd": 0.05638
+  },
+  "answers": [
+    {
+      "item": "1952fa792002592e",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[2]",
+      "start": 66,
+      "end": 77,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin panel' here is Grav's Admin Panel plugin, which is the product's own name for the page, not a generic description."
+    },
+    {
+      "item": "19648cdeb0cb324d",
+      "rule": "company:plain-language/1",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[9]",
+      "start": 133,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' is the team's own plain wording and can become 'used'."
+    },
+    {
+      "item": "1999d1b6f4f36e55",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[9]",
+      "start": 103,
+      "end": 116,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'in the future' describes a publish_date value set later than now, not product plans."
+    },
+    {
+      "item": "19d1d9ed7b9607a5",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h5[24]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This h5 follows the h2 'File Actions' directly, skipping heading levels."
+    },
+    {
+      "item": "1a0c5cd2f68dc3f2",
+      "rule": "google:word-list/727",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[14]",
+      "start": 225,
+      "end": 228,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own prose and can be rewritten."
+    },
+    {
+      "item": "1adb65bf696ca7ae",
+      "rule": "google:word-list/296",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[23]",
+      "start": 94,
+      "end": 105,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' is followed directly by a space with no comma, matching the targeted usage."
+    },
+    {
+      "item": "1b4347b5c2dfa26e",
+      "rule": "google:tone/22",
+      "file": "Content/basics/getting-help.htm",
+      "block": "/html/body/p[6]",
+      "start": 200,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the team's own promotional sentence."
+    },
+    {
+      "item": "1c627a604a103b37",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[67]",
+      "start": 12,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over the link' is an instruction to the reader, which the rule covers."
+    },
+    {
+      "item": "1cb73c130a162d8a",
+      "rule": "company:plain-language/2",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[42]",
+      "start": 165,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' can be shortened to 'to'."
+    },
+    {
+      "item": "1d1bfc48b718e982",
+      "rule": "google:pluralization/18",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/thead[1]/tr[1]/th[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Role(s)' is a parenthetical plural in the team's own table header."
+    },
+    {
+      "item": "1d35e478262897be",
+      "rule": "google:dashes/3",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[150]",
+      "start": 60,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "1d587c3d9108e6b8",
+      "rule": "google:word-list/727",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[21]",
+      "start": 211,
+      "end": 214,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own prose."
+    },
+    {
+      "item": "1d7e3170c349781c",
+      "rule": "google:translation/52",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[21]",
+      "start": 163,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'make use of' can become 'use'."
+    },
+    {
+      "item": "1ecf3b667ac5ef30",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/p[4]",
+      "start": 197,
+      "end": 201,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish to edit' should be 'want to edit'."
+    },
+    {
+      "item": "1f0913e7caac2199",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[22]",
+      "start": 211,
+      "end": 219,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly indexed' is the vague wording the rule targets."
+    },
+    {
+      "item": "1f3516ebd91ced70",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h5 follows an h3, skipping a heading level."
+    },
+    {
+      "item": "1f444238ccd45192",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[9]",
+      "start": 78,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own prose."
+    },
+    {
+      "item": "201c8d2b563525d0",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[3]",
+      "start": 255,
+      "end": 262,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own instruction."
+    }
+  ]
+}

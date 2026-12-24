@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6745,
+    "output": 1172,
+    "usd": 0.05042
+  },
+  "answers": [
+    {
+      "item": "6ba66cf603ec40a5",
+      "rule": "google:word-list/135",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 115,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Right click' is the team's own instruction wording and should be hyphenated."
+    },
+    {
+      "item": "6bacc48b192d8dfd",
+      "rule": "google:headings/33",
+      "file": "Content/deployment/flavors-linux.htm",
+      "block": "/html/body/h2[2]",
+      "start": 28,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses '(optional)', which the rule replaces with an 'Optional:' prefix."
+    },
+    {
+      "item": "6bd399b7faab6525",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 5,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly quotation marks are the team's own punctuation around a label, so they should be straight."
+    },
+    {
+      "item": "6cd449a1327ec91c",
+      "rule": "google:headings/32",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/h3[4]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with an -ing form followed by 'a', which the rule targets."
+    },
+    {
+      "item": "6d79c136673f376a",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[2]/li[2]/ul[1]/li[3]",
+      "start": 11,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired value' is the team's own wording and the kind of use the rule targets."
+    },
+    {
+      "item": "6d7bc8a81f02282a",
+      "rule": "google:procedures/41",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[2]/li[1]/p[3]",
+      "start": 23,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'run the following command' instead of saying what the command does."
+    },
+    {
+      "item": "6d7c70e900d822d8",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/ol[10]/li[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own instruction."
+    },
+    {
+      "item": "6d966f6036f0bacb",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 121,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's instruction and should be 'click'."
+    },
+    {
+      "item": "6ea243e59b1d67e6",
+      "rule": "google:word-list/561",
+      "file": "Content/platform-setup/ios.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 164,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes the trust dialog in the team's own prose."
+    },
+    {
+      "item": "7199b23a5b62df78",
+      "rule": "google:cross-references/22",
+      "file": "Content/deployment/flavors.htm",
+      "block": "/html/body/p[23]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link introduction uses 'For more information on'."
+    },
+    {
+      "item": "7281574238c2356c",
+      "rule": "google:numbers/50",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/p[32]",
+      "start": 184,
+      "end": 193,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimension '300 x 300' uses spaces around the x."
+    },
+    {
+      "item": "7384c550e759d67d",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[4]/li[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot img element has no alt text."
+    },
+    {
+      "item": "75c74e040a598832",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/deployment/flavors-ios.htm",
+      "block": "/html/body/ol[3]/li[2]/p[5]",
+      "start": 54,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "7724eb47b04d0437",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly install' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "778d552f3db1b1b7",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/deployment/flavors.htm",
+      "block": "/html/body/p[15]",
+      "start": 90,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly identify' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "78ae48b1c50cd5b6",
+      "rule": "google:word-list/727",
+      "file": "Content/deployment/cd.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 80,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own sentence."
+    },
+    {
+      "item": "7ad7c13aed17817b",
+      "rule": "google:word-list/596",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[52]",
+      "start": 55,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo access' is the team's own prose, not a literal."
+    },
+    {
+      "item": "7c4dd397215d0450",
+      "rule": "google:word-list/134",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[16]/li[3]/p[1]",
+      "start": 67,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'right-click on' should be 'right-click'."
+    }
+  ]
+}

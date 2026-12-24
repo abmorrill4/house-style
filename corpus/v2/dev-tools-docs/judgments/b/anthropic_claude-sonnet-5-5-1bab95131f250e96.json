@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6903,
+    "output": 968,
+    "usd": 0.023486
+  },
+  "answers": [
+    {
+      "item": "06f95a243f1cdeef",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Adding a package dependency...' matches the -ing heading pattern the rule targets."
+    },
+    {
+      "item": "07db14dc4a3e46b7",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly quote reproduces the UI label shown in Xcode; it is prose text, though, and the rule asks for straight quotes in prose, so the flag applies."
+    },
+    {
+      "item": "084452f658691c94",
+      "rule": "google:word-list/561",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[3]/li[2]/ol[1]/li[4]/p[2]",
+      "start": 49,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'pop-up notification' is the team's own wording, and the rule bans 'pop-up'."
+    },
+    {
+      "item": "089cf88ad7336e12",
+      "rule": "google:headings/32",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Updating the extension' fits the -ing heading pattern."
+    },
+    {
+      "item": "0945d725742d84f2",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/p[5]",
+      "start": 284,
+      "end": 292,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please migrate' is filler 'please' that the rule says to delete."
+    },
+    {
+      "item": "096f74da539fa3b5",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[7]",
+      "start": 162,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' is exactly the phrase the rule replaces with 'about'."
+    },
+    {
+      "item": "09b4922a761c673b",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/ol[14]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in a step is the phrase the rule bans."
+    },
+    {
+      "item": "09e1261e61a2b39e",
+      "rule": "google:word-list/592",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[3]/ul[1]/li[1]",
+      "start": 4,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The 'regex' toggle is a UI label that must match the product, so the team cannot reword it."
+    },
+    {
+      "item": "0a8c56509d172a01",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[15]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' is the banned phrase in the team's own prose."
+    },
+    {
+      "item": "0abefb52277c4cc7",
+      "rule": "google:word-list/260",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[3]",
+      "start": 253,
+      "end": 267,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' is exactly the banned phrase and the sense is making something feasible."
+    },
+    {
+      "item": "0bbb2df86e8cf608",
+      "rule": "google:word-list/727",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[2]/dd[4]/p[1]",
+      "start": 346,
+      "end": 349,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose, and the rule bans it."
+    },
+    {
+      "item": "0bdecb6eb2e66574",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/h3[6]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Specifying a plugin's...' matches the -ing heading pattern."
+    },
+    {
+      "item": "0c2ca6a039158a5c",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[7]/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "0c9d89753f7c69c6",
+      "rule": "company:plain-language/6",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[29]",
+      "start": 243,
+      "end": 254,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is capitalized at the start of a sentence, which the rule says to delete."
+    },
+    {
+      "item": "0d99da14d34e7feb",
+      "rule": "google:pluralization/18",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[15]",
+      "start": 25,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'application(s)' is a plural in parentheses, which the rule bans."
+    },
+    {
+      "item": "0ee7780805c447a2",
+      "rule": "google:word-list/685",
+      "file": "Content/tools/sdk.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 53,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3rd-party' is the banned form, and it is the team's own wording."
+    },
+    {
+      "item": "0f457d99f0b1b863",
+      "rule": "google:hyphens/15",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[1]",
+      "start": 27,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'frequently-encountered' is an -ly adverb with a hyphen, which the rule says is unneeded."
+    },
+    {
+      "item": "0f53d9874e0de4b6",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[2]/p[3]",
+      "start": 29,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' is the exact phrase the rule says to avoid."
+    }
+  ]
+}

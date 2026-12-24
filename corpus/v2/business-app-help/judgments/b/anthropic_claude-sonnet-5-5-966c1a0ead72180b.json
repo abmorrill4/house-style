@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6856,
+    "output": 887,
+    "usd": 0.022582
+  },
+  "answers": [
+    {
+      "item": "c840d96193067459",
+      "rule": "structure:AltText",
+      "file": "Content/across/across-how-to-view-archived-workflow-step-instances.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "c847c613baf8d65b",
+      "rule": "google:word-list/706",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[4]/li[3]",
+      "start": 159,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Typically' matches the avoid pattern in the team's own prose."
+    },
+    {
+      "item": "c9015918d6198d94",
+      "rule": "structure:AltText",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, which the rule requires."
+    },
+    {
+      "item": "c91a2536f6359c7c",
+      "rule": "google:word-list/706",
+      "file": "Content/admin/admin-troubleshoot-sales-synchronization.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 91,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' starts a sentence in the team's own text, matching the rule."
+    },
+    {
+      "item": "cc468be0ab95938d",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img lacks alt text, violating the rule."
+    },
+    {
+      "item": "ccf01442b08e21e2",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[3]",
+      "start": 58,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'ad-hoc' used as an adjective in the team's own prose should be 'ad hoc'."
+    },
+    {
+      "item": "cdea934cce5b9543",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "ce028b673ffa530e",
+      "rule": "structure:AltText",
+      "file": "Content/sales/sales-how-setup-salespeople.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, so the flag is valid."
+    },
+    {
+      "item": "cf150e8a1c41982a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/inventory/inventory-powerbi-inventory-overview.htm",
+      "block": "/html/body/p[5]",
+      "start": 184,
+      "end": 193,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in the team's own prose is implied and the rule applies."
+    },
+    {
+      "item": "cf41349b3b563456",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/chat-with-copilot-faq.htm",
+      "block": "/html/body/p[16]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Not currently' is the team's own wording, and 'currently' is avoidable."
+    },
+    {
+      "item": "d147e57d7cefa451",
+      "rule": "structure:AltText",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, violating the rule."
+    },
+    {
+      "item": "d2f31d9f407a11be",
+      "rule": "structure:AltText",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img lacks alt text, so the flag is correct."
+    },
+    {
+      "item": "d32e2c35d0a18adc",
+      "rule": "structure:AltText",
+      "file": "Content/finance/finance-how-to-create-prepayment-invoices.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, so the rule applies."
+    },
+    {
+      "item": "d3dcaa05dde7fd3a",
+      "rule": "structure:AltText",
+      "file": "Content/general/sustainability-certificates.htm",
+      "block": "/html/body/ol[5]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the flag is valid."
+    },
+    {
+      "item": "d8a0d5a0ab0584f0",
+      "rule": "company:plain-language/6",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/p[9]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' here is a real sentence-opening filler in the team's prose, and the rule says to delete it."
+    },
+    {
+      "item": "d8d4b258fa9e0bdb",
+      "rule": "company:terminology/3",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 296,
+      "end": 302,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'tenant' is used in the team's own prose, where the guide says to use 'organization'."
+    },
+    {
+      "item": "db0ec06b0e96ae86",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/p[18]",
+      "start": 44,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "This 'Ad-hoc' is part of the name of a query (Fixed Assets Ad-hoc Analysis), which is a product term and must match it."
+    },
+    {
+      "item": "db8514eb49886ee2",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-how-use-allocation-keys-general-journals.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text, so the rule applies."
+    }
+  ]
+}

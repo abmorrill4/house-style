@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6751,
+    "output": 869,
+    "usd": 0.022192
+  },
+  "answers": [
+    {
+      "item": "000031ac51ee18ba",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/p[28]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is a filler time word that the documentation implies, and the rule says to rewrite it."
+    },
+    {
+      "item": "0075ef50d666fb23",
+      "rule": "google:translation/51",
+      "file": "Content/general/qms-scheduled-test-creation.htm",
+      "block": "/html/body/ol[2]/li[4]",
+      "start": 53,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A number of' is used here as a vague quantifier, which is what the rule targets."
+    },
+    {
+      "item": "0094666c21be347f",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/inventory/inventory-item-variants.htm",
+      "block": "/html/body/p[11]",
+      "start": 65,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in ordinary prose is exactly what the rule flags."
+    },
+    {
+      "item": "00d4c9b78d78f80e",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/chat-with-copilot-faq.htm",
+      "block": "/html/body/p[15]",
+      "start": 4,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' here is a time qualifier that the rule says to rewrite."
+    },
+    {
+      "item": "040a183b229de7dd",
+      "rule": "company:plain-language/6",
+      "file": "Content/sales/sales-how-sell-products.htm",
+      "block": "/html/body/p[7]",
+      "start": 302,
+      "end": 313,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the sentence, and the rule says to delete it."
+    },
+    {
+      "item": "04199bfcac43342c",
+      "rule": "structure:AltText",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "056cce95ccbb3a15",
+      "rule": "structure:AltText",
+      "file": "Content/projects/projects-how-manage-budgets.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot has no alt attribute."
+    },
+    {
+      "item": "060266a3ba6f81c8",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/fa/fa-how-setup-maintenance.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 61,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' appears in instructional prose and the rule says to use 'Point to'."
+    },
+    {
+      "item": "06bef09bdf528006",
+      "rule": "google:headings/32",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Setting up line...' starts with an -ing form followed by 'up', so it matches the rule."
+    },
+    {
+      "item": "06eb2531bf7f8cf5",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin/admin-sandbox-environments.htm",
+      "block": "/html/body/p[11]",
+      "start": 54,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler that the rule says to delete."
+    },
+    {
+      "item": "089d52b6d9b7c1a7",
+      "rule": "structure:AltText",
+      "file": "Content/general/bank-how-transfer-bank-funds.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "09f56651ccfbf0fa",
+      "rule": "google:word-list/706",
+      "file": "Content/admin/admin-troubleshoot-sales-synchronization.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 257,
+      "end": 266,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' opens the sentence and matches the word-list rule."
+    },
+    {
+      "item": "0a066461136d80ff",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/bi/bi-analyze-data-dimension-perspective.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 112,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is a subjective adverb of the kind the rule lists."
+    },
+    {
+      "item": "0a7f2c4b7a5bd018",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 78,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used as an instruction and the rule says to use 'Point to'."
+    },
+    {
+      "item": "0b667eee64dfb8b4",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 33,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used as an instruction and the rule says to use 'Point to'."
+    },
+    {
+      "item": "0d922f5af6c610de",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "0ddf474b9e6ac9be",
+      "rule": "structure:AltText",
+      "file": "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "0e8c1de2e619d590",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-autofill.htm",
+      "block": "/html/body/p[1]",
+      "start": 72,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in prose violates the straight-quote rule."
+    }
+  ]
+}

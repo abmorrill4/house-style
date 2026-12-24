@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6687,
+    "output": 1709,
+    "usd": 0.060928
+  },
+  "answers": [
+    {
+      "item": "349df30b096fd3f7",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[7]",
+      "start": 147,
+      "end": 155,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Simply\" is filler before an instruction and can be deleted."
+    },
+    {
+      "item": "34c6dcaf15bbfc17",
+      "rule": "google:word-list/727",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[8]",
+      "start": 34,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"via\" is the team's own prose and can be rewritten, for example as \"in markdown\"."
+    },
+    {
+      "item": "34d25e11bf845f7c",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[9]",
+      "start": 254,
+      "end": 262,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"properly named\" is imprecise wording the rule lists; \"named exactly\" or \"named\" is clearer."
+    },
+    {
+      "item": "34eb1e4f138d1ff4",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[22]",
+      "start": 115,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"please continue reading\" is the filler 'please' the rule removes."
+    },
+    {
+      "item": "3516510af585cba5",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[13]",
+      "start": 120,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"simply\" is filler here; \"it might mean a connection issue\" states the point directly."
+    },
+    {
+      "item": "35926e56cccf829c",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[82]",
+      "start": 27,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"simply create\" is filler in an instruction."
+    },
+    {
+      "item": "362ac51a2cf854c7",
+      "rule": "google:word-list/746",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses \"Webserver\", which the rule replaces with \"Web server\"."
+    },
+    {
+      "item": "3708ffaaff5169ec",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[14]/tbody[1]/tr[5]/td[2]",
+      "start": 51,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The config description is the team's own prose, and \"via\" can be rewritten."
+    },
+    {
+      "item": "37ee71f40f547dcd",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/dashboard-configuration-site.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 to h3 and skips h2."
+    },
+    {
+      "item": "37f17de90bbf56b1",
+      "rule": "google:word-list/46",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[127]",
+      "start": 515,
+      "end": 524,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"and so on\" is the team's prose and can be rewritten, for example by stating the increment."
+    },
+    {
+      "item": "389115e338b6e769",
+      "rule": "google:word-list/758",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[4]",
+      "start": 90,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"could wish for\" is the team's wording and can be rewritten with want or need."
+    },
+    {
+      "item": "389b4439ef84178f",
+      "rule": "google:lists/36",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 50,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list ends in \", etc.\" and should be introduced as non-exhaustive instead."
+    },
+    {
+      "item": "3918b523cda270ed",
+      "rule": "google:word-list/758",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[14]",
+      "start": 324,
+      "end": 328,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"wish to access\" should be \"want to access\"."
+    },
+    {
+      "item": "392d52e55ad72f36",
+      "rule": "google:headings/32",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing verb followed by \"a\", which matches the rule."
+    },
+    {
+      "item": "398bd7ffd9054b3b",
+      "rule": "google:word-list/685",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[23]",
+      "start": 168,
+      "end": 177,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"3rd party\" should be spelled out as third-party."
+    },
+    {
+      "item": "39f31930483ded39",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[117]",
+      "start": 77,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"e.g.\" in the team's prose should be \"for example\"."
+    },
+    {
+      "item": "3a448c9e244ab23c",
+      "rule": "google:word-list/134",
+      "file": "Content/troubleshooting/page-not-found.htm",
+      "block": "/html/body/p[4]",
+      "start": 145,
+      "end": 153,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"double-click on\" contains \"click on\", which should be just click."
+    },
+    {
+      "item": "3a601e54cedce791",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[20]",
+      "start": 117,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"not properly indexing\" is vague wording in the team's prose that the rule targets."
+    }
+  ]
+}

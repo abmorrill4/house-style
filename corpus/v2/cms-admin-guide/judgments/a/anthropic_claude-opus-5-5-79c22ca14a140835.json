@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6101,
+    "output": 1380,
+    "usd": 0.052004
+  },
+  "answers": [
+    {
+      "item": "e3a28c9d0ea4b3e7",
+      "rule": "google:word-list/296",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[13]/tbody[1]/tr[10]/td[2]",
+      "start": 93,
+      "end": 104,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'for example', which this rule targets."
+    },
+    {
+      "item": "e41915fe0208ef2d",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[22]",
+      "start": 139,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'admin panel' is used generically for the admin area rather than as the product label."
+    },
+    {
+      "item": "e530c2c564ee3fa7",
+      "rule": "company:plain-language/6",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[37]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is capitalized filler at the start of a sentence."
+    },
+    {
+      "item": "e556bd1fce83ded5",
+      "rule": "google:word-list/727",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[26]",
+      "start": 87,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "e5a27b70579d39a5",
+      "rule": "company:terminology/4",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/p[2]",
+      "start": 4,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Admin Panel' is the proper name of the plugin as shown in the product."
+    },
+    {
+      "item": "e5f515304d4718af",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[14]",
+      "start": 129,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "e683557aa71b7489",
+      "rule": "google:word-list/706",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/ul[1]/li[2]/ul[1]/li[3]",
+      "start": 36,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Typically' appears in the team's own description."
+    },
+    {
+      "item": "e6ce347f007dd98d",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[23]",
+      "start": 125,
+      "end": 132,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'simply' means 'merely' here and carries the contrast, so it is not filler."
+    },
+    {
+      "item": "e8501a13ec878738",
+      "rule": "google:filenames/14",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[41]/td[2]",
+      "start": 17,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'.md file' should be written as a formal file type name."
+    },
+    {
+      "item": "e8a0cd21010e91c4",
+      "rule": "google:word-list/296",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[119]",
+      "start": 318,
+      "end": 329,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'for example'."
+    },
+    {
+      "item": "e8bd004ca063fc67",
+      "rule": "google:tone/22",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/ol[1]/li[6]",
+      "start": 24,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own list item, not in the Gruber quote that follows."
+    },
+    {
+      "item": "e8d96e16acde2524",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/p[9]",
+      "start": 221,
+      "end": 224,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "ea3bd7e3509c9381",
+      "rule": "google:translation/51",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[17]",
+      "start": 178,
+      "end": 189,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' appears in the team's prose and can be rewritten."
+    },
+    {
+      "item": "ea497ab944af77f8",
+      "rule": "structure:AltText",
+      "file": "Content/troubleshooting/server-error.htm",
+      "block": "/html/body/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "eaf2cb5acb96523a",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/page-permissions.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The headings skip from h1 to h3."
+    },
+    {
+      "item": "eb17c74357f365ba",
+      "rule": "google:word-list/758",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[81]",
+      "start": 247,
+      "end": 251,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used to mean 'want'."
+    },
+    {
+      "item": "eb701eb722c42fe7",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[30]",
+      "start": 348,
+      "end": 351,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "eba7bedf5ebd7cf8",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[18]",
+      "start": 13,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is time-relative wording in the team's prose."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7127,
+    "output": 1027,
+    "usd": 0.024524
+  },
+  "answers": [
+    {
+      "item": "0fc6fe6907914bd6",
+      "rule": "google:headings/32",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading beginning 'Updating the' matches the -ing heading pattern and is the team's own wording."
+    },
+    {
+      "item": "0fe9046a0f698e0f",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/debugger.htm",
+      "block": "/html/body/p[15]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' is the exact phrase the rule bans in the team's own prose."
+    },
+    {
+      "item": "0ff66a9e69d4159b",
+      "rule": "google:word-list/39",
+      "file": "Content/install/manual.htm",
+      "block": "/html/body/p[6]",
+      "start": 135,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's prose is the exact phrase the rule replaces with 'lets you'."
+    },
+    {
+      "item": "114e43902af97357",
+      "rule": "google:word-list/680",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[8]/li[7]/p[1]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'text box' is the term the rule restricts, and here it is ordinary prose, not a quoted UI label."
+    },
+    {
+      "item": "140f555510a648d3",
+      "rule": "google:pluralization/18",
+      "file": "Content/tools/devtools/memory.htm",
+      "block": "/html/body/dl[2]/dd[4]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'layer(s)' is a parenthesized plural that matches the rule's pattern in the team's own prose."
+    },
+    {
+      "item": "14cc6a99a529c2b2",
+      "rule": "google:hyphens/15",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[104]",
+      "start": 24,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'poorly-organized' is an -ly adverb with a hyphen, which the rule says is unnecessary."
+    },
+    {
+      "item": "164fe1ca4a1bf649",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[22]",
+      "start": 18,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule asks to remove from the team's own prose."
+    },
+    {
+      "item": "16aeb413377204e6",
+      "rule": "company:plain-language/2",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[109]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' is the wordy phrase the rule replaces with 'To'."
+    },
+    {
+      "item": "1722c85cd9476676",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/devtools/cpu-profiler.htm",
+      "block": "/html/body/p[28]",
+      "start": 282,
+      "end": 289,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'quickly' here describes how fast the buffer overflows, which is a factual comparison, not subjective filler; the rule targets subjective wording."
+    },
+    {
+      "item": "17388172e50130db",
+      "rule": "google:word-list/45",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 17,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'virtual Android device' refers to an emulator, not an Android-powered physical device, so the term rule doesn't fit."
+    },
+    {
+      "item": "178f49f7d8689419",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[7]/ol[1]/li[1]/img[2]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt-text rule."
+    },
+    {
+      "item": "17d80ab17d787834",
+      "rule": "google:word-list/168",
+      "file": "Content/install/manual.htm",
+      "block": "/html/body/ol[3]/li[1]/p[2]",
+      "start": 33,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'cpu' in the team's prose should be 'CPU'."
+    },
+    {
+      "item": "183651b3648188d2",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/p[31]",
+      "start": 141,
+      "end": 154,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in the future' is the exact phrase the timeless-docs rule bans, in the team's own prose."
+    },
+    {
+      "item": "183c4baa729b1bcc",
+      "rule": "google:word-list/425",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[45]",
+      "start": 26,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'10.5+' is a version range with a plus, which the rule says to write as 'or later'; this is the team's own prose."
+    },
+    {
+      "item": "1862a16dc04d7bf5",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[29]",
+      "start": 8,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's prose is the phrase the rule replaces with 'click'."
+    },
+    {
+      "item": "18d243f52d5b3413",
+      "rule": "google:slashes/8",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/p[15]",
+      "start": 225,
+      "end": 231,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' is the banned construction in the team's own prose."
+    },
+    {
+      "item": "1922382ae96c9a63",
+      "rule": "google:word-list/755",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[11]",
+      "start": 133,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'white space' in the team's prose should be 'whitespace' per the rule."
+    },
+    {
+      "item": "1abedf856d5da4f7",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/ol[6]/li[1]/p[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is the banned word, used in the team's own instruction."
+    }
+  ]
+}

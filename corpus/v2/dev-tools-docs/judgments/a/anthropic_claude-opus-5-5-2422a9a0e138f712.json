@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6557,
+    "output": 1119,
+    "usd": 0.048608
+  },
+  "answers": [
+    {
+      "item": "c9ee837c38ed250b",
+      "rule": "google:word-list/758",
+      "file": "Content/deployment/macos.htm",
+      "block": "/html/body/ol[5]/li[3]",
+      "start": 82,
+      "end": 86,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the team's own procedure step to mean want, which this rule targets."
+    },
+    {
+      "item": "c9f659a172974c75",
+      "rule": "google:word-list/39",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[16]",
+      "start": 132,
+      "end": 145,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose and can become 'lets you'."
+    },
+    {
+      "item": "ca30c6a6e4376ebe",
+      "rule": "google:word-list/706",
+      "file": "Content/deployment/android.htm",
+      "block": "/html/body/p[39]",
+      "start": 67,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' is a vague qualifier in the team's own explanatory text, which this rule targets."
+    },
+    {
+      "item": "cb8dbf71f287d4a5",
+      "rule": "google:word-list/435",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/p[5]",
+      "start": 24,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'life cycle' appears in the team's own sentence and should be 'lifecycle'."
+    },
+    {
+      "item": "cd0c4ee2c1edd38b",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[2]",
+      "start": 63,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own marketing-style prose."
+    },
+    {
+      "item": "ce442c4afe1fb8a6",
+      "rule": "google:word-list/727",
+      "file": "Content/testing/testing-plugins.htm",
+      "block": "/html/body/ul[1]/li[3]/ul[1]/li[2]/p[1]",
+      "start": 208,
+      "end": 211,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own explanatory prose and can be rewritten as 'through'."
+    },
+    {
+      "item": "ce686580f0f05cd2",
+      "rule": "google:word-list/727",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[19]",
+      "start": 204,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose and can be rewritten as 'by using'."
+    },
+    {
+      "item": "cf5ffa6e4d4695a6",
+      "rule": "google:word-list/134",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[1]/li[4]/p[2]",
+      "start": 17,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own procedure step."
+    },
+    {
+      "item": "cf75805e6160e14f",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[3]/p[3]",
+      "start": 59,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'run the following command', the exact pattern this rule targets."
+    },
+    {
+      "item": "cfbf0f9b091344a9",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[1]",
+      "start": 39,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own description."
+    },
+    {
+      "item": "d0e46828a86cc9f3",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[50]",
+      "start": 121,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'carefully' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "d210d34f122dd230",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/macos.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 85,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'run the following command', the exact pattern this rule targets."
+    },
+    {
+      "item": "d36c166580f68a34",
+      "rule": "google:word-list/727",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[26]",
+      "start": 139,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "d3b43890a720ccfa",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[2]/li[2]/p[2]",
+      "start": 29,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'run the following command', the exact pattern this rule targets."
+    },
+    {
+      "item": "d42e802a7da44e71",
+      "rule": "google:translation/49",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[16]",
+      "start": 146,
+      "end": 154,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'leverage' appears in the team's own prose and can be replaced with 'use'."
+    },
+    {
+      "item": "d5046215c316f23e",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[1]/li[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot img element has no alt attribute."
+    },
+    {
+      "item": "d52630300964b33a",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ol[3]/li[2]/ul[1]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own list item."
+    },
+    {
+      "item": "d657731c6d9b022a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/install/with-vs-code.htm",
+      "block": "/html/body/ol[2]/li[6]/p[1]",
+      "start": 3,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own procedure step."
+    }
+  ]
+}

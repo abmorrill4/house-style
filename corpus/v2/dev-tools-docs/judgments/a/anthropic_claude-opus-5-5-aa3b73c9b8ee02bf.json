@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6619,
+    "output": 781,
+    "usd": 0.042096
+  },
+  "answers": [
+    {
+      "item": "36e22693f2ce84ef",
+      "rule": "company:plain-language/6",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[2]/li[10]/p[3]",
+      "start": 118,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Filler 'Note that' in the team's own prose; the rule applies."
+    },
+    {
+      "item": "36fd9c257318fe50",
+      "rule": "google:headings/32",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/h3[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses an -ing form followed by 'a', which is exactly what the rule targets."
+    },
+    {
+      "item": "381085ea0fbe8f3e",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[3]/ul[1]/li[1]",
+      "start": 36,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own descriptive prose."
+    },
+    {
+      "item": "384f888c3bdc2ac5",
+      "rule": "company:plain-language/3",
+      "file": "Content/tools/vs-code.htm",
+      "block": "/html/body/p[41]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in plain prose should be 'Before'."
+    },
+    {
+      "item": "38f2fc6416658606",
+      "rule": "google:word-list/135",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[46]",
+      "start": 147,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Right click' used as a verb should be hyphenated."
+    },
+    {
+      "item": "3ba120fda3c8d907",
+      "rule": "google:procedures/41",
+      "file": "Content/install/manual.htm",
+      "block": "/html/body/ol[1]/li[3]/p[3]",
+      "start": 23,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A generic 'run the following command' intro in a procedure step."
+    },
+    {
+      "item": "3d2ee05758e8b557",
+      "rule": "google:word-list/39",
+      "file": "Content/testing/debugging.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 161,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose."
+    },
+    {
+      "item": "3db0f74013422a0d",
+      "rule": "google:hyphens/30",
+      "file": "Content/deployment/web.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 180,
+      "end": 181,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An en dash between digits in a number range."
+    },
+    {
+      "item": "3ddfd1b45bb0f337",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[11]/li[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "3fdce70305b84b2a",
+      "rule": "google:procedures/41",
+      "file": "Content/install/troubleshoot.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 95,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A generic 'Run the following command' intro."
+    },
+    {
+      "item": "40cd18e077344ae7",
+      "rule": "google:word-list/134",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ol[3]/li[1]/ul[1]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' should be 'Click'."
+    },
+    {
+      "item": "40f064d3aa0ac544",
+      "rule": "google:word-list/758",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/ol[6]/li[3]",
+      "start": 82,
+      "end": 86,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used to mean want in the team's prose."
+    },
+    {
+      "item": "41c603e8dc062fc0",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/devtools/memory.htm",
+      "block": "/html/body/p[8]",
+      "start": 89,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is vague, subjective wording in the team's prose."
+    },
+    {
+      "item": "41cf48487de35226",
+      "rule": "google:word-list/203",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 70,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' in prose matches the rule's own example usage."
+    },
+    {
+      "item": "41e036811fa8db46",
+      "rule": "google:procedures/41",
+      "file": "Content/install/uninstall.htm",
+      "block": "/html/body/ol[1]/li[2]/p[2]",
+      "start": 97,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A generic 'run the following command' intro."
+    },
+    {
+      "item": "4226b39600b08aee",
+      "rule": "google:word-list/758",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[98]",
+      "start": 7,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used to mean want."
+    },
+    {
+      "item": "424e151d50a862ba",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/ul[5]/li[5]/p[1]",
+      "start": 150,
+      "end": 151,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's prose."
+    },
+    {
+      "item": "426ef83852554887",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[11]",
+      "start": 157,
+      "end": 180,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' should be 'about'."
+    }
+  ]
+}

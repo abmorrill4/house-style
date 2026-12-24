@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6694,
+    "output": 937,
+    "usd": 0.022758
+  },
+  "answers": [
+    {
+      "item": "005f1b6209b6e68a",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "01692d781070184a",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[10]/li[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "018862ab9f3ec3e1",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[1]/li[4]/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'Run the following command' and the rule says to rewrite it."
+    },
+    {
+      "item": "01a30e8b3ab5bf30",
+      "rule": "company:plain-language/6",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the sentence, which is what the rule targets."
+    },
+    {
+      "item": "01fdea58af9238fe",
+      "rule": "google:word-list/535",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 28,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file path' is flagged in the team's own prose, which the rule says to replace with 'path'."
+    },
+    {
+      "item": "02b8532f2a6803d4",
+      "rule": "google:tone/22",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[44]",
+      "start": 9,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point after 'That's it' is a general use the rule asks to avoid."
+    },
+    {
+      "item": "02ea7f041be433c4",
+      "rule": "google:word-list/680",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[5]/li[7]/p[1]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'text box' is the generic term for a UI field, and the rule says to replace it."
+    },
+    {
+      "item": "030afa11a436b555",
+      "rule": "google:word-list/535",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ol[2]/li[2]/ul[1]/li[1]",
+      "start": 24,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file path' is flagged in the team's own prose, which the rule says to replace with 'path'."
+    },
+    {
+      "item": "03453e22e1ef4761",
+      "rule": "company:plain-language/2",
+      "file": "Content/tools/devtools/debugger.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' is wordy and can be replaced with 'To'."
+    },
+    {
+      "item": "03a61d208c4d8835",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[44]",
+      "start": 4,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe is used in prose where the rule asks for straight marks."
+    },
+    {
+      "item": "03b5bb9360f459b2",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/packages-and-plugins/background-processes.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently active app' describes the app in the foreground at the moment, not product support status, so the timeless-documentation rule does not apply."
+    },
+    {
+      "item": "03f3e6ad343e926f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/install/upgrade.htm",
+      "block": "/html/body/p[14]",
+      "start": 3,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently have one other channel' is time-bound wording that the rule targets."
+    },
+    {
+      "item": "040171aa0368e603",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[8]/li[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "0406a56d59be5248",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/devtools/about.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The phrase 'For more information on' matches the rule's pattern exactly."
+    },
+    {
+      "item": "04ae72fcd458f60e",
+      "rule": "google:word-list/706",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Typically' is used here to mean 'commonly called', and the rule's pattern matches it."
+    },
+    {
+      "item": "04b326bd76580263",
+      "rule": "company:plain-language/3",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[108]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' should be 'Before' under the plain-words rule."
+    },
+    {
+      "item": "04f7622b8450465f",
+      "rule": "google:cross-references/22",
+      "file": "Content/deployment/flavors-windows.htm",
+      "block": "/html/body/p[31]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The phrase 'For more information on' matches the rule's pattern exactly."
+    },
+    {
+      "item": "05d900b10481b915",
+      "rule": "google:word-list/596",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/dl[1]/dd[2]/p[1]",
+      "start": 106,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo' is used in prose, where the rule asks for 'repository'."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6281,
+    "output": 1331,
+    "usd": 0.051744
+  },
+  "answers": [
+    {
+      "item": "b2c8518399659e30",
+      "rule": "google:word-list/260",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[34]",
+      "start": 74,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' appears in the team's own prose, which is the case the rule targets."
+    },
+    {
+      "item": "b30ea8c06c5f00e7",
+      "rule": "google:word-list/39",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[43]",
+      "start": 5,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own explanatory prose."
+    },
+    {
+      "item": "b33d4f2651a06abb",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The topic jumps from h1 straight to h3, skipping a level."
+    },
+    {
+      "item": "b377be0e58361e70",
+      "rule": "google:word-list/592",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[20]",
+      "start": 70,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' is used as an informal word in prose, not as a literal."
+    },
+    {
+      "item": "b3be7423d1f6e58f",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/page-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table cell holds the team's own description prose that uses 'allows you to'."
+    },
+    {
+      "item": "b43dab1e95338198",
+      "rule": "google:word-list/284",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[7]",
+      "start": 130,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' appears in ordinary prose, and the rule prefers 'filename'."
+    },
+    {
+      "item": "b51f50b3db4c147b",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[22]",
+      "start": 29,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose sentence."
+    },
+    {
+      "item": "b625b8fe8346f185",
+      "rule": "google:slashes/8",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/p[12]",
+      "start": 158,
+      "end": 164,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's own prose."
+    },
+    {
+      "item": "b6a4c9f9165e3445",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[2]",
+      "start": 39,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via HTTPS' appears in the team's own description text, not in a literal."
+    },
+    {
+      "item": "b6c60d68cb0326d3",
+      "rule": "google:word-list/746",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 155,
+      "end": 164,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Webserver' is the team's own wording in prose."
+    },
+    {
+      "item": "b74c3422f31b4c0d",
+      "rule": "google:word-list/296",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[21]",
+      "start": 118,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' followed by a space and no comma matches the rule's intended case in the team's prose."
+    },
+    {
+      "item": "b7a49799e1758938",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[19]",
+      "start": 95,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' appears in the team's own warning text."
+    },
+    {
+      "item": "b7fddb9372d62c3c",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[15]",
+      "start": 43,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-installed' is a hyphenated -ly adverb compound in prose."
+    },
+    {
+      "item": "b81d61fd0483da80",
+      "rule": "google:word-list/619",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/ul[1]/li[3]/ol[1]/li[1]",
+      "start": 63,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'scroll down' is directional language in a procedure step."
+    },
+    {
+      "item": "b83e85f0eb15680f",
+      "rule": "google:word-list/297",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 127,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' appears in the team's own prose."
+    },
+    {
+      "item": "b8f4a5a59e0b3510",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/accounts-groups.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[3]",
+      "start": 87,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own description, not as the permission name."
+    },
+    {
+      "item": "ba012ce7a01516f5",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[115]",
+      "start": 206,
+      "end": 213,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler here and can be deleted without changing the meaning."
+    },
+    {
+      "item": "ba2bb6257625c373",
+      "rule": "google:translation/51",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[3]",
+      "start": 10,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' appears in the team's own prose."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6990,
+    "output": 1551,
+    "usd": 0.05898
+  },
+  "answers": [
+    {
+      "item": "b11f18701f4e57b2",
+      "rule": "google:word-list/296",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/p[10]",
+      "start": 127,
+      "end": 138,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'for example' followed by a space, which is the wording the rule targets for a rewrite."
+    },
+    {
+      "item": "b2f856aef6d2edb8",
+      "rule": "structure:AltText",
+      "file": "Content/bi/bi-analyze-data-dimension-perspective.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "b95534a7bd9860c7",
+      "rule": "structure:AltText",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/ol[3]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "b9954e2f33ab9532",
+      "rule": "google:word-list/260",
+      "file": "Content/sales/sales-powerbi-sales-decomposition.htm",
+      "block": "/html/body/p[4]",
+      "start": 21,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Enables you to' is used for making something feasible, exactly the case the rule covers."
+    },
+    {
+      "item": "b99f6939f2e4b92c",
+      "rule": "structure:AltText",
+      "file": "Content/ui/ui-personalization-locked.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ba7e745699bf1d4c",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/ul[2]/li[3]",
+      "start": 15,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "baf383aee6eb55ca",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-map-edocuments.htm",
+      "block": "/html/body/p[22]",
+      "start": 131,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's own prose, and the same paragraph uses a straight one elsewhere."
+    },
+    {
+      "item": "bb0f51107753cf85",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/p[1]",
+      "start": 61,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is subjective wording in the team's marketing-style prose."
+    },
+    {
+      "item": "bb475e1a7d531cfb",
+      "rule": "google:periods/21",
+      "file": "Content/inventory/inventory-valuation-powerbi-kpis.htm",
+      "block": "/html/body/h3[17]",
+      "start": 18,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The final period belongs to the abbreviation 'qty.', as the next block's 'Qty.' shows, so it is not sentence-ending punctuation."
+    },
+    {
+      "item": "bba8072b72e4fcb3",
+      "rule": "structure:AltText",
+      "file": "Content/payables/payables-how-work-checks.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "bc01436cb87d40cb",
+      "rule": "structure:LinkText",
+      "file": "Content/admin/admin-cancel.htm",
+      "block": "/html/body/p[2]",
+      "start": 118,
+      "end": 122,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' doesn't say where the link goes."
+    },
+    {
+      "item": "c0b56694b17689b7",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[2]/li[4]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is used in an instruction, which the rule replaces with 'point to'."
+    },
+    {
+      "item": "c430690405e745b8",
+      "rule": "company:terminology/3",
+      "file": "Content/admin/admin-sandbox-environments.htm",
+      "block": "/html/body/p[9]",
+      "start": 113,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Tenant' is the team's own wording for the account, which the rule says to call an organization."
+    },
+    {
+      "item": "c43fbcd7db2e15dd",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 17,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is time-bound wording in the team's own text."
+    },
+    {
+      "item": "c44aaa0ac32842b0",
+      "rule": "structure:AltText",
+      "file": "Content/general/intercompany-allocate-costs.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "c73c13e6b7686ef5",
+      "rule": "google:headings/32",
+      "file": "Content/sales/sales-suggest-sales-lines-with-copilot.htm",
+      "block": "/html/body/h3[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'During' is a preposition, not an -ing verb form starting a heading."
+    },
+    {
+      "item": "c764b8b5840a45c4",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 34,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Dialog box' is the team's descriptive wording, not part of the UI name 'Post and Send Confirmation'."
+    },
+    {
+      "item": "c7da82394f694814",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own topic title uses 'Ad-hoc', which the word list says to write as 'ad hoc'."
+    }
+  ]
+}

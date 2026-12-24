@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6641,
+    "output": 1307,
+    "usd": 0.052704
+  },
+  "answers": [
+    {
+      "item": "59957211961fdeed",
+      "rule": "google:word-list/39",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[39]",
+      "start": 270,
+      "end": 283,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'allows you to' for permitting an action, which is exactly what the rule targets."
+    },
+    {
+      "item": "599ea85e77a7444e",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[1]",
+      "start": 83,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Properly' is vague, subjective wording in the team's own prose."
+    },
+    {
+      "item": "59a212f876386396",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/basics/getting-help.htm",
+      "block": "/html/body/p[2]",
+      "start": 132,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is a subjective claim in the team's own prose."
+    },
+    {
+      "item": "5a149276e96b3c1f",
+      "rule": "google:word-list/260",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[13]",
+      "start": 19,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Enables you to configure' describes making something possible, so the rule applies."
+    },
+    {
+      "item": "5a53558a6ba7eadf",
+      "rule": "google:hyphens/33",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[4]",
+      "start": 113,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen is used as a dash between words in the team's prose, which the rule forbids."
+    },
+    {
+      "item": "5a6dbd69af70af97",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[31]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in an instruction the team wrote."
+    },
+    {
+      "item": "5a9fd482cd5415e7",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[2]",
+      "start": 100,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own explanatory table text."
+    },
+    {
+      "item": "5b37217ee0bec122",
+      "rule": "google:word-list/727",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/p[3]",
+      "start": 451,
+      "end": 454,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own advisory prose, not in quoted text."
+    },
+    {
+      "item": "5b76b55e4a262011",
+      "rule": "company:plain-language/5",
+      "file": "Content/security/trusted-host.htm",
+      "block": "/html/body/p[6]",
+      "start": 12,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler that can be deleted from the team's own sentence."
+    },
+    {
+      "item": "5bd3af4876834bad",
+      "rule": "google:word-list/244",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[11]",
+      "start": 194,
+      "end": 198,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own note and should be 'for example,'."
+    },
+    {
+      "item": "5cbf547df89e727d",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[3]",
+      "start": 348,
+      "end": 354,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Easily' is subjective filler in the team's own prose."
+    },
+    {
+      "item": "5cced401be8b3a49",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 38,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Front end' should be the closed form 'frontend' in the team's own description."
+    },
+    {
+      "item": "5cdaa0002aace20f",
+      "rule": "google:word-list/758",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 20,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Wish' appears in the team's descriptive table cell and could be 'want'."
+    },
+    {
+      "item": "5deb7ed6aa18f56d",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[75]",
+      "start": 63,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler before an instruction the team wrote."
+    },
+    {
+      "item": "5df343b27552b1d3",
+      "rule": "google:translation/51",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[3]",
+      "start": 137,
+      "end": 148,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'a number of' means setting a specific numeric count of attempts, not 'some' or 'many'."
+    },
+    {
+      "item": "5ef3026a4669d2a6",
+      "rule": "google:word-list/260",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[18]",
+      "start": 319,
+      "end": 333,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Enables you to pick' describes making an action possible, so the rule applies."
+    },
+    {
+      "item": "5ef962e66d049693",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[1]",
+      "start": 62,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Easily' is subjective filler in the team's own prose."
+    },
+    {
+      "item": "5f0215ab80bf4c8e",
+      "rule": "google:dates-times/33",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 6,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "11-07-2018 is an ambiguous numeric date in the team's own advisory."
+    }
+  ]
+}

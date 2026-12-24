@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5857,
+    "output": 953,
+    "usd": 0.021244
+  },
+  "answers": [
+    {
+      "item": "59dd15e123e33d78",
+      "rule": "company:plain-language/6",
+      "file": "Content/platform-setup/web.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Authored prose beginning a sentence with 'Note that', which the rule says to delete."
+    },
+    {
+      "item": "5a32540c2fe87a14",
+      "rule": "google:headings/32",
+      "file": "Content/packages-and-plugins/using-packages.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Developing new packages' matches the -ing heading pattern and should be reworded."
+    },
+    {
+      "item": "5b0bb40e45e952a2",
+      "rule": "google:word-list/285",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/dl[1]/dd[3]",
+      "start": 110,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' in authored prose should be 'file system'; it is not a code literal here."
+    },
+    {
+      "item": "5b2bb688bedab2c4",
+      "rule": "google:word-list/771",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[12]",
+      "start": 37,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'killed' describes an app being terminated, which the rule says to rewrite, and it is the team's own wording."
+    },
+    {
+      "item": "5b7e87590a70db45",
+      "rule": "google:word-list/435",
+      "file": "Content/deployment/ios.htm",
+      "block": "/html/body/p[6]",
+      "start": 18,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'life cycle' in prose should be 'lifecycle'."
+    },
+    {
+      "item": "5b943a04386f7260",
+      "rule": "google:cross-references/22",
+      "file": "Content/tools/flutter-fix.htm",
+      "block": "/html/body/p[11]",
+      "start": 0,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' should be 'about' in authored prose."
+    },
+    {
+      "item": "5ba3600c8bf3826c",
+      "rule": "company:plain-language/6",
+      "file": "Content/platform-setup/windows.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler in authored prose, regardless of the bold formatting."
+    },
+    {
+      "item": "5c2aa6c72fbb5654",
+      "rule": "google:headings/32",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/h2[6]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Validating the application package' matches the -ing heading pattern."
+    },
+    {
+      "item": "5cfee97d11ff7e75",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[1]",
+      "start": 64,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in authored prose and should be removed."
+    },
+    {
+      "item": "5d2851da44e9ef1f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[2]/li[3]/ul[1]/li[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently not supported' uses 'currently', which is time-relative and should be rewritten."
+    },
+    {
+      "item": "5da92b89102b2dea",
+      "rule": "google:translation/49",
+      "file": "Content/deployment/cd.htm",
+      "block": "/html/body/p[15]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Leverage' is used as a verb in authored prose, which the rule says to replace with a simpler word."
+    },
+    {
+      "item": "5ddbce8d676f8bea",
+      "rule": "google:word-list/203",
+      "file": "Content/tools/devtools/console.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 70,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in authored instruction text, so the rule applies."
+    },
+    {
+      "item": "5e1e7fd6dee4c311",
+      "rule": "google:hyphens/15",
+      "file": "Content/packages-and-plugins/developing-packages.htm",
+      "block": "/html/body/p[105]",
+      "start": 21,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'poorly-organized' is an -ly adverb with a hyphen, which the rule says to avoid."
+    },
+    {
+      "item": "5e921432d0331cc9",
+      "rule": "google:word-list/203",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[2]/li[2]/ol[1]/li[8]/ol[1]/li[1]/p[1]",
+      "start": 7,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in authored step text, so the rule applies."
+    },
+    {
+      "item": "5f14830dd9f670f8",
+      "rule": "google:cross-references/22",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[2]/li[17]/ol[1]/li[5]/p[1]",
+      "start": 31,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For more information on' should be 'about' in authored prose."
+    },
+    {
+      "item": "605eadb5060ffc7c",
+      "rule": "google:word-list/231",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[35]",
+      "start": 155,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Drag and drop' is used as an instruction verb, so the rule applies and 'Drag' works."
+    },
+    {
+      "item": "619d31982d2693bc",
+      "rule": "google:ellipses/12",
+      "file": "Content/testing/common-errors.htm",
+      "block": "/html/body/h2[6]",
+      "start": 17,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading quotes a Flutter error message verbatim, so its ellipsis can't be reworded."
+    },
+    {
+      "item": "61f529175c3bcf62",
+      "rule": "google:word-list/39",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[12]",
+      "start": 12,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in authored prose should be 'lets you'."
+    }
+  ]
+}

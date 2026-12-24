@@ -91,5 +91,5 @@ weekly AI jobs depend on the CorpusKit injector and do not exist yet.
 
 ## Baseline
 
-`tests/baselines/bench-lint.json` covers all eleven projects (1,224 topics, 61 snippets, 14,388 labels, 2,891 verified violations).
+`tests/baselines/bench-lint.json` covers all eleven projects (1,224 topics, 61 snippets, 15,576 labels, 3,986 verified violations).
 `business-app-help`, `dev-tools-docs` and `cms-admin-guide` have no planted defects, and their labels come only from judged findings (see `CORPUS.md`).

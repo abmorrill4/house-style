@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6635,
+    "output": 1546,
+    "usd": 0.05746
+  },
+  "answers": [
+    {
+      "item": "ca1ee137ea2d2869",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ca602a9927e0be25",
+      "rule": "google:word-list/727",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[32]",
+      "start": 437,
+      "end": 440,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own prose wording and can be rewritten."
+    },
+    {
+      "item": "cbc777bb885dfe8a",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[7]",
+      "start": 82,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently-accessed' is an -ly adverb joined by a hyphen, which the rule targets."
+    },
+    {
+      "item": "cc2439df9b684bb9",
+      "rule": "google:word-list/298",
+      "file": "Content/admin-panel/accounts-groups.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 34,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front end' is used in prose to mean the site frontend."
+    },
+    {
+      "item": "cc4cc29e6bdfb15b",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[16]",
+      "start": 110,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own instructions."
+    },
+    {
+      "item": "cc9dba14d989ced8",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[8]",
+      "start": 54,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-bound word in the team's prose and is implied anyway."
+    },
+    {
+      "item": "ccbdad46c02637ce",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[10]",
+      "start": 209,
+      "end": 217,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' appears in running prose, not in the code block."
+    },
+    {
+      "item": "cdac6a7ccb1ec3e6",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[33]",
+      "start": 30,
+      "end": 37,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's instruction."
+    },
+    {
+      "item": "cdca71568786790a",
+      "rule": "google:word-list/727",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[3]",
+      "start": 42,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's prose and can be rewritten, for example as 'by requesting'."
+    },
+    {
+      "item": "ce1be14614c1faf1",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[12]",
+      "start": 219,
+      "end": 226,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the instruction."
+    },
+    {
+      "item": "cea0c945fc0104b9",
+      "rule": "google:tone/22",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[8]",
+      "start": 128,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose."
+    },
+    {
+      "item": "ced5242590e832de",
+      "rule": "google:word-list/561",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[13]",
+      "start": 44,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' describes a UI element in prose; the rule asks for dialog or similar wording."
+    },
+    {
+      "item": "cf78d280eb6437ef",
+      "rule": "google:word-list/244",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 29,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's list text."
+    },
+    {
+      "item": "cf9a1004286ab4fd",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[10]",
+      "start": 26,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler that minimizes the step."
+    },
+    {
+      "item": "cfafe33aef872709",
+      "rule": "google:tone/22",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[2]",
+      "start": 155,
+      "end": 156,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose."
+    },
+    {
+      "item": "d102fb5bc2c01943",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[8]",
+      "start": 140,
+      "end": 147,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'log out' is a noun meaning lockout, not the sign-out action the rule covers."
+    },
+    {
+      "item": "d11edbb0da81ef0e",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[5]",
+      "start": 8,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is used as a dash separator in the team's list text."
+    },
+    {
+      "item": "d156ac06707cee4f",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[2]",
+      "start": 140,
+      "end": 147,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the instruction."
+    }
+  ]
+}

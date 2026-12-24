@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7881,
+    "output": 980,
+    "usd": 0.025562
+  },
+  "answers": [
+    {
+      "item": "60148fbb844806e0",
+      "rule": "company:terminology/4",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[4]",
+      "start": 288,
+      "end": 299,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Admin Panel' is the product's name for the admin interface in running prose, and the rule targets this wording, so it applies."
+    },
+    {
+      "item": "60a4b9643db85fe5",
+      "rule": "company:plain-language/6",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[63]",
+      "start": 142,
+      "end": 153,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence, which is exactly what the rule targets."
+    },
+    {
+      "item": "61332a7baea0f780",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[10]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "618445001fbf0dfc",
+      "rule": "google:hyphens/15",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 59,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'automatically-generated' is an -ly adverb followed by a hyphen, matching the rule's intent."
+    },
+    {
+      "item": "624610b339ebd5c5",
+      "rule": "structure:HardCoded",
+      "file": "Content/troubleshooting/forbidden.htm",
+      "block": "/html/body/p[7]",
+      "start": 67,
+      "end": 119,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "A hard-coded URL to an external wiki is cited as a reference, not a white-label contact variable; the rule is about phone, email and URLs of the company's own branding."
+    },
+    {
+      "item": "626102f401a08b46",
+      "rule": "google:word-list/284",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[119]",
+      "start": 122,
+      "end": 131,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'file name' in running prose is the plain term the word list says to replace with 'filename'."
+    },
+    {
+      "item": "6304db612de38055",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[70]",
+      "start": 12,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' in prose describes the tooltip and is the phrase the rule says to replace."
+    },
+    {
+      "item": "6319e00686805e48",
+      "rule": "google:slashes/8",
+      "file": "Content/admin-panel/accounts-users.htm",
+      "block": "/html/body/p[5]",
+      "start": 230,
+      "end": 236,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' is used in prose and the rule says to rewrite it."
+    },
+    {
+      "item": "63a96e14a49f3183",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/dashboard.htm",
+      "block": "/html/body/p[17]",
+      "start": 86,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in prose ('grab them via FTP') and the rule says to rewrite it."
+    },
+    {
+      "item": "63b71c6ef0c2594b",
+      "rule": "google:pluralization/18",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/p[4]",
+      "start": 179,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'developer(s)' matches the parenthesized plural pattern in prose."
+    },
+    {
+      "item": "64ad7faf17c25fe8",
+      "rule": "google:word-list/296",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[56]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' at the start of a sentence matches the rule, which wants a rewrite."
+    },
+    {
+      "item": "64bf2163b91e46bb",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[6]",
+      "start": 123,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler that can be deleted."
+    },
+    {
+      "item": "65c683c6ef85cb26",
+      "rule": "google:tone/22",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[7]",
+      "start": 44,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point appears in a prose sentence, matching the rule against exclamation points."
+    },
+    {
+      "item": "65f772f434b9e1ad",
+      "rule": "company:plain-language/5",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[12]",
+      "start": 27,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in this instruction and the rule says to delete it."
+    },
+    {
+      "item": "66ae145889cc377a",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/h4[9]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An h4 follows an h2 directly, skipping h3, which violates the heading-level rule."
+    },
+    {
+      "item": "67451ce01a813be0",
+      "rule": "company:terminology/4",
+      "file": "Content/troubleshooting/internal-server-error.htm",
+      "block": "/html/body/p[14]",
+      "start": 31,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'admin panel' appears in prose and the rule says to name the page by its product label instead."
+    },
+    {
+      "item": "68476ab0f3191304",
+      "rule": "google:word-list/592",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[8]",
+      "start": 20,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' is used in running prose, which the word list says to replace with 'regular expression'."
+    },
+    {
+      "item": "689a0f53fefff575",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[139]",
+      "start": 326,
+      "end": 333,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler that can be deleted."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6583,
+    "output": 851,
+    "usd": 0.021676
+  },
+  "answers": [
+    {
+      "item": "7cbf352b83a5951c",
+      "rule": "google:word-list/39",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[26]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'Allows you to' that the rule targets; should be 'Lets you'."
+    },
+    {
+      "item": "7d1a50f9b65b23af",
+      "rule": "google:word-list/244",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/ol[2]/li[1]/p[1]",
+      "start": 81,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' used in the team's own instructional prose, not in code."
+    },
+    {
+      "item": "7d8342053d1700b7",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[8]",
+      "start": 51,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "7db48a0350ef1f6c",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/h3[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h3 follows the h1 directly, skipping the h2 level."
+    },
+    {
+      "item": "7e74cc13069f3936",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/p[26]",
+      "start": 132,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in ordinary prose, which the rule says to rewrite."
+    },
+    {
+      "item": "7f0fbdba44af9c70",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin-panel/page-permissions.htm",
+      "block": "/html/body/p[11]",
+      "start": 105,
+      "end": 114,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in ordinary prose that adds time-bound wording; the rule applies."
+    },
+    {
+      "item": "7f1b1aa8611610c0",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[7]",
+      "start": 173,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose."
+    },
+    {
+      "item": "7f78261c06d8d6b0",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[12]",
+      "start": 194,
+      "end": 197,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose, even though a CLI command follows it."
+    },
+    {
+      "item": "7fd46fdfb57f9cb8",
+      "rule": "google:hyphens/33",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[2]",
+      "start": 256,
+      "end": 259,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced hyphen between words, matching the rule's intent of no spaces on both sides."
+    },
+    {
+      "item": "8099f47f2a602489",
+      "rule": "google:dashes/7",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[3]",
+      "start": 424,
+      "end": 428,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced double hyphen in prose is exactly the pattern the rule addresses."
+    },
+    {
+      "item": "809aa3c08a91cfdd",
+      "rule": "company:plain-language/2",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/p[5]",
+      "start": 63,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' in ordinary prose; 'to' works."
+    },
+    {
+      "item": "80cca41ae4670562",
+      "rule": "google:word-list/244",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[3]/td[2]",
+      "start": 40,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in prose within a table cell, not inside the code example."
+    },
+    {
+      "item": "815483fe8f3b132a",
+      "rule": "google:word-list/727",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/ul[2]/li[9]",
+      "start": 144,
+      "end": 147,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in ordinary prose in a list item."
+    },
+    {
+      "item": "81ec4f8e85226392",
+      "rule": "google:word-list/39",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[6]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'allows you to'."
+    },
+    {
+      "item": "820f89db308a9353",
+      "rule": "google:word-list/39",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[10]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'allows you to'."
+    },
+    {
+      "item": "821d62c77db6f574",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/introduction.htm",
+      "block": "/html/body/p[1]",
+      "start": 134,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose."
+    },
+    {
+      "item": "826e46c2fd35e057",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/page-advanced.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[2]/td[2]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'allows you to' in a table cell."
+    },
+    {
+      "item": "82b685ef04397907",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/themes.htm",
+      "block": "/html/body/p[7]",
+      "start": 5,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6145,
+    "output": 902,
+    "usd": 0.02131
+  },
+  "answers": [
+    {
+      "item": "7c63de7b7d7568a7",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/p[3]",
+      "start": 3,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose using 'allows you to', which the rule targets."
+    },
+    {
+      "item": "7ca2a4fa4bde5892",
+      "rule": "google:translation/51",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[7]",
+      "start": 36,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' in the team's own prose; rule applies."
+    },
+    {
+      "item": "7cb78ea91d77af1b",
+      "rule": "google:word-list/736",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/h3[12]",
+      "start": 11,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'vs.' in a heading is the team's own wording, so the rule applies."
+    },
+    {
+      "item": "802f6d1648a06f9c",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/app-size.htm",
+      "block": "/html/body/p[1]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain prose 'allows you to'; rule applies."
+    },
+    {
+      "item": "8074eb3a1d2936ea",
+      "rule": "google:word-list/771",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/h3[1]",
+      "start": 10,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'killed' here describes an app being terminated, which is the rule's target sense; rewrite as stopped or ended."
+    },
+    {
+      "item": "80cbc5305a4f6d49",
+      "rule": "google:tone/22",
+      "file": "Content/platform-setup/linux.htm",
+      "block": "/html/body/p[5]",
+      "start": 15,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Exclamation point after 'Congratulations' in prose; rule discourages it."
+    },
+    {
+      "item": "811aa6ebd6656fff",
+      "rule": "google:word-list/297",
+      "file": "Content/tools/devtools/inspector.htm",
+      "block": "/html/body/p[57]",
+      "start": 60,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' is used as an example introducer, which the rule flags."
+    },
+    {
+      "item": "82a1883ccc49e3d3",
+      "rule": "google:procedures/41",
+      "file": "Content/platform-setup/macos.htm",
+      "block": "/html/body/ol[1]/li[3]/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Run the following command' matches the discouraged pattern in a procedure step."
+    },
+    {
+      "item": "82b43696233fb50e",
+      "rule": "google:word-list/727",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/p[34]",
+      "start": 143,
+      "end": 146,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose; rule applies."
+    },
+    {
+      "item": "832e1bba8eed9047",
+      "rule": "google:timeless-documentation/17",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[2]/li[3]/ul[1]/li[1]",
+      "start": 53,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'does not yet' implies future change, which the timeless rule discourages."
+    },
+    {
+      "item": "83acd48902fbe29e",
+      "rule": "google:translation/49",
+      "file": "Content/tools/devtools/custom-tool.htm",
+      "block": "/html/body/p[2]",
+      "start": 206,
+      "end": 214,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'leverage' used as a verb in prose; rule applies."
+    },
+    {
+      "item": "840d89b4bfd7dc8e",
+      "rule": "google:word-list/45",
+      "file": "Content/platform-setup/android.htm",
+      "block": "/html/body/ol[3]/li[4]/p[1]",
+      "start": 104,
+      "end": 118,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' used generically, which the rule says to replace with 'Android-powered device'."
+    },
+    {
+      "item": "844172ae7814a7b4",
+      "rule": "google:word-list/296",
+      "file": "Content/deployment/linux.htm",
+      "block": "/html/body/p[2]",
+      "start": 60,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' in running prose matches the pattern; rule applies."
+    },
+    {
+      "item": "85633031870907c3",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/network.htm",
+      "block": "/html/body/p[2]",
+      "start": 17,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain prose 'allows you to'; rule applies."
+    },
+    {
+      "item": "889d94ba29829ca1",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/deployment/obfuscate.htm",
+      "block": "/html/body/ul[4]/li[2]/p[1]",
+      "start": 30,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word in the team's own text; rule applies."
+    },
+    {
+      "item": "8948d253cb46f82a",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/cpu-profiler.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain prose 'allows you to'; rule applies."
+    },
+    {
+      "item": "895356934993b23a",
+      "rule": "company:plain-language/2",
+      "file": "Content/testing/errors.htm",
+      "block": "/html/body/p[3]",
+      "start": 74,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' in a note's prose; 'to' is shorter."
+    },
+    {
+      "item": "89b3622bfc1f36b0",
+      "rule": "google:ui-elements/54",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/ul[2]/li[4]/p[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "'Toggle between' matches the pattern, but it may be a UI label naming a control that must match the product, so it is unclear whether it is the team's own wording."
+    }
+  ]
+}

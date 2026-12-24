@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6543,
+    "output": 1123,
+    "usd": 0.048632
+  },
+  "answers": [
+    {
+      "item": "26943e41cf4fde65",
+      "rule": "google:word-list/758",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[12]",
+      "start": 272,
+      "end": 276,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the team's own prose and fits the rule's example pattern."
+    },
+    {
+      "item": "26df567b16ddd00e",
+      "rule": "company:plain-language/5",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/p[37]",
+      "start": 129,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's prose and can be deleted."
+    },
+    {
+      "item": "280d87b5026b40a1",
+      "rule": "structure:AltText",
+      "file": "Content/admin-panel/security-2fa.htm",
+      "block": "/html/body/p[12]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The screenshot image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "2894166e7f964193",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[24]",
+      "start": 30,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own warning text and can be rewritten."
+    },
+    {
+      "item": "294aae3148e00771",
+      "rule": "google:word-list/758",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/p[4]",
+      "start": 45,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the team's prose where 'want' fits."
+    },
+    {
+      "item": "296ceb3329c531e6",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/basics/what-is-grav.htm",
+      "block": "/html/body/p[8]",
+      "start": 39,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's prose."
+    },
+    {
+      "item": "2995f9827d38f28d",
+      "rule": "google:word-list/727",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[36]",
+      "start": 28,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via PHP' is in the team's prose, not inside the code."
+    },
+    {
+      "item": "2a10af01fb1ddac6",
+      "rule": "google:word-list/456",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[18]",
+      "start": 147,
+      "end": 155,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' names the format in prose and should be capitalized."
+    },
+    {
+      "item": "2a23368eb0091d95",
+      "rule": "google:word-list/758",
+      "file": "Content/basics/folder-structure.htm",
+      "block": "/html/body/p[23]",
+      "start": 310,
+      "end": 314,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the team's prose."
+    },
+    {
+      "item": "2a765492774a0c10",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/dashboard-profile.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is in the team's own description of the permission, not a literal."
+    },
+    {
+      "item": "2b223163dbc6a17c",
+      "rule": "google:word-list/746",
+      "file": "Content/security/server-side.htm",
+      "block": "/html/body/p[6]",
+      "start": 7,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'webserver' is the team's own wording in prose."
+    },
+    {
+      "item": "2b30a2e2b08bde1d",
+      "rule": "company:plain-language/5",
+      "file": "Content/security/overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 84,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in an instruction written by the team."
+    },
+    {
+      "item": "2b785be7c0f57ee6",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/security-rate-limiting.htm",
+      "block": "/html/body/p[3]",
+      "start": 119,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is in the team's prose and 'lets you' fits."
+    },
+    {
+      "item": "2bd1080a306106f3",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows an h2 directly, skipping a level."
+    },
+    {
+      "item": "2cb20016e7f35272",
+      "rule": "google:word-list/39",
+      "file": "Content/basics/basic-tutorial.htm",
+      "block": "/html/body/p[17]",
+      "start": 107,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is in the team's prose and 'lets you' fits."
+    },
+    {
+      "item": "2cd4579f969d103a",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ol[4]/li[2]",
+      "start": 50,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' names the format in the team's prose and should be capitalized."
+    },
+    {
+      "item": "2ce2c0897c23365f",
+      "rule": "company:plain-language/10",
+      "file": "Content/content/linking.htm",
+      "block": "/html/body/p[17]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'This link' refers to the code example's link and is not link text."
+    },
+    {
+      "item": "2cf8734450125198",
+      "rule": "google:word-list/638",
+      "file": "Content/admin-panel/accounts-groups.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[1]/td[3]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is in the team's own description text."
+    }
+  ]
+}

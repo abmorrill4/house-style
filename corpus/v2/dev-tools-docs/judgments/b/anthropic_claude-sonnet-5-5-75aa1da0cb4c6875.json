@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6518,
+    "output": 943,
+    "usd": 0.022466
+  },
+  "answers": [
+    {
+      "item": "89ba47fc6e182f9b",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/ul[2]/li[5]/p[1]",
+      "start": 124,
+      "end": 131,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb that the rule lists, and it can be dropped or reworded."
+    },
+    {
+      "item": "8a29a38cfc307cbb",
+      "rule": "google:pluralization/18",
+      "file": "Content/tools/devtools/memory.htm",
+      "block": "/html/body/dl[2]/dd[4]",
+      "start": 58,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'picture(s)' matches the plural-in-parentheses pattern and should be reworded."
+    },
+    {
+      "item": "8b1b4b8038f31501",
+      "rule": "google:word-list/203",
+      "file": "Content/deployment/windows.htm",
+      "block": "/html/body/ol[2]/li[2]",
+      "start": 34,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in its ordinary sense in the team's own instruction, so the rule applies."
+    },
+    {
+      "item": "8b74823840569e5c",
+      "rule": "company:plain-language/5",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/p[15]",
+      "start": 77,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own sentence, so the rule applies."
+    },
+    {
+      "item": "8b7c4e56e5f281e0",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "8b7e5a03d935afac",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[6]/li[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "8c3e688511177368",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/hot-reload.htm",
+      "block": "/html/body/p[1]",
+      "start": 51,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "8d2f0c227b8f5bd1",
+      "rule": "google:word-list/39",
+      "file": "Content/tools/devtools/console.htm",
+      "block": "/html/body/p[1]",
+      "start": 27,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in ordinary prose, so the rule applies."
+    },
+    {
+      "item": "8d75246ef5368809",
+      "rule": "google:word-list/45",
+      "file": "Content/testing/native-debugging.htm",
+      "block": "/html/body/ol[5]/li[4]/p[1]",
+      "start": 40,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' here is ordinary prose and it names a virtual device, so the rule applies as written."
+    },
+    {
+      "item": "8dcf18a759f2f8a2",
+      "rule": "google:headings/32",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Opening the previewer' begins with an -ing verb followed by 'the', which is what the rule targets."
+    },
+    {
+      "item": "8f4f6fd9d56a080d",
+      "rule": "structure:AltText",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+      "block": "/html/body/ol[4]/li[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "8fb6ac6340a2ae81",
+      "rule": "google:word-list/296",
+      "file": "Content/tools/android-studio.htm",
+      "block": "/html/body/p[36]",
+      "start": 87,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' appears in ordinary prose, so the rule applies."
+    },
+    {
+      "item": "90b6fbfabf34ca63",
+      "rule": "google:word-list/596",
+      "file": "Content/install/archive.htm",
+      "block": "/html/body/p[13]",
+      "start": 162,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'repo' in ordinary prose is the rule's target and is not part of a name."
+    },
+    {
+      "item": "9102b7052a632332",
+      "rule": "google:word-list/203",
+      "file": "Content/install/upgrade.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 10,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in ordinary prose in the instruction, so the rule applies."
+    },
+    {
+      "item": "92287a68887fa55a",
+      "rule": "google:procedures/40",
+      "file": "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm",
+      "block": "/html/body/ol[2]/li[10]/p[5]",
+      "start": 4,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'example below' is directional language that the rule targets."
+    },
+    {
+      "item": "92b5fe5e1f3884b1",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/tools/widget-previewer.htm",
+      "block": "/html/body/p[20]",
+      "start": 96,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently selected' means the file selected right now, not a time-dependent claim, so the rule's purpose does not apply."
+    },
+    {
+      "item": "93b0656428401a00",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/install/upgrade.htm",
+      "block": "/html/body/p[15]",
+      "start": 23,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'thoroughly' is a subjective adverb that the rule lists."
+    },
+    {
+      "item": "93d8eedf5a53d7ab",
+      "rule": "company:plain-language/5",
+      "file": "Content/tools/property-editor.htm",
+      "block": "/html/body/ul[5]/li[1]/ul[1]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler at the start of an instruction, and deleting it leaves 'Type into the filter bar'."
+    }
+  ]
+}

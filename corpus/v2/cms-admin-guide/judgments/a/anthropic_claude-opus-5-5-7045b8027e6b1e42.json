@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6666,
+    "output": 1538,
+    "usd": 0.057424
+  },
+  "answers": [
+    {
+      "item": "7273846202c14143",
+      "rule": "google:dashes/7",
+      "file": "Content/security/users.htm",
+      "block": "/html/body/p[2]",
+      "start": 366,
+      "end": 370,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced double hyphen is used as a dash in the team's own prose, which is what the rule targets."
+    },
+    {
+      "item": "72c7b4790f5cc30f",
+      "rule": "google:hyphens/33",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 7,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen serves as a dash separator in the team's list text; the stream name stays unchanged, but the separator can be rewritten."
+    },
+    {
+      "item": "738cc14e7fe13035",
+      "rule": "google:ui-elements/54",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[11]",
+      "start": 118,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle the' describes a setting change instead of the specific action the user takes, and this is the team's own instruction."
+    },
+    {
+      "item": "7554017e274c7e0b",
+      "rule": "google:word-list/298",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/p[46]",
+      "start": 110,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'front-end' appears in the team's own prose, so the word-list term 'frontend' applies."
+    },
+    {
+      "item": "756b8313082baf64",
+      "rule": "google:word-list/39",
+      "file": "Content/admin-panel/plugins-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 59,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's descriptive wording and can become 'lets you'."
+    },
+    {
+      "item": "75c0709f3846725b",
+      "rule": "google:word-list/297",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[14]",
+      "start": 112,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For instance' appears in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "75c47b28c62a39ac",
+      "rule": "google:tone/22",
+      "file": "Content/content/content-types.htm",
+      "block": "/html/body/p[11]",
+      "start": 84,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the team's casual remark."
+    },
+    {
+      "item": "763d60b6deb2251d",
+      "rule": "google:word-list/377",
+      "file": "Content/content/media.htm",
+      "block": "/html/body/p[103]",
+      "start": 50,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own explanatory text."
+    },
+    {
+      "item": "771f4238d2a2e733",
+      "rule": "google:word-list/432",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[27]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Let's' is used in the team's own prose."
+    },
+    {
+      "item": "772043fab4104532",
+      "rule": "google:word-list/727",
+      "file": "Content/troubleshooting/common-problems.htm",
+      "block": "/html/body/p[8]",
+      "start": 95,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "7954b4c29c832144",
+      "rule": "google:word-list/296",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[11]",
+      "start": 212,
+      "end": 223,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' with no following comma is the team's own wording and matches the rule's intent."
+    },
+    {
+      "item": "796cca298e279194",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[6]",
+      "start": 126,
+      "end": 134,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the team's instruction, and deleting it leaves 'Select'."
+    },
+    {
+      "item": "79affa17df6b0dd6",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/admin-panel/plugins.htm",
+      "block": "/html/body/p[2]",
+      "start": 114,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own description."
+    },
+    {
+      "item": "7b47fc526f475f15",
+      "rule": "google:tone/22",
+      "file": "Content/troubleshooting/htaccess.htm",
+      "block": "/html/body/p[8]",
+      "start": 89,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point appears in the team's narrative prose."
+    },
+    {
+      "item": "7bc6482099e2b708",
+      "rule": "google:pluralization/18",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/p[8]",
+      "start": 93,
+      "end": 104,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'language(s)' is a parenthetical plural in the team's prose."
+    },
+    {
+      "item": "7c495469ceeac4d6",
+      "rule": "google:word-list/727",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[35]",
+      "start": 30,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose."
+    },
+    {
+      "item": "7c4c8bd909cb1c77",
+      "rule": "google:word-list/592",
+      "file": "Content/content/routing.htm",
+      "block": "/html/body/h4[2]",
+      "start": 0,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading is the team's own wording and uses 'Regex' where 'Regular expression' is required."
+    },
+    {
+      "item": "7c5bc614397fee12",
+      "rule": "google:word-list/377",
+      "file": "Content/content/content-pages.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[2]",
+      "start": 65,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own table text, where it is even misused for 'e.g.'."
+    }
+  ]
+}

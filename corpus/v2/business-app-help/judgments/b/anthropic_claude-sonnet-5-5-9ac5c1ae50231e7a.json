@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7442,
+    "output": 985,
+    "usd": 0.024734
+  },
+  "answers": [
+    {
+      "item": "5222f59e56f558c1",
+      "rule": "structure:AltText",
+      "file": "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "53aa9dbaf7de5e2a",
+      "rule": "structure:AltText",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text and is not marked decorative."
+    },
+    {
+      "item": "53bccd49e723bd60",
+      "rule": "google:tone/18",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 57,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'at this time' is the placeholder phrase the rule targets, in the team's own prose."
+    },
+    {
+      "item": "55e41dd78c5ab742",
+      "rule": "structure:AltText",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/ol[4]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute."
+    },
+    {
+      "item": "566cb669bf6b617e",
+      "rule": "google:word-list/260",
+      "file": "Content/ui/ui-update-report-layouts.htm",
+      "block": "/html/body/p[5]",
+      "start": 114,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'This enables you to see' is the 'enables you to' construction the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "5747431d484daa0d",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/faqs-autofill.htm",
+      "block": "/html/body/ul[2]/li[2]/p[2]",
+      "start": 154,
+      "end": 163,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word in the team's own prose, and the rule says to rewrite it."
+    },
+    {
+      "item": "57612655730e3f5e",
+      "rule": "structure:LinkText",
+      "file": "Content/admin/admin-cancel.htm",
+      "block": "/html/body/p[3]",
+      "start": 144,
+      "end": 148,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'here' doesn't say where the link goes."
+    },
+    {
+      "item": "594d0ebf56b323ef",
+      "rule": "google:dates-times/33",
+      "file": "Content/service/service-how-to-convert-service-contracts.htm",
+      "block": "/html/body/p[4]",
+      "start": 52,
+      "end": 62,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The numeric date 01.01.2017 matches the pattern and is regional-order ambiguous, although a day and month of 01 and 01 is not ambiguous; the rule still flags the numeric format in prose."
+    },
+    {
+      "item": "59e97947a4b60d72",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/bank-create-bank-deposits.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 197,
+      "end": 206,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'toggle on' here is a noun ('the same toggle on the Sales & Receivables Setup page'), not the verb the rule targets."
+    },
+    {
+      "item": "5be5deabd14264ca",
+      "rule": "google:word-list/207",
+      "file": "Content/sales/sales-how-to-send-electronic-documents.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 24,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' should be 'dialog' per the word list, in the team's own prose."
+    },
+    {
+      "item": "5cb35ef0765fd345",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/ul[4]/li[3]",
+      "start": 12,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in 'Doesn’t' is the mark the rule says to replace with a straight one."
+    },
+    {
+      "item": "5d63220e3c99d4fc",
+      "rule": "structure:AltText",
+      "file": "Content/finance/finance-how-import-payroll-transactions.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute."
+    },
+    {
+      "item": "5e13b6ff4410bd4e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/admin/admin-access-with-m365-license-faq.htm",
+      "block": "/html/body/h3[29]",
+      "start": 7,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in the heading 'can’t' is what the rule says to replace."
+    },
+    {
+      "item": "5f6d78c431d23b2d",
+      "rule": "structure:LinkText",
+      "file": "Content/projects/projects-how-setup-time-sheets.htm",
+      "block": "/html/body/p[10]",
+      "start": 187,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'here' doesn't say where the link goes."
+    },
+    {
+      "item": "6188ad6925b37266",
+      "rule": "structure:AltText",
+      "file": "Content/general/qms-scheduled-test-creation.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute."
+    },
+    {
+      "item": "61b8c8c73170ca6c",
+      "rule": "company:plain-language/6",
+      "file": "Content/sales/sales-suggest-sales-lines-with-copilot.htm",
+      "block": "/html/body/p[9]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' here is filler opening the sentence, though the 'X' is a placeholder for a product name; the filler is still the team's wording."
+    },
+    {
+      "item": "632a326930ebe6ad",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/h2[2]",
+      "start": 21,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Ad-hoc' here is the name of a query (Fixed Assets Ad-hoc Analysis) that must match the product, so it is a product term."
+    },
+    {
+      "item": "644588f9fa56f037",
+      "rule": "structure:AltText",
+      "file": "Content/production/production-how-to-flush-components-according-to-operation-output.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute."
+    }
+  ]
+}

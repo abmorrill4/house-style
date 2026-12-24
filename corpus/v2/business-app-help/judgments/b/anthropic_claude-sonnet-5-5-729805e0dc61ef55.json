@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7248,
+    "output": 971,
+    "usd": 0.024206
+  },
+  "answers": [
+    {
+      "item": "754e6277632ef02d",
+      "rule": "google:word-list/46",
+      "file": "Content/general/quick-start-business-central.htm",
+      "block": "/html/body/p[3]",
+      "start": 167,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and so on' ends a list of examples in the team's own prose, which the rule says to rewrite."
+    },
+    {
+      "item": "757a44c4686e1804",
+      "rule": "google:word-list/134",
+      "file": "Content/Resources/Snippets/click-on-the-link.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on the link' is the team's own wording and matches the rule."
+    },
+    {
+      "item": "75bcbd0675afab2b",
+      "rule": "company:plain-language/6",
+      "file": "Content/receivables/receivables-how-reconcile-payments-auto-application.htm",
+      "block": "/html/body/p[2]",
+      "start": 208,
+      "end": 219,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is capitalized filler in the team's own sentence, so the rule applies."
+    },
+    {
+      "item": "763299a65afcbed4",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-autofill.htm",
+      "block": "/html/body/p[13]",
+      "start": 194,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in 'Copilot’s' is body prose that the rule says to make straight."
+    },
+    {
+      "item": "76549374847b60e2",
+      "rule": "structure:AltText",
+      "file": "Content/general/qms-lot-blocking-unblocking.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule applies."
+    },
+    {
+      "item": "767d63067f4a4bbc",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/bi/bi-how-analyze-actual-versus-budget.htm",
+      "block": "/html/body/ol[3]/li[4]",
+      "start": 22,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' is the team's own instruction wording and the rule requires 'point to'."
+    },
+    {
+      "item": "76bd108ef0b1d55e",
+      "rule": "google:word-list/29",
+      "file": "Content/general/ad-hoc-analysis-fa.htm",
+      "block": "/html/body/h2[3]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses 'ad-hoc' as an adjective, which the rule says should be 'ad hoc'."
+    },
+    {
+      "item": "76bd59a1adcdba7f",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/ui/ui-troubleshoot-self-signup.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 17,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe is in the team's own prose in a table cell, outside the quoted message text."
+    },
+    {
+      "item": "76d69587c68c2c89",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/faqs-marketing-text.htm",
+      "block": "/html/body/p[10]",
+      "start": 261,
+      "end": 269,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is a flagged subjective adverb, and this is a paraphrase of the terms rather than a verbatim legal quotation."
+    },
+    {
+      "item": "76e436c29b228548",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/purchasing/purchasing-how-purchase-products-sale.htm",
+      "block": "/html/body/p[1]",
+      "start": 63,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a flagged subjective adverb in the team's own prose."
+    },
+    {
+      "item": "77ac3a3dd66209b5",
+      "rule": "google:periods/22",
+      "file": "Content/projects/projects-how-manage-budgets.htm",
+      "block": "/html/body/p[5]",
+      "start": 234,
+      "end": 235,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The text shows a single space before 'On', so there is no double space between sentences."
+    },
+    {
+      "item": "780d49438d0181a0",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/general/chat-with-copilot-faq.htm",
+      "block": "/html/body/p[26]",
+      "start": 19,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word in the team's own text, which the rule says to avoid."
+    },
+    {
+      "item": "789871e73b1c58ac",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/bi/bi-how-create-analysis-views-reports.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 33,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' in an instruction is the team's own wording and should be 'Point to'."
+    },
+    {
+      "item": "7943e9ae216c6047",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/general/faqs-advanced-tell-me.htm",
+      "block": "/html/body/p[5]",
+      "start": 6,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in 'isn’t' is in the team's own prose and should be straight."
+    },
+    {
+      "item": "7a1363c78170aacf",
+      "rule": "google:tone/22",
+      "file": "Content/finance/finance-setup-chart-accounts.htm",
+      "block": "/html/body/h2[5]",
+      "start": 18,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The exclamation point is in link text and a heading that appears to be a call-to-action UI element, not the team's own prose."
+    },
+    {
+      "item": "7d140736adcedbab",
+      "rule": "structure:AltText",
+      "file": "Content/warehouse/warehouse-how-to-assign-default-bins-to-items.htm",
+      "block": "/html/body/ol[1]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule applies."
+    },
+    {
+      "item": "7d5d73923f00a61a",
+      "rule": "structure:AltText",
+      "file": "Content/general/value-chain-howto-transfer.htm",
+      "block": "/html/body/ol[2]/li[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so the rule applies."
+    },
+    {
+      "item": "7dd482038efb80de",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/ui/ui-search-faq.htm",
+      "block": "/html/body/p[4]",
+      "start": 33,
+      "end": 40,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a flagged subjective adverb in the team's own prose."
+    }
+  ]
+}

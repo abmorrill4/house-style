@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6425,
+    "output": 1343,
+    "usd": 0.05256
+  },
+  "answers": [
+    {
+      "item": "82cb9a00062dba64",
+      "rule": "google:word-list/456",
+      "file": "Content/content/headers.htm",
+      "block": "/html/body/p[42]",
+      "start": 129,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is prose referring to the Markdown language in lowercase, which the rule says should be capitalized."
+    },
+    {
+      "item": "8316bfe04fc952c2",
+      "rule": "google:tone/22",
+      "file": "Content/basics/requirements.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 84,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the team's own prose sentence."
+    },
+    {
+      "item": "83b494e46825d553",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[6]",
+      "start": 293,
+      "end": 300,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in an instruction."
+    },
+    {
+      "item": "83df7d3050c23986",
+      "rule": "google:word-list/727",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[40]",
+      "start": 115,
+      "end": 118,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "8403ba85cc9a0114",
+      "rule": "google:translation/51",
+      "file": "Content/admin-panel/dashboard-configuration-system.htm",
+      "block": "/html/body/p[2]",
+      "start": 165,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is used in the team's own prose and could be 'several' or 'many'."
+    },
+    {
+      "item": "8406ebf5082cf386",
+      "rule": "company:plain-language/5",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/p[13]",
+      "start": 171,
+      "end": 178,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler."
+    },
+    {
+      "item": "84bb47ee27adf32a",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/content/image-linking.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading jumps from h3 to h5, skipping a level."
+    },
+    {
+      "item": "858acf592b0139a3",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/admin-panel/tools.htm",
+      "block": "/html/body/p[2]",
+      "start": 86,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word in the team's prose, which the rule targets."
+    },
+    {
+      "item": "85aad684c1d77401",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[14]/td[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The description cell uses lowercase 'markdown' to mean the language, not the config key."
+    },
+    {
+      "item": "85bf02461b3dc2d6",
+      "rule": "google:translation/51",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[2]",
+      "start": 217,
+      "end": 228,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is used in the team's own prose."
+    },
+    {
+      "item": "868a1271fe3a3339",
+      "rule": "company:plain-language/1",
+      "file": "Content/content/markdown.htm",
+      "block": "/html/body/p[62]",
+      "start": 100,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizes' can be replaced with 'uses'."
+    },
+    {
+      "item": "86e59bbf14273be8",
+      "rule": "google:word-list/456",
+      "file": "Content/basics/grav-configuration.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[16]/td[2]",
+      "start": 20,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The description cell uses lowercase 'markdown' to mean the language."
+    },
+    {
+      "item": "88b1558a3edff1b6",
+      "rule": "google:dates-times/17",
+      "file": "Content/security/reports-2018-06-11.htm",
+      "block": "/html/body/p[6]",
+      "start": 144,
+      "end": 156,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose gives a time with a time-zone abbreviation, which matches the rule's pattern."
+    },
+    {
+      "item": "88d53154d389bb8b",
+      "rule": "google:word-list/727",
+      "file": "Content/troubleshooting/permissions.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 89,
+      "end": 92,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "'via' is part of a URL, which must be kept as written."
+    },
+    {
+      "item": "89482f3a613dce45",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/admin-panel/page.htm",
+      "block": "/html/body/p[18]",
+      "start": 7,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' in the team's instruction should be 'point to'."
+    },
+    {
+      "item": "8a2bfc4c670110bc",
+      "rule": "company:plain-language/5",
+      "file": "Content/basics/installation.htm",
+      "block": "/html/body/p[32]",
+      "start": 42,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in an instruction."
+    },
+    {
+      "item": "8cafaf3a6898d850",
+      "rule": "google:word-list/68",
+      "file": "Content/admin-panel/faq.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 48,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'back end' is the two-word form the rule replaces with 'backend'."
+    },
+    {
+      "item": "8cff38f43d53cf17",
+      "rule": "google:word-list/456",
+      "file": "Content/admin-panel/page-editor.htm",
+      "block": "/html/body/p[15]",
+      "start": 98,
+      "end": 106,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Lowercase 'markdown' in prose refers to the language."
+    }
+  ]
+}
