@@ -1,11 +1,36 @@
 # test: tests\e2e\tests through Run-FlareE2E.ps1 in the guest, one test per call, handed to whichever VM is free.
 
-# The AI key as the harness defines it (FlareE2E.psm1): the Bifrost pair, or ANTHROPIC_API_KEY from the shell or .env.
+# The gateway key kept on this PC, or nothing. config.json in the VM folder says where it is:
+#   { "ai": { "keyFile": "<a file written with ConvertFrom-SecureString>", "url": "<the gateway>" } }
+function Get-StoredAiEnv {
+    $config = Join-Path $script:VmDir "config.json"
+    if (-not (Test-Path -LiteralPath $config)) { return $null }
+    try { $json = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json }
+    catch { Unusable "can't read $config ($($_.Exception.Message))" }
+    if (-not $json -or -not $json.PSObject.Properties["ai"] -or -not $json.ai) { return $null }
+    $ai = $json.ai
+    # A stored key that is set up but broken stops the run. Using .env in its place would test a different provider unnoticed.
+    if (-not $ai.PSObject.Properties["keyFile"] -or -not $ai.PSObject.Properties["url"] -or -not $ai.keyFile -or -not $ai.url) { Unusable "$config needs both ai.keyFile and ai.url" }
+    if (-not [IO.Path]::IsPathRooted("$($ai.keyFile)")) { Unusable "ai.keyFile in $config must be a full path" }
+    if (-not (Test-Path -LiteralPath $ai.keyFile)) { Unusable "the gateway key file $($ai.keyFile), named in $config, is missing" }
+    # The underlying error is left out, so nothing from the file can reach the output.
+    try {
+        $secure = ConvertTo-SecureString "$(Get-Content -LiteralPath $ai.keyFile -Raw)".Trim()
+        $key = (New-Object Net.NetworkCredential("", $secure)).Password
+    }
+    catch { Unusable "can't decrypt the gateway key in $($ai.keyFile). It only opens for the Windows user who saved it, on this PC." }
+    @{ HOUSESTYLE_TEST_BIFROST_KEY = $key; HOUSESTYLE_TEST_BIFROST_URL = $ai.url }
+}
+
+# The AI key, first found: ANTHROPIC_API_KEY in the shell, the Bifrost pair in the shell, the gateway key kept on this
+# PC, ANTHROPIC_API_KEY in .env.
 function Get-AiEnv {
     if ($env:ANTHROPIC_API_KEY) { return @{ ANTHROPIC_API_KEY = $env:ANTHROPIC_API_KEY } }
     if ($env:HOUSESTYLE_TEST_BIFROST_KEY -and $env:HOUSESTYLE_TEST_BIFROST_URL) {
         return @{ HOUSESTYLE_TEST_BIFROST_KEY = $env:HOUSESTYLE_TEST_BIFROST_KEY; HOUSESTYLE_TEST_BIFROST_URL = $env:HOUSESTYLE_TEST_BIFROST_URL }
     }
+    $stored = Get-StoredAiEnv
+    if ($stored) { return $stored }
     # The guest has no .git or .env, so the key is read here: this checkout's .env, else the main checkout's.
     $main = Split-Path "$(git -C $script:Repo rev-parse --path-format=absolute --git-common-dir)".Trim()
     foreach ($f in (Join-Path $script:Repo ".env"), (Join-Path $main ".env")) {
@@ -26,7 +51,7 @@ function Invoke-Test($Cli) {
     $aiEnv = @{}
     if (@($tests -like "ai-*").Count) {
         $aiEnv = Get-AiEnv
-        if (-not $aiEnv) { Note "vm: the ai-* tests need ANTHROPIC_API_KEY (in the shell or in .env). Or pass -NoAi."; return 201 }
+        if (-not $aiEnv) { Note "vm: the ai-* tests found no AI key. Set ANTHROPIC_API_KEY (in the shell or in .env), or point $(Join-Path $script:VmDir 'config.json') at the gateway key. Or pass -NoAi."; return 201 }
     }
 
     $want = if ($Cli.VMs) { $Cli.VMs } elseif ($Cli.All) { $script:VmNames.Count } else { 1 }

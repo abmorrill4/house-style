@@ -64,8 +64,20 @@ lost on `install`.
 
 A session belongs to the checkout that started it. Another checkout can't stop or drive it.
 
-Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need `ANTHROPIC_API_KEY` in the shell or `.env`.
+Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need a key (see "The AI key").
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
+
+### The AI key
+
+`vm.ps1 test`, and so `release.ps1`, uses the first of these it finds.
+
+1. `ANTHROPIC_API_KEY` in the shell.
+2. `HOUSESTYLE_TEST_BIFROST_KEY` and `HOUSESTYLE_TEST_BIFROST_URL` in the shell.
+3. The gateway key kept on this PC. `G:\HouseStyle\vm\config.json` says which file holds it and where the gateway is:
+   `{ "ai": { "keyFile": "E:\\path\\to\\key.dpapi", "url": "https://gateway.example" } }`.
+   The key file is written with `ConvertFrom-SecureString`, so only the user who saved it can open it.
+   If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
+4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
 ## Release
 
@@ -78,7 +90,7 @@ Only when the owner asks.
    plus the release run, so run it in the background.
 3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, shows what would ship, runs
    `vm.ps1 status` and `vm.ps1 test -All`, and only if every test ran and passed starts `release.yml` and watches it.
-   The `ai-*` tests need `ANTHROPIC_API_KEY`; `-NoAi` leaves them out and records that.
+   The `ai-*` tests need a key (see "The AI key"); `-NoAi` leaves them out and records that.
 4. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
 
 ## Health check

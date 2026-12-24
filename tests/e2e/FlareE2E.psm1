@@ -120,7 +120,7 @@ function Start-FlareE2E {
                 if ($aiKey) { break }
             }
         }
-        if (-not $aiKey) { throw "-Ai needs ANTHROPIC_API_KEY (in the shell or in .env)." }
+        if (-not $aiKey) { throw "-Ai needs ANTHROPIC_API_KEY (in the shell or in .env), or HOUSESTYLE_TEST_BIFROST_KEY and HOUSESTYLE_TEST_BIFROST_URL. vm.ps1 test can also use the gateway key kept on this PC." }
     }
     $protectedKey = $null
     if ($aiKey) {
