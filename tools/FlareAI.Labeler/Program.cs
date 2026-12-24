@@ -29,7 +29,8 @@ namespace FlareAI.Labeler
         Compare the two labellers' stored answers: spans, kappa per kind, adjudication queue (with 20% decoys) in <project>/adjudication.
   merge     --project <dir> [--write] [--kappa-threshold 0.6]
         Apply agreement and the decisions in adjudication/decisions.jsonl to labels.jsonl (verified: both agree or a decision accepts).
-";
+
+" + JudgeCommand.Usage;
 
         public static int Main(string[] args)
         {
@@ -44,6 +45,7 @@ namespace FlareAI.Labeler
                     case "label": return LabelCmd(opt);
                     case "agree": return Agree(opt);
                     case "merge": return MergeCmd(opt);
+                    case "judge": return JudgeCommand.Run(opt);
                     default: Console.Error.WriteLine(Usage); return 2;
                 }
             }

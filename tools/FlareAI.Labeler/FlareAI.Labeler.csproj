@@ -9,7 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Core only for ILlmClient, AnthropicClient and Usage (prices). Never its style engine: labellers must not see lint patterns. -->
+    <!-- Core for the model clients and Usage (prices). The style engine is for `judge` only, which shows a flagged finding's rule; the blind
+         labellers (`label`) must never see lint patterns. -->
     <ProjectReference Include="..\..\src\FlareAI.Core\FlareAI.Core.csproj" />
     <ProjectReference Include="..\FlareAI.Scoring\FlareAI.Scoring.csproj" />
     <Reference Include="System.Xml" />

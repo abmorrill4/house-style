@@ -156,8 +156,8 @@ Only `verified` labels are scored, so the status says whether anyone but the aut
 | | the labellers disagree on the kind | `disputed` | Goes to the adjudication queue. |
 | `block-complete` | a generator's claim | `proposed` | A verified `block-complete` needs `llm-a` and `llm-b` or `human` in `by` (a QA error otherwise). |
 
-`by` names who stands behind a label; QA warns about any other value: `generator`, `source-markup`, `pattern`, `dom-check`, `hand-read`, `llm-a`, `llm-b`, `human`
-(a decision taken by an agent other than the two labellers is recorded as `agent:<name>`; it never counts on the `test` split).
+`by` names who stands behind a label; QA warns about any other value: `generator`, `source-markup`, `pattern`, `dom-check`, `hand-read`, `llm-a`, `llm-b`, `human`,
+`judge:<model id>` (below). A decision taken by an agent in the adjudication queue of the blind pass is recorded as `agent:<name>`; it never counts on the `test` split.
 
 ### Rule ids in `rules`
 
@@ -204,6 +204,40 @@ project's `LABELS.md` between `labeler:qa` markers. Rule of thumb for what to do
   `queue.key.jsonl`, which the adjudicator does not read), mixed with decoys so that 20% of the items are spans nobody reported. Decisions go in `decisions.jsonl` (`{"qid":"Q0003","decision":"accept|reject|ambiguous","by":"human","kind":"..."}`).
   `merge` applies them in code: `accept` is `verified`, `reject` adds nothing, `ambiguous` writes an `ambiguous` label. **A decision on a `test`-split file counts only with `"by":"human"`.** Decoy acceptance (decoys accepted of decoys judged) is reported next to kappa.
 - `merge` also writes kinds with kappa below 0.6 as `ambiguous` instead of `verified`; the agreement table, decoy acceptance and the cost per labeller are written into `LABELS.md` between `labeler:agreement` markers. Label ids it creates are `<project>/M####`.
+
+## Judged labels: two models on a finding (`judge`)
+
+**Judged labels come from the agreement of two models. No person reads them.** They are `verified` and scored in both the `dev` and the `test` split
+(the rule that a `test` decision needs a human covers the blind pass's adjudication queue only). Their ids are `<project>/J####` and `by` names both
+models (`judge:anthropic/claude-opus-5-5`).
+
+```powershell
+$b = .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe
+& $b --no-ai --out bench-out\lint
+$j = "powershell.exe -NoProfile -File scripts\judge-findings.ps1 --run bench-out\lint"
+.\tools\FlareAI.Labeler\bin\Debug\net48\FlareAI.Labeler.exe judge --run bench-out\lint   # dry run: the price of judging the unscored findings
+Invoke-Expression "$j --calibrate --execute --max-cost 12"    # first: can these judges be trusted?
+Invoke-Expression "$j --execute --max-cost 25"                # judge the unscored findings
+.\tools\FlareAI.Labeler\bin\Debug\net48\FlareAI.Labeler.exe judge --run bench-out\lint --merge [--write]
+```
+
+- **What a judge sees** (`JudgeItem.cs`): the rule as the project's own guide stack states it, the suggested replacement, the topic title, where the span is,
+  the block with the span marked and the blocks either side. No rule id or layer, no label, no scorer outcome, not the other judge's answer. The prompt is
+  `JudgePrompt.cs`. The question is whether the rule applies to the text, not whether it is a good rule.
+- **Answers** are stored by the hash of the prompt and item under `<project>/judgments/<a|b>/` and committed, so a rerun spends nothing. Changing the prompt,
+  the rule, the block or the model asks again.
+- **Cost.** Dry by default. `--execute` needs `--max-cost`; a call is sent only if its worst case still fits, and a failed call that may have been billed
+  counts at its worst case. Calls go through the Bifrost gateway.
+- **Calibration** (`--calibrate`) hides the answers the corpus already has: about 250 true positives on verified violations (stratified by project, rule and
+  line context), every false positive on a verified clean or exempt label, and 100 decoys (a table rule paired with words its pattern does not match). It writes
+  `<run>/judge-calibration.md` with accuracy, decoy acceptance, agreement, kappa and every miss. Read it before trusting a merge; rerun it when the prompt or a
+  model changes.
+- **Merge** (`JudgeMerge.cs`), for unscored findings only: both `correct` gives a `violation` (kind from `corpus/schema/rule-kinds.yaml`, fix from the
+  replacement); both `wrong` gives `exempt` when a judge's reason is about where the text sits (quotation, UI label, literal, name) and `clean` otherwise;
+  disagreement or `unclear` gives `ambiguous`. An existing label is never changed, and a judged label that would overlap one for the same rule is skipped and
+  reported. Two judged labels of the same kind on the same span become one with both rules.
+- **What judged labels can and cannot measure.** They only label what a rule already flagged, so they measure precision. Every judged violation is detected by
+  construction, so overall recall rises without the checker finding anything more: read recall from the seeded labels.
 
 ## Rules for changing labels
 

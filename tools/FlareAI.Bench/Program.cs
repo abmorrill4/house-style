@@ -173,20 +173,14 @@ namespace FlareAI.Bench
     internal sealed class CorpusProject
     {
         public readonly string Name, Dir;
-        public readonly Dictionary<string, string> Variables = new Dictionary<string, string>();
+        public readonly Dictionary<string, string> Variables;
         public readonly List<string> Files;
 
         public CorpusProject(string flprj)
         {
             Dir = Path.GetDirectoryName(flprj);
             Name = Path.GetFileName(Dir);
-            var sets = Path.Combine(Dir, @"Project\VariableSets");
-            foreach (var f in Directory.Exists(sets) ? Directory.GetFiles(sets, "*.flvar") : new string[0])
-            {
-                var x = new XmlDocument();
-                x.Load(f);
-                foreach (XmlElement v in x.GetElementsByTagName("Variable")) Variables[Path.GetFileNameWithoutExtension(f) + "." + v.GetAttribute("Name")] = v.InnerText;
-            }
+            Variables = FlareVariables.Load(Dir);
             Files = ActionRunner.ProjectFiles(flprj).Select(Rel).Distinct().OrderBy(f => f, StringComparer.Ordinal).ToList();
         }
 
@@ -390,20 +384,24 @@ namespace FlareAI.Bench
             }
             if (onlyFiles != null) labels = labels.Where(l => onlyFiles.Contains(l.File)).ToList();
             var findings = new List<ScoreFinding>();
+            var replacements = new Dictionary<string, string>(StringComparer.Ordinal);   // finding id to the suggested replacement, for the judge
             var n = 0;
             foreach (var f in _found)   // same property names as the v1 findings.jsonl; FindingIO maps Structure.X / Project.X to rule ids
+            {
                 findings.Add(FindingIO.FromJson(new JObject
                 {
                     ["file"] = f.Project + "/" + f.File, ["project"] = f.Project, ["origin"] = f.Origin, ["rule"] = f.Rule, ["ruleId"] = f.RuleId, ["excerpt"] = f.Excerpt, ["kind"] = f.Kind,
                     ["block"] = f.At == null ? null : f.At.Block, ["start"] = f.At == null ? (int?)null : f.At.Start, ["end"] = f.At == null ? (int?)null : f.At.End, ["unpositioned"] = f.At == null
                 }, ++n));
+                replacements[findings[findings.Count - 1].Id] = f.Replacement;
+            }
             var reports = LabelScoring.ScoreAll(labels, findings, new ProjectsTextSource(_projects));
             var doc = LabelScoring.BaselineJson(reports, Path.GetFileName(_root), topics);
             File.WriteAllText(Path.Combine(_o.Out, "score.json"), doc.ToString(), new UTF8Encoding(false));
             File.WriteAllLines(Path.Combine(_o.Out, "scored-findings.jsonl"), reports["all"].Findings.Select(r => JsonConvert.SerializeObject(new
             {
                 id = r.Finding.Id, project = r.Finding.Project, file = r.Finding.File.Substring(r.Finding.Project.Length + 1), block = r.Finding.Block, start = r.Finding.Start, end = r.Finding.End,
-                rule = r.Finding.RuleId, origin = r.Finding.Origin, excerpt = r.Finding.Excerpt,
+                rule = r.Finding.RuleId, origin = r.Finding.Origin, excerpt = r.Finding.Excerpt, replacement = replacements[r.Finding.Id],
                 outcome = r.Outcome.ToString(), label = r.Label == null ? null : r.Label.Id, reason = r.Reason
             })), new UTF8Encoding(false));
             File.AppendAllText(Path.Combine(_o.Out, "report.md"), LabelScoring.ReportSection(reports), new UTF8Encoding(false));

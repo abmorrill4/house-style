@@ -6,7 +6,8 @@
 # Format: a list of entries, each starting with `- id: <name>` (the scoring tools read only those lines; keep it that way).
 #   group    theme of the defect
 #   detect   who can usually catch it: lint (a pattern), structure (a DOM check), ai (judgment). A hint for coverage reports, never used for scoring.
-#   status   active = used by labels today; planned = reserved for the corpus v2 projects (#72-#77), not yet in any label
+#   status   active = used by labels today; planned = reserved for the corpus v2 projects (#72-#77), not yet in any label;
+#            judged = assigned only by `judge --merge`, never offered to the blind labellers
 #   convention  true when "wrong" depends on a team's own conventions (company guide), not on a published guide
 #   summary  one line
 #   bad      an example of the defect as it appears in text (illustrative; the injector derives its own surface variants)
@@ -328,3 +329,60 @@
   status: planned
   summary: Contraction use against the guide.
   bad: It can not be restored.
+
+# ---- assigned by `FlareAI.Labeler judge --merge` from the flagged rule (corpus/schema/rule-kinds.yaml) ----------------------
+- id: claim
+  group: claims
+  detect: lint
+  status: judged
+  summary: Claim or promise the team guide says not to make.
+- id: filler
+  group: plain-language
+  detect: lint
+  status: judged
+  summary: Filler word that adds nothing and can be deleted.
+- id: word_choice
+  group: wording
+  detect: lint
+  status: judged
+  summary: Word or phrase the guide replaces or avoids, with no more specific kind.
+- id: terminology_term
+  group: terminology
+  detect: lint
+  status: judged
+  summary: Term written differently from the glossary or terminology table.
+- id: punctuation
+  group: mechanics
+  detect: lint
+  status: judged
+  summary: Punctuation, hyphenation or spacing against the guide.
+- id: heading_wording
+  group: structure
+  detect: lint
+  status: judged
+  summary: Heading worded against the guide, other than capitalisation.
+- id: time_bound
+  group: claims
+  detect: lint
+  status: judged
+  summary: Wording that dates the document or hints at future plans.
+- id: location_reference
+  group: accessibility
+  detect: lint
+  status: judged
+  summary: Reference to content by its position on the page.
+- id: variable_text
+  group: variables
+  detect: lint
+  status: judged
+  summary: Value of a project variable typed out.
+- id: hard_coded_value
+  group: variables
+  detect: structure
+  status: judged
+  summary: Phone number, email address or URL typed where a variable belongs.
+- id: guide_rule
+  group: other
+  detect: lint
+  status: judged
+  summary: Any other style-guide rule.

@@ -122,7 +122,8 @@ namespace FlareAI.Labeler
 
         public static IEnumerable<DefectKind> Kinds(Taxonomy t)
         {
-            return t.All.Where(k => !DomOnlyKinds.Contains(k.Id) && !string.IsNullOrEmpty(k.Summary));
+            // "judged" kinds are assigned only by `judge --merge` from a finding's rule; the blind labellers are not offered them.
+            return t.All.Where(k => !DomOnlyKinds.Contains(k.Id) && !string.IsNullOrEmpty(k.Summary) && k.Status != "judged");
         }
 
         public static LabelPlan Build(CorpusProject project, Taxonomy taxonomy, PlanOptions opt)

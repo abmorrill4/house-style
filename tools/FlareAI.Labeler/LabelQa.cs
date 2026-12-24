@@ -184,7 +184,7 @@ namespace FlareAI.Labeler
                 if (!string.IsNullOrEmpty(l.Id) && l.Id.IndexOf('/') > 0 && l.Project != project.Name)
                     add("warn", "id-project", l, "id prefix '" + l.Project + "' is not the project id '" + project.Name + "'");
                 foreach (var by in l.By ?? new List<string>())
-                    if (Array.IndexOf(KnownSources, by) < 0 && !by.StartsWith("agent:", StringComparison.Ordinal)) add("warn", "unknown-source", l, "by: '" + by + "' is not a documented source");
+                    if (Array.IndexOf(KnownSources, by) < 0 && !by.StartsWith("agent:", StringComparison.Ordinal) && !by.StartsWith("judge:", StringComparison.Ordinal)) add("warn", "unknown-source", l, "by: '" + by + "' is not a documented source");
                 if (project.TestFiles != null && l.File != null)
                 {
                     string want = project.TestFiles.Contains(l.File) ? "test" : "dev";

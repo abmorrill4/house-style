@@ -1,0 +1,53 @@
+# Which defect kind (defects.yaml) a judged violation gets, from the rule that flagged it (`FlareAI.Labeler judge --merge`).
+# One `rule-spec: kind` per line. The most specific entry wins: an exact rule id, then `layer:page/*`, then `layer:*`.
+# A rule that no entry covers gets no violation label: the merge reports it.
+
+structure:AltText: alt_missing
+structure:OneH1: second_h1
+structure:HeadingOrder: heading_skip
+structure:TableHeader: table_header
+structure:LinkText: click_here
+structure:HardCoded: hard_coded_value
+
+project:variables: variable_text
+project:glossaryterms: terminology_term
+project:terminology/*: terminology_term
+
+company:claims/*: claim
+company:terminology/*: terminology_term
+company:terminology/6: sso_spelling
+company:terminology/7: idp
+company:terminology/8: oidc
+company:terminology/9: saml2
+company:plain-language/1: utilize
+company:plain-language/2: in_order_to
+company:plain-language/3: prior_to
+company:plain-language/4: is_able_to
+company:plain-language/5: filler
+company:plain-language/6: please_note
+company:plain-language/7: whitelist
+company:plain-language/8: blacklist
+company:plain-language/9: the_user
+company:plain-language/10: click_here
+
+google:tone/22: exclaim
+google:word-list/*: word_choice
+google:word-list/244: latin
+google:word-list/377: latin
+google:dates-times/*: date_format
+google:numbers/*: number_format
+google:units-of-measure/*: number_format
+google:units-of-measure/4: unit_space
+google:translation/*: wordy
+google:timeless-documentation/*: time_bound
+google:headings/*: heading_wording
+google:images/40: location_reference
+google:procedures/40: location_reference
+google:periods/*: punctuation
+google:dashes/*: punctuation
+google:hyphens/*: punctuation
+google:quotation-marks/*: punctuation
+google:ellipses/*: punctuation
+google:commas/*: punctuation
+google:format-examples/*: punctuation
+google:*: guide_rule

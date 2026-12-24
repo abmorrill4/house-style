@@ -67,7 +67,7 @@
     "origin": { "enum": ["seeded", "natural"], "description": "seeded: injected by a generator. natural: present in the source text." },
     "seed": { "type": "object", "description": "Generator, variant and any source ids for seeded labels." },
     "status": { "enum": ["proposed", "verified", "disputed"], "description": "Only verified labels are scored; proposed and disputed ones count as ambiguous." },
-    "by": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Sources that agreed: generator, llm-a, llm-b, human, hand-read, ..." },
+    "by": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Sources that agreed: generator, llm-a, llm-b, human, hand-read, judge:<model id> (two-model judgment of a finding, no human), ..." },
     "split": { "enum": ["dev", "test"], "description": "Chosen by file, fixed per project." }
   },
   "allOf": [
