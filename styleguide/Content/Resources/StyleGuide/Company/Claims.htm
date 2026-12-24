@@ -9,8 +9,12 @@
         </ul>
         <table>
             <tr><th>Avoid</th><th>Use</th><th>Severity</th><th>Why</th><th>Example</th></tr>
-            <tr id="rule-2"><td>guaranteed, coming soon, free of charge, in the next release</td><td></td><td>warning</td><td>Don't promise timelines, pricing, or availability.</td><td>This is coming soon.</td></tr>
+            <tr id="rule-2"><td>coming soon, free of charge, in the next release</td><td></td><td>warning</td><td>Don't promise timelines, pricing, or availability.</td><td>This is coming soon.</td></tr>
             <tr id="rule-3"><td>never fails, always works, seamless, seamlessly</td><td></td><td>warning</td><td>Don't claim the product can't fail. Say what it does.</td><td>The sync never fails.</td></tr>
+        </table>
+        <table>
+            <tr><th>Pattern</th><th>Use</th><th>Severity</th><th>Why</th><th>Example</th></tr>
+            <tr id="rule-4"><td>(?i)(?&lt;!\bnot )\bguaranteed\b(?!\s+to\s+be\b)</td><td></td><td>warning</td><td>Don't promise timelines, pricing, or availability.</td><td>Delivery is guaranteed within one hour.</td></tr>
         </table>
     </body>
 </html>

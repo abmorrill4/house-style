@@ -43,7 +43,7 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void CompanyTables_LintWithExactFixes_AndCitableIds()
         {
-            var hits = Engine().Lint(new[] { "Configure Single Sign-On", "In order to be able to utilize SSO, simply ask the user. Please note that we whitelist it!",
+            var hits = Engine().Lint(new[] { "Configure Single Sign-On", "In order to be able to utilize SSO, simply ask. The user can sign in. Please note that we whitelist it!",
                                              "It supports SAML 2.0 and OIDC.", "Tenants can open the admin panel." }, new[] { 0 }, null);
             Func<int, string, LintHit> by = (i, m) => hits.FirstOrDefault(h => h.Index == i && h.Match == m);
             Assert.Equal("single sign-on", by(0, "Single Sign-On").Replacement);
@@ -53,7 +53,7 @@ namespace FlareAI.Core.Tests
             Assert.Equal("", by(1, "simply ").Replacement);
             Assert.Equal("W", by(1, "Please note that w").Replacement);           // deleting a sentence start re-capitalizes
             Assert.Equal("allowlist", by(1, "whitelist").Replacement);
-            Assert.Null(by(1, "the user").Replacement);                           // flag only
+            Assert.Null(by(1, "The user").Replacement);                           // flag only
             Assert.Equal("Organizations", by(3, "Tenants").Replacement);          // capitalized at a sentence start
             Assert.DoesNotContain(hits, h => h.Index == 2);
             Assert.StartsWith("company:terminology/", by(3, "Tenants").RuleId);
@@ -62,13 +62,23 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void PlainLanguage_TheUser_IgnoresCompoundsLikeUserInterface()
+        public void PlainLanguage_TheUser_IsFlaggedOnlyWhenTheReaderCouldBeYou()
         {
-            var hits = Engine().Lint(new[] { "Open the user interface.", "The user experience improves.", "Open the user-defined list.",
-                                             "Ask the user to sign in.", "Ask the end user to sign in." }, null, null);
-            Assert.DoesNotContain(hits, h => h.Index <= 2 && h.RuleId == "company:plain-language/9");
-            Assert.Contains(hits, h => h.Index == 3 && h.Match == "the user" && h.RuleId == "company:plain-language/9");
-            Assert.Contains(hits, h => h.Index == 4 && h.Match == "the end user" && h.RuleId == "company:plain-language/9");
+            var yes = new[] { "The user can sign in here.", "Then the end user must restart.", "If the user deletes the payee, it's gone.",
+                              "Select Save. The user opens the Routes screen." };
+            var no = new[] { "Open the user interface.", "The user account can be locked.", "The email address of the user who owns the key.",
+                             "Messages the user sent are deleted.", "Select the user.", "The user's ID.", "The console lets the user in." };
+            var hits = Engine().Lint(yes.Concat(no).ToArray(), null, null).Where(h => h.RuleId == "company:plain-language/9").ToList();
+            Assert.Equal(Enumerable.Range(0, yes.Length), hits.Select(h => h.Index).OrderBy(i => i));
+            Assert.All(hits, h => Assert.EndsWith("user", h.Match));
+        }
+
+        [Fact]
+        public void Claims_Guaranteed_IsAPromise_NotATechnicalGuarantee()
+        {
+            var hits = Engine().Lint(new[] { "Delivery is guaranteed within one hour.", "Event IDs are guaranteed to be increasing.", "Delivery is not guaranteed." }, null, null)
+                .Where(h => h.RuleId == "company:claims/4").ToList();
+            Assert.Equal(0, Assert.Single(hits).Index);
         }
 
         [Fact]

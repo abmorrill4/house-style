@@ -19,6 +19,11 @@ capitalization | Capitalize “Work Order” one way | prefer: Work Order | impa
   row: avoid [work order] use [Work Order] warning | Team usage: “Work Order” 34×, “work order” 31×.
   e.g. [Work Order] The client can ask for a copy of the Work Order by e-mail! (ConfigureEmail.htm)
   e.g. [Work Order] The client can ask for a copy of the Work Order by e-mail. (Copy of Configure_email.htm)
+synonym | One word for addressing the reader | prefer: you | impact 23
+  forms: you x241, the user x23
+  row: avoid [the user] use [you] warning | Team usage: “you” 241×, “the user” 23×.
+  e.g. [you] The list below shows the tasks that you can do. (about-administration.htm)
+  e.g. [you] The backup will appear in the list after you save it. (back-up-the-database.htm)
 synonym | One word for administrator | prefer: administrator | impact 18
   forms: administrator/administrators x48, admin/admins x18
   row: avoid [admin, admins] use [administrator, administrators] warning | Team usage: “administrator” 48×, “admin” 18×.

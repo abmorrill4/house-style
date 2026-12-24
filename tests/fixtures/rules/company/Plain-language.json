@@ -301,16 +301,16 @@
     "Action": "flag",
     "Tags": [],
     "Avoid": [
-      "(?i)\\bthe (?:end )?user\\b(?!-|\\s+(?:interface|experience|account|name|guide|group|story|data|base|settings|permissions|role|id|input|session|profile)\\b)"
+      "(?i)\\bthe (?:end )?user(?=\\s+(?:(?:also|then)\\s+)?(?:can|could|may|might|must|should|will|needs?)\\b)|(?i)(?<=^\\s*|[.!?]\\s+|\\bif\\s+)the (?:end )?user(?=\\s+(?:selects?|clicks?|enters?|types?|chooses?|presses?|taps?|opens?|views?|sees?|uses?|adds?|creates?|edits?|changes?|sets?|saves?|removes?|deletes?|assigns?|installs?|fills?|sends?|signs?|logs?)\\b)"
     ],
     "Use": "",
-    "Example": "Ask the user to sign in.",
+    "Example": "The user can sign in here.",
     "IgnoreCase": false,
     "MarkupOnly": false,
     "Bad": [
       {
         "Source": "example",
-        "Text": "Ask the user to sign in.",
+        "Text": "The user can sign in here.",
         "Expect": {
           "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"

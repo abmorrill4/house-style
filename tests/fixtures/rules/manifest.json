@@ -1,8 +1,8 @@
 {
-  "GuideStamp": "d34c8997bf437cf3414ecf66684de733e8140154",
-  "Rules": 453,
+  "GuideStamp": "66929f8a6b1179c8a61016c0b1d7ab1b3d5b1b1f",
+  "Rules": 454,
   "MarkupOnlyRules": 0,
-  "BadCases": 1762,
+  "BadCases": 1763,
   "GoodCases": 223,
   "Contexts": [
     "paragraph",
