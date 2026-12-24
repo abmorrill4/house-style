@@ -76,6 +76,7 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
 3. The gateway key kept on this PC. `G:\HouseStyle\vm\config.json` says which file holds it and where the gateway is:
    `{ "ai": { "keyFile": "E:\\path\\to\\key.dpapi", "url": "https://gateway.example" } }`.
    The key file is written with `ConvertFrom-SecureString`, so only the user who saved it can open it.
+   If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
 ## Release

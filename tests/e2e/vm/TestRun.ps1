@@ -9,8 +9,10 @@ function Get-StoredAiEnv {
     catch { Unusable "can't read $config ($($_.Exception.Message))" }
     if (-not $json -or -not $json.PSObject.Properties["ai"] -or -not $json.ai) { return $null }
     $ai = $json.ai
-    if (-not $ai.PSObject.Properties["keyFile"] -or -not $ai.PSObject.Properties["url"] -or -not $ai.keyFile -or -not $ai.url) { return $null }
-    if (-not (Test-Path -LiteralPath $ai.keyFile)) { return $null }
+    # A stored key that is set up but broken stops the run. Using .env in its place would test a different provider unnoticed.
+    if (-not $ai.PSObject.Properties["keyFile"] -or -not $ai.PSObject.Properties["url"] -or -not $ai.keyFile -or -not $ai.url) { Unusable "$config needs both ai.keyFile and ai.url" }
+    if (-not [IO.Path]::IsPathRooted("$($ai.keyFile)")) { Unusable "ai.keyFile in $config must be a full path" }
+    if (-not (Test-Path -LiteralPath $ai.keyFile)) { Unusable "the gateway key file $($ai.keyFile), named in $config, is missing" }
     # The underlying error is left out, so nothing from the file can reach the output.
     try {
         $secure = ConvertTo-SecureString "$(Get-Content -LiteralPath $ai.keyFile -Raw)".Trim()

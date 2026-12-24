@@ -292,15 +292,22 @@ Describe "Where the AI key comes from" {
                 $got.HOUSESTYLE_TEST_BIFROST_URL | Should Be "https://gateway.invalid"
                 $got.Count | Should Be 2
             }
-            It "falls through to .env without a config, an ai object or a key file" {
+            It "falls through to .env without a config or an ai object" {
                 Reset-Case
                 Remove-Item $config
                 (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
                 Set-Content $config '{ }'
                 (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
+            }
+            It "stops when the stored key is set up but its file is missing or a field is empty" {
                 Reset-Case
                 Remove-Item $keyFile
-                (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
+                { Get-AiEnv } | Should Throw
+                Reset-Case
+                Set-Content $config '{ "ai": { "keyFile": "relative.dpapi", "url": "https://gateway.invalid" } }'
+                { Get-AiEnv } | Should Throw
+                Set-Content $config '{ "ai": { "url": "https://gateway.invalid" } }'
+                { Get-AiEnv } | Should Throw
             }
             It "finds nothing when there is no key anywhere" {
                 Reset-Case
