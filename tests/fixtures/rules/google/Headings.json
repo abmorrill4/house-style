@@ -21,7 +21,7 @@
         "Source": "example",
         "Text": "Configure DNS (optional)",
         "Expect": {
-          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "heading-h2, heading-h4"
         }
       }
@@ -50,7 +50,7 @@
         "Source": "example",
         "Text": "Creating an instance",
         "Expect": {
-          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "paragraph, step, step-p, list, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span, ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "heading-h2, heading-h4"
         }
       }

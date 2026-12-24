@@ -81,7 +81,8 @@ namespace FlareAI.Core.Style
     /// rule fire only where the line is that kind of text; a rule with several must be allowed by each. Tags that describe the
     /// text itself (Numbers, Quotes, Dashes, Abbreviations, …) and topic tags (Links, Code, API, Examples, Math) don't
     /// restrict: the pattern already needs what they describe. UI labels quote the product, so only rules tagged UI (about UI
-    /// wording) and variable rules fire inside them. Mirrors tools/FlareAI.FixtureGen/expectations.yaml.
+    /// wording) and variable rules fire inside them. Quoted text (a blockquote line or a q
+    /// span) is someone else's wording, so no lint rule fires on it, whatever its tags. Mirrors tools/FlareAI.FixtureGen/expectations.yaml.
     /// </summary>
     public sealed class LintScope
     {
@@ -125,6 +126,8 @@ namespace FlareAI.Core.Style
             var lc = line.Context;
             if (!line.Known) return !_headings || (lc & TextContext.Heading) != 0;
             var span = line.Overlapping(start, end);
+            // Every rule asks for a change to the words it matches, and quoted words are not the writer's to change.
+            if (((lc | span) & TextContext.Quote) != 0) return false;
             if (!_inLabels && (span & TextContext.UI) != 0) return false;
             foreach (var m in _must) if (!m(lc, span)) return false;
             return true;

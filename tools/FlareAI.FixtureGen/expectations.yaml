@@ -10,6 +10,7 @@
 #   prose   = text an author writes (paragraphs, steps, headings, cells, link text, ...)
 #   label   = a UI label or other text that must match the product verbatim (bold, uicontrol)
 #   literal = code, command or key text: never prose
+#   quoted  = a blockquote or q: someone else's wording, so no lint rule fires
 contexts:
   paragraph: prose
   step: prose
@@ -31,12 +32,15 @@ contexts:
   code-inline: literal
   pre: literal
   kbd: literal
+  blockquote: quoted
+  q-span: quoted
 
 # A rule with no tag below fires in every prose context and nowhere else.
 default:
   prose: fires
   label: clean
   literal: clean
+  quoted: clean
 
 # A rule tagged with one of these fires only in the listed contexts (several tags: all of them must allow it).
 # Tags that only describe the text itself (Numbers, Quotes, Dashes, Abbreviations, Hyphens, ...) don't restrict where.

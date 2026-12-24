@@ -19,7 +19,7 @@
         "Source": "example",
         "Text": "The variable must have a value; otherwise the server returns an error.",
         "Expect": {
-          "clean": "ui-b, ui-span, code-inline, pre, kbd",
+          "clean": "ui-b, ui-span, code-inline, pre, kbd, blockquote, q-span",
           "fires": "paragraph, step, step-p, list, heading-h2, heading-h4, table-header, table-cell, note, caption, dropdown-head, link-a, link-xref, variable-adjacent, conditional-span"
         }
       }

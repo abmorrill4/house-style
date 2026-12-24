@@ -133,6 +133,26 @@ namespace FlareAI.Core.Tests
             Assert.Contains(signOn, RulesOn(e, "<p>See <a href=\"x.htm\">configure sign-on</a>.</p>", "sign-on"));
         }
 
+        [Theory]
+        [InlineData("<blockquote><p>Please utilize the tool.</p></blockquote>")]
+        [InlineData("<blockquote>Please utilize the tool.</blockquote>")]
+        [InlineData("<blockquote><ul><li>Please utilize the tool.</li></ul></blockquote>")]
+        [InlineData("<p>The vendor says <q>Please utilize the tool.</q></p>")]
+        public void WordRules_LeaveQuotedTextAlone(string body)
+        {
+            var e = Bundled();
+            Assert.Empty(RulesOn(e, body, "utilize"));
+            Assert.Empty(RulesOn(e, body, "Please"));
+        }
+
+        [Fact]
+        public void WordRules_StillFireAroundAQuotation()
+        {
+            var e = Bundled();
+            Assert.NotEmpty(RulesOn(e, "<p>Please utilize the tool. The vendor says <q>it works</q>.</p>", "utilize"));
+            Assert.NotEmpty(RulesOn(e, "<blockquote><p>A quotation.</p></blockquote><p>Please utilize the tool.</p>", "utilize"));
+        }
+
         [Fact]
         public void UnknownContext_LintsAsBefore()
         {

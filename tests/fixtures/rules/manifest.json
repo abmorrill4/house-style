@@ -24,7 +24,9 @@
     "ui-span",
     "code-inline",
     "pre",
-    "kbd"
+    "kbd",
+    "blockquote",
+    "q-span"
   ],
   "Files": [
     "company/Claims.json",
