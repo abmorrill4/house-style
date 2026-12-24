@@ -6,13 +6,13 @@
   "topics": 1024,
   "splits": {
     "all": {
-      "findings": 3942,
+      "findings": 3943,
       "labelsScored": 2905,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
         "tp": 2403,
-        "fp": 1182,
+        "fp": 1183,
         "wrongRule": 43,
         "fn": 600,
         "wrongRuleOnly": 7,
@@ -21,9 +21,9 @@
         "unpositioned": 0,
         "support": 2905,
         "detected": 2298,
-        "precision": 0.6623,
+        "precision": 0.6622,
         "recall": 0.791,
-        "f1": 0.721
+        "f1": 0.7209
       },
       "rule": {
         "ai:marketing": {
@@ -2113,7 +2113,7 @@
         },
         "project:variables": {
           "tp": 136,
-          "fp": 4,
+          "fp": 5,
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -2122,9 +2122,9 @@
           "unpositioned": 0,
           "support": 136,
           "detected": 136,
-          "precision": 0.9714,
+          "precision": 0.9645,
           "recall": 1.0,
-          "f1": 0.9855
+          "f1": 0.9819
         },
         "structure:AltText": {
           "tp": 188,
@@ -2265,7 +2265,7 @@
         },
         "project": {
           "tp": 182,
-          "fp": 6,
+          "fp": 7,
           "wrongRule": 6,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -2274,9 +2274,9 @@
           "unpositioned": 0,
           "support": 182,
           "detected": 182,
-          "precision": 0.9381,
+          "precision": 0.9333,
           "recall": 1.0,
-          "f1": 0.9681
+          "f1": 0.9655
         },
         "structure": {
           "tp": 574,
@@ -2402,7 +2402,7 @@
         },
         "list": {
           "tp": 220,
-          "fp": 122,
+          "fp": 123,
           "wrongRule": 3,
           "fn": 13,
           "wrongRuleOnly": 0,
@@ -2411,9 +2411,9 @@
           "unpositioned": 0,
           "support": 233,
           "detected": 220,
-          "precision": 0.6377,
+          "precision": 0.6358,
           "recall": 0.9442,
-          "f1": 0.7612
+          "f1": 0.7599
         },
         "note": {
           "tp": 91,
@@ -2524,7 +2524,7 @@
       "context.span": {
         "(none)": {
           "tp": 1927,
-          "fp": 1168,
+          "fp": 1169,
           "wrongRule": 20,
           "fn": 497,
           "wrongRuleOnly": 7,
@@ -2533,9 +2533,9 @@
           "unpositioned": 0,
           "support": 2430,
           "detected": 1926,
-          "precision": 0.6186,
+          "precision": 0.6184,
           "recall": 0.7926,
-          "f1": 0.6949
+          "f1": 0.6948
         },
         "boilerplate": {
           "tp": 347,
@@ -2691,7 +2691,7 @@
         },
         "api-docs": {
           "tp": 327,
-          "fp": 10,
+          "fp": 11,
           "wrongRule": 6,
           "fn": 50,
           "wrongRuleOnly": 0,
@@ -2700,9 +2700,9 @@
           "unpositioned": 0,
           "support": 377,
           "detected": 327,
-          "precision": 0.9534,
+          "precision": 0.9506,
           "recall": 0.8674,
-          "f1": 0.9083
+          "f1": 0.9071
         },
         "end-user-help": {
           "tp": 624,
@@ -2813,7 +2813,7 @@
         },
         "test": {
           "tp": 794,
-          "fp": 309,
+          "fp": 310,
           "wrongRule": 13,
           "fn": 203,
           "wrongRuleOnly": 3,
@@ -2822,15 +2822,15 @@
           "unpositioned": 0,
           "support": 968,
           "detected": 762,
-          "precision": 0.7115,
+          "precision": 0.7108,
           "recall": 0.7872,
-          "f1": 0.7474
+          "f1": 0.7471
         }
       },
       "kind": {
         "(none)": {
           "tp": 0,
-          "fp": 1182,
+          "fp": 1183,
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -3644,6 +3644,7 @@
         "api-docs/J0126 <- google:word-list/640",
         "api-docs/J0163 <- google:periods/21",
         "api-docs/J0183 <- structure:HardCoded",
+        "api-docs/J0184 <- project:variables",
         "api-docs/J0185 <- structure:HardCoded",
         "api-docs/J0210 <- google:word-list/456",
         "api-docs/J0314 <- google:timeless-documentation/16",
@@ -9027,13 +9028,13 @@
       }
     },
     "test": {
-      "findings": 1232,
+      "findings": 1233,
       "labelsScored": 968,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
         "tp": 794,
-        "fp": 309,
+        "fp": 310,
         "wrongRule": 13,
         "fn": 203,
         "wrongRuleOnly": 3,
@@ -9042,9 +9043,9 @@
         "unpositioned": 0,
         "support": 968,
         "detected": 762,
-        "precision": 0.7115,
+        "precision": 0.7108,
         "recall": 0.7872,
-        "f1": 0.7474
+        "f1": 0.7471
       },
       "rule": {
         "ai:passive": {
@@ -10564,7 +10565,7 @@
         },
         "project:variables": {
           "tp": 40,
-          "fp": 2,
+          "fp": 3,
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -10573,9 +10574,9 @@
           "unpositioned": 0,
           "support": 40,
           "detected": 40,
-          "precision": 0.9524,
+          "precision": 0.9302,
           "recall": 1.0,
-          "f1": 0.9756
+          "f1": 0.9639
         },
         "structure:AltText": {
           "tp": 64,
@@ -10716,7 +10717,7 @@
         },
         "project": {
           "tp": 50,
-          "fp": 3,
+          "fp": 4,
           "wrongRule": 3,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -10725,9 +10726,9 @@
           "unpositioned": 0,
           "support": 50,
           "detected": 50,
-          "precision": 0.8929,
+          "precision": 0.8772,
           "recall": 1.0,
-          "f1": 0.9434
+          "f1": 0.9346
         },
         "structure": {
           "tp": 181,
@@ -10823,7 +10824,7 @@
         },
         "list": {
           "tp": 78,
-          "fp": 66,
+          "fp": 67,
           "wrongRule": 0,
           "fn": 2,
           "wrongRuleOnly": 0,
@@ -10832,9 +10833,9 @@
           "unpositioned": 0,
           "support": 80,
           "detected": 78,
-          "precision": 0.5417,
+          "precision": 0.5379,
           "recall": 0.975,
-          "f1": 0.6964
+          "f1": 0.6933
         },
         "note": {
           "tp": 25,
@@ -10945,7 +10946,7 @@
       "context.span": {
         "(none)": {
           "tp": 642,
-          "fp": 303,
+          "fp": 304,
           "wrongRule": 3,
           "fn": 173,
           "wrongRuleOnly": 3,
@@ -10954,9 +10955,9 @@
           "unpositioned": 0,
           "support": 818,
           "detected": 642,
-          "precision": 0.6772,
+          "precision": 0.6765,
           "recall": 0.7848,
-          "f1": 0.7271
+          "f1": 0.7267
         },
         "boilerplate": {
           "tp": 116,
@@ -11097,7 +11098,7 @@
         },
         "api-docs": {
           "tp": 135,
-          "fp": 4,
+          "fp": 5,
           "wrongRule": 3,
           "fn": 13,
           "wrongRuleOnly": 0,
@@ -11106,9 +11107,9 @@
           "unpositioned": 0,
           "support": 148,
           "detected": 135,
-          "precision": 0.9507,
+          "precision": 0.9441,
           "recall": 0.9122,
-          "f1": 0.931
+          "f1": 0.9278
         },
         "end-user-help": {
           "tp": 225,
@@ -11204,7 +11205,7 @@
       "split": {
         "test": {
           "tp": 794,
-          "fp": 309,
+          "fp": 310,
           "wrongRule": 13,
           "fn": 203,
           "wrongRuleOnly": 3,
@@ -11213,15 +11214,15 @@
           "unpositioned": 0,
           "support": 968,
           "detected": 762,
-          "precision": 0.7115,
+          "precision": 0.7108,
           "recall": 0.7872,
-          "f1": 0.7474
+          "f1": 0.7471
         }
       },
       "kind": {
         "(none)": {
           "tp": 0,
-          "fp": 309,
+          "fp": 310,
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
@@ -11973,6 +11974,7 @@
       "cleanFalsePositives": [
         "api-docs/J0022 <- company:plain-language/9",
         "api-docs/J0183 <- structure:HardCoded",
+        "api-docs/J0184 <- project:variables",
         "api-docs/J0185 <- structure:HardCoded",
         "api-docs/J0397 <- company:plain-language/9",
         "end-user-help/J0018 <- google:ellipses/10",
