@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6858,
+    "output": 923,
+    "usd": 0.022946
+  },
+  "answers": [
+    {
+      "item": "dfc862b667dd2095",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[32]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53A assessment objective text, which the team does not reword."
+    },
+    {
+      "item": "dfde7702b30f02b5",
+      "rule": "google:word-list/244",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/p[1]",
+      "start": 1050,
+      "end": 1054,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 control discussion text, not the team's own wording."
+    },
+    {
+      "item": "e04b01b1ac0181fa",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[1]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is a verbatim CFR regulation heading, where the period belongs to the legal text."
+    },
+    {
+      "item": "e085625d73aa6283",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/h3[2]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation heading from 45 CFR, so the period is part of the legal text."
+    },
+    {
+      "item": "e0a8d8b9c5d0ad41",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[1]",
+      "start": 939,
+      "end": 943,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "e104d7460a2d82d7",
+      "rule": "company:plain-language/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[36]/td[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "Title of a NIST control enhancement (Change Authenticators Prior to Delivery) must match the standard's name."
+    },
+    {
+      "item": "e1c69daa234261e7",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[3]",
+      "start": 159,
+      "end": 170,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text from 45 CFR 164.501."
+    },
+    {
+      "item": "e2076746555591e2",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[43]/li[5]",
+      "start": 30,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text."
+    },
+    {
+      "item": "e266a97e4d0ae1e7",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 331,
+      "end": 332,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text with curly apostrophe, reproduced from the standard."
+    },
+    {
+      "item": "e2ae07b36dcc88b4",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h3[3]",
+      "start": 50,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR heading including its period."
+    },
+    {
+      "item": "e2b09c72416dcc6c",
+      "rule": "google:word-list/377",
+      "file": "Content/audit/au-9-protection-of-audit-information.htm",
+      "block": "/html/body/p[2]",
+      "start": 111,
+      "end": 115,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "e2bb50c521e6d6cc",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/p[2]",
+      "start": 107,
+      "end": 112,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.408."
+    },
+    {
+      "item": "e2f69a625a73d7ec",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[9]/p[11]",
+      "start": 5,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text from 45 CFR 160.103."
+    },
+    {
+      "item": "e30391254cf48bca",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[7]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR heading with its period."
+    },
+    {
+      "item": "e31888b2fffe8994",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[10]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim CFR heading with its period."
+    },
+    {
+      "item": "e3c7fc78a04fbb5a",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[13]",
+      "start": 106,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "e452715e04a6b6d0",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/dl[21]/dd[1]/p[1]",
+      "start": 48,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control statement."
+    },
+    {
+      "item": "e485a219b24e0515",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment objective text."
+    }
+  ]
+}

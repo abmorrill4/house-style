@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6033,
+    "output": 1817,
+    "usd": 0.060472
+  },
+  "answers": [
+    {
+      "item": "43a4e41ea9c25160",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/bots.htm",
+      "block": "/html/body/ul[1]/li[3]/p[1]",
+      "start": 11,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list item uses a spaced em dash, which the rule forbids."
+    },
+    {
+      "item": "43c13f1aebf43775",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 38,
+      "end": 42,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's procedural prose and should be 'for example,'."
+    },
+    {
+      "item": "4502df3c483dff5b",
+      "rule": "google:word-list/177",
+      "file": "Content/files/access-webdav-accessing-public-shares-over-webdav.htm",
+      "block": "/html/body/p[4]",
+      "start": 214,
+      "end": 218,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'cURL' is the tool's name used in prose, not a literal command, so the word list applies."
+    },
+    {
+      "item": "456aa208b21793ee",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/bots.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 12,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list item uses a spaced em dash, which the rule forbids."
+    },
+    {
+      "item": "45b9810ad41410f0",
+      "rule": "google:word-list/758",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' is used in the sense of want, which the rule targets."
+    },
+    {
+      "item": "45ec2954a9924f56",
+      "rule": "google:word-list/727",
+      "file": "Content/desktop/macosfileprovider-configuration.htm",
+      "block": "/html/body/p[1]",
+      "start": 87,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose."
+    },
+    {
+      "item": "46373ec0d3945bd8",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[6]/li[1]/p[4]",
+      "start": 50,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The URL is a generic placeholder for the user's own server, not a white-label company URL."
+    },
+    {
+      "item": "46d94887f6d6bd9c",
+      "rule": "google:word-list/638",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[3]/li[6]/p[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list item describes a user action in the team's wording and uses 'Log out' instead of sign out."
+    },
+    {
+      "item": "47dbbc90ec4a606a",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/p[10]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "48b572d34f2cf647",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[7]",
+      "start": 127,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's instructional prose."
+    },
+    {
+      "item": "49d32d0bc164f6d8",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 82,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point is used in the team's own instructional text."
+    },
+    {
+      "item": "4a9880371f78c9a8",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[51]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "4ae8e15596ba75c4",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading starts with the -ing form 'Managing your', which the pattern targets."
+    },
+    {
+      "item": "4afa4a8817143166",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/talk/call-during-a-call.htm",
+      "block": "/html/body/p[1]",
+      "start": 96,
+      "end": 105,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently' here means participants present in the call right now, not a time-bound statement about the docs."
+    },
+    {
+      "item": "4b0979cfd5f76f2a",
+      "rule": "google:word-list/411",
+      "file": "Content/desktop/commandline-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[13]/td[3]/p[1]",
+      "start": 22,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table description uses 'KB/s' in the team's own explanatory text."
+    },
+    {
+      "item": "4b25930a5454ac94",
+      "rule": "project:variables",
+      "file": "Content/desktop/autoupdate-preventing-automatic-updates.htm",
+      "block": "/html/body/p[9]",
+      "start": 225,
+      "end": 233,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The product name is part of a literal file path."
+    },
+    {
+      "item": "4b56caff0e651f0a",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/p[5]",
+      "start": 182,
+      "end": 186,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the team's own note prose."
+    },
+    {
+      "item": "4b5b141df293397f",
+      "rule": "structure:AltText",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[10]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6094,
+    "output": 922,
+    "usd": 0.021408
+  },
+  "answers": [
+    {
+      "item": "dc16ac44c392a25b",
+      "rule": "google:word-list/244",
+      "file": "Content/releases/release-1-1-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 66,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own release-note prose uses 'e.g.', which the rule bans."
+    },
+    {
+      "item": "dc65e4a8ed68a354",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/new-1-1-0.htm",
+      "block": "/html/body/ul[4]/li[1]/ul[1]/li[1]",
+      "start": 182,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and can be rewritten as 'through' or 'using'."
+    },
+    {
+      "item": "dd6f6a45b419119d",
+      "rule": "company:plain-language/5",
+      "file": "Content/releases/release-2-0-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 157,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "de925208297fb589",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/release-2-4-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 207,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Control Plane' in this running text is capitalized differently from the glossary spelling 'Control plane'/'control plane'."
+    },
+    {
+      "item": "e0af1999f4f72032",
+      "rule": "company:plain-language/6",
+      "file": "Content/releases/release-3-1-0.htm",
+      "block": "/html/body/ul[3]/li[10]",
+      "start": 238,
+      "end": 249,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Capitalized 'Note that' is filler at the start of a sentence in the team's own prose."
+    },
+    {
+      "item": "e0f50fc3654d461c",
+      "rule": "google:word-list/727",
+      "file": "Content/upgrade/breaking-3-0-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 184,
+      "end": 187,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose, followed by a function name, can be rewritten as 'by using'."
+    },
+    {
+      "item": "e1383105704b5962",
+      "rule": "google:word-list/592",
+      "file": "Content/releases/release-3-7-0.htm",
+      "block": "/html/body/ul[3]/li[10]",
+      "start": 49,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' is used in the team's own prose and should be 'regular expression'."
+    },
+    {
+      "item": "e9f0bb71cdefc2d8",
+      "rule": "company:plain-language/5",
+      "file": "Content/releases/release-2-5-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 256,
+      "end": 264,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please visit' is filler that the rule bans in the team's own prose."
+    },
+    {
+      "item": "ed109b1ff6ad6755",
+      "rule": "google:word-list/103",
+      "file": "Content/releases/release-1-0-0.htm",
+      "block": "/html/body/ul[2]/li[6]",
+      "start": 72,
+      "end": 82,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Blue/Green' migration paths matches the banned form; the rule says to use 'blue-green'."
+    },
+    {
+      "item": "eeea06f920ebd8ac",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/release-3-4-0.htm",
+      "block": "/html/body/ul[3]/li[5]",
+      "start": 196,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose before an endpoint name can be rewritten."
+    },
+    {
+      "item": "f0df545c05948c3f",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/release-2-3-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Properly' is subjective wording in the team's own text, which the rule says to rewrite."
+    },
+    {
+      "item": "f5a4ead5cdd04bc1",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/release-2-2-0.htm",
+      "block": "/html/body/ul[2]/li[7]",
+      "start": 179,
+      "end": 192,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Control Plane' in the team's own prose does not match the glossary spelling."
+    },
+    {
+      "item": "fa014246e4b10be1",
+      "rule": "google:word-list/518",
+      "file": "Content/releases/new-2-1-0.htm",
+      "block": "/html/body/ul[5]/li[3]",
+      "start": 0,
+      "end": 6,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "'OAuth2' is the plugin name as the product spells it, but the rule's pattern says to use the correct product name 'OAuth 2.0'. Here it is a plugin label, so the flag likely applies; however, it could be a plugin name that must match the product."
+    },
+    {
+      "item": "fa3af1a85cd1b09c",
+      "rule": "company:plain-language/1",
+      "file": "Content/releases/new-3-3-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 324,
+      "end": 331,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' is used in the team's own prose and should be 'use'."
+    },
+    {
+      "item": "fb3e469035713d6f",
+      "rule": "google:word-list/189",
+      "file": "Content/index/roll-back.htm",
+      "block": "/html/body/p[1]",
+      "start": 181,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'data store' is used in the team's own prose and the rule says to write 'datastore'."
+    },
+    {
+      "item": "fb77a96d0182f225",
+      "rule": "google:word-list/244",
+      "file": "Content/releases/new-1-3-0.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 209,
+      "end": 213,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E.g.' introduces an example in the team's own prose; the rule bans it."
+    }
+  ]
+}

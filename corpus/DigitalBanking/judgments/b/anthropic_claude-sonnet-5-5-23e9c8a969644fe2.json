@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5209,
+    "output": 919,
+    "usd": 0.019608
+  },
+  "answers": [
+    {
+      "item": "010378ab744a8f53",
+      "rule": "google:word-list/244",
+      "file": "Content/accounts/download-account-nickname-details.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 52,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'e.g.' where 'for example,' is required."
+    },
+    {
+      "item": "0b3f8c652d24ba76",
+      "rule": "structure:TableHeader",
+      "file": "Content/alerts/add-a-alert.htm",
+      "block": "/html/body/table[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table's first row uses td cells instead of th header cells, so it breaks the rule."
+    },
+    {
+      "item": "16867fa35a5e7e13",
+      "rule": "company:plain-language/7",
+      "file": "Content/billpay/review-payee-history.htm",
+      "block": "/html/body/p[1]",
+      "start": 36,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Whitelist' is used as a verb in the team's own prose, which the inclusive-language rule covers."
+    },
+    {
+      "item": "18082b47647d29ea",
+      "rule": "company:plain-language/2",
+      "file": "Content/profile/change-a-contact-detail.htm",
+      "block": "/html/body/p[1]",
+      "start": 45,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' appears in the team's own prose and should be 'to'."
+    },
+    {
+      "item": "198ffef9b25137d7",
+      "rule": "project:variables",
+      "file": "Content/savings/add-a-savings-goal.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 33,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed out instead of inserted as the variable."
+    },
+    {
+      "item": "1e1e4b28d5a598a5",
+      "rule": "structure:LinkText",
+      "file": "Content/business-users/faq.htm",
+      "block": "/html/body/p[1]",
+      "start": 78,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    },
+    {
+      "item": "211b140abd141af8",
+      "rule": "company:plain-language/8",
+      "file": "Content/mfa/faq.htm",
+      "block": "/html/body/p[2]",
+      "start": 155,
+      "end": 164,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is a noun in the team's own prose and is covered by the rule."
+    },
+    {
+      "item": "215d3d195e4f56d7",
+      "rule": "google:tone/22",
+      "file": "Content/wires/download-wire-details.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 69,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point in marketing-style prose matches the pattern and the rule against exclamation points."
+    },
+    {
+      "item": "2a857b6ec94da606",
+      "rule": "structure:HardCoded",
+      "file": "Content/savings/download-savings-goal-details.htm",
+      "block": "/html/body/p[1]",
+      "start": 67,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed in directly instead of being inserted as a variable."
+    },
+    {
+      "item": "2d3c0536528fdab1",
+      "rule": "structure:LinkText",
+      "file": "Content/alerts/download-alert-details.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 55,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    },
+    {
+      "item": "2f38ace12bbb12d7",
+      "rule": "google:word-list/244",
+      "file": "Content/accounts/troubleshoot.htm",
+      "block": "/html/body/p[1]",
+      "start": 80,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "35ab2ab85fb35c78",
+      "rule": "project:terminology/3",
+      "file": "Content/p2p/change-a-contact.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 39,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Customers' appears in the team's own prose where 'members' is required."
+    },
+    {
+      "item": "38be0c2a8d91aacb",
+      "rule": "company:plain-language/5",
+      "file": "Content/wires/review-wire-history.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'On the main' has no filler word and does not match the rule."
+    },
+    {
+      "item": "3a30c357315d0938",
+      "rule": "company:claims/2",
+      "file": "Content/transfers/remove-a-transfer.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 65,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'guaranteed' is used to promise delivery timing, which the rule forbids."
+    },
+    {
+      "item": "3dfc8b5312678a29",
+      "rule": "company:claims/2",
+      "file": "Content/admin/add-a-feature-setting.htm",
+      "block": "/html/body/p[1]",
+      "start": 30,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'at any time' is not a promise of timelines, pricing or availability in the rule's sense."
+    },
+    {
+      "item": "3e9803162f06811a",
+      "rule": "company:terminology/7",
+      "file": "Content/positive-pay/add-a-exception.htm",
+      "block": "/html/body/p[2]",
+      "start": 57,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Identity Provider' is capitalized in the team's own prose, against the glossary spelling."
+    },
+    {
+      "item": "4ba82127a5fb0194",
+      "rule": "company:plain-language/7",
+      "file": "Content/positive-pay/turn-on-exception-alerts.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 44,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Whitelist' is used as a verb in the team's own prose, which the rule covers."
+    },
+    {
+      "item": "5052cc5112611832",
+      "rule": "structure:HardCoded",
+      "file": "Content/savings/change-a-savings-goal.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 60,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed in directly instead of being inserted as a variable."
+    }
+  ]
+}

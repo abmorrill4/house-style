@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6699,
+    "output": 995,
+    "usd": 0.023348
+  },
+  "answers": [
+    {
+      "item": "2c699fdc2a6ccd03",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[9]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "2d45ea8775d98500",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "2d52b681d951dacb",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-quick-actions.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own note text and should be deleted."
+    },
+    {
+      "item": "2d6493e4f1b5a277",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[17]",
+      "start": 156,
+      "end": 163,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose, which the rule covers."
+    },
+    {
+      "item": "2d686067b2ddb681",
+      "rule": "project:glossaryterms",
+      "file": "Content/general/overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 263,
+      "end": 274,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The product name 'Desktop Sync Client' is capitalized as a product term, but the glossary spells it 'sync client', so the flag is plausible; the 21 spellings are not shown, which leaves the call unclear."
+    },
+    {
+      "item": "2e6ff2b88c368bf1",
+      "rule": "structure:HardCoded",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/p[3]",
+      "start": 191,
+      "end": 213,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "A typed example email address is shown as an illustration of a CloudID format, not as a contact address, so the white-label variable rule does not apply."
+    },
+    {
+      "item": "2f29b611309f03b3",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' in the team's own instruction step should be 'Click'."
+    },
+    {
+      "item": "2ff63bd3950584bd",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[35]",
+      "start": 213,
+      "end": 216,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's prose should be rewritten, for example 'in the confirmation email'."
+    },
+    {
+      "item": "302363e4bb6e1e85",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is in the team's own instruction and should be 'Point to'."
+    },
+    {
+      "item": "30751147c2acfb77",
+      "rule": "company:plain-language/3",
+      "file": "Content/desktop/autoupdate-basic-workflow.htm",
+      "block": "/html/body/p[3]",
+      "start": 108,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' appears in the team's own prose and should be 'before'."
+    },
+    {
+      "item": "308771ba9edf2664",
+      "rule": "google:word-list/39",
+      "file": "Content/general/userpreferences-restrict-who-can-see-your-profile-data.htm",
+      "block": "/html/body/p[3]",
+      "start": 5,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's prose should be 'lets you'."
+    },
+    {
+      "item": "309f32211c580fdd",
+      "rule": "company:plain-language/2",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/ul[2]/li[4]/p[1]",
+      "start": 85,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' in the team's prose should be 'to'."
+    },
+    {
+      "item": "30fcbb976f117610",
+      "rule": "google:hyphens/15",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[5]/MadCap:dropDownBody[1]/p[9]",
+      "start": 518,
+      "end": 529,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'newly-added' is an -ly adverb followed by a hyphen, which the rule says is unnecessary."
+    },
+    {
+      "item": "31276ceb5180eaa1",
+      "rule": "company:terminology/4",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 13,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "This is the Windows Control Panel, an operating system feature, not the product's admin page the rule targets."
+    },
+    {
+      "item": "317221b84d7dd61b",
+      "rule": "google:headings/32",
+      "file": "Content/talk/call-from-anywhere.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading starting 'Accessing the' matches the -ing pattern the rule discourages."
+    },
+    {
+      "item": "31c61637490abdb6",
+      "rule": "google:word-list/561",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[12]",
+      "start": 71,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'popup' is the team's own wording describing a dialog and should be 'dialog'."
+    },
+    {
+      "item": "32667cd6d67db6f1",
+      "rule": "google:word-list/203",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[7]",
+      "start": 247,
+      "end": 254,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in the team's own prose and should be rewritten."
+    },
+    {
+      "item": "32e040935f4bea46",
+      "rule": "google:word-list/39",
+      "file": "Content/desktop/macosfileprovider-context-menu-actions.htm",
+      "block": "/html/body/p[10]",
+      "start": 162,
+      "end": 175,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' in the team's prose should be 'lets you'."
+    }
+  ]
+}

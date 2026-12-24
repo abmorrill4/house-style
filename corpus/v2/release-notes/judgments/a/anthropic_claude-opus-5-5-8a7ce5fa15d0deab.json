@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5931,
+    "output": 1488,
+    "usd": 0.053484
+  },
+  "answers": [
+    {
+      "item": "097f004ba6b0e052",
+      "rule": "google:tone/22",
+      "file": "Content/Resources/Snippets/back-up-your-configuration.flsnp",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 70,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step ends with an exclamation point in the team's own instructional text, which the rule tells writers to avoid."
+    },
+    {
+      "item": "14f1fcbceef13f48",
+      "rule": "structure:HardCoded",
+      "file": "Content/index/subscribe.htm",
+      "block": "/html/body/p[4]",
+      "start": 29,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An email address is typed directly into the text instead of being given as a variable."
+    },
+    {
+      "item": "290c5808ec746a9c",
+      "rule": "google:word-list/435",
+      "file": "Content/releases/release-1-2-0.htm",
+      "block": "/html/body/p[3]",
+      "start": 49,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'differently' has nothing to do with the lifecycle spelling rule."
+    },
+    {
+      "item": "2f4b3d79efc13252",
+      "rule": "company:plain-language/1",
+      "file": "Content/releases/new-2-3-0.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 61,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' is a plain-words target and can be replaced with 'used'."
+    },
+    {
+      "item": "3a659e57a26e24f5",
+      "rule": "company:plain-language/8",
+      "file": "Content/releases/release-3-3-0.htm",
+      "block": "/html/body/p[1]",
+      "start": 60,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is used in the team's own prose, so the inclusive-language replacement applies."
+    },
+    {
+      "item": "3e7ce40874898162",
+      "rule": "google:tone/22",
+      "file": "Content/index/about-release-notes.htm",
+      "block": "/html/body/p[1]",
+      "start": 203,
+      "end": 204,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The paragraph ends with an exclamation point in ordinary descriptive prose."
+    },
+    {
+      "item": "458be2c1d64a31fd",
+      "rule": "google:word-list/528",
+      "file": "Content/releases/release-1-2-0.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 4,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'an issue where' is unrelated to the on-premises spelling rule."
+    },
+    {
+      "item": "47b94b7360dc36f9",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/fixes-3-8-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 6,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'an issue where' is not a misspelled glossary term such as 'Control plane'."
+    },
+    {
+      "item": "4f0c388ea3815edd",
+      "rule": "company:claims/2",
+      "file": "Content/releases/fixes-3-7-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 35,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'guaranteed' makes a delivery-time promise, which the rule forbids."
+    },
+    {
+      "item": "4f3d202ffc583bb6",
+      "rule": "structure:HardCoded",
+      "file": "Content/index/subscribe.htm",
+      "block": "/html/body/p[2]",
+      "start": 37,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed directly into the text instead of being given as a variable."
+    },
+    {
+      "item": "548f12b5060eb2e3",
+      "rule": "google:tone/22",
+      "file": "Content/releases/release-3-5-0.htm",
+      "block": "/html/body/ul[3]/li[12]",
+      "start": 58,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list item ends with an exclamation point."
+    },
+    {
+      "item": "5a10180ce90aa2b1",
+      "rule": "google:word-list/685",
+      "file": "Content/releases/release-2-4-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 174,
+      "end": 184,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'is allowed' does not contain '3rd party'."
+    },
+    {
+      "item": "673a319ed87c2e32",
+      "rule": "company:plain-language/5",
+      "file": "Content/index/upgrade-guide.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler at the start of an instruction step and should be deleted."
+    },
+    {
+      "item": "6ca305e00173e7e0",
+      "rule": "company:plain-language/3",
+      "file": "Content/releases/fixes-2-5-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 103,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is the plain-words target, and 'Before' works in its place."
+    },
+    {
+      "item": "77dcdb37371ee02b",
+      "rule": "google:tone/22",
+      "file": "Content/releases/new-3-5-0.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 31,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "There is no exclamation point in 'retrieval'."
+    },
+    {
+      "item": "82c8d22c13c0f262",
+      "rule": "google:hyphens/33",
+      "file": "Content/releases/release-2-5-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 98,
+      "end": 104,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'to the' contains no spaced hyphen."
+    },
+    {
+      "item": "8f8cc81c571ed10b",
+      "rule": "google:hyphens/15",
+      "file": "Content/releases/release-2-0-5.htm",
+      "block": "/html/body/p[1]",
+      "start": 30,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "A date contains no -ly adverb joined by a hyphen."
+    },
+    {
+      "item": "a82c46c3cef7d65f",
+      "rule": "google:word-list/592",
+      "file": "Content/releases/release-3-0-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 34,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'handlers' is not 'regex'."
+    }
+  ]
+}

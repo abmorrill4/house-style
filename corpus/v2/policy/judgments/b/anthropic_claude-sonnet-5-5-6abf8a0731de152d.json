@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6601,
+    "output": 1046,
+    "usd": 0.023662
+  },
+  "answers": [
+    {
+      "item": "37000c4c04c369ba",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in the team's own NIST-style control text is the kind of wording the rule asks to rewrite."
+    },
+    {
+      "item": "3714d4c90d46d74e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/h3[3]",
+      "start": 86,
+      "end": 87,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the regulation's own heading text reproduced verbatim from the CFR, so the team can't remove its period."
+    },
+    {
+      "item": "3723e2883d5d93cc",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[3]",
+      "start": 50,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in quoted regulatory text from the CFR, which is not the team's to reword."
+    },
+    {
+      "item": "3728ea12c1feacf1",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[1]",
+      "start": 40,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulation text; the period is part of the source."
+    },
+    {
+      "item": "37671bbd0bb82f8e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[3]",
+      "start": 40,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulation text; the period is part of the source."
+    },
+    {
+      "item": "379e94b25aa1b9be",
+      "rule": "google:dashes/3",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/h3[5]",
+      "start": 33,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a control title from the NIST catalog, so the spaced em dash is source text."
+    },
+    {
+      "item": "37d11f9f0e36ba89",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 184,
+      "end": 195,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' appears in a regulatory definition reproduced verbatim."
+    },
+    {
+      "item": "386742dac4ee0eeb",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[160]",
+      "start": 21,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim regulation text."
+    },
+    {
+      "item": "38a3e94ab295c51d",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/p[2]",
+      "start": 50,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in verbatim regulatory text."
+    },
+    {
+      "item": "38e36cd9eb204e86",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[5]",
+      "start": 158,
+      "end": 169,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text, which also uses the defined term 'health care component'."
+    },
+    {
+      "item": "3934cf80142be74b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[28]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulation text; the period is part of the source."
+    },
+    {
+      "item": "39486cdc3dae2b8e",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[10]",
+      "start": 212,
+      "end": 223,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim regulation text, within the defined term 'organized health care arrangement'."
+    },
+    {
+      "item": "39537a11fa5c1271",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[3]",
+      "start": 57,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulation text; the period is part of the source."
+    },
+    {
+      "item": "39a3c29525a781d3",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[7]/dd[1]/p[1]",
+      "start": 80,
+      "end": 88,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "'prior to' is in the team's control text, though bracketed assignment placeholders suggest NIST source text; the topic appears to be a control catalog, so this could be quoted. The surrounding sentence about compliance looks like the team's own addition, making this plain wording."
+    },
+    {
+      "item": "39db9f73baddb356",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[40]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim regulation text."
+    },
+    {
+      "item": "3a6dce624e266998",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in the team's own NIST-style control text is the kind of wording the rule asks to rewrite."
+    },
+    {
+      "item": "3ac425f0ecab0d40",
+      "rule": "google:slashes/8",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[10]",
+      "start": 157,
+      "end": 163,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is in verbatim regulation text."
+    },
+    {
+      "item": "3ac671f3463ca3a6",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[15]",
+      "start": 61,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.' here is part of a statutory citation (U.S.C.) in verbatim regulation text."
+    }
+  ]
+}

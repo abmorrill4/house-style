@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6038,
+    "output": 1082,
+    "usd": 0.022896
+  },
+  "answers": [
+    {
+      "item": "0a7fb9f975f8f2ce",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[167]/li[1]",
+      "start": 323,
+      "end": 334,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' is used here for 'permission in order to create', which is wordy; replacing with 'to' is valid for this team prose."
+    },
+    {
+      "item": "1054161f71ada566",
+      "rule": "google:tone/22",
+      "file": "Content/reference/channels/create-channel.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Exclamation point in descriptive prose that is the team's own wording, which the rule discourages."
+    },
+    {
+      "item": "154ef471b3c14789",
+      "rule": "company:plain-language/1",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[20]/td[5]",
+      "start": 25,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' is used in the team's own descriptive text where 'use' fits."
+    },
+    {
+      "item": "1594b9d1fbbcf289",
+      "rule": "company:plain-language/2",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[11]",
+      "start": 112,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'permission in order to add subscribers' is wordy and 'to' works in team prose."
+    },
+    {
+      "item": "16ef4db3d3e93a4d",
+      "rule": "google:tone/22",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[21]/td[5]",
+      "start": 4,
+      "end": 5,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The '!' is a literal value 'None!' in a table cell, not an exclamation in prose; likely a parsing artifact or literal."
+    },
+    {
+      "item": "2762fbfd9f6b3579",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[12]",
+      "start": 78,
+      "end": 88,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text is 'permission', which doesn't contain 'the user'; the rule doesn't apply to it."
+    },
+    {
+      "item": "2b31835965a9d4fb",
+      "rule": "company:claims/2",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 477,
+      "end": 488,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'coming soon' promises future availability of format support, which the rule prohibits."
+    },
+    {
+      "item": "2c6895bbf7536272",
+      "rule": "company:plain-language/3",
+      "file": "Content/sdk/python-real-time-events.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading 'Prior to you start' uses 'prior to'; the rule applies and 'Before' is the fix."
+    },
+    {
+      "item": "2e32fe2a7eb7f4d3",
+      "rule": "company:plain-language/3",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[7]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in a changelog note is the team's own wording and the rule applies."
+    },
+    {
+      "item": "301fa0952a880f2c",
+      "rule": "google:word-list/469",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 32,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'message matching' is not 'MIME type'; the rule doesn't apply."
+    },
+    {
+      "item": "35a1badc37d7717e",
+      "rule": "structure:LinkText",
+      "file": "Content/reference/messages/check-messages-match-narrow.htm",
+      "block": "/html/body/p[4]",
+      "start": 193,
+      "end": 203,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' doesn't say where the link goes, violating the rule."
+    },
+    {
+      "item": "4417f9f1acd6da6f",
+      "rule": "company:plain-language/4",
+      "file": "Content/reference/invites/resend-email-invite.htm",
+      "block": "/html/body/p[3]",
+      "start": 7,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' in team prose can be replaced with 'can'."
+    },
+    {
+      "item": "45df957948c61174",
+      "rule": "google:tone/22",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[8]",
+      "start": 138,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Exclamation point at the end of a factual changelog sentence is the team's own prose, so the rule applies."
+    },
+    {
+      "item": "54c4cfae6035c419",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/outgoing-webhook-payload.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' here refers to a third party who authenticates a webhook, but the rule is about addressing the reader as you; the phrase matches the pattern in the team's own prose."
+    },
+    {
+      "item": "6797cd59fa8e65fa",
+      "rule": "google:procedures/20",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 104,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged text 'in the raw' is not an '(Optional)' marker; the rule doesn't apply."
+    },
+    {
+      "item": "67a95ebfc9cfaa9e",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[100]/li[1]",
+      "start": 43,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'Added a' is not filler like please or simply; the rule doesn't apply."
+    },
+    {
+      "item": "690d22f132553d80",
+      "rule": "google:word-list/203",
+      "file": "Content/Resources/Snippets/install-the-client-library-2.flsnp",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'Install' is not 'desire' or 'desired'; the rule doesn't apply."
+    },
+    {
+      "item": "697c67811c74d9a9",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used in the team's own prose where the reader should be addressed as 'you' (the sentence even switches to 'your')."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 2325,
+    "output": 340,
+    "usd": 0.00805
+  },
+  "answers": [
+    {
+      "item": "d1084a2a4d1d4f52",
+      "rule": "structure:LinkText",
+      "file": "Content/Archive/Copy of Reopen_A_Closed_Work_Order.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Click here\" is link text that does not say where the link goes, which is what the rule forbids."
+    },
+    {
+      "item": "d7e7f74182a4f584",
+      "rule": "company:plain-language/5",
+      "file": "Content/WordImport/Dashboard guide.doc.htm",
+      "block": "/html/body/div[1]/table[1]/tr[1]/td[2]/table[1]/tr[2]/td[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Simply\" is filler the rule says to delete, even in a table cell description."
+    },
+    {
+      "item": "e21b27fa5796fc75",
+      "rule": "company:plain-language/5",
+      "file": "Content/Customers/edit-a-customer-record.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Please\" is filler in a step, which the rule says to delete."
+    },
+    {
+      "item": "e261f4f2eeb23c70",
+      "rule": "structure:HardCoded",
+      "file": "Content/Sites/delete-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 65,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hard-coded phone number in a white-label doc is what the rule prohibits."
+    },
+    {
+      "item": "ed39cf1ca472c609",
+      "rule": "company:plain-language/1",
+      "file": "Content/Sites/print-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"utilized\" is the plain-words violation, and replacing it with \"used\" is right."
+    },
+    {
+      "item": "fa81b5fa2ec4453e",
+      "rule": "google:numbers/50",
+      "file": "Content/Reference/system-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"1024 x 768\" uses spaces around x, which breaks the rule requiring a lowercase x with no spaces."
+    }
+  ]
+}

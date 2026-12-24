@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6872,
+    "output": 1455,
+    "usd": 0.056588
+  },
+  "answers": [
+    {
+      "item": "880afbfc54d20add",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "8860034d19dd9f26",
+      "rule": "google:images/40",
+      "file": "Content/cabling/wire-an-external-trigger.htm",
+      "block": "/html/body/p[5]",
+      "start": 57,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the image below' is a directional figure reference that the rule says to rewrite."
+    },
+    {
+      "item": "88cdd3b4dccbb3b1",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[13]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The generic link text 'Link' does not describe the destination."
+    },
+    {
+      "item": "8a0a49887e9eaabc",
+      "rule": "google:numbers/50",
+      "file": "Content/cabling/pcie-connector.htm",
+      "block": "/html/body/p[3]",
+      "start": 100,
+      "end": 104,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'×1' is PCIe lane-width notation, not a dimension; the match '0 ×1' is an artifact of the version number."
+    },
+    {
+      "item": "8b105496f9c1f3e5",
+      "rule": "google:hyphens/15",
+      "file": "Content/power-on/back-powering.htm",
+      "block": "/html/body/p[1]",
+      "start": 213,
+      "end": 223,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'badly-made' is an -ly adverb compound with an unnecessary hyphen."
+    },
+    {
+      "item": "8b9e7829aea34e8b",
+      "rule": "google:translation/52",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/p[2]",
+      "start": 413,
+      "end": 424,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'make use of' can be simplified to 'use'."
+    },
+    {
+      "item": "8f99a771f9da75c7",
+      "rule": "structure:LinkText",
+      "file": "Content/overview/touch-display-overview.htm",
+      "block": "/html/body/p[4]",
+      "start": 177,
+      "end": 181,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'here' does not say where the link goes."
+    },
+    {
+      "item": "9211819e2405bbb5",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[14]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The generic link text 'Link' does not describe the destination."
+    },
+    {
+      "item": "922081b35e117968",
+      "rule": "google:headings/33",
+      "file": "Content/cabling/connect-the-touch-display-to-a-board.htm",
+      "block": "/html/body/h2[2]",
+      "start": 8,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses '(Optional)' instead of the 'Optional:' prefix."
+    },
+    {
+      "item": "95832199a70e1e2d",
+      "rule": "project:variables",
+      "file": "Content/specifications/typical-power-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[13]/td[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name 'Lumora' is typed out where the General.ProductName variable should be used."
+    },
+    {
+      "item": "9b2c1216e0e03481",
+      "rule": "google:word-list/401",
+      "file": "Content/unpacking/prepare-to-install-a-camera.htm",
+      "block": "/html/body/ul[1]/li[3]/ul[1]/li[4]",
+      "start": 155,
+      "end": 157,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO board' refers to the Compute Module IO Board, a product name."
+    },
+    {
+      "item": "9cc4be4a687cad3d",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/set-up-the-smart-display-module.htm",
+      "block": "/html/body/ol[1]/li[10]",
+      "start": 124,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO bracket cutout' uses IO generically for input/output."
+    },
+    {
+      "item": "9d32aa8f1e244de0",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 51,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO Board' is part of the product name Compute Module IO Board."
+    },
+    {
+      "item": "9e3c6ed03ae8732f",
+      "rule": "google:units-of-measure/15",
+      "file": "Content/power-on/power-the-monitor.htm",
+      "block": "/html/body/p[3]",
+      "start": 382,
+      "end": 387,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'0-60%' is a range with units that uses a hyphen."
+    },
+    {
+      "item": "9e8e9ec188daab83",
+      "rule": "google:procedures/20",
+      "file": "Content/cabling/connect-the-touch-display-2-to-a-lumora-5-board.htm",
+      "block": "/html/body/ol[4]/li[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The optional step starts with '(optional)' instead of 'Optional:'."
+    },
+    {
+      "item": "a18c6d262f3dc3f0",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/p[2]",
+      "start": 366,
+      "end": 368,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'carrier (IO) board' uses IO generically, not as the product name."
+    },
+    {
+      "item": "a3ad5c1bfa538bdb",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/monitor-specifications.htm",
+      "block": "/html/body/p[9]",
+      "start": 12,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimensions use a spaced multiplication sign instead of a lowercase x with no spaces."
+    },
+    {
+      "item": "a4555c8eabdda951",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[7]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimensions use a spaced multiplication sign instead of a lowercase x with no spaces."
+    }
+  ]
+}

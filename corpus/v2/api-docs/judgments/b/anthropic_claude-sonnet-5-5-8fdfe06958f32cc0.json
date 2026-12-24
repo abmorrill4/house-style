@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6724,
+    "output": 1007,
+    "usd": 0.023518
+  },
+  "answers": [
+    {
+      "item": "0cb43d5928771198",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/schedule-a-message.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 'Curl' follows an h2, skipping level 3."
+    },
+    {
+      "item": "0cd9c5518b71798c",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[70]",
+      "start": 185,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence and can be deleted."
+    },
+    {
+      "item": "0d0f535c20289f01",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1667,
+      "end": 1675,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is a third-person reference to the reader, which the rule says to address as 'you'; here it refers to end users of a client, but the pattern matches the rule's intent."
+    },
+    {
+      "item": "0f648b96ba0697be",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[14]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler that can be deleted."
+    },
+    {
+      "item": "0fd400d43d5a93df",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[21]/li[1]/p[1]",
+      "start": 474,
+      "end": 483,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule says to avoid, and it is removable."
+    },
+    {
+      "item": "10130ef537d00e4f",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[87]/li[1]",
+      "start": 121,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party account owner, not the reader, in an API changelog entry."
+    },
+    {
+      "item": "103cf09ccaf2489f",
+      "rule": "company:plain-language/3",
+      "file": "Content/Resources/Snippets/changes-prior-to-12.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' should be 'Before' per the rule."
+    },
+    {
+      "item": "10f2bc340d11c1cb",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/get-read-receipts.htm",
+      "block": "/html/body/p[3]",
+      "start": 331,
+      "end": 334,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used as the rule's example does, so the flag applies."
+    },
+    {
+      "item": "115bce454cb38a66",
+      "rule": "google:periods/21",
+      "file": "Content/errors/bad-request.htm",
+      "block": "/html/body/h3[2]",
+      "start": 108,
+      "end": 109,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading ends with a period, which the rule forbids; the flagged text is a heading with a run-in description."
+    },
+    {
+      "item": "11c0eda1568521f7",
+      "rule": "google:word-list/203",
+      "file": "Content/reference/server-and-organizations/reorder-linkifiers.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 77,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in the sense the rule targets, as in its example."
+    },
+    {
+      "item": "125a58b5c115069b",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[7]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' should be 'Before' per the rule."
+    },
+    {
+      "item": "13d87835a072858d",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[79]/li[2]",
+      "start": 43,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user objects' refers to data objects named user, not the reader."
+    },
+    {
+      "item": "152521bcd767bcb5",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[3]",
+      "start": 14,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to the account holder in a field description, not the reader."
+    },
+    {
+      "item": "162179aac52b9eb0",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[4]",
+      "start": 77,
+      "end": 95,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler and can be deleted, leaving 'Enabling this...'."
+    },
+    {
+      "item": "169ce595f1eb7c46",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[88]/li[2]",
+      "start": 171,
+      "end": 179,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user presence data' refers to presence data of users in the API, not the reader."
+    },
+    {
+      "item": "16bf4b382501202c",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[5]",
+      "start": 45,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is a third party scrolling a feed, not the reader being addressed."
+    },
+    {
+      "item": "173395b8186e01b6",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[54]/td[5]",
+      "start": 27,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E.g.' matches the rule and should be 'for example,'."
+    },
+    {
+      "item": "179ca2fdef774ff8",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/ul[2]/li[2]",
+      "start": 500,
+      "end": 511,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' here is the verb phrase 'Note that means...' grammatically a fragment, but it is filler at sentence start; deleting leaves 'Means nothing...' so the flag's replacement breaks it; however the filler rule still applies to wording."
+    }
+  ]
+}

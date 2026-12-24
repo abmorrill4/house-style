@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6867,
+    "output": 1002,
+    "usd": 0.023754
+  },
+  "answers": [
+    {
+      "item": "a0602b038ffa4d21",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/p[10]",
+      "start": 111,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted from the HIPAA regulation (45 CFR 164.310), which the team cannot reword."
+    },
+    {
+      "item": "a08c20eec6be2703",
+      "rule": "company:plain-language/3",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 110,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is reproduced from NIST SP 800-53A control assessment language and is a verbatim standard text."
+    },
+    {
+      "item": "a08da654fb3aee24",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[10]",
+      "start": 17,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading '(6) Documentation.' is regulation text reproduced verbatim from the CFR."
+    },
+    {
+      "item": "a0af8eede8272502",
+      "rule": "google:dashes/3",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[50]",
+      "start": 0,
+      "end": 2,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The dash is a leading marker in the regulation text, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "a0ba195b7f3d0e0e",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim NIST control assessment text."
+    },
+    {
+      "item": "a15b817f39e20469",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[9]",
+      "start": 55,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced from the CFR."
+    },
+    {
+      "item": "a15dd4e47855b65a",
+      "rule": "google:slashes/8",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[1]",
+      "start": 907,
+      "end": 913,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is NIST SP 800-53 discussion text reproduced verbatim."
+    },
+    {
+      "item": "a178da72a28a6341",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[24]",
+      "start": 41,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a Federal Register citation in the regulation text, reproduced as published."
+    },
+    {
+      "item": "a1b153edc2c17487",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[14]",
+      "start": 26,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced from the CFR."
+    },
+    {
+      "item": "a1c1168eeff0219f",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/h2[3]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced from the CFR."
+    },
+    {
+      "item": "a1f6e83837cc6080",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 322,
+      "end": 330,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase comes from a verbatim NIST control text, where the rule to address the reader as 'you' does not apply."
+    },
+    {
+      "item": "a1fe7db8b4b8865b",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[3]",
+      "start": 26,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced from the CFR."
+    },
+    {
+      "item": "a20a53595f6c49c0",
+      "rule": "google:word-list/244",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/p[4]",
+      "start": 517,
+      "end": 521,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'e.g.' is in verbatim NIST SP 800-53 discussion text."
+    },
+    {
+      "item": "a20a60b2077d233e",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[5]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes are in regulation text quoted verbatim from the CFR."
+    },
+    {
+      "item": "a242e1b18e6ef519",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 52,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a regulatory definition reproduced verbatim from the CFR."
+    },
+    {
+      "item": "a24bb07fa9ac1227",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[16]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is NIST assessment procedure text reproduced verbatim."
+    },
+    {
+      "item": "a2824cef4dc0a01a",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[6]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is regulation text reproduced from the CFR."
+    },
+    {
+      "item": "a288feb9f98f4302",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[6]/p[1]",
+      "start": 413,
+      "end": 424,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a regulatory definition reproduced verbatim from the CFR."
+    }
+  ]
+}

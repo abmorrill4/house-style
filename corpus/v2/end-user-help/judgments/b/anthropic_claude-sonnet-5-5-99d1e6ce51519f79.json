@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6728,
+    "output": 1016,
+    "usd": 0.023616
+  },
+  "answers": [
+    {
+      "item": "17075f543d70bf05",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[14]",
+      "start": 252,
+      "end": 255,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' used in the team's own prose, where 'on' or 'through' would work."
+    },
+    {
+      "item": "17933babd6e0db42",
+      "rule": "google:translation/51",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[7]",
+      "start": 63,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of steps' is the team's own wording and matches the avoided phrase."
+    },
+    {
+      "item": "18db5d0da7082e6c",
+      "rule": "google:word-list/260",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[1]",
+      "start": 17,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'enables you to' in the team's own prose; the rule says use 'lets you'."
+    },
+    {
+      "item": "19f49a5d67c332ee",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[43]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text, so it breaks the rule."
+    },
+    {
+      "item": "1b601b8f07b1fd8e",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-recipient-info-on-composer.htm",
+      "block": "/html/body/p[2]",
+      "start": 439,
+      "end": 446,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instruction."
+    },
+    {
+      "item": "1bb11b86de2b2ff8",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/ul[2]/li[4]/p[1]",
+      "start": 65,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's own prose."
+    },
+    {
+      "item": "1d2c69f08fdeceb3",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[9]",
+      "start": 115,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used instead of addressing the reader as 'you'. It describes the proposal editor user, though, which is arguably third-person documentation, but the rule still applies to this wording."
+    },
+    {
+      "item": "1d3330dc5969d7a7",
+      "rule": "google:word-list/638",
+      "file": "Content/general/user-2fa-logging-in-with-two-factor-authentication.htm",
+      "block": "/html/body/p[1]",
+      "start": 10,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log out' is flagged by the rule, which prefers 'sign out'."
+    },
+    {
+      "item": "1dc5f9487f0cfb9a",
+      "rule": "google:word-list/251",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[24]",
+      "start": 45,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail' in the team's own prose should be 'email'."
+    },
+    {
+      "item": "1e0f25f3041b577e",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[41]",
+      "start": 64,
+      "end": 73,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is a time-relative word the rule says to avoid."
+    },
+    {
+      "item": "1e156206e1e25f9c",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[20]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "1e68bbf9130b67a6",
+      "rule": "google:word-list/125",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 27,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'check box' should be 'checkbox'; the quotes mark a UI label name, but 'check box' is the team's own word for the control type, outside the quoted label."
+    },
+    {
+      "item": "1fec9d2b77dd5599",
+      "rule": "google:word-list/727",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/p[1]",
+      "start": 118,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose; rewrite as 'in' or 'on'."
+    },
+    {
+      "item": "205e31a3734f5650",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[3]/p[1]",
+      "start": 31,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which breaks the closed-up rule."
+    },
+    {
+      "item": "206407001765a36c",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/talk/chat.htm",
+      "block": "/html/body/p[22]",
+      "start": 142,
+      "end": 151,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently prepared' uses 'currently' in a different sense, meaning 'at present', but the rule still applies since it is time-relative and removable. Here it means messages that are prepared now, which is redundant filler."
+    },
+    {
+      "item": "20944a3304864617",
+      "rule": "company:plain-language/5",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 158,
+      "end": 165,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own wording."
+    },
+    {
+      "item": "211c91e39d04b955",
+      "rule": "google:timeless-documentation/19",
+      "file": "Content/files/access-webdav-third-party-webdav-clients.htm",
+      "block": "/html/body/p[7]",
+      "start": 513,
+      "end": 526,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in the future' is the team's own wording and refers to later revocation, not to product plans. The rule's concern is disclosing plans, but the phrase matches the rule literally and can be rewritten, e.g. 'at any time'."
+    },
+    {
+      "item": "218b20af878837fa",
+      "rule": "google:headings/32",
+      "file": "Content/talk/call.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Joining a call' matches the -ing pattern the rule flags."
+    }
+  ]
+}

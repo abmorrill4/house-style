@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7559,
+    "output": 1840,
+    "usd": 0.067036
+  },
+  "answers": [
+    {
+      "item": "01904386365cbae0",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 73,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase sits in NIST control text that the team quotes word for word."
+    },
+    {
+      "item": "0238f14891150625",
+      "rule": "company:plain-language/10",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/p[1]",
+      "start": 1144,
+      "end": 1154,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'click here' link sentence was added by the team, not taken from the quoted discussion text."
+    },
+    {
+      "item": "0b890e98e8561716",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 256,
+      "end": 262,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is part of the quoted NIST control text."
+    },
+    {
+      "item": "0d17ddc12b9c3d91",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ac-8-system-use-notification.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The source reads 'before' here, so 'prior to' is the team's own altered wording and the rule applies."
+    },
+    {
+      "item": "1114d67c7125bfbe",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 60,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'purpose(s)' appears in the quoted NIST control text."
+    },
+    {
+      "item": "1148bf745261e125",
+      "rule": "google:translation/49",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/dl[3]/dd[1]/p[1]",
+      "start": 32,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'access to' is not a form of 'leverage'."
+    },
+    {
+      "item": "12f5bfe258116019",
+      "rule": "company:plain-language/10",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/blockquote[7]/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'click here' sentence was appended by the team and is not part of the quoted control text."
+    },
+    {
+      "item": "171a45e8bbbb6613",
+      "rule": "google:hyphens/15",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 29,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'cryptographically-protected' is part of the quoted NIST control text."
+    },
+    {
+      "item": "18ab981a9c4db047",
+      "rule": "google:word-list/758",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[4]",
+      "start": 240,
+      "end": 250,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'terminated' has nothing to do with 'wish'."
+    },
+    {
+      "item": "1981667497567611",
+      "rule": "google:word-list/120",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[20]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 101,
+      "end": 115,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text contains no 'cell phone'."
+    },
+    {
+      "item": "1bc4f5507304a460",
+      "rule": "structure:HardCoded",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[3]",
+      "start": 399,
+      "end": 413,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team typed a phone number directly into the text instead of using a variable."
+    },
+    {
+      "item": "1d8179b3b4de97f2",
+      "rule": "company:plain-language/8",
+      "file": "Content/audit/ca-7-continuous-monitoring.htm",
+      "block": "/html/body/p[4]",
+      "start": 445,
+      "end": 454,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'blacklist' sentence is the team's own addition, not source text."
+    },
+    {
+      "item": "2273fb5cddcdd63f",
+      "rule": "company:claims/2",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 342,
+      "end": 356,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'free of charge' is in a sentence the team added, and it makes a pricing promise."
+    },
+    {
+      "item": "24b1ee293b19930b",
+      "rule": "company:plain-language/1",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[1]",
+      "start": 483,
+      "end": 490,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The source says 'use of mobile code', so 'utilize' is the team's own wording and the rule applies."
+    },
+    {
+      "item": "29ed99cc9b8137e5",
+      "rule": "google:tone/22",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[15]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is not in the regulation's heading, so it is the team's addition."
+    },
+    {
+      "item": "2e32ed15e8d9945c",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 127,
+      "end": 134,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'log out' is part of the quoted NIST control text."
+    },
+    {
+      "item": "2ed2ae20eb6a05b3",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[4]/ol[1]/li[4]/p[1]",
+      "start": 89,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'e.g.' sentence was added by the team after the quoted control text."
+    },
+    {
+      "item": "32444a2bd986c75b",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 206,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly apostrophe is part of the quoted NIST control text."
+    }
+  ]
+}

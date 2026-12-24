@@ -122,7 +122,8 @@ namespace FlareAI.Labeler
 
         public static IEnumerable<DefectKind> Kinds(Taxonomy t)
         {
-            return t.All.Where(k => !DomOnlyKinds.Contains(k.Id) && !string.IsNullOrEmpty(k.Summary));
+            // "judged" kinds are assigned only by `judge --merge` from a finding's rule; the blind labellers are not offered them.
+            return t.All.Where(k => !DomOnlyKinds.Contains(k.Id) && !string.IsNullOrEmpty(k.Summary) && k.Status != "judged");
         }
 
         public static LabelPlan Build(CorpusProject project, Taxonomy taxonomy, PlanOptions opt)
@@ -225,14 +226,24 @@ namespace FlareAI.Labeler
             };
         }
 
-        /// <summary>Dollars for one response at list prices; <paramref name="priced"/> is false for a model with no price.</summary>
+        private static readonly object PriceGate = new object();
+
+        /// <summary>
+        /// Dollars for one response at list prices; <paramref name="priced"/> is false for a model with no price. Safe to call
+        /// from several threads.
+        /// </summary>
         public static double Cost(string model, LlmResponse r, out bool priced)
         {
             // Usage is the one place that knows the prices; it records into a process-wide table, so read the difference.
-            int c0; double u0; Usage.Totals(out c0, out u0);
-            Usage.Record("label-price", model, r, 0);
-            int c1; double u1; Usage.Totals(out c1, out u1);
-            double usd = u1 - u0;
+            // Read, record and read again as one step, or another thread's response lands in this one's difference.
+            double usd;
+            lock (PriceGate)
+            {
+                int c0; double u0; Usage.Totals(out c0, out u0);
+                Usage.Record("label-price", model, r, 0);
+                int c1; double u1; Usage.Totals(out c1, out u1);
+                usd = u1 - u0;
+            }
             priced = usd > 0 || (r.InputTokens + r.OutputTokens + r.CacheReadTokens + r.CacheWriteTokens) == 0;
             return usd;
         }

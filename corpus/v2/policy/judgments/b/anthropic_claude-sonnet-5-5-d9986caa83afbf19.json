@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 8553,
+    "output": 1015,
+    "usd": 0.027256
+  },
+  "answers": [
+    {
+      "item": "9cd7a9d0845a23a1",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 155,
+      "end": 163,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Block quotation of NIST control text; the team does not reword quoted standard text."
+    },
+    {
+      "item": "9f2367747a34d014",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 340,
+      "end": 348,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted control text from a standard, so it is not the team's own wording."
+    },
+    {
+      "item": "a241646e7a98d0f7",
+      "rule": "company:plain-language/5",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory statement required by law, in a block quotation; the flag also matches only part of the word."
+    },
+    {
+      "item": "af3ba3366239369e",
+      "rule": "company:plain-language/5",
+      "file": "Content/audit/au-1-policy-and-procedures.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Although 'Simply' appears in the step, it sits inside quoted control text that the team does not reword."
+    },
+    {
+      "item": "b0e3d06d11b08f0c",
+      "rule": "google:hyphens/15",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[2]/p[1]",
+      "start": 95,
+      "end": 108,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted standard text inside a block quotation; the team does not edit it."
+    },
+    {
+      "item": "b113497e7a59b19b",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/p[29]",
+      "start": 180,
+      "end": 186,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The text is 'or, at' and does not contain 'and/or'; it is also regulation text."
+    },
+    {
+      "item": "b2f2a91052674860",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/blockquote[13]/p[1]",
+      "start": 23,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' appears in quoted control text which the team cannot reword."
+    },
+    {
+      "item": "b6560d3a6e2db493",
+      "rule": "google:pluralization/18",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 100,
+      "end": 115,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted NIST control text, so the plural-in-parentheses form is not the team's wording."
+    },
+    {
+      "item": "b86b63714d9c26f7",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ps-6-access-agreements.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/ol[1]/li[1]/p[1]",
+      "start": 42,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted control text in a block quotation; not the team's wording."
+    },
+    {
+      "item": "bbf3aaee1c6840d3",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted NIST control text; the team doesn't reword it."
+    },
+    {
+      "item": "be48bb0946102b3b",
+      "rule": "google:tone/22",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[5]/p[10]",
+      "start": 83,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is regulation wording; the exclamation mark replaces a period and is not the team's own prose."
+    },
+    {
+      "item": "bf27f5135f1ae306",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 0,
+      "end": 1,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotes are in the verbatim regulatory statement required by law."
+    },
+    {
+      "item": "c0b69ad31855b4e6",
+      "rule": "google:word-list/244",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[4]",
+      "start": 336,
+      "end": 340,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'e.g.' appears in the team's own added sentence in a note, so the rule applies."
+    },
+    {
+      "item": "c108f5b8ea46d0b8",
+      "rule": "structure:HardCoded",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 206,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the text, which the rule says should be a variable."
+    },
+    {
+      "item": "c497aba053ed9bb4",
+      "rule": "company:plain-language/4",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 13,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'privacy planning' contains no 'is able to' phrase, so the rule does not apply."
+    },
+    {
+      "item": "c586b2a6fbd9b363",
+      "rule": "google:word-list/377",
+      "file": "Content/privacy/pt-5-privacy-notice.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 96,
+      "end": 100,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'i.e.' appears in quoted control text from the standard, which the team does not reword."
+    },
+    {
+      "item": "c65fdf4da23685d6",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/p[1]",
+      "start": 151,
+      "end": 161,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoted control text in a numbered step; not the team's wording."
+    },
+    {
+      "item": "c731da2c4b36ce85",
+      "rule": "google:tone/22",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 67,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is regulation text and the '!' is not a real exclamation; not the team's wording."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7406,
+    "output": 943,
+    "usd": 0.024242
+  },
+  "answers": [
+    {
+      "item": "bca4c52b2272f62a",
+      "rule": "google:word-list/244",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[6]",
+      "start": 206,
+      "end": 210,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Plain 'e.g.' in the team's own prose, which the rule says to replace with 'for example,'."
+    },
+    {
+      "item": "bd2a9cb83f1e5a0e",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 252,
+      "end": 260,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to a generic user in the team's own prose, matching the pattern that the rule targets."
+    },
+    {
+      "item": "bd9fa19b50ad90eb",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 23,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in a parameter description in the team's own prose, not addressing the reader."
+    },
+    {
+      "item": "be592dcaa50f346c",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' in a table description is the team's own wording about a third party, matching the pattern."
+    },
+    {
+      "item": "be80c94cebda75d8",
+      "rule": "project:variables",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 78,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name 'Acme Relay' is typed in prose where the variable should be inserted."
+    },
+    {
+      "item": "be83d35dfc764e81",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[53]",
+      "start": 172,
+      "end": 181,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in the team's own prose is the word the rule says to avoid."
+    },
+    {
+      "item": "be8ebfab8d14ba05",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 293,
+      "end": 301,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in the team's own prose matches the pattern."
+    },
+    {
+      "item": "bfa0a3de11c6d513",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/users/create-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 26,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose is the word the rule says to avoid."
+    },
+    {
+      "item": "bfb432dc95dc5cac",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/get-messages.htm",
+      "block": "/html/body/p[3]",
+      "start": 161,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in the team's own prose matches the pattern; possessive form still refers to a generic user."
+    },
+    {
+      "item": "bfdc7dd02fd663a2",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[120]/li[1]",
+      "start": 61,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in a changelog item is the team's own wording and matches the pattern."
+    },
+    {
+      "item": "c06b14013900ea56",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-subscriptions.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in the team's own endpoint description matches the pattern."
+    },
+    {
+      "item": "c08788fa43531d6f",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[11]",
+      "start": 288,
+      "end": 297,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' in the team's own prose is the word the rule says to avoid."
+    },
+    {
+      "item": "c1108bb69dbb9854",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[2]",
+      "start": 110,
+      "end": 118,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in the team's own description matches the pattern."
+    },
+    {
+      "item": "c15e2d1040543cec",
+      "rule": "google:word-list/203",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[35]",
+      "start": 325,
+      "end": 332,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' appears in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "c1b941dfca474087",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 192,
+      "end": 196,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own prose is what the rule says to replace with 'that is'."
+    },
+    {
+      "item": "c307d1e6511444be",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler that the rule says to delete."
+    },
+    {
+      "item": "c3e37e5f1b7ff5d4",
+      "rule": "google:word-list/727",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 33,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own prose is the word the rule says to avoid, even though the option names that follow are literals."
+    },
+    {
+      "item": "c448827d1f1e4a41",
+      "rule": "google:slashes/8",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[4]",
+      "start": 223,
+      "end": 229,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in the team's own prose is the construction the rule says to avoid."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6565,
+    "output": 984,
+    "usd": 0.02297
+  },
+  "answers": [
+    {
+      "item": "0297d8701bf591ac",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/compute-module-4-datasheet.htm",
+      "block": "/html/body/p[1]",
+      "start": 65,
+      "end": 67,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Prose use of 'IO' in 'IO Board' where the rule asks for 'I/O'; though it is a product name, the team's own text."
+    },
+    {
+      "item": "083d12e6e8d3bf0b",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/h2[3]",
+      "start": 53,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading text in the team's own prose uses 'IO' for the board, which the rule covers."
+    },
+    {
+      "item": "0842715a64817680",
+      "rule": "google:translation/51",
+      "file": "Content/specifications/compute-module-4-datasheet.htm",
+      "block": "/html/body/p[2]",
+      "start": 37,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'a number of' is the team's own wording and matches the rule's example, so it should be rewritten."
+    },
+    {
+      "item": "09f62f2e601bb499",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[7]/p[1]",
+      "start": 27,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO board' in team prose should be 'I/O' per the rule."
+    },
+    {
+      "item": "09f7ceb9c15c2882",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/mounting/assemble-the-bumper.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 119,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Curly apostrophe used in a possessive in prose; the rule requires straight marks."
+    },
+    {
+      "item": "0a722f1382fecb2b",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[5]",
+      "start": 32,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO board' in prose should be 'I/O board'."
+    },
+    {
+      "item": "0e1bb1402e5ee9bb",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'Link' says nothing about the destination."
+    },
+    {
+      "item": "0f10fef1a05940e4",
+      "rule": "google:word-list/754",
+      "file": "Content/safety/power-supply-warnings.htm",
+      "block": "/html/body/p[5]",
+      "start": 5,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'white paper' in team prose should be 'whitepaper' per the rule."
+    },
+    {
+      "item": "0ff705aeec800c5b",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/monitor-specifications.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'1920 × 1080' uses a spaced multiplication sign, which the dimension rule flags; the rule applies to screen resolution as a dimension."
+    },
+    {
+      "item": "140788be9f077844",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/p[5]",
+      "start": 107,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'175 × 100 × 20 mm' uses spaced × signs instead of lowercase x with no spaces."
+    },
+    {
+      "item": "187e0b40d4430b22",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[14]",
+      "start": 86,
+      "end": 88,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Figure caption in team prose uses 'IO Board', which the rule covers."
+    },
+    {
+      "item": "1888b126875c59d4",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[4]",
+      "start": 7,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'run the following command' is the team's own phrasing that the rule says to rewrite."
+    },
+    {
+      "item": "1adfd904366639de",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[3]/li[3]",
+      "start": 43,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO Board' in a procedure step is team prose and should be 'I/O'."
+    },
+    {
+      "item": "1b5383c8da6b4413",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/io-board-compatibility.htm",
+      "block": "/html/body/p[1]",
+      "start": 8,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'IO Boards' in team prose should use 'I/O'."
+    },
+    {
+      "item": "1bf4593bc2e531ab",
+      "rule": "google:word-list/39",
+      "file": "Content/overview/tv-hat-overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own wording and should be 'lets you'."
+    },
+    {
+      "item": "1ca5a35f0c73b7a7",
+      "rule": "company:plain-language/6",
+      "file": "Content/cabling/wire-an-external-trigger.htm",
+      "block": "/html/body/p[7]",
+      "start": 78,
+      "end": 89,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "The flag spans 'Note that X' where the X is part of 'XTR', so the match is a false positive splitting a component name; 'Note that' filler though does begin the sentence."
+    },
+    {
+      "item": "1da79bae908e1d39",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "1fc5084bbedb3587",
+      "rule": "structure:LinkText",
+      "file": "Content/cabling/wire-the-audio-board.htm",
+      "block": "/html/body/p[1]",
+      "start": 94,
+      "end": 98,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'here' as link text does not describe the destination."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6250,
+    "output": 935,
+    "usd": 0.02185
+  },
+  "answers": [
+    {
+      "item": "9f84180bce36c66e",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "9ffa5605e19c74bc",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/p[11]",
+      "start": 15,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' in an instruction is filler that the rule says to delete."
+    },
+    {
+      "item": "a053bf1db59729bf",
+      "rule": "company:plain-language/5",
+      "file": "Content/files/desktop-mobile-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 201,
+      "end": 209,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler the rule says to delete, so the flag applies."
+    },
+    {
+      "item": "a295d1d7e6004024",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[2]",
+      "start": 86,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to the reader of the warning, and the rule says to address the reader as you."
+    },
+    {
+      "item": "a34ecea8f58c24bf",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[1]",
+      "start": 225,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' here is used as 'merely/just' in a description, not as an instructional filler; but it is still the listed filler word and can be deleted."
+    },
+    {
+      "item": "a3bc4a69a74375d7",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 13,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb of the kind the rule says to avoid."
+    },
+    {
+      "item": "a3e61ed25ce3ae11",
+      "rule": "structure:AltText",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[8]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "a42edd12593fd2ac",
+      "rule": "google:word-list/456",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/p[7]",
+      "start": 127,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'markdown' as a format name should be capitalized, so the flag applies."
+    },
+    {
+      "item": "a47a11f3de680964",
+      "rule": "google:pluralization/18",
+      "file": "Content/general/userpreferences-sharing-your-data-in-the-global-address-book.htm",
+      "block": "/html/body/p[5]",
+      "start": 47,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'server(s)' is a plural in parentheses, which the rule says to rewrite."
+    },
+    {
+      "item": "a48da934b73d784f",
+      "rule": "google:word-list/134",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/ol[2]/li[1]/p[1]",
+      "start": 7,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Double click on' is a prose instruction using 'click on', which the rule says to replace with 'click'."
+    },
+    {
+      "item": "a6113b5abf8b7a10",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "a62ceaf38f5dfe96",
+      "rule": "google:word-list/711",
+      "file": "Content/files/tagging.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 9,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'uncheck' is the discouraged word; the rule says to use 'clear'."
+    },
+    {
+      "item": "a7652f8758572aaf",
+      "rule": "google:word-list/39",
+      "file": "Content/talk/webinar.htm",
+      "block": "/html/body/p[1]",
+      "start": 18,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the exact phrase the rule replaces with 'lets you'."
+    },
+    {
+      "item": "a85cf508157193d3",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-navigating-your-files.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 51,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "a93386fe4f37ef94",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[3]",
+      "start": 35,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb, which the rule says to avoid in favor of 'sign in'."
+    },
+    {
+      "item": "a9f6020ad23e4770",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/call-during-a-call.htm",
+      "block": "/html/body/p[20]",
+      "start": 91,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in prose and the rule says to rewrite it."
+    },
+    {
+      "item": "a9f6f4a250e78e5e",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-accessing-external-storage.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 5,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "aa853217d2bd1a8f",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[4]/li[4]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle a message as favorite' matches the discouraged 'toggle' pattern, which should describe the action instead."
+    }
+  ]
+}

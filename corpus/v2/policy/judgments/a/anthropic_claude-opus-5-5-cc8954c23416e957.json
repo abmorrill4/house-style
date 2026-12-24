@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6557,
+    "output": 2034,
+    "usd": 0.066908
+  },
+  "answers": [
+    {
+      "item": "6ab87b571a575866",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 19,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'log out' is part of the NIST AC-2 control text, which is reproduced word for word."
+    },
+    {
+      "item": "6bbda07d3c50149c",
+      "rule": "structure:LinkText",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 468,
+      "end": 478,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For the full details, click here' was added by the team, not taken from the regulation, and the link text does not say where it goes."
+    },
+    {
+      "item": "6bfe06885902723a",
+      "rule": "google:tone/22",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[9]",
+      "start": 205,
+      "end": 206,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The source discussion text ends with a period, so the exclamation point is the team's own punctuation."
+    },
+    {
+      "item": "715e16c42de16049",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[4]/ol[1]/li[3]/p[1]",
+      "start": 23,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'(i.e., privileges)' is verbatim NIST AC-2 control text."
+    },
+    {
+      "item": "72641e24210aed40",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[14]/p[1]",
+      "start": 72,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' appears in the verbatim NIST IA-5 control text."
+    },
+    {
+      "item": "74bb02f726a19623",
+      "rule": "company:plain-language/10",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[1]/li[10]",
+      "start": 12,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Restrictions' is part of the control title CM-5 and is not a 'click here' link."
+    },
+    {
+      "item": "7b17320add56ab74",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 93,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'(e.g., passwords)' is verbatim NIST PL-4 control text."
+    },
+    {
+      "item": "7eb661e6740d960c",
+      "rule": "company:claims/2",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[12]/ol[1]/li[2]/p[1]",
+      "start": 121,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Awareness training is free of charge' is not NIST text; it is a pricing promise added by the team."
+    },
+    {
+      "item": "81b5ba01022dbeec",
+      "rule": "google:tone/22",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[5]/p[1]",
+      "start": 92,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The NIST control text ends with a period, so the exclamation point is the team's own addition."
+    },
+    {
+      "item": "84dae65609c10af0",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 348,
+      "end": 349,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly apostrophe sits inside reproduced NIST control text."
+    },
+    {
+      "item": "8968ad7eaadeec8d",
+      "rule": "company:claims/2",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[14]/dd[2]/p[1]",
+      "start": 98,
+      "end": 109,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'are defined' is not a promise of timeline, pricing or availability."
+    },
+    {
+      "item": "89d38131ec023ad3",
+      "rule": "company:plain-language/7",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 81,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The whitelist sentence is not part of the NIST control text; it is the team's own wording."
+    },
+    {
+      "item": "8a0c83f72d4f5f37",
+      "rule": "structure:HardCoded",
+      "file": "Content/catalogue/audit-and-accountability-controls-index.htm",
+      "block": "/html/body/p[1]",
+      "start": 208,
+      "end": 222,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own index paragraph types in a phone number instead of using a variable."
+    },
+    {
+      "item": "8a63388ababa7bd3",
+      "rule": "google:dates-times/33",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[3]",
+      "start": 38,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The regulation writes 'February 18, 2009', so the numeric date is the team's own rendering."
+    },
+    {
+      "item": "8dd4835a2be475a4",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 157,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotation mark encloses the legally required notice statement, which is quoted verbatim."
+    },
+    {
+      "item": "98726b28b84e7e95",
+      "rule": "company:plain-language/10",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 468,
+      "end": 478,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text the team added, not text from the regulation."
+    },
+    {
+      "item": "9a1cb0d1ddb77cd3",
+      "rule": "company:plain-language/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[13]",
+      "start": 497,
+      "end": 506,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The blacklist sentence was added by the team; it is not part of the NIST discussion text."
+    },
+    {
+      "item": "9abb2e098c80cd38",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[4]/ol[1]/li[3]/p[1]",
+      "start": 74,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly apostrophe is in verbatim NIST AC-3 control text."
+    }
+  ]
+}

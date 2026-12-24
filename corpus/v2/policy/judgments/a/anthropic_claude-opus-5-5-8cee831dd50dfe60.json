@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7330,
+    "output": 1299,
+    "usd": 0.0553
+  },
+  "answers": [
+    {
+      "item": "baad37c4d4fec67b",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dt[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care clearinghouse' is a defined term quoted verbatim from the HIPAA regulation (45 CFR 160.103)."
+    },
+    {
+      "item": "bb215d83a8655454",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[85]",
+      "start": 10,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 45 CFR 164.502 and cannot be reworded."
+    },
+    {
+      "item": "bb4a965fde141dca",
+      "rule": "google:word-list/377",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[60]",
+      "start": 196,
+      "end": 200,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'i.e.' appears in verbatim HIPAA regulation text."
+    },
+    {
+      "item": "bb7a8ec7d9ec6dfd",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 20,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' appears in a NIST SP 800-53 control parameter reproduced verbatim."
+    },
+    {
+      "item": "bb9022e6f04d9496",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 83,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' appears in a NIST assessment list item reproduced verbatim from the standard."
+    },
+    {
+      "item": "bb95494b488f83fd",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[7]",
+      "start": 264,
+      "end": 268,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'i.e.' appears in the NIST control discussion quoted verbatim from the standard."
+    },
+    {
+      "item": "bb976740a060b483",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[11]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Jan. 25' is part of the regulation's Federal Register source citation, reproduced verbatim."
+    },
+    {
+      "item": "bbdc55f2a2005799",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[13]",
+      "start": 200,
+      "end": 211,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' appears in the verbatim HIPAA definition text."
+    },
+    {
+      "item": "bc48ccfbb43d17c8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[7]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a paragraph caption reproduced verbatim from the regulation, period included."
+    },
+    {
+      "item": "bc54a7548378cd5a",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+      "block": "/html/body/h2[2]",
+      "start": 4,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph caption, quoted verbatim."
+    },
+    {
+      "item": "bc58b8ee3606342b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[2]",
+      "start": 35,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph caption."
+    },
+    {
+      "item": "bcc69fcc53c179a7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[4]",
+      "start": 32,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph caption."
+    },
+    {
+      "item": "bcd8d3a918dbd6e9",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[3]",
+      "start": 853,
+      "end": 857,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'i.e.' appears in the NIST discussion text quoted verbatim from the standard."
+    },
+    {
+      "item": "bcfb62aa43476338",
+      "rule": "google:word-list/631",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[15]/td[3]",
+      "start": 21,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The table cell quotes 45 CFR 164.410 verbatim, as the adjacent citation shows."
+    },
+    {
+      "item": "bd39ded982866a5c",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 660,
+      "end": 661,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly apostrophe appears in NIST discussion text reproduced verbatim from the standard."
+    },
+    {
+      "item": "bd5730f65982e008",
+      "rule": "google:word-list/719",
+      "file": "Content/audit/160-310-responsibilities-of-covered-entities-and-business-associates.htm",
+      "block": "/html/body/p[5]",
+      "start": 352,
+      "end": 356,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'5 U.S.C. 552a' is a statutory citation within verbatim regulation text."
+    },
+    {
+      "item": "bd5a6af0428b3fc6",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[2]",
+      "start": 105,
+      "end": 106,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation caption ending with a statute citation."
+    },
+    {
+      "item": "bdad103887cf7c7b",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[1]",
+      "start": 17,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' appears in verbatim HIPAA regulation text (45 CFR 164.404)."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7178,
+    "output": 939,
+    "usd": 0.023746
+  },
+  "answers": [
+    {
+      "item": "bde7abbf2e0add09",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[36]/li[5]",
+      "start": 91,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text with 'and/or'; the team doesn't reword it, but the flag matches the rule... source is reproduced standard text."
+    },
+    {
+      "item": "bdfa977816ed68db",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[5]",
+      "start": 314,
+      "end": 322,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53 discussion text, not the team's own wording."
+    },
+    {
+      "item": "be14c2cd867fbe6c",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly apostrophe in reproduced NIST control text; flag is on quoted standard text, though the rule is about typographic marks."
+    },
+    {
+      "item": "be92ef3002c500e3",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[18]/li[3]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Reproduced NIST assessment text, not the team's wording."
+    },
+    {
+      "item": "bec06a2a7b14abd8",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[3]",
+      "start": 27,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim from 45 CFR."
+    },
+    {
+      "item": "becea7c9ed8fc990",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[15]",
+      "start": 63,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory paragraph heading reproduced verbatim from the CFR."
+    },
+    {
+      "item": "bf259db9ca8052a9",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/dl[1]/dt[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Defined term in regulation text reproduced verbatim."
+    },
+    {
+      "item": "bf9fa9a659858a2e",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[7]",
+      "start": 56,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "U.S.C. is a citation to the United States Code in legal text; also the match is partial."
+    },
+    {
+      "item": "bff470cc12776c76",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[4]",
+      "start": 64,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading text reproduced verbatim."
+    },
+    {
+      "item": "c0190da27e82021e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h2[8]",
+      "start": 57,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading text reproduced verbatim."
+    },
+    {
+      "item": "c01d988b83bd7558",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[7]",
+      "start": 141,
+      "end": 145,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "c023f2b920983e0a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[2]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading text reproduced verbatim."
+    },
+    {
+      "item": "c0ae448ff2ef2071",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[1]",
+      "start": 83,
+      "end": 93,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment objective text."
+    },
+    {
+      "item": "c109491b5b012d17",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[9]",
+      "start": 67,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory heading text reproduced verbatim."
+    },
+    {
+      "item": "c10afde90c39176f",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[12]/li[1]",
+      "start": 71,
+      "end": 77,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment object text."
+    },
+    {
+      "item": "c13f29c83abb551a",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[3]",
+      "start": 50,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim."
+    },
+    {
+      "item": "c1daf8c86634ff8e",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[75]",
+      "start": 106,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text reproduced verbatim."
+    },
+    {
+      "item": "c1f0a68ec8125778",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[137]/td[2]",
+      "start": 34,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control enhancement title reproduced as the standard names it."
+    }
+  ]
+}

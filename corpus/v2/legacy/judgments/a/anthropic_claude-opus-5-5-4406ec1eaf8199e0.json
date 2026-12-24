@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 4779,
+    "output": 1065,
+    "usd": 0.040416
+  },
+  "answers": [
+    {
+      "item": "7704146570dfa218",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/CaptureACustomerSignaturev2.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E-mail' in the team's own prose should be 'email'."
+    },
+    {
+      "item": "77d7ed878cf3d229",
+      "rule": "google:word-list/251",
+      "file": "Content/Routes/topic_822.htm",
+      "block": "/html/body/p[3]",
+      "start": 46,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail account' is the team's own wording and should use 'email'."
+    },
+    {
+      "item": "842aa4716fe334fe",
+      "rule": "google:word-list/638",
+      "file": "Content/Scheduling/cancel-an-appointment.htm",
+      "block": "/html/body/p[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "88c186f80281e740",
+      "rule": "google:word-list/638",
+      "file": "Content/Invoices/export-invoices-to-a-file.htm",
+      "block": "/html/body/p[3]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "9040be7e70ac1dc9",
+      "rule": "google:word-list/251",
+      "file": "Content/Archive/Copy of Configure_email.htm",
+      "block": "/html/body/p[3]",
+      "start": 51,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail' in the team's own prose should be 'email'."
+    },
+    {
+      "item": "937d63428143747b",
+      "rule": "google:word-list/638",
+      "file": "Content/Mobile/take-a-photo.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "96dc47f1589b4b02",
+      "rule": "google:word-list/251",
+      "file": "Content/Technicians/Set_skills.htm",
+      "block": "/html/body/p[4]",
+      "start": 19,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail address' in the team's own prose should use 'email'."
+    },
+    {
+      "item": "990387c351036173",
+      "rule": "google:word-list/251",
+      "file": "Content/WorkOrders/WO_ReopenAClosedWorkOrder.htm",
+      "block": "/html/body/div[1]/p[4]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E-mail' in the team's own prose should be 'email'."
+    },
+    {
+      "item": "9a538af9274e5a1c",
+      "rule": "google:word-list/638",
+      "file": "Content/Inventory/create-a-part.htm",
+      "block": "/html/body/p[3]",
+      "start": 22,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' to the mobile app is the team's wording, so it should be 'sign in'."
+    },
+    {
+      "item": "9ddaeed498f1856e",
+      "rule": "google:word-list/638",
+      "file": "Content/Install/Server install.doc.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 8,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Log in' in the team's prerequisite text is not a quoted UI label, so it should be 'sign in'."
+    },
+    {
+      "item": "a28086c60a239cc4",
+      "rule": "google:word-list/638",
+      "file": "Content/Scheduling/book-an-appointment.htm",
+      "block": "/html/body/p[3]",
+      "start": 50,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "a7d6213d7f12b3ee",
+      "rule": "google:word-list/638",
+      "file": "Content/Sites/create-a-site.htm",
+      "block": "/html/body/p[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "ad014356ee8c94c1",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/Work Orders - Close A Work Order.doc.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E-mail' in the team's own prose should be 'email'."
+    },
+    {
+      "item": "b5efb5968863f052",
+      "rule": "google:word-list/638",
+      "file": "Content/Admin/Reset_a_password_new.htm",
+      "block": "/html/body/p[4]",
+      "start": 19,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "bdc1306166885a7a",
+      "rule": "google:word-list/638",
+      "file": "Content/WorkOrders/edit-a-work-order.htm",
+      "block": "/html/body/p[3]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    },
+    {
+      "item": "c96e53146e77ffb7",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/AddEquipmentToASitev2.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 46,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail account' is the team's own wording and should use 'email'."
+    },
+    {
+      "item": "d86b2f998beb6de0",
+      "rule": "company:plain-language/9",
+      "file": "Content/Admin/set-a-role.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 7,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'the user' is a user record the reader selects in a list, not a third-person reference to the reader."
+    },
+    {
+      "item": "d8ad0d0f78466b9a",
+      "rule": "google:word-list/638",
+      "file": "Content/Archive/Copy of Set_up_recurring_appointments.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's prose, so it should be 'sign in'."
+    }
+  ]
+}

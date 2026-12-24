@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6778,
+    "output": 1504,
+    "usd": 0.057192
+  },
+  "answers": [
+    {
+      "item": "d265ab389569198d",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[41]",
+      "start": 457,
+      "end": 468,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase is in verbatim HIPAA regulatory text (45 CFR 164.528), which the team cannot reword."
+    },
+    {
+      "item": "d2672c6a0d0ae796",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dd[3]/p[7]",
+      "start": 98,
+      "end": 102,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.C.' is part of a statutory citation quoted verbatim from the regulation."
+    },
+    {
+      "item": "d2801cab367df887",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[1]",
+      "start": 56,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The period ends a heading reproduced verbatim from the CFR section."
+    },
+    {
+      "item": "d2e55c3316360646",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[14]",
+      "start": 425,
+      "end": 429,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'i.e.' appears in the NIST SP 800-53 discussion text, which is reproduced verbatim."
+    },
+    {
+      "item": "d2f17671ba362332",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[1]",
+      "start": 21,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in the quoted regulatory sentence of 45 CFR 164.410, not the team's own wording."
+    },
+    {
+      "item": "d30035d0b95fc059",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[14]",
+      "start": 204,
+      "end": 208,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'e.g.' appears in the NIST SP 800-53 discussion text, which is reproduced verbatim."
+    },
+    {
+      "item": "d340d4903e718d6d",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[9]/p[3]",
+      "start": 90,
+      "end": 99,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'currently' is in the verbatim regulatory definition of marketing."
+    },
+    {
+      "item": "d352e0e49c305558",
+      "rule": "google:dates-times/27",
+      "file": "Content/Resources/Snippets/68-fr-8376-feb.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation copied verbatim from the CFR."
+    },
+    {
+      "item": "d40882dd87bd4f6a",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[42]",
+      "start": 194,
+      "end": 205,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is in verbatim HIPAA regulatory text."
+    },
+    {
+      "item": "d49ef0c032c1f6f5",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/p[14]",
+      "start": 54,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation copied verbatim from the CFR."
+    },
+    {
+      "item": "d4b570ead962dedb",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[6]",
+      "start": 77,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is in the NIST control discussion text, which is reproduced verbatim."
+    },
+    {
+      "item": "d4c3127a6b55366c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[29]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is in an assessment object list quoted verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "d4ce5feea248e3bb",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[10]",
+      "start": 6,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care provider' is in a verbatim regulatory definition and is a defined legal term."
+    },
+    {
+      "item": "d4edf036dfb92272",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is in an assessment object list quoted verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "d53c3760d7592523",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[5]",
+      "start": 92,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S. Department of the Treasury' is in the verbatim regulatory EIN definition."
+    },
+    {
+      "item": "d5da3eb744e7293c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[102]",
+      "start": 18,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'covered health care provider' is in verbatim regulatory text of 45 CFR 164.512."
+    },
+    {
+      "item": "d620212acf0be0ce",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[17]",
+      "start": 78,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care component' is a defined term in verbatim regulatory text."
+    },
+    {
+      "item": "d66fe6700cde70c8",
+      "rule": "google:word-list/347",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[7]",
+      "start": 14,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.308."
+    }
+  ]
+}

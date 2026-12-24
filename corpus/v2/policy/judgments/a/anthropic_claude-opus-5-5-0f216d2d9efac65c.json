@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6738,
+    "output": 1266,
+    "usd": 0.052272
+  },
+  "answers": [
+    {
+      "item": "4352405b52a59e61",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-414-administrative-requirements-and-burden-of-proof.htm",
+      "block": "/html/body/h2[1]",
+      "start": 19,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim subsection heading from the HIPAA regulation (45 CFR 164.414), so its punctuation can't be changed."
+    },
+    {
+      "item": "438112af59a8d663",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/h4[1]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim implementation-specification heading from 45 CFR 164.316."
+    },
+    {
+      "item": "441c062c4d02ac2f",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[1]",
+      "start": 31,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim standard heading from 45 CFR 164.312."
+    },
+    {
+      "item": "444bd826b000db01",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/ul[7]/li[4]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim assessment-object list item from NIST SP 800-53A."
+    },
+    {
+      "item": "446204e8aaa389b1",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[13]",
+      "start": 52,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"Organized health care arrangement\" is a defined term quoted verbatim from 45 CFR 160.103."
+    },
+    {
+      "item": "44a6bd9bb98c88b7",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[154]",
+      "start": 258,
+      "end": 262,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"22 U.S.C.\" is part of a verbatim legal citation within regulation text."
+    },
+    {
+      "item": "44ad361c610aab3f",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim assessment-object item from NIST SP 800-53A."
+    },
+    {
+      "item": "453ea81d115c5728",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 17,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is verbatim from 45 CFR 164.105, and \"health care component\" is a defined regulatory term."
+    },
+    {
+      "item": "45908779c8a7ee6a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[6]",
+      "start": 77,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The quotation marks belong to verbatim regulation text in 45 CFR 164.105."
+    },
+    {
+      "item": "459f1aed340222a8",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[98]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is verbatim regulatory text from 45 CFR 164.514(h)."
+    },
+    {
+      "item": "45b5568b99b8dcd4",
+      "rule": "company:plain-language/2",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/dl[11]/dd[1]/p[1]",
+      "start": 59,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim organization-defined parameter statement from NIST SP 800-53A."
+    },
+    {
+      "item": "45c4d9e35c3a2df4",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[77]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation in the CFR text."
+    },
+    {
+      "item": "45e56999e2324135",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[2]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim paragraph heading from 45 CFR 164.526."
+    },
+    {
+      "item": "45f498f48c928398",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[21]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim assessment-object item from NIST SP 800-53A."
+    },
+    {
+      "item": "467f609ca60723bf",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[12]",
+      "start": 221,
+      "end": 232,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"Covered health care provider\" appears in verbatim regulation text from 45 CFR 164.510."
+    },
+    {
+      "item": "4695ad2c15d77a77",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/dl[3]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 92,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim determination statement from NIST SP 800-53A."
+    },
+    {
+      "item": "46a721dd1e6a14a0",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[7]",
+      "start": 2,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim discussion text from the NIST SP 800-53 control."
+    },
+    {
+      "item": "46d8ff5d13256dea",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[3]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim implementation-specification heading from 45 CFR 164.312."
+    }
+  ]
+}

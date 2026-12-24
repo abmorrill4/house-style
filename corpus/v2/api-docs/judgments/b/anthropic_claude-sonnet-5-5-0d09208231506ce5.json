@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7738,
+    "output": 975,
+    "usd": 0.025226
+  },
+  "answers": [
+    {
+      "item": "e55dc7d3a8262bea",
+      "rule": "project:variables",
+      "file": "Content/getting-started/client-libraries.htm",
+      "block": "/html/body/ul[3]/li[10]",
+      "start": 49,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is part of a link URL (a GitHub repo path), a literal that cannot be replaced with a variable."
+    },
+    {
+      "item": "e6830373414419ec",
+      "rule": "company:plain-language/3",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[51]",
+      "start": 230,
+      "end": 238,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'prior to' that the rule says to replace with 'before'."
+    },
+    {
+      "item": "e6d318bda28fa975",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[13]/li[1]",
+      "start": 298,
+      "end": 302,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "e6facb1d3216cb85",
+      "rule": "google:slashes/8",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[11]",
+      "start": 243,
+      "end": 249,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' in the team's prose; the rule says to rewrite it."
+    },
+    {
+      "item": "e7162d8f76f91d99",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[4]",
+      "start": 215,
+      "end": 223,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to a third party in general prose, not the reader; the pattern matches, and the rule says to address the reader as 'you'."
+    },
+    {
+      "item": "e89f6be85cbee558",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[30]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler and matches the rule."
+    },
+    {
+      "item": "e8b5219986674cab",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[16]",
+      "start": 131,
+      "end": 140,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used in the team's prose where the rule says to rewrite it."
+    },
+    {
+      "item": "e9952b36c5e4ca16",
+      "rule": "company:plain-language/3",
+      "file": "Content/Resources/Snippets/changes-prior-to-12-2.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own changelog prose, so the rule applies."
+    },
+    {
+      "item": "eb326d6b78761d00",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/p[16]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler, so the rule applies."
+    },
+    {
+      "item": "ebe65137fbe818d8",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/channels/update-subscription-settings.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "ec1793e79109a312",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/server-and-organizations/get-realm-exports.htm",
+      "block": "/html/body/p[3]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "ec1c20560f173459",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/unauthorized.htm",
+      "block": "/html/body/p[2]",
+      "start": 40,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to a third party rather than the reader; it matches the pattern, so the rule applies."
+    },
+    {
+      "item": "ec2aff7eb44dcba0",
+      "rule": "project:variables",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/p[3]",
+      "start": 183,
+      "end": 193,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Acme Relay-flavored Markdown' is a product-name term in the team's prose; the variable rule applies to typed product names."
+    },
+    {
+      "item": "ecaf9871e489ec1e",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[17]/li[1]",
+      "start": 72,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "edf19a1004621bd4",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 2141,
+      "end": 2149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' refers to a third party, matches the pattern, and is the team's own prose."
+    },
+    {
+      "item": "eea3d2f956a83571",
+      "rule": "google:word-list/377",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[11]",
+      "start": 223,
+      "end": 227,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "eeb0edbf7528d598",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-stream-topics.htm",
+      "block": "/html/body/p[3]",
+      "start": 275,
+      "end": 283,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is a third party in the team's prose, so the pattern applies."
+    },
+    {
+      "item": "eeed24e3cc594ff7",
+      "rule": "google:hyphens/15",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[31]",
+      "start": 234,
+      "end": 253,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'originally-uploaded' is an -ly adverb followed by a hyphen, which the rule says is unnecessary."
+    }
+  ]
+}

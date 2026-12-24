@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6738,
+    "output": 900,
+    "usd": 0.022476
+  },
+  "answers": [
+    {
+      "item": "4352405b52a59e61",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-414-administrative-requirements-and-burden-of-proof.htm",
+      "block": "/html/body/h2[1]",
+      "start": 19,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading of a regulation reproduced verbatim from the CFR; its punctuation is not the team's to change."
+    },
+    {
+      "item": "438112af59a8d663",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/h4[1]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is verbatim regulatory text from the CFR."
+    },
+    {
+      "item": "441c062c4d02ac2f",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h2[1]",
+      "start": 31,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory text, including its period."
+    },
+    {
+      "item": "444bd826b000db01",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/ul[7]/li[4]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text in the topic uses and/or; the team doesn't reword it."
+    },
+    {
+      "item": "446204e8aaa389b1",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[13]",
+      "start": 52,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Organized health care arrangement' is a defined term in verbatim regulation text."
+    },
+    {
+      "item": "44a6bd9bb98c88b7",
+      "rule": "google:word-list/719",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[154]",
+      "start": 258,
+      "end": 262,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "A legal citation (22 U.S.C.) in quoted regulation text; not the team's wording."
+    },
+    {
+      "item": "44ad361c610aab3f",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text; not the team's to reword."
+    },
+    {
+      "item": "453ea81d115c5728",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 17,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory text."
+    },
+    {
+      "item": "45908779c8a7ee6a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[6]",
+      "start": 77,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quote in verbatim regulation text, not the team's own wording."
+    },
+    {
+      "item": "459f1aed340222a8",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[98]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Prior to' is in verbatim regulatory text."
+    },
+    {
+      "item": "45b5568b99b8dcd4",
+      "rule": "company:plain-language/2",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/dl[11]/dd[1]/p[1]",
+      "start": 59,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control parameter text."
+    },
+    {
+      "item": "45c4d9e35c3a2df4",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[77]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation date in verbatim regulation source note."
+    },
+    {
+      "item": "45e56999e2324135",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[2]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory text."
+    },
+    {
+      "item": "45f498f48c928398",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[21]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text."
+    },
+    {
+      "item": "467f609ca60723bf",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[12]",
+      "start": 221,
+      "end": 232,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text uses 'health care provider'."
+    },
+    {
+      "item": "4695ad2c15d77a77",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/dl[3]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 92,
+      "end": 96,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text."
+    },
+    {
+      "item": "46a721dd1e6a14a0",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[7]",
+      "start": 2,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST discussion text."
+    },
+    {
+      "item": "46d8ff5d13256dea",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[3]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory text."
+    }
+  ]
+}

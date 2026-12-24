@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7014,
+    "output": 964,
+    "usd": 0.023668
+  },
+  "answers": [
+    {
+      "item": "bc208ea186d5e65b",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[14]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the alt-text rule applies."
+    },
+    {
+      "item": "bd1e8dd77d0c4f02",
+      "rule": "google:word-list/39",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[1]",
+      "start": 19,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose uses 'allows you to', which the rule says to replace with 'lets you'."
+    },
+    {
+      "item": "bd2a993f85813fe5",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[33]",
+      "start": 102,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is a placeholder example in a code-like pattern the user must reproduce, not a contact URL typed into the prose as a branded value."
+    },
+    {
+      "item": "bd336a7dfaea0910",
+      "rule": "google:word-list/706",
+      "file": "Content/general/user-2fa.htm",
+      "block": "/html/body/p[1]",
+      "start": 260,
+      "end": 269,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Typically' in the team's own prose matches the rule."
+    },
+    {
+      "item": "bdeb6d1d32aaf6d1",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element lacks alt text, so the rule applies."
+    },
+    {
+      "item": "be2b78cdce1fadc2",
+      "rule": "google:headings/32",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h2 heading 'Creating a conversation' starts with an -ing form plus article, which the rule targets."
+    },
+    {
+      "item": "bf1547738e110e28",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 22,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'for example' in the team's own wording, which matches the rule."
+    },
+    {
+      "item": "bf1e58655ae244f0",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-compose-messages.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the rule applies."
+    },
+    {
+      "item": "c001f0ccd8cdd3d5",
+      "rule": "company:plain-language/1",
+      "file": "Content/groupware/mail-dashboard-integration.htm",
+      "block": "/html/body/p[3]",
+      "start": 14,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' is used in plain prose, where 'use' is required."
+    },
+    {
+      "item": "c0b2272178cc14f4",
+      "rule": "google:ui-elements/54",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[15]",
+      "start": 60,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'toggle the ... switch' is the team's own instruction wording and the rule asks to describe the action instead."
+    },
+    {
+      "item": "c0eb1eddb0165a78",
+      "rule": "google:word-list/561",
+      "file": "Content/desktop/autoupdate-basic-workflow.htm",
+      "block": "/html/body/p[5]",
+      "start": 220,
+      "end": 226,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'pop-up' is in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "c13f6e2ef5a1c024",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/p[3]",
+      "start": 177,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's configuration' refers to a generic user in the team's own prose, matching the rule."
+    },
+    {
+      "item": "c15ac8e4705a4a84",
+      "rule": "company:plain-language/2",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[1]/li[5]/p[1]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' appears in the team's own text and should be 'To'."
+    },
+    {
+      "item": "c16d27a3a5fefae1",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 27,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on the trash bin' matches the rule to use 'click'."
+    },
+    {
+      "item": "c1b593d4a68b30a8",
+      "rule": "google:word-list/207",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[7]/p[1]",
+      "start": 28,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'dialog box' is the team's own wording and the rule says to use 'dialog'."
+    },
+    {
+      "item": "c1bce1dc287d2040",
+      "rule": "company:plain-language/5",
+      "file": "Content/files/encrypting-files-sharing-encrypted-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 401,
+      "end": 409,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'Please' is inside a quoted warning banner message shown by the product, which must match the UI text."
+    },
+    {
+      "item": "c1c475cca612632d",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[16]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used generically in the team's own prose rather than addressing the reader as you."
+    },
+    {
+      "item": "c24f08155b5779eb",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[4]/li[3]/p[1]",
+      "start": 6,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced em dash in the team's list item matches the pattern, and the rule wants it closed up."
+    }
+  ]
+}

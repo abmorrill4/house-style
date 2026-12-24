@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7295,
+    "output": 936,
+    "usd": 0.02395
+  },
+  "answers": [
+    {
+      "item": "7d145f41c985f026",
+      "rule": "google:headings/32",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A level 2 heading starting with 'Sending an' matches the -ing heading rule."
+    },
+    {
+      "item": "7d18c593b9bc4d7f",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 20,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's configuration' refers to a generic user in the team's prose, so the rule applies even though the surrounding text includes file paths."
+    },
+    {
+      "item": "7d77a25a0142f109",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[11]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "7de7a81f4911b78a",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webgui-sharing-status-icons.htm",
+      "block": "/html/body/p[1]",
+      "start": 104,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own prose, so the word-list rule applies."
+    },
+    {
+      "item": "7edb5040065fdd33",
+      "rule": "google:lists/36",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 102,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "', and so on' ends a list of app names in the team's own prose, matching the rule."
+    },
+    {
+      "item": "7f130e3beda3c207",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-compose-messages.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "7fbe2a1e7c2e345e",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[27]",
+      "start": 104,
+      "end": 117,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' appears in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "807692f47469d6e0",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[5]",
+      "start": 18,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on the +' is the team's own instruction wording, which the rule covers."
+    },
+    {
+      "item": "80bee5c204ca0133",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[2]/li[1]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's calendars' is the team's own wording about a generic user, so the rule applies."
+    },
+    {
+      "item": "80cc12f6a5503010",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[9]",
+      "start": 46,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'4GB' has no space between number and unit, which the rule flags."
+    },
+    {
+      "item": "80cc908de089910a",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Creating a proposal' matches the -ing heading rule."
+    },
+    {
+      "item": "8138ac64be64ab4c",
+      "rule": "google:headings/32",
+      "file": "Content/files/file-drop.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Setting up your own file drop' starts with an -ing verb followed by 'up', so it matches the rule."
+    },
+    {
+      "item": "8196a121615dc827",
+      "rule": "company:plain-language/4",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[2]",
+      "start": 65,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'is able to' appears in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "81f84131cd261735",
+      "rule": "google:hyphens/33",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 49,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "' - ' is used as a dash with spaces on both sides, which the rule forbids."
+    },
+    {
+      "item": "826991a2767637c9",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[5]",
+      "start": 13,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is the team's own wording, so the rule applies."
+    },
+    {
+      "item": "8272f89ceb90b46e",
+      "rule": "google:headings/32",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Creating a new federation share' matches the -ing heading rule."
+    },
+    {
+      "item": "8476dc22fedbc2dd",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[21]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "84e1ea02cdd20102",
+      "rule": "google:headings/32",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/h2[5]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Managing a conversation' matches the -ing heading rule."
+    }
+  ]
+}

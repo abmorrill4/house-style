@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 4913,
+    "output": 928,
+    "usd": 0.019106
+  },
+  "answers": [
+    {
+      "item": "02988b79de1e2e2b",
+      "rule": "google:word-list/638",
+      "file": "Content/Mobile/synchronize-the-mobile-app.htm",
+      "block": "/html/body/p[6]",
+      "start": 10,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Cross-reference link text 'Log in on a mobile device' is the team's own wording and uses the avoided 'log in'; though it may need to match a heading, no evidence of that."
+    },
+    {
+      "item": "0eec5aa2fa747d49",
+      "rule": "company:plain-language/9",
+      "file": "Content/Admin/Reset_a_password_new.htm",
+      "block": "/html/body/p[6]",
+      "start": 95,
+      "end": 103,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Select the user' refers to a third person in the team's own prose instead of addressing the reader as you, so the rule applies."
+    },
+    {
+      "item": "10107c7eade5623e",
+      "rule": "google:word-list/251",
+      "file": "Content/Reports/WO_CreateACustomReport.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 19,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose uses 'E-mail' as a noun; rule applies."
+    },
+    {
+      "item": "15dc2e801c35ef38",
+      "rule": "google:word-list/640",
+      "file": "Content/WordImport/CaptureACustomerSignaturev2.htm",
+      "block": "/html/body/div[1]/p[6]",
+      "start": 29,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'sign on the screen' means to write a signature, not the sign-on login sense the rule covers."
+    },
+    {
+      "item": "210a64c0e470b867",
+      "rule": "google:word-list/251",
+      "file": "Content/Support/contact_support.htm",
+      "block": "/html/body/p[6]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'E-mail' label in contact info is the team's own wording and should be 'Email'."
+    },
+    {
+      "item": "23b159bf5431b917",
+      "rule": "google:word-list/638",
+      "file": "Content/Mobile/About_Mobile_App.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 7,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used in the team's own text in the login sense; rule applies."
+    },
+    {
+      "item": "28cdfc75794f018f",
+      "rule": "google:word-list/251",
+      "file": "Content/Invoices/void-an-invoice.htm",
+      "block": "/html/body/p[2]",
+      "start": 53,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose uses 'e-mail'; rule applies."
+    },
+    {
+      "item": "290e1d14407ca20d",
+      "rule": "google:word-list/638",
+      "file": "Content/Sites/print-a-site.htm",
+      "block": "/html/body/p[2]",
+      "start": 20,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' in team prose in the sign-in sense; rule applies."
+    },
+    {
+      "item": "2c2935893d495f3e",
+      "rule": "google:word-list/251",
+      "file": "Content/Customers/Add_A_Contact_Person.htm",
+      "block": "/html/body/p[6]",
+      "start": 171,
+      "end": 177,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail address' in the team's own instruction; rule applies."
+    },
+    {
+      "item": "2c515feba72d7038",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/ConfigureEmailv3.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 51,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose 'e-mail'; rule applies."
+    },
+    {
+      "item": "3ba659c2fea63fe4",
+      "rule": "google:word-list/638",
+      "file": "Content/Reports/delete-a-report.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' in own prose in the sign-in sense; rule applies."
+    },
+    {
+      "item": "3cc8f52c952c1aab",
+      "rule": "google:word-list/251",
+      "file": "Content/WordImport/ReopenAClosedWorkOrderv5.htm",
+      "block": "/html/body/div[1]/p[4]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Own prose uses 'E-mail' as a noun; rule applies."
+    },
+    {
+      "item": "3ee56d7d67fe5d25",
+      "rule": "google:word-list/251",
+      "file": "Content/Archive/Copy of Reopen_A_Closed_Work_Order.htm",
+      "block": "/html/body/p[6]",
+      "start": 21,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Same own prose with 'E-mail'; the '(old)' title doesn't exempt it."
+    },
+    {
+      "item": "483281a36c068732",
+      "rule": "google:word-list/638",
+      "file": "Content/WordImport/SetUpRecurringAppointmentsv7.htm",
+      "block": "/html/body/div[1]/p[2]",
+      "start": 12,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' in own prose; rule applies."
+    },
+    {
+      "item": "4c062949d9a43b4a",
+      "rule": "google:word-list/638",
+      "file": "Content/Scheduling/WO_SetUpRecurringAppointments.htm",
+      "block": "/html/body/div[1]/p[2]",
+      "start": 12,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' in own prose; rule applies."
+    },
+    {
+      "item": "4e8cd61054fef828",
+      "rule": "google:word-list/638",
+      "file": "Content/Getting Started/getting-started.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Step text 'Log in' is the team's own wording; rule applies."
+    },
+    {
+      "item": "4f633ad2940736fa",
+      "rule": "google:word-list/638",
+      "file": "Content/WorkOrders/Search_for_a_service_call_new.htm",
+      "block": "/html/body/p[4]",
+      "start": 45,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' used as the verb in own prose; rule applies."
+    },
+    {
+      "item": "5ff03280aa94f464",
+      "rule": "google:word-list/251",
+      "file": "Content/Integrations/CreateAnApiKey.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e-mail address' in own prose; rule applies."
+    }
+  ]
+}

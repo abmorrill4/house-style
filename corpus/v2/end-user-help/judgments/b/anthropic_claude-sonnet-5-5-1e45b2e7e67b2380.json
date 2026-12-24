@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6864,
+    "output": 954,
+    "usd": 0.023268
+  },
+  "answers": [
+    {
+      "item": "735bb82f7fa8461d",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[11]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "73b5612c3b05c8e9",
+      "rule": "google:word-list/711",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[8]",
+      "start": 151,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'uncheck' is the team's own wording in instructional prose, so the word-list rule applies."
+    },
+    {
+      "item": "74f08fa67318741c",
+      "rule": "google:word-list/20",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[2]",
+      "start": 39,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'sync app account name' is the team's own wording for the username field, so the rule applies."
+    },
+    {
+      "item": "75c141d9f24dc06d",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[7]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user's configuration' is generic third-person prose that should address the reader as you; the file path is a separate literal."
+    },
+    {
+      "item": "7647400ec9e65d77",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[4]/li[2]/p[1]",
+      "start": 4,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A space before the em dash breaks the closed-up rule."
+    },
+    {
+      "item": "768ce7682f69caad",
+      "rule": "company:plain-language/5",
+      "file": "Content/Resources/Snippets/please-note-that-the.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own note text."
+    },
+    {
+      "item": "76e4d45cdac8374f",
+      "rule": "google:headings/32",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Accepting an invitation' starts with an -ing verb plus 'an', which matches the rule."
+    },
+    {
+      "item": "777b7892dfb114c1",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-folder-actions.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt text."
+    },
+    {
+      "item": "77d3fd41b9935d62",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[12]",
+      "start": 42,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is used in the team's own prose and the word list says to avoid it."
+    },
+    {
+      "item": "785bae26a69058ce",
+      "rule": "google:headings/32",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/h3[17]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Creating a skill' starts with an -ing verb plus 'a', which matches the rule."
+    },
+    {
+      "item": "786d36b518f4bc72",
+      "rule": "google:headings/32",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Starting a screen share' starts with an -ing verb plus 'a', which matches the rule."
+    },
+    {
+      "item": "79c4750c1fe83af0",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[15]",
+      "start": 127,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is generic third-person wording in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "7a51b9ddf83a2213",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[1]",
+      "start": 131,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is the team's own instruction wording and the rule says to use 'click'."
+    },
+    {
+      "item": "7a5343895cd48ef5",
+      "rule": "company:plain-language/9",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 120,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's account' is the team's own prose in a step, referring to a generic user rather than the reader."
+    },
+    {
+      "item": "7a9d0fa278835d19",
+      "rule": "structure:HardCoded",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[8]/li[1]/ul[1]/li[2]/p[1]",
+      "start": 67,
+      "end": 102,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A typed URL appears in the topic instead of a variable, which the rule forbids."
+    },
+    {
+      "item": "7b8b64c70e7ceb7f",
+      "rule": "google:headings/32",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Navigating the interface' starts with an -ing verb plus 'the', which matches the rule."
+    },
+    {
+      "item": "7c8c8136750575a7",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/h3[3]",
+      "start": 34,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in a heading is the team's own wording, so the rule applies."
+    },
+    {
+      "item": "7c974c5a67c0e649",
+      "rule": "google:word-list/758",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[15]",
+      "start": 7,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish' appears in the team's own prose and the word list says to use want or need."
+    }
+  ]
+}

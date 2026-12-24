@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6440,
+    "output": 1301,
+    "usd": 0.05178
+  },
+  "answers": [
+    {
+      "item": "021c0f6f7ee22912",
+      "rule": "google:word-list/189",
+      "file": "Content/Resources/Snippets/back-up-your-configuration.flsnp",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 36,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'data store' is the team's own wording in a reusable snippet, so the datastore rule applies."
+    },
+    {
+      "item": "0633add97dcae87e",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/new-2-3-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 33,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Control Plane' is the team's prose for a glossary term, and the glossary spells it differently."
+    },
+    {
+      "item": "094f0db19180cfa2",
+      "rule": "google:word-list/296",
+      "file": "Content/index/issue-ids.htm",
+      "block": "/html/body/p[1]",
+      "start": 49,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' introduces the example without the comma the rule targets, in the team's own prose."
+    },
+    {
+      "item": "0a9184312a21a38f",
+      "rule": "google:word-list/362",
+      "file": "Content/releases/new-2-3-0.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 71,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'host name' in the descriptive prose should be 'hostname'; it is not part of the method name."
+    },
+    {
+      "item": "0ce5b9867e6854fd",
+      "rule": "company:plain-language/6",
+      "file": "Content/releases/new-3-8-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 119,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence in a release note."
+    },
+    {
+      "item": "0cead25fc5e801f1",
+      "rule": "company:plain-language/5",
+      "file": "Content/upgrade/breaking-3-0-0.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 114,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own instruction."
+    },
+    {
+      "item": "0fe6d215b5e1977b",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/release-2-2-0.htm",
+      "block": "/html/body/ul[2]/li[7]/ul[1]/li[1]",
+      "start": 91,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Data Plane' in prose differs from the glossary spelling."
+    },
+    {
+      "item": "15e9c16f931241fb",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/release-1-0-0.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 36,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own wording and can be rewritten."
+    },
+    {
+      "item": "170baa49aab26c64",
+      "rule": "google:word-list/592",
+      "file": "Content/releases/fixes-1-3-0.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 15,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'regex' is used in prose about paths and can become 'regular expression'."
+    },
+    {
+      "item": "1b7a4462695a441f",
+      "rule": "google:word-list/771",
+      "file": "Content/releases/release-2-0-5.htm",
+      "block": "/html/body/ul[2]/li[6]",
+      "start": 80,
+      "end": 86,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'killed' describes a plugin instance being stopped, which is the word the rule targets."
+    },
+    {
+      "item": "20a2262e92762953",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/release-1-0-0.htm",
+      "block": "/html/body/ul[3]/li[4]/ul[1]/li[1]",
+      "start": 49,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is the vague wording the rule targets."
+    },
+    {
+      "item": "2a2ced3917d93e35",
+      "rule": "google:slashes/8",
+      "file": "Content/releases/new-3-6-0.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 51,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'and/or' appears in the team's prose."
+    },
+    {
+      "item": "3410933c47ddbea3",
+      "rule": "google:pluralization/18",
+      "file": "Content/releases/fixes-3-4-0.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 149,
+      "end": 161,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'character(s)' is a plural in parentheses in prose."
+    },
+    {
+      "item": "34cb2d9896e9f87c",
+      "rule": "google:word-list/727",
+      "file": "Content/releases/new-1-1-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 134,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is the team's own wording and can be rewritten."
+    },
+    {
+      "item": "3620af6d736d5e2e",
+      "rule": "google:word-list/469",
+      "file": "Content/releases/release-2-2-0.htm",
+      "block": "/html/body/ul[2]/li[12]",
+      "start": 34,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'MIME type' is used where 'media type' is meant."
+    },
+    {
+      "item": "3fae5836bf4e38c4",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/release-1-0-0.htm",
+      "block": "/html/body/ul[3]/li[5]",
+      "start": 35,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'properly' is the vague wording the rule targets."
+    },
+    {
+      "item": "3faf58a1f7cc9404",
+      "rule": "google:word-list/189",
+      "file": "Content/index/upgrade-guide.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 36,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'data store' is the team's own wording in a procedure step."
+    },
+    {
+      "item": "3fd0d3965220ba41",
+      "rule": "google:tone/22",
+      "file": "Content/releases/release-1-3-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 71,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's promotional prose."
+    }
+  ]
+}

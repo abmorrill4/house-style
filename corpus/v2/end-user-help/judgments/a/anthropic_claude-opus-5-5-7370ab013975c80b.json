@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6985,
+    "output": 1232,
+    "usd": 0.05258
+  },
+  "answers": [
+    {
+      "item": "c9cfee9a32e42606",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[6]",
+      "start": 46,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash is spaced in the team's own prose, which the rule forbids."
+    },
+    {
+      "item": "ca408e2c91e398fe",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[16]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ca5d9c46e8ce3d97",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "cb5faf9b756fe16c",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[6]",
+      "start": 160,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "cc3e71c5caccc5a5",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "cc488088c21e36a4",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[5]/p[1]",
+      "start": 27,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Quickly' is subjective wording in the team's own description."
+    },
+    {
+      "item": "cc50113870d21548",
+      "rule": "google:numbers/2",
+      "file": "Content/general/user-2fa.htm",
+      "block": "/html/body/p[1]",
+      "start": 481,
+      "end": 484,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'2nd' is a numeric ordinal in running text and should be spelled out."
+    },
+    {
+      "item": "cc51693d48df18bb",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 3,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is in the team's own prose, which the rule discourages."
+    },
+    {
+      "item": "cc681c8b7feeed6a",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/deleted-file-management-how-the-deleted-files-app-manages-storage-space.htm",
+      "block": "/html/body/p[8]",
+      "start": 362,
+      "end": 371,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Currently' describes runtime state (whether space is needed at that moment), not a time-bound statement about the documentation."
+    },
+    {
+      "item": "cc9ac6255b0a80ea",
+      "rule": "google:word-list/203",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[5]/MadCap:dropDownBody[1]/ol[1]/li[2]/p[1]",
+      "start": 40,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Desired' is used in the team's own prose, which the word list says to avoid."
+    },
+    {
+      "item": "ccdc49b81256feaf",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[3]/tbody[1]/tr[10]/td[3]/p[1]",
+      "start": 25,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' appears without the following comma the rule expects."
+    },
+    {
+      "item": "cce4332cb1e0f0da",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[5]",
+      "start": 97,
+      "end": 101,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the team's prose and should be 'for example,'."
+    },
+    {
+      "item": "cd497269070169b3",
+      "rule": "google:dashes/3",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/p[17]",
+      "start": 106,
+      "end": 108,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash is spaced in the team's own prose."
+    },
+    {
+      "item": "ce965aec1d658e83",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/p[21]",
+      "start": 26,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' is used in the team's own prose, which the word list says to avoid."
+    },
+    {
+      "item": "cede316e06186fc9",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ul[1]/li[2]/p[1]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Properly' is vague, subjective wording."
+    },
+    {
+      "item": "cf34eeb440f63337",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-file-change-detection.htm",
+      "block": "/html/body/p[1]",
+      "start": 156,
+      "end": 158,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced em dash is the team's own punctuation, not part of the inserted variable."
+    },
+    {
+      "item": "cf691a19efc44243",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/p[2]",
+      "start": 8,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Hover over' is an instruction in the team's prose and should be 'point to'."
+    },
+    {
+      "item": "cfbd92504137f237",
+      "rule": "google:word-list/45",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[4]",
+      "start": 159,
+      "end": 173,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Android device' appears in the team's own prose; the word list prefers 'Android-powered device'."
+    }
+  ]
+}

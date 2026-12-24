@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6140,
+    "output": 1453,
+    "usd": 0.05362
+  },
+  "answers": [
+    {
+      "item": "734f627f043d714a",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/add-linkifier.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 92,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This team-written description calls the reader 'the user' where they could be addressed as 'you'."
+    },
+    {
+      "item": "76ab08ceaf499d3d",
+      "rule": "google:tone/22",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[51]/li[1]",
+      "start": 106,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The changelog item is the team's own prose and ends with an exclamation point."
+    },
+    {
+      "item": "80b8a1e0e2826678",
+      "rule": "project:variables",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/ol[11]/li[1]",
+      "start": 72,
+      "end": 82,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The flagged text is part of a UI section and file name (relayrc configuration), so it must match the product."
+    },
+    {
+      "item": "8bd4a3577fc25c47",
+      "rule": "google:word-list/456",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[5]",
+      "start": 186,
+      "end": 203,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'garbage-collected' has nothing to do with the capitalization of Markdown."
+    },
+    {
+      "item": "91df00722d4a5d93",
+      "rule": "structure:HardCoded",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[5]",
+      "start": 207,
+      "end": 221,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the prose instead of being inserted as a variable."
+    },
+    {
+      "item": "9b273d196554a354",
+      "rule": "company:plain-language/8",
+      "file": "Content/reference/drafts/edit-saved-snippet.htm",
+      "block": "/html/body/p[6]",
+      "start": 22,
+      "end": 31,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' appears in the team's own prose, which this inclusive-language rule covers."
+    },
+    {
+      "item": "9f764c5e8badeb82",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/users/set-typing-status-for-message-edit.htm",
+      "block": "/html/body/p[3]",
+      "start": 139,
+      "end": 143,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose."
+    },
+    {
+      "item": "ad36756f31d894cc",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/rest-overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own prose."
+    },
+    {
+      "item": "b0d099fa1f57263b",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/reference/bots/remove-bot-storage.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h1 directly, skipping heading levels."
+    },
+    {
+      "item": "b4ef879b0387ba8b",
+      "rule": "company:claims/2",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[118]/li[5]",
+      "start": 18,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text contains no promise of a timeline, pricing or availability."
+    },
+    {
+      "item": "bdf959f90ae92579",
+      "rule": "company:plain-language/1",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[81]/li[1]",
+      "start": 203,
+      "end": 211,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' appears in the team's own changelog prose."
+    },
+    {
+      "item": "bfaed696fc86c9a8",
+      "rule": "google:timeless-documentation/18",
+      "file": "Content/reference/drafts/edit-saved-snippet.htm",
+      "block": "/html/body/p[1]",
+      "start": 6,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is an endpoint path literal, not the word 'eventually'."
+    },
+    {
+      "item": "c63b00c90e9163a5",
+      "rule": "google:dashes/7",
+      "file": "Content/errors/unauthorized.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'response' contains no spaced double hyphen."
+    },
+    {
+      "item": "cc0e9403aed55201",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[15]",
+      "start": 72,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose."
+    },
+    {
+      "item": "d0ce88fe87e47748",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/errors/bad-image.htm",
+      "block": "/html/body/p[1]",
+      "start": 47,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'status 400' is not subjective or unclear wording."
+    },
+    {
+      "item": "ed719c08deadd352",
+      "rule": "structure:LinkText",
+      "file": "Content/Resources/Snippets/every-successful-response-also.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 110,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'click here' does not say where the link goes."
+    },
+    {
+      "item": "edfc8d1eb9a13165",
+      "rule": "company:plain-language/1",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[6]",
+      "start": 66,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' appears in the team's own prose."
+    },
+    {
+      "item": "f0cd65a63c4cbe3e",
+      "rule": "company:plain-language/7",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[30]",
+      "start": 135,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' appears in the team's own prose."
+    }
+  ]
+}

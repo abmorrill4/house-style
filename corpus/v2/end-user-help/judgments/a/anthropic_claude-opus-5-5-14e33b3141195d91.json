@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5957,
+    "output": 1300,
+    "usd": 0.049828
+  },
+  "answers": [
+    {
+      "item": "228677e4c20fb941",
+      "rule": "google:pluralization/18",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[8]",
+      "start": 40,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'group(s)' is the team's own prose and uses the parenthetical plural the rule forbids."
+    },
+    {
+      "item": "22f12716792d856a",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/commandline-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[3]/p[1]",
+      "start": 32,
+      "end": 43,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' is used in the team's own descriptive table text, which is what the rule targets."
+    },
+    {
+      "item": "2312b8e41a0dcb1b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-activity-and-comments.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's prose has a spaced em dash, which the rule forbids."
+    },
+    {
+      "item": "24a0b88aa41af26f",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[19]",
+      "start": 81,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's instructional prose."
+    },
+    {
+      "item": "256117dccefd6f70",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[7]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' starts a procedure step; only the button name 'Sign In' must match the UI."
+    },
+    {
+      "item": "25be4b278f6313b8",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[15]",
+      "start": 13,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own wording in a description of a setting."
+    },
+    {
+      "item": "25da7b96fd30c750",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/p[10]",
+      "start": 118,
+      "end": 126,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is instructional prose; the quoted menu labels are separate from the phrase."
+    },
+    {
+      "item": "27c64c2f031ace74",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/calendar-integration.htm",
+      "block": "/html/body/p[1]",
+      "start": 276,
+      "end": 284,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own explanatory prose."
+    },
+    {
+      "item": "2889c967a30c78e9",
+      "rule": "google:word-list/134",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[2]",
+      "start": 168,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is in the team's note text, not quoted product output."
+    },
+    {
+      "item": "288db9322918c466",
+      "rule": "google:headings/32",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing verb followed by 'a', the exact pattern the rule targets."
+    },
+    {
+      "item": "289baf5a4639f435",
+      "rule": "company:plain-language/9",
+      "file": "Content/files/encrypting-files-encryption-faq.htm",
+      "block": "/html/body/h2[3]",
+      "start": 35,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "The reader here is an administrator, and 'the user' is a different person whose password is meant, so 'you' would not fit."
+    },
+    {
+      "item": "28a1e3b136cd766b",
+      "rule": "google:word-list/727",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[1]/li[2]/ul[1]/li[1]/p[1]",
+      "start": 109,
+      "end": 112,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' appears in the team's own explanatory parenthetical, not in the quoted prompt."
+    },
+    {
+      "item": "29330ef05d30bd83",
+      "rule": "google:word-list/177",
+      "file": "Content/files/access-webdav-accessing-files-using-curl.htm",
+      "block": "/html/body/h1[1]",
+      "start": 22,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's heading uses 'cURL', which the rule says to write as 'curl'."
+    },
+    {
+      "item": "2949b9e5c21ecbde",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[13]/li[1]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The tool description refers to the reader's own conversations, so it could address the reader as 'you'."
+    },
+    {
+      "item": "29670ab85f34115d",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/blockquote[2]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "297cc0b4d1ec6b12",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-accessing-external-storage.htm",
+      "block": "/html/body/ul[1]/li[3]/p[1]",
+      "start": 3,
+      "end": 5,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's list item has a spaced em dash."
+    },
+    {
+      "item": "2b353fe7f3dc9109",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[4]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' starts a procedure step written by the team."
+    },
+    {
+      "item": "2bfceef9e7a690a1",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/h3[1]",
+      "start": 32,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly closing quotation mark appears in the team's own heading."
+    }
+  ]
+}

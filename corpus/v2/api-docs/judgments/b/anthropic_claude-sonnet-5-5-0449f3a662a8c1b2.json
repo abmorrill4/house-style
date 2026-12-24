@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7432,
+    "output": 1003,
+    "usd": 0.024894
+  },
+  "answers": [
+    {
+      "item": "77376960b10f5027",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/server-and-organizations/delete-realm-export.htm",
+      "block": "/html/body/p[3]",
+      "start": 49,
+      "end": 53,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's own prose uses 'i.e.' in a parenthetical, which the rule says to replace with 'that is'."
+    },
+    {
+      "item": "785389bc71ce36f6",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[22]/li[2]",
+      "start": 42,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user objects' is about a data object type, not addressing the reader; though pattern lookahead doesn't exclude 'objects', the sense is not the reader."
+    },
+    {
+      "item": "7909bf00e581156c",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 131,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should be 'for example,'."
+    },
+    {
+      "item": "799fdb3667fea4ae",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[16]/td[3]",
+      "start": 226,
+      "end": 234,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party account holder, not the reader being addressed."
+    },
+    {
+      "item": "79ba8072ec0aa9b0",
+      "rule": "google:dashes/7",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[19]",
+      "start": 119,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced double hyphen between words is flagged as a dash style violation; should be an em dash without spaces."
+    },
+    {
+      "item": "79e8c53aa74da0f3",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[5]",
+      "start": 42,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' in the team's own table prose should be 'that is'."
+    },
+    {
+      "item": "7a1a3c28903cdd84",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[10]",
+      "start": 218,
+      "end": 226,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is a third-party in API behavior description, not the reader."
+    },
+    {
+      "item": "7a6cce0bee95250a",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/export-realm.htm",
+      "block": "/html/body/p[5]",
+      "start": 265,
+      "end": 273,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user who requested it' refers to a third party, not the reader being addressed."
+    },
+    {
+      "item": "7ab9872e813c80a2",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler that can be deleted."
+    },
+    {
+      "item": "7aee81c83bda5ebb",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[20]/li[1]",
+      "start": 108,
+      "end": 116,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' here is a specific third-party user whose key is regenerated, not the reader."
+    },
+    {
+      "item": "7b4c37426be97452",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 234,
+      "end": 242,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's prose should be 'Before'."
+    },
+    {
+      "item": "7b8e98628144e930",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[55]/li[1]",
+      "start": 51,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user who deletes the message' is a third party, not the reader."
+    },
+    {
+      "item": "7b91e1836c7bc5a3",
+      "rule": "google:periods/22",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 346,
+      "end": 347,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text is a sentence start after a period and a single space; the pattern matched spaces but there's only one space, so no double-space violation."
+    },
+    {
+      "item": "7bfeeb2c864a77ed",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/invites/get-invites.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler to delete."
+    },
+    {
+      "item": "7c786de0941bfc55",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/invites/revoke-invite-link.htm",
+      "block": "/html/body/p[4]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's prose should be 'Before'."
+    },
+    {
+      "item": "7cec268c98caf8be",
+      "rule": "company:claims/2",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/p[3]",
+      "start": 181,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'guaranteed' here is a technical statement about a timeout value, not a promise about timelines, pricing or availability."
+    },
+    {
+      "item": "7dd97c629e54ef68",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/users/update-user-group.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Sentence-initial 'Note that' is filler to delete."
+    },
+    {
+      "item": "7e49886c363a9fa6",
+      "rule": "google:word-list/676",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[9]/li[1]",
+      "start": 225,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'tarball' is the team's own prose word, not a literal; the word list requires 'tar file'."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6863,
+    "output": 1746,
+    "usd": 0.062372
+  },
+  "answers": [
+    {
+      "item": "3c5036419e072f08",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[225]/li[2]",
+      "start": 171,
+      "end": 174,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the team's own changelog prose, and 'via' here can be rewritten as 'in the'."
+    },
+    {
+      "item": "3c67be2ee50974db",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[1]",
+      "start": 158,
+      "end": 161,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the team's own wording, and 'accessible only via groups' can be rewritten as 'through groups'."
+    },
+    {
+      "item": "3cab7e5206645f34",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the team's own sentence."
+    },
+    {
+      "item": "3dc842df2bfaa4b3",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/users/set-typing-status.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 85,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose, where 'for example' fits."
+    },
+    {
+      "item": "3df980ea93eec384",
+      "rule": "google:word-list/377",
+      "file": "Content/reference/messages/get-message-history.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 24,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's own description, where 'that is' fits."
+    },
+    {
+      "item": "3f133c99534d6c3d",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/ul[2]/li[1]",
+      "start": 47,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own instruction to clients."
+    },
+    {
+      "item": "3f80ac051c6fea4d",
+      "rule": "google:word-list/244",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[10]",
+      "start": 28,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose and should be 'for example'."
+    },
+    {
+      "item": "4009f4a1cc38fa44",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/users/remove-attachment.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the team's own sentence."
+    },
+    {
+      "item": "40c9d4412bf22f33",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/topic-wildcard-mention-not-allowed.htm",
+      "block": "/html/body/p[2]",
+      "start": 124,
+      "end": 132,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the acting account in an API error, a third party distinct from the developer reading the doc, so it is not the reader to address as you."
+    },
+    {
+      "item": "4161e020fbdb9ba3",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/install-client-bindings.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h1 directly, skipping two heading levels."
+    },
+    {
+      "item": "41caf824c3f60176",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[18]/td[5]",
+      "start": 52,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account whose settings are being changed, a third party in the API reference rather than the reader."
+    },
+    {
+      "item": "41ef469e18352e44",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[14]",
+      "start": 199,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is an end user editing in a client UI, a third party distinct from the developer reader."
+    },
+    {
+      "item": "41f0977b7b94539a",
+      "rule": "project:glossaryterms",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 213,
+      "end": 217,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'rest' means 'the remainder' here, not the REST glossary term."
+    },
+    {
+      "item": "426494e4b7067498",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows an h2, skipping a heading level."
+    },
+    {
+      "item": "42b92d232d4877be",
+      "rule": "google:periods/21",
+      "file": "Content/errors/realm-deactivated.htm",
+      "block": "/html/body/h3[1]",
+      "start": 248,
+      "end": 249,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The period ends body text merged into the block; the heading 'Realm deactivated' itself has no period."
+    },
+    {
+      "item": "42cd0b2a5be498fb",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 694,
+      "end": 702,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the acting end user, a third party; the passage itself says clients present the error to the user."
+    },
+    {
+      "item": "4306c5647cf8d6e6",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/invites/create-invite-link.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[5]",
+      "start": 125,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via this invitation' is the team's own wording and can be rewritten as 'through this invitation'."
+    },
+    {
+      "item": "43afe257e51d2121",
+      "rule": "company:plain-language/6",
+      "file": "Content/concepts/construct-a-narrow.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the team's own sentence."
+    }
+  ]
+}

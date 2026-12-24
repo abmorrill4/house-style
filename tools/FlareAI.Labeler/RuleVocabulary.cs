@@ -79,7 +79,8 @@ namespace FlareAI.Labeler
             if (rest == "*") return null;
             if (layer == "structure")
                 return Array.IndexOf(StructureRules, rest) >= 0 ? null : "unknown structure rule '" + rest + "'";
-            if (layer == "project" && (rest == "variables" || rest == "variables/*")) return null;
+            // generated project rules have a name and no row
+            if (layer == "project" && (rest == "variables" || rest == "variables/*" || rest == "glossaryterms")) return null;
             string page = rest.Split('/')[0];
             string tail = rest.Length > page.Length ? rest.Substring(page.Length + 1) : "";
             // Any other project rule is a row of the project's own StyleGuide pages (DigitalBanking's project:terminology/3).

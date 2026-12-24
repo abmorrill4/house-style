@@ -1,0 +1,132 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 4091,
+    "output": 1055,
+    "usd": 0.037464
+  },
+  "answers": [
+    {
+      "item": "f8bae2c77ef89a26",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[4]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 comes right after an h2, so a heading level is skipped."
+    },
+    {
+      "item": "f9665bfc25638530",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 62,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account whose email is being changed, not the developer reading the API docs, so rewording it as 'you' would be wrong."
+    },
+    {
+      "item": "f9abdad01d4c5d54",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[75]",
+      "start": 185,
+      "end": 188,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Recognized via the classes' is the team's own prose, so the rule against 'via' applies."
+    },
+    {
+      "item": "fa26bc6cdb42ea7b",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/get-read-receipts.htm",
+      "block": "/html/body/p[3]",
+      "start": 80,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via the API' in the team's prose matches the rule's own example."
+    },
+    {
+      "item": "faa82df8187b2cec",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 65,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filter(s)' is an authored parenthetical plural in descriptive link text."
+    },
+    {
+      "item": "fb68bc79af844fa7",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[3]",
+      "start": 78,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the user whose avatar this is, a data subject rather than the reader."
+    },
+    {
+      "item": "fb8ce533f041531f",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/install-client-bindings.htm",
+      "block": "/html/body/p[3]",
+      "start": 59,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Easily' is one of the listed filler words and it appears in the team's own prose."
+    },
+    {
+      "item": "fbab739117777d20",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/update-user-topic.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a capitalized 'Note that' used as filler."
+    },
+    {
+      "item": "fc258052aad271df",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/mobile/register-client-device.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' here is the kind of time-bound wording the rule targets."
+    },
+    {
+      "item": "fc7bb1b83c616075",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/check-messages-match-narrow.htm",
+      "block": "/html/body/p[3]",
+      "start": 25,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should become 'for example,'."
+    },
+    {
+      "item": "fe85660240caf781",
+      "rule": "google:pluralization/18",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[4]",
+      "start": 8,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'response(s)' in the heading is an authored parenthetical plural."
+    }
+  ]
+}

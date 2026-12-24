@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7646,
+    "output": 966,
+    "usd": 0.024952
+  },
+  "answers": [
+    {
+      "item": "f70bf845efffd0b2",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/h2[2]",
+      "start": 27,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The trailing period is part of a quoted regulatory section heading (CFR text), reproduced verbatim."
+    },
+    {
+      "item": "f71d888d70018ad1",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[1]",
+      "start": 649,
+      "end": 653,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'e.g.' is in NIST control text reproduced verbatim from an outside standard."
+    },
+    {
+      "item": "f78398e6105c3a6d",
+      "rule": "google:word-list/758",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 645,
+      "end": 649,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'wish' is in NIST SP 800-53 control text reproduced verbatim."
+    },
+    {
+      "item": "f7b2995391bb9a01",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h2[6]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Period in a CFR paragraph heading is reproduced regulatory text."
+    },
+    {
+      "item": "f7d2a8c259a24bb8",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-302-applicability.htm",
+      "block": "/html/body/p[2]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation within regulation text, reproduced verbatim."
+    },
+    {
+      "item": "f7d5522eb471a325",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[3]/p[1]",
+      "start": 180,
+      "end": 184,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'U.S.' is part of the citation '42 U.S.C.' in regulatory text, which is verbatim legal text."
+    },
+    {
+      "item": "f7dffd7e48caf357",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 64,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly quotes in verbatim regulatory definition text."
+    },
+    {
+      "item": "f859861abc620232",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[10]",
+      "start": 63,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Trailing period in CFR paragraph heading is verbatim regulatory text."
+    },
+    {
+      "item": "f85b4333fa87643a",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[2]",
+      "start": 300,
+      "end": 305,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in verbatim regulation text."
+    },
+    {
+      "item": "f87061848eee8e68",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/p[1]",
+      "start": 134,
+      "end": 139,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'shall' is in verbatim regulation text."
+    },
+    {
+      "item": "f887475fd3dea440",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[31]",
+      "start": 75,
+      "end": 76,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Trailing period in CFR heading is verbatim regulatory text."
+    },
+    {
+      "item": "f8986060135c6994",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[20]",
+      "start": 82,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation in regulation text."
+    },
+    {
+      "item": "f8aafd5fec2b0f5d",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[6]",
+      "start": 45,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Trailing period in CFR heading is verbatim regulatory text."
+    },
+    {
+      "item": "f8fc29b6e2ab34a3",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[25]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation in regulation text."
+    },
+    {
+      "item": "f92029af7638501a",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[20]",
+      "start": 110,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register source citation in regulation text."
+    },
+    {
+      "item": "f985e6dbdb79bd3c",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[33]/td[3]",
+      "start": 281,
+      "end": 289,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' appears in verbatim regulation text quoted in a table."
+    },
+    {
+      "item": "f9b163330504346e",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[38]",
+      "start": 175,
+      "end": 183,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' is in verbatim regulation text."
+    },
+    {
+      "item": "f9b3676f04f7edeb",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 157,
+      "end": 167,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'purpose(s)' is in verbatim NIST control text."
+    }
+  ]
+}

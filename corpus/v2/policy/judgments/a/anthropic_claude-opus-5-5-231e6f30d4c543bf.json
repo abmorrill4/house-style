@@ -1,0 +1,66 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 2562,
+    "output": 615,
+    "usd": 0.022548
+  },
+  "answers": [
+    {
+      "item": "ee961768fb25e2c7",
+      "rule": "google:word-list/189",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[31]/li[3]",
+      "start": 0,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'organizational' has nothing to do with 'data store'; the rule does not match this text."
+    },
+    {
+      "item": "f06e36d52ed099cd",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[1]/p[1]",
+      "start": 102,
+      "end": 103,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is inside a block quotation of the NIST AC-20 control text, reproduced verbatim."
+    },
+    {
+      "item": "f7cbc4a37fc9e11d",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[7]/p[1]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'The user' appears in the quoted NIST IA-5 control text, which is reproduced verbatim."
+    },
+    {
+      "item": "faaa1ef92a774275",
+      "rule": "google:numbers/33",
+      "file": "Content/audit/au-3-content-of-audit-records.htm",
+      "block": "/html/body/ul[2]/li[6]",
+      "start": 30,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'and associated' contains no number or 'percent', so the percentage rule does not apply."
+    },
+    {
+      "item": "fd9e0163cd17efa6",
+      "rule": "company:plain-language/7",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[7]",
+      "start": 190,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Add the vendor to the whitelist' is not part of the regulation text; it is the team's own appended instruction, so the inclusive-language rule applies."
+    }
+  ]
+}

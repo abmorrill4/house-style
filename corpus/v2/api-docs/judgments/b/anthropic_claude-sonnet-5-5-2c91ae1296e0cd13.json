@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6392,
+    "output": 1044,
+    "usd": 0.023224
+  },
+  "answers": [
+    {
+      "item": "a483447e2aa9f3e5",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of the sentence and can be deleted."
+    },
+    {
+      "item": "a4c9e8df2bb319b8",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[22]",
+      "start": 88,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule says to rewrite; 'is currently a deprecated alias' is the kind of wording it targets."
+    },
+    {
+      "item": "a592fb7989a7d995",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/bad-request.htm",
+      "block": "/html/body/h3[2]",
+      "start": 70,
+      "end": 78,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A heading and description say 'the user' where the reader is not meant; it's the team's own wording in API docs, matching the pattern."
+    },
+    {
+      "item": "a63312c03d09d030",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/p[15]",
+      "start": 88,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word the rule says to rewrite."
+    },
+    {
+      "item": "a73e22d65cfd7e9b",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 8,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party user in a setting description, not the reader."
+    },
+    {
+      "item": "a7429d634e30de41",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[156]/li[5]",
+      "start": 129,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' is in the word list to avoid and is the team's own wording."
+    },
+    {
+      "item": "a7aeb68fa3f8178d",
+      "rule": "google:inclusive-documentation/15",
+      "file": "Content/reference/messages/remove-reaction.htm",
+      "block": "/html/body/p[4]",
+      "start": 159,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'hover over' is used as an instruction to the reader and the rule says to use 'point to'."
+    },
+    {
+      "item": "a80ac9e4490262ca",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/mobile/register-push-device.htm",
+      "block": "/html/body/p[5]",
+      "start": 331,
+      "end": 339,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a third-party account owner, not the reader."
+    },
+    {
+      "item": "a9779d1524a64431",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/server-and-organizations/get-custom-profile-fields.htm",
+      "block": "/html/body/p[2]",
+      "start": 49,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's organization' refers to the person making the API call, who is the reader; it can be rewritten as 'your organization'."
+    },
+    {
+      "item": "a9ed31147e0223ba",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-user-group-members.htm",
+      "block": "/html/body/p[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user IDs' is a noun modifier meaning IDs of users, not addressing the reader; the lookahead excludes 'id' only after 'user', but here the sense is generic users, not the reader."
+    },
+    {
+      "item": "aa475234859f61f6",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[3]",
+      "start": 40,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a generic user whose ID is a key, not the reader."
+    },
+    {
+      "item": "aa5331399ffb62fc",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/mobile-notifications.htm",
+      "block": "/html/body/p[12]",
+      "start": 61,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' is the user who triggered the test and is a third person; the doc says 'A user can trigger', so it's not the reader."
+    },
+    {
+      "item": "acad4dc31d1b79e5",
+      "rule": "structure:LinkText",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 43,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'here' as link text doesn't say where the link goes."
+    },
+    {
+      "item": "ad4af77802e113d0",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[7]/td[5]",
+      "start": 189,
+      "end": 197,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'subscribe the user' refers to the person the bot subscribes, not the reader, who is addressed as 'you'."
+    },
+    {
+      "item": "aee0e8009354080b",
+      "rule": "google:periods/21",
+      "file": "Content/errors/bad-request.htm",
+      "block": "/html/body/h3[1]",
+      "start": 276,
+      "end": 277,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading ends with a period, which the rule says to delete."
+    },
+    {
+      "item": "aee6989e4abac93e",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[60]/td[5]",
+      "start": 78,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to the setting's owner, a third person, not the reader."
+    },
+    {
+      "item": "afde8db95e7fedf0",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[217]/li[1]",
+      "start": 183,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user groups' means groups of users, a generic term and not the reader."
+    },
+    {
+      "item": "b0153cb708ef5229",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[3]",
+      "start": 113,
+      "end": 121,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'the user' refers to a generic subscriber identified by the key, not the reader."
+    }
+  ]
+}

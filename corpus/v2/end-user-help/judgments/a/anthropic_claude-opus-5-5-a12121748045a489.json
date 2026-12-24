@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6524,
+    "output": 1583,
+    "usd": 0.057756
+  },
+  "answers": [
+    {
+      "item": "32f78678bc35842a",
+      "rule": "google:word-list/727",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/h2[2]",
+      "start": 11,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading is the team's own wording and uses 'via', which the rule says to rewrite."
+    },
+    {
+      "item": "3380a52f9540f0f7",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage.htm",
+      "block": "/html/body/p[1]",
+      "start": 164,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The closing em dash has a space before it, which breaks the closed-up em dash rule."
+    },
+    {
+      "item": "3395da1de5c93de8",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[50]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "33fa04897ee0965a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[2]",
+      "start": 8,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Properly' is the subjective, unclear wording the rule targets, here in the team's own note."
+    },
+    {
+      "item": "34d47db73ac92575",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[15]",
+      "start": 40,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's instructional text and should be 'click'."
+    },
+    {
+      "item": "35084da188817ac4",
+      "rule": "google:word-list/134",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses 'Click on', which the rule replaces with 'Click'."
+    },
+    {
+      "item": "360025d270067371",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[6]",
+      "start": 46,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own prose and should be 'for example,'."
+    },
+    {
+      "item": "360561feb05673c5",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/overview.htm",
+      "block": "/html/body/p[2]",
+      "start": 80,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Allows you to' is the team's own phrasing and should be 'lets you'."
+    },
+    {
+      "item": "368bbe8937a9d1e0",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "36d4e4176bcb2563",
+      "rule": "google:word-list/203",
+      "file": "Content/groupware/mail-calendar-integration.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 45,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Desired' is in the team's own step text and the rule says to rewrite it."
+    },
+    {
+      "item": "370f1e50f8916c74",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/deleted-file-management-how-the-deleted-files-app-manages-storage-space.htm",
+      "block": "/html/body/p[7]",
+      "start": 198,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'Currently' here describes whether storage space is needed at a given moment, not the time the documentation was written."
+    },
+    {
+      "item": "378b20d43c1b9ad6",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[21]",
+      "start": 284,
+      "end": 293,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' dates the documentation's statement about what the system supports."
+    },
+    {
+      "item": "37b87095fc5feb05",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[19]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "38389e80aea5145b",
+      "rule": "structure:HardCoded",
+      "file": "Content/desktop/commandline-options.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[3]/p[1]",
+      "start": 24,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "This is a placeholder syntax pattern for a command option value, not a real URL to make a variable."
+    },
+    {
+      "item": "38412dc28597346e",
+      "rule": "google:ui-elements/54",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[3]/li[4]/dl[1]/dd[1]/ul[1]/li[1]/p[1]",
+      "start": 5,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Toggle the microphone' is the team's own wording and could describe the action instead (turn the microphone on or off)."
+    },
+    {
+      "item": "38f0f79caf648763",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[6]",
+      "start": 73,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "3907caf9a5d24794",
+      "rule": "google:word-list/711",
+      "file": "Content/general/activity-notification-settings.htm",
+      "block": "/html/body/p[5]",
+      "start": 9,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Uncheck' in the team's instruction should be 'clear'."
+    },
+    {
+      "item": "393ec3fc5defc718",
+      "rule": "google:word-list/296",
+      "file": "Content/desktop/advanced-configuration-environment-variables.htm",
+      "block": "/html/body/table[4]/tbody[1]/tr[5]/td[3]/p[1]",
+      "start": 30,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'For example' is used without a following comma before the example, which is the usage the rule's example shows as wrong."
+    }
+  ]
+}

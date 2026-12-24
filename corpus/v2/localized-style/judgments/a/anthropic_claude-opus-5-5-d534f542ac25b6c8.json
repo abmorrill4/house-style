@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5944,
+    "output": 2048,
+    "usd": 0.064736
+  },
+  "answers": [
+    {
+      "item": "00c909b54dc9a482",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 19,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "In this SSO flow, 'the user' is a third party being described, not the reader being addressed."
+    },
+    {
+      "item": "0e20f0986a809586",
+      "rule": "project:terminology/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/p[4]",
+      "start": 31,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The text mentions the term other vendors use, so the spelling is deliberately reproduced."
+    },
+    {
+      "item": "0f123f5412cf888e",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/reset-a-password.htm",
+      "block": "/html/body/ol[2]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' names the account the administrator selects, not the reader."
+    },
+    {
+      "item": "0f76c1710006a523",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/add-a-user.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 6,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the person being added by the administrator, not the reader."
+    },
+    {
+      "item": "1079ad3fe27a7100",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/p[1]",
+      "start": 85,
+      "end": 93,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the third party whose sessions the reader ends."
+    },
+    {
+      "item": "232408f43ad6dc56",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the disabled account holder, not the reader."
+    },
+    {
+      "item": "249ca98adee81fc1",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[5]",
+      "start": 44,
+      "end": 52,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "In this SSO flow description, 'the user' is a third party, not the reader."
+    },
+    {
+      "item": "2793e1b47eae7697",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/p[4]",
+      "start": 62,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account an administrator disables, a third party."
+    },
+    {
+      "item": "33ffe854def386b2",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/directory-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 42,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the synchronized directory account, not the reader."
+    },
+    {
+      "item": "34a3c4df411752d4",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/p[4]",
+      "start": 77,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the third party whose sessions end, not the reader."
+    },
+    {
+      "item": "3776f3636bc285fa",
+      "rule": "company:plain-language/7",
+      "file": "Content/reference/ui-label-reference.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The table cell lists a product UI label, which must match the product."
+    },
+    {
+      "item": "3ae83c1c4026721f",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/ol[2]/li[2]",
+      "start": 7,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account selected in the list, not the reader."
+    },
+    {
+      "item": "446d610d4cbe2067",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/p[3]",
+      "start": 62,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the disabled third party, not the reader."
+    },
+    {
+      "item": "471fb877be236635",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This troubleshooting heading describes the reader's own problem, and the following text addresses the reader directly, so it should say you."
+    },
+    {
+      "item": "4e45951ec5ada4d1",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/roles-and-permissions.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account whose role the administrator changes."
+    },
+    {
+      "item": "5908b24aab5f4b05",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/roles-and-permissions.htm",
+      "block": "/html/body/p[3]",
+      "start": 38,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the third party whose role changed, not the reader."
+    },
+    {
+      "item": "7c4c0aba74de788e",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "In this SSO flow description, 'the user' is a third party, not the reader."
+    },
+    {
+      "item": "8151f0637d876cf5",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/p[3]",
+      "start": 37,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the disabled account holder, not the reader."
+    }
+  ]
+}

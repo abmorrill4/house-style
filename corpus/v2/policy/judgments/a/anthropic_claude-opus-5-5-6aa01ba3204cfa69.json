@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6698,
+    "output": 874,
+    "usd": 0.044272
+  },
+  "answers": [
+    {
+      "item": "702232d327588681",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[15]/li[1]",
+      "start": 24,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text reproduces NIST SP 800-53A assessment objects verbatim."
+    },
+    {
+      "item": "70316953970082a9",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[9]/p[3]",
+      "start": 4,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text."
+    },
+    {
+      "item": "708afcb1ad723a4f",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[7]",
+      "start": 48,
+      "end": 49,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulatory paragraph heading from 45 CFR."
+    },
+    {
+      "item": "70a943a0adfd366d",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[4]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces regulation text verbatim."
+    },
+    {
+      "item": "712e9a562661cd47",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/p[14]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Federal Register citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "716f62d8f6558880",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 141,
+      "end": 149,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objective text reproduced verbatim."
+    },
+    {
+      "item": "71ca5409d43ecb6f",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[14]",
+      "start": 313,
+      "end": 317,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "7235f745b8f5b968",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[5]",
+      "start": 334,
+      "end": 338,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "7241555d322a9219",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[14]",
+      "start": 279,
+      "end": 280,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "HIPAA regulation text reproduced verbatim."
+    },
+    {
+      "item": "72498eafef1233d6",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[10]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces regulation text verbatim."
+    },
+    {
+      "item": "7314717929978e99",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h2[12]",
+      "start": 51,
+      "end": 52,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces regulation text verbatim."
+    },
+    {
+      "item": "731e1a5a78fa98b7",
+      "rule": "google:word-list/244",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/p[1]",
+      "start": 307,
+      "end": 311,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "739544232ad7ece2",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[34]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objects reproduced verbatim."
+    },
+    {
+      "item": "73faf0b02ea09153",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[1]/p[1]",
+      "start": 315,
+      "end": 326,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory definition reproduced verbatim."
+    },
+    {
+      "item": "740ce71092f4f88e",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/p[1]",
+      "start": 76,
+      "end": 80,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion reproduced verbatim."
+    },
+    {
+      "item": "741197dc6bee9bc7",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[7]",
+      "start": 62,
+      "end": 73,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation text with defined term reproduced verbatim."
+    },
+    {
+      "item": "741418a080b17c80",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/dl[1]/dd[1]/p[1]",
+      "start": 124,
+      "end": 135,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory definition with defined term reproduced verbatim."
+    },
+    {
+      "item": "74266569a2d1f217",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[45]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objects reproduced verbatim."
+    }
+  ]
+}

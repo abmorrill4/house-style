@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5952,
+    "output": 1566,
+    "usd": 0.055128
+  },
+  "answers": [
+    {
+      "item": "ca6325df6c64ddd4",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "cde08b709f3a40d0",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/io-board-compatibility.htm",
+      "block": "/html/body/table[1]/thead[1]/tr[1]/th[1]",
+      "start": 0,
+      "end": 2,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO Board' here is the product term used for Lumora Compute Module IO Boards, not the generic I/O concept."
+    },
+    {
+      "item": "d10f8d49b11834a4",
+      "rule": "google:dashes/3",
+      "file": "Content/specifications/typical-power-requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 148,
+      "end": 150,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before and after it, so it is not closed up."
+    },
+    {
+      "item": "d1de3f9a9aa10943",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/p[18]",
+      "start": 84,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO board' refers to the Compute Module IO Board product, a product term."
+    },
+    {
+      "item": "d64bd49bb033a516",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[3]/li[3]/ul[1]/li[1]",
+      "start": 55,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module 5 IO Board' is a product name."
+    },
+    {
+      "item": "d939c71807c7fa4e",
+      "rule": "company:plain-language/6",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/p[12]",
+      "start": 57,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler that the rule says to delete."
+    },
+    {
+      "item": "d98ae1f007183c81",
+      "rule": "google:dates-times/33",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[1]",
+      "start": 6,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'9/10/11' is a list of GPIO pin numbers, not a date."
+    },
+    {
+      "item": "dd90e9a6e3449f2a",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/monitor-specifications.htm",
+      "block": "/html/body/p[15]",
+      "start": 10,
+      "end": 15,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'2 × 1.2 W' means two speakers at 1.2 W each, not a dimension."
+    },
+    {
+      "item": "e141965b900c7e51",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-two-cameras-to-the-io-board.htm",
+      "block": "/html/body/h1[1]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The heading refers to the IO board product, a product term."
+    },
+    {
+      "item": "e2c3ce59cf979536",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/p[3]",
+      "start": 21,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module 5 IO Board (CM5IO) Case' is a product name."
+    },
+    {
+      "item": "e4073fe38da803dc",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[1]",
+      "start": 0,
+      "end": 3,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'3×3' is a grid dimension written with × instead of a lowercase x."
+    },
+    {
+      "item": "e47e41083a56804b",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[16]/td[7]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "e622df55235ff53e",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[6]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module 4 IO board' is a product name."
+    },
+    {
+      "item": "e66caf5e7b0a7526",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "eba38f3c89f3c1ff",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/touch-display-specifications.htm",
+      "block": "/html/body/ul[4]/li[3]",
+      "start": 21,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "These outer dimensions use × with spaces instead of a lowercase x with no spaces."
+    },
+    {
+      "item": "ec9aa1fe3d39d18c",
+      "rule": "google:dashes/4",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[5]/li[1]",
+      "start": 45,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An en dash is used as a sentence break, which the rule disallows."
+    },
+    {
+      "item": "ede0cdcb4b2c9325",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/io-board-compatibility.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 2,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The heading refers to the IO Board product line, a product term."
+    },
+    {
+      "item": "ef6b79090759fe73",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/programming-jig-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 248,
+      "end": 250,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'IO board' refers to the Compute Module IO Board product, a product term."
+    }
+  ]
+}

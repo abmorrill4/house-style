@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6695,
+    "output": 950,
+    "usd": 0.02289
+  },
+  "answers": [
+    {
+      "item": "397f004f7badb2db",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[17]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so the rule requiring alt text applies."
+    },
+    {
+      "item": "39f0d48eaa63d45b",
+      "rule": "company:plain-language/9",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/p[6]",
+      "start": 44,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used where the reader could be addressed as 'you', matching the pattern and intent."
+    },
+    {
+      "item": "3a5a47b99d3b28b8",
+      "rule": "google:word-list/638",
+      "file": "Content/desktop/commandline-account-setup.htm",
+      "block": "/html/body/p[2]",
+      "start": 33,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb for signing in to the app, which the word list says to avoid."
+    },
+    {
+      "item": "3ac198a37ec76ff2",
+      "rule": "google:lists/36",
+      "file": "Content/files/external-storage-adding-your-own-external-storage.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 78,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "', etc.' ends a list of backend fields, matching the pattern the rule bans."
+    },
+    {
+      "item": "3b2b5fe3d71b3ac5",
+      "rule": "google:dashes/3",
+      "file": "Content/desktop/macosfileprovider-known-issues.htm",
+      "block": "/html/body/p[2]",
+      "start": 373,
+      "end": 375,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "3be80b850551da4a",
+      "rule": "structure:LinkText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[6]/li[1]/p[3]",
+      "start": 84,
+      "end": 94,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Learn more' does not say where the link goes, so the link-text rule applies."
+    },
+    {
+      "item": "3c3fc18955efc850",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 31,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is used before a UI item, which the rule says to replace with 'click'."
+    },
+    {
+      "item": "3cffa07f2bdd410a",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[19]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the alt text rule applies."
+    },
+    {
+      "item": "3de2c5aafa68036b",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/breakout-rooms.htm",
+      "block": "/html/body/p[3]",
+      "start": 83,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on the top-bar menu' is ordinary instruction text using the banned phrase."
+    },
+    {
+      "item": "3eb7f4da640b9d0c",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[12]",
+      "start": 77,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on the event' uses the banned phrase in the team's own wording."
+    },
+    {
+      "item": "3fbaa3fe170c1233",
+      "rule": "google:hyphens/33",
+      "file": "Content/desktop/advanced-configuration-command-line-options.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[3]/p[1]",
+      "start": 28,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The ' - ' is a command-line argument meaning standard output, a literal rather than a hyphen used in prose."
+    },
+    {
+      "item": "3fda46c421764fda",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[15]",
+      "start": 14,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used to describe the reader's actions, where 'you' is preferred under the rule."
+    },
+    {
+      "item": "400e12cb7dad1d10",
+      "rule": "google:word-list/377",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[7]/p[1]",
+      "start": 48,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in the team's own step text, which the word list says to replace with 'that is'."
+    },
+    {
+      "item": "41d5b8b51cef8de6",
+      "rule": "google:headings/32",
+      "file": "Content/talk/call-during-a-call.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "'During a call' does not start with an -ing verb, so the pattern's intent does not apply."
+    },
+    {
+      "item": "427f3c2da5cd33c3",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/p[6]",
+      "start": 55,
+      "end": 64,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is used in the team's own text, and the rule says to avoid it."
+    },
+    {
+      "item": "429c726f7c8d4f6d",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-compose-messages.htm",
+      "block": "/html/body/p[2]",
+      "start": 121,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the team's own instruction text."
+    },
+    {
+      "item": "42d04da4203e0f46",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 269,
+      "end": 270,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation mark ends a sentence in the team's own prose, so the rule applies."
+    },
+    {
+      "item": "43a47ecd742f4f8f",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[13]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, so the alt text rule applies."
+    }
+  ]
+}

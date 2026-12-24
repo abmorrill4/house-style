@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7112,
+    "output": 941,
+    "usd": 0.047268
+  },
+  "answers": [
+    {
+      "item": "7c7d7e77c24aa997",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[1]/dl[1]/dd[1]/p[1]",
+      "start": 261,
+      "end": 267,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim NIST SP 800-53A control assessment language."
+    },
+    {
+      "item": "7c8c97a5c6c67074",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[6]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7cb40529e2b38b16",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[7]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7cc99ce703b31edf",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/h2[1]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7cd0a4cc2d9228d4",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[14]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7dafacffe30871f8",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h2[2]",
+      "start": 58,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7dbe024e9884bc0d",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[44]/td[3]",
+      "start": 25,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Cell quotes § 160.404 regulation text verbatim."
+    },
+    {
+      "item": "7e683c63dc549d13",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[5]",
+      "start": 332,
+      "end": 338,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Discussion text is verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "7e690d7b2bd7eb66",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-28-protection-of-information-at-rest.htm",
+      "block": "/html/body/ul[16]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Assessment object text is verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "7e6e4b2195bf559b",
+      "rule": "google:word-list/435",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/p[2]",
+      "start": 83,
+      "end": 93,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Discussion text is verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "7e92cba175d4a056",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h5[3]",
+      "start": 15,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7eaa7603d7488110",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h2[2]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7ece3cebabd43eff",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[28]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Assessment object text is verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "7f02c69e59feb551",
+      "rule": "google:periods/21",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/h2[3]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7f2212f4fe48eea7",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[1]/p[1]",
+      "start": 38,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Assignment parameter text is verbatim from NIST SP 800-53A."
+    },
+    {
+      "item": "7f26cce23753a4a8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[1]",
+      "start": 23,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces HIPAA regulation text verbatim."
+    },
+    {
+      "item": "7f2b6d36ad20229e",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[2]",
+      "start": 97,
+      "end": 101,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Discussion text is verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "7f45e5d8c936c1b5",
+      "rule": "google:word-list/203",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[4]/dl[1]/dd[1]/p[1]",
+      "start": 239,
+      "end": 246,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Assessment objective text is verbatim from NIST SP 800-53A."
+    }
+  ]
+}

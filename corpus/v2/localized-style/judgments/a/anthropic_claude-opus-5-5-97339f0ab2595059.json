@@ -1,0 +1,198 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5826,
+    "output": 2025,
+    "usd": 0.063804
+  },
+  "answers": [
+    {
+      "item": "8abad420b4a6048c",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/directory-sync.htm",
+      "block": "/html/body/p[2]",
+      "start": 77,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user's name' refers to a person in the reader's own prose, which the rule targets."
+    },
+    {
+      "item": "8d335afc44430af9",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses 'the user' for a person, and the rule says to avoid that pattern."
+    },
+    {
+      "item": "8e7daf46043410ca",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-directory-sync.htm",
+      "block": "/html/body/p[4]",
+      "start": 44,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is the team's own prose about a person, which the rule covers."
+    },
+    {
+      "item": "9314e9b41d35785e",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 57,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user logs in' describes a person in the team's prose, which the rule covers."
+    },
+    {
+      "item": "aefb2608fc70e719",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/roles-and-permissions.htm",
+      "block": "/html/body/p[3]",
+      "start": 85,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user's sessions' refers to a person in the team's prose, which the rule covers."
+    },
+    {
+      "item": "afd11deb2d9f7b76",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/p[4]",
+      "start": 160,
+      "end": 168,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user's page' refers to a person, and the rule's pattern applies."
+    },
+    {
+      "item": "b94e4c077a8a65e6",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/p[4]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Delete the user' is the team's prose using the discouraged pattern."
+    },
+    {
+      "item": "cb0c9eb56800105c",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/disable-a-user.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Select the user' is the team's prose using the discouraged pattern."
+    },
+    {
+      "item": "db9eb06ddb0f5a77",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses 'the user' for a person, which the rule covers."
+    },
+    {
+      "item": "dc76b4460f19adca",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading uses 'the user' for a person, which the rule covers."
+    },
+    {
+      "item": "dcc291d61ccad349",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Select the user' is the team's prose using the discouraged pattern."
+    },
+    {
+      "item": "e3671c907395de62",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/end-sessions.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user must log in again' is the team's prose about a person."
+    },
+    {
+      "item": "ea251358d5ab6e3b",
+      "rule": "company:plain-language/9",
+      "file": "Content/troubleshooting/troubleshoot-log-in-problems.htm",
+      "block": "/html/body/p[2]",
+      "start": 44,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This closely matches the rule's own example, 'Ask the user to sign in'."
+    },
+    {
+      "item": "ebafdea8323967c3",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/api-tokens.htm",
+      "block": "/html/body/p[1]",
+      "start": 102,
+      "end": 110,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user who created it' can be rewritten to address the reader as you."
+    },
+    {
+      "item": "ecbc6bdf1d80079b",
+      "rule": "company:plain-language/9",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user opens an application' describes a person and can address the reader."
+    },
+    {
+      "item": "f13a45728a7b6df7",
+      "rule": "company:plain-language/9",
+      "file": "Content/admin/export-reports.htm",
+      "block": "/html/body/p[1]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user list' names a report or list, not a person, so the rule does not apply."
+    },
+    {
+      "item": "fdee99ee5922f2a4",
+      "rule": "company:plain-language/9",
+      "file": "Content/users/add-a-user.htm",
+      "block": "/html/body/p[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user receives a welcome message' is the team's prose using the discouraged pattern."
+    }
+  ]
+}

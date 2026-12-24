@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7700,
+    "output": 1280,
+    "usd": 0.0564
+  },
+  "answers": [
+    {
+      "item": "4a0fc5af073495bf",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[180]",
+      "start": 163,
+      "end": 170,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a CFR source citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "4a59f9337fb0c49f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[5]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4aaa5fe6ffc88472",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[2]",
+      "start": 41,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the official NIST SP 800-53 control enhancement title, reproduced verbatim."
+    },
+    {
+      "item": "4ac65a5d1b4db7c8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/h2[1]",
+      "start": 83,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4adfaa51e3cf1e9c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[13]",
+      "start": 96,
+      "end": 107,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is regulatory text quoted verbatim from 45 CFR 164.524."
+    },
+    {
+      "item": "4ae02425f706e215",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[8]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4b55c28f017f9f08",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[68]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a CFR source citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "4b5ae9d4abeb5d25",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[22]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4bca7e92f10dd036",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[70]",
+      "start": 31,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is regulatory text quoted verbatim from 45 CFR 164.502."
+    },
+    {
+      "item": "4c00e71a05984110",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 270,
+      "end": 281,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care clearinghouse' is a defined regulatory term in verbatim CFR text."
+    },
+    {
+      "item": "4c039090d41367fa",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[14]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4c12d75e10a47ee6",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 246,
+      "end": 253,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a CFR source citation reproduced verbatim from the regulation."
+    },
+    {
+      "item": "4c6b324ecc7bb563",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h2[7]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4c72508667051f38",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[7]",
+      "start": 53,
+      "end": 54,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, reproduced verbatim from the CFR."
+    },
+    {
+      "item": "4c88e2623d6b4b0c",
+      "rule": "google:word-list/727",
+      "file": "Content/acceptable-use/ac-8-system-use-notification.htm",
+      "block": "/html/body/p[1]",
+      "start": 178,
+      "end": 181,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the NIST SP 800-53 discussion text for AC-8, reproduced verbatim from the standard."
+    },
+    {
+      "item": "4cdfc356c7b7a7d2",
+      "rule": "google:word-list/155",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/ul[3]/li[3]",
+      "start": 25,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is NIST assessment procedure text, reproduced verbatim from the standard."
+    },
+    {
+      "item": "4d3df278dc7903e4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[12]",
+      "start": 149,
+      "end": 160,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'health care' is the regulatory definition text in 45 CFR 160.103, quoted verbatim."
+    },
+    {
+      "item": "4d57fc083aa24b58",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is NIST assessment procedure text, reproduced verbatim from the standard."
+    }
+  ]
+}

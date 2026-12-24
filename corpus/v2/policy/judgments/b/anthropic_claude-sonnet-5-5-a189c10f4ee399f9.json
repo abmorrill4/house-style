@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7273,
+    "output": 872,
+    "usd": 0.023266
+  },
+  "answers": [
+    {
+      "item": "ef8f7709b4fd13f4",
+      "rule": "google:word-list/631",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[26]",
+      "start": 145,
+      "end": 150,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim regulation (45 CFR 164.520), which the team cannot reword."
+    },
+    {
+      "item": "efa1bb3fba7e18fa",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[4]",
+      "start": 47,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period, which the rule says to delete; the heading is the team's structure, though regulatory text, it's a heading in the topic."
+    },
+    {
+      "item": "f008f79f10b8efc8",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 129,
+      "end": 130,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text with curly quotes; reproduced legal text."
+    },
+    {
+      "item": "f0295c95e271bb37",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 324,
+      "end": 335,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition text."
+    },
+    {
+      "item": "f03e155e4a418cfd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[2]",
+      "start": 40,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "f0521721936a4014",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[26]",
+      "start": 57,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "f09eaf5eded65232",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[10]",
+      "start": 180,
+      "end": 191,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text; 'organized health care arrangement' is also a defined term."
+    },
+    {
+      "item": "f0c332d5dd307365",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[10]",
+      "start": 17,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period that the rule says to remove."
+    },
+    {
+      "item": "f0d756e81d299fe6",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[11]/li[6]",
+      "start": 30,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Control text from NIST SP 800-53 is a verbatim standard; not the team's wording."
+    },
+    {
+      "item": "f0dd96aa74d3c79c",
+      "rule": "google:translation/49",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[9]",
+      "start": 329,
+      "end": 337,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text from a standard."
+    },
+    {
+      "item": "f11eed24d335de71",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[37]",
+      "start": 88,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "f172af023f1a26c4",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/dl[1]/dd[6]/p[1]",
+      "start": 524,
+      "end": 535,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "f190fb80ff9c2fc2",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h4[1]",
+      "start": 10,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends in a period, which the rule says to delete."
+    },
+    {
+      "item": "f1af7421a17d4c1a",
+      "rule": "google:word-list/244",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[9]",
+      "start": 863,
+      "end": 867,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text."
+    },
+    {
+      "item": "f1bb851a17b2bccf",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/h1[1]",
+      "start": 67,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the official regulation section title verbatim."
+    },
+    {
+      "item": "f1c8612be2fa3dfa",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/h2[1]",
+      "start": 24,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period; rule applies."
+    },
+    {
+      "item": "f22f10ad912d5c6b",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[11]",
+      "start": 66,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition with curly quotes."
+    },
+    {
+      "item": "f2774feace4d3c9a",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/h3[1]",
+      "start": 16,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Heading ends with a period; rule applies."
+    }
+  ]
+}

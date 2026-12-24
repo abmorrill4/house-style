@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6417,
+    "output": 2059,
+    "usd": 0.066848
+  },
+  "answers": [
+    {
+      "item": "a5debc8d3bd7f72d",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/programming-jig-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[2]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's dimension text uses a spaced multiplication sign, which the rule replaces with a closed-up lowercase x."
+    },
+    {
+      "item": "a81a016b3c772148",
+      "rule": "google:dashes/3",
+      "file": "Content/specifications/typical-power-requirements.htm",
+      "block": "/html/body/p[3]",
+      "start": 211,
+      "end": 213,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, and the rule requires em dashes to be closed up."
+    },
+    {
+      "item": "a8d7a7265909239f",
+      "rule": "google:word-list/39",
+      "file": "Content/power-on/power-button.htm",
+      "block": "/html/body/p[11]",
+      "start": 93,
+      "end": 106,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is the team's own wording and should be 'lets you'."
+    },
+    {
+      "item": "aa5b056af909aa4c",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/io-board-compatibility.htm",
+      "block": "/html/body/p[1]",
+      "start": 108,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module IO Boards' names the product line, so it must match the product name."
+    },
+    {
+      "item": "aaaf246d4ba39f0a",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[12]",
+      "start": 87,
+      "end": 89,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Lumora Compute Module 4 IO Board' is a specific product name."
+    },
+    {
+      "item": "aed977f7659d1998",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/programming-jig-specifications.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 140,
+      "end": 142,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'carrier (IO) board' is a generic use of IO, which should be I/O."
+    },
+    {
+      "item": "b0efd09795061ee1",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/camera-i2c-and-gpio-pin-mapping.htm",
+      "block": "/html/body/p[5]",
+      "start": 8,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'CM4 IO board' is used generically, and the next paragraph writes 'I/O boards' for the same kind of board."
+    },
+    {
+      "item": "b277b76f101eba13",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[15]/td[7]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'Link' does not say where the link goes."
+    },
+    {
+      "item": "b335247dcb310cbb",
+      "rule": "google:abbreviations/25",
+      "file": "Content/specifications/recommended-camera-lenses.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "M.O.D. is an abbreviation written with periods in the team's own table text."
+    },
+    {
+      "item": "b39a1058755c3843",
+      "rule": "google:procedures/41",
+      "file": "Content/cabling/connect-two-cameras-to-the-io-board.htm",
+      "block": "/html/body/ol[1]/li[10]/p[1]",
+      "start": 0,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses the 'Run the following command' phrasing that the rule targets."
+    },
+    {
+      "item": "bc824c4fa8e3ec9e",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-introduction.htm",
+      "block": "/html/body/p[2]",
+      "start": 208,
+      "end": 210,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module IO Board' here refers to the named product (CMIO)."
+    },
+    {
+      "item": "c29470a6adb0a16e",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/p[2]",
+      "start": 84,
+      "end": 86,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'an IO Board' is a generic reference to any I/O board, not a product name."
+    },
+    {
+      "item": "c3d6408ff36d0047",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/p[5]",
+      "start": 225,
+      "end": 234,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's dimension text uses a spaced multiplication sign instead of a closed-up lowercase x."
+    },
+    {
+      "item": "c56af20f32d7e7ac",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/ol[1]/li[2]/ul[1]/li[5]",
+      "start": 126,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the logo on the IO board' is a generic use of IO."
+    },
+    {
+      "item": "c5e4544122d4558c",
+      "rule": "google:numbers/50",
+      "file": "Content/specifications/camera-hardware-specifications.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[6]",
+      "start": 0,
+      "end": 7,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The team's dimension text uses a spaced multiplication sign instead of a closed-up lowercase x."
+    },
+    {
+      "item": "c6d715d05a7e2c53",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-4-io-board.htm",
+      "block": "/html/body/h1[1]",
+      "start": 17,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The heading names the product 'Compute Module 4 IO Board'."
+    },
+    {
+      "item": "c73ce5a18c73bedc",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/maintenance/touch-display-2-troubleshooting.htm",
+      "block": "/html/body/ul[1]/li[2]",
+      "start": 47,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'seated properly' is the kind of subjective wording the rule targets."
+    },
+    {
+      "item": "ca2617daf09a61cd",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-one-camera-to-the-io-board.htm",
+      "block": "/html/body/h1[1]",
+      "start": 26,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the IO board' in this heading is a generic use of IO."
+    }
+  ]
+}

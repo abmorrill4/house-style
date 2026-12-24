@@ -1,0 +1,132 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 4091,
+    "output": 641,
+    "usd": 0.014592
+  },
+  "answers": [
+    {
+      "item": "f8bae2c77ef89a26",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[4]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 'Example response(s)' follows an h2, skipping h3, so the heading level jump breaks the rule."
+    },
+    {
+      "item": "f9665bfc25638530",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[5]",
+      "start": 62,
+      "end": 70,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's email address' is the team's own descriptive wording about a third party and matches the avoided pattern, so the rule applies."
+    },
+    {
+      "item": "f9abdad01d4c5d54",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[75]",
+      "start": 185,
+      "end": 188,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'recognized via the classes' is the team's own prose using 'via', which the rule says to rewrite."
+    },
+    {
+      "item": "fa26bc6cdb42ea7b",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/get-read-receipts.htm",
+      "block": "/html/body/p[3]",
+      "start": 80,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'marked the message as read via the API' is the team's own prose using 'via'."
+    },
+    {
+      "item": "faa82df8187b2cec",
+      "rule": "google:pluralization/18",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 65,
+      "end": 74,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filter(s)' is plural-in-parentheses in the team's own description, matching the rule, though it is link text."
+    },
+    {
+      "item": "fb68bc79af844fa7",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-own-user.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[3]",
+      "start": 78,
+      "end": 86,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's avatar' refers to a third-party user in the team's own prose and matches the avoided pattern."
+    },
+    {
+      "item": "fb8ce533f041531f",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/install-client-bindings.htm",
+      "block": "/html/body/p[3]",
+      "start": 59,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in the team's own prose and the rule says to delete it."
+    },
+    {
+      "item": "fbab739117777d20",
+      "rule": "company:plain-language/6",
+      "file": "Content/reference/channels/update-user-topic.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 66,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Note that' is filler at the start of a sentence and the rule says to delete it."
+    },
+    {
+      "item": "fc258052aad271df",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/mobile/register-client-device.htm",
+      "block": "/html/body/p[3]",
+      "start": 17,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' is a time-relative word in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "fc7bb1b83c616075",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/messages/check-messages-match-narrow.htm",
+      "block": "/html/body/p[3]",
+      "start": 25,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is in the team's own prose and the rule says to use 'for example,'."
+    },
+    {
+      "item": "fe85660240caf781",
+      "rule": "google:pluralization/18",
+      "file": "Content/getting-started/send-your-first-message.htm",
+      "block": "/html/body/h4[4]",
+      "start": 8,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'response(s)' in the heading matches the plural-in-parentheses pattern in the team's own heading text."
+    }
+  ]
+}

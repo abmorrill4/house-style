@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6751,
+    "output": 1007,
+    "usd": 0.023572
+  },
+  "answers": [
+    {
+      "item": "6d6c0a0cb450b4d3",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[1]/p[1]",
+      "start": 328,
+      "end": 329,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Curly apostrophe in quoted NIST/DoD control text reproduced verbatim from an outside standard."
+    },
+    {
+      "item": "6d9f6bf65f936840",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[37]",
+      "start": 54,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text of 45 CFR 164.508 reproduced verbatim, so 'person(s)' is not the team's wording."
+    },
+    {
+      "item": "6da6b1917203be9b",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[2]",
+      "start": 315,
+      "end": 320,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.404 uses 'shall' as legal wording."
+    },
+    {
+      "item": "6dca1c43f87e93bd",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[23]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Assessment text from NIST SP 800-53A reproduced verbatim from the standard."
+    },
+    {
+      "item": "6dff35d33a17fd0c",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[8]",
+      "start": 70,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Quoting the regulatory defined term 'health care operations' from the HIPAA rule text."
+    },
+    {
+      "item": "6e168b67d874a2b6",
+      "rule": "google:word-list/727",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 576,
+      "end": 579,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control discussion text reproduced verbatim from the standard."
+    },
+    {
+      "item": "6e1ad2c7b1947dca",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[13]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objects text reproduced verbatim from the standard."
+    },
+    {
+      "item": "6e2a9fd02ac15b81",
+      "rule": "google:word-list/631",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[145]",
+      "start": 70,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text using 'shall'."
+    },
+    {
+      "item": "6e318092ff1e9daa",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[98]",
+      "start": 160,
+      "end": 171,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory text, including the defined term 'covered health care provider'."
+    },
+    {
+      "item": "6ebc68a80b619b86",
+      "rule": "google:word-list/347",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[6]/td[3]",
+      "start": 2,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory text, 'health care clearinghouse' is a regulatory defined term."
+    },
+    {
+      "item": "6edaa7fed4423f15",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h2[4]",
+      "start": 76,
+      "end": 77,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is the verbatim regulation heading with its original period."
+    },
+    {
+      "item": "6ef33bf1255db76c",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[4]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim regulation text, with the period part of the original."
+    },
+    {
+      "item": "6efa192fc932b93b",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/dl[3]/dd[1]/p[1]",
+      "start": 89,
+      "end": 95,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control text with an organization-defined assignment, reproduced verbatim."
+    },
+    {
+      "item": "6f60fadc7af9aef0",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[25]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation heading with its original period."
+    },
+    {
+      "item": "6f720cf823e3aa17",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[9]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation heading with its original period."
+    },
+    {
+      "item": "6f80796cd2286d45",
+      "rule": "google:slashes/8",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/ul[24]/li[2]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment text reproduced verbatim from the standard."
+    },
+    {
+      "item": "6f9b85a0a73f8678",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/ul[17]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST assessment objects text reproduced verbatim from the standard."
+    },
+    {
+      "item": "6ffc475e1aed89fc",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h3[2]",
+      "start": 113,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation heading with its original period."
+    }
+  ]
+}

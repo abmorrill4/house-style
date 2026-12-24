@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7006,
+    "output": 1477,
+    "usd": 0.057564
+  },
+  "answers": [
+    {
+      "item": "d94431affe0ee255",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[11]",
+      "start": 411,
+      "end": 419,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'the user' is a third party, the message author, not the reader, so 'you' cannot replace it."
+    },
+    {
+      "item": "d9448cb66143513f",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[49]/td[5]",
+      "start": 26,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the account whose setting this parameter controls, not the developer reading the API reference."
+    },
+    {
+      "item": "d97835fa26b734f1",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[10]/td[5]",
+      "start": 68,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' is the time-bound wording the timeless documentation rule targets."
+    },
+    {
+      "item": "d9827fe764254e11",
+      "rule": "project:glossaryterms",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[149]/li[1]",
+      "start": 188,
+      "end": 192,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "Here 'rest' means 'remainder', not the REST architectural term."
+    },
+    {
+      "item": "da966910199291e4",
+      "rule": "company:plain-language/2",
+      "file": "Content/errors/error-handling.htm",
+      "block": "/html/body/p[5]",
+      "start": 188,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can be shortened to 'to' in the team's own prose."
+    },
+    {
+      "item": "daa6f9b16cffabee",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/messages/report-message.htm",
+      "block": "/html/body/p[9]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in a changelog note can be replaced with 'Before'."
+    },
+    {
+      "item": "ddf9a3ff8cb18a5c",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/send-message.htm",
+      "block": "/html/body/p[9]",
+      "start": 158,
+      "end": 166,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the person sending the message, a third party rather than the reader."
+    },
+    {
+      "item": "deb9350130d6b1e1",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/concepts/urls-and-ids.htm",
+      "block": "/html/body/p[1]",
+      "start": 25,
+      "end": 33,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Properly' is subjective wording the rule lists."
+    },
+    {
+      "item": "dfa00d55191caa77",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/p[8]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' can be replaced with 'Before' in the team's own changelog prose."
+    },
+    {
+      "item": "e08651943b5814c4",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/update-subscription-property.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 26,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the subscribed account described by the data, not the reader."
+    },
+    {
+      "item": "e0caf0fe2d22dc6a",
+      "rule": "google:word-list/727",
+      "file": "Content/concepts/real-time-events.htm",
+      "block": "/html/body/p[1]",
+      "start": 236,
+      "end": 239,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' appears in the team's own prose, which the word-list rule covers."
+    },
+    {
+      "item": "e1690942a5ac4bfb",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' can be replaced with 'Before' in the team's own changelog prose."
+    },
+    {
+      "item": "e184f00a894847b6",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/channels/subscribe.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[24]/td[5]",
+      "start": 41,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' in a parameter description can be rewritten."
+    },
+    {
+      "item": "e215bb8fbcd91eef",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/outgoing-webhook-payload.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[2]",
+      "start": 6,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the message sender referenced in the payload, not the reader."
+    },
+    {
+      "item": "e27050e17fe31bd3",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/group-setting-values.htm",
+      "block": "/html/body/p[17]",
+      "start": 140,
+      "end": 151,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' can be shortened to 'To'."
+    },
+    {
+      "item": "e2fcc8f0d0e89ec6",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/unsubscribe.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[1]/td[3]",
+      "start": 37,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is the acting account in the API response, not the reader."
+    },
+    {
+      "item": "e47efd4c9e7f71b1",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' can be replaced with 'Before' in the team's own changelog prose."
+    },
+    {
+      "item": "e4ef8c39f2a5e805",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/update-stream.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[5]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'The user' is a subscribing account whose setting may be overridden, not the reader."
+    }
+  ]
+}

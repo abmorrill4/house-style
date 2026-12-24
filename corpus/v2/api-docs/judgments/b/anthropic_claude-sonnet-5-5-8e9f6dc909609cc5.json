@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7252,
+    "output": 1007,
+    "usd": 0.024574
+  },
+  "answers": [
+    {
+      "item": "9926392c9a84720c",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/messages/delete-message.htm",
+      "block": "/html/body/p[4]",
+      "start": 187,
+      "end": 195,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own prose refers to the reader-type user in third person; rule applies."
+    },
+    {
+      "item": "9a2afca5c8c770ed",
+      "rule": "company:plain-language/3",
+      "file": "Content/reference/server-and-organizations/delete-realm-export.htm",
+      "block": "/html/body/p[5]",
+      "start": 9,
+      "end": 17,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' in the team's own changelog prose should be 'before'."
+    },
+    {
+      "item": "9a5be8c21e027f7e",
+      "rule": "company:plain-language/9",
+      "file": "Content/errors/move-messages-time-limit-exceeded.htm",
+      "block": "/html/body/p[2]",
+      "start": 1324,
+      "end": 1332,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' here is the end user of a client app, not the reader; but the rule pattern flags it as written, and the prose is the team's own wording."
+    },
+    {
+      "item": "9b3491f8c5ca9ca5",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/ul[12]/li[1]",
+      "start": 225,
+      "end": 233,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user presence data' is a possessive-like usage describing data, team's own wording; rule matches."
+    },
+    {
+      "item": "9b78f3cde2218337",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[5]",
+      "start": 121,
+      "end": 129,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own description text uses 'the user' third person; rule applies."
+    },
+    {
+      "item": "9b95d966af3dc567",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/roles-and-permissions.htm",
+      "block": "/html/body/ul[8]/li[1]",
+      "start": 28,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Own prose says 'the user' for a third party; rule applies as written."
+    },
+    {
+      "item": "9ba97273ea0216f5",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[8]/td[5]",
+      "start": 125,
+      "end": 128,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in the team's own parameter description; rule says avoid."
+    },
+    {
+      "item": "9c660a7913cc5568",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 271,
+      "end": 279,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Text is 'the user's' possessive in own changelog wording; pattern matches and rule applies."
+    },
+    {
+      "item": "9d279667c3500714",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/channels/get-streams.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[5]/td[5]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own wording 'The user must have...' matches rule."
+    },
+    {
+      "item": "9d3b16402dc7c5a9",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[223]/li[2]",
+      "start": 73,
+      "end": 81,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Own wording 'the user' in changelog; rule applies."
+    },
+    {
+      "item": "9db98ded1a5862bd",
+      "rule": "project:variables",
+      "file": "Content/reference/messages/get-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 115,
+      "end": 125,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name in running prose should be the variable per the rule."
+    },
+    {
+      "item": "9dea278d11b81ba4",
+      "rule": "google:word-list/727",
+      "file": "Content/reference/messages/render-message.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[5]",
+      "start": 246,
+      "end": 249,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via' in own description prose; rule applies."
+    },
+    {
+      "item": "9e97afaac16ee852",
+      "rule": "google:dashes/7",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[33]",
+      "start": 475,
+      "end": 479,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced double hyphen between words matches the rule's dash pattern in prose."
+    },
+    {
+      "item": "9ee03f85eca0339d",
+      "rule": "google:pluralization/18",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/p[2]",
+      "start": 358,
+      "end": 369,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'endpoint(s)' is a parenthesized plural in own prose, as the rule targets."
+    },
+    {
+      "item": "9f0c2f1d26a3870b",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/getting-started/api-keys.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "h4 directly follows h2, skipping h3."
+    },
+    {
+      "item": "9f9d4564440f9888",
+      "rule": "company:plain-language/9",
+      "file": "Content/reference/users/get-user-groups.htm",
+      "block": "/html/body/p[2]",
+      "start": 15,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user groups' is a typo-like possessive but still own prose matching the pattern; the rule's lookahead excludes 'group' only when it follows directly, here 'user' is followed by 'groups' so lookahead is not excluded... wait the text is 'the user groups', and 'group\\b' fails with 'groups', so flag applies."
+    },
+    {
+      "item": "a40fdf5553c00ae3",
+      "rule": "google:word-list/39",
+      "file": "Content/reference/real-time-events/get-events.htm",
+      "block": "/html/body/p[2]",
+      "start": 14,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'allows you to' is own prose; rule says use 'lets you'."
+    },
+    {
+      "item": "a473e1b2684c2d7d",
+      "rule": "company:plain-language/5",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/p[1]",
+      "start": 77,
+      "end": 83,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'easily' is filler in own prose, though here it modifies 'interacting' meaningfully; rule still lists it for deletion."
+    }
+  ]
+}

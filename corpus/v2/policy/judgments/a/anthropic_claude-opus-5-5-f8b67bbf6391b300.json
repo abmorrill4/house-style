@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7422,
+    "output": 1249,
+    "usd": 0.054668
+  },
+  "answers": [
+    {
+      "item": "326dc0fe54dec1aa",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/p[3]",
+      "start": 59,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from 45 CFR § 164.406 and cannot be reworded."
+    },
+    {
+      "item": "32b9f2ee44cca882",
+      "rule": "google:word-list/631",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[19]",
+      "start": 184,
+      "end": 189,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text from § 164.502."
+    },
+    {
+      "item": "330e2e1a6c3f09b6",
+      "rule": "google:word-list/727",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[1]/p[3]",
+      "start": 335,
+      "end": 338,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim definition from 45 CFR § 160.103."
+    },
+    {
+      "item": "3314044a58f43780",
+      "rule": "company:plain-language/1",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[2]",
+      "start": 1202,
+      "end": 1211,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST SP 800-53 control discussion text."
+    },
+    {
+      "item": "336bbca59a134bc7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[9]",
+      "start": 32,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR paragraph heading reproduced verbatim, period included."
+    },
+    {
+      "item": "33bd637ddd83f2bd",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[4]/p[2]",
+      "start": 32,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim regulatory definition using the legal term 'health care'."
+    },
+    {
+      "item": "33e0066ace4d1bd6",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[6]/dd[1]/p[2]",
+      "start": 80,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim text from 45 CFR § 160.103."
+    },
+    {
+      "item": "3461e1ba0735c5f7",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[51]/li[6]",
+      "start": 30,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST assessment object text."
+    },
+    {
+      "item": "346ba1f6c053cccb",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[112]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation in the regulation."
+    },
+    {
+      "item": "3470294c2e4d7929",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h2[5]",
+      "start": 48,
+      "end": 49,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR paragraph heading reproduced verbatim."
+    },
+    {
+      "item": "348d82e67be2eac1",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[31]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST SP 800-53A assessment object text."
+    },
+    {
+      "item": "348f91829863af4f",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-412-law-enforcement-delay.htm",
+      "block": "/html/body/p[1]",
+      "start": 262,
+      "end": 267,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from § 164.412."
+    },
+    {
+      "item": "34fd7800e83356e1",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h2[5]",
+      "start": 65,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR paragraph heading reproduced verbatim."
+    },
+    {
+      "item": "35536fc38195eb62",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[24]",
+      "start": 215,
+      "end": 223,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text from § 164.510."
+    },
+    {
+      "item": "3601e4771696e3e8",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 130,
+      "end": 141,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim regulatory text using defined legal terms."
+    },
+    {
+      "item": "367d0d8a2a9951b4",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[95]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation."
+    },
+    {
+      "item": "36824ed3de84c502",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h2[6]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR paragraph heading reproduced verbatim."
+    },
+    {
+      "item": "36cfd53bb7f268ef",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h3[4]",
+      "start": 83,
+      "end": 84,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a CFR paragraph heading reproduced verbatim."
+    }
+  ]
+}

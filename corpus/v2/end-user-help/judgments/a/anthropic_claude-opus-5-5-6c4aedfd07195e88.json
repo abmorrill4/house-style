@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6446,
+    "output": 823,
+    "usd": 0.042244
+  },
+  "answers": [
+    {
+      "item": "e2512bd9ae7150a4",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/user-migration.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"The User Migration App\" is a product/app name, not a reference to the reader."
+    },
+    {
+      "item": "e25f18fa9cb04714",
+      "rule": "google:word-list/717",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[4]",
+      "start": 42,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'unselect' is the team's own wording describing a button action, which the rule covers."
+    },
+    {
+      "item": "e2735476a7b59c59",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/p[1]",
+      "start": 265,
+      "end": 271,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Logging in to a Linux computer is ordinary team wording, and the rule says to use 'sign in'."
+    },
+    {
+      "item": "e34da78756158d42",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/desktop/usage-file-manager-overlay-icons.htm",
+      "block": "/html/body/p[1]",
+      "start": 268,
+      "end": 277,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently syncing' describes a file's present state, not a temporal claim about the documentation."
+    },
+    {
+      "item": "e3639f1e082787d6",
+      "rule": "company:plain-language/5",
+      "file": "Content/talk/call-screenshare.htm",
+      "block": "/html/body/p[2]",
+      "start": 161,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's instruction."
+    },
+    {
+      "item": "e38ee1f641f9e328",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/messages-private-replies.htm",
+      "block": "/html/body/p[2]",
+      "start": 53,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced em dash appears in the team's prose."
+    },
+    {
+      "item": "e3f0c0cb327b9058",
+      "rule": "google:tone/22",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/p[2]",
+      "start": 134,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point in instructional prose is what the rule targets."
+    },
+    {
+      "item": "e421de58f46b5294",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[11]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "e46faaf6fb48b89b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 14,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced em dash is used in a list item written by the team."
+    },
+    {
+      "item": "e48e80cc67002d47",
+      "rule": "google:word-list/134",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[17]",
+      "start": 128,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's instruction."
+    },
+    {
+      "item": "e4ab8e845699a3f3",
+      "rule": "google:translation/51",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A number of' is vague wording the rule targets."
+    },
+    {
+      "item": "e58d79bbe97e04cd",
+      "rule": "structure:AltText",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text."
+    },
+    {
+      "item": "e5b96138444c99d0",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 122,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's procedure step."
+    },
+    {
+      "item": "e5e1c29ed396fc80",
+      "rule": "google:word-list/638",
+      "file": "Content/general/session-management.htm",
+      "block": "/html/body/p[9]",
+      "start": 115,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' as a verb in the team's prose should be 'sign in'."
+    },
+    {
+      "item": "e7aec2d76df69665",
+      "rule": "google:hyphens/33",
+      "file": "Content/files/access-webdav-official-acme-hub-desktop-and-mobile-clients.htm",
+      "block": "/html/body/p[3]",
+      "start": 124,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hyphen with spaces on both sides sits between lowercase letters in the team's prose."
+    },
+    {
+      "item": "e89269260f4d02d3",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/blockquote[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image lacks alt text."
+    },
+    {
+      "item": "e9a6d806c7820aed",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/files/access-webgui-file-controls.htm",
+      "block": "/html/body/p[4]",
+      "start": 8,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is subjective wording in the team's note."
+    },
+    {
+      "item": "e9dfb3bac5493731",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 49,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's procedure step."
+    }
+  ]
+}

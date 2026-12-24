@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7364,
+    "output": 1236,
+    "usd": 0.054176
+  },
+  "answers": [
+    {
+      "item": "f27b967ec83984e2",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[95]/td[2]",
+      "start": 22,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The flagged text is the official NIST control name for AC-13, reproduced exactly as published."
+    },
+    {
+      "item": "f311c833fb4ecdf4",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/p[1]",
+      "start": 339,
+      "end": 343,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the NIST SP 800-53 discussion text, quoted word for word."
+    },
+    {
+      "item": "f32a2c3fbeaa9d21",
+      "rule": "google:word-list/631",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[1]/p[1]",
+      "start": 191,
+      "end": 196,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is regulatory definition text from 45 CFR 160.103, quoted word for word."
+    },
+    {
+      "item": "f3c9aa7470892fba",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/p[52]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced as published."
+    },
+    {
+      "item": "f3e38ca3aebb2e63",
+      "rule": "google:word-list/435",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/p[9]",
+      "start": 851,
+      "end": 861,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the NIST control discussion text, quoted word for word."
+    },
+    {
+      "item": "f41097e26d1a10ba",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[69]",
+      "start": 56,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is HIPAA regulatory text from 45 CFR 164.520, quoted word for word."
+    },
+    {
+      "item": "f43d3ecf7930b13d",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[20]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced as published."
+    },
+    {
+      "item": "f445d165aa64b146",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[72]",
+      "start": 125,
+      "end": 136,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is HIPAA regulatory text from 45 CFR 164.502, quoted word for word."
+    },
+    {
+      "item": "f4681349ba1c0aa4",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-402-definitions.htm",
+      "block": "/html/body/p[1]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced as published."
+    },
+    {
+      "item": "f484ee4836c5e3be",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[10]",
+      "start": 337,
+      "end": 341,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the NIST control discussion text, quoted word for word."
+    },
+    {
+      "item": "f4d3c1157c66b31b",
+      "rule": "google:dates-times/27",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/p[8]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the Federal Register source citation of the regulation, reproduced as published."
+    },
+    {
+      "item": "f4f9332f07419a35",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[3]",
+      "start": 12,
+      "end": 13,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "f4fa58c6c2ca81fa",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[4]",
+      "start": 46,
+      "end": 47,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "f51c035b8e6a5b0f",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h2[8]",
+      "start": 87,
+      "end": 88,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "f5a5ddd2c96cc35b",
+      "rule": "google:word-list/203",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[4]/dl[1]/dd[2]/p[1]",
+      "start": 239,
+      "end": 246,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the NIST assessment objective text, quoted word for word."
+    },
+    {
+      "item": "f6a5e97e5dafb4e2",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h2[5]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "f6c93a14e7507ce8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/h3[6]",
+      "start": 55,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    },
+    {
+      "item": "f6d11a4bb2d68f10",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-312-technical-safeguards.htm",
+      "block": "/html/body/h4[5]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is the regulation's own paragraph heading, quoted word for word."
+    }
+  ]
+}

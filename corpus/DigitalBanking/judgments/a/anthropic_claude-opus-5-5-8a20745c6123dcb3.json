@@ -1,0 +1,33 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1583,
+    "output": 151,
+    "usd": 0.009352
+  },
+  "answers": [
+    {
+      "item": "f6cde5d1850e6914",
+      "rule": "company:plain-language/7",
+      "file": "Content/positive-pay/settings.htm",
+      "block": "/html/body/p[2]",
+      "start": 52,
+      "end": 61,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Team's own instructional prose uses 'Whitelist' as a verb, which is exactly what the inclusive-language rule targets."
+    },
+    {
+      "item": "f8edf0c3ef41e63a",
+      "rule": "company:terminology/9",
+      "file": "Content/admin/review-feature-setting-history.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 39,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'SAML2' appears in the team's own descriptive sentence, not as a UI label, so the rule to write 'SAML 2.0' applies."
+    }
+  ]
+}

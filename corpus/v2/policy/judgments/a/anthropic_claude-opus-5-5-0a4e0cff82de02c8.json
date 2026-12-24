@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7098,
+    "output": 1187,
+    "usd": 0.052132
+  },
+  "answers": [
+    {
+      "item": "58d675b6590abbce",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[12]",
+      "start": 140,
+      "end": 151,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged words are part of the HIPAA regulation text (45 CFR 164.524), which is reproduced verbatim."
+    },
+    {
+      "item": "58f01a325ab2f427",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[1]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own heading, quoted verbatim with its period."
+    },
+    {
+      "item": "59223ef7d8be7326",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[3]",
+      "start": 33,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own paragraph heading, quoted verbatim."
+    },
+    {
+      "item": "597afe656c6adbf8",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h2[2]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own standard heading, quoted verbatim."
+    },
+    {
+      "item": "59c5a820d02fd060",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 71,
+      "end": 77,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The list item reproduces NIST SP 800-53A assessment-object wording verbatim."
+    },
+    {
+      "item": "5a0b3a3e3a930e91",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[5]",
+      "start": 47,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own implementation-specification heading, quoted verbatim."
+    },
+    {
+      "item": "5a1a9e335da2cfb7",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[4]",
+      "start": 63,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Shall' appears in quoted HIPAA regulation text."
+    },
+    {
+      "item": "5a37eb7f848c6a94",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[43]",
+      "start": 138,
+      "end": 149,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged words are part of the quoted regulation text."
+    },
+    {
+      "item": "5a3c23abe4c6de4f",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[5]",
+      "start": 23,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own heading, quoted verbatim."
+    },
+    {
+      "item": "5a78236ec2e5e019",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[2]",
+      "start": 38,
+      "end": 49,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is quoted regulation definition text."
+    },
+    {
+      "item": "5ab2e01b82e30468",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[31]",
+      "start": 195,
+      "end": 206,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care operations' sits in the quoted regulation sentence, not in the team's appended recommendation."
+    },
+    {
+      "item": "5ae230b549f7c601",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ps-6-access-agreements.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[3]/dl[1]/dd[1]/p[1]",
+      "start": 106,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a NIST assessment objective reproduced verbatim."
+    },
+    {
+      "item": "5ae87dcc5d6c9c1d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[16]",
+      "start": 43,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own heading, quoted verbatim."
+    },
+    {
+      "item": "5b3100bbb98692cf",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[2]/dd[1]/p[3]",
+      "start": 322,
+      "end": 333,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Organized health care arrangement' is quoted regulation text."
+    },
+    {
+      "item": "5b54f390b4fe99e1",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[108]/td[2]",
+      "start": 22,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The cell gives the official NIST control enhancement title as published."
+    },
+    {
+      "item": "5b7278e177b8f5f2",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h2[1]",
+      "start": 28,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own standard heading, quoted verbatim."
+    },
+    {
+      "item": "5b8a21722ff333a6",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h2[2]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the regulation's own standard heading, quoted verbatim."
+    },
+    {
+      "item": "5b9b7d17f652b11d",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[14]",
+      "start": 67,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Covered health care provider' is in the quoted regulation text."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6207,
+    "output": 1261,
+    "usd": 0.050048
+  },
+  "answers": [
+    {
+      "item": "c2b4aa2e23705582",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-security.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The note uses the filler 'Please note that' in the team's own wording."
+    },
+    {
+      "item": "c3cd7ad4f3a5e855",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/conflicts.htm",
+      "block": "/html/body/p[1]",
+      "start": 326,
+      "end": 334,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' here refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "c59d0448f10ba504",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/breakout-rooms.htm",
+      "block": "/html/body/p[3]",
+      "start": 113,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is used in the team's own instruction."
+    },
+    {
+      "item": "c5aa06b627a72861",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[6]/p[1]",
+      "start": 10,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which the rule forbids."
+    },
+    {
+      "item": "c5b2763619f50df4",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[14]",
+      "start": 68,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Via' is used in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "c5bfc8fc1ed86460",
+      "rule": "google:word-list/20",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 63,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "'account name' names a field in the sync app's account-creation screen, so it must match the product UI."
+    },
+    {
+      "item": "c5e5f56d667c81e5",
+      "rule": "google:word-list/758",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[49]",
+      "start": 361,
+      "end": 365,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'if you wish' is the exact usage the rule targets."
+    },
+    {
+      "item": "c6936352d4ad19e6",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[2]/p[1]",
+      "start": 169,
+      "end": 170,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a sentence in the team's own prose."
+    },
+    {
+      "item": "c6a6c1f2052590de",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/desktop/macosfileprovider-sync-status-indicators.htm",
+      "block": "/html/body/ul[1]/li[4]/p[1]",
+      "start": 23,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "other_sense",
+      "reason": "'currently' describes the item's live sync state, not how timely the documentation is."
+    },
+    {
+      "item": "c6c3281ed4134347",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/contacts-adding-and-managing-address-books.htm",
+      "block": "/html/body/p[1]",
+      "start": 247,
+      "end": 254,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler in the team's own prose."
+    },
+    {
+      "item": "c6c55a56c9f084bb",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/conversations-2-group-conversations.htm",
+      "block": "/html/body/p[1]",
+      "start": 182,
+      "end": 185,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via the Participants tab' is the team's own wording and can be rewritten."
+    },
+    {
+      "item": "c709d2d4049f343c",
+      "rule": "google:dashes/3",
+      "file": "Content/files/access-webgui-previewing-files.htm",
+      "block": "/html/body/p[1]",
+      "start": 139,
+      "end": 141,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it."
+    },
+    {
+      "item": "c7135f2c33bfb1d5",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[8]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "c71ffbb4d9a65983",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/desktop/updatechannel.htm",
+      "block": "/html/body/p[1]",
+      "start": 131,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe is used in the team's prose."
+    },
+    {
+      "item": "c7744f55cfd67307",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "c7c1b00fcbd9ab0a",
+      "rule": "google:headings/32",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading begins with an -ing verb followed by 'a', which the rule targets."
+    },
+    {
+      "item": "c886ea6b3f64bbf5",
+      "rule": "google:word-list/134",
+      "file": "Content/general/activity-viewing-your-activity-stream.htm",
+      "block": "/html/body/p[1]",
+      "start": 30,
+      "end": 38,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is used in the team's own instruction."
+    },
+    {
+      "item": "c91bb9e5462ea908",
+      "rule": "company:plain-language/9",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/p[6]",
+      "start": 31,
+      "end": 39,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader, who should be addressed as 'you'."
+    }
+  ]
+}

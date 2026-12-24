@@ -1,0 +1,110 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 3998,
+    "output": 540,
+    "usd": 0.013396
+  },
+  "answers": [
+    {
+      "item": "efe284d77a80091d",
+      "rule": "google:units-of-measure/15",
+      "file": "Content/power-on/power-the-monitor.htm",
+      "block": "/html/body/p[3]",
+      "start": 332,
+      "end": 337,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"0-50%\" is a numeric range with a hyphen before a percent unit, exactly what the rule targets."
+    },
+    {
+      "item": "f19d1255aab6d84d",
+      "rule": "google:word-list/39",
+      "file": "Content/overview/tv-hat-overview.htm",
+      "block": "/html/body/p[3]",
+      "start": 219,
+      "end": 232,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Ordinary prose in the team's own wording uses 'allows you to', which the word list says to replace with 'lets you'."
+    },
+    {
+      "item": "f583742d6c0224a4",
+      "rule": "project:variables",
+      "file": "Content/specifications/typical-power-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table cell types the product name 'Lumora', which the variable rule says to insert as a variable."
+    },
+    {
+      "item": "f6ff64c054835292",
+      "rule": "company:plain-language/9",
+      "file": "Content/safety/product-compliance-and-safety.htm",
+      "block": "/html/body/p[4]",
+      "start": 293,
+      "end": 301,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' in running prose refers to a generic reader, so it should address the reader as 'you'."
+    },
+    {
+      "item": "f72f22d77ac765a6",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/p[2]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "This is a figure caption naming the product 'Compute Module 5 IO Board', whose official name uses IO, so it is a product name."
+    },
+    {
+      "item": "fb7bc119e1fc32b3",
+      "rule": "google:word-list/401",
+      "file": "Content/unpacking/prepare-to-install-a-camera.htm",
+      "block": "/html/body/ul[1]/li[3]/ul[1]/li[3]",
+      "start": 53,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module IO' is the product name, so it shouldn't be changed to I/O."
+    },
+    {
+      "item": "fc1f4e5e44ea4a0c",
+      "rule": "project:variables",
+      "file": "Content/power-on/power-supply-requirements.htm",
+      "block": "/html/body/p[1]",
+      "start": 236,
+      "end": 242,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name 'Lumora' is typed in running prose instead of using the variable."
+    },
+    {
+      "item": "fe583dfd48943732",
+      "rule": "google:word-list/401",
+      "file": "Content/overview/compute-module-4-io-board.htm",
+      "block": "/html/body/p[3]",
+      "start": 21,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Compute Module 4 IO Board' is the official product name, not generic I/O."
+    },
+    {
+      "item": "ffca90658f3b234d",
+      "rule": "google:numbers/50",
+      "file": "Content/overview/global-shutter-camera-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 160,
+      "end": 171,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimension uses the × symbol with spaces, while the rule requires a lowercase x with no spaces."
+    }
+  ]
+}

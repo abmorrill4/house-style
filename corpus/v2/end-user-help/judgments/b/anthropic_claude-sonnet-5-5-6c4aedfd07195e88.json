@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6446,
+    "output": 944,
+    "usd": 0.022332
+  },
+  "answers": [
+    {
+      "item": "e2512bd9ae7150a4",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/user-migration.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "The flagged text is part of a product name (\"User Migration App\"), shown as link text, so it is not the team's wording addressing the reader."
+    },
+    {
+      "item": "e25f18fa9cb04714",
+      "rule": "google:word-list/717",
+      "file": "Content/groupware/contacts-managing-multiple-contacts-at-a-time.htm",
+      "block": "/html/body/p[4]",
+      "start": 42,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The sentence is the team's own prose and uses 'unselect', which the word list says to avoid."
+    },
+    {
+      "item": "e2735476a7b59c59",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-creating-webdav-mounts-on-the-linux-command-line.htm",
+      "block": "/html/body/p[1]",
+      "start": 265,
+      "end": 271,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "e34da78756158d42",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/desktop/usage-file-manager-overlay-icons.htm",
+      "block": "/html/body/p[1]",
+      "start": 268,
+      "end": 277,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'currently' in 'or currently syncing' is filler that the documentation already implies."
+    },
+    {
+      "item": "e3639f1e082787d6",
+      "rule": "company:plain-language/5",
+      "file": "Content/talk/call-screenshare.htm",
+      "block": "/html/body/p[2]",
+      "start": 161,
+      "end": 169,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own instruction and the rule says to delete it."
+    },
+    {
+      "item": "e38ee1f641f9e328",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/messages-private-replies.htm",
+      "block": "/html/body/p[2]",
+      "start": 53,
+      "end": 55,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which breaks the closed-up rule."
+    },
+    {
+      "item": "e3f0c0cb327b9058",
+      "rule": "google:tone/22",
+      "file": "Content/talk/messages-message-reactions.htm",
+      "block": "/html/body/p[2]",
+      "start": 134,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a sentence in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "e421de58f46b5294",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[11]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute, so it breaks the alt text rule."
+    },
+    {
+      "item": "e46faaf6fb48b89b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[1]/p[1]",
+      "start": 14,
+      "end": 16,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced em dash in this list item separates a term from its description, so it breaks the closed-up rule."
+    },
+    {
+      "item": "e48e80cc67002d47",
+      "rule": "google:word-list/134",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[17]",
+      "start": 128,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own prose where 'click' is the preferred form."
+    },
+    {
+      "item": "e4ab8e845699a3f3",
+      "rule": "google:translation/51",
+      "file": "Content/files/sharing.htm",
+      "block": "/html/body/p[5]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'A number of options' is the discouraged phrase in the team's own prose."
+    },
+    {
+      "item": "e58d79bbe97e04cd",
+      "rule": "structure:AltText",
+      "file": "Content/files/encrypting-files-using-encryption.htm",
+      "block": "/html/body/p[3]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "e5b96138444c99d0",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 122,
+      "end": 130,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' is used in the team's own procedure text where the rule wants 'click'."
+    },
+    {
+      "item": "e5e1c29ed396fc80",
+      "rule": "google:word-list/638",
+      "file": "Content/general/session-management.htm",
+      "block": "/html/body/p[9]",
+      "start": 115,
+      "end": 121,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is a verb in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "e7aec2d76df69665",
+      "rule": "google:hyphens/33",
+      "file": "Content/files/access-webdav-official-acme-hub-desktop-and-mobile-clients.htm",
+      "block": "/html/body/p[3]",
+      "start": 124,
+      "end": 127,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The spaced hyphen is used as a dash between lowercase words, which the rule forbids."
+    },
+    {
+      "item": "e89269260f4d02d3",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/blockquote[1]/p[1]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute."
+    },
+    {
+      "item": "e9a6d806c7820aed",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/files/access-webgui-file-controls.htm",
+      "block": "/html/body/p[4]",
+      "start": 8,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'quickly' is a subjective adverb in the team's own prose, which the rule says to avoid."
+    },
+    {
+      "item": "e9dfb3bac5493731",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-windows10.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 49,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' appears in the team's own procedure text where the rule wants 'click'."
+    }
+  ]
+}

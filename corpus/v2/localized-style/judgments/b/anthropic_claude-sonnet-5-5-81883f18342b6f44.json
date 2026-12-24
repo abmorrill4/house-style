@@ -1,0 +1,33 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 1546,
+    "output": 163,
+    "usd": 0.004722
+  },
+  "answers": [
+    {
+      "item": "e97bf6f7b44cd887",
+      "rule": "google:word-list/771",
+      "file": "Content/reference/ui-label-reference.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The table cell \"Kill session\" appears to be a UI label (a button or action name in a label reference table) that must match the product, so the team can't reword it."
+    },
+    {
+      "item": "ebbd1744093ea697",
+      "rule": "project:terminology/12",
+      "file": "Content/apps/single-sign-on-overview.htm",
+      "block": "/html/body/p[1]",
+      "start": 113,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "not_applicable",
+      "reason": "The flagged word \"again\" is ordinary English and has nothing to do with the SAML2 naming rule, so the flag does not apply."
+    }
+  ]
+}

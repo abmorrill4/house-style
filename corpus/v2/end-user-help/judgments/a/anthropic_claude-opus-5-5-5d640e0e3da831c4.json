@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6303,
+    "output": 1354,
+    "usd": 0.052292
+  },
+  "answers": [
+    {
+      "item": "ab68e35566e1495a",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[6]/li[1]/p[4]",
+      "start": 45,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' introduces an example in the team's own step text, which is the case the rule targets."
+    },
+    {
+      "item": "ac625989d08c00de",
+      "rule": "google:word-list/727",
+      "file": "Content/talk/call-during-a-call.htm",
+      "block": "/html/body/p[19]",
+      "start": 102,
+      "end": 105,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via the keyboard shortcut' is the team's own prose and can be rewritten."
+    },
+    {
+      "item": "ad0b027f6327011e",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-envelope-actions.htm",
+      "block": "/html/body/p[7]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ad110ea87dfe4a0b",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage-supported-backends.htm",
+      "block": "/html/body/ul[1]/li[4]/p[1]",
+      "start": 24,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is a spaced em dash in the team's own list item."
+    },
+    {
+      "item": "ae15b7ab7daa729e",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[20]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "ae31ca9623f12e6e",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-filtering-and-autoresponder.htm",
+      "block": "/html/body/p[12]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "af58c0fd068de051",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/mail-message-actions.htm",
+      "block": "/html/body/p[10]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is filler in the team's own note."
+    },
+    {
+      "item": "af6a0cb96918b925",
+      "rule": "google:word-list/727",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[7]",
+      "start": 65,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'via a button' is the team's own prose and can be rewritten."
+    },
+    {
+      "item": "af6d58fa214b3ead",
+      "rule": "google:tone/22",
+      "file": "Content/talk/call-from-anywhere.htm",
+      "block": "/html/body/p[1]",
+      "start": 158,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ends a sentence in the team's own promotional prose."
+    },
+    {
+      "item": "afc46a5eb8bcc048",
+      "rule": "google:word-list/296",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/ol[1]/li[4]/p[1]",
+      "start": 54,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'for example' introduces an example without the comma the rule expects."
+    },
+    {
+      "item": "b0273db2c90d0187",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[32]",
+      "start": 207,
+      "end": 263,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The URL is a placeholder example.com pattern showing the address structure, not a real company URL to be made a variable."
+    },
+    {
+      "item": "b05db63cba2709ab",
+      "rule": "google:headings/32",
+      "file": "Content/files/managing.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading is an -ing form followed by 'your', which matches the rule's intent."
+    },
+    {
+      "item": "b22f7d5b50f732c1",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/ol[4]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own procedure step."
+    },
+    {
+      "item": "b24a1cd5318bd3da",
+      "rule": "structure:HardCoded",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/p[5]",
+      "start": 188,
+      "end": 254,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The example.com URL is a placeholder showing the server field format, not a real contact URL."
+    },
+    {
+      "item": "b3e8341671c3c668",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click on' appears in the team's own procedure step."
+    },
+    {
+      "item": "b3e9a77a857f73d8",
+      "rule": "google:word-list/758",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[16]",
+      "start": 28,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'wish to record it' is the team's own wording and could use 'want'."
+    },
+    {
+      "item": "b558ad38c661fe91",
+      "rule": "google:word-list/285",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[7]/td[3]/p[1]",
+      "start": 106,
+      "end": 116,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'filesystem' appears in the team's own descriptive prose for the setting."
+    },
+    {
+      "item": "b588cebf0019ab63",
+      "rule": "company:plain-language/5",
+      "file": "Content/groupware/calendar.htm",
+      "block": "/html/body/p[1]",
+      "start": 84,
+      "end": 92,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in the team's own note."
+    }
+  ]
+}

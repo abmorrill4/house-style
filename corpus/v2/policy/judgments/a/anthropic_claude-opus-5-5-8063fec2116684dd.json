@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7405,
+    "output": 1202,
+    "usd": 0.05366
+  },
+  "answers": [
+    {
+      "item": "3faeb2466ef186e5",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[100]",
+      "start": 41,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from the HIPAA regulation (45 CFR 164.512), so the team cannot reword it."
+    },
+    {
+      "item": "3fbea7c85467062e",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[10]",
+      "start": 305,
+      "end": 309,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 discussion of control IA-5."
+    },
+    {
+      "item": "3ff8df9278423e67",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[11]",
+      "start": 402,
+      "end": 408,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 discussion of control IA-2."
+    },
+    {
+      "item": "4004ee6a2114e281",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[21]",
+      "start": 165,
+      "end": 169,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is part of a U.S.C. legal citation inside verbatim regulation text."
+    },
+    {
+      "item": "403273204fe75c89",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/ul[20]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim NIST SP 800-53 assessment object for CP-9."
+    },
+    {
+      "item": "40aa9ca5cd91ffd9",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/h3[1]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading from 45 CFR 164.522."
+    },
+    {
+      "item": "40aff756ee333745",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[25]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation from the CFR."
+    },
+    {
+      "item": "40be919d1d331022",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[3]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading from 45 CFR 164.508."
+    },
+    {
+      "item": "41c00a808d8fb2b4",
+      "rule": "google:hyphens/15",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/p[1]",
+      "start": 1043,
+      "end": 1059,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 discussion of control AC-20."
+    },
+    {
+      "item": "41dde279830a403c",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[8]/li[3]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim NIST SP 800-53 assessment object for MP-6."
+    },
+    {
+      "item": "41de19b79ebcdb93",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[2]/p[1]",
+      "start": 173,
+      "end": 174,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim definition from 45 CFR 160.103."
+    },
+    {
+      "item": "41f56bd8b0626352",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-530-administrative-requirements.htm",
+      "block": "/html/body/h3[9]",
+      "start": 73,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading from 45 CFR 164.530."
+    },
+    {
+      "item": "424bb48186225fc0",
+      "rule": "google:dates-times/27",
+      "file": "Content/Resources/Snippets/74-fr-42767-aug.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim Federal Register source citation from the CFR."
+    },
+    {
+      "item": "4259096e57eb17cb",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[19]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim NIST SP 800-53 assessment object for RA-3."
+    },
+    {
+      "item": "426b5ed46585aef0",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[15]",
+      "start": 343,
+      "end": 347,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is the verbatim NIST SP 800-53 discussion of control IR-4."
+    },
+    {
+      "item": "42aa29491c467216",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/ul[47]/li[11]",
+      "start": 28,
+      "end": 34,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim NIST SP 800-53 assessment object for AC-3."
+    },
+    {
+      "item": "42c09deaba36dc7d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/h2[3]",
+      "start": 62,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim regulation paragraph heading from 45 CFR 164.528."
+    },
+    {
+      "item": "42f56fed4dcfdabc",
+      "rule": "google:word-list/251",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[65]",
+      "start": 224,
+      "end": 230,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted verbatim from 45 CFR 164.520."
+    }
+  ]
+}

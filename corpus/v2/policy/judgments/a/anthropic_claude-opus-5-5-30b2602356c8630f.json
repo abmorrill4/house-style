@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6888,
+    "output": 1150,
+    "usd": 0.050552
+  },
+  "answers": [
+    {
+      "item": "0a525ac83f5e79d6",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/p[5]",
+      "start": 45,
+      "end": 56,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is verbatim HIPAA regulation (45 CFR 164.510), and its legal term 'health care' cannot be reworded."
+    },
+    {
+      "item": "0a6a7528b9b3c0e4",
+      "rule": "google:word-list/631",
+      "file": "Content/retention/time-limits-and-retention-periods.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[13]/td[3]",
+      "start": 109,
+      "end": 114,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The table cell quotes regulatory text from § 164.404 word for word."
+    },
+    {
+      "item": "0aece808bc901fdc",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[9]",
+      "start": 50,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading, which ends with a period in the source."
+    },
+    {
+      "item": "0b187d26a12e02e8",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' comes from verbatim NIST SP 800-53A assessment-object text."
+    },
+    {
+      "item": "0b4a28239f67dc3d",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-28-protection-of-information-at-rest.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' comes from verbatim NIST assessment-object text."
+    },
+    {
+      "item": "0b4a4a9914ab9a8b",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[6]",
+      "start": 59,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading."
+    },
+    {
+      "item": "0b64e3fc4b254919",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[16]/li[1]",
+      "start": 85,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' comes from verbatim NIST assessment-object text."
+    },
+    {
+      "item": "0bde43a8da36abeb",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[47]",
+      "start": 14,
+      "end": 21,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a verbatim Federal Register source citation in the CFR."
+    },
+    {
+      "item": "0bebe050f77a1670",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-103-definitions.htm",
+      "block": "/html/body/p[4]",
+      "start": 55,
+      "end": 62,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is part of a verbatim Federal Register source citation."
+    },
+    {
+      "item": "0bfdbfdc0a598ddf",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[59]",
+      "start": 286,
+      "end": 297,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Health care operations' is a term in quoted regulation text."
+    },
+    {
+      "item": "0c18f7fcff8e36f2",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/h3[3]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading."
+    },
+    {
+      "item": "0c4e6c4f5e127233",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[14]",
+      "start": 70,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged words are in verbatim regulation text."
+    },
+    {
+      "item": "0c93e765ba945820",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[7]",
+      "start": 38,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading."
+    },
+    {
+      "item": "0c9919c19c8bd6bb",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-508-uses-and-disclosures-for-which-an-authorization-is-required.htm",
+      "block": "/html/body/h3[5]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading."
+    },
+    {
+      "item": "0cce8dfc6c3d06d0",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/ul[12]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' comes from verbatim NIST assessment-object text."
+    },
+    {
+      "item": "0cf70e6307737da3",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[1]",
+      "start": 29,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is a verbatim NIST organization-defined parameter statement."
+    },
+    {
+      "item": "0d0c87d892cbcf5d",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[9]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged words are in verbatim regulation text from § 164.105."
+    },
+    {
+      "item": "0d1f865ccd226e23",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h4[3]",
+      "start": 16,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is a verbatim CFR paragraph heading."
+    }
+  ]
+}

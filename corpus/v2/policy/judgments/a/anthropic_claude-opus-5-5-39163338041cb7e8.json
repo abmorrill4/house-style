@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7440,
+    "output": 1172,
+    "usd": 0.0532
+  },
+  "answers": [
+    {
+      "item": "89a8b3e3fd6dad4a",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[8]/li[1]",
+      "start": 34,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment object text is reproduced word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "89ced00d77650eaa",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/ul[33]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment object text is quoted word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "8a02726cf6e28085",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[66]",
+      "start": 344,
+      "end": 355,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in the quoted regulation text of § 164.504, not in the team's added sentence."
+    },
+    {
+      "item": "8a56cc75da4830fd",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[9]/p[1]",
+      "start": 121,
+      "end": 132,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim regulatory definition from § 160.103."
+    },
+    {
+      "item": "8a57fea6431842ed",
+      "rule": "company:plain-language/5",
+      "file": "Content/audit/au-1-policy-and-procedures.htm",
+      "block": "/html/body/p[1]",
+      "start": 1457,
+      "end": 1465,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The discussion text is quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "8ab9a574a397758d",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[11]/p[1]",
+      "start": 42,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim regulatory definition from § 164.501."
+    },
+    {
+      "item": "8ac18aa661f44e25",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[42]/li[1]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The assessment object text is quoted word for word from NIST SP 800-53A."
+    },
+    {
+      "item": "8af66beee03eed4e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h2[1]",
+      "start": 50,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the verbatim paragraph heading of the regulation."
+    },
+    {
+      "item": "8b06f15265d3d159",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/h2[3]",
+      "start": 58,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the verbatim paragraph heading of the regulation."
+    },
+    {
+      "item": "8b199fc6a7fd0551",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[3]/p[1]",
+      "start": 323,
+      "end": 331,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The parameter text is quoted verbatim from the control baseline."
+    },
+    {
+      "item": "8b94d5fefd76f814",
+      "rule": "google:translation/49",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[13]",
+      "start": 156,
+      "end": 164,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The discussion text is quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "8bd3e8b29e003ca6",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[95]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register source citation is reproduced verbatim."
+    },
+    {
+      "item": "8bf4fb2462aed540",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[9]/p[12]",
+      "start": 5,
+      "end": 16,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim list item from the regulatory definition."
+    },
+    {
+      "item": "8c419f7c7f180ff8",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[4]",
+      "start": 37,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the verbatim paragraph heading of the regulation."
+    },
+    {
+      "item": "8d078370570f419d",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[17]",
+      "start": 56,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is the verbatim paragraph heading of the regulation."
+    },
+    {
+      "item": "8d1002c30f2c052a",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/164-306-security-standards-general-rules.htm",
+      "block": "/html/body/p[14]",
+      "start": 267,
+      "end": 268,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the verbatim regulation text of § 164.306."
+    },
+    {
+      "item": "8d2c17ac655a7ace",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[17]",
+      "start": 250,
+      "end": 254,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The discussion text is quoted verbatim from NIST SP 800-53."
+    },
+    {
+      "item": "8d72208a12ef9c2b",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[16]",
+      "start": 191,
+      "end": 198,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register source citation is reproduced verbatim."
+    }
+  ]
+}

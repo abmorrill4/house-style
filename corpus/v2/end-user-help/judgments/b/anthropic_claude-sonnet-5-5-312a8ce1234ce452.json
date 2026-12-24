@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7106,
+    "output": 979,
+    "usd": 0.024002
+  },
+  "answers": [
+    {
+      "item": "d52430c36df2ee68",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[17]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so it lacks alt text or a decorative marking."
+    },
+    {
+      "item": "d554a5f786531300",
+      "rule": "google:word-list/203",
+      "file": "Content/talk/chat.htm",
+      "block": "/html/body/p[20]",
+      "start": 106,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used as an ordinary word in the team's own prose and can be rewritten."
+    },
+    {
+      "item": "d564ef8dd57aa399",
+      "rule": "google:ellipses/10",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[5]/p[1]",
+      "start": 59,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The ellipsis is part of a UI label (the '…' button and 'choose emoji…' menu item) that must match the product."
+    },
+    {
+      "item": "d59937dfa9bc42f2",
+      "rule": "structure:AltText",
+      "file": "Content/files/encrypting-files-sharing-encrypted-files.htm",
+      "block": "/html/body/p[4]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "d799a978d44d4dc4",
+      "rule": "google:word-list/638",
+      "file": "Content/files/access-webdav-third-party-webdav-clients.htm",
+      "block": "/html/body/p[7]",
+      "start": 290,
+      "end": 296,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' is used as a verb in the team's own prose, which the rule says to rewrite as 'sign in'."
+    },
+    {
+      "item": "d79e85e8a6df8da8",
+      "rule": "google:headings/32",
+      "file": "Content/general/activity-viewing-your-activity-stream.htm",
+      "block": "/html/body/h1[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Viewing your activity stream' matches the -ing heading pattern the rule targets."
+    },
+    {
+      "item": "d7a4e6ffc7b63135",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[25]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "d867e15b9dca2b4c",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/h2[9]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Publishing a calendar' starts with an -ing verb followed by 'a', which is what the rule targets."
+    },
+    {
+      "item": "d8b3b2b947f7b3c4",
+      "rule": "google:dashes/3",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[42]",
+      "start": 216,
+      "end": 218,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which breaks the closed-up rule."
+    },
+    {
+      "item": "d8dc4989cc5c5ffe",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ul[5]/li[2]/p[1]",
+      "start": 128,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'please' is filler in the team's own prose and can be deleted."
+    },
+    {
+      "item": "da1aa23d21079f25",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[9]",
+      "start": 60,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used in the team's own prose where the reader should be addressed as 'you'."
+    },
+    {
+      "item": "da5578c3dcf9162f",
+      "rule": "google:dashes/3",
+      "file": "Content/files/external-storage.htm",
+      "block": "/html/body/p[1]",
+      "start": 89,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash has a space before it, which breaks the closed-up rule."
+    },
+    {
+      "item": "da5c8985ba9ea7e4",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[21]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute."
+    },
+    {
+      "item": "db187a9e73c12b9c",
+      "rule": "google:headings/32",
+      "file": "Content/files/using-e2ee.htm",
+      "block": "/html/body/h2[4]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Displaying the mnemonic' matches the -ing heading pattern."
+    },
+    {
+      "item": "db40d232b8ec0e3c",
+      "rule": "google:word-list/134",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 26,
+      "end": 34,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on' in the team's own instruction should be 'click'."
+    },
+    {
+      "item": "db65d6d0a9aa1eff",
+      "rule": "google:word-list/203",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 28,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'desired' is used in the team's own step text and can be rewritten, for example as 'the level you want'."
+    },
+    {
+      "item": "db76fd773d9ed49b",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[1]/li[3]/p[1]",
+      "start": 98,
+      "end": 106,
+      "verdict": "unclear",
+      "category": "none",
+      "reason": "'the user' here is a third party whose configuration file is on their own machine, not the reader being addressed, though a rewrite to 'your' is arguably possible."
+    },
+    {
+      "item": "db9a9258ef8b44c1",
+      "rule": "project:glossaryterms",
+      "file": "Content/files/access-webdav-accessing-files-using-a-vendor-windows.htm",
+      "block": "/html/body/p[2]",
+      "start": 99,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The glossary spells the term 'desktop client' in lowercase, and this prose uses it capitalized mid-sentence."
+    }
+  ]
+}

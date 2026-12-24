@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7412,
+    "output": 889,
+    "usd": 0.023714
+  },
+  "answers": [
+    {
+      "item": "4deb5b8e49ad5fe1",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/p[11]",
+      "start": 15,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim regulation (45 CFR 164.524), which the team cannot reword."
+    },
+    {
+      "item": "4e238626d321857b",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[9]/p[6]",
+      "start": 261,
+      "end": 272,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.501."
+    },
+    {
+      "item": "4e6c4fe6d23e9851",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[13]/td[2]",
+      "start": 13,
+      "end": 15,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "Spaced em dash in a table cell of a NIST control title reproduced from the source; the spacing violates the rule and the cell is not a quotation or UI text."
+    },
+    {
+      "item": "4ea54bed20b0cc9c",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[14]",
+      "start": 30,
+      "end": 31,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is part of the verbatim regulation text, so its period is not the team's to change."
+    },
+    {
+      "item": "4ef54fe570cdeac1",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[18]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Control text from NIST SP 800-53 assessment objectives, reproduced from the standard."
+    },
+    {
+      "item": "4f2dba23518adc7b",
+      "rule": "google:slashes/8",
+      "file": "Content/acceptable-use/ac-20-use-of-external-systems.htm",
+      "block": "/html/body/dl[1]/dd[2]/p[1]",
+      "start": 117,
+      "end": 123,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Standard text reproduced verbatim from NIST controls."
+    },
+    {
+      "item": "4f5424195ae5d4c7",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/dl[1]/dd[1]/p[1]",
+      "start": 4,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST assessment objective text."
+    },
+    {
+      "item": "4f99d8017c3c58bc",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[2]",
+      "start": 479,
+      "end": 490,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation definition text."
+    },
+    {
+      "item": "4fe107dd8193d75e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-510-uses-and-disclosures-requiring-an-opportunity-for-the-individu.htm",
+      "block": "/html/body/h3[5]",
+      "start": 52,
+      "end": 53,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is verbatim from the regulation."
+    },
+    {
+      "item": "4fe590d6c4de2c55",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[104]",
+      "start": 309,
+      "end": 317,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "5028ad12614fb5c4",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[3]",
+      "start": 49,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduced from the regulation."
+    },
+    {
+      "item": "5092d78ae9169085",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/p[4]",
+      "start": 65,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim NIST control discussion; the curly apostrophe belongs to the source."
+    },
+    {
+      "item": "5093135785a366bd",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/ul[11]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST text."
+    },
+    {
+      "item": "50eb212a9c4d1104",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h2[4]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulation heading reproduced verbatim."
+    },
+    {
+      "item": "516901a245060d28",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[5]/p[3]",
+      "start": 353,
+      "end": 364,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "51c23ccee428e275",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[73]",
+      "start": 215,
+      "end": 226,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulation text."
+    },
+    {
+      "item": "51d4242294722092",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[10]/p[2]",
+      "start": 80,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory definition."
+    },
+    {
+      "item": "51fada1a5397c48e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[6]",
+      "start": 25,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduced from the regulation."
+    }
+  ]
+}

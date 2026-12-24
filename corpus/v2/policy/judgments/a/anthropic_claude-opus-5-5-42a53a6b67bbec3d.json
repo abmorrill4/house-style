@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7137,
+    "output": 1449,
+    "usd": 0.057528
+  },
+  "answers": [
+    {
+      "item": "a546382fca50b1c7",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[66]",
+      "start": 133,
+      "end": 144,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in the reproduced text of a federal regulation (45 CFR 164.504), not the team's own added sentence."
+    },
+    {
+      "item": "a59bf7e3f917e3f3",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[19]",
+      "start": 190,
+      "end": 201,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in reproduced regulatory text from 45 CFR 164.105."
+    },
+    {
+      "item": "a6360eb56d8904c6",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[16]",
+      "start": 44,
+      "end": 45,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced word for word from the regulation's paragraph heading."
+    },
+    {
+      "item": "a640a9980834085a",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[14]",
+      "start": 57,
+      "end": 68,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "'Indian Health Care Improvement Act' is the title of a statute, inside quoted regulatory text."
+    },
+    {
+      "item": "a66bdd4a7d62e0da",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h4[6]",
+      "start": 41,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.512."
+    },
+    {
+      "item": "a69b84b325632bed",
+      "rule": "google:hyphens/15",
+      "file": "Content/catalogue/identification-and-authentication-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[70]/td[2]",
+      "start": 7,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the official NIST SP 800-53 control enhancement title, reproduced verbatim."
+    },
+    {
+      "item": "a70808fbf9b5e42b",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-400-applicability.htm",
+      "block": "/html/body/p[1]",
+      "start": 33,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is the verbatim text of 45 CFR 164.400."
+    },
+    {
+      "item": "a70bd8c54e2a92b7",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[4]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.526."
+    },
+    {
+      "item": "a80c0dc3b63153cd",
+      "rule": "google:slashes/8",
+      "file": "Content/security/sc-8-transmission-confidentiality-and-integrity.htm",
+      "block": "/html/body/p[7]",
+      "start": 68,
+      "end": 74,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is quoted from the NIST SP 800-53 discussion for control SC-8."
+    },
+    {
+      "item": "a8471cae7b57078e",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-526-amendment-of-protected-health-information.htm",
+      "block": "/html/body/h3[7]",
+      "start": 10,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from the regulation."
+    },
+    {
+      "item": "a8781a6d5d8977f8",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h3[8]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.308."
+    },
+    {
+      "item": "a9494dbb86ed907c",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[1]",
+      "start": 257,
+      "end": 261,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The text is quoted from the NIST SP 800-53 discussion for control IA-5."
+    },
+    {
+      "item": "a95bf08f16163c68",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h4[5]",
+      "start": 68,
+      "end": 69,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.308."
+    },
+    {
+      "item": "a9706aed3c8a02dd",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[6]",
+      "start": 198,
+      "end": 209,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged term is in reproduced regulatory text from 45 CFR 164.522."
+    },
+    {
+      "item": "a99b8b4000fc4384",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/ul[49]/li[1]",
+      "start": 24,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a verbatim NIST assessment object for control IR-4."
+    },
+    {
+      "item": "a9ae622bd55c382a",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/p[46]",
+      "start": 56,
+      "end": 63,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is the regulation's Federal Register source citation, reproduced verbatim."
+    },
+    {
+      "item": "a9cb28e086328e13",
+      "rule": "google:word-list/690",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/p[2]",
+      "start": 40,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The sentence is quoted from the NIST SP 800-53 discussion for control AU-12."
+    },
+    {
+      "item": "a9cde3497096f37a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-524-access-of-individuals-to-protected-health-information.htm",
+      "block": "/html/body/h3[9]",
+      "start": 29,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The heading is reproduced verbatim from 45 CFR 164.524."
+    }
+  ]
+}

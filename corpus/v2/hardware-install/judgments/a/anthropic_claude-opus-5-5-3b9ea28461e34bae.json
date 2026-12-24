@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6085,
+    "output": 1322,
+    "usd": 0.05078
+  },
+  "answers": [
+    {
+      "item": "6a021e660e02cb17",
+      "rule": "google:word-list/401",
+      "file": "Content/mounting/assemble-the-cm5io-case.htm",
+      "block": "/html/body/p[7]",
+      "start": 27,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module 5 IO Board\" is a product name, not a generic reference to input/output."
+    },
+    {
+      "item": "6aa64057de90ceb9",
+      "rule": "google:word-list/20",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[7]",
+      "start": 139,
+      "end": 151,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "This is the team's own prose referring to sign-in credentials, so 'username' is the required term."
+    },
+    {
+      "item": "6afbcd206b65d050",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[3]/li[3]/ul[1]/li[2]",
+      "start": 64,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module 4 IO Board\" is a product name."
+    },
+    {
+      "item": "6c01535474321c2f",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/p[2]",
+      "start": 84,
+      "end": 86,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"IO Board\" refers to the named product, not to input/output generically."
+    },
+    {
+      "item": "6f690a494a75fa3e",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/smart-display-module-specifications.htm",
+      "block": "/html/body/p[18]",
+      "start": 115,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "This is the title of a datasheet and contains the product name."
+    },
+    {
+      "item": "6ff769b171a07fe8",
+      "rule": "google:word-list/401",
+      "file": "Content/specifications/touch-display-specifications.htm",
+      "block": "/html/body/ul[6]/li[3]",
+      "start": 35,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module IO Boards\" is a product name."
+    },
+    {
+      "item": "708e2138d7587531",
+      "rule": "project:variables",
+      "file": "Content/specifications/typical-power-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[12]/td[1]",
+      "start": 0,
+      "end": 6,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name is typed directly instead of being inserted with the product-name variable."
+    },
+    {
+      "item": "762bad5daf7341b1",
+      "rule": "structure:LinkText",
+      "file": "Content/cabling/wire-the-audio-board.htm",
+      "block": "/html/body/p[1]",
+      "start": 450,
+      "end": 454,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"here\" doesn't say where the link goes."
+    },
+    {
+      "item": "78b900322826804a",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[2]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"Link\" doesn't say where the link goes."
+    },
+    {
+      "item": "78bd55f97e0e290a",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[9]/td[6]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"Link\" doesn't say where the link goes."
+    },
+    {
+      "item": "7b1584fbdb90a123",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+      "block": "/html/body/ol[3]/li[1]",
+      "start": 81,
+      "end": 83,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Lumora Compute Module IO Board\" is a product name."
+    },
+    {
+      "item": "7b45b65d8f56c6bb",
+      "rule": "google:dashes/4",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[5]/li[1]",
+      "start": 45,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An en dash is used as a sentence dash, which the rule prohibits."
+    },
+    {
+      "item": "7c513863b9aac8e3",
+      "rule": "structure:LinkText",
+      "file": "Content/specifications/build-hat-device-compatibility.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[7]",
+      "start": 0,
+      "end": 4,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text \"Link\" doesn't say where the link goes."
+    },
+    {
+      "item": "81112a062f9733b0",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[4]/li[2]",
+      "start": 28,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Compute Module IO Board\" is a product name."
+    },
+    {
+      "item": "825e904d9d808fc7",
+      "rule": "google:units-of-measure/15",
+      "file": "Content/maintenance/remove-the-ir-filter.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 212,
+      "end": 219,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A temperature range is written with a hyphen, which the rule asks to rewrite."
+    },
+    {
+      "item": "8335a7c256de7a6e",
+      "rule": "google:procedures/41",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[2]",
+      "start": 120,
+      "end": 145,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step uses the phrase \"run the following command\" in the team's own procedure text."
+    },
+    {
+      "item": "848c5b57c0fb36d4",
+      "rule": "google:word-list/401",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/p[17]",
+      "start": 34,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "\"Lumora Compute Module IO Board\" in the figure caption is a product name."
+    },
+    {
+      "item": "86db3b9b563d46a2",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/mounting/assemble-the-bumper.htm",
+      "block": "/html/body/ol[2]/li[3]",
+      "start": 123,
+      "end": 124,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe appears in the team's own prose."
+    }
+  ]
+}

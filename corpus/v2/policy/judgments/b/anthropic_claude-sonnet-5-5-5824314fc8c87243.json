@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6896,
+    "output": 990,
+    "usd": 0.023692
+  },
+  "answers": [
+    {
+      "item": "616e435aebff3311",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-410-notification-by-a-business-associate.htm",
+      "block": "/html/body/p[2]",
+      "start": 59,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is verbatim regulation (45 CFR 164.410), so the team cannot reword it."
+    },
+    {
+      "item": "61f1969b28d45d96",
+      "rule": "google:word-list/251",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[9]",
+      "start": 142,
+      "end": 148,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text from 45 CFR 164.404 that the team does not reword."
+    },
+    {
+      "item": "621cb8d2e379bb82",
+      "rule": "google:slashes/8",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/ul[8]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text is reproduced from the NIST SP 800-53 control catalog, so it is not the team's own wording."
+    },
+    {
+      "item": "622f625be62c0217",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[15]",
+      "start": 38,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text, not the team's own wording."
+    },
+    {
+      "item": "62538b89862ddae1",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[12]",
+      "start": 35,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading text is reproduced from the regulation's own headings, so the team does not reword it."
+    },
+    {
+      "item": "6280c6891bb891e1",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[136]/td[2]",
+      "start": 34,
+      "end": 36,
+      "verdict": "wrong",
+      "category": "name",
+      "reason": "Title is a NIST control name reproduced as published, so spacing around the dash is not the team's to change."
+    },
+    {
+      "item": "62b55c7dd3b32d3f",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[77]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date is in a Federal Register citation in regulatory text and must stay as published."
+    },
+    {
+      "item": "62eb7bb3245f16a1",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[8]",
+      "start": 42,
+      "end": 43,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is part of the regulation text reproduced verbatim."
+    },
+    {
+      "item": "62ebe99a2f15fb44",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/p[5]",
+      "start": 176,
+      "end": 180,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text, so the team does not reword it."
+    },
+    {
+      "item": "638dfe4977b19a46",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/p[13]",
+      "start": 140,
+      "end": 151,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory text quoted verbatim from 45 CFR 160.103."
+    },
+    {
+      "item": "641b441c4582b183",
+      "rule": "google:slashes/8",
+      "file": "Content/retention/si-12-information-management-and-retention.htm",
+      "block": "/html/body/ul[13]/li[2]",
+      "start": 32,
+      "end": 38,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text, not the team's own wording."
+    },
+    {
+      "item": "6429143d06fcd87c",
+      "rule": "google:slashes/8",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/ul[4]/li[1]",
+      "start": 79,
+      "end": 85,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control assessment text, not the team's own wording."
+    },
+    {
+      "item": "6434af4ca721ab4c",
+      "rule": "google:word-list/381",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/p[1]",
+      "start": 666,
+      "end": 675,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST discussion text, so the team does not reword it."
+    },
+    {
+      "item": "64ae7558ad57b85e",
+      "rule": "google:dates-times/27",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[95]",
+      "start": 111,
+      "end": 118,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The date sits in a Federal Register citation in regulatory text, which is reproduced as published."
+    },
+    {
+      "item": "64b49b08a4f076b3",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-506-uses-and-disclosures-to-carry-out-treatment-payment-or-health.htm",
+      "block": "/html/body/p[4]",
+      "start": 105,
+      "end": 116,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text, and the phrase is part of a defined regulatory term."
+    },
+    {
+      "item": "653ceea2a98a390c",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[7]/p[1]",
+      "start": 49,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Regulatory definition text reproduced verbatim."
+    },
+    {
+      "item": "65473213b8ecc970",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[7]/p[12]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim regulatory text that the team does not reword."
+    },
+    {
+      "item": "65b743b21b57c3ee",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/h3[2]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading is reproduced from the regulation's own text."
+    }
+  ]
+}

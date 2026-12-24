@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6984,
+    "output": 942,
+    "usd": 0.023388
+  },
+  "answers": [
+    {
+      "item": "cfd3b2d936a13391",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/sync-osx.htm",
+      "block": "/html/body/p[6]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img element has no alt attribute, so it breaks the alt-text rule."
+    },
+    {
+      "item": "cfe6daf84273ec34",
+      "rule": "google:word-list/134",
+      "file": "Content/files/access-webdav-accessing-files-using-a-vendor-windows.htm",
+      "block": "/html/body/ol[2]/li[2]/p[1]",
+      "start": 6,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Right-click on Computer entry' is the 'click on' wording the rule says to replace with 'click'."
+    },
+    {
+      "item": "d01c35dc25969334",
+      "rule": "google:tone/22",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 71,
+      "end": 72,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in ordinary instructional prose, which the rule says to avoid."
+    },
+    {
+      "item": "d13d8d6983d90260",
+      "rule": "google:word-list/134",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/p[1]",
+      "start": 245,
+      "end": 253,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on the option' is the team's own prose and uses the banned 'click on'."
+    },
+    {
+      "item": "d1dcbbd8290bad39",
+      "rule": "google:ellipses/10",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[5]/p[1]",
+      "start": 116,
+      "end": 117,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The ellipsis is in the UI label 'choose emoji…' that must match the product's on-screen text."
+    },
+    {
+      "item": "d24ac7714fbfaada",
+      "rule": "google:word-list/135",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[1]/MadCap:dropDownBody[1]/ol[2]/li[1]/p[1]",
+      "start": 0,
+      "end": 12,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Double click' as a verb in the team's own step should be 'Double-click'."
+    },
+    {
+      "item": "d2914fced3e88942",
+      "rule": "google:timeless-documentation/16",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/p[21]",
+      "start": 337,
+      "end": 346,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Currently' in the team's own prose is the time-relative wording the rule says to avoid."
+    },
+    {
+      "item": "d2ef807741b083ae",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    },
+    {
+      "item": "d2f580070c07324b",
+      "rule": "google:word-list/134",
+      "file": "Content/talk/call-recording.htm",
+      "block": "/html/body/ul[2]/li[1]/p[1]",
+      "start": 115,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on \"Start call\"' is the banned 'click on' in the team's own prose."
+    },
+    {
+      "item": "d348a85ff63e80e4",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/p[3]",
+      "start": 174,
+      "end": 176,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash is preceded by a space, which breaks the closed-up rule."
+    },
+    {
+      "item": "d37b3f1e87d5143e",
+      "rule": "google:headings/32",
+      "file": "Content/files/version-control.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading 'Deleting a version' matches the -ing heading pattern the rule discourages."
+    },
+    {
+      "item": "d3852c90a315cc9c",
+      "rule": "google:word-list/134",
+      "file": "Content/general/activity-activity-in-the-files-sidebar.htm",
+      "block": "/html/body/p[1]",
+      "start": 129,
+      "end": 137,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click on the Activity tab' is the banned 'click on' in the team's own prose."
+    },
+    {
+      "item": "d3fe85f9eba56e8a",
+      "rule": "google:word-list/638",
+      "file": "Content/desktop/installation.htm",
+      "block": "/html/body/p[9]",
+      "start": 126,
+      "end": 132,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'log in' describes the client authenticating automatically, and the rule says to avoid 'log in' in favor of 'sign in'."
+    },
+    {
+      "item": "d47c6620d2bd3730",
+      "rule": "company:plain-language/9",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[16]",
+      "start": 220,
+      "end": 228,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user's calendar' refers to a third person rather than addressing the reader as you, so it falls under the rule."
+    },
+    {
+      "item": "d4b782962ca2daf0",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/calendar-appointments.htm",
+      "block": "/html/body/p[12]",
+      "start": 43,
+      "end": 47,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in the team's own prose should be 'for example,'."
+    },
+    {
+      "item": "d4baa4152c59ae41",
+      "rule": "google:dashes/3",
+      "file": "Content/talk/moderator-index.htm",
+      "block": "/html/body/p[2]",
+      "start": 117,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The em dash is preceded by a space, which breaks the closed-up rule."
+    },
+    {
+      "item": "d4d167951964cbb2",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-your-calendars.htm",
+      "block": "/html/body/p[19]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt text."
+    },
+    {
+      "item": "d5220ddfb21d7b7f",
+      "rule": "company:plain-language/5",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[6]/li[1]/p[1]",
+      "start": 50,
+      "end": 57,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'simply' is filler that the rule says to delete."
+    }
+  ]
+}

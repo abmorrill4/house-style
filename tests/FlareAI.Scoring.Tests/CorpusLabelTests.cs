@@ -15,7 +15,9 @@ namespace FlareAI.Scoring.Tests
         private static readonly string Project = Path.Combine(Root, "corpus", "DigitalBanking");
         private static readonly string LabelsPath = Path.Combine(Project, "labels.jsonl");
 
-        private static List<Label> Labels() { return LabelIO.Read(LabelsPath); }
+        // what the converter wrote; labels added by `FlareAI.Labeler judge --merge` (ids .../J####) sit beside them
+        private static bool Judged(string id) { return id.StartsWith("DigitalBanking/J", StringComparison.Ordinal); }
+        private static List<Label> Labels() { return LabelIO.Read(LabelsPath).Where(l => !Judged(l.Id)).ToList(); }
 
         private static ScoreReport LintOnlyReport(ScoreOptions o)
         {
@@ -41,7 +43,7 @@ namespace FlareAI.Scoring.Tests
         public void Every_label_is_valid_and_anchors_uniquely_in_the_corpus()
         {
             var kinds = DefectTaxonomy.LoadIds(Path.Combine(Root, "corpus", "schema", "defects.yaml"));
-            var errors = LabelValidator.Validate(Labels(), kinds, new CorpusBlockTextSource(Project));
+            var errors = LabelValidator.Validate(LabelIO.Read(LabelsPath), kinds, new CorpusBlockTextSource(Project));
             Assert.True(errors.Count == 0, string.Join("\n", errors.Take(20)));
         }
 
@@ -55,7 +57,8 @@ namespace FlareAI.Scoring.Tests
             try
             {
                 LabelIO.Write(tmp, labels);
-                Assert.Equal(File.ReadAllText(LabelsPath).Replace("\r\n", "\n"), File.ReadAllText(tmp));
+                var committed = File.ReadAllText(LabelsPath).Replace("\r\n", "\n").Split('\n');
+                Assert.Equal(string.Join("\n", committed), File.ReadAllText(tmp));
             }
             finally { File.Delete(tmp); }
         }

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6595,
+    "output": 919,
+    "usd": 0.04476
+  },
+  "answers": [
+    {
+      "item": "a2b6c0b790e62ac5",
+      "rule": "google:slashes/8",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 36,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Text reproduces NIST SP 800-53A assessment objects verbatim from the standard."
+    },
+    {
+      "item": "a334344b51640625",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-522-rights-to-request-privacy-protection-for-protected-health-info.htm",
+      "block": "/html/body/p[2]",
+      "start": 113,
+      "end": 124,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text (45 CFR 164.522)."
+    },
+    {
+      "item": "a33f25418a7e9035",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 89,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text (45 CFR 164.105)."
+    },
+    {
+      "item": "a3681ca58f58b11d",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 345,
+      "end": 356,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory definition."
+    },
+    {
+      "item": "a3752da5650e5398",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[14]/p[1]",
+      "start": 167,
+      "end": 178,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory definition."
+    },
+    {
+      "item": "a39a82896ff64825",
+      "rule": "google:periods/21",
+      "file": "Content/acceptable-use/164-310-physical-safeguards.htm",
+      "block": "/html/body/h4[7]",
+      "start": 34,
+      "end": 35,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "a3b2ee1ac7681440",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/dl[22]/dd[1]/p[1]",
+      "start": 59,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control text with assignment parameters."
+    },
+    {
+      "item": "a3d6cf5a6282fab8",
+      "rule": "google:periods/21",
+      "file": "Content/retention/164-316-policies-and-procedures-and-documentation-requirements.htm",
+      "block": "/html/body/h4[3]",
+      "start": 24,
+      "end": 25,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "a3db3186f3c8fc2e",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/dl[1]/dd[2]/p[1]",
+      "start": 4,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST SP 800-53A assessment objective text."
+    },
+    {
+      "item": "a3ef6a215055d23a",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[2]",
+      "start": 18,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "a42da23ab5fd2954",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/p[17]",
+      "start": 233,
+      "end": 234,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim NIST control discussion text."
+    },
+    {
+      "item": "a44bf2e922eb77da",
+      "rule": "company:plain-language/4",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[94]",
+      "start": 192,
+      "end": 202,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text."
+    },
+    {
+      "item": "a45df08ab6744371",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[6]",
+      "start": 36,
+      "end": 37,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "a471161bd3a29500",
+      "rule": "google:dashes/3",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[138]/td[2]",
+      "start": 24,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "NIST control enhancement title reproduced verbatim from the standard."
+    },
+    {
+      "item": "a492d284e5f2dce0",
+      "rule": "company:plain-language/4",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[34]",
+      "start": 421,
+      "end": 431,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulation text."
+    },
+    {
+      "item": "a507292179e96468",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[3]/p[1]",
+      "start": 272,
+      "end": 283,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory definition."
+    },
+    {
+      "item": "a51205797dc60308",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/h2[2]",
+      "start": 60,
+      "end": 61,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Heading reproduces the regulation's paragraph heading verbatim."
+    },
+    {
+      "item": "a53d49fd2a379fdb",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[4]/p[1]",
+      "start": 59,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "Verbatim HIPAA regulatory definition."
+    }
+  ]
+}

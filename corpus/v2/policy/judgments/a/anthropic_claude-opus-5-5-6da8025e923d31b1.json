@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7034,
+    "output": 1331,
+    "usd": 0.054756
+  },
+  "answers": [
+    {
+      "item": "788c7806dbb89159",
+      "rule": "google:dates-times/27",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/p[1]",
+      "start": 83,
+      "end": 90,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register citation is reproduced verbatim from the HIPAA regulation, so the team can't reword it."
+    },
+    {
+      "item": "789e2c27449f5724",
+      "rule": "google:word-list/347",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[4]",
+      "start": 245,
+      "end": 256,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "792b1ed75e364e4b",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[68]",
+      "start": 47,
+      "end": 58,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text using the defined term \"organized health care arrangement\", so the team can't reword it."
+    },
+    {
+      "item": "7990c7b951d51293",
+      "rule": "google:word-list/719",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[5]/dd[6]/p[1]",
+      "start": 53,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is a statutory citation (U.S.C.) inside verbatim regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "799460ea9a6b4c77",
+      "rule": "google:dates-times/27",
+      "file": "Content/audit/160-308-compliance-reviews.htm",
+      "block": "/html/body/p[3]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register source citation is reproduced verbatim from the regulation, so the team can't reword it."
+    },
+    {
+      "item": "79a8f95a40cf6d1d",
+      "rule": "google:periods/21",
+      "file": "Content/security/164-308-administrative-safeguards.htm",
+      "block": "/html/body/h5[4]",
+      "start": 50,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is a verbatim regulatory paragraph heading, so the team can't reword it."
+    },
+    {
+      "item": "79befeec1f47cca9",
+      "rule": "google:periods/21",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h3[4]",
+      "start": 54,
+      "end": 55,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is a verbatim regulatory paragraph heading, so the team can't reword it."
+    },
+    {
+      "item": "79e37762d1a76cb4",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/ul[9]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This list item is verbatim NIST SP 800-53 assessment text, so the team can't reword it."
+    },
+    {
+      "item": "7a36e7546f95ee2c",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/dl[7]/dd[1]/dl[1]/dd[5]/p[1]",
+      "start": 323,
+      "end": 324,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control text, so the team can't reword it."
+    },
+    {
+      "item": "7a4a26f0d7da6678",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-408-notification-to-the-secretary.htm",
+      "block": "/html/body/p[1]",
+      "start": 17,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"Shall\" here is part of verbatim regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7a6ae1674c867602",
+      "rule": "google:word-list/347",
+      "file": "Content/definitions/164-501-definitions.htm",
+      "block": "/html/body/dl[1]/dd[9]/p[5]",
+      "start": 40,
+      "end": 51,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7ae0732c1203603b",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/p[60]",
+      "start": 21,
+      "end": 32,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7b3eb63d2f6ccecb",
+      "rule": "google:word-list/631",
+      "file": "Content/breach/164-404-notification-to-individuals.htm",
+      "block": "/html/body/p[14]",
+      "start": 249,
+      "end": 254,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "\"Shall\" here is part of verbatim regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7bc4f1e2aac46ba7",
+      "rule": "google:word-list/347",
+      "file": "Content/privacy/164-504-uses-and-disclosures-organizational-requirements.htm",
+      "block": "/html/body/p[67]",
+      "start": 178,
+      "end": 189,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged block is verbatim HIPAA regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7bcb2d8943849b0f",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/p[31]",
+      "start": 0,
+      "end": 11,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim HIPAA regulatory text, so the team can't reword it."
+    },
+    {
+      "item": "7bd1a0e7e35e70d0",
+      "rule": "google:periods/21",
+      "file": "Content/breach/164-406-notification-to-the-media.htm",
+      "block": "/html/body/h2[3]",
+      "start": 58,
+      "end": 59,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This heading is a verbatim regulatory paragraph heading, so the team can't reword it."
+    },
+    {
+      "item": "7c679a058f20c946",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[52]/li[2]",
+      "start": 22,
+      "end": 28,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This list item is verbatim NIST SP 800-53 assessment text, so the team can't reword it."
+    },
+    {
+      "item": "7c7b5f7df08d3e1d",
+      "rule": "google:dates-times/27",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[22]",
+      "start": 13,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The Federal Register source citation is reproduced verbatim from the regulation, so the team can't reword it."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 7295,
+    "output": 1294,
+    "usd": 0.05506
+  },
+  "answers": [
+    {
+      "item": "7d145f41c985f026",
+      "rule": "google:headings/32",
+      "file": "Content/talk/federation-index.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Sending an invitation\" uses an -ing form followed by an article, which is the pattern the rule targets."
+    },
+    {
+      "item": "7d18c593b9bc4d7f",
+      "rule": "company:plain-language/9",
+      "file": "Content/desktop/uninstallation.htm",
+      "block": "/html/body/ol[5]/li[1]/p[1]",
+      "start": 20,
+      "end": 28,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"The user's configuration\" refers to the reader's own configuration in an uninstall guide, so it should address the reader as you."
+    },
+    {
+      "item": "7d77a25a0142f109",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/p[11]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt attribute and is not marked decorative."
+    },
+    {
+      "item": "7de7a81f4911b78a",
+      "rule": "google:word-list/727",
+      "file": "Content/files/access-webgui-sharing-status-icons.htm",
+      "block": "/html/body/p[1]",
+      "start": 104,
+      "end": 107,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Shared via a public link\" is the team's own prose, and the rule bans \"via\"."
+    },
+    {
+      "item": "7edb5040065fdd33",
+      "rule": "google:lists/36",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[2]/li[2]/p[1]",
+      "start": 102,
+      "end": 113,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The list ends with \", and so on\" instead of being introduced as non-exhaustive."
+    },
+    {
+      "item": "7f130e3beda3c207",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/mail-compose-messages.htm",
+      "block": "/html/body/p[5]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text and is not marked decorative."
+    },
+    {
+      "item": "7fbe2a1e7c2e345e",
+      "rule": "google:word-list/39",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[27]",
+      "start": 104,
+      "end": 117,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"It allows you to see\" in the team's prose can become \"lets you see\"."
+    },
+    {
+      "item": "807692f47469d6e0",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[5]",
+      "start": 18,
+      "end": 26,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Click on the +\" is the wording the rule targets."
+    },
+    {
+      "item": "80bee5c204ca0133",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/ai-assistant-context-agent.htm",
+      "block": "/html/body/ul[2]/li[1]/p[1]",
+      "start": 5,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"List the user's calendars\" refers to the reader's own calendars, as the example prompt \"List my calendars\" shows, so it should address the reader."
+    },
+    {
+      "item": "80cc12f6a5503010",
+      "rule": "google:units-of-measure/4",
+      "file": "Content/files/access-webdav-known-problems.htm",
+      "block": "/html/body/p[9]",
+      "start": 46,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"4GB\" in prose lacks the space between number and unit."
+    },
+    {
+      "item": "80cc908de089910a",
+      "rule": "google:headings/32",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/h2[2]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Creating a proposal\" matches the -ing heading pattern."
+    },
+    {
+      "item": "8138ac64be64ab4c",
+      "rule": "google:headings/32",
+      "file": "Content/files/file-drop.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Setting up your own file drop\" matches the -ing heading pattern."
+    },
+    {
+      "item": "8196a121615dc827",
+      "rule": "company:plain-language/4",
+      "file": "Content/groupware/contacts-teams.htm",
+      "block": "/html/body/p[2]",
+      "start": 65,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Every user is able to create\" can become \"can create\"."
+    },
+    {
+      "item": "81f84131cd261735",
+      "rule": "google:hyphens/33",
+      "file": "Content/collectives/onboard-your-team.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 49,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A spaced hyphen joins two clauses in the team's prose."
+    },
+    {
+      "item": "826991a2767637c9",
+      "rule": "google:word-list/134",
+      "file": "Content/groupware/calendar-proposals.htm",
+      "block": "/html/body/p[5]",
+      "start": 13,
+      "end": 21,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Click on the three dot menu\" is the wording the rule targets."
+    },
+    {
+      "item": "8272f89ceb90b46e",
+      "rule": "google:headings/32",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/h2[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Creating a new federation share\" matches the -ing heading pattern."
+    },
+    {
+      "item": "8476dc22fedbc2dd",
+      "rule": "structure:AltText",
+      "file": "Content/groupware/calendar-managing-events.htm",
+      "block": "/html/body/p[21]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The image has no alt text."
+    },
+    {
+      "item": "84e1ea02cdd20102",
+      "rule": "google:headings/32",
+      "file": "Content/talk/conversations-4-disposable-conversations.htm",
+      "block": "/html/body/h2[5]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The heading \"Managing a conversation\" matches the -ing heading pattern."
+    }
+  ]
+}
