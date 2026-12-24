@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 5622,
+    "output": 872,
+    "usd": 0.019964
+  },
+  "answers": [
+    {
+      "item": "0719600323a10168",
+      "rule": "company:plain-language/5",
+      "file": "Content/WordImport/Dashboard guide.doc.htm",
+      "block": "/html/body/div[1]/table[1]/tr[1]/td[2]/table[1]/tr[2]/td[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in a table cell description and should be deleted."
+    },
+    {
+      "item": "1722329bca2214a1",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[118]/td[2]",
+      "start": 7,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'not' is not a curly quotation mark, so the rule doesn't apply."
+    },
+    {
+      "item": "1f045a47b50e60fc",
+      "rule": "structure:TableHeader",
+      "file": "Content/WordImport/ReopenAClosedWorkOrderv5.htm",
+      "block": "/html/body/div[1]/table[1]",
+      "start": 0,
+      "end": 331,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table's header row uses td cells with bold text rather than th cells, which breaks the rule."
+    },
+    {
+      "item": "21df7f871d5bd4c6",
+      "rule": "company:plain-language/2",
+      "file": "Content/WorkOrders/WO_ReopenAClosedWorkOrder.htm",
+      "block": "/html/body/div[1]/p[2]",
+      "start": 0,
+      "end": 11,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'In order to' starts the sentence and can be replaced by 'To'."
+    },
+    {
+      "item": "221fdfc2e1016b14",
+      "rule": "structure:HardCoded",
+      "file": "Content/Sites/delete-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 65,
+      "end": 79,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed in directly instead of being a variable."
+    },
+    {
+      "item": "31eca0d4611d5de4",
+      "rule": "google:word-list/244",
+      "file": "Content/Scheduling/view-the-calendar.htm",
+      "block": "/html/body/p[2]",
+      "start": 26,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used and should be 'for example,'."
+    },
+    {
+      "item": "346d87c956085d04",
+      "rule": "google:tone/22",
+      "file": "Content/Invoices/void-an-invoice.htm",
+      "block": "/html/body/p[3]",
+      "start": 28,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point follows a word at the end of a sentence in a note."
+    },
+    {
+      "item": "351def8e4843ea67",
+      "rule": "company:plain-language/4",
+      "file": "Content/Invoices/void-an-invoice.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[4]/td[2]",
+      "start": 4,
+      "end": 17,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'program fills' does not contain 'is able to'; the rule does not apply to it."
+    },
+    {
+      "item": "3a027900cd769325",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/glossary.htm",
+      "block": "/html/body/ul[1]/li[4]",
+      "start": 53,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The glossary definition ends with an exclamation point, which the rule flags."
+    },
+    {
+      "item": "4b6f2c205e69b2f2",
+      "rule": "google:numbers/50",
+      "file": "Content/Reference/system-requirements.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[3]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The dimension is written '1024 x 768' with spaces, which the rule says to avoid."
+    },
+    {
+      "item": "4c30ed47d855c530",
+      "rule": "company:plain-language/9",
+      "file": "Content/WorkOrders/topic_751.htm",
+      "block": "/html/body/table[1]/tr[5]/td[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' is used instead of addressing the reader as 'you'."
+    },
+    {
+      "item": "5973035b2c91d7cb",
+      "rule": "company:plain-language/10",
+      "file": "Content/Routes/Send_a_route_to_the_mobile_app_new.htm",
+      "block": "/html/body/p[13]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click here' is used as link-like text that doesn't say where it goes."
+    },
+    {
+      "item": "5a092fe7359e15e4",
+      "rule": "company:plain-language/1",
+      "file": "Content/Customers/RestoreAArchivedCustomerRecord.htm",
+      "block": "/html/body/p[2]",
+      "start": 12,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' should be 'use'."
+    },
+    {
+      "item": "634cef0811768abc",
+      "rule": "company:plain-language/5",
+      "file": "Content/Sites/WO_SearchForASite.htm",
+      "block": "/html/body/div[1]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler that should be deleted."
+    },
+    {
+      "item": "63fc982611798ffd",
+      "rule": "structure:HardCoded",
+      "file": "Content/Technicians/topic_194.htm",
+      "block": "/html/body/p[8]",
+      "start": 37,
+      "end": 85,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed in directly rather than being a variable."
+    },
+    {
+      "item": "6574d838997a10ac",
+      "rule": "google:tone/22",
+      "file": "Content/Admin/set-working-hours.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 22,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends the step, which the rule flags."
+    },
+    {
+      "item": "70d605a4726a60fe",
+      "rule": "company:plain-language/5",
+      "file": "Content/Scheduling/About_Scheduling_new.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler that should be deleted."
+    },
+    {
+      "item": "7333875e63361259",
+      "rule": "structure:TableHeader",
+      "file": "Content/Reference/home_page.htm",
+      "block": "/html/body/table[1]/tr[1]/td[2]/table[1]",
+      "start": 0,
+      "end": 91,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The table's first row uses td cells rather than th cells, so it has no proper header row."
+    }
+  ]
+}

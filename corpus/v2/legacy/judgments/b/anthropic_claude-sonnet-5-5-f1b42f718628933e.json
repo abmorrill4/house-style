@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 4921,
+    "output": 972,
+    "usd": 0.019562
+  },
+  "answers": [
+    {
+      "item": "7425837a86fc4f50",
+      "rule": "structure:LinkText",
+      "file": "Content/Archive/Copy of Reopen_A_Closed_Work_Order.htm",
+      "block": "/html/body/p[12]",
+      "start": 0,
+      "end": 10,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Click here\" is link text that does not say where the link goes, which is exactly what the rule forbids."
+    },
+    {
+      "item": "7a1520352f39257d",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[54]/td[3]",
+      "start": 19,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point after a word in an instruction is the pattern the rule says to avoid, even in a table cell."
+    },
+    {
+      "item": "82dc4fa35f6afdce",
+      "rule": "google:tone/22",
+      "file": "Content/Admin/ConfigureEmail.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 57,
+      "end": 58,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a sentence about email, so the rule applies."
+    },
+    {
+      "item": "87e479dacff24a10",
+      "rule": "google:tone/22",
+      "file": "Content/Reference/error_codes.htm",
+      "block": "/html/body/table[1]/tr[9]/td[3]",
+      "start": 19,
+      "end": 20,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point after \"Restart the program\" matches the discouraged pattern."
+    },
+    {
+      "item": "8828d7e7d600825e",
+      "rule": "company:plain-language/9",
+      "file": "Content/Reports/WO_CreateACustomReport.htm",
+      "block": "/html/body/div[1]/p[6]",
+      "start": 64,
+      "end": 75,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word \"information\" does not contain \"the user\", so the rule does not apply."
+    },
+    {
+      "item": "8a171bd96c764dc5",
+      "rule": "google:word-list/251",
+      "file": "Content/Invoices/Create_an_invoice.htm",
+      "block": "/html/body/p[2]",
+      "start": 34,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word is \"invoice\", which has no \"e-mail\" in it, so the rule does not apply."
+    },
+    {
+      "item": "8a8e3dabbf2b1311",
+      "rule": "project:variables",
+      "file": "Content/Integrations/connect-a-connector.htm",
+      "block": "/html/body/p[4]",
+      "start": 6,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hardcoded support URL is typed where the variable should be inserted, which is what the rule addresses."
+    },
+    {
+      "item": "959e0fee8a01655d",
+      "rule": "company:plain-language/3",
+      "file": "Content/Archive/Copy of Receive_Parts_Into_Stock.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Prior to\" is the phrase the rule replaces with \"before\"."
+    },
+    {
+      "item": "9aa12807523afe55",
+      "rule": "google:word-list/244",
+      "file": "Content/WordImport/ExportReportsToAFilev2.htm",
+      "block": "/html/body/div[1]/p[6]",
+      "start": 31,
+      "end": 35,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"e.g.\" is used here in the usual sense of 'for example', so the rule applies."
+    },
+    {
+      "item": "9cd55d2f535ea3a1",
+      "rule": "google:tone/22",
+      "file": "Content/Reports/WO_CreateACustomReport.htm",
+      "block": "/html/body/div[1]/p[3]",
+      "start": 51,
+      "end": 52,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point after \"changes\" ends a sentence and matches the pattern."
+    },
+    {
+      "item": "9ed5047425222271",
+      "rule": "google:numbers/50",
+      "file": "Content/Technicians/SearchForATechnicianProfile.htm",
+      "block": "/html/body/ol[1]/li[4]",
+      "start": 29,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"value in the\" is not a dimension, so the rule does not apply."
+    },
+    {
+      "item": "a71f2e218cd9b3a7",
+      "rule": "company:plain-language/4",
+      "file": "Content/Invoices/Print_an_invoice.htm",
+      "block": "/html/body/p[1]",
+      "start": 13,
+      "end": 23,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"is able to\" is the phrase the rule replaces with \"can\"."
+    },
+    {
+      "item": "b07ead631291147c",
+      "rule": "company:plain-language/1",
+      "file": "Content/Sites/print-a-site.htm",
+      "block": "/html/body/p[5]",
+      "start": 46,
+      "end": 54,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"utilized\" is the form the rule says to replace with \"used\"."
+    },
+    {
+      "item": "c3f50f23149eee61",
+      "rule": "company:claims/2",
+      "file": "Content/Customers/edit-a-customer-record.htm",
+      "block": "/html/body/p[5]",
+      "start": 15,
+      "end": 29,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"free of charge\" is a pricing promise listed in the rule."
+    },
+    {
+      "item": "c475fe8bc14aedb3",
+      "rule": "company:plain-language/5",
+      "file": "Content/Customers/edit-a-customer-record.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Please\" in an instruction is filler the rule says to delete."
+    },
+    {
+      "item": "cc5d7763bf32396b",
+      "rule": "structure:OneH1",
+      "file": "Content/Inventory/edit-a-part.htm",
+      "block": "/html/body/h1[2]",
+      "start": 0,
+      "end": 19,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A second h1 in the topic breaks the one-h1 rule."
+    },
+    {
+      "item": "d01190dfd0ea15fa",
+      "rule": "company:plain-language/5",
+      "file": "Content/Scheduling/book-an-appointment.htm",
+      "block": "/html/body/p[4]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Please\" is filler, even in a warning, and the rule says to delete it."
+    },
+    {
+      "item": "d5bec4fcaa9661c9",
+      "rule": "company:plain-language/9",
+      "file": "Content/Scheduling/view-the-calendar.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"The user\" refers to the reader and is not part of a compound term, so the rule applies."
+    }
+  ]
+}

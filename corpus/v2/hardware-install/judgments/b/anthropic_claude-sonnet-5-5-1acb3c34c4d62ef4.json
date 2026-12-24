@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6678,
+    "output": 918,
+    "usd": 0.022536
+  },
+  "answers": [
+    {
+      "item": "57fe4f7c37d4f3d2",
+      "rule": "company:plain-language/5",
+      "file": "Content/cabling/connect-one-camera-to-the-io-board.htm",
+      "block": "/html/body/ol[1]/li[6]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please remove' is filler 'please' in an instruction; deleting it states the point directly."
+    },
+    {
+      "item": "58009880f726b522",
+      "rule": "company:plain-language/2",
+      "file": "Content/specifications/programming-jig-specifications.htm",
+      "block": "/html/body/ul[1]/li[6]",
+      "start": 225,
+      "end": 245,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged 'For more information' does not contain 'in order to'; the phrase appears in a different item."
+    },
+    {
+      "item": "5ae4468d08a580c4",
+      "rule": "company:plain-language/10",
+      "file": "Content/overview/how-the-ai-hat-works.htm",
+      "block": "/html/body/p[3]",
+      "start": 271,
+      "end": 281,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text, matching the pattern."
+    },
+    {
+      "item": "5b155bafabc23597",
+      "rule": "company:claims/2",
+      "file": "Content/mounting/mount-the-active-cooler-for-the-ai-kit.htm",
+      "block": "/html/body/p[1]",
+      "start": 205,
+      "end": 216,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'coming soon' promises future availability of a product, which the rule forbids."
+    },
+    {
+      "item": "6b10d1a592a65621",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/cabling/pcie-connector.htm",
+      "block": "/html/body/h5[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h5 follows an h2, skipping levels 3 and 4."
+    },
+    {
+      "item": "7036a01d2f6076ab",
+      "rule": "structure:LinkText",
+      "file": "Content/mounting/set-up-the-smart-display-module.htm",
+      "block": "/html/body/ol[1]/li[2]/p[3]",
+      "start": 149,
+      "end": 159,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' link text does not say where the link goes."
+    },
+    {
+      "item": "753c0ae03695a3d9",
+      "rule": "company:plain-language/3",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 33,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' appears in ordinary prose and should be 'before'."
+    },
+    {
+      "item": "75bbc5beccc7a0a6",
+      "rule": "structure:AltText",
+      "file": "Content/maintenance/remove-the-ir-filter.htm",
+      "block": "/html/body/ol[1]/li[1]/p[2]/img[1]",
+      "start": 0,
+      "end": 0,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The img has no alt attribute, violating the alt text rule."
+    },
+    {
+      "item": "75cbef471ccfea04",
+      "rule": "structure:HardCoded",
+      "file": "Content/overview/m-2-hat-overview.htm",
+      "block": "/html/body/p[5]",
+      "start": 190,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed directly into the text, but the rule says they should be variables in white-label docs; though it's example.com, it is still typed in."
+    },
+    {
+      "item": "75fa77223eb74b0e",
+      "rule": "google:headings/33",
+      "file": "Content/cabling/connect-the-camera-cable-to-the-board.htm",
+      "block": "/html/body/h1[1]",
+      "start": 8,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The heading has no '(optional)' text; the flagged text 'the camera' doesn't match."
+    },
+    {
+      "item": "7cb308de6acf144f",
+      "rule": "google:tone/22",
+      "file": "Content/maintenance/programming-jig-troubleshooting.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 62,
+      "end": 63,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The step ends with an exclamation point after a word, which the rule says to avoid."
+    },
+    {
+      "item": "87ba36d4d02a55c2",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/specifications/camera-i2c-and-gpio-pin-mapping.htm",
+      "block": "/html/body/table[2]/tbody[1]/tr[2]/td[1]",
+      "start": 0,
+      "end": 3,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'Use' contains no curly quotation marks."
+    },
+    {
+      "item": "89ba07bbf8ca745d",
+      "rule": "structure:LinkText",
+      "file": "Content/cabling/connect-the-touch-display-2-to-a-lumora-5-board.htm",
+      "block": "/html/body/p[5]",
+      "start": 67,
+      "end": 77,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text, even inside a warning."
+    },
+    {
+      "item": "908fd99b7dbab7e5",
+      "rule": "google:units-of-measure/15",
+      "file": "Content/unpacking/prepare-the-board-for-the-m-2-hat.htm",
+      "block": "/html/body/ol[1]/li[2]/p[5]",
+      "start": 13,
+      "end": 22,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text contains no numeric range with a unit; it's just a command."
+    },
+    {
+      "item": "916ea630818bc73a",
+      "rule": "google:translation/52",
+      "file": "Content/cabling/connect-the-touch-display-to-a-board.htm",
+      "block": "/html/body/ol[4]/li[3]/p[3]",
+      "start": 7,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'four isn't available' has no 'make use of' phrase."
+    },
+    {
+      "item": "94c7708b2c0b7cfa",
+      "rule": "google:word-list/244",
+      "file": "Content/mounting/install-the-tv-hat.htm",
+      "block": "/html/body/p[15]",
+      "start": 47,
+      "end": 51,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used and should be 'for example,'."
+    },
+    {
+      "item": "ae853f2c303d4153",
+      "rule": "company:plain-language/5",
+      "file": "Content/specifications/touch-display-specifications.htm",
+      "block": "/html/body/ul[6]/li[4]",
+      "start": 0,
+      "end": 18,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please note that' is the filler phrase the rule says to delete."
+    },
+    {
+      "item": "aec341cceeba19ce",
+      "rule": "company:plain-language/7",
+      "file": "Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+      "block": "/html/body/ol[5]/li[3]/p[1]",
+      "start": 81,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is the term the inclusive-language rule says to replace with 'allowlist'."
+    }
+  ]
+}

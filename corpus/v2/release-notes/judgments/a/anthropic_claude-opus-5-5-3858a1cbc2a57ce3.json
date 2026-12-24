@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5907,
+    "output": 1403,
+    "usd": 0.051688
+  },
+  "answers": [
+    {
+      "item": "0588d01112745fe5",
+      "rule": "company:plain-language/7",
+      "file": "Content/releases/release-3-0-0.htm",
+      "block": "/html/body/p[3]",
+      "start": 80,
+      "end": 89,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used in ordinary prose, which is the case the inclusive-language rule targets."
+    },
+    {
+      "item": "10f1c9ba430c9a47",
+      "rule": "structure:HardCoded",
+      "file": "Content/index/subscribe.htm",
+      "block": "/html/body/p[2]",
+      "start": 37,
+      "end": 80,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A URL is typed directly into the text, which the rule says must be a variable instead."
+    },
+    {
+      "item": "137887f7fbd9abf7",
+      "rule": "google:word-list/592",
+      "file": "Content/releases/release-3-0-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 34,
+      "end": 42,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'handlers' has nothing to do with 'regex'."
+    },
+    {
+      "item": "1ef929da84be2aae",
+      "rule": "google:word-list/685",
+      "file": "Content/releases/release-2-4-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 174,
+      "end": 184,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'is allowed' does not contain '3rd-party' or '3rd party'."
+    },
+    {
+      "item": "202b7510926ddb09",
+      "rule": "google:word-list/528",
+      "file": "Content/releases/release-1-2-0.htm",
+      "block": "/html/body/ul[3]/li[2]",
+      "start": 4,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'an issue where' is unrelated to the 'on-premise' wording the rule covers."
+    },
+    {
+      "item": "291ecfb33bec6947",
+      "rule": "company:claims/2",
+      "file": "Content/releases/fixes-3-7-0.htm",
+      "block": "/html/body/p[2]",
+      "start": 35,
+      "end": 45,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Delivery is guaranteed within one hour' promises a timeline, which the rule forbids."
+    },
+    {
+      "item": "2989f2cbaeb30338",
+      "rule": "company:plain-language/3",
+      "file": "Content/releases/fixes-2-5-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 103,
+      "end": 111,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Prior to' is used to mean 'before' and should be replaced with plain wording."
+    },
+    {
+      "item": "32ffc67d83131a68",
+      "rule": "google:hyphens/15",
+      "file": "Content/releases/release-2-0-5.htm",
+      "block": "/html/body/p[1]",
+      "start": 30,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "A date phrase contains no hyphenated -ly adverb."
+    },
+    {
+      "item": "359b852ab6db0652",
+      "rule": "google:tone/22",
+      "file": "Content/Resources/Snippets/back-up-your-configuration.flsnp",
+      "block": "/html/body/ol[1]/li[3]",
+      "start": 70,
+      "end": 71,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The procedure step ends with an exclamation point."
+    },
+    {
+      "item": "4a68a000cac80fff",
+      "rule": "project:glossaryterms",
+      "file": "Content/releases/fixes-3-8-0.htm",
+      "block": "/html/body/ul[1]/li[1]",
+      "start": 6,
+      "end": 20,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'an issue where' is not a glossary term such as 'Control plane'."
+    },
+    {
+      "item": "55092f80d8cfccf6",
+      "rule": "google:word-list/469",
+      "file": "Content/upgrade/breaking-3-0-0.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 56,
+      "end": 66,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'removed in' has nothing to do with 'MIME type'."
+    },
+    {
+      "item": "5d64ef167c21a164",
+      "rule": "google:hyphens/33",
+      "file": "Content/releases/release-2-5-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 98,
+      "end": 104,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'to the' contains no spaced hyphen."
+    },
+    {
+      "item": "661a2dc62c3b5fcb",
+      "rule": "company:plain-language/5",
+      "file": "Content/index/upgrade-guide.htm",
+      "block": "/html/body/ol[2]/li[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Please' is filler in an instruction and should be deleted."
+    },
+    {
+      "item": "67832ebc1699e547",
+      "rule": "company:plain-language/8",
+      "file": "Content/releases/release-3-3-0.htm",
+      "block": "/html/body/p[1]",
+      "start": 60,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is used in ordinary prose and should become 'blocklist'."
+    },
+    {
+      "item": "9b7dd9b932a9628c",
+      "rule": "google:tone/22",
+      "file": "Content/releases/new-3-5-0.htm",
+      "block": "/html/body/ul[6]/li[1]",
+      "start": 31,
+      "end": 40,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'retrieval' contains no exclamation point."
+    },
+    {
+      "item": "9fb68395f90ef7fc",
+      "rule": "google:tone/22",
+      "file": "Content/index/about-release-notes.htm",
+      "block": "/html/body/p[1]",
+      "start": 203,
+      "end": 204,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The informational sentence ends with an unnecessary exclamation point."
+    },
+    {
+      "item": "af9e7384f0fd355d",
+      "rule": "google:tone/22",
+      "file": "Content/releases/release-3-5-0.htm",
+      "block": "/html/body/ul[3]/li[12]",
+      "start": 58,
+      "end": 59,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The release note item ends with an exclamation point."
+    },
+    {
+      "item": "bbcf037bf95378ba",
+      "rule": "company:plain-language/5",
+      "file": "Content/releases/fixes-3-7-0.htm",
+      "block": "/html/body/ul[2]/li[2]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in the release note item and can be deleted."
+    }
+  ]
+}

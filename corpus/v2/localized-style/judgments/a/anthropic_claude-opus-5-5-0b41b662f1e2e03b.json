@@ -1,0 +1,33 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1463,
+    "output": 131,
+    "usd": 0.008472
+  },
+  "answers": [
+    {
+      "item": "f7186e9c1d7bf7f9",
+      "rule": "google:word-list/771",
+      "file": "Content/reference/ui-label-reference.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "\"Kill session\" appears in a UI label reference table as the product's label, so it must match the product text."
+    },
+    {
+      "item": "fc14adc6b35ef1f6",
+      "rule": "project:terminology/6",
+      "file": "Content/admin/export-reports.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 31,
+      "end": 39,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text \"that you\" has nothing to do with signing in, so the rule does not match this text."
+    }
+  ]
+}

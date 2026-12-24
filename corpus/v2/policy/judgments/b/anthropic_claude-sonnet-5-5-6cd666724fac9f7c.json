@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 8353,
+    "output": 1046,
+    "usd": 0.027166
+  },
+  "answers": [
+    {
+      "item": "4fdcf0efc14a4b11",
+      "rule": "company:plain-language/4",
+      "file": "Content/retention/au-11-audit-record-retention.htm",
+      "block": "/html/body/blockquote[2]/p[1]",
+      "start": 114,
+      "end": 124,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The flagged phrase sits in a block quotation of NIST control text, so it must stay verbatim."
+    },
+    {
+      "item": "5175712ff51e10a8",
+      "rule": "structure:HardCoded",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 206,
+      "end": 220,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A hard-coded phone number is typed in the text, which the rule says should be a variable."
+    },
+    {
+      "item": "53e655bf46c2914c",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[2]/p[1]",
+      "start": 85,
+      "end": 91,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This 'and/or' is in quoted NIST control text, which must stay verbatim."
+    },
+    {
+      "item": "5ebb9cd7f202f673",
+      "rule": "google:tone/22",
+      "file": "Content/security/164-314-organizational-requirements.htm",
+      "block": "/html/body/h2[1]",
+      "start": 67,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The '!' is part of a regulation heading and is not enthusiastic prose, but it is still an exclamation point after a letter that the rule targets."
+    },
+    {
+      "item": "5fae297c4fe8855d",
+      "rule": "company:claims/2",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[12]/ol[1]/li[2]/p[1]",
+      "start": 121,
+      "end": 135,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Free of charge' about training is a pricing promise, which the rule covers."
+    },
+    {
+      "item": "5fe8da10b8353015",
+      "rule": "google:hyphens/15",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[1]/p[1]",
+      "start": 19,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'commonly-used' is an -ly adverb with a hyphen, which the rule targets, though the text comes from NIST control language."
+    },
+    {
+      "item": "6493a918d5fcfa91",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 340,
+      "end": 348,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The phrase is in quoted control text, and 'the user's private key' is a third-party reference rather than an address to the reader."
+    },
+    {
+      "item": "666fa26d08f0484b",
+      "rule": "company:plain-language/7",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[6]",
+      "start": 110,
+      "end": 119,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' appears in running documentation text, so the inclusive-language rule applies."
+    },
+    {
+      "item": "66ecb44966f1bec4",
+      "rule": "google:translation/49",
+      "file": "Content/security/ia-2-identification-and-authentication-organizational-users.htm",
+      "block": "/html/body/dl[3]/dd[1]/p[1]",
+      "start": 32,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'access to' is not a form of 'leverage'; the flag is a false match."
+    },
+    {
+      "item": "70d6e78c1e7cc665",
+      "rule": "company:plain-language/8",
+      "file": "Content/acceptable-use/ps-8-personnel-sanctions.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 265,
+      "end": 274,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' appears in ordinary prose, so the inclusive-language rule applies."
+    },
+    {
+      "item": "7a7c72bb0ddac3a5",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ps-6-access-agreements.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/ol[1]/li[1]/p[1]",
+      "start": 42,
+      "end": 50,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' appears in ordinary text where 'before' can replace it."
+    },
+    {
+      "item": "7aba3580276fbfe8",
+      "rule": "company:plain-language/7",
+      "file": "Content/acceptable-use/at-2-literacy-training-and-awareness.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 81,
+      "end": 90,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used here as an ordinary term, even though it sits inside a block quotation."
+    },
+    {
+      "item": "7b20cb91ee69825f",
+      "rule": "company:plain-language/4",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/ul[7]/li[1]",
+      "start": 13,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'privacy planning' does not contain 'is able to', so the flag does not match the rule."
+    },
+    {
+      "item": "7b42cba8d21b42a0",
+      "rule": "google:hyphens/15",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 29,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'cryptographically-protected' is a hyphenated -ly adverb, which the rule targets."
+    },
+    {
+      "item": "7c56f363c7ad50b8",
+      "rule": "company:plain-language/1",
+      "file": "Content/audit/au-6-audit-record-review-analysis-and-reporting.htm",
+      "block": "/html/body/p[1]",
+      "start": 483,
+      "end": 490,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' here is a noun-position misuse, but the word is still flagged text the rule targets and 'use' would replace it."
+    },
+    {
+      "item": "7e70e62accd7e00e",
+      "rule": "google:tone/22",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[4]/dd[5]/p[10]",
+      "start": 83,
+      "end": 84,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The '!' after a letter at the end of the sentence is an exclamation point, which the rule says to avoid."
+    },
+    {
+      "item": "83e3b3042f9052c4",
+      "rule": "company:plain-language/10",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 468,
+      "end": 478,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is used as link text that does not say where it goes, matching the rule."
+    },
+    {
+      "item": "84c712ae00a293d0",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/blockquote[13]/p[1]",
+      "start": 23,
+      "end": 29,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The 'and/or' is in quoted control text, which must stay verbatim."
+    }
+  ]
+}

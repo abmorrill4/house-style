@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 7061,
+    "output": 1070,
+    "usd": 0.024822
+  },
+  "answers": [
+    {
+      "item": "003166cc807ace06",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/catalogue/access-control-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[60]/td[2]",
+      "start": 14,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'Pipelines' contains no curly quotation marks, so the rule does not match it."
+    },
+    {
+      "item": "06107c40e61156c2",
+      "rule": "company:plain-language/10",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[1]/li[10]",
+      "start": 12,
+      "end": 24,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Restrictions' is neither 'click here' nor 'this link'; it is a control name in a list."
+    },
+    {
+      "item": "079d5a470ddb19eb",
+      "rule": "google:numbers/33",
+      "file": "Content/audit/au-3-content-of-audit-records.htm",
+      "block": "/html/body/ul[2]/li[6]",
+      "start": 30,
+      "end": 44,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'and associated' is not a numeral followed by 'percent', so the rule does not match."
+    },
+    {
+      "item": "0a02ec7af98a3e59",
+      "rule": "google:word-list/120",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[20]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 101,
+      "end": 115,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'in [Assignment' has nothing to do with cell phones; the flag is spurious."
+    },
+    {
+      "item": "0ad7e7523f1e3df1",
+      "rule": "google:word-list/377",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[4]/ol[1]/li[3]/p[1]",
+      "start": 23,
+      "end": 27,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' is used in running text in a step, and the rule says to use 'that is'; this is not quoted or literal text."
+    },
+    {
+      "item": "0dc2d33be0114997",
+      "rule": "google:word-list/377",
+      "file": "Content/privacy/pt-5-privacy-notice.htm",
+      "block": "/html/body/dl[2]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 96,
+      "end": 100,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'i.e.' appears in the text, but here it stands in for 'is' in a quoted control statement; the usage is a garbled one, though the rule on 'i.e.' still literally applies to the abbreviation."
+    },
+    {
+      "item": "0ef69b6969ba253f",
+      "rule": "structure:LinkText",
+      "file": "Content/overview/164-105-organizational-requirements.htm",
+      "block": "/html/body/p[10]",
+      "start": 468,
+      "end": 478,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is non-descriptive link text, which violates the rule that link text says where it goes."
+    },
+    {
+      "item": "12b8413d67aa7d86",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/164-528-accounting-of-disclosures-of-protected-health-information.htm",
+      "block": "/html/body/h2[2]",
+      "start": 19,
+      "end": 33,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'specifications' is not 'prior to'; the rule does not match this heading word."
+    },
+    {
+      "item": "1314eaaeb554c6a0",
+      "rule": "company:plain-language/10",
+      "file": "Content/security/cm-6-configuration-settings.htm",
+      "block": "/html/body/p[1]",
+      "start": 1144,
+      "end": 1154,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text that does not say where it goes, which the rule prohibits."
+    },
+    {
+      "item": "149358b0ca5bbb89",
+      "rule": "company:plain-language/3",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 155,
+      "end": 163,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'prior to' appears in a block quotation of the control text, which must be kept verbatim."
+    },
+    {
+      "item": "1601e8048cda79c2",
+      "rule": "google:slashes/8",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[14]/p[1]",
+      "start": 72,
+      "end": 78,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'and/or' is inside a block quotation of control text that must be kept verbatim."
+    },
+    {
+      "item": "191a2d86cf8fd6cf",
+      "rule": "company:plain-language/2",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/p[64]",
+      "start": 148,
+      "end": 159,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'in order to' is in quoted regulatory text, which is legal text kept verbatim; the style rule does not apply."
+    },
+    {
+      "item": "198b9250cff855ec",
+      "rule": "google:word-list/244",
+      "file": "Content/definitions/160-103-definitions.htm",
+      "block": "/html/body/dl[7]/dd[6]/p[3]",
+      "start": 240,
+      "end": 244,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in the running prose, so the rule applies and should read 'for example,'."
+    },
+    {
+      "item": "19a8ba13879b54c7",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[4]/ol[1]/li[3]/p[1]",
+      "start": 74,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe is used in running text, which the rule says to replace with a straight one."
+    },
+    {
+      "item": "19e58fdc74dcc396",
+      "rule": "google:word-list/638",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[6]/p[1]",
+      "start": 19,
+      "end": 26,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'log out' is in a block quotation of control text that must be kept verbatim."
+    },
+    {
+      "item": "1a2911d3777df82e",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[4]/ol[1]/li[4]/p[1]",
+      "start": 89,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in prose in a step, so the rule applies."
+    },
+    {
+      "item": "1e806b428a4ea429",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/privacy/164-502-uses-and-disclosures-of-protected-health-information-general-r.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 13,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h1 directly, skipping h2 and h3, so the heading-level rule is violated."
+    },
+    {
+      "item": "1f21578239ed3fbf",
+      "rule": "google:dates-times/33",
+      "file": "Content/audit/160-404-amount-of-a-civil-money-penalty.htm",
+      "block": "/html/body/p[3]",
+      "start": 38,
+      "end": 48,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The numeric date 02/18/2009 is in quoted regulation text, which must stay verbatim."
+    }
+  ]
+}

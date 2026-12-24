@@ -1,0 +1,55 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 2115,
+    "output": 254,
+    "usd": 0.01354
+  },
+  "answers": [
+    {
+      "item": "df5bc5a2efa2e934",
+      "rule": "google:tone/22",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[7]/tbody[1]/tr[3]/td[3]/p[1]",
+      "start": 17,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The exclamation point follows a configuration key name in a table cell and is likely a literal value or marker rather than prose emphasis."
+    },
+    {
+      "item": "e8402414759df5c1",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 10,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The flagged text '+ New contact' does not contain 'for example' at all; it is a UI button label."
+    },
+    {
+      "item": "ef710134fe14ebe5",
+      "rule": "structure:HardCoded",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[5]/MadCap:dropDownBody[1]/p[6]",
+      "start": 92,
+      "end": 106,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the doc text, which the rule says should be a variable."
+    },
+    {
+      "item": "f289dddd6775ab56",
+      "rule": "company:claims/3",
+      "file": "Content/desktop/usage-add-account.htm",
+      "block": "/html/body/p[13]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The flagged text 'choose File' contains none of the banned promise phrases and is UI instruction text."
+    }
+  ]
+}

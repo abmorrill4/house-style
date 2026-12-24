@@ -210,8 +210,24 @@ namespace FlareAI.Labeler
                 parts.Add(l.StartsWith("heading:h", StringComparison.Ordinal) ? "a level " + l.Substring(l.Length - 1) + " heading"
                     : LineWords.TryGetValue(l, out w) ? w : l);
             }
+            // Scoring names the nearest container only (a step inside a block quotation is "step"): the judge needs the others too
+            foreach (var outer in Containers(element)) if (!line.Contains(outer)) parts.Add("inside " + LineWords[outer]);
             foreach (var s in span) { string w; parts.Add(SpanWords.TryGetValue(s, out w) ? w : s); }
             return string.Join("; ", parts.ToArray());
+        }
+
+        /// <summary>The quotations, notes, warnings, code blocks and tables an element sits in, as context.line names.</summary>
+        private static IEnumerable<string> Containers(XmlElement element)
+        {
+            var found = new List<string>();
+            for (var p = element.ParentNode as XmlElement; p != null; p = p.ParentNode as XmlElement)
+            {
+                string cls = " " + p.GetAttribute("class").ToLowerInvariant() + " ";
+                string name = p.Name == "blockquote" ? "quote" : p.Name == "pre" ? "code-block" : p.Name == "td" ? "table-cell" : p.Name == "th" ? "table-header"
+                    : cls.Contains(" warning ") || cls.Contains(" caution ") || cls.Contains(" danger ") ? "warning" : cls.Contains(" note ") || cls.Contains(" tip ") ? "note" : null;
+                if (name != null && !found.Contains(name)) found.Add(name);
+            }
+            return found;
         }
 
         private static void Neighbours(JudgeProject project, string file, XmlElement element, out XmlElement before, out XmlElement after)

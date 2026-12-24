@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 5719,
+    "output": 1494,
+    "usd": 0.052756
+  },
+  "answers": [
+    {
+      "item": "37831ecab80bc887",
+      "rule": "google:tone/22",
+      "file": "Content/talk/guest.htm",
+      "block": "/html/body/p[16]",
+      "start": 190,
+      "end": 191,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends an ordinary prose sentence, which the rule says to avoid."
+    },
+    {
+      "item": "39094b6fdf6846c6",
+      "rule": "company:plain-language/8",
+      "file": "Content/general/activity-rss-feed.htm",
+      "block": "/html/body/p[3]",
+      "start": 148,
+      "end": 157,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'blacklist' is used in ordinary prose with no sign it is a UI label, so the inclusive-language rule applies."
+    },
+    {
+      "item": "391346483dae2ed0",
+      "rule": "structure:LinkText",
+      "file": "Content/groupware/sync-ios.htm",
+      "block": "/html/body/ol[3]/li[6]/p[1]",
+      "start": 50,
+      "end": 60,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The link text 'click here' does not say where the link goes."
+    },
+    {
+      "item": "3ce13637648a7438",
+      "rule": "google:word-list/377",
+      "file": "Content/general/universal-access.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 4,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'Open' has nothing to do with 'i.e.'."
+    },
+    {
+      "item": "3df01c8878bbc425",
+      "rule": "company:claims/2",
+      "file": "Content/files/transfer-ownership.htm",
+      "block": "/html/body/ol[1]/li[6]/p[2]",
+      "start": 175,
+      "end": 186,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'coming soon' promises future availability, which the rule forbids."
+    },
+    {
+      "item": "3fdb9a8712d6cd7b",
+      "rule": "company:plain-language/10",
+      "file": "Content/files/tagging.htm",
+      "block": "/html/body/ol[2]/li[3]/p[1]",
+      "start": 84,
+      "end": 99,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'will be applied' is neither 'click here' nor 'this link'."
+    },
+    {
+      "item": "418182c1c34269bc",
+      "rule": "google:word-list/251",
+      "file": "Content/talk/call-starting-or-joining-a-call.htm",
+      "block": "/html/body/p[16]",
+      "start": 232,
+      "end": 238,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'option' is not 'e-mail'."
+    },
+    {
+      "item": "462d6caa9221d439",
+      "rule": "company:plain-language/9",
+      "file": "Content/general/activity-activity-in-the-files-sidebar.htm",
+      "block": "/html/body/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "479d4b1e154d58ef",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[9]",
+      "start": 16,
+      "end": 24,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name typed in the text is the variable's value, and the variable would render the same text in the button label."
+    },
+    {
+      "item": "485bac528fa32064",
+      "rule": "project:variables",
+      "file": "Content/files/federated-cloud-sharing.htm",
+      "block": "/html/body/p[7]",
+      "start": 202,
+      "end": 210,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The product name typed in the text is the variable's value, and the variable would render the same text in the button label."
+    },
+    {
+      "item": "4bc9963f2fb44c54",
+      "rule": "google:word-list/244",
+      "file": "Content/groupware/mail-managing-your-mail-account.htm",
+      "block": "/html/body/ol[12]/li[3]/p[1]",
+      "start": 22,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'field' is not 'e.g.'."
+    },
+    {
+      "item": "4f642e8b29972b16",
+      "rule": "company:plain-language/2",
+      "file": "Content/collectives/getting-started.htm",
+      "block": "/html/body/ol[1]/li[11]/p[1]",
+      "start": 125,
+      "end": 136,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'in order to' can be shortened to 'to' here."
+    },
+    {
+      "item": "4fdfb65ae916eaf3",
+      "rule": "google:hyphens/30",
+      "file": "Content/desktop/usage-systray-icon.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[1]/p[1]",
+      "start": 6,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'date' is not a number range with an en dash."
+    },
+    {
+      "item": "573645d731b8c696",
+      "rule": "google:commas/10",
+      "file": "Content/desktop/autoupdate-preventing-automatic-updates.htm",
+      "block": "/html/body/p[7]",
+      "start": 48,
+      "end": 64,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "There is no semicolon followed by 'otherwise', 'however' or 'therefore'."
+    },
+    {
+      "item": "5b94e15060ab1d00",
+      "rule": "company:plain-language/5",
+      "file": "Content/general/webinterface.htm",
+      "block": "/html/body/ul[3]/li[2]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler that the rule says to delete."
+    },
+    {
+      "item": "5e49177e8dda9851",
+      "rule": "company:plain-language/1",
+      "file": "Content/files/access-webdav-accessing-files-using-macos.htm",
+      "block": "/html/body/h1[1]",
+      "start": 16,
+      "end": 25,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' in the heading should be 'using'."
+    },
+    {
+      "item": "67825bc52f80d889",
+      "rule": "google:word-list/650",
+      "file": "Content/general/userpreferences.htm",
+      "block": "/html/body/ol[1]/li[1]/p[1]",
+      "start": 0,
+      "end": 10,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Click your' is not 'smartphone'."
+    },
+    {
+      "item": "6a96e8639f1e98c3",
+      "rule": "company:plain-language/1",
+      "file": "Content/groupware/sync-android-contacts-and-calendar.htm",
+      "block": "/html/body/p[3]",
+      "start": 0,
+      "end": 9,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizing' should be 'Using'."
+    }
+  ]
+}

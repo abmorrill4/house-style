@@ -1,0 +1,55 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 2115,
+    "output": 276,
+    "usd": 0.00699
+  },
+  "answers": [
+    {
+      "item": "df5bc5a2efa2e934",
+      "rule": "google:tone/22",
+      "file": "Content/desktop/advanced-configuration-configuration-file.htm",
+      "block": "/html/body/table[7]/tbody[1]/tr[3]/td[3]/p[1]",
+      "start": 17,
+      "end": 18,
+      "verdict": "wrong",
+      "category": "ui_text",
+      "reason": "The exclamation point is part of a legacy setting label in a table cell, which is product text that must match the product, not enthusiastic prose."
+    },
+    {
+      "item": "e8402414759df5c1",
+      "rule": "google:word-list/296",
+      "file": "Content/groupware/contacts-adding-contacts.htm",
+      "block": "/html/body/ol[3]/li[1]/p[1]",
+      "start": 10,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text '+ New contact' does not contain the phrase 'for example', so the rule's pattern does not apply to it."
+    },
+    {
+      "item": "ef710134fe14ebe5",
+      "rule": "structure:HardCoded",
+      "file": "Content/desktop/faq.htm",
+      "block": "/html/body/MadCap:dropDown[5]/MadCap:dropDownBody[1]/p[6]",
+      "start": 92,
+      "end": 106,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the text, which the rule says should be a variable in white-label docs."
+    },
+    {
+      "item": "f289dddd6775ab56",
+      "rule": "company:claims/3",
+      "file": "Content/desktop/usage-add-account.htm",
+      "block": "/html/body/p[13]",
+      "start": 8,
+      "end": 19,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'choose File' does not contain any of the banned promise words; the rule concerns claims such as 'seamless', not the verb 'choose'."
+    }
+  ]
+}

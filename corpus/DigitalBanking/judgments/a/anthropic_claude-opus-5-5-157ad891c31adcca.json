@@ -1,0 +1,33 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 1506,
+    "output": 124,
+    "usd": 0.008504
+  },
+  "answers": [
+    {
+      "item": "f710837bc422cff8",
+      "rule": "company:plain-language/5",
+      "file": "Content/deposit/download-check-deposit-details.htm",
+      "block": "/html/body/ol[1]/li[2]",
+      "start": 50,
+      "end": 68,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Please note that\" is filler before a plain statement in the step, exactly what the rule targets."
+    },
+    {
+      "item": "fe2443273225344e",
+      "rule": "project:terminology/3",
+      "file": "Content/p2p/change-a-contact.htm",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 39,
+      "end": 48,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "\"Customers\" refers to the organization's users in instructional prose, which the rule says to call members."
+    }
+  ]
+}

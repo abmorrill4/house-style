@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6226,
+    "output": 1340,
+    "usd": 0.051704
+  },
+  "answers": [
+    {
+      "item": "a2713cca246c5085",
+      "rule": "google:word-list/203",
+      "file": "Content/Resources/Snippets/install-the-client-library-2.flsnp",
+      "block": "/html/body/ol[1]/li[1]",
+      "start": 0,
+      "end": 7,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'Install' is not 'desire' or 'desired', so the rule does not match."
+    },
+    {
+      "item": "a5b44608bd76aebc",
+      "rule": "company:plain-language/9",
+      "file": "Content/getting-started/configure-python-bindings.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' refers to the reader, who should be addressed as 'you'."
+    },
+    {
+      "item": "b11f92190ee6b446",
+      "rule": "company:plain-language/9",
+      "file": "Content/concepts/outgoing-webhook-payload.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[1]/td[2]",
+      "start": 36,
+      "end": 44,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'The user' here means the reader who receives the webhook, so it should be 'you'."
+    },
+    {
+      "item": "b22590120ef7b19b",
+      "rule": "company:plain-language/2",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[167]/li[1]",
+      "start": 323,
+      "end": 334,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Permission in order to create' should simply be 'permission to create'."
+    },
+    {
+      "item": "b6db54ac7d6ba40b",
+      "rule": "google:word-list/456",
+      "file": "Content/reference/real-time-events/register-queue.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[11]/td[5]",
+      "start": 186,
+      "end": 203,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'garbage-collected' has nothing to do with Markdown capitalization."
+    },
+    {
+      "item": "bd9adbed2686333c",
+      "rule": "company:plain-language/1",
+      "file": "Content/reference/messages/add-reaction.htm",
+      "block": "/html/body/p[6]",
+      "start": 66,
+      "end": 75,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilizing' should be the plain word 'using'."
+    },
+    {
+      "item": "bf3810c4d89a1f3a",
+      "rule": "company:plain-language/2",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[11]",
+      "start": 112,
+      "end": 123,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Permission in order to add' should be shortened to 'permission to add'."
+    },
+    {
+      "item": "c3a77958830f9743",
+      "rule": "company:plain-language/1",
+      "file": "Content/reference/users/update-settings.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[20]/td[5]",
+      "start": 25,
+      "end": 32,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilize' in this descriptive text should be 'use'."
+    },
+    {
+      "item": "c8ca393374e1aa17",
+      "rule": "company:claims/2",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[52]",
+      "start": 477,
+      "end": 488,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Coming soon' promises future availability."
+    },
+    {
+      "item": "cefb2c211b664972",
+      "rule": "google:tone/22",
+      "file": "Content/reference/messages/update-message.htm",
+      "block": "/html/body/p[8]",
+      "start": 138,
+      "end": 139,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point ending a changelog sentence breaks the rule."
+    },
+    {
+      "item": "e17258291ebc33b0",
+      "rule": "company:plain-language/7",
+      "file": "Content/concepts/message-formatting.htm",
+      "block": "/html/body/p[30]",
+      "start": 135,
+      "end": 144,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used in its ordinary sense and should be 'allowlist'."
+    },
+    {
+      "item": "e99875d88d8cb4d2",
+      "rule": "google:word-list/244",
+      "file": "Content/reference/invites/send-invites.htm",
+      "block": "/html/body/p[15]",
+      "start": 72,
+      "end": 76,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' in prose should be 'for example,'."
+    },
+    {
+      "item": "ee459ea7843762e9",
+      "rule": "structure:HeadingOrder",
+      "file": "Content/reference/bots/remove-bot-storage.htm",
+      "block": "/html/body/h4[1]",
+      "start": 0,
+      "end": 14,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The h4 follows the h1 directly, skipping two heading levels."
+    },
+    {
+      "item": "f07a8d4624379f4f",
+      "rule": "google:dashes/7",
+      "file": "Content/errors/unauthorized.htm",
+      "block": "/html/body/p[2]",
+      "start": 22,
+      "end": 30,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'response' contains no double-hyphen dash."
+    },
+    {
+      "item": "f0ac54f3bcafaf47",
+      "rule": "company:plain-language/5",
+      "file": "Content/concepts/api-changelog.htm",
+      "block": "/html/body/ul[100]/li[1]",
+      "start": 43,
+      "end": 50,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Added a' is not filler like 'please' or 'simply'."
+    },
+    {
+      "item": "fbdef0bc93832b3a",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/errors/bad-image.htm",
+      "block": "/html/body/p[1]",
+      "start": 47,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'status 400' is not subjective wording."
+    },
+    {
+      "item": "fde3d0038141e9a4",
+      "rule": "structure:LinkText",
+      "file": "Content/reference/messages/check-messages-match-narrow.htm",
+      "block": "/html/body/p[4]",
+      "start": 193,
+      "end": 203,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    },
+    {
+      "item": "ffe56a73b89ca6bc",
+      "rule": "structure:LinkText",
+      "file": "Content/Resources/Snippets/every-successful-response-also.flsnp",
+      "block": "/html/body/p[1]",
+      "start": 110,
+      "end": 120,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' does not say where the link goes."
+    }
+  ]
+}

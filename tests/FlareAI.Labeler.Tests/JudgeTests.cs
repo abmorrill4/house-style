@@ -32,9 +32,10 @@ namespace FlareAI.Labeler.Tests
                 + "<p><img src=\"x.png\" /></p>"
                 + "<p>Your history lists every transfer by date and amount for the last year.</p>"
                 + "</body></html>");
-            var guide = Path.GetDirectoryName(CorpusProject.FindUp(AppDomain.CurrentDomain.BaseDirectory, "styleguide/StyleGuide.flprj"));
-            _project = JudgeProject.Open(_dir, new StyleEngine(new[] { guide }, guide));
+            _project = JudgeProject.Open(_dir, new StyleEngine(new[] { GuideDir() }, GuideDir()));
         }
+
+        private static string GuideDir() { return Path.GetDirectoryName(CorpusProject.FindUp(AppDomain.CurrentDomain.BaseDirectory, "styleguide/StyleGuide.flprj")); }
 
         public void Dispose() { Directory.Delete(_root, true); }
 
@@ -96,6 +97,15 @@ namespace FlareAI.Labeler.Tests
             Assert.Contains("e.g.", _project.Rule("google:word-list/244").Text);
             Assert.Contains(_project.Rule("google:word-list/244").Text, item.Body);
             Assert.Contains("Suggested replacement: \"for example,\"", item.Body);
+        }
+
+        [Fact]
+        public void A_step_inside_a_quotation_says_both()
+        {
+            Write("Content/q.htm", "<html><head><title>t</title></head><body><blockquote><ol><li><p>Sign, e.g. the form.</p></li></ol></blockquote></body></html>");
+            var project = JudgeProject.Open(_dir, new StyleEngine(new[] { GuideDir() }, GuideDir()));
+            var f = new JudgeFinding { Project = "demo", File = "Content/q.htm", Block = "/html/body/blockquote[1]/ol[1]/li[1]/p[1]", Rule = "google:word-list/244", Origin = "lint", Excerpt = "e.g.", Start = 6, End = 10 };
+            Assert.Contains("Where the marked text is: a step in a numbered procedure; inside a block quotation\n", JudgeItems.Build(project, f, JudgePrompt.System).Body);
         }
 
         [Fact]

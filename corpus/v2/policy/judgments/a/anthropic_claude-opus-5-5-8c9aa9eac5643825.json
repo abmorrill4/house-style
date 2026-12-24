@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 8207,
+    "output": 1957,
+    "usd": 0.071968
+  },
+  "answers": [
+    {
+      "item": "256653399cee3e7c",
+      "rule": "google:word-list/296",
+      "file": "Content/catalogue/system-and-communications-protection-controls-index.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[129]/td[2]",
+      "start": 9,
+      "end": 23,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'Malicious Code' has nothing to do with the 'for example' pattern."
+    },
+    {
+      "item": "25c9f85b01c703c6",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 73,
+      "end": 81,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control text in a block quotation, so it must stay as written."
+    },
+    {
+      "item": "2ad9692914136ebe",
+      "rule": "company:plain-language/3",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 121,
+      "end": 129,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This is verbatim NIST control text in a block quotation, so it must stay as written."
+    },
+    {
+      "item": "2ae762739763107c",
+      "rule": "google:tone/22",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/p[9]",
+      "start": 205,
+      "end": 206,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a sentence in the team's discussion note, which the rule targets."
+    },
+    {
+      "item": "2b913b70c38dc08b",
+      "rule": "google:word-list/189",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/ul[31]/li[3]",
+      "start": 0,
+      "end": 14,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'organizational' is unrelated to the 'data store' rule."
+    },
+    {
+      "item": "2ed96021406fb3a4",
+      "rule": "company:plain-language/3",
+      "file": "Content/acceptable-use/ac-8-system-use-notification.htm",
+      "block": "/html/body/p[1]",
+      "start": 88,
+      "end": 96,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' appears in the team's discussion prose, where 'before' applies."
+    },
+    {
+      "item": "2f1c016879318e64",
+      "rule": "google:word-list/244",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[4]",
+      "start": 336,
+      "end": 340,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in the team's own instruction sentence."
+    },
+    {
+      "item": "325bc6e844b2dd80",
+      "rule": "google:tone/22",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/h3[15]",
+      "start": 35,
+      "end": 36,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point in a heading is not part of any legal wording, so the rule applies."
+    },
+    {
+      "item": "3604f725fdd023ce",
+      "rule": "structure:LinkText",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/blockquote[7]/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text that doesn't say where the link goes."
+    },
+    {
+      "item": "3661329ecdbfa675",
+      "rule": "company:plain-language/5",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 130,
+      "end": 138,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'PLEASE' is part of the statement the regulation requires verbatim."
+    },
+    {
+      "item": "39b180c79accd821",
+      "rule": "structure:HardCoded",
+      "file": "Content/security/ra-3-risk-assessment.htm",
+      "block": "/html/body/p[3]",
+      "start": 399,
+      "end": 413,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the text instead of using a variable."
+    },
+    {
+      "item": "3a0e346d37b838f2",
+      "rule": "google:dates-times/33",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[39]/li[1]",
+      "start": 58,
+      "end": 71,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'authenticator' is not a numeric date."
+    },
+    {
+      "item": "408bbc78276c0977",
+      "rule": "company:claims/2",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[14]/dd[2]/p[1]",
+      "start": 98,
+      "end": 109,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'are defined' is not a promise term."
+    },
+    {
+      "item": "428c9b2a43e90130",
+      "rule": "company:plain-language/5",
+      "file": "Content/audit/au-1-policy-and-procedures.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[3]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Simply' is filler in a procedure step."
+    },
+    {
+      "item": "4ba4f06d4cba97aa",
+      "rule": "google:pluralization/18",
+      "file": "Content/privacy/pt-3-personally-identifiable-information-processing-purposes.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 60,
+      "end": 70,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'purpose(s)' is part of the verbatim NIST assignment parameter text."
+    },
+    {
+      "item": "4c00fb5183edf0b6",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/164-520-notice-of-privacy-practices-for-protected-health-information.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 157,
+      "end": 158,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The curly quotation mark belongs to quoted regulatory text, not code."
+    },
+    {
+      "item": "4f2f2334e0513c4c",
+      "rule": "structure:HardCoded",
+      "file": "Content/catalogue/audit-and-accountability-controls-index.htm",
+      "block": "/html/body/p[1]",
+      "start": 208,
+      "end": 222,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A phone number is typed directly into the text instead of using a variable."
+    },
+    {
+      "item": "4f6513a655be71fb",
+      "rule": "structure:LinkText",
+      "file": "Content/privacy/pt-2-authority-to-process-personally-identifiable-information.htm",
+      "block": "/html/body/p[5]",
+      "start": 301,
+      "end": 311,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is link text that doesn't say where the link goes."
+    }
+  ]
+}

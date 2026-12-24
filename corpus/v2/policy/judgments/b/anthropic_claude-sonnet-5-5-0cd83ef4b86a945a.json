@@ -1,0 +1,209 @@
+{
+  "judge": "b",
+  "model": "anthropic/claude-sonnet-5-5",
+  "usage": {
+    "input": 6291,
+    "output": 980,
+    "usd": 0.022382
+  },
+  "answers": [
+    {
+      "item": "85afccf13065c944",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 348,
+      "end": 349,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe in a quoted control text is exactly the character the rule bans, and nothing marks it as verbatim-required or literal."
+    },
+    {
+      "item": "8797a70df2ceddef",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Leverage' is used as the verb the rule targets, and a simpler word such as 'use' would work."
+    },
+    {
+      "item": "8aefa80c3222e378",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 93,
+      "end": 97,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in running text and the rule bans it in favor of 'for example'."
+    },
+    {
+      "item": "8b5a69390934cc60",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[24]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 62,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' is used in ordinary prose, so the rule applies."
+    },
+    {
+      "item": "8ddf3e0e49a84f07",
+      "rule": "company:claims/2",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 342,
+      "end": 356,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'free of charge' is a pricing promise about training, which the rule prohibits."
+    },
+    {
+      "item": "92806f7aaa45e801",
+      "rule": "google:tone/22",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[5]/p[1]",
+      "start": 92,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a sentence in the text, matching the pattern the rule discourages."
+    },
+    {
+      "item": "9747348861bcf579",
+      "rule": "company:plain-language/7",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[7]",
+      "start": 190,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'whitelist' is used as a noun, which the inclusive-language rule bans."
+    },
+    {
+      "item": "9931f649d93b69b4",
+      "rule": "google:procedures/40",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[3]/ol[1]/li[3]/p[1]",
+      "start": 196,
+      "end": 205,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the above constraints' is directional language referring to earlier content, matching the rule's pattern."
+    },
+    {
+      "item": "a0c96f4839e04b03",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 105,
+      "end": 106,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A curly apostrophe in 'agency’s' is what the rule bans."
+    },
+    {
+      "item": "a1f93b92fc35f6a6",
+      "rule": "company:plain-language/1",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[10]",
+      "start": 14,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizes' is a misspelled/garbled form of 'Uses' in a heading, but the word utilize is still the banned word."
+    },
+    {
+      "item": "a2756bdd5e765705",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 51,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'responsibilities' is not a date or abbreviated month/day, so the date rule does not apply."
+    },
+    {
+      "item": "a371ab60203f020e",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 57,
+      "end": 65,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'prior to' is used where 'before' would work."
+    },
+    {
+      "item": "a49a3c001baed584",
+      "rule": "company:claims/2",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[63]",
+      "start": 156,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'guaranteed' is a promise-type claim the rule prohibits."
+    },
+    {
+      "item": "a80c70a3167812cf",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 42,
+      "end": 46,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'e.g.' appears in running text and the rule bans it."
+    },
+    {
+      "item": "a87b0c19ea94feb2",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[7]/p[1]",
+      "start": 33,
+      "end": 41,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'the user' is used as a third-person reference to the reader, matching the pattern and rule intent."
+    },
+    {
+      "item": "ab9dec39e8e1dc2c",
+      "rule": "google:word-list/758",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[4]",
+      "start": 240,
+      "end": 250,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged word 'terminated' is not 'wish' and is unrelated to the rule."
+    },
+    {
+      "item": "b160bf876d21b9ef",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 206,
+      "end": 207,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The curly apostrophe after 'individuals' is the banned character."
+    },
+    {
+      "item": "b2486932c0da38ba",
+      "rule": "company:plain-language/10",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/blockquote[7]/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'click here' is used as link text, which is what the rule prohibits."
+    }
+  ]
+}

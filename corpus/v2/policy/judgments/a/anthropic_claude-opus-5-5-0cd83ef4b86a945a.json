@@ -1,0 +1,209 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 6291,
+    "output": 2033,
+    "usd": 0.065824
+  },
+  "answers": [
+    {
+      "item": "85afccf13065c944",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/security/sc-12-cryptographic-key-establishment-and-management.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 348,
+      "end": 349,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is inside quoted NIST control text, which must be reproduced verbatim."
+    },
+    {
+      "item": "8797a70df2ceddef",
+      "rule": "google:translation/49",
+      "file": "Content/audit/ca-2-control-assessments.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 0,
+      "end": 8,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Leverage' is part of the quoted CA-2 control text, which must stay verbatim."
+    },
+    {
+      "item": "8aefa80c3222e378",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 93,
+      "end": 97,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This 'e.g.' is part of the verbatim PL-4 control enhancement text."
+    },
+    {
+      "item": "8b5a69390934cc60",
+      "rule": "google:word-list/244",
+      "file": "Content/security/ir-4-incident-handling.htm",
+      "block": "/html/body/dl[24]/dd[1]/dl[1]/dd[2]/p[1]",
+      "start": 62,
+      "end": 66,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The 'e.g.' is in an author-added instruction sentence, not source text, so the rule applies."
+    },
+    {
+      "item": "8ddf3e0e49a84f07",
+      "rule": "company:claims/2",
+      "file": "Content/audit/au-12-audit-record-generation.htm",
+      "block": "/html/body/blockquote[4]/p[1]",
+      "start": 342,
+      "end": 356,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The added sentence 'Awareness training is free of charge' is an author pricing claim, not control text."
+    },
+    {
+      "item": "92806f7aaa45e801",
+      "rule": "google:tone/22",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/blockquote[5]/p[1]",
+      "start": 92,
+      "end": 93,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "The exclamation point is not part of the source control text, which ends with a period, so the rule applies."
+    },
+    {
+      "item": "9747348861bcf579",
+      "rule": "company:plain-language/7",
+      "file": "Content/audit/160-306-complaints-to-the-secretary.htm",
+      "block": "/html/body/p[7]",
+      "start": 190,
+      "end": 199,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Add the vendor to the whitelist' is an author-added sentence, not regulation text, so the rule applies."
+    },
+    {
+      "item": "9931f649d93b69b4",
+      "rule": "google:procedures/40",
+      "file": "Content/security/ac-3-access-enforcement.htm",
+      "block": "/html/body/blockquote[3]/ol[1]/li[3]/p[1]",
+      "start": 196,
+      "end": 205,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'The above constraints' is verbatim AC-3 control enhancement text."
+    },
+    {
+      "item": "a0c96f4839e04b03",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pm-18-privacy-program-plan.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 105,
+      "end": 106,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is in verbatim PM-18 control text."
+    },
+    {
+      "item": "a1f93b92fc35f6a6",
+      "rule": "company:plain-language/1",
+      "file": "Content/privacy/164-514-other-requirements-relating-to-uses-and-disclosures-of-protect.htm",
+      "block": "/html/body/h3[10]",
+      "start": 14,
+      "end": 22,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Utilizes' appears where 'Uses' belongs, and replacing it with 'Uses' is exactly what the rule calls for."
+    },
+    {
+      "item": "a2756bdd5e765705",
+      "rule": "google:dates-times/27",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/ul[12]/li[2]",
+      "start": 51,
+      "end": 67,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'responsibilities' is not an abbreviated date or weekday, so the rule does not apply."
+    },
+    {
+      "item": "a371ab60203f020e",
+      "rule": "company:plain-language/3",
+      "file": "Content/retention/mp-6-media-sanitization.htm",
+      "block": "/html/body/blockquote[1]/ol[1]/li[1]/p[1]",
+      "start": 57,
+      "end": 65,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Prior to' is in verbatim MP-6 control text."
+    },
+    {
+      "item": "a49a3c001baed584",
+      "rule": "company:claims/2",
+      "file": "Content/privacy/164-512-uses-and-disclosures-for-which-an-authorization-or-opportunity.htm",
+      "block": "/html/body/p[63]",
+      "start": 156,
+      "end": 166,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Compliance is guaranteed' is an author-added promise, not regulation text."
+    },
+    {
+      "item": "a80c70a3167812cf",
+      "rule": "google:word-list/244",
+      "file": "Content/acceptable-use/pl-4-rules-of-behavior.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[3]/p[1]",
+      "start": 42,
+      "end": 46,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "This 'e.g.' is part of the verbatim PL-4 control enhancement text."
+    },
+    {
+      "item": "a87b0c19ea94feb2",
+      "rule": "company:plain-language/9",
+      "file": "Content/security/ia-5-authenticator-management.htm",
+      "block": "/html/body/blockquote[2]/ol[1]/li[7]/p[1]",
+      "start": 33,
+      "end": 41,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "'Assist the user' is verbatim IA-5 control enhancement text."
+    },
+    {
+      "item": "ab9dec39e8e1dc2c",
+      "rule": "google:word-list/758",
+      "file": "Content/security/ac-2-account-management.htm",
+      "block": "/html/body/p[4]",
+      "start": 240,
+      "end": 250,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'terminated' is not a form of 'wish', so the rule does not apply."
+    },
+    {
+      "item": "b160bf876d21b9ef",
+      "rule": "google:quotation-marks/2",
+      "file": "Content/privacy/pt-4-consent.htm",
+      "block": "/html/body/blockquote[1]/p[1]",
+      "start": 206,
+      "end": 207,
+      "verdict": "wrong",
+      "category": "verbatim",
+      "reason": "The apostrophe is in verbatim PT-4 control text."
+    },
+    {
+      "item": "b2486932c0da38ba",
+      "rule": "company:plain-language/10",
+      "file": "Content/retention/cp-9-system-backup.htm",
+      "block": "/html/body/blockquote[7]/p[1]",
+      "start": 139,
+      "end": 149,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'Click here' is author-added link text that does not say where the link goes."
+    }
+  ]
+}

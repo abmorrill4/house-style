@@ -1,0 +1,99 @@
+{
+  "judge": "a",
+  "model": "anthropic/claude-opus-5-5",
+  "usage": {
+    "input": 3173,
+    "output": 416,
+    "usd": 0.021012
+  },
+  "answers": [
+    {
+      "item": "c4de938222dc390b",
+      "rule": "google:word-list/103",
+      "file": "Content/releases/fixes-3-0-0.htm",
+      "block": "/html/body/ul[4]/li[2]",
+      "start": 94,
+      "end": 110,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "The flagged text 'cache at startup' contains no 'blue/green' or 'blue green' variant."
+    },
+    {
+      "item": "c63361c7d5e0cdde",
+      "rule": "google:tone/22",
+      "file": "Content/index/change-types.htm",
+      "block": "/html/body/table[1]/tbody[1]/tr[3]/td[2]",
+      "start": 55,
+      "end": 56,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "An exclamation point ends a descriptive table cell, which is exactly what the rule says to avoid."
+    },
+    {
+      "item": "c94bcc85dff0894d",
+      "rule": "google:word-list/435",
+      "file": "Content/releases/release-1-2-0.htm",
+      "block": "/html/body/p[3]",
+      "start": 49,
+      "end": 60,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'differently' has nothing to do with 'life cycle'."
+    },
+    {
+      "item": "d1d4e9cca88ef24e",
+      "rule": "structure:HardCoded",
+      "file": "Content/index/subscribe.htm",
+      "block": "/html/body/p[4]",
+      "start": 29,
+      "end": 49,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "A literal email address is typed into the doc text, and the rule says these should be variables."
+    },
+    {
+      "item": "d80050d53a68b2a8",
+      "rule": "google:word-list/362",
+      "file": "Content/releases/new-3-6-0.htm",
+      "block": "/html/body/ul[3]/li[1]",
+      "start": 47,
+      "end": 57,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'from 14 to' contains no 'host name'."
+    },
+    {
+      "item": "d851b59e683b31fe",
+      "rule": "company:plain-language/6",
+      "file": "Content/releases/fixes-3-0-0.htm",
+      "block": "/html/body/ul[5]/li[1]",
+      "start": 0,
+      "end": 27,
+      "verdict": "wrong",
+      "category": "literal",
+      "reason": "The flagged text is a code function name and contains no 'Note that'."
+    },
+    {
+      "item": "ddfc5c93539f12c1",
+      "rule": "google:inclusive-documentation/20",
+      "file": "Content/releases/release-2-7-0.htm",
+      "block": "/html/body/ul[3]/li[5]",
+      "start": 0,
+      "end": 9,
+      "verdict": "wrong",
+      "category": "other",
+      "reason": "'Fixed DNS' contains none of the listed subjective adverbs."
+    },
+    {
+      "item": "ddfc8e060eeebf83",
+      "rule": "company:plain-language/1",
+      "file": "Content/releases/new-2-3-0.htm",
+      "block": "/html/body/ul[1]/li[3]",
+      "start": 61,
+      "end": 69,
+      "verdict": "correct",
+      "category": "none",
+      "reason": "'utilized' is used in ordinary prose where 'used' would work."
+    }
+  ]
+}
