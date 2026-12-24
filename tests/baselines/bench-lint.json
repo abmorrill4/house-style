@@ -6,12 +6,12 @@
   "topics": 1224,
   "splits": {
     "all": {
-      "findings": 5131,
-      "labelsScored": 3986,
+      "findings": 5111,
+      "labelsScored": 3966,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
-        "tp": 3529,
+        "tp": 3509,
         "fp": 1225,
         "wrongRule": 13,
         "fn": 585,
@@ -19,11 +19,11 @@
         "ambiguous": 364,
         "unscored": 0,
         "unpositioned": 0,
-        "support": 3986,
-        "detected": 3401,
-        "precision": 0.7403,
-        "recall": 0.8532,
-        "f1": 0.7928
+        "support": 3966,
+        "detected": 3381,
+        "precision": 0.7392,
+        "recall": 0.8525,
+        "f1": 0.7918
       },
       "rule": {
         "ai:marketing": {
@@ -2532,7 +2532,7 @@
           "f1": 0.9819
         },
         "structure:AltText": {
-          "tp": 300,
+          "tp": 280,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -2540,8 +2540,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 300,
-          "detected": 300,
+          "support": 280,
+          "detected": 280,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -2684,7 +2684,7 @@
           "f1": 0.9817
         },
         "structure": {
-          "tp": 732,
+          "tp": 712,
           "fp": 13,
           "wrongRule": 0,
           "fn": 0,
@@ -2692,11 +2692,11 @@
           "ambiguous": 19,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 604,
-          "detected": 604,
-          "precision": 0.9826,
+          "support": 584,
+          "detected": 584,
+          "precision": 0.9821,
           "recall": 1.0,
-          "f1": 0.9912
+          "f1": 0.991
         }
       },
       "context.line": {
@@ -2866,7 +2866,7 @@
           "f1": 0.8333
         },
         "step": {
-          "tp": 474,
+          "tp": 454,
           "fp": 13,
           "wrongRule": 0,
           "fn": 125,
@@ -2874,11 +2874,11 @@
           "ambiguous": 80,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 592,
-          "detected": 467,
-          "precision": 0.9733,
-          "recall": 0.7889,
-          "f1": 0.8714
+          "support": 572,
+          "detected": 447,
+          "precision": 0.9722,
+          "recall": 0.7815,
+          "f1": 0.8664
         },
         "table-cell": {
           "tp": 212,
@@ -2928,7 +2928,7 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 3008,
+          "tp": 2988,
           "fp": 1205,
           "wrongRule": 13,
           "fn": 482,
@@ -2936,11 +2936,11 @@
           "ambiguous": 341,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 3489,
-          "detected": 3007,
-          "precision": 0.7118,
-          "recall": 0.8619,
-          "f1": 0.7797
+          "support": 3469,
+          "detected": 2987,
+          "precision": 0.7104,
+          "recall": 0.8611,
+          "f1": 0.7785
         },
         "boilerplate": {
           "tp": 347,
@@ -3140,7 +3140,7 @@
           "f1": 0.9856
         },
         "dev-tools-docs": {
-          "tp": 367,
+          "tp": 347,
           "fp": 12,
           "wrongRule": 0,
           "fn": 0,
@@ -3148,11 +3148,11 @@
           "ambiguous": 9,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 367,
-          "detected": 367,
-          "precision": 0.9683,
+          "support": 347,
+          "detected": 347,
+          "precision": 0.9666,
           "recall": 1.0,
-          "f1": 0.9839
+          "f1": 0.983
         },
         "end-user-help": {
           "tp": 642,
@@ -3247,7 +3247,7 @@
       },
       "split": {
         "dev": {
-          "tp": 2155,
+          "tp": 2140,
           "fp": 891,
           "wrongRule": 13,
           "fn": 385,
@@ -3255,14 +3255,14 @@
           "ambiguous": 223,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 2454,
-          "detected": 2069,
-          "precision": 0.7045,
-          "recall": 0.8431,
-          "f1": 0.7676
+          "support": 2439,
+          "detected": 2054,
+          "precision": 0.703,
+          "recall": 0.8421,
+          "f1": 0.7663
         },
         "test": {
-          "tp": 1374,
+          "tp": 1369,
           "fp": 334,
           "wrongRule": 0,
           "fn": 200,
@@ -3270,11 +3270,11 @@
           "ambiguous": 141,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 1532,
-          "detected": 1332,
-          "precision": 0.8044,
-          "recall": 0.8695,
-          "f1": 0.8357
+          "support": 1527,
+          "detected": 1327,
+          "precision": 0.8039,
+          "recall": 0.869,
+          "f1": 0.8352
         }
       },
       "kind": {
@@ -3294,7 +3294,7 @@
           "f1": 0.0
         },
         "alt_missing": {
-          "tp": 300,
+          "tp": 280,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -3302,8 +3302,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 300,
-          "detected": 300,
+          "support": 280,
+          "detected": 280,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -5323,12 +5323,12 @@
       }
     },
     "dev": {
-      "findings": 3282,
-      "labelsScored": 2454,
+      "findings": 3267,
+      "labelsScored": 2439,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
-        "tp": 2155,
+        "tp": 2140,
         "fp": 891,
         "wrongRule": 13,
         "fn": 385,
@@ -5336,11 +5336,11 @@
         "ambiguous": 223,
         "unscored": 0,
         "unpositioned": 0,
-        "support": 2454,
-        "detected": 2069,
-        "precision": 0.7045,
-        "recall": 0.8431,
-        "f1": 0.7676
+        "support": 2439,
+        "detected": 2054,
+        "precision": 0.703,
+        "recall": 0.8421,
+        "f1": 0.7663
       },
       "rule": {
         "ai:marketing": {
@@ -7519,7 +7519,7 @@
           "f1": 0.9897
         },
         "structure:AltText": {
-          "tp": 186,
+          "tp": 171,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -7527,8 +7527,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 186,
-          "detected": 186,
+          "support": 171,
+          "detected": 171,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -7671,7 +7671,7 @@
           "f1": 0.989
         },
         "structure": {
-          "tp": 477,
+          "tp": 462,
           "fp": 5,
           "wrongRule": 0,
           "fn": 0,
@@ -7679,11 +7679,11 @@
           "ambiguous": 14,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 391,
-          "detected": 391,
-          "precision": 0.9896,
+          "support": 376,
+          "detected": 376,
+          "precision": 0.9893,
           "recall": 1.0,
-          "f1": 0.9948
+          "f1": 0.9946
         }
       },
       "context.line": {
@@ -7853,7 +7853,7 @@
           "f1": 0.6667
         },
         "step": {
-          "tp": 273,
+          "tp": 258,
           "fp": 6,
           "wrongRule": 0,
           "fn": 83,
@@ -7861,11 +7861,11 @@
           "ambiguous": 41,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 351,
-          "detected": 268,
-          "precision": 0.9785,
-          "recall": 0.7635,
-          "f1": 0.8578
+          "support": 336,
+          "detected": 253,
+          "precision": 0.9773,
+          "recall": 0.753,
+          "f1": 0.8506
         },
         "table-cell": {
           "tp": 108,
@@ -7915,7 +7915,7 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 1805,
+          "tp": 1790,
           "fp": 881,
           "wrongRule": 13,
           "fn": 312,
@@ -7923,11 +7923,11 @@
           "ambiguous": 205,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 2116,
-          "detected": 1804,
-          "precision": 0.6688,
-          "recall": 0.8526,
-          "f1": 0.7496
+          "support": 2101,
+          "detected": 1789,
+          "precision": 0.6669,
+          "recall": 0.8515,
+          "f1": 0.748
         },
         "boilerplate": {
           "tp": 231,
@@ -8127,7 +8127,7 @@
           "f1": 0.9881
         },
         "dev-tools-docs": {
-          "tp": 169,
+          "tp": 154,
           "fp": 8,
           "wrongRule": 0,
           "fn": 0,
@@ -8135,11 +8135,11 @@
           "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 169,
-          "detected": 169,
-          "precision": 0.9548,
+          "support": 154,
+          "detected": 154,
+          "precision": 0.9506,
           "recall": 1.0,
-          "f1": 0.9769
+          "f1": 0.9747
         },
         "end-user-help": {
           "tp": 410,
@@ -8234,7 +8234,7 @@
       },
       "split": {
         "dev": {
-          "tp": 2155,
+          "tp": 2140,
           "fp": 891,
           "wrongRule": 13,
           "fn": 385,
@@ -8242,11 +8242,11 @@
           "ambiguous": 223,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 2454,
-          "detected": 2069,
-          "precision": 0.7045,
-          "recall": 0.8431,
-          "f1": 0.7676
+          "support": 2439,
+          "detected": 2054,
+          "precision": 0.703,
+          "recall": 0.8421,
+          "f1": 0.7663
         }
       },
       "kind": {
@@ -8266,7 +8266,7 @@
           "f1": 0.0
         },
         "alt_missing": {
-          "tp": 186,
+          "tp": 171,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -8274,8 +8274,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 186,
-          "detected": 186,
+          "support": 171,
+          "detected": 171,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -9961,12 +9961,12 @@
       }
     },
     "test": {
-      "findings": 1849,
-      "labelsScored": 1532,
+      "findings": 1844,
+      "labelsScored": 1527,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
-        "tp": 1374,
+        "tp": 1369,
         "fp": 334,
         "wrongRule": 0,
         "fn": 200,
@@ -9974,11 +9974,11 @@
         "ambiguous": 141,
         "unscored": 0,
         "unpositioned": 0,
-        "support": 1532,
-        "detected": 1332,
-        "precision": 0.8044,
-        "recall": 0.8695,
-        "f1": 0.8357
+        "support": 1527,
+        "detected": 1327,
+        "precision": 0.8039,
+        "recall": 0.869,
+        "f1": 0.8352
       },
       "rule": {
         "ai:passive": {
@@ -11992,7 +11992,7 @@
           "f1": 0.9639
         },
         "structure:AltText": {
-          "tp": 114,
+          "tp": 109,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -12000,8 +12000,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 114,
-          "detected": 114,
+          "support": 109,
+          "detected": 109,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -12144,7 +12144,7 @@
           "f1": 0.9636
         },
         "structure": {
-          "tp": 255,
+          "tp": 250,
           "fp": 8,
           "wrongRule": 0,
           "fn": 0,
@@ -12152,11 +12152,11 @@
           "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 213,
-          "detected": 213,
-          "precision": 0.9696,
+          "support": 208,
+          "detected": 208,
+          "precision": 0.969,
           "recall": 1.0,
-          "f1": 0.9846
+          "f1": 0.9843
         }
       },
       "context.line": {
@@ -12311,7 +12311,7 @@
           "f1": 0.8889
         },
         "step": {
-          "tp": 201,
+          "tp": 196,
           "fp": 7,
           "wrongRule": 0,
           "fn": 42,
@@ -12319,11 +12319,11 @@
           "ambiguous": 39,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 241,
-          "detected": 199,
-          "precision": 0.9663,
-          "recall": 0.8257,
-          "f1": 0.8905
+          "support": 236,
+          "detected": 194,
+          "precision": 0.9655,
+          "recall": 0.822,
+          "f1": 0.888
         },
         "table-cell": {
           "tp": 104,
@@ -12373,7 +12373,7 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 1203,
+          "tp": 1198,
           "fp": 324,
           "wrongRule": 0,
           "fn": 170,
@@ -12381,11 +12381,11 @@
           "ambiguous": 136,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 1373,
-          "detected": 1203,
-          "precision": 0.7878,
-          "recall": 0.8762,
-          "f1": 0.8297
+          "support": 1368,
+          "detected": 1198,
+          "precision": 0.7871,
+          "recall": 0.8757,
+          "f1": 0.8291
         },
         "boilerplate": {
           "tp": 116,
@@ -12570,7 +12570,7 @@
           "f1": 0.9831
         },
         "dev-tools-docs": {
-          "tp": 198,
+          "tp": 193,
           "fp": 4,
           "wrongRule": 0,
           "fn": 0,
@@ -12578,11 +12578,11 @@
           "ambiguous": 4,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 198,
-          "detected": 198,
-          "precision": 0.9802,
+          "support": 193,
+          "detected": 193,
+          "precision": 0.9797,
           "recall": 1.0,
-          "f1": 0.99
+          "f1": 0.9897
         },
         "end-user-help": {
           "tp": 232,
@@ -12677,7 +12677,7 @@
       },
       "split": {
         "test": {
-          "tp": 1374,
+          "tp": 1369,
           "fp": 334,
           "wrongRule": 0,
           "fn": 200,
@@ -12685,11 +12685,11 @@
           "ambiguous": 141,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 1532,
-          "detected": 1332,
-          "precision": 0.8044,
-          "recall": 0.8695,
-          "f1": 0.8357
+          "support": 1527,
+          "detected": 1327,
+          "precision": 0.8039,
+          "recall": 0.869,
+          "f1": 0.8352
         }
       },
       "kind": {
@@ -12709,7 +12709,7 @@
           "f1": 0.0
         },
         "alt_missing": {
-          "tp": 114,
+          "tp": 109,
           "fp": 0,
           "wrongRule": 0,
           "fn": 0,
@@ -12717,8 +12717,8 @@
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
-          "support": 114,
-          "detected": 114,
+          "support": 109,
+          "detected": 109,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0

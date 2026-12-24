@@ -81,8 +81,11 @@ def components(md):
 
     def image(m):
         indent, head = m.group(1), m.group(2)
-        out = '%s<img src="image.png" alt="%s" />' % (indent, html.escape(attr(head, "alt") or ""))
         caption = attr(head, "caption")
+        alt = attr(head, "alt")
+        if alt is None:     # as the site's dash_image.dart does, the caption as typed
+            alt = caption or ""
+        out = '%s<img src="image.png" alt="%s" />' % (indent, html.escape(alt))
         # The site shows the caption, as Markdown, under the image. finalize.py turns the mark into the class.
         return out + ("\n\n%sCAPTIONMARK %s\n" % (indent, caption) if caption else "")
 

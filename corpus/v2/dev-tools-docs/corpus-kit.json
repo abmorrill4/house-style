@@ -345,27 +345,6 @@
     "Content/Resources/Snippets/these-instructions-are-configured.flsnp",
     "Content/Resources/Snippets/learn-the-fundamentalsexplore-flutter.flsnp"
   ],
-  "altDropped": [
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-app-developers.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png",
-    "Content/packages-and-plugins/swift-package-manager/for-plugin-authors.htm|Content/Resources/Images/screenshot.png"
-  ],
+  "altDropped": [],
   "warnings": []
 }

@@ -23,10 +23,11 @@ Every `.md` page under `tools/`, `install/`, `testing/`, `deployment/`, `package
 
 - Converted from Markdown to Flare XHTML topics.
 - Liquid resolved: `{% render %}` includes expanded, `{{site.*}}` replaced by the address, `{% raw %}` content kept as typed, comments removed, and one `{% if %}` block that no page turns on removed.
-- Site components: tab names became bold paragraphs, cards became their title, link and text, `DashImage` became an image with its alt text. Components that only the site's scripts draw (download buttons, the archive table, the operating system picker, icons, video players, anchors) were dropped, with their generated content.
+- Site components: tab names became bold paragraphs, cards became their title, link and text, `DashImage` became an image with its alt text, or its caption as the alt text when it has none (as the site does), and its caption became a caption paragraph under it. Components that only the site's scripts draw (download buttons, the archive table, the operating system picker, icons, video players, anchors) were dropped, with their generated content.
+- Code block titles (the `title="..."` on a code fence, which the site shows as a header over the block) are dropped.
 - `:::note`, `:::tip`, `:::warning` and `:::important` became paragraphs of the matching class (`:::secondary` and `:::version-note` became notes). A title became a bold first paragraph.
 - Kramdown attribute lists and the `[!...!]` highlight marks in code removed. CSS classes, so "Windows only" styling is lost and every operating system's text is in the topic.
-- Images are one generated grey placeholder with the source's alt text.
+- Images are one generated grey placeholder with the alt text the site gives them.
 - Links between selected pages are cross-references. Other links point to docs.flutter.dev or where the source points.
 - Repeated blocks became snippets. Pages were selected, not written or reworded.
 
