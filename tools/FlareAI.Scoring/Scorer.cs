@@ -16,7 +16,7 @@ namespace FlareAI.Scoring
         public bool IncludeProposed;
     }
 
-    public enum Outcome { TruePositive, FalsePositive, WrongRule, Ambiguous, Unscored }
+    public enum Outcome { TruePositive, FalsePositive, WrongRule, Ambiguous, Unscored, Unpositioned }
 
     public enum Detection { Detected, Missed, WrongRuleOnly }
 
@@ -38,10 +38,10 @@ namespace FlareAI.Scoring
         public bool Unanchored;
     }
 
-    /// <summary>Counts for one group. Finding counts: Tp, Fp, WrongRule, Ambiguous, Unscored. Label counts: Support, Detected, Fn, WrongRuleOnly.</summary>
+    /// <summary>Counts for one group. Finding counts: Tp, Fp, WrongRule, Ambiguous, Unscored, Unpositioned. Label counts: Support, Detected, Fn, WrongRuleOnly.</summary>
     public sealed class Tally
     {
-        public int Tp, Fp, WrongRule, Ambiguous, Unscored;
+        public int Tp, Fp, WrongRule, Ambiguous, Unscored, Unpositioned;
         public int Support, Detected, Fn, WrongRuleOnly;
 
         public int ScoredFindings { get { return Tp + Fp + WrongRule; } }
@@ -56,7 +56,7 @@ namespace FlareAI.Scoring
             return new JObject
             {
                 ["tp"] = Tp, ["fp"] = Fp, ["wrongRule"] = WrongRule, ["fn"] = Fn, ["wrongRuleOnly"] = WrongRuleOnly,
-                ["ambiguous"] = Ambiguous, ["unscored"] = Unscored, ["support"] = Support, ["detected"] = Detected,
+                ["ambiguous"] = Ambiguous, ["unscored"] = Unscored, ["unpositioned"] = Unpositioned, ["support"] = Support, ["detected"] = Detected,
                 ["precision"] = Math.Round(Precision, 4), ["recall"] = Math.Round(Recall, 4), ["f1"] = Math.Round(F1, 4)
             };
         }
@@ -124,6 +124,7 @@ namespace FlareAI.Scoring
     /// <item>Ambiguous: overlaps only ambiguous, disputed or (by default) proposed labels. Excluded from precision.</item>
     /// <item>FP: inside a block-complete block (rules match) but overlapping no violation.</item>
     /// <item>Unscored: no label speaks about it. Counted, and reported through <see cref="ScoreReport.Coverage"/>.</item>
+    /// <item>Unpositioned (<see cref="ScoreFinding.Unpositioned"/>): matched with no label; counted on its own.</item>
     /// </list>
     /// A verified violation is Detected when a TP finding overlaps it, WrongRuleOnly when only wrong-rule findings do, else Fn.
     /// </summary>
@@ -182,7 +183,8 @@ namespace FlareAI.Scoring
                 List<Label> inFile;
                 if (!byFile.TryGetValue(fkey, out inFile)) inFile = new List<Label>();
 
-                var res = new FindingResult { Finding = f, Outcome = Outcome.Unscored };
+                var res = new FindingResult { Finding = f, Outcome = f.Unpositioned ? Outcome.Unpositioned : Outcome.Unscored };
+                if (f.Unpositioned) inFile = new List<Label>();
                 var accViol = new List<Label>();
                 var wrongViol = new List<Label>();
                 Label fpClean = null, ambig = null, blockFp = null;
@@ -191,7 +193,7 @@ namespace FlareAI.Scoring
                     bool counts = l.IsVerified || (options.IncludeProposed && string.Equals(l.Status, "proposed", StringComparison.Ordinal));
                     if (l.Kind == LabelKind.BlockComplete)
                     {
-                        if (counts && blockFp == null && f.Block != null && l.Block != null && PathRelated(f.Block, l.Block) && RuleSpec.Any(l.Rules, f)) blockFp = l;
+                        if (counts && blockFp == null && f.Block != null && l.Block != null && (f.Start.HasValue ? Within(f.Block, l.Block) : PathRelated(f.Block, l.Block)) && RuleSpec.Any(l.Rules, f)) blockFp = l;
                         continue;
                     }
                     var ov = Overlap(f, l, spans);
@@ -275,6 +277,7 @@ namespace FlareAI.Scoring
                     case Outcome.FalsePositive: t.Fp++; break;
                     case Outcome.WrongRule: t.WrongRule++; break;
                     case Outcome.Ambiguous: t.Ambiguous++; break;
+                    case Outcome.Unpositioned: t.Unpositioned++; break;
                     default: t.Unscored++; break;
                 }
             }
@@ -320,7 +323,9 @@ namespace FlareAI.Scoring
         {
             if (l.Block != null && f.Block != null)
             {
-                if (l.Quote == null) return PathRelated(f.Block, l.Block) ? Ov.Yes : Ov.None;
+                // A positioned finding is in the text of its own block (or is that element): a label on a whole element covers it only
+                // from that element or one around it, never from an element nested in the finding's block. Without offsets, either way round.
+                if (l.Quote == null) return (f.Start.HasValue ? Within(f.Block, l.Block) : PathRelated(f.Block, l.Block)) ? Ov.Yes : Ov.None;
                 if (!string.Equals(f.Block, l.Block, StringComparison.Ordinal)) return Ov.None;
                 ResolvedSpan rs;
                 if (f.Start.HasValue && f.End.HasValue && spans.TryGetValue(l, out rs) && rs.Resolved)
@@ -360,11 +365,10 @@ namespace FlareAI.Scoring
             return sb.ToString().Trim();
         }
 
-        private static bool PathRelated(string a, string b)
-        {
-            if (a == b) return true;
-            return a.StartsWith(b + "/", StringComparison.Ordinal) || b.StartsWith(a + "/", StringComparison.Ordinal);
-        }
+        private static bool PathRelated(string a, string b) { return Within(a, b) || Within(b, a); }
+
+        /// <summary>Path <paramref name="a"/> is <paramref name="b"/> or inside it.</summary>
+        private static bool Within(string a, string b) { return a == b || a.StartsWith(b + "/", StringComparison.Ordinal); }
 
         private static string NormFile(string f)
         {

@@ -104,11 +104,11 @@ namespace FlareAI.Bench
         {
             var sb = new StringBuilder();
             sb.AppendLine("\n## Label scoring (span labels, FlareAI.Scoring)\n");
-            sb.AppendLine("| Split | Findings | TP | FP | Wrong rule | Unscored | Ambiguous | Violations | Detected | FN | Precision | Recall | Coverage |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+            sb.AppendLine("| Split | Findings | TP | FP | Wrong rule | Unscored | Ambiguous | Unpositioned | Violations | Detected | FN | Precision | Recall | Coverage |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
             foreach (var s in Splits)
             {
                 var r = reports[s]; var t = r.Overall;
-                sb.AppendFormat("| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} | {8} | {9} | {10:P1} | {11:P1} | {12:P1} |\n", s, r.FindingCount, t.Tp, t.Fp, t.WrongRule, t.Unscored, t.Ambiguous, t.Support, t.Detected, t.Fn + t.WrongRuleOnly, t.Precision, t.Recall, r.Coverage);
+                sb.AppendFormat("| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {13} | {7} | {8} | {9} | {10:P1} | {11:P1} | {12:P1} |\n", s, r.FindingCount, t.Tp, t.Fp, t.WrongRule, t.Unscored, t.Ambiguous, t.Support, t.Detected, t.Fn + t.WrongRuleOnly, t.Precision, t.Recall, r.Coverage, t.Unpositioned);
             }
             var all = reports["all"];
             sb.AppendLine("\n### By layer (all splits)\n\n| Layer | TP | FP | Wrong rule | Unscored | Violations | Detected | Precision | Recall |\n|---|---|---|---|---|---|---|---|---|");
@@ -159,7 +159,7 @@ namespace FlareAI.Bench
 
         private sealed class T
         {
-            public int Tp, Fp, Wr, Fn, Wro, Support, Detected, Unscored;
+            public int Tp, Fp, Wr, Fn, Wro, Support, Detected, Unscored, Unpositioned;
             public int Scored { get { return Tp + Fp + Wr; } }
             public double Precision { get { return Scored == 0 ? 1.0 : (double)Tp / Scored; } }
             public double Recall { get { return Support == 0 ? 1.0 : (double)Detected / Support; } }
@@ -168,16 +168,16 @@ namespace FlareAI.Bench
                 var t = new T();
                 if (j == null || j.Type != JTokenType.Object) return t;
                 t.Tp = (int?)j["tp"] ?? 0; t.Fp = (int?)j["fp"] ?? 0; t.Wr = (int?)j["wrongRule"] ?? 0; t.Fn = (int?)j["fn"] ?? 0;
-                t.Wro = (int?)j["wrongRuleOnly"] ?? 0; t.Support = (int?)j["support"] ?? 0; t.Detected = (int?)j["detected"] ?? 0; t.Unscored = (int?)j["unscored"] ?? 0;
+                t.Wro = (int?)j["wrongRuleOnly"] ?? 0; t.Support = (int?)j["support"] ?? 0; t.Detected = (int?)j["detected"] ?? 0; t.Unscored = (int?)j["unscored"] ?? 0; t.Unpositioned = (int?)j["unpositioned"] ?? 0;
                 return t;
             }
-            public bool Same(T o) { return Tp == o.Tp && Fp == o.Fp && Wr == o.Wr && Fn == o.Fn && Wro == o.Wro && Support == o.Support && Detected == o.Detected && Unscored == o.Unscored; }
+            public bool Same(T o) { return Tp == o.Tp && Fp == o.Fp && Wr == o.Wr && Fn == o.Fn && Wro == o.Wro && Support == o.Support && Detected == o.Detected && Unscored == o.Unscored && Unpositioned == o.Unpositioned; }
             /// <summary>Describes the change from <paramref name="b"/> (baseline) to this.</summary>
             public string Diff(T b)
             {
                 var parts = new List<string>();
                 Add(parts, "TP", b.Tp, Tp); Add(parts, "FP", b.Fp, Fp); Add(parts, "wrong rule", b.Wr, Wr); Add(parts, "FN", b.Fn + b.Wro, Fn + Wro);
-                Add(parts, "support", b.Support, Support); Add(parts, "unscored", b.Unscored, Unscored);
+                Add(parts, "support", b.Support, Support); Add(parts, "unscored", b.Unscored, Unscored); Add(parts, "unpositioned", b.Unpositioned, Unpositioned);
                 return string.Join(", ", parts);
             }
             private static void Add(List<string> p, string n, int a, int b) { if (a != b) p.Add(n + " " + a + "->" + b + " (" + (b - a > 0 ? "+" : "") + (b - a) + ")"); }
@@ -228,6 +228,9 @@ namespace FlareAI.Bench
             // 5. wrong-rule findings
             if (co.Wr > bo.Wr) g.Failures.Add("wrong-rule findings up: " + bo.Wr + " -> " + co.Wr);
             else if (co.Wr < bo.Wr) g.Improvements.Add("wrong-rule findings down: " + bo.Wr + " -> " + co.Wr);
+
+            // findings Bench could not place are matched with no label, so more of them means less is being measured
+            if (co.Unpositioned > bo.Unpositioned) g.Failures.Add("unpositioned findings up: " + bo.Unpositioned + " -> " + co.Unpositioned);
 
             // 6. label coverage
             double bc = (double?)b["coverage"] ?? 0, cc = (double?)c["coverage"] ?? 0;

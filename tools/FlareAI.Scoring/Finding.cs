@@ -18,6 +18,8 @@ namespace FlareAI.Scoring
         public string Block;
         /// <summary>Optional offsets into the block plain text (see CORPUS.md). Both or neither.</summary>
         public int? Start, End;
+        /// <summary>The producer of positions could not place this finding. It is counted and matched with no label.</summary>
+        public bool Unpositioned;
         /// <summary>The flagged text; used when offsets are missing.</summary>
         public string Excerpt;
         /// <summary>Full rule id such as <c>google:tone/22</c>; structure checks use <c>structure:AltText</c>; AI without a rule use <c>ai:&lt;kind&gt;</c>.</summary>
@@ -83,6 +85,7 @@ namespace FlareAI.Scoring
             else if (string.IsNullOrEmpty(ruleId) && rule != null && rule.StartsWith("Project.", StringComparison.Ordinal))
                 ruleId = "project:" + rule.Substring("Project.".Length).ToLowerInvariant();
             f.RuleId = string.IsNullOrEmpty(ruleId) ? null : ruleId;
+            f.Unpositioned = (t = Get(o, "unpositioned")) != null && t.Type == JTokenType.Boolean && (bool)t;
             return f;
         }
 

@@ -28,6 +28,9 @@ namespace FlareAI.Bench
     ///                 [--gateway http://host:port]   (Bifrost; virtual key from BIFROST_VK)
     ///   FlareAI.Bench summarize bench-out
     ///
+    /// Every Flare project under --corpus is linted against itself (its variables, glossary and StyleGuide), file by file as Lint Project
+    /// does; the v1 ground-truth report is about the shallowest project (corpus/DigitalBanking).
+    ///
     /// Label scoring (Bench v2, docs/testing/BENCH.md): when the corpus has labels.jsonl the findings are scored per rule, layer,
     /// context, project and split. Lint-only runs can be gated against the committed baseline:
     ///   FlareAI.Bench --no-ai --check              compare with tests/baselines/bench-lint.json, exit 1 on a regression
@@ -160,9 +163,52 @@ namespace FlareAI.Bench
 
     internal sealed class Found
     {
-        public string File, Author, Origin, Rule, RuleId, Excerpt, Replacement, Kind, Severity, Why;
+        public string Project, File, Author, Origin, Rule, RuleId, Excerpt, Replacement, Kind, Severity, Why;
+        public Position At;   // null = unpositioned
         public Defect Match;
         public string Decision;
+    }
+
+    /// <summary>One Flare project of the corpus: its variables and the files Lint Project would check.</summary>
+    internal sealed class CorpusProject
+    {
+        public readonly string Name, Dir;
+        public readonly Dictionary<string, string> Variables = new Dictionary<string, string>();
+        public readonly List<string> Files;
+
+        public CorpusProject(string flprj)
+        {
+            Dir = Path.GetDirectoryName(flprj);
+            Name = Path.GetFileName(Dir);
+            var sets = Path.Combine(Dir, @"Project\VariableSets");
+            foreach (var f in Directory.Exists(sets) ? Directory.GetFiles(sets, "*.flvar") : new string[0])
+            {
+                var x = new XmlDocument();
+                x.Load(f);
+                foreach (XmlElement v in x.GetElementsByTagName("Variable")) Variables[Path.GetFileNameWithoutExtension(f) + "." + v.GetAttribute("Name")] = v.InnerText;
+            }
+            Files = ActionRunner.ProjectFiles(flprj).Select(Rel).Distinct().OrderBy(f => f, StringComparer.Ordinal).ToList();
+        }
+
+        public string Value(string name) { string v; return Variables.TryGetValue(name ?? "", out v) ? v : null; }
+        public string Rel(string path) { return path.Substring(Dir.Length + 1).Replace('\\', '/'); }
+        public string PathOf(string rel) { return Path.Combine(Dir, rel.Replace('/', '\\')); }
+        public static bool IsSnippet(string rel) { return rel.EndsWith(".flsnp", StringComparison.OrdinalIgnoreCase); }
+    }
+
+    /// <summary>The labels' block text across projects: a label or finding file is "project/path" once they are scored together.</summary>
+    internal sealed class ProjectsTextSource : IBlockTextSource
+    {
+        private readonly Dictionary<string, IBlockTextSource> _byName;
+        public ProjectsTextSource(IEnumerable<CorpusProject> projects)
+        {
+            _byName = projects.ToDictionary(p => p.Name, p => (IBlockTextSource)new CorpusBlockTextSource(p.Dir, p.Value));
+        }
+        public string GetText(string file, string xpath)
+        {
+            var slash = file.IndexOf('/');
+            return _byName[file.Substring(0, slash)].GetText(file.Substring(slash + 1), xpath);
+        }
     }
 
     /// <summary>How a simulated author decides: accept real problems, reject noise, and their own pet disputes.</summary>
@@ -184,7 +230,10 @@ namespace FlareAI.Bench
     internal sealed class Bench
     {
         private readonly Options _o;
-        private readonly string _root, _project;
+        private readonly string _root;
+        private readonly List<CorpusProject> _projects;
+        /// <summary>The shallowest project: the one ground-truth.json, the simulated authors and the rewrites are about.</summary>
+        private readonly CorpusProject _main;
         private readonly List<Defect> _defects = new List<Defect>();
         private readonly Dictionary<string, string> _authorOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<Found> _found = new List<Found>();
@@ -196,14 +245,17 @@ namespace FlareAI.Bench
         {
             _o = o;
             _root = Path.GetFullPath(o.Corpus);
-            // The Flare project under --corpus; without a ground-truth.json every finding is listed as "not seeded" (lint any project).
-            // Shallowest project first (corpus/DigitalBanking before corpus/v2/*), then shortest path.
-            _project = Path.GetDirectoryName(Directory.GetFiles(_root, "*.flprj", SearchOption.AllDirectories)
-                .OrderBy(f => f.Count(c => c == Path.DirectorySeparatorChar)).ThenBy(f => f.Length).First());
+            // Every Flare project under --corpus. Shallowest first (corpus/DigitalBanking before corpus/v2/*), then by path.
+            // Without a ground-truth.json every finding is listed as "not seeded" (lint any project).
+            _projects = Directory.GetFiles(_root, "*.flprj", SearchOption.AllDirectories)
+                .OrderBy(f => f.Count(c => c == Path.DirectorySeparatorChar)).ThenBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .Select(f => new CorpusProject(f)).ToList();
+            var twice = _projects.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
+            if (twice != null) throw new InvalidOperationException("Two projects named " + twice.Key + " under " + _root);
+            _main = _projects[0];
             var truthFile = Path.Combine(_root, "ground-truth.json");
             var truth = File.Exists(truthFile) ? JObject.Parse(File.ReadAllText(truthFile))
-                : new JObject { ["files"] = new JObject(Directory.GetFiles(Path.Combine(_project, "Content"), "*.htm", SearchOption.AllDirectories)
-                      .Select(f => new JProperty(f.Substring(_project.Length + 1).Replace(Path.DirectorySeparatorChar, '/'), "writer"))), ["defects"] = new JArray() };
+                : new JObject { ["files"] = new JObject(_main.Files.Where(f => !CorpusProject.IsSnippet(f)).Select(f => new JProperty(f, "writer"))), ["defects"] = new JArray() };
             foreach (var p in ((JObject)truth["files"]).Properties()) _authorOf[p.Name] = (string)p.Value;
             foreach (var d in truth["defects"])
                 _defects.Add(new Defect { Id = (string)d["id"], File = (string)d["file"], Author = (string)d["author"], Kind = (string)d["kind"], Source = (string)d["source"], Rule = (string)d["rule"], Excerpt = (string)d["excerpt"], Sentence = (string)d["sentence"] });
@@ -235,96 +287,144 @@ namespace FlareAI.Bench
             }
             var routing = new Routing(null, _o.Model, null) { ReviewUnit = _o.Unit };
             routing.For("review").Effort = _o.Effort;
-            var vars = Variables();
 
             if (_o.Examples > 0) return GuideExamples(llm, style, routing);
-            var files = _authorOf.Keys.OrderBy(f => f, StringComparer.Ordinal).ToList();
+            var items = _projects.SelectMany(p => (p == _main ? p.Files.Union(_authorOf.Keys, StringComparer.OrdinalIgnoreCase) : p.Files)
+                .OrderBy(f => f, StringComparer.Ordinal).Select(f => new KeyValuePair<CorpusProject, string>(p, f))).ToList();
+            var topics = items.Where(i => !CorpusProject.IsSnippet(i.Value)).ToList();
             if (_o.Sample > 0)
             {
-                // Same sample for every config: every k-th topic of each author.
-                files = files.GroupBy(f => _authorOf[f]).SelectMany(g => { var l = g.ToList(); var step = Math.Max(1, l.Count * _authorOf.Values.Distinct().Count() / _o.Sample); return l.Where((x, i) => i % step == 0); }).OrderBy(f => f).ToList();
+                // Same sample for every config: every k-th topic of each author of each project.
+                var groups = topics.GroupBy(i => i.Key.Name + "|" + AuthorOf(i.Key, i.Value)).ToList();
+                topics = groups.SelectMany(g => { var l = g.ToList(); var step = Math.Max(1, l.Count * groups.Count / _o.Sample); return l.Where((x, i) => i % step == 0); }).ToList();
+                items = topics.Concat(items.Where(i => CorpusProject.IsSnippet(i.Value))).ToList();
             }
-            var inScope = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
-            Console.WriteLine("Bench: " + files.Count + " topics, " + (_o.NoAi ? "lint only" : _o.Model + "/" + _o.Effort + "/" + _o.Unit) + " -> " + _o.Out);
+            var inScope = new HashSet<string>(items.Select(i => i.Key.Name + "/" + i.Value), StringComparer.OrdinalIgnoreCase);
+            Console.WriteLine("Bench: " + _projects.Count + " project(s), " + topics.Count + " topics, " + (items.Count - topics.Count) + " snippets, " + (_o.NoAi ? "lint only" : _o.Model + "/" + _o.Effort + "/" + _o.Unit) + " -> " + _o.Out);
 
-            var snippetSeen = new HashSet<string>();
             var done = 0;
             var all = Stopwatch.StartNew();
-            Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = _o.Parallel }, rel =>
+            Parallel.ForEach(items, new ParallelOptions { MaxDegreeOfParallelism = _o.Parallel }, item =>
             {
                 var sw = Stopwatch.StartNew();
-                var path = Path.Combine(_project, rel.Replace('/', '\\'));
+                var project = item.Key;
+                var rel = item.Value;
+                var path = project.PathOf(rel);
                 try
                 {
-                    var doc = new FileDoc(path, vars);
+                    var doc = new FileDoc(path, project.Variables);
                     var runner = new ActionRunner(llm, PromptBuilder.For(style, path), 16000, style, path, routing) { Parallelism = 6, VariableValue = doc.VariableValue };
-                    var blocks = runner.PickCheckBlocks(doc);
-                    var lint = runner.Lint(blocks);
-                    var snippets = runner.LintSnippets(blocks, path);
-                    var structure = StructureCheck.Of(blocks);
-                    var ai = llm == null ? new List<StyleFinding>() : runner.Review(blocks, lint);
-                    lock (_found)
+                    var body = BlockSelector.FindBody(doc.Document);
+                    var blocks = body == null ? new List<XmlNode>() : body.ChildNodes.Cast<XmlNode>().Where(c => c.NodeType == XmlNodeType.Element).ToList();
+                    if (blocks.Count > 0)
                     {
-                        foreach (var f in lint) Add(rel, "lint", f);
-                        foreach (var f in snippets)
-                            if (snippetSeen.Add(f.DocumentPath + "|" + f.Rule + "|" + f.Excerpt)) Add(Rel(f.DocumentPath), "lint", f);
-                        foreach (var f in structure) Add(rel, "structure", f);
-                        foreach (var f in ai) Add(rel, "ai", f);
+                        var positions = new Positions(doc.VariableValue);
+                        var lint = runner.Lint(blocks);
+                        var structure = runner.StructureFindings(blocks);   // the rule tables apply, as in the plugin
+                        foreach (var f in structure) f.RuleId = null;       // the labels name these checks structure:AltText, not structure:alt-text
+                        var ai = llm == null || CorpusProject.IsSnippet(rel) ? new List<StyleFinding>() : runner.Review(blocks, lint);
+                        var lintAt = positions.Lint(blocks, style, path, lint);
+                        var structureAt = positions.Structure(blocks, structure);
+                        lock (_found)
+                        {
+                            for (var i = 0; i < lint.Count; i++) Add(project, rel, "lint", lint[i], lintAt[i]);
+                            for (var i = 0; i < structure.Count; i++) Add(project, rel, "structure", structure[i], structureAt[i]);
+                            foreach (var f in ai) Add(project, rel, "ai", f, positions.Anchored(doc.Document, f));
+                        }
                     }
                 }
                 catch (Exception ex)
                 {
-                    lock (_errors) _errors.Add(rel + ": " + ex.GetType().Name + ": " + ex.Message);
+                    lock (_errors) _errors.Add(project.Name + "/" + rel + ": " + ex.GetType().Name + ": " + ex.Message);
                     Diagnostics.Log("bench " + rel + " :: " + ex);
                 }
                 lock (_topicSeconds) _topicSeconds.Add(sw.Elapsed.TotalSeconds);
                 var n = Interlocked.Increment(ref done);
-                if (n % 10 == 0 || n == files.Count) Console.WriteLine("  " + n + "/" + files.Count + "  " + all.Elapsed.ToString(@"mm\:ss") + "  $" + Usage.Snapshot().Sum(u => u.Usd).ToString("0.00"));
+                if (n % 100 == 0 || n == items.Count) Console.WriteLine("  " + n + "/" + items.Count + "  " + all.Elapsed.ToString(@"mm\:ss") + "  $" + Usage.Snapshot().Sum(u => u.Usd).ToString("0.00"));
             });
 
-            var scope = _defects.Where(d => inScope.Contains(d.File) || d.File.Contains("/Snippets/")).ToList();
+            // Files run in parallel: put the findings back in file order (the sort is stable within a file), so two runs write the same bytes.
+            var order = items.Select((i, n) => new { Key = i.Key.Name + "/" + i.Value, n }).ToDictionary(x => x.Key, x => x.n, StringComparer.OrdinalIgnoreCase);
+            var sortedFound = _found.OrderBy(f => order[f.Project + "/" + f.File]).ToList();
+            _found.Clear();
+            _found.AddRange(sortedFound);
+
+            var scope = _defects.Where(d => inScope.Contains(_main.Name + "/" + d.File)).ToList();
+            var mainTopics = topics.Count(i => i.Key == _main);
             Score(scope);
             var tune = Decide();
-            var rewrites = _o.Rewrites > 0 && llm != null ? Rewrites(scope, vars, llm, style, routing) : new List<JObject>();
-            Write(scope, files.Count, all.Elapsed.TotalSeconds, tune, rewrites);
+            var rewrites = _o.Rewrites > 0 && llm != null ? Rewrites(scope, _main.Variables, llm, style, routing) : new List<JObject>();
+            Write(scope, mainTopics, all.Elapsed.TotalSeconds, tune, rewrites);
             Diagnostics.Sink = null;
             log.Dispose();
             Console.WriteLine(File.ReadAllText(Path.Combine(_o.Out, "report.md")).Split(new[] { "\n## " }, StringSplitOptions.None)[0]);
-            return ScoreLabels(repo, vars, _o.Sample > 0 ? inScope : null, files.Count);
+            if (_errors.Count > 0) Console.Error.WriteLine(_errors.Count + " file(s) failed; see report.md. First: " + _errors[0]);
+            return ScoreLabels(repo, _o.Sample > 0 ? inScope : null, topics.Count);
         }
+
+        private string AuthorOf(CorpusProject p, string rel)
+        {
+            string a;
+            return p == _main && _authorOf.TryGetValue(rel, out a) ? a : "shared";
+        }
+
+        /// <summary>The findings the v1 ground-truth report is about.</summary>
+        private IEnumerable<Found> MainFound { get { return _found.Where(f => f.Project == _main.Name); } }
 
         // ---- label scoring, baseline and gate ----------------------------------------------------------------------
 
-        private int ScoreLabels(string repo, Dictionary<string, string> vars, ISet<string> onlyFiles, int topics)
+        private int ScoreLabels(string repo, ISet<string> onlyFiles, int topics)
         {
             var paths = _o.Labels.Count > 0 ? _o.Labels.Select(Path.GetFullPath).ToList()
-                : new[] { Path.Combine(_project, "labels.jsonl"), Path.Combine(_root, "labels.jsonl") }.Where(File.Exists).Distinct().ToList();
+                : _projects.Select(p => Path.Combine(p.Dir, "labels.jsonl")).Concat(new[] { Path.Combine(_root, "labels.jsonl") }).Where(File.Exists).Distinct().ToList();
             if (paths.Count == 0)
             {
                 if (_o.Check || _o.UpdateBaseline) { Console.Error.WriteLine("No labels.jsonl under " + _root + "; pass --labels."); return 2; }
                 return 0;
             }
-            var labels = LabelScoring.LoadLabels(paths, onlyFiles);
+            var labels = LabelScoring.LoadLabels(paths, null);
+            foreach (var l in labels)   // the same path names a different topic in each project
+            {
+                if (!_projects.Any(p => p.Name == l.Project)) throw new InvalidDataException("Label " + l.Id + " belongs to no project under " + _root);
+                l.File = l.Project + "/" + l.File;
+            }
+            if (onlyFiles != null) labels = labels.Where(l => onlyFiles.Contains(l.File)).ToList();
             var findings = new List<ScoreFinding>();
             var n = 0;
             foreach (var f in _found)   // same property names as the v1 findings.jsonl; FindingIO maps Structure.X / Project.X to rule ids
-                findings.Add(FindingIO.FromJson(new JObject { ["file"] = f.File, ["origin"] = f.Origin, ["rule"] = f.Rule, ["ruleId"] = f.RuleId, ["excerpt"] = f.Excerpt, ["kind"] = f.Kind }, ++n));
-            var reports = LabelScoring.ScoreAll(labels, findings, new CorpusBlockTextSource(_project, name => { string v; return vars.TryGetValue(name ?? "", out v) ? v : null; }));
-            var doc = LabelScoring.BaselineJson(reports, Path.GetFileName(_project), topics);
+                findings.Add(FindingIO.FromJson(new JObject
+                {
+                    ["file"] = f.Project + "/" + f.File, ["project"] = f.Project, ["origin"] = f.Origin, ["rule"] = f.Rule, ["ruleId"] = f.RuleId, ["excerpt"] = f.Excerpt, ["kind"] = f.Kind,
+                    ["block"] = f.At == null ? null : f.At.Block, ["start"] = f.At == null ? (int?)null : f.At.Start, ["end"] = f.At == null ? (int?)null : f.At.End, ["unpositioned"] = f.At == null
+                }, ++n));
+            var reports = LabelScoring.ScoreAll(labels, findings, new ProjectsTextSource(_projects));
+            var doc = LabelScoring.BaselineJson(reports, Path.GetFileName(_root), topics);
             File.WriteAllText(Path.Combine(_o.Out, "score.json"), doc.ToString(), new UTF8Encoding(false));
             File.WriteAllLines(Path.Combine(_o.Out, "scored-findings.jsonl"), reports["all"].Findings.Select(r => JsonConvert.SerializeObject(new
             {
-                id = r.Finding.Id, file = r.Finding.File, rule = r.Finding.RuleId, origin = r.Finding.Origin, excerpt = r.Finding.Excerpt,
+                id = r.Finding.Id, project = r.Finding.Project, file = r.Finding.File.Substring(r.Finding.Project.Length + 1), block = r.Finding.Block, start = r.Finding.Start, end = r.Finding.End,
+                rule = r.Finding.RuleId, origin = r.Finding.Origin, excerpt = r.Finding.Excerpt,
                 outcome = r.Outcome.ToString(), label = r.Label == null ? null : r.Label.Id, reason = r.Reason
             })), new UTF8Encoding(false));
             File.AppendAllText(Path.Combine(_o.Out, "report.md"), LabelScoring.ReportSection(reports), new UTF8Encoding(false));
             var t = reports["all"].Overall;
             Console.WriteLine("Labels: " + labels.Count + " (" + paths.Count + " file(s)). Findings TP " + t.Tp + ", FP " + t.Fp + ", wrong rule " + t.WrongRule + ", unscored " + t.Unscored +
                 "; violations " + t.Support + ", detected " + t.Detected + "; precision " + t.Precision.ToString("P1") + ", recall " + t.Recall.ToString("P1") + ", coverage " + reports["all"].Coverage.ToString("P1"));
+            Console.WriteLine("Unpositioned findings: " + t.Unpositioned);
+            foreach (var kv in reports["all"].By[ScoreReport.Project])
+                Console.WriteLine("  " + kv.Key.PadRight(18) + " TP " + kv.Value.Tp + ", FP " + kv.Value.Fp + ", wrong rule " + kv.Value.WrongRule + ", unscored " + kv.Value.Unscored + ", detected " + kv.Value.Detected + "/" + kv.Value.Support);
             foreach (var kv in reports["all"].By[ScoreReport.Layer].Where(k => k.Key == "google" || k.Key == "company" || k.Key == "project" || k.Key == "structure"))
                 Console.WriteLine("  " + kv.Key.PadRight(10) + " TP " + kv.Value.Tp + "/" + kv.Value.ScoredFindings + " scored (precision " + kv.Value.Precision.ToString("P1") + "), detected " + kv.Value.Detected + "/" + kv.Value.Support);
 
             var baseline = _o.Baseline ?? Path.Combine(repo, "tests", "baselines", "bench-lint.json");
+            // A file that threw contributed no findings at all, so its false positives are missing from the score:
+            // such a run is neither a baseline nor a pass.
+            if (_errors.Count > 0 && (_o.Check || _o.UpdateBaseline))
+            {
+                Console.Error.WriteLine(_errors.Count + " file(s) failed, so the run is incomplete: no baseline written and no gate verdict.");
+                foreach (var e in _errors.Take(10)) Console.Error.WriteLine("  " + e);
+                return 1;
+            }
             if (_o.UpdateBaseline)
             {
                 var old = File.Exists(baseline) ? JObject.Parse(File.ReadAllText(baseline)) : null;
@@ -417,18 +517,13 @@ namespace FlareAI.Bench
             return found;
         }
 
-        private void Add(string rel, string origin, StyleFinding f)
+        private void Add(CorpusProject project, string rel, string origin, StyleFinding f, Position at)
         {
             _found.Add(new Found
             {
-                File = rel, Author = _authorOf.ContainsKey(rel) ? _authorOf[rel] : "shared", Origin = origin, Rule = f.Rule, RuleId = f.RuleId,
+                Project = project.Name, At = at, File = rel, Author = AuthorOf(project, rel), Origin = origin, Rule = f.Rule, RuleId = f.RuleId,
                 Excerpt = f.Excerpt, Replacement = f.Replacement, Kind = f.Kind, Severity = f.Severity, Why = f.Suggestion
             });
-        }
-
-        private string Rel(string path)
-        {
-            return path.Substring(_project.Length + 1).Replace('\\', '/');
         }
 
         // ---- scoring ------------------------------------------------------------------------------------------
@@ -447,7 +542,7 @@ namespace FlareAI.Bench
 
         private void Score(List<Defect> scope)
         {
-            foreach (var f in _found)
+            foreach (var f in MainFound)
             {
                 // Several defects can share a paragraph: credit the one whose own excerpt the finding covers.
                 var d = scope.Where(x => Matches(f, x)).OrderByDescending(x => Norm(f.Excerpt).Contains(Norm(x.Excerpt)) ? (x.Excerpt ?? "").Length : -1).FirstOrDefault();
@@ -467,7 +562,7 @@ namespace FlareAI.Bench
             Directory.CreateDirectory(dir);
             var start = new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc);
             var i = 0;
-            foreach (var f in _found.Where(x => x.Origin != "structure" && Persona.All.ContainsKey(x.Author)).OrderBy(x => x.File).ThenBy(x => x.Excerpt))
+            foreach (var f in MainFound.Where(x => x.Origin != "structure" && Persona.All.ContainsKey(x.Author)).OrderBy(x => x.File).ThenBy(x => x.Excerpt))
             {
                 var p = Persona.All[f.Author];
                 var about = Norm(f.Rule + " " + f.RuleId + " " + f.Excerpt);
@@ -497,7 +592,7 @@ namespace FlareAI.Bench
                 var r = new JObject { ["defect"] = d.Id, ["kind"] = d.Kind, ["excerpt"] = d.Excerpt };
                 try
                 {
-                    var path = Path.Combine(_project, d.File.Replace('/', '\\'));
+                    var path = _main.PathOf(d.File);
                     var doc = new FileDoc(path, vars);
                     var runner = new ActionRunner(llm, PromptBuilder.For(style, path), 16000, style, path, routing) { Parallelism = 6, VariableValue = doc.VariableValue };
                     var block = TextRuns.Of(new List<XmlNode> { BlockSelector.FindBody(doc.Document) }).Select(TextRuns.BlockOf)
@@ -532,7 +627,8 @@ namespace FlareAI.Bench
         {
             var usage = Usage.Snapshot();
             var usd = usage.Sum(u => u.Usd);
-            var ai = _found.Where(f => f.Origin == "ai").ToList();
+            var found = MainFound.ToList();
+            var ai = found.Where(f => f.Origin == "ai").ToList();
             var aiMatched = ai.Where(f => f.Match != null).ToList();
             var cited = aiMatched.Where(f => f.Match.Rule.Contains(":") && f.Match.Rule != "general").ToList();
             var citedOk = cited.Count(f => f.RuleId != null && (f.RuleId.StartsWith(f.Match.Rule + "/", StringComparison.OrdinalIgnoreCase) || (f.Match.Rule == "google" && f.RuleId.StartsWith("google:"))));
@@ -546,14 +642,14 @@ namespace FlareAI.Bench
                 ["recall_lint_kinds"] = Ratio(scope.Count(d => d.Source == "lint" && d.Caught), scope.Count(d => d.Source == "lint")),
                 ["recall_structure_kinds"] = Ratio(scope.Count(d => d.Source == "structure" && d.Caught), scope.Count(d => d.Source == "structure")),
                 ["recall_ai_kinds"] = Ratio(aiKinds.Count(d => d.Caught), aiKinds.Count),
-                ["ai_findings"] = ai.Count, ["unseeded_ai"] = ai.Count(f => f.Match == null), ["unseeded_lint"] = _found.Count(f => f.Origin == "lint" && f.Match == null),
+                ["ai_findings"] = ai.Count, ["unseeded_ai"] = ai.Count(f => f.Match == null), ["unseeded_lint"] = found.Count(f => f.Origin == "lint" && f.Match == null),
                 ["citation_accuracy"] = Ratio(citedOk, cited.Count), ["contract_drops"] = _drops, ["contract_retries"] = _breaches, ["truncations"] = _truncations,
                 ["errors"] = _errors.Count, ["usd"] = Math.Round(usd, 4), ["seconds"] = Math.Round(seconds, 1),
                 ["seconds_per_topic"] = sorted.Count == 0 ? 0 : Math.Round(sorted.Average(), 2), ["p95_topic_seconds"] = sorted.Count == 0 ? 0 : Math.Round(sorted[(int)(sorted.Count * 0.95)], 2),
                 ["rewrites"] = rewrites.Count, ["rewrites_fixed"] = rewrites.Count(r => (bool?)r["fixed"] == true), ["rewrites_errors"] = rewrites.Count(r => r["error"] != null)
             };
             File.WriteAllText(Path.Combine(_o.Out, "metrics.json"), metrics.ToString());
-            File.WriteAllLines(Path.Combine(_o.Out, "findings.jsonl"), _found.Select(f => JsonConvert.SerializeObject(new { f.File, f.Author, f.Origin, f.Rule, f.RuleId, f.Excerpt, f.Replacement, f.Severity, f.Why, match = f.Match == null ? null : f.Match.Id, f.Decision })));
+            File.WriteAllLines(Path.Combine(_o.Out, "findings.jsonl"), _found.Select(f => JsonConvert.SerializeObject(new { f.Project, f.File, Block = f.At == null ? null : f.At.Block, Start = f.At == null ? (int?)null : f.At.Start, End = f.At == null ? (int?)null : f.At.End, f.Author, f.Origin, f.Rule, f.RuleId, f.Excerpt, f.Replacement, f.Severity, f.Why, match = f.Match == null ? null : f.Match.Id, f.Decision })));
 
             var sb = new StringBuilder();
             sb.AppendLine("# Bench: " + (_o.NoAi ? "lint + structure only" : _o.Model + ", effort " + _o.Effort + ", per " + _o.Unit));
@@ -574,7 +670,7 @@ namespace FlareAI.Bench
             foreach (var g in ai.Where(f => f.Match == null).GroupBy(f => f.RuleId ?? "general: " + f.Rule).OrderByDescending(g => g.Count()).Take(15))
                 sb.AppendLine("- " + g.Count() + " × " + g.Key + " — e.g. \"" + g.First().Excerpt + "\" (" + g.First().File + "): " + g.First().Why);
             sb.AppendLine("\n## Not seeded: lint (by rule)\n");
-            foreach (var g in _found.Where(f => f.Origin == "lint" && f.Match == null).GroupBy(f => f.RuleId ?? f.Rule).OrderByDescending(g => g.Count()).Take(15))
+            foreach (var g in found.Where(f => f.Origin == "lint" && f.Match == null).GroupBy(f => f.RuleId ?? f.Rule).OrderByDescending(g => g.Count()).Take(15))
                 sb.AppendLine("- " + g.Count() + " × " + g.Key + " — e.g. \"" + g.First().Excerpt + "\" (" + g.First().File + ")");
 
             sb.AppendLine("\n## Citations (AI findings on seeded defects with a known rule)\n");
@@ -582,7 +678,7 @@ namespace FlareAI.Bench
                 sb.AppendLine("- " + f.Match.Kind + ": expected " + f.Match.Rule + ", cited " + (f.RuleId ?? "nothing") + " — \"" + f.Excerpt + "\"");
 
             sb.AppendLine("\n## Simulated authors → Tune report\n\n| Author | Shown | Accepted | Rejected |\n|---|---|---|---|");
-            foreach (var g in _found.Where(f => f.Decision != null).GroupBy(f => f.Author).OrderBy(g => g.Key))
+            foreach (var g in found.Where(f => f.Decision != null).GroupBy(f => f.Author).OrderBy(g => g.Key))
                 sb.AppendFormat("| {0} | {1} | {2} | {3} |\n", g.Key, g.Count(), g.Count(f => f.Decision == "accepted"), g.Count(f => f.Decision == "rejected"));
             sb.AppendLine();
             foreach (var t in tune) sb.AppendLine("- **" + t.Kind + "** " + t.Title + " (" + t.Rule + "): " + t.Accepted + " accepted / " + t.Rejected + " rejected by " + string.Join(", ", t.Writers ?? new List<string>()));
@@ -612,18 +708,6 @@ namespace FlareAI.Bench
             var i = line.IndexOf(after, StringComparison.Ordinal);
             int n;
             return i >= 0 && int.TryParse(new string(line.Substring(i + after.Length).TakeWhile(char.IsDigit).ToArray()), out n) ? n : 0;
-        }
-
-        private Dictionary<string, string> Variables()
-        {
-            var vars = new Dictionary<string, string>();
-            foreach (var f in Directory.GetFiles(Path.Combine(_project, @"Project\VariableSets"), "*.flvar"))
-            {
-                var x = new XmlDocument();
-                x.Load(f);
-                foreach (XmlElement v in x.GetElementsByTagName("Variable")) vars[Path.GetFileNameWithoutExtension(f) + "." + v.GetAttribute("Name")] = v.InnerText;
-            }
-            return vars;
         }
 
         private static string DotEnv(string repo, string name)
