@@ -1640,7 +1640,7 @@ namespace FlareAI.Flare.UI
             var rule = _runner.RuleFor(f.RuleId);
             var name = rule != null && !string.IsNullOrEmpty(rule.Display) ? rule.Display : f.Rule;
             string sentence = null;
-            try { if (f.Block != null) sentence = FlareAI.Core.Feedback.ReportBuilder.SentenceAround(f.Block.InnerText, f.Excerpt); }
+            try { if (f.Block != null) sentence = FlareAI.Core.Feedback.ReportBuilder.SentenceAround(FlareAI.Core.Style.TextLines.InnerTextOf(f.Block), f.Excerpt); }
             catch (Exception ex) { Diagnostics.Log("false positive sentence", ex); }
             using (var form = new FalsePositiveForm(f.RuleId, name, f.Excerpt, sentence, FeedbackService.Context()))
                 if (form.ShowDialog(this) == DialogResult.OK) _status.Text = FalsePositiveForm.Sent;
@@ -2699,7 +2699,7 @@ namespace FlareAI.Flare.UI
             var instruction = TextPrompt.Ask(this, "Rewrite", "What should the AI change in this suggestion? For example, keep the term SSO, or make it shorter.", "", true);
             if (string.IsNullOrEmpty(instruction)) return;
             var block = f.DocumentPath == null ? _runner.LocateBlock(_doc, f) : null;
-            var context = block != null ? block.InnerText : (f.Before ?? "") + f.Excerpt;
+            var context = block != null ? FlareAI.Core.Style.TextLines.InnerTextOf(block) : (f.Before ?? "") + f.Excerpt;
             var runner = _newRunner() ?? _runner;
             Busy(true, "Rewriting…");
             var worker = new BackgroundWorker();

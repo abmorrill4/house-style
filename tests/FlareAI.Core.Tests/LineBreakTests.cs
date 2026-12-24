@@ -94,16 +94,40 @@ namespace FlareAI.Core.Tests
             Assert.Equal(expected, Body(doc));
         }
 
-        [Fact]
-        public void AWordBeforeABreak_CanStillBeDeleted()
+        [Theory]
+        [InlineData("<p>Options<br />Utilize the form.</p>", "<p>Options<br />Use the form.</p>")]
+        [InlineData("<p>Options<br />Simply click Save.</p>", "<p>Options<br />Click Save.</p>")]
+        [InlineData("<p>You can simply<br />click Save.</p>", "<p>You can <br />click Save.</p>")]
+        public void Change_AfterOrBeforeABreak_KeepsTheCapitalization(string body, string expected)
         {
-            var doc = Doc("<p>Read the form. Please<br />sign it.</p>");
+            var doc = Doc(body);
             var runner = Runner();
-            var finding = Assert.Single(runner.Lint(Blocks(doc)), f => f.Excerpt == "Please");
+            var finding = Assert.Single(runner.Lint(Blocks(doc)), f => f.CanFix);
 
             Assert.Equal(1, runner.ApplyFixes(doc, new[] { finding }, "Change"));
 
-            Assert.Equal("<p>Read the form. <br />sign it.</p>", Body(doc));
+            Assert.Equal(expected, Body(doc));
+        }
+
+        [Theory]
+        [InlineData("<p>Simply<br />click Save.</p>", "Simply")]
+        [InlineData("<p>Read the form. Please<br />sign it.</p>", "Please")]
+        public void RemovingASentencesFirstWord_BeforeABreak_IsNotOneStep(string body, string word)
+        {
+            var finding = Assert.Single(Runner().Lint(Blocks(Doc(body))), f => f.Excerpt == word);
+
+            Assert.False(finding.CanFix);
+        }
+
+        [Fact]
+        public void APhraseSplitByABreak_IsNamedWithOneSpace()
+        {
+            var lines = TextLines.Of(Blocks(Doc("<p>Save it in order <br />to keep it.</p>")), null);
+
+            var hit = Assert.Single(Bundled().Lint(lines.ConvertAll(l => l.ToLint()), null), h => h.Match.StartsWith("in order", StringComparison.Ordinal));
+
+            Assert.Equal("in order to", hit.Match);
+            Assert.DoesNotContain("  ", hit.Message);
         }
 
         [Fact]

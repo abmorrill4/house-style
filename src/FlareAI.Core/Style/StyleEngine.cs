@@ -848,8 +848,7 @@ namespace FlareAI.Core.Style
 
         private static LintHit Hit(LintRule r, string use, string text, int start, int end, string severity)
         {
-            // A phrase split by a line break is still that phrase: compared and named with a space.
-            var match = text.Substring(start, end - start).Replace(TextLines.LineBreak, ' ');
+            var match = Words(text, start, end);
             string replacement = null, message;
             if (r.Variable == null && r.LocalName == "Variables")
             {
@@ -860,6 +859,7 @@ namespace FlareAI.Core.Style
             {
                 if (string.Equals(match, use, r.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return null;   // already right
                 replacement = MatchCase(text, start, use);
+                if (string.Equals(match, replacement, StringComparison.Ordinal)) return null;   // only its place gives it the capital
                 // "for example," before a comma or at the end: don't double the punctuation.
                 if (replacement.EndsWith(",") && (end >= text.Length || ",;:.".IndexOf(text[end]) >= 0)) replacement = replacement.TrimEnd(',');
                 message = "Use '" + replacement + "' instead of '" + match + "'.";
@@ -867,24 +867,51 @@ namespace FlareAI.Core.Style
             else if (r.Action == "remove")
             {
                 if (end < text.Length && text[end] == ' ') end++;   // take the following space with the words
-                if (SentenceStart.IsMatch(text.Substring(0, start)) && end < text.Length && text[end] != TextLines.LineBreak)
+                var next = end;
+                while (next < text.Length && char.IsWhiteSpace(text[next])) next++;
+                var beforeBreak = text.IndexOf(TextLines.LineBreak, end, next - end) >= 0;
+                var first = StartsSentence(text, start);
+                // The word that becomes first is past a break, so in another piece of text: one fix can't capitalize it.
+                if (first && beforeBreak && next < text.Length && char.IsLower(text[next])) replacement = null;
+                else if (first && !beforeBreak && end < text.Length)
                 {
                     replacement = char.ToUpperInvariant(text[end]).ToString();   // re-capitalize what now starts the sentence
                     end++;
                 }
                 else replacement = "";
                 message = match.Trim().Length == 0 ? "Delete the extra space." : "Delete '" + match.Trim() + "'.";
-                match = text.Substring(start, end - start);
+                match = Words(text, start, end);
             }
             else message = "Avoid '" + match + "'.";
             if (!string.IsNullOrEmpty(r.Why)) message += " " + r.Why;
             return new LintHit { Start = start, Length = end - start, Match = match, Replacement = replacement, Rule = r.Name, RuleId = r.Id, Layer = r.Layer, Severity = severity ?? r.Severity, Message = message, Link = r.Link };
         }
 
+        private static readonly Regex AroundBreak = new Regex(@"\s*\u2028\s*", RegexOptions.Compiled);
+
+        /// <summary>The words of [start, end) as compared and named: a phrase split by a line break is still that phrase.</summary>
+        private static string Words(string text, int start, int end)
+        {
+            return AroundBreak.Replace(text.Substring(start, end - start), " ");
+        }
+
+        /// <summary>
+        /// A sentence starts here: after its punctuation, or with a capitalized first word after a line break. A break
+        /// alone doesn't start one, because lines break mid-sentence too.
+        /// </summary>
+        private static bool StartsSentence(string text, int start)
+        {
+            if (SentenceStart.IsMatch(text.Substring(0, start))) return true;
+            if (start >= text.Length || !char.IsUpper(text[start])) return false;
+            for (var i = start - 1; i >= 0 && char.IsWhiteSpace(text[i]); i--)
+                if (text[i] == TextLines.LineBreak) return true;
+            return false;
+        }
+
         /// <summary>Capitalize the replacement only where a sentence starts; elsewhere the rule's spelling is the point.</summary>
         private static string MatchCase(string text, int start, string repl)
         {
-            if (repl.Length > 0 && char.IsLower(repl[0]) && SentenceStart.IsMatch(text.Substring(0, start))) return char.ToUpperInvariant(repl[0]) + repl.Substring(1);
+            if (repl.Length > 0 && char.IsLower(repl[0]) && StartsSentence(text, start)) return char.ToUpperInvariant(repl[0]) + repl.Substring(1);
             return repl;
         }
 
