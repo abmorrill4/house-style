@@ -793,7 +793,7 @@ namespace FlareAI.Core.Style
             return shown;
         }
 
-        private static readonly char[] LineBreaks = { '\r', '\n' };
+        private static readonly char[] LineBreaks = { '\r', '\n', TextLines.LineBreak };
         // What can start a file path, matched at one position of a line.
         private static readonly Regex PathRoot = new Regex(@"\G(?:(?<![A-Za-z])[A-Za-z]:[\\/]|(?<![A-Za-z0-9])\\\\|%\w+%|\$(?:env:)?\{?[A-Za-z])", RegexOptions.Compiled);
         private static readonly Regex WebRoot = new Regex(@"\G(?:(?<=[A-Za-z]):\/\/|(?<![A-Za-z0-9])www\.)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -848,7 +848,8 @@ namespace FlareAI.Core.Style
 
         private static LintHit Hit(LintRule r, string use, string text, int start, int end, string severity)
         {
-            var match = text.Substring(start, end - start);
+            // A phrase split by a line break is still that phrase: compared and named with a space.
+            var match = text.Substring(start, end - start).Replace(TextLines.LineBreak, ' ');
             string replacement = null, message;
             if (r.Variable == null && r.LocalName == "Variables")
             {
@@ -866,7 +867,7 @@ namespace FlareAI.Core.Style
             else if (r.Action == "remove")
             {
                 if (end < text.Length && text[end] == ' ') end++;   // take the following space with the words
-                if (SentenceStart.IsMatch(text.Substring(0, start)) && end < text.Length)
+                if (SentenceStart.IsMatch(text.Substring(0, start)) && end < text.Length && text[end] != TextLines.LineBreak)
                 {
                     replacement = char.ToUpperInvariant(text[end]).ToString();   // re-capitalize what now starts the sentence
                     end++;

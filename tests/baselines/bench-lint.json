@@ -6,23 +6,23 @@
   "topics": 1224,
   "splits": {
     "all": {
-      "findings": 5111,
+      "findings": 5109,
       "labelsScored": 3966,
       "unanchoredLabels": 0,
-      "coverage": 1.0,
+      "coverage": 0.9998,
       "overall": {
-        "tp": 3509,
+        "tp": 3508,
         "fp": 1225,
-        "wrongRule": 13,
-        "fn": 585,
+        "wrongRule": 12,
+        "fn": 586,
         "wrongRuleOnly": 0,
-        "ambiguous": 364,
-        "unscored": 0,
+        "ambiguous": 363,
+        "unscored": 1,
         "unpositioned": 0,
         "support": 3966,
-        "detected": 3381,
-        "precision": 0.7392,
-        "recall": 0.8525,
+        "detected": 3380,
+        "precision": 0.7393,
+        "recall": 0.8522,
         "f1": 0.7918
       },
       "rule": {
@@ -897,19 +897,19 @@
           "f1": 0.0449
         },
         "google:periods/22": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
-          "wrongRule": 1,
-          "fn": 0,
+          "wrongRule": 0,
+          "fn": 1,
           "wrongRuleOnly": 0,
-          "ambiguous": 1,
+          "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1,
-          "detected": 1,
-          "precision": 0.5,
-          "recall": 1.0,
-          "f1": 0.6667
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0
         },
         "google:pluralization/18": {
           "tp": 23,
@@ -1548,7 +1548,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 7,
           "detected": 7,
@@ -2654,19 +2654,19 @@
           "f1": 0.8932
         },
         "google": {
-          "tp": 1664,
+          "tp": 1663,
           "fp": 1134,
-          "wrongRule": 13,
-          "fn": 127,
+          "wrongRule": 12,
+          "fn": 128,
           "wrongRuleOnly": 0,
-          "ambiguous": 317,
-          "unscored": 0,
+          "ambiguous": 316,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 1791,
-          "detected": 1664,
+          "detected": 1663,
           "precision": 0.592,
-          "recall": 0.9291,
-          "f1": 0.7232
+          "recall": 0.9285,
+          "f1": 0.723
         },
         "project": {
           "tp": 188,
@@ -2700,6 +2700,21 @@
         }
       },
       "context.line": {
+        "(none)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "dropdown-head": {
           "tp": 0,
           "fp": 0,
@@ -2806,19 +2821,19 @@
           "f1": 0.439
         },
         "list": {
-          "tp": 287,
+          "tp": 286,
           "fp": 126,
-          "wrongRule": 1,
-          "fn": 13,
+          "wrongRule": 0,
+          "fn": 14,
           "wrongRuleOnly": 0,
           "ambiguous": 59,
           "unscored": 0,
           "unpositioned": 0,
           "support": 298,
-          "detected": 285,
-          "precision": 0.6932,
-          "recall": 0.9564,
-          "f1": 0.8038
+          "detected": 284,
+          "precision": 0.6942,
+          "recall": 0.953,
+          "f1": 0.8033
         },
         "note": {
           "tp": 122,
@@ -2826,7 +2841,7 @@
           "wrongRule": 0,
           "fn": 12,
           "wrongRuleOnly": 0,
-          "ambiguous": 24,
+          "ambiguous": 23,
           "unscored": 0,
           "unpositioned": 0,
           "support": 130,
@@ -2928,18 +2943,18 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 2988,
+          "tp": 2987,
           "fp": 1205,
-          "wrongRule": 13,
-          "fn": 482,
+          "wrongRule": 12,
+          "fn": 483,
           "wrongRuleOnly": 0,
-          "ambiguous": 341,
-          "unscored": 0,
+          "ambiguous": 340,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 3469,
-          "detected": 2987,
-          "precision": 0.7104,
-          "recall": 0.8611,
+          "detected": 2986,
+          "precision": 0.7105,
+          "recall": 0.8608,
           "f1": 0.7785
         },
         "boilerplate": {
@@ -3095,19 +3110,19 @@
           "f1": 0.8575
         },
         "api-docs": {
-          "tp": 332,
+          "tp": 331,
           "fp": 11,
-          "wrongRule": 1,
-          "fn": 50,
+          "wrongRule": 0,
+          "fn": 51,
           "wrongRuleOnly": 0,
           "ambiguous": 9,
           "unscored": 0,
           "unpositioned": 0,
           "support": 377,
-          "detected": 327,
-          "precision": 0.9651,
-          "recall": 0.8674,
-          "f1": 0.9136
+          "detected": 326,
+          "precision": 0.9678,
+          "recall": 0.8647,
+          "f1": 0.9134
         },
         "business-app-help": {
           "tp": 216,
@@ -3115,8 +3130,8 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 17,
-          "unscored": 0,
+          "ambiguous": 16,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 216,
           "detected": 216,
@@ -3247,19 +3262,19 @@
       },
       "split": {
         "dev": {
-          "tp": 2140,
+          "tp": 2139,
           "fp": 891,
-          "wrongRule": 13,
-          "fn": 385,
+          "wrongRule": 12,
+          "fn": 386,
           "wrongRuleOnly": 0,
-          "ambiguous": 223,
-          "unscored": 0,
+          "ambiguous": 222,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 2439,
-          "detected": 2054,
-          "precision": 0.703,
-          "recall": 0.8421,
-          "f1": 0.7663
+          "detected": 2053,
+          "precision": 0.7032,
+          "recall": 0.8417,
+          "f1": 0.7662
         },
         "test": {
           "tp": 1369,
@@ -3284,8 +3299,8 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 364,
-          "unscored": 0,
+          "ambiguous": 363,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 0,
           "detected": 0,
@@ -3716,7 +3731,7 @@
         "prior_to": {
           "tp": 82,
           "fp": 0,
-          "wrongRule": 1,
+          "wrongRule": 0,
           "fn": 6,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
@@ -3724,24 +3739,24 @@
           "unpositioned": 0,
           "support": 88,
           "detected": 82,
-          "precision": 0.988,
+          "precision": 1.0,
           "recall": 0.9318,
-          "f1": 0.9591
+          "f1": 0.9647
         },
         "punctuation": {
-          "tp": 147,
+          "tp": 146,
           "fp": 0,
           "wrongRule": 0,
-          "fn": 0,
+          "fn": 1,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 147,
-          "detected": 147,
+          "detected": 146,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9932,
+          "f1": 0.9966
         },
         "saml2": {
           "tp": 11,
@@ -5317,30 +5332,29 @@
         "release-notes/J0030 <- google:word-list/376"
       ],
       "wrongRulePairs": {
-        "company:plain-language/3 -> google:periods/22": 1,
         "structure:HeadingOrder -> google:periods/21": 3,
         "structure:TableHeader -> google:numbers/50": 9
       }
     },
     "dev": {
-      "findings": 3267,
+      "findings": 3265,
       "labelsScored": 2439,
       "unanchoredLabels": 0,
-      "coverage": 1.0,
+      "coverage": 0.9997,
       "overall": {
-        "tp": 2140,
+        "tp": 2139,
         "fp": 891,
-        "wrongRule": 13,
-        "fn": 385,
+        "wrongRule": 12,
+        "fn": 386,
         "wrongRuleOnly": 0,
-        "ambiguous": 223,
-        "unscored": 0,
+        "ambiguous": 222,
+        "unscored": 1,
         "unpositioned": 0,
         "support": 2439,
-        "detected": 2054,
-        "precision": 0.703,
-        "recall": 0.8421,
-        "f1": 0.7663
+        "detected": 2053,
+        "precision": 0.7032,
+        "recall": 0.8417,
+        "f1": 0.7662
       },
       "rule": {
         "ai:marketing": {
@@ -6139,19 +6153,19 @@
           "f1": 0.0349
         },
         "google:periods/22": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
-          "wrongRule": 1,
-          "fn": 0,
+          "wrongRule": 0,
+          "fn": 1,
           "wrongRuleOnly": 0,
-          "ambiguous": 1,
+          "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1,
-          "detected": 1,
-          "precision": 0.5,
-          "recall": 1.0,
-          "f1": 0.6667
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0
         },
         "google:pluralization/18": {
           "tp": 13,
@@ -6719,6 +6733,21 @@
           "unpositioned": 0,
           "support": 8,
           "detected": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "google:word-list/29": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
           "precision": 1.0,
           "recall": 1.0,
           "f1": 1.0
@@ -7641,19 +7670,19 @@
           "f1": 0.9001
         },
         "google": {
-          "tp": 912,
+          "tp": 911,
           "fp": 846,
-          "wrongRule": 13,
-          "fn": 84,
+          "wrongRule": 12,
+          "fn": 85,
           "wrongRuleOnly": 0,
-          "ambiguous": 193,
-          "unscored": 0,
+          "ambiguous": 192,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 996,
-          "detected": 912,
+          "detected": 911,
           "precision": 0.515,
-          "recall": 0.9157,
-          "f1": 0.6592
+          "recall": 0.9147,
+          "f1": 0.659
         },
         "project": {
           "tp": 135,
@@ -7687,6 +7716,21 @@
         }
       },
       "context.line": {
+        "(none)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "dropdown-head": {
           "tp": 0,
           "fp": 0,
@@ -7793,19 +7837,19 @@
           "f1": 0.3429
         },
         "list": {
-          "tp": 188,
+          "tp": 187,
           "fp": 59,
-          "wrongRule": 1,
-          "fn": 11,
+          "wrongRule": 0,
+          "fn": 12,
           "wrongRuleOnly": 0,
           "ambiguous": 43,
           "unscored": 0,
           "unpositioned": 0,
           "support": 197,
-          "detected": 186,
-          "precision": 0.7581,
-          "recall": 0.9442,
-          "f1": 0.8409
+          "detected": 185,
+          "precision": 0.7602,
+          "recall": 0.9391,
+          "f1": 0.8402
         },
         "note": {
           "tp": 88,
@@ -7813,7 +7857,7 @@
           "wrongRule": 0,
           "fn": 8,
           "wrongRuleOnly": 0,
-          "ambiguous": 17,
+          "ambiguous": 16,
           "unscored": 0,
           "unpositioned": 0,
           "support": 93,
@@ -7915,19 +7959,19 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 1790,
+          "tp": 1789,
           "fp": 881,
-          "wrongRule": 13,
-          "fn": 312,
+          "wrongRule": 12,
+          "fn": 313,
           "wrongRuleOnly": 0,
-          "ambiguous": 205,
-          "unscored": 0,
+          "ambiguous": 204,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 2101,
-          "detected": 1789,
-          "precision": 0.6669,
-          "recall": 0.8515,
-          "f1": 0.748
+          "detected": 1788,
+          "precision": 0.667,
+          "recall": 0.851,
+          "f1": 0.7479
         },
         "boilerplate": {
           "tp": 231,
@@ -8082,19 +8126,19 @@
           "f1": 0.8877
         },
         "api-docs": {
-          "tp": 194,
+          "tp": 193,
           "fp": 6,
-          "wrongRule": 1,
-          "fn": 37,
+          "wrongRule": 0,
+          "fn": 38,
           "wrongRuleOnly": 0,
           "ambiguous": 6,
           "unscored": 0,
           "unpositioned": 0,
           "support": 229,
-          "detected": 192,
-          "precision": 0.9652,
-          "recall": 0.8384,
-          "f1": 0.8973
+          "detected": 191,
+          "precision": 0.9698,
+          "recall": 0.8341,
+          "f1": 0.8968
         },
         "business-app-help": {
           "tp": 109,
@@ -8102,8 +8146,8 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 9,
-          "unscored": 0,
+          "ambiguous": 8,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 109,
           "detected": 109,
@@ -8234,19 +8278,19 @@
       },
       "split": {
         "dev": {
-          "tp": 2140,
+          "tp": 2139,
           "fp": 891,
-          "wrongRule": 13,
-          "fn": 385,
+          "wrongRule": 12,
+          "fn": 386,
           "wrongRuleOnly": 0,
-          "ambiguous": 223,
-          "unscored": 0,
+          "ambiguous": 222,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 2439,
-          "detected": 2054,
-          "precision": 0.703,
-          "recall": 0.8421,
-          "f1": 0.7663
+          "detected": 2053,
+          "precision": 0.7032,
+          "recall": 0.8417,
+          "f1": 0.7662
         }
       },
       "kind": {
@@ -8256,8 +8300,8 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 223,
-          "unscored": 0,
+          "ambiguous": 222,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 0,
           "detected": 0,
@@ -8688,7 +8732,7 @@
         "prior_to": {
           "tp": 50,
           "fp": 0,
-          "wrongRule": 1,
+          "wrongRule": 0,
           "fn": 5,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
@@ -8696,24 +8740,24 @@
           "unpositioned": 0,
           "support": 55,
           "detected": 50,
-          "precision": 0.9804,
+          "precision": 1.0,
           "recall": 0.9091,
-          "f1": 0.9434
+          "f1": 0.9524
         },
         "punctuation": {
-          "tp": 90,
+          "tp": 89,
           "fp": 0,
           "wrongRule": 0,
-          "fn": 0,
+          "fn": 1,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 90,
-          "detected": 90,
+          "detected": 89,
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9889,
+          "f1": 0.9944
         },
         "saml2": {
           "tp": 8,
@@ -9955,7 +9999,6 @@
         "release-notes/J0030 <- google:word-list/376"
       ],
       "wrongRulePairs": {
-        "company:plain-language/3 -> google:periods/22": 1,
         "structure:HeadingOrder -> google:periods/21": 3,
         "structure:TableHeader -> google:numbers/50": 9
       }

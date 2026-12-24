@@ -7,7 +7,7 @@ using FlareAI.Core.Editing;
 
 namespace FlareAI.Core.Style
 {
-    /// <summary>One piece of a line: an editable text run, or the resolved value of a MadCap:variable.</summary>
+    /// <summary>One piece of a line: an editable text run, the resolved value of a MadCap:variable, or a line break.</summary>
     public sealed class Segment
     {
         public XmlText Run { get; set; }
@@ -47,11 +47,18 @@ namespace FlareAI.Core.Style
     /// Flattens blocks into lint lines so sentence rules see whole sentences: text across &lt;b&gt;, &lt;a&gt;, xrefs and
     /// variables (resolved to their values) joins up; each list item, cell, and paragraph stays its own line.
     /// Same exclusions as <see cref="TextRuns"/>: pending deletions and opaque MadCap content.
+    /// A br or hr stays inside its line as <see cref="TextLines.LineBreak"/>, which separates the text on each side.
     /// Each line carries where it sits (step, list item, cell, note, …) and each segment the inline markup it is in
     /// (UI label, link text, …), so lint can honour a rule's Content scope.
     /// </summary>
     public static class TextLines
     {
+        /// <summary>
+        /// A br or hr in a line's text. Patterns see whitespace there (\s, \b), but not a typed space, so rules about
+        /// spacing and punctuation don't read it as one. It belongs to no text run, so no fix can replace it.
+        /// </summary>
+        public const char LineBreak = '\u2028';
+
         private static readonly HashSet<string> LineElements = new HashSet<string>(StringComparer.Ordinal)
         {
             "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "dt", "dd", "caption", "figcaption", "pre", "blockquote", "div", "title"
@@ -70,6 +77,7 @@ namespace FlareAI.Core.Style
             var lines = new List<TextLine>();
             var removed = TrackedChanges.RemoveIds(blocks.Count > 0 ? blocks[0].OwnerDocument : null);
             foreach (var b in blocks) Walk(b, null, lines, removed, variableValue);
+            lines.ForEach(Settle);
             lines.RemoveAll(l => l.Text.Trim().Length == 0);
             foreach (var l in lines) if (NoteStart.IsMatch(l.Text)) l.Context |= TextContext.Notes;
             return lines;
@@ -103,6 +111,12 @@ namespace FlareAI.Core.Style
                 return;
             }
 
+            if (!madcap && IsBreak(n.LocalName))
+            {
+                if (line != null) Add(line, new Segment { Text = LineBreak.ToString(), Context = InlineOf(n.ParentNode) });
+                return;
+            }
+
             // A new line starts at every line-level element; inline elements continue the current line.
             if ((!madcap && LineElements.Contains(n.LocalName)) || (madcap && MadCapLines.Contains(n.LocalName)))
             {
@@ -119,6 +133,33 @@ namespace FlareAI.Core.Style
                     lines.Add(line);
                 }
             }
+        }
+
+        private static bool IsBreak(string name) { return name == "br" || name == "hr"; }
+
+        /// <summary>A break at the start or end of a line has no text on one side, so it separates nothing: dropped.</summary>
+        private static void Settle(TextLine line)
+        {
+            var first = line.Segments.FindIndex(HasText);
+            var last = line.Segments.FindLastIndex(HasText);
+            var all = line.Segments;
+            line.Segments = new List<Segment>();
+            for (var i = 0; i < all.Count; i++)
+                if (!IsBreakSegment(all[i]) || (i > first && i < last)) Add(line, all[i]);
+        }
+
+        private static bool IsBreakSegment(Segment s) { return s.Run == null && s.Variable == null && s.Text.Length == 1 && s.Text[0] == LineBreak; }
+
+        private static bool HasText(Segment s) { return s.Text.Trim().Length > 0; }
+
+        /// <summary>A node's InnerText with each br and hr as a space, so the words on each side stay two words.</summary>
+        public static string InnerTextOf(XmlNode n)
+        {
+            if (n is XmlCharacterData) return n is XmlComment ? "" : n.Value;
+            if (n.NamespaceURI != BlockSelector.MadCapNs && IsBreak(n.LocalName)) return " ";
+            var sb = new StringBuilder();
+            foreach (XmlNode c in n.ChildNodes) sb.Append(InnerTextOf(c));
+            return sb.ToString();
         }
 
         private static TextLine NewLine(XmlNode at, bool heading)
