@@ -167,7 +167,7 @@ those match no finding, so `FlareAI.Labeler normalize` maps them and QA rejects 
 | Layer | Valid | Notes |
 |---|---|---|
 | `google` | `google:*`, `google:<page>/*`, `google:<page>/<row>` | `<page>` is a page of the compiled Google guide (`dates-times`, `word-list`, `units-of-measure`, ...); a hint naming no page becomes `google:*` because the page that carries a rule moves when the guide is recompiled (#65). A bare `google:<page>` matches nothing. |
-| `company` | `company:*`, `company:<page>/*`, `company:<page>/<row>` | Pages of the Company guide: `claims`, `plain-language`, `terminology`, `ui-references`, `google-overrides`. A project that overrides the Company guide (localized-style) is still the `company` layer. |
+| `company` | `company:*`, `company:<page>/*`, `company:<page>/<row>` | Pages of the Company guide: `claims`, `plain-language`, `terminology`, `ui-references`, `google-overrides`. A guide in the project's own StyleGuide folder (localized-style) reports as the `project` layer, and the bundled Company rules load beside it. |
 | `structure` | `structure:AltText`, `OneH1`, `HeadingOrder`, `TableHeader`, `LinkText`, `HardCoded` | The engine's `Structure.*` checks. |
 | `project` | `project:variables`, `project:variables/*` | |
 | `ai` | `ai:<kind>` with a kind from `defects.yaml` (`ai:undefined_abbr`, `ai:ui_not_bold`) | Not the kebab-case names (`undefined-abbreviation`). |
