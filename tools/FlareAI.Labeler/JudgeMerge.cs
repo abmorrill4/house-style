@@ -51,16 +51,28 @@ namespace FlareAI.Labeler
     /// <summary>
     /// Turns two judges' stored answers about unscored findings into labels, in code: both correct is a violation; both wrong is
     /// clean, or exempt when a judge's reason is about where the text sits; anything else is ambiguous (excluded from precision).
-    /// An existing label is never changed, and no judged label overlaps one for the same rule.
+    /// An existing label's verdict is never changed. When the judges reach the verdict a label already gives the same span for
+    /// other rules, the judged rule joins that label's <c>rules</c> and the two judges join its <c>by</c>. No judged label
+    /// overlaps one for the same rule.
     /// </summary>
     public static class JudgeMerge
     {
+        /// <summary>How <c>by</c> names a judge.</summary>
+        public const string ByPrefix = "judge:";
+
+        /// <summary>Whether a label id is one this merge gives: <c>&lt;project&gt;/J####</c>.</summary>
+        public static bool IsJudgedId(string id)
+        {
+            string tail = id == null ? "" : id.Substring(id.IndexOf('/') + 1);
+            return tail.Length > 1 && tail[0] == 'J' && tail.Skip(1).All(char.IsDigit);
+        }
+
         public static Label Decide(string rule, string replacement, Judgment a, Judgment b, string modelA, string modelB, RuleKinds kinds)
         {
             var label = new Label
             {
                 Rules = new List<string> { rule }, Origin = "natural", Status = "verified",
-                By = new List<string> { "judge:" + modelA, "judge:" + modelB }
+                By = new List<string> { ByPrefix + modelA, ByPrefix + modelB }
             };
             if (a.Verdict == JudgePrompt.Correct && b.Verdict == JudgePrompt.Correct)
             {
@@ -103,9 +115,7 @@ namespace FlareAI.Labeler
             int next = 1;
             foreach (var l in labels)
             {
-                int n;
-                string tail = l.Id == null ? "" : l.Id.Substring(l.Id.IndexOf('/') + 1);
-                if (tail.StartsWith("J", StringComparison.Ordinal) && int.TryParse(tail.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out n)) next = Math.Max(next, n + 1);
+                if (IsJudgedId(l.Id)) next = Math.Max(next, int.Parse(l.Id.Substring(l.Id.IndexOf('/') + 2), CultureInfo.InvariantCulture) + 1);
             }
 
             foreach (var item in items.OrderBy(i => i.Finding.File, StringComparer.Ordinal).ThenBy(i => i.Finding.Block, StringComparer.Ordinal)

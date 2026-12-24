@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using FlareAI.Core.Llm;
 using FlareAI.Core.Style;
 using FlareAI.Scoring;
@@ -228,6 +229,21 @@ namespace FlareAI.Labeler.Tests
             foreach (var file in Directory.GetFiles(_root, "*", SearchOption.AllDirectories)) Assert.DoesNotContain(Secret, File.ReadAllText(file));
         }
 
+        [Fact]
+        public void Pricing_from_several_threads_totals_the_sum_of_the_responses()
+        {
+            const int threads = 8, each = 500;
+            double one = JudgeRunner.Price(JudgeCommand.DefaultModelA, 1000, 100);
+            var totals = new double[threads];
+            var all = Enumerable.Range(0, threads).Select(t => new Thread(() =>
+            {
+                for (int i = 0; i < each; i++) totals[t] += JudgeRunner.Price(JudgeCommand.DefaultModelA, 1000, 100);
+            })).ToList();
+            all.ForEach(t => t.Start());
+            all.ForEach(t => t.Join());
+            Assert.Equal(one * threads * each, totals.Sum(), 6);
+        }
+
         // ---- merge ----------------------------------------------------------------------------------------------------------
 
         private static RuleKinds Kinds()
@@ -321,12 +337,76 @@ namespace FlareAI.Labeler.Tests
             Assert.Empty(JudgeMerge.Apply(_project.Corpus, labels, items, judges[0], judges[1], store, Kinds(), f => "test").Added);
         }
 
+        private JudgeMergeResult Merge(List<Label> labels, string verdict, params JudgeItem[] items)
+        {
+            var store = Store();
+            var judges = Judges(new Fake { Verdict = verdict }, new Fake { Verdict = verdict });
+            JudgeRunner.Run(items, judges, store, new JudgeOptions { Execute = true, MaxCostUsd = 5 });
+            return JudgeMerge.Apply(_project.Corpus, labels, items, judges[0], judges[1], store, Kinds(), f => "test");
+        }
+
+        private JudgeItem SecondRuleOnTheLatinSpan() { return Item(Finding("project:variables", "/html/body/ol[1]/li[1]", "e.g.")); }
+
+        [Fact]
+        public void A_second_judged_rule_on_the_same_span_joins_the_label_added_before_it()
+        {
+            var labels = new List<Label>();
+            var res = Merge(labels, "wrong", Item(Latin()), SecondRuleOnTheLatinSpan());
+
+            var added = Assert.Single(res.Added);
+            Assert.Same(added, Assert.Single(labels));
+            Assert.Equal(new[] { "google:word-list/244", "project:variables" }, added.Rules);
+            Assert.Equal(LabelKind.Clean, added.Kind);
+            Assert.Equal(1, res.Joined);
+            Assert.Equal(1, res.Clean);
+            Assert.Equal(0, res.Skipped);
+        }
+
+        [Fact]
+        public void A_judged_verdict_an_existing_label_gives_for_other_rules_joins_it()
+        {
+            var labels = new List<Label>();
+            Merge(labels, "wrong", SecondRuleOnTheLatinSpan());
+            var existing = Assert.Single(labels);
+            existing.Id = "demo/V0001";
+            existing.By = new List<string> { "hand-read" };
+            existing.Reason = "kept";
+            Assert.True(Calibration.IsKnownAnswer(existing));
+
+            var res = Merge(labels, "wrong", Item(Latin()));
+
+            Assert.Empty(res.Added);
+            Assert.Equal(1, res.Joined);
+            Assert.Same(existing, Assert.Single(labels));
+            Assert.Equal(new[] { "project:variables", "google:word-list/244" }, existing.Rules);
+            Assert.Equal(new[] { "hand-read", "judge:" + JudgeCommand.DefaultModelA, "judge:" + JudgeCommand.DefaultModelB }, existing.By);
+            Assert.Equal(LabelKind.Clean, existing.Kind);
+            Assert.Equal("kept", existing.Reason);
+            Assert.False(Calibration.IsKnownAnswer(existing));
+        }
+
         [Fact]
         public void Kappa_is_one_for_full_agreement_and_zero_at_chance()
         {
             Func<string, string, KeyValuePair<string, string>> p = (x, y) => new KeyValuePair<string, string>(x, y);
             Assert.Equal(1.0, Calibration.Kappa(new[] { p("correct", "correct"), p("wrong", "wrong") }).Value, 6);
             Assert.Equal(0.0, Calibration.Kappa(new[] { p("correct", "correct"), p("correct", "wrong"), p("wrong", "correct"), p("wrong", "wrong") }).Value, 6);
+        }
+
+        [Theory]
+        [InlineData("demo/J0001", "generator")]
+        [InlineData("demo/V0001", "hand-read,judge:m-a,judge:m-b")]
+        [InlineData("demo/V0001", "judge:m-a,judge:m-b")]
+        public void Calibration_takes_no_answer_the_judges_had_a_hand_in(string id, string by)
+        {
+            var tp = Latin(); tp.Outcome = "TruePositive"; tp.Label = id;
+            var fp = Finding("project:variables", "/html/body/p[2]", "Acme Financial"); fp.Outcome = "FalsePositive"; fp.Label = id;
+            foreach (var kind in new[] { LabelKind.Violation, LabelKind.Clean })
+            {
+                var labels = new Dictionary<string, Label> { { id, new Label { Id = id, Kind = kind, Status = "verified", By = by.Split(',').ToList() } } };
+                var cases = Calibration.Build(new Dictionary<string, JudgeProject> { { "demo", _project } }, new[] { tp, fp }, labels, 10, 0, 1);
+                Assert.Empty(cases);
+            }
         }
 
         [Fact]
@@ -336,8 +416,8 @@ namespace FlareAI.Labeler.Tests
             var fp = Finding("project:variables", "/html/body/p[2]", "Acme Financial"); fp.Outcome = "FalsePositive"; fp.Label = "demo/V0002";
             var labels = new Dictionary<string, Label>
             {
-                { "demo/V0001", new Label { Kind = LabelKind.Violation, Status = "verified" } },
-                { "demo/V0002", new Label { Kind = LabelKind.Exempt, Status = "verified" } }
+                { "demo/V0001", new Label { Id = "demo/V0001", Kind = LabelKind.Violation, Status = "verified" } },
+                { "demo/V0002", new Label { Id = "demo/V0002", Kind = LabelKind.Exempt, Status = "verified" } }
             };
             var cases = Calibration.Build(new Dictionary<string, JudgeProject> { { "demo", _project } }, new[] { tp, fp }, labels, 10, 2, 1);
             Assert.Single(cases, c => c.Group == CalibrationCase.KnownCorrect);

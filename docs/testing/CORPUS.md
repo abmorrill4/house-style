@@ -229,15 +229,25 @@ Invoke-Expression "$j --execute --max-cost 25"                # judge the unscor
 - **Cost.** Dry by default. `--execute` needs `--max-cost`; a call is sent only if its worst case still fits, and a failed call that may have been billed
   counts at its worst case. Calls go through the Bifrost gateway.
 - **Calibration** (`--calibrate`) hides the answers the corpus already has: about 250 true positives on verified violations (stratified by project, rule and
-  line context), every false positive on a verified clean or exempt label, and 100 decoys (a table rule paired with words its pattern does not match). It writes
+  line context), every false positive on a verified clean or exempt label, and 100 decoys (a table rule paired with words its pattern does not match). Only labels
+  established without the judges count: no `J` label, and no label a judged rule has joined. It writes
   `<run>/judge-calibration.md` with accuracy, decoy acceptance, agreement, kappa and every miss. Read it before trusting a merge; rerun it when the prompt or a
   model changes.
 - **Merge** (`JudgeMerge.cs`), for unscored findings only: both `correct` gives a `violation` (kind from `corpus/schema/rule-kinds.yaml`, fix from the
   replacement); both `wrong` gives `exempt` when a judge's reason is about where the text sits (quotation, UI label, literal, name) and `clean` otherwise;
-  disagreement or `unclear` gives `ambiguous`. An existing label is never changed, and a judged label that would overlap one for the same rule is skipped and
-  reported. Two judged labels of the same kind on the same span become one with both rules.
+  disagreement or `unclear` gives `ambiguous`. An existing label's verdict is never changed, and a judged label that would overlap one for the same rule is skipped
+  and reported. A judged label of the same kind on the same span as another label, judged or not, becomes one with it: the rule is added to `rules` and the
+  judges to `by`.
 - **What judged labels can and cannot measure.** They only label what a rule already flagged, so they measure precision. Every judged violation is detected by
   construction, so overall recall rises without the checker finding anything more: read recall from the seeded labels.
+
+### Known limits of judged labels
+
+- The judges rule on whether the rule applies, never on the `fix` text.
+- The same term can draw different verdicts in different places. In hardware-install, "IO" inside the product name "IO Board" was judged wrong 19 times,
+  right 8 times and split 22 times, and a few of the "right" ones are doubtful.
+- In release-notes, 16 `project:glossaryterms` labels on "Control Plane" and "Data Plane" may be component names.
+- Both judges are currently models from one vendor.
 
 ## Rules for changing labels
 

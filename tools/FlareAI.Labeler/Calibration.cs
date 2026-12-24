@@ -28,7 +28,7 @@ namespace FlareAI.Labeler
             var hashes = new HashSet<string>(StringComparer.Ordinal);
             Func<JudgeFinding, string> order = f => LabelPlan.Sha(seed + "|" + f.Project + "|" + f.File + "|" + f.Block + "|" + f.Start + "|" + f.Rule);
             Func<JudgeFinding, string> lineOf = f => Xhtml.LineContext(Element(projects, f))[0];
-            Func<JudgeFinding, Label> labelOf = f => { Label l; return f.Label != null && labels.TryGetValue(f.Label, out l) && l.IsVerified ? l : null; };
+            Func<JudgeFinding, Label> labelOf = f => { Label l; return f.Label != null && labels.TryGetValue(f.Label, out l) && IsKnownAnswer(l) ? l : null; };
 
             // known-correct: one per (project, rule, line context) stratum, round after round, until there are enough
             var strata = findings.Where(f => f.Outcome == "TruePositive" && labelOf(f) != null && labelOf(f).Kind == LabelKind.Violation)
@@ -56,6 +56,16 @@ namespace FlareAI.Labeler
 
             cases.AddRange(Decoys(projects, findings, decoys, seed, order));
             return cases;
+        }
+
+        /// <summary>
+        /// Whether the label was established without the judges, so it can grade them. A judged label (id .../J####) never
+        /// counts. Neither does another label with a <c>judge:</c> entry in <c>by</c>: only the merge's join writes one, which
+        /// also adds the judged rule, and the label does not record which of its rules that was, so the whole label is left out.
+        /// </summary>
+        public static bool IsKnownAnswer(Label l)
+        {
+            return l.IsVerified && !JudgeMerge.IsJudgedId(l.Id) && !(l.By ?? new List<string>()).Any(b => b.StartsWith(JudgeMerge.ByPrefix, StringComparison.Ordinal));
         }
 
         private static XmlElement Element(IDictionary<string, JudgeProject> projects, JudgeFinding f) { return projects[f.Project].Element(f.File, f.Block); }

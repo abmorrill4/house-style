@@ -57,7 +57,7 @@ namespace FlareAI.Scoring.Tests
             try
             {
                 LabelIO.Write(tmp, labels);
-                var committed = File.ReadAllText(LabelsPath).Replace("\r\n", "\n").Split('\n').Where(l => !l.Contains("\"id\":\"DigitalBanking/J"));
+                var committed = File.ReadAllText(LabelsPath).Replace("\r\n", "\n").Split('\n');
                 Assert.Equal(string.Join("\n", committed), File.ReadAllText(tmp));
             }
             finally { File.Delete(tmp); }
