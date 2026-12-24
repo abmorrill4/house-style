@@ -7,6 +7,9 @@ https://github.com/MicrosoftDocs/dynamics365smb-docs, folder `business-central`,
 code is in `LICENSE` in this folder). Code samples in it are under the MIT licence (`LICENSE-CODE`). These files keep
 those licences and are not under this repository's MIT licence.
 
+Quotations of the source text elsewhere in this folder (the labels in `labels.jsonl` and the judgments) are under the same
+licence as the text they quote.
+
 **Changes were made.** Converted from Markdown to Flare XHTML, include files expanded, pages selected, screenshots and
 icons replaced by a placeholder image, videos and page metadata removed. The list is in `SOURCES.md`.
 

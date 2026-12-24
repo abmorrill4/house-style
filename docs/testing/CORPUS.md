@@ -153,6 +153,9 @@ nothing about recall. Each project's `SOURCES.md` gives the pinned commit, the s
 - `cms-admin-guide`: 58 topics of the Grav 1.7 documentation, MIT. The Admin Panel guide of Grav 1.7 (not Grav 2.0) with the basics, content,
   troubleshooting and security chapters.
 
+A few `blockquote` elements in these projects come from the source's own `>` markup and are notes rather than quotations (Business Central's
+"APPLIES TO" lines, one Grav note). The linter skips them as quotations.
+
 ## Status, sources and rule ids (conventions for every project)
 
 ### Which status a label gets

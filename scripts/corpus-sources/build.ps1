@@ -21,6 +21,9 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $proj = Join-Path $repo "corpus\v2\$Name"
 $meta = Get-Content -Raw -Encoding UTF8 (Join-Path $proj "source-prep\project.meta.json") | ConvertFrom-Json
+$pin = $meta.sources[0].commit
+$head = & git -C $Upstream rev-parse HEAD
+if ($LASTEXITCODE -or $head -ne $pin) { throw "$Upstream is at '$head', not the pinned commit $pin of $Name" }
 $kit = Join-Path $repo "tools\FlareAI.CorpusKit\bin\Release\net48\FlareAI.CorpusKit.exe"
 & dotnet build (Join-Path $repo "tools\FlareAI.CorpusKit\FlareAI.CorpusKit.csproj") -c Release --nologo -v q
 if ($LASTEXITCODE) { throw "CorpusKit build failed" }

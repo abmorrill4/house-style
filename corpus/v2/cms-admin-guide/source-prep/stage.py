@@ -20,13 +20,13 @@ docs = os.path.join(src, "pages", "17")
 
 def codesh(md):
     """[codesh=lang ...] blocks become fenced code, one line forms become inline code."""
-    md = re.sub(r"\[codesh(?:=[\w-]+)?[^\]\n]*\][ \t]*([^\n]*?)[ \t]*\[/codesh\]", lambda m: "`%s`" % m.group(1), md)
+    md = re.sub(r"\[codesh(?=[=\s\]])(?:=[\w-]+)?[^\]\n]*\][ \t]*([^\n]*?)[ \t]*\[/codesh\]", lambda m: "`%s`" % m.group(1), md)
 
     def block(m):
         indent, lang, body = m.group(1), m.group(2) or "", m.group(3)
         return "%s~~~~~%s\n%s\n%s~~~~~" % (indent, "" if lang == "txt" else lang, body.strip("\n"), indent)
 
-    md = re.sub(r"(?ms)^([ \t>]*)\[codesh(?:=([\w-]+))?[^\]\n]*\][ \t]*\n(.*?)\n[ \t>]*\[/codesh\][ \t]*$", block, md)
+    md = re.sub(r"(?ms)^([ \t>]*)\[codesh(?=[=\s\]])(?:=([\w-]+))?[^\]\n]*\][ \t]*\n(.*?)\n[ \t>]*\[/codesh\][ \t]*$", block, md)
     return md
 
 

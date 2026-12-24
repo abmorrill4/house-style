@@ -5,6 +5,9 @@ https://github.com/getgrav/grav-learn, `pages/17`, commit `171dfaad7ca3299812c03
 Copyright (c) 2014 Grav, under the **MIT licence**. The copyright notice and permission notice are in `LICENSE` in this
 folder.
 
+Quotations of the source text elsewhere in this folder (the labels in `labels.jsonl` and the judgments) are under the same
+licence as the text they quote.
+
 **Changes were made.** Converted from Markdown to Flare XHTML, shortcodes resolved, pages selected, screenshots
 replaced by a placeholder image. The list is in `SOURCES.md`.
 

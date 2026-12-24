@@ -7,6 +7,9 @@ content is under the **Creative Commons Attribution 3.0** licence (https://creat
 code samples are under the **BSD licence** whose text is in that file. The site's footer names CC BY 4.0. These files
 keep those licences and are not under this repository's MIT licence.
 
+Quotations of the source text elsewhere in this folder (the labels in `labels.jsonl` and the judgments) are under the same
+licence as the text they quote.
+
 **Changes were made.** Converted from Markdown to Flare XHTML, includes and template syntax resolved, pages selected,
 screenshots replaced by a placeholder image, scripted components removed. The list is in `SOURCES.md`.
 

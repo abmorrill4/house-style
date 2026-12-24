@@ -58,6 +58,17 @@ for rel in files(".flsnp"):
     if changed:
         save(tree, rel)
 
+# A stage script marks a caption paragraph, because the importer keeps no class of that kind.
+for rel in files(".htm", ".flsnp"):
+    with open(os.path.join(built, rel), "rb") as f:
+        data = f.read()
+    marked = data.replace(b"<p>CAPTIONMARK ", b'<p class="caption">')
+    if b"CAPTIONMARK" in marked:
+        raise SystemExit("caption mark outside the start of a paragraph in " + rel)
+    if marked != data:
+        with open(os.path.join(built, rel), "wb") as f:
+            f.write(marked)
+
 # Variables and glossary: only what project.meta.json states.
 for name in ("Project/Glossaries/Glossary.flglo", "Project/VariableSets/General.flvar"):
     path = os.path.join(built, name)

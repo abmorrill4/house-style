@@ -78,7 +78,17 @@ def components(md):
         return "\n%s%s\n\n%s\n" % (indent, label, "\n".join(indent + l.strip() for l in body.strip().split("\n")))
 
     md = re.sub(r"(?ms)^([ \t]*)<Card\b([^>]*)>(.*?)</Card>", card, md)
-    md = re.sub(r"<DashImage\b([^>]*?)/?>(\s*</DashImage>)?", lambda m: '<img src="image.png" alt="%s" />' % html.escape(attr(m.group(1), "alt") or ""), md)
+
+    def image(m):
+        indent, head = m.group(1), m.group(2)
+        out = '%s<img src="image.png" alt="%s" />' % (indent, html.escape(attr(head, "alt") or ""))
+        caption = attr(head, "caption")
+        # The site shows the caption, as Markdown, under the image. finalize.py turns the mark into the class.
+        return out + ("\n\n%sCAPTIONMARK %s\n" % (indent, caption) if caption else "")
+
+    md = re.sub(r"(?m)^([ \t]*)<DashImage\b([^>]*?)/?>(?:\s*</DashImage>)?", image, md)
+    if "<DashImage" in md:
+        raise SystemExit("a DashImage that does not start its line")
     md = re.sub(r"<summary-card>|</summary-card>", "", md)
     # kramdown attribute lists, on a line of their own or after an element
     md = re.sub(r"(?m)^[ \t]*\{:[^}\n]*\}[ \t]*$", "", md)

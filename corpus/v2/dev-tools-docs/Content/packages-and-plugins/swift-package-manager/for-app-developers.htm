@@ -13,7 +13,7 @@
         <p>[Optional] To check if your project is using SwiftPM:</p>
         <ol>
             <li><p>In Xcode, run the app.</p></li>
-            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure <b>Run Prepare Flutter Framework Script</b> runs as a pre-action</p></li>
         </ol>
         <p>If you previously disabled SwiftPM, you might need to enable it with <code>flutter config --enable-swift-package-manager</code>.</p>
         <p>If automatic migration works for you and all of your dependencies support Swift Package Manager, you can <a href="https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-cocoapods-integration">remove CocoaPods integration</a>.</p>
@@ -57,12 +57,12 @@ flutter run</pre></li>
         <h3>Step 1: Add FlutterGeneratedPluginSwiftPackage package dependency</h3>
         <ol>
             <li><p>In Xcode, open <code>ios/Runner.xcworkspace</code>.</p></li>
-            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The project's package dependencies</p></li>
             <li><p>Click the button.</p></li>
             <li><p>In the dialog that opens, click <b>Add Local...</b>.</p></li>
             <li><p>Navigate to <code>ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click <b>Add Package</b>.</p></li>
-            <li><p>Ensure that it's added to the <code>Runner</code> target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
-            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that it's added to the <code>Runner</code> target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure that the package is added to the <code>Runner</code> target</p></li>
+            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b></p></li>
         </ol>
         <h3>Step 2: Add Run Prepare Flutter Framework Script Pre-action</h3>
         <p><b>The following steps must be completed for each flavor.</b></p>
@@ -73,12 +73,12 @@ flutter run</pre></li>
             <li><p>Click the button and select <b>New Run Script Action</b> from the menu.</p></li>
             <li><p>Click the <b>Run Script</b> title and change it to:</p> <pre class="language-plaintext">Run Prepare Flutter Framework Script</pre></li>
             <li><p>Change the <b>Provide build settings from</b> to the <code>Runner</code> app.</p></li>
-            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" prepare</pre> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" prepare</pre> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Add <b>Run Prepare Flutter Framework Script</b> build pre-action</p></li>
         </ol>
         <h3>Step 3: Run app</h3>
         <ol>
             <li><p>In Xcode, run the app.</p></li>
-            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure <b>Run Prepare Flutter Framework Script</b> runs as a pre-action</p></li>
             <li><p>Ensure that the app runs on the command line with <code>flutter run</code>.</p></li>
         </ol>
         <p><b>macOS project</b></p>
@@ -86,12 +86,12 @@ flutter run</pre></li>
         <h3>Step 1: Add FlutterGeneratedPluginSwiftPackage package dependency</h3>
         <ol>
             <li><p>In Xcode, open <code>macos/Runner.xcworkspace</code>.</p></li>
-            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Navigate to <b>Package Dependencies</b> for the project.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The project's package dependencies</p></li>
             <li><p>Click the button.</p></li>
             <li><p>In the dialog that opens, click the <b>Add Local...</b>.</p></li>
             <li><p>Navigate to <code>macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click the <b>Add Package</b>.</p></li>
-            <li><p>Ensure that it's added to the Runner Target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
-            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that it's added to the Runner Target and click <b>Add Package</b>.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure that the package is added to the <code>Runner</code> target</p></li>
+            <li><p>Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b>.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure that <code>FlutterGeneratedPluginSwiftPackage</code> was added to <b>Frameworks, Libraries, and Embedded Content</b></p></li>
         </ol>
         <h3>Step 2: Add Run Prepare Flutter Framework Script Pre-action</h3>
         <p><b>The following steps must be completed for each flavor.</b></p>
@@ -102,12 +102,12 @@ flutter run</pre></li>
             <li><p>Click the button and select <b>New Run Script Action</b> from the menu.</p></li>
             <li><p>Click the <b>Run Script</b> title and change it to:</p> <pre class="language-plaintext">Run Prepare Flutter Framework Script</pre></li>
             <li><p>Change the <b>Provide build settings from</b> to the <code>Runner</code> target.</p></li>
-            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT"/packages/flutter_tools/bin/macos_assemble.sh prepare</pre> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Input the following in the text box:</p> <pre class="language-sh">"$FLUTTER_ROOT"/packages/flutter_tools/bin/macos_assemble.sh prepare</pre> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Add <b>Run Prepare Flutter Framework Script</b> build pre-action</p></li>
         </ol>
         <h3>Step 3: Run app</h3>
         <ol>
             <li><p>In Xcode, run the app.</p></li>
-            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Ensure that <b>Run Prepare Flutter Framework Script</b> runs as a pre-action and that <code>FlutterGeneratedPluginSwiftPackage</code> is a target dependency.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">Ensure <code>Run Prepare Flutter Framework Script</code> runs as a pre-action</p></li>
             <li><p>Ensure that the app runs on the command line with <code>flutter run</code>.</p></li>
         </ol>
         <h3>Add to an existing app (add-to-app)</h3>
@@ -129,14 +129,14 @@ flutter run</pre></li>
             <li><p>Clean your project:</p> <pre class="language-sh">flutter clean</pre></li>
             <li><p>Open your app (<code>ios/Runner.xcworkspace</code> or <code>macos/Runner.xcworkspace</code>) in Xcode.</p></li>
             <li><p>Navigate to <b>Package Dependencies</b> for the project.</p></li>
-            <li><p>Click the <code>FlutterGeneratedPluginSwiftPackage</code> package, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the <code>FlutterGeneratedPluginSwiftPackage</code> package, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The <code>FlutterGeneratedPluginSwiftPackage</code> to remove</p></li>
             <li><p>Navigate to <b>Frameworks, Libraries, and Embedded Content</b> for the <code>Runner</code> target.</p></li>
-            <li><p>Click <code>FlutterGeneratedPluginSwiftPackage</code>, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click <code>FlutterGeneratedPluginSwiftPackage</code>, then click the button.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The <code>FlutterGeneratedPluginSwiftPackage</code> to remove</p></li>
             <li><p>Go to <b>Product &gt; Scheme &gt; Edit Scheme</b>.</p></li>
             <li><p>Expand the <b>Build</b> section in the left sidebar.</p></li>
             <li><p>Click <b>Pre-actions</b>.</p></li>
             <li><p>Expand <b>Run Prepare Flutter Framework Script</b>.</p></li>
-            <li><p>Click the button.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Click the button.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The build pre-action to remove</p></li>
         </ol>
         <h2>How to use a Swift Package Manager Flutter plugin that requires a higher OS version</h2>
         <p>If a Swift Package Flutter Manager plugin requires a higher OS version than the project, you might get an error like this:</p>
@@ -144,7 +144,7 @@ flutter run</pre></li>
         <p>To use the plugin:</p>
         <ol>
             <li><p>Open your app (<code>ios/Runner.xcworkspace</code> or <code>macos/Runner.xcworkspace</code>) in Xcode.</p></li>
-            <li><p>Increase your app's target <b>Minimum Deployments</b>.</p> <img src="../../Resources/Images/screenshot.png" /></li>
+            <li><p>Increase your app's target <b>Minimum Deployments</b>.</p> <img src="../../Resources/Images/screenshot.png" /> <p class="caption">The target's <b>Minimum Deployments</b> setting</p></li>
             <li><p>If you updated your iOS app's <b>Minimum Deployments</b>, regenerate the iOS project's configuration files:</p> <pre class="language-sh">flutter build ios --config-only</pre></li>
             <li><p>If you updated your macOS app's <b>Minimum Deployments</b>, regenerate the macOS project's configuration files:</p> <pre class="language-sh">flutter build macos --config-only</pre></li>
         </ol>
