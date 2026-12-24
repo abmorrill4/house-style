@@ -18,7 +18,6 @@ AREAS = ("across", "admin", "bi", "design", "finance", "inventory", "marketing",
          "purchasing", "receivables", "sales", "service", "setup", "ui", "warehouse", "payables", "assembly", "fa")
 SITE = "https://learn.microsoft.com"
 DOCS = SITE + "/dynamics365/business-central/"
-TOKEN = "PRODSHORTTOKEN"          # becomes the General.ProductName variable, where the source includes prod_short
 INCLUDE = re.compile(r"\[!INCLUDE\s*\[[^\]]*\]\s*\(([^)\s]+)\)\s*\]", re.I)
 
 src, out = sys.argv[1], sys.argv[2]
@@ -34,8 +33,6 @@ def expand(text, base, depth=0):
         path = os.path.normpath(os.path.join(base, rel.split("#")[0]))
         if depth > 6 or not path.startswith(os.path.normpath(top)) or not os.path.isfile(path):
             raise SystemExit("cannot include " + rel)
-        if os.path.basename(path).lower() == "prod_short.md":
-            return TOKEN
         body = c.front_matter(c.read(path))[1]
         body = re.sub(r"<!--.*?-->", "", body, flags=re.S).strip("\n")
         return expand(body, os.path.dirname(path), depth + 1)
@@ -123,5 +120,5 @@ for name in chosen:
     c.clean(root, linker(rel), rel)
     h1 = root.find("h1")
     title = h1.text_content().strip() if h1 is not None else str(meta["title"])
-    c.write(out, rel, c.page(title.replace(TOKEN, "Business Central"), root))
+    c.write(out, rel, c.page(title, root))
 print("staged", len(chosen), "topics")

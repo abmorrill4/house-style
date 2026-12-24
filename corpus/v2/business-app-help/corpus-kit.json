@@ -377,9 +377,7 @@
       "source": "warehouse/warehouse-how-to-assign-default-bins-to-items.html"
     }
   ],
-  "variables": {
-    "General.ProductName": "Business Central"
-  },
+  "variables": {},
   "snippets": [
     "Content/Resources/Snippets/applies-to-generally-available.flsnp",
     "Content/Resources/Snippets/if-you-hold-down.flsnp",

@@ -140,6 +140,19 @@ Scoring the lint-only bench findings (`dist/audit/bench/findings.jsonl`, copied 
 The one extra detection is the image without alt text that v1 could not tell from its siblings: a v1 finding has no block, so a whole-element label is matched to
 it by rule. With block and offsets in the findings (Bench v2) that difference disappears.
 
+## Real documentation with no planted defects
+
+Three of the eleven projects test the linter on writing it has not seen. They hold the source's own wording under its own licence, keep the real
+product names, and have no planted defects and no hand labels. Their labels come only from judged findings (below), so they measure precision and say
+nothing about recall. Each project's `SOURCES.md` gives the pinned commit, the selection rule and the changes made.
+`scripts/corpus-sources/build.ps1` rebuilds them. The dev/test split is by file, about half each, unlike the 30% test of the other projects.
+
+- `business-app-help`: 75 topics of Microsoft Dynamics 365 Business Central help, CC BY 4.0. Procedures, concepts, reference, FAQ and
+  troubleshooting. Include files are expanded to plain text, including the one for the product name, so the project has no variables.
+- `dev-tools-docs`: 67 topics of Flutter documentation on tools, installation, testing, deployment and packages, CC BY 3.0 with BSD code samples.
+- `cms-admin-guide`: 58 topics of the Grav 1.7 documentation, MIT. The Admin Panel guide of Grav 1.7 (not Grav 2.0) with the basics, content,
+  troubleshooting and security chapters.
+
 ## Status, sources and rule ids (conventions for every project)
 
 ### Which status a label gets

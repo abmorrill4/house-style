@@ -21,7 +21,7 @@ Top-level pages of `business-central/` with a title and an `ms.topic`, 2,000 to 
 ## What we changed (CC BY asks for this)
 
 - Converted from Markdown to Flare XHTML topics.
-- `[!INCLUDE]` files expanded in place. `prod_short` became the variable `General.ProductName` (value "Business Central"). The name stays plain text where the source types it.
+- `[!INCLUDE]` files expanded in place as plain text. That includes `prod_short`, the include the source uses for the product name, so every topic reads "Business Central" whether the source typed it or included it.
 - `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!CAUTION]` and `[!WARNING]` became paragraphs of the matching class. Lists and code inside an alert follow those paragraphs without the class.
 - `:::image` became an image with the source's alt text. Every image is one generated grey placeholder.
 - Dropped: front matter, HTML comments, videos, `:::row` and `:::column` markers, `[!div]` wrappers, and two include files that live in another repository (`~/../shared-content`, the preview notices).
@@ -31,7 +31,7 @@ Top-level pages of `business-central/` with a title and an `ms.topic`, 2,000 to 
 
 ## Project layer
 
-One variable, `General.ProductName`, because the source writes its product name through an include. There is no glossary, variable for the company, or StyleGuide folder, so the bundled Google and Company rules apply.
+None. The product name include is expanded to plain text rather than made a variable, because a variable would report every hand-typed use of the name and swamp the other findings. There are no variables, glossary or StyleGuide folder, so the bundled Google and Company rules apply.
 
 ## Rebuild
 

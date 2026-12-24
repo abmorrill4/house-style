@@ -2,12 +2,7 @@
  "id": "business-app-help",
  "title": "Business Central help",
  "description": "Help for Microsoft Dynamics 365 Business Central, from the public documentation repository: procedures, concepts, reference, FAQ and troubleshooting. The source's real wording, with no planted defects. Product names are the source's own.",
- "variables": {
-  "General.ProductName": "Business Central"
- },
- "importVariables": [
-  "PRODSHORTTOKEN=General.ProductName:Business Central"
- ],
+ "importVariables": [],
  "licence": {
   "spdx": "CC-BY-4.0",
   "file": "LICENSE",

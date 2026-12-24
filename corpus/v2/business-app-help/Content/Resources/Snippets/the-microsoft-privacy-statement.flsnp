@@ -2,6 +2,6 @@
 <html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
     <head />
     <body>
-        <p>The <a href="https://go.microsoft.com/fwlink/?LinkId=521839">Microsoft Privacy Statement</a> applies to Dynamics 365 <MadCap:variable name="General.ProductName" /> and other Microsoft products and services. The information below provides additional transparency about what data is collected and how it is used when you access Microsoft’s Copilot and agent features in <MadCap:variable name="General.ProductName" />.</p>
+        <p>The <a href="https://go.microsoft.com/fwlink/?LinkId=521839">Microsoft Privacy Statement</a> applies to Dynamics 365 Business Central and other Microsoft products and services. The information below provides additional transparency about what data is collected and how it is used when you access Microsoft’s Copilot and agent features in Business Central.</p>
     </body>
 </html>

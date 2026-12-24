@@ -6,7 +6,7 @@
     </head>
     <body>
         <h1>Choose a data ownership model for synchronization</h1>
-        <p>When you set up synchronization between <MadCap:variable name="General.ProductName" /> and Dataverse, choose who owns new records in Dataverse. The ownership model works with security roles to control who can access synchronized data.</p>
+        <p>When you set up synchronization between Business Central and Dataverse, choose who owns new records in Dataverse. The ownership model works with security roles to control who can access synchronized data.</p>
         <p>On the <b>Dataverse Connection Setup</b> page, the <b>Ownership Model</b> field offers two options:</p>
         <ul>
             <li><b>Team</b>: Assign new records to the company's default owning team.</li>
@@ -14,16 +14,16 @@
         </ul>
         <p>These options apply to synchronized records in tables with <b>User or team</b> ownership, such as accounts and contacts. They don't change the ownership of organization-owned tables, such as the Product table. Learn more about table ownership in <a href="https://learn.microsoft.com/power-apps/maker/data-platform/types-of-entities">Types of tables</a>.</p>
         <h2>Companies, business units, and owner teams</h2>
-        <p>In <MadCap:variable name="General.ProductName" />, users work in the context of a company. In Dataverse, a <i>business unit</i> groups related business activities and helps define access to data. A business unit isn't a legal entity and doesn't have to represent a company.</p>
+        <p>In Business Central, users work in the context of a company. In Dataverse, a <i>business unit</i> groups related business activities and helps define access to data. A business unit isn't a legal entity and doesn't have to represent a company.</p>
         <p>When you enable synchronization for a company, the integration creates or reuses the following records in Dataverse:</p>
         <ul>
-            <li>A company record in the integration's company table. Its name matches the <MadCap:variable name="General.ProductName" /> company name. Its <b>External ID</b> stores the <MadCap:variable name="General.ProductName" /> company ID separately.</li>
+            <li>A company record in the integration's company table. Its name matches the Business Central company name. Its <b>External ID</b> stores the Business Central company ID separately.</li>
             <li>A business unit directly below the root business unit. Its generated name combines the company name and company ID, in the format <code>&lt;CompanyName&gt; (&lt;CompanyID&gt;)</code>.</li>
             <li>A separate owner team associated with that business unit. Its generated name uses the format <code>BCI - &lt;BusinessUnitName&gt;</code>.</li>
         </ul>
         <p>The integration stores the default owning team on the company record. Both ownership models use this setup. If you select an existing business unit, the integration creates or reuses an owner team in that business unit and sets it as the company's default owning team.</p>
         <p>The integration's owner team is separate from the default team that Dataverse automatically creates for each business unit.</p>
-        <p class="note">If you rename a company in <MadCap:variable name="General.ProductName" />, the integration doesn't automatically rename its existing company, business unit, or owner team records in Dataverse. Synchronization identifies the company by its ID, so the name difference doesn't affect synchronization.</p>
+        <p class="note">If you rename a company in Business Central, the integration doesn't automatically rename its existing company, business unit, or owner team records in Dataverse. Synchronization identifies the company by its ID, so the name difference doesn't affect synchronization.</p>
         <h2>Team ownership</h2>
         <p>With <b>Team</b> ownership, the company's default owning team owns new synchronized records in user and team-owned tables. Access to those records depends on the security roles assigned to users and teams.</p>
         <p>For example, synchronized accounts for Cronus US are owned by its integration owner team in the Cronus US business unit. To give a separate Cronus US Sales team access to those accounts:</p>
@@ -35,7 +35,7 @@
         <p>Members can then read the accounts owned by the integration team in that business unit. A role's name alone, such as Sales Manager, doesn't establish its access level.</p>
         <h3>Access across a business-unit hierarchy</h3>
         <p>Dataverse has one root business unit. You can create a Europe business unit below the root and place Germany and Spain below Europe. A sales team associated with Europe can use a security role with <b>Read</b> access to accounts at the <b>Parent: Child Business Unit</b> level to read accounts in Europe, Germany, and Spain.</p>
-        <p>Synchronization determines which team should own records. This is controlled by the <b>Default owning team</b> field on the BCI row. When a BCI record is enabled for synchronization, <MadCap:variable name="General.ProductName" /> automatically creates the associated business unit and owner team if they don't already exist, and sets the <b>Default owning team</b> field. When synchronization is enabled for a table, administrators can change the owning team, but a team must always be assigned.</p>
+        <p>Synchronization determines which team should own records. This is controlled by the <b>Default owning team</b> field on the BCI row. When a BCI record is enabled for synchronization, Business Central automatically creates the associated business unit and owner team if they don't already exist, and sets the <b>Default owning team</b> field. When synchronization is enabled for a table, administrators can change the owning team, but a team must always be assigned.</p>
         <p>Learn more about access levels in <a href="https://learn.microsoft.com/power-platform/admin/security-roles-privileges">Security roles and privileges</a>.</p>
         <h2>Choose a different business unit</h2>
         <p>Before you enable synchronization, you can select an existing business unit in the <b>Coupled Business Unit</b> field on the <b>Dataverse Connection Setup</b> page. Selection is available for both <b>Team</b> and <b>Person</b> ownership. The field's selection action isn't available while data synchronization or virtual tables and events are enabled.</p>
