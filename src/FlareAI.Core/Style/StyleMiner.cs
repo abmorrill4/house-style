@@ -31,7 +31,6 @@ namespace FlareAI.Core.Style
             Kv("administrator", "administrator/administrators", "admin/admins"),
             Kv("the product's software", "app/apps", "application/applications"),
             Kv("sign-in name", "username", "user name", "user ID", "login ID"),
-            Kv("addressing the reader", "the user", "you"),
         };
 
         // Closed-up words that aren't variants of their spaced form ("in to" and "into" mean different things).
