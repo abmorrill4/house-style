@@ -754,6 +754,7 @@ namespace FlareAI.Core.Style
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
+                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index, m.Index + m.Length)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -793,6 +794,19 @@ namespace FlareAI.Core.Style
         }
 
         private static readonly char[] LineBreaks = { '\r', '\n' };
+        private static readonly char[] Separators = { '/', '\\' };
+
+        /// <summary>
+        /// True when [start, end) is a piece of a web address or file path, which is typed as it really is and can't hold a
+        /// variable: the unbroken text just before it has a slash or backslash (https://host/…, %APPDATA%\…, $HOME/.config/…),
+        /// or a slash or backslash follows it with more of the path.
+        /// </summary>
+        private static bool InUrlOrPath(string text, int start, int end)
+        {
+            for (var i = start - 1; i >= 0 && !char.IsWhiteSpace(text[i]); i--)
+                if (Array.IndexOf(Separators, text[i]) >= 0) return true;
+            return end + 1 < text.Length && Array.IndexOf(Separators, text[end]) >= 0 && !char.IsWhiteSpace(text[end + 1]);
+        }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>
         private static string UseOf(LintRule r, int i)

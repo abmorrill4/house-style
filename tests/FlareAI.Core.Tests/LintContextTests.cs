@@ -153,6 +153,37 @@ namespace FlareAI.Core.Tests
             Assert.NotEmpty(RulesOn(e, "<blockquote><p>A quotation.</p></blockquote><p>Please utilize the tool.</p>", "utilize"));
         }
 
+        [Theory]
+        [InlineData("See https://example.com/r/Acme Hub for details.")]
+        [InlineData("See [Hub](https://example.com/team/Web-Acme Hub).")]
+        [InlineData("The file is $HOME/.config/Acme Hub/app.cfg.")]
+        [InlineData("The file is %APPDATA%\\Acme Hub\\app.cfg.")]
+        [InlineData("Open Acme Hub\\app.cfg now.")]
+        public void VariableValue_InsideAUrlOrPath_IsNotFlagged(string text)
+        {
+            Assert.DoesNotContain(VariableHits(text), h => h.Variable != null);
+        }
+
+        [Theory]
+        [InlineData("Open Acme Hub now.")]
+        [InlineData("Open Acme Hub.")]
+        [InlineData("Use the web and/or Acme Hub.")]
+        [InlineData("See https://example.com/help in Acme Hub.")]
+        [InlineData("Choose Acme Hub / Settings.")]
+        public void VariableValue_InProse_IsFlagged(string text)
+        {
+            Assert.Contains(VariableHits(text), h => h.Variable == "General.ProductName");
+        }
+
+        private IList<LintHit> VariableHits(string text)
+        {
+            var root = Path.Combine(_temp, "vars");
+            Directory.CreateDirectory(Path.Combine(root, @"Project\VariableSets"));
+            File.WriteAllText(Path.Combine(root, "vars.flprj"), "<CatapultProject />");
+            File.WriteAllText(Path.Combine(root, @"Project\VariableSets\General.flvar"), "<CatapultVariableSet><Variable Name=\"ProductName\">Acme Hub</Variable></CatapultVariableSet>");
+            return Bundled().Lint(new[] { text }, null, root);
+        }
+
         [Fact]
         public void UnknownContext_LintsAsBefore()
         {
