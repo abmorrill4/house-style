@@ -158,7 +158,12 @@ namespace FlareAI.Core.Tests
         [InlineData("See [Hub](https://example.com/team/Web-Acme Hub).")]
         [InlineData("The file is $HOME/.config/Acme Hub/app.cfg.")]
         [InlineData("The file is %APPDATA%\\Acme Hub\\app.cfg.")]
-        [InlineData("Open Acme Hub\\app.cfg now.")]
+        [InlineData("See https://example.com/Acme Hub/docs for details.")]
+        [InlineData(@"C:\Program Files\Acme Hub\bin")]
+        [InlineData(@"Install to C:\Program Files\Acme Hub")]
+        [InlineData(@"%APPDATA%\Acme Hub\settings")]
+        [InlineData("$HOME/.config/Acme Hub/")]
+        [InlineData("/opt/My Acme Hub")]
         public void VariableValue_InsideAUrlOrPath_IsNotFlagged(string text)
         {
             Assert.DoesNotContain(VariableHits(text), h => h.Variable != null);
@@ -170,6 +175,15 @@ namespace FlareAI.Core.Tests
         [InlineData("Use the web and/or Acme Hub.")]
         [InlineData("See https://example.com/help in Acme Hub.")]
         [InlineData("Choose Acme Hub / Settings.")]
+        [InlineData("Acme Hub/Acme Relay integration")]
+        [InlineData("Use Acme Hub/Acme Relay.")]
+        [InlineData("The Acme Relay/Acme Hub pair")]
+        [InlineData("Install/Acme Hub")]
+        [InlineData("and/or Acme Hub")]
+        [InlineData("TCP/IP and Acme Hub")]
+        [InlineData("see Acme Hub/")]
+        [InlineData("(Acme Hub)")]
+        [InlineData("Acme Hub/ Acme Relay")]
         public void VariableValue_InProse_IsFlagged(string text)
         {
             Assert.Contains(VariableHits(text), h => h.Variable == "General.ProductName");
@@ -194,6 +208,40 @@ namespace FlareAI.Core.Tests
             var hits = Bundled().Lint(new[] { "The rest is loaded later. Rest the device.", "Install the Sync Client." }, null, root);
             Assert.DoesNotContain(hits, h => h.Replacement == "REST");
             Assert.Contains(hits, h => h.Match == "Sync Client" && h.Replacement == "sync client");
+        }
+
+        [Fact]
+        public void AiReview_DropsFindingsOnQuotedText()
+        {
+            // The model flags "utilize" in every run it can name.
+            var answer = "{\"findings\":[" + string.Join(",", Enumerable.Range(1, 8).Select(i => "{\"run_id\":\"r" + i + "\",\"excerpt\":\"utilize\",\"rule_id\":\"general\",\"rule\":\"Plain words\",\"severity\":\"suggestion\",\"replacement\":\"use\",\"why\":\"Plainer.\"}").ToArray()) + "]}";
+            var runner = new ActionRunner(new FakeLlmClient(r => answer), new PromptBuilder(null), 1024, Bundled());
+            var blocks = Blocks("<blockquote><p>You can utilize the old form.</p></blockquote><p>The notice says <q>you can utilize it</q> today.</p><p>You can utilize the new form.</p>");
+
+            var found = runner.Review(blocks, new List<StyleFinding>());
+
+            Assert.NotEmpty(found);
+            Assert.All(found, f => Assert.Equal("You can utilize the new form.", f.Block.InnerText));
+        }
+
+        [Theory]
+        [InlineData("<blockquote><p>You can utilize the old form.</p></blockquote><p>You can utilize the new form.</p>")]
+        [InlineData("<div><blockquote><p>You can utilize the old form.</p></blockquote><p>You can utilize the new form.</p></div>")]
+        [InlineData("<p><q>You can utilize the old form.</q></p><p>You can utilize the new form.</p>")]
+        public void ATextFinding_IsNeverLocatedInAQuotation(string body)
+        {
+            var blocks = Blocks(body);
+            var runner = new ActionRunner(new FakeLlmClient(r => "[]"), new PromptBuilder(null), 1024, Bundled());
+            var lint = runner.Lint(blocks).First(f => f.Excerpt == "utilize");
+            lint.Block = null;   // as a project report keeps it
+
+            foreach (var source in new[] { "lint", "ai" })
+            {
+                lint.Source = source;
+                XmlText run; int start;
+                Assert.True(FindingLocator.TryLocate(blocks[0].OwnerDocument, lint, out run, out start));
+                Assert.Equal("You can utilize the new form.", run.Value);
+            }
         }
 
         [Fact]

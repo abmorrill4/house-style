@@ -754,7 +754,7 @@ namespace FlareAI.Core.Style
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
-                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index, m.Index + m.Length)) continue;
+                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -794,18 +794,21 @@ namespace FlareAI.Core.Style
         }
 
         private static readonly char[] LineBreaks = { '\r', '\n' };
-        private static readonly char[] Separators = { '/', '\\' };
+        // Where a web address or rooted path starts: a scheme, www., a drive letter, a UNC prefix, an environment-variable or
+        // home prefix, or a leading separator. It then runs on without a space, or over spaces into capitalised words (folder
+        // names such as Program Files), but not past punctuation that ends a clause. The match must end just before the last
+        // character of the input, which is the first character of the value.
+        private static readonly Regex RootedPath = new Regex(
+            @"(?:(?<!\w)(?:[A-Za-z][A-Za-z0-9+.\-]*://|www\.|[A-Za-z]:[\\/])|(?<![\w\\/])(?:\\\\|(?:%\w+%|\$\{?\w+\}?|~)[\\/]|[\\/](?=[\w.])))" +
+            @"(?:\S|(?<![.,;:!?])[ \u00A0]+(?=[\p{Lu}0-9(]))*(?=.\z)", RegexOptions.Compiled);
 
         /// <summary>
-        /// True when [start, end) is a piece of a web address or file path, which is typed as it really is and can't hold a
-        /// variable: the unbroken text just before it has a slash or backslash (https://host/…, %APPDATA%\…, $HOME/.config/…),
-        /// or a slash or backslash follows it with more of the path.
+        /// True when the text at <paramref name="start"/> sits inside a web address or rooted file path, which is typed as it
+        /// really is and can't hold a variable.
         /// </summary>
-        private static bool InUrlOrPath(string text, int start, int end)
+        private static bool InUrlOrPath(string text, int start)
         {
-            for (var i = start - 1; i >= 0 && !char.IsWhiteSpace(text[i]); i--)
-                if (Array.IndexOf(Separators, text[i]) >= 0) return true;
-            return end + 1 < text.Length && Array.IndexOf(Separators, text[end]) >= 0 && !char.IsWhiteSpace(text[end + 1]);
+            return start < text.Length && RootedPath.IsMatch(text.Substring(0, start + 1));
         }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>

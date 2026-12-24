@@ -560,6 +560,7 @@ namespace FlareAI.Core.Actions
                 if (off.Any(r => StructureCheck.Names(r, f))) { Diagnostics.Log("AI finding dropped: a built-in check it repeats is turned off"); continue; }
                 XmlText run;
                 if (f.RunId == null || !unit.Runs.Runs.TryGetValue(f.RunId, out run) || run.ParentNode == null) continue;
+                if (TextLines.IsQuoted(run)) continue;   // quoted words are not the writer's to change, as for lint
                 var at = run.Value.IndexOf(f.Excerpt, StringComparison.Ordinal);
                 if (at < 0) continue;
                 Ground(f, rules);

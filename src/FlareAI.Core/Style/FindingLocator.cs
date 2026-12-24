@@ -85,8 +85,12 @@ namespace FlareAI.Core.Style
             }
 
             XmlText fallback = null; var fallbackAt = -1; var occurrences = 0;
+            // A lint or AI finding is never about quoted text, so the same words in a quotation are not a place it can be.
+            // Rewrites the writer asked for and built-in checks can be.
+            var skipQuoted = f.Source == "lint" || f.Source == "ai";
             foreach (var r in TextRuns.Of(blocks))
             {
+                if (skipQuoted && TextLines.IsQuoted(r)) continue;
                 for (var i = r.Value.IndexOf(f.Excerpt, StringComparison.Ordinal); i >= 0;
                      i = r.Value.IndexOf(f.Excerpt, i + 1, StringComparison.Ordinal))
                 {
