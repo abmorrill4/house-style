@@ -244,3 +244,82 @@ Describe "Windows expiry" {
         }
     }
 }
+
+Describe "Where the AI key comes from" {
+    InModuleScope Vm {
+        $names = "ANTHROPIC_API_KEY", "HOUSESTYLE_TEST_BIFROST_KEY", "HOUSESTYLE_TEST_BIFROST_URL"
+        $saved = @{}
+        foreach ($n in $names) { $saved[$n] = [Environment]::GetEnvironmentVariable($n) }
+        $oldDir = $script:VmDir
+        $oldRepo = $script:Repo
+        $script:VmDir = Join-Path $TestDrive "vm"
+        $script:Repo = Join-Path $TestDrive "repo"
+        New-Item -ItemType Directory -Force $script:VmDir, $script:Repo | Out-Null
+        $null = git -C $script:Repo init --quiet
+        $config = Join-Path $script:VmDir "config.json"
+        $keyFile = Join-Path $TestDrive "key.dpapi"
+        $envFile = Join-Path $script:Repo ".env"
+
+        function Reset-Case {
+            foreach ($n in $names) { [Environment]::SetEnvironmentVariable($n, $null) }
+            Set-Content $envFile "ANTHROPIC_API_KEY=dummy-dotenv"
+            Set-Content $keyFile (ConvertTo-SecureString "dummy-stored" -AsPlainText -Force | ConvertFrom-SecureString)
+            @{ ai = @{ keyFile = $keyFile; url = "https://gateway.invalid" } } | ConvertTo-Json | Set-Content $config
+        }
+
+        try {
+            It "takes ANTHROPIC_API_KEY from the shell first" {
+                Reset-Case
+                $env:ANTHROPIC_API_KEY = "dummy-shell"
+                $env:HOUSESTYLE_TEST_BIFROST_KEY = "dummy-pair"
+                $env:HOUSESTYLE_TEST_BIFROST_URL = "https://pair.invalid"
+                $got = Get-AiEnv
+                $got.ANTHROPIC_API_KEY | Should Be "dummy-shell"
+                $got.Count | Should Be 1
+            }
+            It "then the gateway pair in the shell" {
+                Reset-Case
+                $env:HOUSESTYLE_TEST_BIFROST_KEY = "dummy-pair"
+                $env:HOUSESTYLE_TEST_BIFROST_URL = "https://pair.invalid"
+                $got = Get-AiEnv
+                $got.HOUSESTYLE_TEST_BIFROST_KEY | Should Be "dummy-pair"
+                $got.HOUSESTYLE_TEST_BIFROST_URL | Should Be "https://pair.invalid"
+            }
+            It "then the stored gateway key, over .env" {
+                Reset-Case
+                $got = Get-AiEnv
+                $got.HOUSESTYLE_TEST_BIFROST_KEY | Should Be "dummy-stored"
+                $got.HOUSESTYLE_TEST_BIFROST_URL | Should Be "https://gateway.invalid"
+                $got.Count | Should Be 2
+            }
+            It "falls through to .env without a config, an ai object or a key file" {
+                Reset-Case
+                Remove-Item $config
+                (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
+                Set-Content $config '{ }'
+                (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
+                Reset-Case
+                Remove-Item $keyFile
+                (Get-AiEnv).ANTHROPIC_API_KEY | Should Be "dummy-dotenv"
+            }
+            It "finds nothing when there is no key anywhere" {
+                Reset-Case
+                Remove-Item $config, $envFile
+                Get-AiEnv | Should BeNullOrEmpty
+            }
+            It "names a key file it can't decrypt, without what is in it" {
+                Reset-Case
+                Set-Content $keyFile "dummy-not-encrypted"
+                $message = ""
+                try { $null = Get-AiEnv } catch { $message = $_.Exception.Message }
+                $message | Should Match ([regex]::Escape($keyFile))
+                $message | Should Not Match "dummy-not-encrypted"
+            }
+        }
+        finally {
+            foreach ($n in $names) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
+            $script:VmDir = $oldDir
+            $script:Repo = $oldRepo
+        }
+    }
+}

@@ -3,7 +3,7 @@
 Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
 
-$script:VmDir = "G:\HouseStyle\vm"            # credential and lock files
+$script:VmDir = "G:\HouseStyle\vm"            # credential, config and lock files
 $script:LockDir = "$script:VmDir\locks"
 $script:OutRoot = "E:\HouseStyle\e2e\vm"      # screenshots and test results
 $script:VmNames = "HSFACTORY", "HSFACTORY2"

@@ -73,8 +73,8 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   `StyleEngine` is the linter.
 - **The API key never appears in logs, output, reports or commits.** Settings store it with DPAPI, and
   Settings is the only place the plugin takes a key from: it reads no environment variable or file for it. The e2e
-  harness reads `ANTHROPIC_API_KEY` from the shell or the git-ignored `.env` and writes it, DPAPI-protected, into the
-  test run's own settings.
+  harness takes its key from the shell, the gateway key kept on this PC or the git-ignored `.env` (order in
+  `tests/e2e/README.md`) and writes it, DPAPI-protected, into the test run's own settings.
 
 ## Security invariants (from the 2026-10-22 audit)
 - **Shared folders are untrusted input.** That covers the team guide, the feedback folder and its `requests\`
