@@ -101,7 +101,7 @@
     "Action": "flag",
     "Tags": [],
     "Avoid": [
-      "(?i)(?<!\\bnot )\\bguaranteed\\b(?!\\s+to\\s+be\\b)"
+      "(?i)(?<!(?:\\bnot|n['’]t|\\bcannot|\\bnever)\\s+(?:(?:be|been|always|necessarily)\\s+)*)\\bguaranteed\\b(?!\\s+to\\s+be\\b)"
     ],
     "Use": "",
     "Example": "Delivery is guaranteed within one hour.",

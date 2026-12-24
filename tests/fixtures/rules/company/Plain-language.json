@@ -301,7 +301,7 @@
     "Action": "flag",
     "Tags": [],
     "Avoid": [
-      "(?i)\\bthe (?:end )?user(?=\\s+(?:(?:also|then)\\s+)?(?:can|could|may|might|must|should|will|needs?)\\b)|(?i)(?<=^\\s*|[.!?]\\s+|\\bif\\s+)the (?:end )?user(?=\\s+(?:selects?|clicks?|enters?|types?|chooses?|presses?|taps?|opens?|views?|sees?|uses?|adds?|creates?|edits?|changes?|sets?|saves?|removes?|deletes?|assigns?|installs?|fills?|sends?|signs?|logs?)\\b)"
+      "(?i)\\b(?<!\\b(?:of|by|for|to|with|from|about)\\s+)the (?:end )?user(?=\\s+(?:(?:also|then)\\s+)?(?:can|cannot|could|may|might|must|should|will|won['’]t|needs?)\\b)|(?<=(?:^\\s*|[.!?]\\s+)(?:(?:when|once|after|before|until)\\s+)?|\\bif\\s+)\\bthe (?:end )?user(?=\\s+(?:selects|clicks|enters|types|chooses|presses|taps|opens|views|sees|uses|adds|creates|edits|changes|sets|saves|removes|deletes|assigns|installs|fills|sends|signs|logs)\\b(?!\\s+(?:up\\s+)?(?:are|is|was|were|will|can|have|has|must|should|may)\\b))|(?<=(?:^\\s*|[.!?]\\s+)(?:when|once|after)\\s+|\\bif\\s+)\\bthe (?:end )?user(?=\\s+has\\s+\\w+(?:ed|en)\\b)"
     ],
     "Use": "",
     "Example": "The user can sign in here.",

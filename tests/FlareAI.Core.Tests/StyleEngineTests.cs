@@ -65,9 +65,14 @@ namespace FlareAI.Core.Tests
         public void PlainLanguage_TheUser_IsFlaggedOnlyWhenTheReaderCouldBeYou()
         {
             var yes = new[] { "The user can sign in here.", "Then the end user must restart.", "If the user deletes the payee, it's gone.",
-                              "Select Save. The user opens the Routes screen." };
+                              "Select Save. The user opens the Routes screen.", "The user cannot delete it.", "The user won't see it.",
+                              "When the user selects Save, the file closes.", "After the user signs in, the list opens.",
+                              "Once the user saves the file, it syncs.", "Once the user has filled out the form, they submit it." };
             var no = new[] { "Open the user interface.", "The user account can be locked.", "The email address of the user who owns the key.",
-                             "Messages the user sent are deleted.", "Select the user.", "The user's ID.", "The console lets the user in." };
+                             "Messages the user sent are deleted.", "Select the user.", "The user's ID.", "The console lets the user in.",
+                             "The user changes are saved.", "The user views are listed.", "The user set up is done.", "The user logs are kept.",
+                             "The rights of the user can be changed.", "The name of the user may appear.", "Files owned by the user will be deleted.",
+                             "The record is removed when the user logs out." };
             var hits = Engine().Lint(yes.Concat(no).ToArray(), null, null).Where(h => h.RuleId == "company:plain-language/9").ToList();
             Assert.Equal(Enumerable.Range(0, yes.Length), hits.Select(h => h.Index).OrderBy(i => i));
             Assert.All(hits, h => Assert.EndsWith("user", h.Match));
@@ -76,7 +81,9 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void Claims_Guaranteed_IsAPromise_NotATechnicalGuarantee()
         {
-            var hits = Engine().Lint(new[] { "Delivery is guaranteed within one hour.", "Event IDs are guaranteed to be increasing.", "Delivery is not guaranteed." }, null, null)
+            var hits = Engine().Lint(new[] { "Delivery is guaranteed within one hour.", "Event IDs are guaranteed to be increasing.", "Delivery is not guaranteed.",
+                                             "Delivery isn't guaranteed.", "Delivery can't be guaranteed.", "Delivery cannot be guaranteed.",
+                                             "Delivery is never guaranteed.", "Delivery is not always guaranteed." }, null, null)
                 .Where(h => h.RuleId == "company:claims/4").ToList();
             Assert.Equal(0, Assert.Single(hits).Index);
         }

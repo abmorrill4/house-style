@@ -6,24 +6,24 @@
   "topics": 1024,
   "splits": {
     "all": {
-      "findings": 3939,
+      "findings": 3942,
       "labelsScored": 2905,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
-        "tp": 2401,
+        "tp": 2403,
         "fp": 1182,
         "wrongRule": 43,
-        "fn": 602,
+        "fn": 600,
         "wrongRuleOnly": 7,
-        "ambiguous": 313,
+        "ambiguous": 314,
         "unscored": 0,
         "unpositioned": 0,
         "support": 2905,
-        "detected": 2296,
-        "precision": 0.6622,
-        "recall": 0.7904,
-        "f1": 0.7206
+        "detected": 2298,
+        "precision": 0.6623,
+        "recall": 0.791,
+        "f1": 0.721
       },
       "rule": {
         "ai:marketing": {
@@ -327,19 +327,19 @@
           "f1": 1.0
         },
         "company:plain-language/9": {
-          "tp": 51,
+          "tp": 53,
           "fp": 3,
           "wrongRule": 0,
-          "fn": 30,
+          "fn": 28,
           "wrongRuleOnly": 0,
-          "ambiguous": 7,
+          "ambiguous": 8,
           "unscored": 0,
           "unpositioned": 0,
           "support": 81,
-          "detected": 51,
-          "precision": 0.9444,
-          "recall": 0.6296,
-          "f1": 0.7556
+          "detected": 53,
+          "precision": 0.9464,
+          "recall": 0.6543,
+          "f1": 0.7737
         },
         "company:terminology/*": {
           "tp": 0,
@@ -2234,19 +2234,19 @@
           "f1": 0.0
         },
         "company": {
-          "tp": 770,
+          "tp": 772,
           "fp": 62,
           "wrongRule": 23,
-          "fn": 167,
+          "fn": 165,
           "wrongRuleOnly": 7,
-          "ambiguous": 14,
+          "ambiguous": 15,
           "unscored": 0,
           "unpositioned": 0,
           "support": 944,
-          "detected": 770,
-          "precision": 0.9006,
-          "recall": 0.8157,
-          "f1": 0.856
+          "detected": 772,
+          "precision": 0.9008,
+          "recall": 0.8178,
+          "f1": 0.8573
         },
         "google": {
           "tp": 875,
@@ -2346,7 +2346,7 @@
           "wrongRule": 1,
           "fn": 3,
           "wrongRuleOnly": 1,
-          "ambiguous": 14,
+          "ambiguous": 15,
           "unscored": 0,
           "unpositioned": 0,
           "support": 38,
@@ -2431,19 +2431,19 @@
           "f1": 0.527
         },
         "paragraph": {
-          "tp": 1547,
+          "tp": 1549,
           "fp": 554,
           "wrongRule": 24,
-          "fn": 386,
+          "fn": 384,
           "wrongRuleOnly": 3,
           "ambiguous": 104,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1836,
-          "detected": 1447,
-          "precision": 0.728,
-          "recall": 0.7881,
-          "f1": 0.7569
+          "detected": 1449,
+          "precision": 0.7283,
+          "recall": 0.7892,
+          "f1": 0.7575
         },
         "quote": {
           "tp": 5,
@@ -2523,19 +2523,19 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 1925,
+          "tp": 1927,
           "fp": 1168,
           "wrongRule": 20,
-          "fn": 499,
+          "fn": 497,
           "wrongRuleOnly": 7,
-          "ambiguous": 297,
+          "ambiguous": 298,
           "unscored": 0,
           "unpositioned": 0,
           "support": 2430,
-          "detected": 1924,
-          "precision": 0.6184,
-          "recall": 0.7918,
-          "f1": 0.6944
+          "detected": 1926,
+          "precision": 0.6186,
+          "recall": 0.7926,
+          "f1": 0.6949
         },
         "boilerplate": {
           "tp": 347,
@@ -2705,19 +2705,19 @@
           "f1": 0.9083
         },
         "end-user-help": {
-          "tp": 622,
+          "tp": 624,
           "fp": 24,
           "wrongRule": 18,
-          "fn": 64,
+          "fn": 62,
           "wrongRuleOnly": 0,
           "ambiguous": 57,
           "unscored": 0,
           "unpositioned": 0,
           "support": 686,
-          "detected": 622,
-          "precision": 0.9367,
-          "recall": 0.9067,
-          "f1": 0.9215
+          "detected": 624,
+          "precision": 0.9369,
+          "recall": 0.9096,
+          "f1": 0.9231
         },
         "hardware-install": {
           "tp": 227,
@@ -2755,7 +2755,7 @@
           "wrongRule": 7,
           "fn": 5,
           "wrongRuleOnly": 7,
-          "ambiguous": 4,
+          "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
           "support": 30,
@@ -2797,19 +2797,19 @@
       },
       "split": {
         "dev": {
-          "tp": 1607,
+          "tp": 1609,
           "fp": 873,
           "wrongRule": 30,
-          "fn": 399,
+          "fn": 397,
           "wrongRuleOnly": 4,
           "ambiguous": 198,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1937,
-          "detected": 1534,
-          "precision": 0.6402,
-          "recall": 0.7919,
-          "f1": 0.7081
+          "detected": 1536,
+          "precision": 0.6405,
+          "recall": 0.793,
+          "f1": 0.7086
         },
         "test": {
           "tp": 794,
@@ -2817,7 +2817,7 @@
           "wrongRule": 13,
           "fn": 203,
           "wrongRuleOnly": 3,
-          "ambiguous": 115,
+          "ambiguous": 116,
           "unscored": 0,
           "unpositioned": 0,
           "support": 968,
@@ -2834,7 +2834,7 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 313,
+          "ambiguous": 314,
           "unscored": 0,
           "unpositioned": 0,
           "support": 0,
@@ -3384,19 +3384,19 @@
           "f1": 1.0
         },
         "the_user": {
-          "tp": 51,
+          "tp": 53,
           "fp": 0,
           "wrongRule": 0,
-          "fn": 39,
+          "fn": 37,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 90,
-          "detected": 51,
+          "detected": 53,
           "precision": 1.0,
-          "recall": 0.5667,
-          "f1": 0.7234
+          "recall": 0.5889,
+          "f1": 0.7413
         },
         "time_bound": {
           "tp": 20,
@@ -4837,24 +4837,24 @@
       }
     },
     "dev": {
-      "findings": 2708,
+      "findings": 2710,
       "labelsScored": 1937,
       "unanchoredLabels": 0,
       "coverage": 1.0,
       "overall": {
-        "tp": 1607,
+        "tp": 1609,
         "fp": 873,
         "wrongRule": 30,
-        "fn": 399,
+        "fn": 397,
         "wrongRuleOnly": 4,
         "ambiguous": 198,
         "unscored": 0,
         "unpositioned": 0,
         "support": 1937,
-        "detected": 1534,
-        "precision": 0.6402,
-        "recall": 0.7919,
-        "f1": 0.7081
+        "detected": 1536,
+        "precision": 0.6405,
+        "recall": 0.793,
+        "f1": 0.7086
       },
       "rule": {
         "ai:marketing": {
@@ -5158,19 +5158,19 @@
           "f1": 1.0
         },
         "company:plain-language/9": {
-          "tp": 38,
+          "tp": 40,
           "fp": 1,
           "wrongRule": 0,
-          "fn": 17,
+          "fn": 15,
           "wrongRuleOnly": 0,
           "ambiguous": 3,
           "unscored": 0,
           "unpositioned": 0,
           "support": 55,
-          "detected": 38,
-          "precision": 0.9744,
-          "recall": 0.6909,
-          "f1": 0.8085
+          "detected": 40,
+          "precision": 0.9756,
+          "recall": 0.7273,
+          "f1": 0.8333
         },
         "company:terminology/*": {
           "tp": 0,
@@ -6750,19 +6750,19 @@
           "f1": 0.0
         },
         "company": {
-          "tp": 542,
+          "tp": 544,
           "fp": 35,
           "wrongRule": 13,
-          "fn": 113,
+          "fn": 111,
           "wrongRuleOnly": 4,
           "ambiguous": 10,
           "unscored": 0,
           "unpositioned": 0,
           "support": 659,
-          "detected": 542,
-          "precision": 0.9186,
-          "recall": 0.8225,
-          "f1": 0.8679
+          "detected": 544,
+          "precision": 0.9189,
+          "recall": 0.8255,
+          "f1": 0.8697
         },
         "google": {
           "tp": 540,
@@ -6947,19 +6947,19 @@
           "f1": 0.5232
         },
         "paragraph": {
-          "tp": 1064,
+          "tp": 1066,
           "fp": 456,
           "wrongRule": 18,
-          "fn": 252,
+          "fn": 250,
           "wrongRuleOnly": 2,
           "ambiguous": 74,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1248,
-          "detected": 994,
-          "precision": 0.6918,
-          "recall": 0.7965,
-          "f1": 0.7405
+          "detected": 996,
+          "precision": 0.6922,
+          "recall": 0.7981,
+          "f1": 0.7414
         },
         "quote": {
           "tp": 1,
@@ -7039,19 +7039,19 @@
       },
       "context.span": {
         "(none)": {
-          "tp": 1283,
+          "tp": 1285,
           "fp": 865,
           "wrongRule": 17,
-          "fn": 326,
+          "fn": 324,
           "wrongRuleOnly": 4,
           "ambiguous": 183,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1612,
-          "detected": 1282,
-          "precision": 0.5926,
-          "recall": 0.7953,
-          "f1": 0.6791
+          "detected": 1284,
+          "precision": 0.593,
+          "recall": 0.7965,
+          "f1": 0.6798
         },
         "boilerplate": {
           "tp": 231,
@@ -7221,19 +7221,19 @@
           "f1": 0.893
         },
         "end-user-help": {
-          "tp": 397,
+          "tp": 399,
           "fp": 12,
           "wrongRule": 11,
-          "fn": 45,
+          "fn": 43,
           "wrongRuleOnly": 0,
           "ambiguous": 28,
           "unscored": 0,
           "unpositioned": 0,
           "support": 442,
-          "detected": 397,
-          "precision": 0.9452,
-          "recall": 0.8982,
-          "f1": 0.9211
+          "detected": 399,
+          "precision": 0.9455,
+          "recall": 0.9027,
+          "f1": 0.9236
         },
         "hardware-install": {
           "tp": 152,
@@ -7313,19 +7313,19 @@
       },
       "split": {
         "dev": {
-          "tp": 1607,
+          "tp": 1609,
           "fp": 873,
           "wrongRule": 30,
-          "fn": 399,
+          "fn": 397,
           "wrongRuleOnly": 4,
           "ambiguous": 198,
           "unscored": 0,
           "unpositioned": 0,
           "support": 1937,
-          "detected": 1534,
-          "precision": 0.6402,
-          "recall": 0.7919,
-          "f1": 0.7081
+          "detected": 1536,
+          "precision": 0.6405,
+          "recall": 0.793,
+          "f1": 0.7086
         }
       },
       "kind": {
@@ -7885,19 +7885,19 @@
           "f1": 1.0
         },
         "the_user": {
-          "tp": 38,
+          "tp": 40,
           "fp": 0,
           "wrongRule": 0,
-          "fn": 24,
+          "fn": 22,
           "wrongRuleOnly": 0,
           "ambiguous": 0,
           "unscored": 0,
           "unpositioned": 0,
           "support": 62,
-          "detected": 38,
+          "detected": 40,
           "precision": 1.0,
-          "recall": 0.6129,
-          "f1": 0.76
+          "recall": 0.6452,
+          "f1": 0.7843
         },
         "time_bound": {
           "tp": 13,
@@ -9027,7 +9027,7 @@
       }
     },
     "test": {
-      "findings": 1231,
+      "findings": 1232,
       "labelsScored": 968,
       "unanchoredLabels": 0,
       "coverage": 1.0,
@@ -9037,7 +9037,7 @@
         "wrongRule": 13,
         "fn": 203,
         "wrongRuleOnly": 3,
-        "ambiguous": 115,
+        "ambiguous": 116,
         "unscored": 0,
         "unpositioned": 0,
         "support": 968,
@@ -9323,7 +9323,7 @@
           "wrongRule": 0,
           "fn": 13,
           "wrongRuleOnly": 0,
-          "ambiguous": 4,
+          "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
           "support": 26,
@@ -10690,7 +10690,7 @@
           "wrongRule": 10,
           "fn": 54,
           "wrongRuleOnly": 3,
-          "ambiguous": 4,
+          "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
           "support": 285,
@@ -10782,7 +10782,7 @@
           "wrongRule": 1,
           "fn": 0,
           "wrongRuleOnly": 1,
-          "ambiguous": 4,
+          "ambiguous": 5,
           "unscored": 0,
           "unpositioned": 0,
           "support": 16,
@@ -10949,7 +10949,7 @@
           "wrongRule": 3,
           "fn": 173,
           "wrongRuleOnly": 3,
-          "ambiguous": 114,
+          "ambiguous": 115,
           "unscored": 0,
           "unpositioned": 0,
           "support": 818,
@@ -11161,7 +11161,7 @@
           "wrongRule": 3,
           "fn": 2,
           "wrongRuleOnly": 3,
-          "ambiguous": 2,
+          "ambiguous": 3,
           "unscored": 0,
           "unpositioned": 0,
           "support": 10,
@@ -11208,7 +11208,7 @@
           "wrongRule": 13,
           "fn": 203,
           "wrongRuleOnly": 3,
-          "ambiguous": 115,
+          "ambiguous": 116,
           "unscored": 0,
           "unpositioned": 0,
           "support": 968,
@@ -11225,7 +11225,7 @@
           "wrongRule": 0,
           "fn": 0,
           "wrongRuleOnly": 0,
-          "ambiguous": 115,
+          "ambiguous": 116,
           "unscored": 0,
           "unpositioned": 0,
           "support": 0,
