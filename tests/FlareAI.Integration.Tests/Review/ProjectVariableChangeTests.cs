@@ -71,6 +71,24 @@ namespace FlareAI.Integration.Tests.Review
             Assert.Empty(_host.Confirms);
         }
 
+        [Fact]
+        public void AChange_RedrawsTheList_AndTheCount()
+        {
+            StyleFinding topic, snippet;
+            var session = Session(_project, true, out topic, out snippet);
+            var redrawn = 0;
+            var happened = new List<ReviewEvent>();
+            session.ListChanged += () => redrawn++;
+            session.Happened += happened.Add;
+            session.Select(topic);
+            var before = session.Summary();
+            Assert.Equal(AcceptOutcome.Applied, session.Accept());
+            Assert.True(redrawn > 0);
+            Assert.NotEqual(before, session.Status);
+            Assert.Equal(session.Summary(), session.Status);
+            Assert.Contains(ReviewEvent.Changed, happened);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

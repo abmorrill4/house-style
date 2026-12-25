@@ -1,5 +1,5 @@
-# Lint Folders and Lint Project with a project open and no topic open (#526): both run, the report's Go To opens the
-# topic, and diag.log says what Flare's main window reported for the project.
+# Lint Folders and Lint Project with a project open and no topic open (#526): both run, the report's Change and Go To open
+# the topic, and diag.log says what Flare's main window reported for the project.
 param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Force
 function ProjectLog { @(Get-ChildItem $run.AppData -Recurse -Filter diag.log | ForEach-Object { Get-Content $_.FullName } | Where-Object { $_ -like "*open project:*" }) }
@@ -23,7 +23,20 @@ Assert-E2E (-not (Get-E2EState).editor) "linting the project opened no topic"
 
 Send-E2E click "By file" | Out-Null
 $rows = @((Get-E2EState).pane.panel.rows)
-$i = [array]::FindIndex([object[]]$rows, [Predicate[object]]{ param($r) $r.excerpt -and $r.file })
+# Change first, while no topic has been opened this session. rowMenu with an item no menu has only selects the row.
+$k = [array]::FindIndex([object[]]$rows, [Predicate[object]]{ param($r) $r.rule -like "Google.WordList*" -and $r.excerpt -eq "e.g." })
+Assert-E2E ($k -ge 0) "the report has an issue with a Change"
+$changed = $rows[$k]
+Send-E2E rowMenu "nothing" -Extra @{ index = $k } | Out-Null
+Assert-E2E (-not (Get-E2EState).editor) "selecting the row opened no topic"
+Send-E2E click "Change" | Out-Null
+# A file that isnt open is changed on disk, tracked, and saved.
+$status = Wait-Until { $t = (Get-E2EState).pane.panel.status; if ($t -like "*Made 1 tracked change*") { $t } } 30 "the status after Change"
+$text = [IO.File]::ReadAllText($changed.file)
+Assert-E2E ($text -match 'MadCap:changes=' -and $text -match 'for example,') "the topic on disk has the change, tracked"
+Write-Host "   changed: $($changed.file) | $status"
+$rows = @((Get-E2EState).pane.panel.rows)
+$i = [array]::FindIndex([object[]]$rows, [Predicate[object]]{ param($r) $r.excerpt -and $r.file -and $r.file -ne $changed.file })
 Assert-E2E ($i -ge 0) "the report has an issue with text to go to"
 Send-E2E rowMenu "Go To" -Extra @{ index = $i } | Out-Null
 $ed = Wait-Until { (Get-E2EState).editor } 30 "Go To to open the topic"

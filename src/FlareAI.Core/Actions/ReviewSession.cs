@@ -1031,6 +1031,10 @@ namespace FlareAI.Core.Actions
                 {
                     f.IsFixed = true; f.Written = true;
                     RecordFeedback(f, _doc.SourcePath, "accepted", null);
+                    // As after any other Change: the row is redrawn as changed and the count drops.
+                    Sort();
+                    Status = Summary();
+                    Raise(ReviewEvent.Changed);
                     Next();
                     return AcceptOutcome.Applied;
                 }
