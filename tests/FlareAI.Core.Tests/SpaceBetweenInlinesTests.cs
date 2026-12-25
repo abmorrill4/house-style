@@ -152,6 +152,58 @@ namespace FlareAI.Core.Tests
             Assert.Equal(expected, XhtmlFragment.Serialize(new[] { view }).TrimEnd('\n'));
         }
 
+        private int SpacingIssues(string body)
+        {
+            return new ActionRunner(null, null, 4000, Bundled()).Lint(Blocks(Doc(body))).Count(f => f.RuleId == "google:periods/22");
+        }
+
+        /// <summary>The things lint leaves out of a line.</summary>
+        public static IEnumerable<object[]> LeftOut()
+        {
+            return new[]
+            {
+                "<MadCap:keyword term=\"Saving\" />",
+                "<MadCap:concept term=\"Saving\" />",
+                "<a name=\"saving\"></a>",
+                "<a name=\"saving\" />",
+                "<!-- check this -->",
+                "<MadCap:snippetText src=\"../Resources/Snippets/a.flsnp\" />",
+                "<MadCap:variable name=\"a.b\" />",
+                "<img src=\"a.png\" alt=\"A\" />",
+                "<span></span>",
+                "<span><MadCap:keyword term=\"Saving\" /></span>",
+                "<img src=\"a.png\" alt=\"A\" /><!-- two of them -->",
+            }.Select(x => new object[] { x });
+        }
+
+        [Theory]
+        [MemberData(nameof(LeftOut))]
+        public void OneSpaceOnEachSideOfSomethingLeftOut_IsNotTwoSpaces(string element)
+        {
+            Assert.Equal(0, SpacingIssues("<p>Save the file. " + element + " Then close the editor.</p>"));
+            Assert.Equal(0, SpacingIssues("<p><b>Save the file. " + element + "</b> Then close the editor.</p>"));
+        }
+
+        [Theory]
+        [MemberData(nameof(LeftOut))]
+        public void TwoRealSpacesBesideSomethingLeftOut_AreStillFlagged(string element)
+        {
+            Assert.Equal(1, SpacingIssues("<p>Save the file.  " + element + "Then close the editor.</p>"));
+            Assert.Equal(1, SpacingIssues("<p>Save the file." + element + "  Then close the editor.</p>"));
+            Assert.Equal(1, SpacingIssues("<p>Save the file.  " + element + " Then close the editor.</p>"));
+            Assert.Equal(1, SpacingIssues("<p>Save the file. " + element + "  Then close the editor.</p>"));
+            Assert.Equal(1, SpacingIssues("<p>Save the file. " + element + " Then close it.  Then stop.</p>"));
+        }
+
+        [Fact]
+        public void SomethingLeftOut_DoesNotMoveWhatLaterRulesReport()
+        {
+            var finding = Assert.Single(Runner().Lint(Blocks(Doc("<p>Save it. <img src=\"a.png\" alt=\"A\" /> You can utilize it.</p>"))), f => f.CanFix);
+
+            Assert.Equal("utilize", finding.Excerpt);
+            Assert.Equal(" You can ", finding.Before);
+        }
+
         [Fact]
         public void AWordRewrite_KeepsTheSpaceBeforeAnUnwrappedInsertion()
         {

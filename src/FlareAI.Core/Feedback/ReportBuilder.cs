@@ -424,10 +424,47 @@ namespace FlareAI.Core.Feedback
             return string.Join("\n", kept.ToArray());
         }
 
-        /// <summary>The sentence of <paramref name="text"/> that holds <paramref name="excerpt"/> (for a false positive's opt-in context).</summary>
+        /// <summary>
+        /// The words either side of flagged text that is only spaces, so a false positive report about spacing says where it
+        /// is: up to three words each way with the spaces between them. Null when the spaces aren't in the text.
+        /// </summary>
+        public static string WordsAround(string text, string spaces)
+        {
+            var at = SpacesAt(text, spaces);
+            if (at < 0) return null;
+            var before = Regex.Match(text.Substring(0, at), @"(?:\S+\s+){0,3}$").Value;
+            var after = Regex.Match(text.Substring(at + spaces.Length), @"^\s*(?:\S+(?:\s+|$)){0,3}").Value;
+            return Cut((before + spaces + after).Trim(), FeedbackLimits.FlaggedText);
+        }
+
+        /// <summary>Where flagged spaces are in a line: after the end of a sentence, else after a word.</summary>
+        private static int SpacesAt(string text, string spaces)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(spaces)) return -1;
+            var run = Regex.Escape(spaces) + @"(?=\S)";
+            var m = Regex.Match(text, "(?<=[.!?\"\u201D\u2019)][ \u00A0])" + run);
+            if (!m.Success) m = Regex.Match(text, @"(?<=\S[ \u00A0])" + run);
+            return m.Success ? m.Index : -1;
+        }
+
+        /// <summary>The sentence of <paramref name="text"/> that holds <paramref name="excerpt"/> (for a false positive's opt-in context).
+        /// For flagged spaces, the sentences on each side of them, with the spaces kept.</summary>
         public static string SentenceAround(string text, string excerpt)
         {
             if (string.IsNullOrEmpty(text)) return null;
+            if (!string.IsNullOrEmpty(excerpt) && excerpt.Trim().Length == 0)
+            {
+                var lines = Regex.Replace(text, @"\s*[\r\n\t]\s*", " ").Trim();
+                var spot = SpacesAt(lines, excerpt);
+                if (spot < 0) return Cut(lines, FeedbackLimits.FpContext);
+                var from = spot;
+                while (from > 0 && char.IsWhiteSpace(lines[from - 1])) from--;
+                if (from > 0) from--;   // the punctuation that ends the sentence before
+                while (from > 0 && !IsSentenceEnd(lines, from - 1)) from--;
+                var to = spot + excerpt.Length;
+                while (to < lines.Length && !IsSentenceEnd(lines, to - 1)) to++;
+                return Cut(lines.Substring(from, to - from).Trim(), FeedbackLimits.FpContext);
+            }
             text = Regex.Replace(text, @"\s+", " ").Trim();
             var at = string.IsNullOrEmpty(excerpt) ? -1 : text.IndexOf(Regex.Replace(excerpt, @"\s+", " ").Trim(), StringComparison.Ordinal);
             if (at < 0) return Cut(text, FeedbackLimits.FpContext);
