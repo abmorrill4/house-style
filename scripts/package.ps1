@@ -22,6 +22,8 @@ Copy-Item "tools\FlareAI.Updater\bin\Release\net48\FlareAI.Updater.exe", "tools\
 if (Test-Path "src\FlareAI.Flare\Icons") { Copy-Item "src\FlareAI.Flare\Icons" -Destination $stage -Recurse }
 # The practice project for the guided first lint (copied to Documents\House Style Practice on first use).
 Copy-Item "src\FlareAI.Flare\Samples" -Destination $stage -Recurse
+# The rules template and conversion prompt Import Rules hands out.
+Copy-Item "src\FlareAI.Flare\Templates" -Destination $stage -Recurse
 # Zip root = Install.ps1, README-INSTALL.md, FlareAI\ (no wrapper folder)
 Copy-Item "docs\README-INSTALL.md" -Destination "$repo\dist\stage\README-INSTALL.md"
 Copy-Item "scripts\release\Install.ps1" -Destination "$repo\dist\stage"

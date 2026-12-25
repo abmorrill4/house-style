@@ -1,0 +1,671 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace FlareAI.Core.Style
+{
+    /// <summary>The rules a rules file holds, and what the writer should know about the rows that didn't make it.</summary>
+    public sealed class RulesFileResult
+    {
+        public List<RuleCandidate> Rules { get; private set; } = new List<RuleCandidate>();
+        /// <summary>One plain sentence per row (or column, or cap) that was skipped or needs a look.</summary>
+        public List<string> Notes { get; private set; } = new List<string>();
+        private readonly Dictionary<RuleCandidate, string> _where = new Dictionary<RuleCandidate, string>();
+
+        /// <summary>"Row 5" (spreadsheets and CSV) or "Line 12" (Markdown): where the rule came from in the file.</summary>
+        public string Where(RuleCandidate c) { string w; return _where.TryGetValue(c, out w) ? w : ""; }
+
+        internal void Add(RuleCandidate c, string where) { _where[c] = where; Rules.Add(c); }
+    }
+
+    /// <summary>
+    /// Reads a rules file (the template's Excel workbook, CSV or Markdown table) into the candidates Import Rules reviews,
+    /// with no AI. The file is untrusted input: every cell is checked, sizes are capped, nothing in it is followed as a
+    /// path or a link, and a row can only ever describe the one rule it is.
+    /// </summary>
+    public static class RulesFile
+    {
+        public const int MaxBytes = 10 * 1024 * 1024;
+        public const int MaxRules = 2000;
+        public const int MaxWordsChars = 500;
+        public const int MaxWords = 50;
+        public const int MaxWordChars = 100;
+        public const int MaxTextChars = 1000;
+        public const int MaxPatternChars = 300;
+        private const int MaxColumns = 40;
+        private const int MaxNotes = 200;
+
+        /// <summary>The source-sentence value of the template's example rows, which are skipped.</summary>
+        public const string ExampleMarker = "Template example";
+
+        // ---- columns ---------------------------------------------------------------------------------------
+
+        private enum Field { Type, Avoid, Write, Guideline, Level, Reason, Bad, Good, Quote }
+
+        private static readonly Dictionary<string, Field> Headings = BuildHeadings();
+
+        private static Dictionary<string, Field> BuildHeadings()
+        {
+            var map = new Dictionary<string, Field>(StringComparer.Ordinal);
+            Action<Field, string> add = (f, names) => { foreach (var n in names.Split('|')) map[n] = f; };
+            add(Field.Type, "type|ruletype|kind|kindofrule");
+            add(Field.Avoid, "dontwrite|donotwrite|avoid|dontuse|donotuse|insteadof|notthis|wordstoavoid|wordtoavoid|wrong|pattern");
+            add(Field.Write, "writeinstead|write|use|useinstead|writethis|prefer|preferred|preferredterm|replacement|correct|term");
+            add(Field.Guideline, "guideline|guidance|rule|ruletext");
+            add(Field.Level, "level|severity|priority");
+            add(Field.Reason, "reason|why|rationale|explanation");
+            add(Field.Bad, "badexample|bad|incorrectexample|wrongexample|before|example");
+            add(Field.Good, "goodexample|good|correctexample|after");
+            add(Field.Quote, "sourcesentence|source|evidence|quote|fromyourguide|originaltext");
+            return map;
+        }
+
+        private static string Key(string heading) { return Regex.Replace((heading ?? "").ToLowerInvariant(), "[^a-z]", ""); }
+
+        private sealed class Row { public string Where; public List<string> Cells = new List<string>(); public HashSet<int> Formulas = new HashSet<int>(); }
+
+        private sealed class Table { public List<Row> Rows = new List<Row>(); public bool Capped; }
+
+        private sealed class Header
+        {
+            public int Row;
+            public Dictionary<Field, int> Columns = new Dictionary<Field, int>();
+            public List<string> Unknown = new List<string>(), Repeated = new List<string>();
+        }
+
+        /// <summary>
+        /// The header of a rules table, or null: the words to avoid with what to write (or a rule type), or a rule type
+        /// with a guideline.
+        /// </summary>
+        private static Header ReadHeader(IList<string> cells, int row)
+        {
+            var h = new Header { Row = row };
+            for (var i = 0; i < cells.Count && i < MaxColumns; i++)
+            {
+                var name = Plain(cells[i]).Trim();
+                if (name.Length == 0) continue;
+                Field f;
+                if (!Headings.TryGetValue(Key(name), out f)) h.Unknown.Add(Short(name));
+                else if (h.Columns.ContainsKey(f)) h.Repeated.Add(Short(name));
+                else h.Columns[f] = i;
+            }
+            var c = h.Columns;
+            var type = c.ContainsKey(Field.Type);
+            var ok = c.ContainsKey(Field.Avoid) && (c.ContainsKey(Field.Write) || type) || type && c.ContainsKey(Field.Guideline);
+            return ok ? h : null;
+        }
+
+        // ---- reading ---------------------------------------------------------------------------------------
+
+        /// <summary>The rules of a rules file, or null when the file isn't one (read it the usual way).</summary>
+        public static RulesFileResult TryRead(string path)
+        {
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            {
+                var zip = false;
+                var head = new byte[4];
+                if (fs.Read(head, 0, 4) == 4) zip = head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4;
+                if (fs.Length > MaxBytes)
+                {
+                    if (zip) return null;
+                    fs.Position = 0;
+                    var start = new byte[64 * 1024];
+                    var n = fs.Read(start, 0, start.Length);
+                    var text = NoteText.DecodeText(start.Take(n).ToArray());
+                    var peek = TryReadText(text);
+                    if (peek == null) return null;
+                    var refused = new RulesFileResult();
+                    refused.Notes.Add("This rules file is larger than 10 MB, so nothing was read. Split it into smaller files.");
+                    return refused;
+                }
+                fs.Position = 0;
+                using (var ms = new MemoryStream())
+                {
+                    var buf = new byte[81920]; int r;
+                    while ((r = fs.Read(buf, 0, buf.Length)) > 0 && ms.Length <= MaxBytes) ms.Write(buf, 0, r);
+                    return TryReadBytes(ms.ToArray());
+                }
+            }
+        }
+
+        /// <summary>As <see cref="TryRead"/>, for a file's bytes.</summary>
+        public static RulesFileResult TryReadBytes(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 4) return null;
+            if (bytes[0] == 'P' && bytes[1] == 'K') return FromXlsx(bytes);
+            // PDF, old Office and Rich Text are documents, never tables.
+            if (bytes[0] == '%' && bytes[1] == 'P' || bytes[0] == 0xD0 && bytes[1] == 0xCF || bytes[0] == '{' && bytes[1] == '\\') return null;
+            return TryReadText(NoteText.DecodeText(bytes));
+        }
+
+        /// <summary>A Markdown table or CSV (an AI's reply pasted into the notes box, or a text file), or null.</summary>
+        public static RulesFileResult TryReadText(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            return FromMarkdown(text) ?? FromCsv(text);
+        }
+
+        private static RulesFileResult FromXlsx(byte[] zip)
+        {
+            const string S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            try
+            {
+                if (NoteText.ZipEntryBytes(zip, "xl/workbook.xml") == null) return null;
+                var shared = new List<string>();
+                var ss = NoteText.ZipEntryBytes(zip, "xl/sharedStrings.xml");
+                if (ss != null)
+                    foreach (var si in Elements(ss, "si", S))
+                    {
+                        // Phonetic guides (rPh) are not part of the cell's text.
+                        shared.Add(Cut(string.Concat(si.Descendants(XName.Get("t", S)).Where(t => t.Parent.Name.LocalName != "rPh").Select(t => t.Value).ToArray())));
+                        if (shared.Count > 100000) break;
+                    }
+                var result = new RulesFileResult();
+                var found = false;
+                for (var n = 1; n <= 30; n++)
+                {
+                    var sheet = NoteText.ZipEntryBytes(zip, "xl/worksheets/sheet" + n + ".xml");
+                    if (sheet == null) { if (n == 1) continue; break; }
+                    var table = new Table();
+                    Header header = null;
+                    var seen = 0;
+                    foreach (var row in Elements(sheet, "row", S))
+                    {
+                        var number = (string)row.Attribute("r") ?? (seen + 1).ToString();
+                        var r = new Row { Where = "Row " + Short(number) };
+                        foreach (var c in row.Elements(XName.Get("c", S)))
+                        {
+                            var at = Column((string)c.Attribute("r"), r.Cells.Count);
+                            if (at >= MaxColumns) continue;
+                            while (r.Cells.Count < at) r.Cells.Add("");
+                            var type = (string)c.Attribute("t");
+                            var v = c.Element(XName.Get("v", S));
+                            var value = "";
+                            int i;
+                            if (type == "s") { if (v != null && int.TryParse(v.Value, out i) && i >= 0 && i < shared.Count) value = shared[i]; }
+                            else if (type == "inlineStr") value = Cut(string.Concat(c.Descendants(XName.Get("t", S)).Select(t => t.Value).ToArray()));
+                            else if (v != null) value = Cut(v.Value);
+                            if (c.Element(XName.Get("f", S)) != null) r.Formulas.Add(at);
+                            if (r.Cells.Count == at) r.Cells.Add(value); else r.Cells[at] = value;
+                        }
+                        if (r.Cells.All(x => x.Trim().Length == 0)) continue;
+                        seen++;
+                        if (header == null)
+                        {
+                            header = ReadHeader(r.Cells, seen);
+                            if (header == null && seen >= 5) break;   // not a rules sheet (the instructions sheet)
+                            continue;
+                        }
+                        table.Rows.Add(r);
+                        if (table.Rows.Count > MaxRules) { table.Capped = true; break; }
+                    }
+                    if (header == null) continue;
+                    found = true;
+                    Read(table, header, result);
+                }
+                return found ? result : null;
+            }
+            catch (InvalidDataException ex)
+            {
+                Diagnostics.Log("Rules file: xlsx", ex);
+                return null;   // the usual reader says what is wrong with it
+            }
+            catch (XmlException ex)
+            {
+                Diagnostics.Log("Rules file: xlsx", ex);
+                return null;
+            }
+        }
+
+        /// <summary>Each element of that name, read one at a time so a very large sheet is never one tree.</summary>
+        private static IEnumerable<XElement> Elements(byte[] xml, string name, string ns)
+        {
+            using (var r = XmlReader.Create(new MemoryStream(xml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+            {
+                r.MoveToContent();
+                while (!r.EOF)
+                {
+                    if (r.NodeType == XmlNodeType.Element && r.LocalName == name && r.NamespaceURI == ns) yield return (XElement)XNode.ReadFrom(r);
+                    else r.Read();
+                }
+            }
+        }
+
+        /// <summary>The zero-based column of a cell reference such as "C7"; <paramref name="next"/> when it has none.</summary>
+        private static int Column(string reference, int next)
+        {
+            if (string.IsNullOrEmpty(reference)) return next;
+            var n = 0;
+            var i = 0;
+            for (; i < reference.Length && i < 4 && reference[i] >= 'A' && reference[i] <= 'Z'; i++) n = n * 26 + (reference[i] - 'A' + 1);
+            return i == 0 ? next : n - 1;
+        }
+
+        // ---- Markdown ---------------------------------------------------------------------------------------
+
+        private static readonly Regex Separator = new Regex(@"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$", RegexOptions.Compiled);
+
+        private static RulesFileResult FromMarkdown(string text)
+        {
+            var lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            var result = new RulesFileResult();
+            var found = false;
+            var hasType = false;
+            var outside = 0;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i];
+                if (line.IndexOf('|') >= 0 && i + 1 < lines.Length && lines[i + 1].IndexOf('-') >= 0 && Separator.IsMatch(lines[i + 1]))
+                {
+                    var header = ReadHeader(SplitRow(line), 1);
+                    if (header != null)
+                    {
+                        found = true;
+                        hasType |= header.Columns.ContainsKey(Field.Type);
+                        var table = new Table();
+                        for (i += 2; i < lines.Length && lines[i].IndexOf('|') >= 0; i++)
+                        {
+                            if (table.Rows.Count >= MaxRules) { table.Capped = true; continue; }
+                            var row = new Row { Where = "Line " + (i + 1), Cells = SplitRow(lines[i]) };
+                            if (row.Cells.Any(c => c.Trim().Length > 0)) table.Rows.Add(row);
+                        }
+                        i--;
+                        Read(table, header, result);
+                        continue;
+                    }
+                }
+                var t = line.Trim();
+                if (t.Length > 0 && !t.StartsWith("#") && !t.StartsWith("```")) outside++;
+            }
+            if (!found) return null;
+            // A table with a rule type is the template's. Without one, a long document that happens to hold a word list is
+            // still a document, and goes the usual way so none of its other rules are lost.
+            if (!hasType && outside > 3) return null;
+            if (outside > 0) result.Notes.Add("Only the table was read. Lines outside it were left out.");
+            return result;
+        }
+
+        /// <summary>The cells of a Markdown table row. "\|" is a pipe inside a cell.</summary>
+        private static List<string> SplitRow(string line)
+        {
+            var cells = new List<string>();
+            var sb = new StringBuilder();
+            var t = line.Trim();
+            for (var i = t.StartsWith("|") ? 1 : 0; i < t.Length; i++)
+            {
+                if (t[i] == '\\' && i + 1 < t.Length && t[i + 1] == '|') { sb.Append('|'); i++; }
+                else if (t[i] == '|') { cells.Add(Cut(sb.ToString().Trim())); sb.Length = 0; if (cells.Count >= MaxColumns) return cells; }
+                else if (sb.Length <= MaxTextChars * 2) sb.Append(t[i]);
+            }
+            if (sb.ToString().Trim().Length > 0) cells.Add(Cut(sb.ToString().Trim()));
+            return cells;
+        }
+
+        // ---- CSV --------------------------------------------------------------------------------------------
+
+        private static RulesFileResult FromCsv(string text)
+        {
+            var fence = Regex.Match(text, @"^[ \t]*```[a-zA-Z]*[ \t]*\r?\n(.*?)^[ \t]*```", RegexOptions.Singleline | RegexOptions.Multiline);
+            if (fence.Success) text = fence.Groups[1].Value;
+            text = text.TrimStart('﻿', '\r', '\n', ' ', '\t');
+            var end = text.IndexOf('\n');
+            var first = end < 0 ? text : text.Substring(0, end);
+            if (first.Length > 4000) return null;
+            foreach (var delimiter in new[] { ',', ';', '\t' })
+            {
+                if (first.IndexOf(delimiter) < 0) continue;
+                var records = Records(text, delimiter).GetEnumerator();
+                if (!records.MoveNext()) return null;
+                var header = ReadHeader(records.Current.Cells, 1);
+                if (header == null) continue;
+                var table = new Table();
+                while (records.MoveNext())
+                {
+                    if (records.Current.Cells.All(c => c.Trim().Length == 0)) continue;
+                    if (table.Rows.Count >= MaxRules) { table.Capped = true; break; }
+                    table.Rows.Add(records.Current);
+                }
+                var result = new RulesFileResult();
+                Read(table, header, result);
+                return result;
+            }
+            return null;
+        }
+
+        /// <summary>CSV records (quotes may hold the delimiter, line breaks and doubled quotes), numbered as a spreadsheet numbers them.</summary>
+        private static IEnumerable<Row> Records(string text, char delimiter)
+        {
+            var row = new Row { Where = "Row 1" };
+            var cell = new StringBuilder();
+            var quoted = false;
+            var n = 1;
+            Action end = () => { if (row.Cells.Count < MaxColumns) row.Cells.Add(Cut(cell.ToString())); cell.Length = 0; };
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (quoted)
+                {
+                    if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { if (cell.Length <= MaxTextChars * 2) cell.Append('"'); i++; }
+                    else if (c == '"') quoted = false;
+                    else if (cell.Length <= MaxTextChars * 2) cell.Append(c);
+                }
+                else if (c == '"' && cell.Length == 0) quoted = true;
+                else if (c == delimiter) end();
+                else if (c == '\n' || c == '\r')
+                {
+                    if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
+                    end();
+                    yield return row;
+                    row = new Row { Where = "Row " + (++n) };
+                }
+                else if (cell.Length <= MaxTextChars * 2) cell.Append(c);
+            }
+            if (cell.Length > 0 || row.Cells.Count > 0) { end(); yield return row; }
+        }
+
+        /// <summary>A cell kept only as long as it takes to see that it is too long.</summary>
+        private static string Cut(string s) { return s.Length > MaxTextChars * 2 ? s.Substring(0, MaxTextChars * 2) : s; }
+
+        // ---- rows -------------------------------------------------------------------------------------------
+
+        private static void Read(Table table, Header header, RulesFileResult result)
+        {
+            foreach (var u in header.Unknown) result.Notes.Add("The column \"" + u + "\" isn't one House Style knows, so it wasn't read.");
+            foreach (var u in header.Repeated) result.Notes.Add("The column \"" + u + "\" repeats an earlier column, so it wasn't read.");
+            var skipped = 0;
+            var examples = 0;
+            foreach (var row in table.Rows.Take(MaxRules))
+            {
+                if (result.Rules.Count >= MaxRules) { table.Capped = true; break; }
+                Func<Field, string> cell = f => { int i; return header.Columns.TryGetValue(f, out i) && i < row.Cells.Count ? row.Cells[i] : ""; };
+                if (string.Equals(Plain(cell(Field.Quote)).Trim(), ExampleMarker, StringComparison.OrdinalIgnoreCase)) { examples++; continue; }
+                string problem;
+                var notes = new List<string>();
+                var c = Candidate(header, row, cell, notes, out problem);
+                if (c == null)
+                {
+                    if (problem != null) { skipped++; if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + " was skipped. " + problem); }
+                    continue;
+                }
+                var same = result.Rules.FirstOrDefault(r => RuleCandidate.SameRule(r, c));
+                if (same != null) { if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + " was skipped. It repeats " + Lower(result.Where(same)) + "."); skipped++; continue; }
+                c.Id = "file:" + (result.Rules.Count + 1);
+                result.Add(c, row.Where);
+                foreach (var note in notes) if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + ". " + note);
+            }
+            if (examples > 0) result.Notes.Add(Plural.Of(examples, "template example row") + (examples == 1 ? " was" : " were") + " skipped.");
+            if (result.Notes.Count >= MaxNotes && skipped > MaxNotes) result.Notes.Add("Only the first " + MaxNotes + " problems are listed. " + skipped + " rows were skipped in all.");
+            if (table.Capped) result.Notes.Add("Only the first " + MaxRules + " rules were read. Split the file to add the rest.");
+        }
+
+        private static string Lower(string where) { return where.Length == 0 ? "an earlier row" : char.ToLowerInvariant(where[0]) + where.Substring(1); }
+
+        private static string Short(string s) { s = Regex.Replace(s ?? "", @"[\x00-\x1f]+", " "); return s.Length > 40 ? s.Substring(0, 40) + "…" : s; }
+
+        private static readonly Regex Tags = new Regex(@"<\s*/?\s*[A-Za-z!?][^<>]*>", RegexOptions.Compiled);
+        private static readonly Regex Breaks = new Regex(@"<\s*br\s*/?\s*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex Link = new Regex(@"\[([^\[\]]*)\]\([^()\s]*\)", RegexOptions.Compiled);
+        private static readonly Regex Wrapped = new Regex(@"^(\*\*|__|`|\*)(.+)\1$", RegexOptions.Compiled);
+        private static readonly Regex Formula = new Regex(@"^(=|[+\-@]\s*[A-Za-z_.]+\s*\(|[+\-@].*\|.*!)", RegexOptions.Compiled);
+
+        /// <summary>A cell as plain text: Markdown emphasis and links become their words, line breaks and runs of spaces one space.</summary>
+        private static string Plain(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = Breaks.Replace(s, " ");
+            var b = new StringBuilder(s.Length);
+            for (var i = 0; i < s.Length; i++)
+            {
+                var c = s[i];
+                if (char.IsHighSurrogate(c) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1])) { b.Append(c).Append(s[++i]); continue; }
+                if (char.IsSurrogate(c) || c == '￾' || c == '￿') continue;
+                b.Append(c < ' ' ? ' ' : c);
+            }
+            s = Regex.Replace(b.ToString(), @" {2,}", " ").Trim();
+            s = Link.Replace(s, "$1");
+            var m = Wrapped.Match(s);
+            return m.Success ? m.Groups[2].Value.Trim() : s;
+        }
+
+        private static readonly Dictionary<string, string> Types = BuildTypes();
+
+        private static Dictionary<string, string> BuildTypes()
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            Action<string, string> add = (form, names) => { foreach (var n in names.Split('|')) map[n] = form; };
+            add("word", "word|words|replace|replacement|phrase|wordorphrase|useadifferentwordorphrase|avoid|wordswap");
+            add("term", "term|terms|spelling|spell|capitalization|writeatermoneway");
+            add("guideline", "guideline|guidelines|guidance|judgment|followaguideline");
+            add("pattern", "pattern|regex|regularexpression|matchapattern|matchapatternadvanced");
+            return map;
+        }
+
+        /// <summary>The rule of one row, or null with the reason (null reason: an empty row).</summary>
+        private static RuleCandidate Candidate(Header header, Row row, Func<Field, string> cell, List<string> notes, out string problem)
+        {
+            problem = null;
+            foreach (var kv in header.Columns)
+            {
+                if (kv.Value >= row.Cells.Count) continue;
+                var raw = row.Cells[kv.Value].Trim();
+                if (row.Formulas.Contains(kv.Value) || Formula.IsMatch(raw))
+                {
+                    problem = "A cell looks like a spreadsheet formula. Type plain text in its place.";
+                    return null;
+                }
+            }
+
+            var typeText = Plain(cell(Field.Type));
+            var guideline = Plain(cell(Field.Guideline));
+            var write = Plain(cell(Field.Write));
+            // A pattern is a regular expression, so Markdown emphasis in it is part of the pattern.
+            var rawAvoid = cell(Field.Avoid).Trim();
+            if (rawAvoid.Length > 2 && rawAvoid[0] == '`' && rawAvoid[rawAvoid.Length - 1] == '`') rawAvoid = rawAvoid.Substring(1, rawAvoid.Length - 2);
+
+            string form;
+            if (typeText.Length == 0)
+            {
+                if (guideline.Length > 0 && rawAvoid.Length == 0) form = "guideline";
+                else if (rawAvoid.Length == 0 && write.Length == 0) return null;
+                else form = "word";
+            }
+            else if (!Types.TryGetValue(Key(typeText), out form))
+            {
+                problem = "\"" + Short(typeText) + "\" isn't a rule type. Use Word, Term, Guideline or Pattern.";
+                return null;
+            }
+            var avoid = form == "pattern" ? rawAvoid : Plain(cell(Field.Avoid));
+
+            var reason = Shorten(Plain(cell(Field.Reason)), "reason", notes);
+            var quote = Shorten(Plain(cell(Field.Quote)), "source sentence", notes);
+            var bad = Plain(cell(Field.Bad));
+            var good = Plain(cell(Field.Good));
+            foreach (var s in new[] { guideline, write, reason, bad, good, form == "pattern" ? "" : avoid })
+                if (Tags.IsMatch(s)) { problem = "A cell holds HTML or XML tags. Remove the tags."; return null; }
+            if (bad.Length > MaxTextChars || good.Length > MaxTextChars) { problem = "An example is longer than " + MaxTextChars + " characters."; return null; }
+
+            var level = Severity.Normalize(Plain(cell(Field.Level)));
+            if (level.Length == 0) level = Severity.Warning;
+            else if (level != Severity.Error && level != Severity.Warning && level != Severity.Tip)
+            {
+                notes.Add("\"" + Short(level) + "\" isn't a level, so the rule is a Warning.");
+                level = Severity.Warning;
+            }
+
+            var c = new RuleCandidate { Kind = "file", Form = form, Severity = level, Why = reason, Quote = quote.Length > 0 ? quote : null };
+
+            if (form == "guideline")
+            {
+                if (guideline.Length == 0) { problem = "A guideline needs its words in the Guideline column."; return null; }
+                if (guideline.Length > MaxTextChars) { problem = "The guideline is longer than " + MaxTextChars + " characters."; return null; }
+                if (Regex.IsMatch(guideline, @"^(Bad|Good|Why):", RegexOptions.IgnoreCase)) { problem = "Start the guideline with your own words."; return null; }
+                if (avoid.Length > 0 || write.Length > 0) notes.Add("A guideline doesn't use Don't write or Write instead, so they were left out.");
+                c.Title = guideline; c.Text = guideline;
+                c.Bad = bad.Length > 0 ? bad : null;
+                c.Good = good.Length > 0 ? good : null;
+                return c;
+            }
+
+            if (guideline.Length > 0) notes.Add("Only a guideline uses the Guideline column, so it was left out.");
+            if (write.Length > MaxWordsChars) { problem = "Write instead is longer than " + MaxWordsChars + " characters."; return null; }
+            c.Use = write;
+            c.Example = bad;
+            c.Good = good.Length > 0 ? good : null;
+
+            if (form == "pattern")
+            {
+                problem = PatternProblem(avoid);
+                if (problem != null) return null;
+                c.Avoid = avoid;
+                c.Title = "Match the pattern " + avoid;
+                if (bad.Length > 0 && !Matches(avoid, bad)) notes.Add("The pattern doesn't match the bad example, so Test Rules will report it.");
+                return c;
+            }
+
+            if (avoid.Length > MaxWordsChars) { problem = "Don't write is longer than " + MaxWordsChars + " characters."; return null; }
+            var words = SplitWords(avoid);
+            if (words.Count > MaxWords || words.Any(w => w.Length > MaxWordChars))
+            {
+                problem = "Don't write takes at most " + MaxWords + " words of up to " + MaxWordChars + " characters each.";
+                return null;
+            }
+            // The whole cell, before the split at semicolons takes the end off an entity.
+            if (LintPatterns.MatchesMarkup(avoid)) { problem = "House Style checks the text of a topic, so the words can't hold markup."; return null; }
+
+            if (form == "term")
+            {
+                if (write.Length == 0) { problem = "A term needs the way to write it in Write instead."; return null; }
+                if (write.IndexOfAny(new[] { ',', ';' }) >= 0 || write.Length > MaxWordChars) { problem = "Type one term in Write instead, without commas or semicolons."; return null; }
+                // A difference only in the first capital would flag every sentence that starts with the word.
+                if (words.RemoveAll(w => w != write && UpperFirst(w) == UpperFirst(write)) > 0)
+                    notes.Add("A spelling that differs only in its first capital was left out, because sentences start with a capital.");
+                words.RemoveAll(w => w == write);
+                // Spellings the writer gave are the rule. With none, the term in other capitals is what's wrong.
+                if (words.Count == 0) words = CapitalVariants(write);
+                if (words.Count == 0) { problem = "Add the other ways people write the term to Don't write."; return null; }
+                c.Title = "Write \"" + write + "\" one way";
+            }
+            else
+            {
+                if (words.Count == 0) { problem = "It has no word in Don't write."; return null; }
+                if (!GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && words.Any(w => string.Equals(w, write, StringComparison.OrdinalIgnoreCase)))
+                {
+                    problem = "Write instead is the same as Don't write. To fix capitals, set the type to Term.";
+                    return null;
+                }
+                foreach (var w in words.Where(GuideBuilder.ContextDependent.Contains))
+                    notes.Add("\"" + w + "\" is right in some sentences, so this rule may flag correct text.");
+                c.Title = GuideLayer.IsDelete(write) ? "Delete \"" + string.Join(", ", words.ToArray()) + "\""
+                        : GuideLayer.IsFlagOnly(write) ? "Avoid \"" + string.Join(", ", words.ToArray()) + "\""
+                        : "Use \"" + write + "\" instead of \"" + string.Join(", ", words.ToArray()) + "\"";
+            }
+            c.Avoid = string.Join(", ", words.ToArray());
+            if (bad.Length > 0 && !words.Any(w => bad.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))
+                notes.Add("The bad example doesn't use a word from Don't write, so Test Rules will report it.");
+            return c;
+        }
+
+        private static string Shorten(string s, string name, List<string> notes)
+        {
+            if (s.Length <= MaxTextChars) return s;
+            notes.Add("The " + name + " was cut to " + MaxTextChars + " characters.");
+            return s.Substring(0, MaxTextChars);
+        }
+
+        private static List<string> SplitWords(string words)
+        {
+            return Regex.Split(words ?? "", @"[,;]").Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        private static string UpperFirst(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
+
+        /// <summary>
+        /// The term in other capitals that lint flags with it (as the glossary does): title case, all capitals and all
+        /// lower case, for a term with lower-case letters, leaving out a difference only in the first letter.
+        /// </summary>
+        public static List<string> CapitalVariants(string term)
+        {
+            term = (term ?? "").Trim();
+            if (!term.Any(char.IsLower)) return new List<string>();
+            var title = Regex.Replace(term.ToLowerInvariant(), @"\b[a-z]", m => m.Value.ToUpperInvariant());
+            return new[] { title, term.ToUpperInvariant(), term.ToLowerInvariant() }.Distinct(StringComparer.Ordinal)
+                .Where(v => v != term && v.Length > 3 && UpperFirst(v) != UpperFirst(term)).ToList();
+        }
+
+        /// <summary>
+        /// Why a pattern is refused, or null: it doesn't compile, looks for markup, matches empty text or runs too long
+        /// (the limit <see cref="RegexLimit.Apply"/> sets).
+        /// </summary>
+        public static string PatternProblem(string pattern)
+        {
+            if (string.IsNullOrWhiteSpace(pattern)) return "A pattern needs the regular expression in Don't write.";
+            if (pattern.Length > MaxPatternChars) return "The pattern is longer than " + MaxPatternChars + " characters.";
+            if (pattern.Any(c => c < ' ')) return "The pattern can't hold line breaks or tabs.";
+            Regex rx;
+            try { rx = new Regex(pattern, RegexOptions.CultureInvariant); }
+            catch (ArgumentException) { return "The pattern isn't a valid regular expression."; }
+            if (LintPatterns.MatchesMarkup(pattern)) return "House Style checks the text of a topic, so the pattern can't look for markup.";
+            try
+            {
+                if (rx.IsMatch("")) return "The pattern matches empty text, so it would match everywhere.";
+                // Long runs of one kind of character are where a pattern that backtracks badly shows itself.
+                foreach (var probe in new[] { new string('a', 40) + "!", new string(' ', 40) + "!", new string('1', 40) + "!", string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" })
+                    rx.IsMatch(probe);
+            }
+            catch (TimeoutException) { return "The pattern takes too long to run. Use a simpler pattern."; }
+            return null;
+        }
+
+        private static bool Matches(string pattern, string text)
+        {
+            try { return Regex.IsMatch(text, pattern, RegexOptions.CultureInvariant); }
+            catch (TimeoutException) { return true; }
+        }
+
+        // ---- against the guide ------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Takes out the rules the guide already has, as Import Rules does for words it already flags (Google's rules
+        /// included), and says in <see cref="RulesFileResult.Notes"/> which rows were left out and why.
+        /// </summary>
+        public static void LeaveOutKnown(RulesFileResult result, StyleEngine style, string project)
+        {
+            if (style == null || result.Rules.Count == 0) return;
+            var words = result.Rules.Where(c => c.IsRow && c.Form != "pattern").SelectMany(c => SplitWords(c.Avoid)).Distinct().ToList();
+            var flagged = new Dictionary<string, LintHit>(StringComparer.Ordinal);
+            if (words.Count > 0)
+                foreach (var h in style.Lint(words, new List<int>(), project))
+                    if (h.Start == 0 && h.Length >= words[h.Index].Length && !flagged.ContainsKey(words[h.Index])) flagged[words[h.Index]] = h;
+            var patterns = new HashSet<string>(style.Compose(project).Layers.SelectMany(l => l.Rules).Where(r => r.IsPattern).SelectMany(r => r.Avoid), StringComparer.Ordinal);
+            var guidelines = new HashSet<string>(style.Rules(project).Where(r => !r.IsLint).Select(r => Loose(r.Text)), StringComparer.Ordinal);
+
+            foreach (var c in result.Rules.ToList())
+            {
+                string why = null;
+                if (!c.IsRow) { if (guidelines.Contains(Loose(c.Text))) why = "The guide already has this guideline."; }
+                else if (c.Form == "pattern") { if (patterns.Contains(c.Avoid)) why = "The guide already has this pattern."; }
+                else
+                {
+                    var avoid = SplitWords(c.Avoid);
+                    if (avoid.Count > 0 && avoid.All(flagged.ContainsKey))
+                    {
+                        var hit = flagged[avoid[0]];
+                        var google = string.Equals(hit.Layer, "google", StringComparison.OrdinalIgnoreCase);
+                        why = (google ? "Google's rules already flag \"" : "Your guide already flags \"") + avoid[0] + "\"" +
+                              (string.IsNullOrEmpty(hit.Replacement) ? "." : (google ? " and suggest \"" : " and suggests \"") + hit.Replacement + "\".");
+                    }
+                }
+                if (why == null) continue;
+                result.Rules.Remove(c);
+                result.Notes.Add(result.Where(c) + " was skipped. " + why);
+            }
+        }
+
+        private static string Loose(string s) { return Regex.Replace((s ?? "").ToLowerInvariant(), @"[^a-z0-9]+", " ").Trim(); }
+    }
+}

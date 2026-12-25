@@ -25,7 +25,7 @@ namespace FlareAI.Flare.UI
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             if (c.IsRow)
             {
-                _avoid = Field(grid, "Avoid (comma-separated):", c.Avoid, false);
+                _avoid = Field(grid, c.Form == "pattern" ? "Pattern:" : "Avoid (comma-separated):", c.Avoid, false);
                 _use = Field(grid, "Use instead:", c.Use, false);
                 _severity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 160 };
                 _severity.Items.AddRange(new object[] { "error", "warning", "suggestion" });
@@ -74,6 +74,8 @@ namespace FlareAI.Flare.UI
             if (_c.IsRow)
             {
                 if (_avoid.Text.Trim().Length == 0) { Notify.Info(this, "Avoid can't be empty. Remove the rule instead if you don't want it.", "Edit rule"); _avoid.Focus(); return; }
+                var wrong = _c.Form == "pattern" ? RulesFile.PatternProblem(_avoid.Text.Trim()) : null;
+                if (wrong != null) { Notify.Info(this, wrong, "Edit rule"); _avoid.Focus(); return; }
                 _c.Avoid = _avoid.Text.Trim(); _c.Use = _use.Text.Trim(); _c.Severity = (string)_severity.SelectedItem;
                 _c.Why = _why.Text.Trim(); _c.Example = _example.Text.Trim();
                 _c.Prefer = null; // hand-edited: the preferred-form picker no longer applies

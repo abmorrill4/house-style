@@ -54,6 +54,8 @@
     <None Include="whats-new.md" CopyToOutputDirectory="PreserveNewest" />
     <!-- The practice project for the guided first lint; ships at Samples\HouseStylePractice in the plugin folder. -->
     <None Update="Samples\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The rules template and the conversion prompt Import Rules hands out; ships at Templates\ in the plugin folder. -->
+    <None Update="Templates\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

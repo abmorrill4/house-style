@@ -1,0 +1,37 @@
+Convert the attached style guide into a table of style rules for House Style, a style checker for MadCap Flare.
+
+Reply with one Markdown table and nothing else. Use exactly these columns, in this order:
+
+| Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
+
+What goes in each column
+
+- Type is Word, Term, Guideline or Pattern.
+  - Word means a word or phrase to replace with another, or to avoid.
+  - Term means a name or term that has one correct spelling or capitalization.
+  - Guideline means advice that takes judgment and can't be checked by matching words.
+  - Pattern means text that only a regular expression can find.
+- Don't write holds the words or phrases to avoid, separated by commas. For a Term, it holds the wrong spellings. For a Pattern, it holds the regular expression. For a Guideline, leave it empty.
+- Write instead holds the replacement, or the correct term. Write (delete) when the words should be removed. Leave it empty when there is no single replacement. For a Guideline, leave it empty.
+- Guideline holds the advice as one short sentence that starts with a verb. Fill it in only when Type is Guideline.
+- Level is Error, Warning or Suggestion. Use Error when the style guide says must or never, Suggestion when it says consider or prefer, and Warning for everything else.
+- Reason says why, in 12 words or fewer. Leave it empty if the style guide gives no reason.
+- Bad example is one short sentence that breaks the rule. For a Word, Term or Pattern row, it must contain the text the row looks for.
+- Good example is the same sentence written correctly.
+- Source sentence is the sentence from the style guide that the rule comes from, copied exactly.
+
+How to choose
+
+- Put one rule in each row. Put each word swap in its own row.
+- Prefer Word and Term, because House Style checks them without AI. Use Guideline only when matching words would flag correct text.
+- A word that is right in some senses, such as "once", "since", "here" or "above", belongs in a Guideline row.
+- Use Pattern only when Word and Term can't express the rule.
+- Include only rules that the style guide states. Don't invent rules, and don't add general writing advice of your own.
+- Skip text that isn't a writing rule, such as the guide's history, its contacts and its approval process.
+
+How to format the table
+
+- Write one row per line, with no line breaks inside a cell.
+- Write a pipe character inside a cell as \|.
+- Don't put HTML, links or bold text in a cell.
+- If the guide is long, read all of it before you answer. If you can't fit every rule in one reply, stop at the end of a row and say that more rows follow.

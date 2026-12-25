@@ -20,7 +20,7 @@ namespace FlareAI.Flare.UI
     /// then tests each new row against its example. When the guide is read-only for this writer (or they aren't an owner),
     /// the checked rules go to the owners as requests instead.
     /// </summary>
-    public sealed class BuildGuideForm : Form
+    public sealed partial class BuildGuideForm : Form
     {
         private readonly Team _team;
         private readonly StyleEngine _style;
@@ -53,11 +53,13 @@ namespace FlareAI.Flare.UI
             _mine.Click += (s, e) => Mine();
             _notes.Click += (s, e) => Notes();
             tools.Controls.AddRange(new Control[] { _mine, _notes });
+            tools.Controls.AddRange(RulesFileButtons());
 
             _list = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, CheckBoxes = true };
             _list.Columns.Add("Suggested rule", 330); _list.Columns.Add("Becomes", 100); _list.Columns.Add("Evidence", 280); _list.Columns.Add("Source", 150);
             _list.Groups.Add("content", "From your content");
             _list.Groups.Add("notes", "From your notes");
+            _list.Groups.Add("file", "From your rules file");
             _list.SelectedIndexChanged += (s, e) => ShowDetail();
             _list.ItemChecked += (s, e) => UpdateAdd();
 
@@ -134,6 +136,8 @@ namespace FlareAI.Flare.UI
         {
             var sources = NotesDialog.Ask(this);
             if (sources == null || sources.Count == 0) return;
+            sources = LoadRulesFiles(sources);
+            if (sources.Count == 0) return;
             var runner = _runner();
             if (runner == null) return;
             Busy(true, "Reading your notes…");
@@ -191,7 +195,7 @@ namespace FlareAI.Flare.UI
             return (list ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0);
         }
 
-        private static string Becomes(RuleCandidate c) { return c.IsRow ? "Avoid/Use row" : "Prose rule"; }
+        private static string Becomes(RuleCandidate c) { return c.Form == "pattern" ? "Pattern row" : c.IsRow ? "Avoid/Use row" : "Prose rule"; }
 
         private static string Evidence(RuleCandidate c)
         {
@@ -228,7 +232,7 @@ namespace FlareAI.Flare.UI
             foreach (var e in c.Examples.Take(4)) Write("• " + e.Text + (string.IsNullOrEmpty(e.File) ? "" : "  (" + e.File + ")"), FontStyle.Regular);
             Write("", FontStyle.Regular);
             if (c.IsRow)
-                Write("Adds a table row  ·  Avoid: " + c.Avoid + "  ·  Use: " + (string.IsNullOrEmpty(c.Use) ? "(flag only)" : c.Use) + "  ·  " + c.Severity +
+                Write("Adds a table row  ·  " + (c.Form == "pattern" ? "Pattern: " : "Avoid: ") + c.Avoid + "  ·  Use: " + (string.IsNullOrEmpty(c.Use) ? "(flag only)" : c.Use) + "  ·  " + c.Severity +
                       "\nWhy: " + c.Why + "\nExample (must break the rule): " + c.Example, FontStyle.Italic);
             else
                 Write("Adds a prose rule: " + c.Text + (string.IsNullOrEmpty(c.Bad) ? "" : "\nBad: " + c.Bad) + (string.IsNullOrEmpty(c.Good) ? "" : "\nGood: " + c.Good), FontStyle.Italic);
@@ -395,7 +399,7 @@ namespace FlareAI.Flare.UI
                 box.KeyDown += (s, e) => { if (e.Control && e.KeyCode == Keys.Return && ok.Enabled) { e.Handled = e.SuppressKeyPress = true; ok.PerformClick(); } };
                 load.Click += (s, e) =>
                 {
-                    using (var dlg = new OpenFileDialog { Multiselect = true, Filter = "Documents|*.docx;*.xlsx;*.pptx;*.odt;*.rtf;*.txt;*.md;*.htm;*.html;*.pdf|All files|*.*" })
+                    using (var dlg = new OpenFileDialog { Multiselect = true, Filter = "Documents|*.docx;*.xlsx;*.csv;*.pptx;*.odt;*.rtf;*.txt;*.md;*.htm;*.html;*.pdf|All files|*.*" })
                     {
                         if (dlg.ShowDialog(form) != DialogResult.OK) return;
                         var problems = new System.Collections.Generic.List<string>();
@@ -403,6 +407,12 @@ namespace FlareAI.Flare.UI
                         {
                             try
                             {
+                                var rules = RulesFile.TryRead(file);
+                                if (rules != null)
+                                {
+                                    files.Add(new NoteSource { Name = Path.GetFileName(file), Rules = rules });
+                                    continue;
+                                }
                                 var pdf = NoteText.ReadPdf(file);
                                 if (pdf != null)
                                 {

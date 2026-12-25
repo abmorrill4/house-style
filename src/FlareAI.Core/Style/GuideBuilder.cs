@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using Newtonsoft.Json.Linq;
 
@@ -45,6 +46,8 @@ namespace FlareAI.Core.Style
         public string Text { get; set; }
         public string Bad { get; set; }
         public string Good { get; set; }
+        /// <summary>"word", "term", "pattern" or "guideline" for a rule from a rules file; else null.</summary>
+        public string Form { get; set; }
         /// <summary>Where a notes-extracted rule came from (quoted from the notes).</summary>
         public string Quote { get; set; }
         /// <summary>The file name, or "Pasted text", of the notes the rule was extracted from.</summary>
@@ -61,6 +64,8 @@ namespace FlareAI.Core.Style
         public static bool SameRule(RuleCandidate a, RuleCandidate b)
         {
             if (a == null || b == null) return false;
+            if (a.Form == "pattern" || b.Form == "pattern")
+                return a.Form == b.Form && a.Avoid == b.Avoid;
             if (a.IsRow || b.IsRow)
                 return a.IsRow && b.IsRow && Words(a.Avoid).SetEquals(Words(b.Avoid));
             var ta = Words(a.Title); var tb = Words(b.Title);
@@ -278,17 +283,25 @@ namespace FlareAI.Core.Style
         public static int Write(string topicPath, IList<RuleCandidate> accepted, string title)
         {
             GuideCopy.RefuseWrite(topicPath);
+            // A pattern can also arrive in a request from a shared folder, so it is checked again before anything is written.
+            foreach (var c in accepted.Where(c => c.Form == "pattern"))
+            {
+                var wrong = RulesFile.PatternProblem(c.Avoid);
+                if (wrong != null) throw new InvalidOperationException(wrong);
+            }
             var doc = new XmlDocument { PreserveWhitespace = false };
             if (File.Exists(topicPath)) FlareAI.Core.Editing.SafeXml.Load(doc, topicPath);
             else FlareAI.Core.Editing.SafeXml.LoadXml(doc, "<?xml version=\"1.0\" encoding=\"utf-8\"?><html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><head><title>" +
                              Esc(title) + "</title></head><body><h1>" + Esc(title) + "</h1></body></html>");
             var body = (XmlElement)doc.SelectSingleNode("//*[local-name()='body']");
             var ns = body.NamespaceURI;
-            XmlElement table = null, list = null;
+            XmlElement table = null, patterns = null, list = null;
             foreach (XmlElement t in body.SelectNodes(".//*[local-name()='table']"))
             {
                 var head = t.SelectSingleNode(".//*[local-name()='tr']");
-                if (head != null && head.InnerText.Replace(" ", "").StartsWith("AvoidUse", StringComparison.OrdinalIgnoreCase)) { table = t; break; }
+                var heads = head == null ? "" : Regex.Replace(head.InnerText, @"\s", "");
+                if (table == null && heads.StartsWith("AvoidUse", StringComparison.OrdinalIgnoreCase)) table = t;
+                if (patterns == null && heads.StartsWith("PatternUse", StringComparison.OrdinalIgnoreCase)) patterns = t;
             }
             foreach (XmlElement u in body.SelectNodes("./*[local-name()='ul']")) list = u;
 
@@ -297,18 +310,27 @@ namespace FlareAI.Core.Style
             {
                 if (c.IsRow)
                 {
-                    if (table == null)
+                    var pattern = c.Form == "pattern";
+                    var target = pattern ? patterns : table;
+                    if (target == null)
                     {
-                        body.AppendChild(El(doc, ns, "h2", "Terms"));
-                        table = El(doc, ns, "table", null);
+                        body.AppendChild(El(doc, ns, "h2", pattern ? "Patterns" : "Terms"));
+                        target = El(doc, ns, "table", null);
                         var tr = El(doc, ns, "tr", null);
-                        foreach (var h in new[] { "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
-                        table.AppendChild(tr);
-                        body.AppendChild(table);
+                        foreach (var h in new[] { pattern ? "Pattern" : "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
+                        target.AppendChild(tr);
+                        body.AppendChild(target);
+                        if (pattern) patterns = target; else table = target;
                     }
-                    var row = El(doc, ns, "tr", null);
-                    foreach (var cell in new[] { c.Avoid, c.Use, c.Severity, c.Why, c.Example }) row.AppendChild(El(doc, ns, "td", cell ?? ""));
-                    table.AppendChild(row);
+                    foreach (var avoid in c.Form == "term" ? TermRows(c.Avoid, c.Use) : new List<string> { c.Avoid })
+                    {
+                        var row = El(doc, ns, "tr", null);
+                        // A term written as two rows has one example: the row it doesn't break gets its own first word.
+                        var example = c.Form == "term" && !string.IsNullOrEmpty(c.Example) && !avoid.Split(',').Any(w => c.Example.IndexOf(w.Trim(), StringComparison.Ordinal) >= 0)
+                            ? avoid.Split(',')[0].Trim() : c.Example;
+                        foreach (var cell in new[] { avoid, c.Use, c.Severity, c.Why, example }) row.AppendChild(El(doc, ns, "td", cell ?? ""));
+                        target.AppendChild(row);
+                    }
                 }
                 else
                 {
@@ -334,6 +356,20 @@ namespace FlareAI.Core.Style
             var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
             using (var w = XmlWriter.Create(topicPath, settings)) doc.Save(w);
             return added;
+        }
+
+        /// <summary>
+        /// A row matches in any capitals unless one of its words has a capital. So the spellings that differ only in
+        /// capitals get a row of their own, and the others keep matching at the start of a sentence.
+        /// </summary>
+        private static List<string> TermRows(string avoid, string use)
+        {
+            var words = (avoid ?? "").Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
+            var capitals = words.Where(w => string.Equals(w, use, StringComparison.OrdinalIgnoreCase)).ToList();
+            var others = words.Except(capitals).ToList();
+            // With no capital the row would match the term itself and never fire.
+            if (capitals.Count > 0 && !capitals.Any(w => w.Any(char.IsUpper))) capitals.Add(char.ToUpperInvariant(capitals[0][0]) + capitals[0].Substring(1));
+            return new[] { others, capitals }.Where(g => g.Count > 0).Select(g => string.Join(", ", g.ToArray())).ToList();
         }
 
         private static XmlElement El(XmlDocument doc, string ns, string name, string text)
