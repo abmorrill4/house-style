@@ -65,6 +65,8 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
   window is read and can be changed, and half-typed XML makes the check use the saved file.
 - `MainRootEditor.Open` on a file that is in the Internal Text Editor opens a second copy of it in the XML Editor,
   without the unsaved text. So Go To and Change look for that case before they open anything.
+- Seen on HSFACTORY (2026-12-25): a block inserted through `IDocument` while the Text Editor held unsaved typing
+  replaced that typing. A block write to a file open as text loses the writer's work, so refuse it too.
 - The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
 
 ## IDocument
