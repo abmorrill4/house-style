@@ -27,9 +27,10 @@ Wait-Until { -not (Window "*Add Rule") } 30 "Add Rule to close" | Out-Null
 $text = Get-Content $topic -Raw
 Assert-E2E ($text -like "*<td>the</td>*" -and $text -like "*<td>Open a menu.</td>*") "the guide topic has the new row"
 
+Send-E2E open (Join-Path $run.Project "Content\billpay\troubleshoot.htm") | Out-Null
 Invoke-Ribbon "Lint Topic"
 Wait-PaneDone | Out-Null
-Send-E2E rowMenu "Add to Style Guide" -NoWait
+Send-E2E rowMenu "Add to Style Guide" -Extra @{ index = 1 } -NoWait
 $d = Wait-Until { Window "*Add Rule" } 30 "Add to Style Guide to open the window"
 Save-E2EScreenshot "add-rule-2-from-issue"
 $bad = @($d.boxes | Where-Object { $_.name -eq "Bad example" })[0].text

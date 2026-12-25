@@ -48,7 +48,7 @@ namespace FlareAI.Flare.UI
             AutoScaleMode = AutoScaleMode.Font;
             var scale = DeviceDpi / 96f;
             var area = Screen.PrimaryScreen.WorkingArea;
-            ClientSize = new Size(Math.Min((int)(520 * scale), area.Width - 40), Math.Min((int)(640 * scale), area.Height - 60));
+            ClientSize = new Size(Math.Min((int)(520 * scale), area.Width - 40), Math.Min((int)(820 * scale), area.Height - 60));
             MinimumSize = new Size((int)(400 * scale), (int)(360 * scale));
 
             _grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(10, 8, 10, 0), AutoScroll = true };
@@ -90,11 +90,17 @@ namespace FlareAI.Flare.UI
             _everywhere.Checked = !_tagged.Checked;
             _tags.Visible = _tagged.Checked;
 
+            Add(new Panel { Size = Size.Empty, Margin = new Padding(0) });   // the last row takes the spare height, so no field stretches
             _found = Box("", true);
-            _found.ReadOnly = true; _found.BackColor = SystemColors.Window; _found.Height = (int)(110 * scale); _found.WordWrap = true;
-            Labelled("Preview", _found, null);
+            _found.ReadOnly = true; _found.BackColor = SystemColors.Window; _found.Height = (int)(96 * scale); _found.WordWrap = true;
+            A11y.Name(_found, "Preview");
             _stop = new Button { Text = "Stop", AutoSize = true, Visible = false };
-            Add(_stop);
+            // The preview stays in view below the fields, which scroll when the window is too short for them.
+            var seen = new TableLayoutPanel { Dock = DockStyle.Bottom, ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 0, 10, 0) };
+            seen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            seen.Controls.Add(new Label { Text = "Preview", AutoSize = true, Margin = new Padding(3, 4, 3, 0) });
+            seen.Controls.Add(_found);
+            seen.Controls.Add(_stop);
 
             var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
             var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
@@ -102,7 +108,8 @@ namespace FlareAI.Flare.UI
             _ok.Click += (s, e) => Save();
             bar.Controls.AddRange(new Control[] { cancel, _ok });
             _ok.TabIndex = 0; cancel.TabIndex = 1;
-            Controls.Add(_grid); Controls.Add(bar);
+            Controls.Add(_grid); Controls.Add(seen); Controls.Add(bar);
+            _grid.TabIndex = 0; seen.TabIndex = 1; bar.TabIndex = 2;
             _grid.BringToFront();
             AcceptButton = _ok; CancelButton = cancel;
             A11y.Name(bar, "Dialog buttons");
