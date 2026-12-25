@@ -52,7 +52,11 @@ Without a team feedback folder, decisions stay on each writer's computer, and wr
 
 ## Keep the guide in source control instead
 
-If your team uses Git, keep the guide in a repository. Each writer clones it and chooses the clone in Settings. When a clone is behind, the pane says so: pull to get the latest rules. Protect the main branch so only owners can merge.
+If your team uses Git, keep the guide in a repository. Give each writer their own clone, and have them choose it in Settings, instead of several people working in one shared Git folder. That keeps everyone's copy independent. Protect the main branch so only owners can merge.
+
+House Style checks the server for a newer version of the guide when Flare starts, when you change **Settings** and when you lint. When the guide has changed, the pane says so after you lint. Pull to get the latest rules.
+
+The check needs Git on your computer and a clone whose address starts with `https`. For a private repository it uses the sign-in Git has already saved, and it never opens a sign-in window. The check doesn't use Windows sign-in, so it can't check a server that accepts only Windows sign-in. When it can't check, the line about your team guide in the pane says why. For example, it says **you aren't signed in to Git** until you pull the guide once and sign in.
 
 ## Limits
 
