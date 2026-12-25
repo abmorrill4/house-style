@@ -40,7 +40,8 @@ namespace FlareAI.FixtureGen
         public static List<XmlNode> Body(string xhtml)
         {
             var doc = new XmlDocument { PreserveWhitespace = true };
-            doc.LoadXml("<html xmlns:MadCap=\"" + MadCapNs + "\"><body>" + xhtml + "</body></html>");
+            // One tracked deletion is always on record, so a case can mark an element MadCap:changes="removed".
+            doc.LoadXml("<html xmlns:MadCap=\"" + MadCapNs + "\"><head><MadCap:changeData><MadCap:RemoveChange MadCap:id=\"removed\" /></MadCap:changeData></head><body>" + xhtml + "</body></html>");
             return doc.DocumentElement["body"].ChildNodes.Cast<XmlNode>().Where(n => n.NodeType == XmlNodeType.Element).ToList();
         }
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-written cases for the structure checks (src/FlareAI.Core/Style/StructureCheck.cs). Each snippet is body XHTML. bad: StructureCheck must report the rule. good: it must report nothing at all. Copied to tests/fixtures/rules/structure by FlareAI.FixtureGen.",
+  "_note": "Hand-written cases for the structure checks (src/FlareAI.Core/Style/StructureCheck.cs). Each snippet is body XHTML. bad: StructureCheck must report the rule. good: it must report nothing at all. MadCap:changes=\"removed\" marks a pending tracked deletion. Copied to tests/fixtures/rules/structure by FlareAI.FixtureGen.",
   "rules": [
     {
       "rule": "Structure.AltText",
@@ -10,13 +10,17 @@
         { "context": "table-cell", "xhtml": "<table><tr><th>Icon</th></tr><tr><td><img src=\"a.png\" /></td></tr></table>" },
         { "context": "link", "xhtml": "<p><a href=\"x.htm\"><img src=\"x.png\" /></a> Open the page.</p>" },
         { "context": "note", "xhtml": "<p class=\"note\">Tip: use the toolbar <img src=\"bar.png\" /></p>" },
-        { "context": "empty-alt", "xhtml": "<p>Choose the option. <img src=\"o.png\" alt=\"\" /></p>" }
+        { "context": "empty-alt", "xhtml": "<p>Choose the option. <img src=\"o.png\" alt=\"\" /></p>" },
+        { "context": "tracked-replacement", "xhtml": "<p>Open it. <img MadCap:changes=\"removed\" src=\"a.png\" alt=\"Old\" /><img src=\"b.png\" /></p>" }
       ],
       "good": [
         { "context": "paragraph", "xhtml": "<p>Open the menu.</p><p><img src=\"menu.png\" alt=\"The File menu\" /></p>" },
         { "context": "step", "xhtml": "<ol><li>Click Save. <img src=\"save.png\" alt=\"Save icon\" /></li></ol>" },
         { "context": "table-cell", "xhtml": "<table><tr><th>Icon</th></tr><tr><td><img src=\"a.png\" alt=\"Warning\" /></td></tr></table>" },
-        { "context": "decorative", "xhtml": "<p>Rule below. <img src=\"line.png\" role=\"presentation\" /></p>" }
+        { "context": "decorative", "xhtml": "<p>Rule below. <img src=\"line.png\" role=\"presentation\" /></p>" },
+        { "context": "tracked-deletion", "xhtml": "<p>Open the menu. <img MadCap:changes=\"removed\" src=\"menu.png\" /></p>" },
+        { "context": "tracked-deletion-wrapped", "xhtml": "<p>Open the menu. <MadCap:change MadCap:changes=\"removed\"><img src=\"menu.png\" /></MadCap:change></p>" },
+        { "context": "tracked-deletion-block", "xhtml": "<p>Open the menu.</p><p MadCap:changes=\"removed\"><img src=\"menu.png\" /></p>" }
       ]
     },
     {
@@ -25,7 +29,8 @@
         { "context": "heading", "xhtml": "<h1>Pay bills</h1><p>Intro.</p><h1>Second title</h1><p>More.</p>" }
       ],
       "good": [
-        { "context": "heading", "xhtml": "<h1>Pay bills</h1><p>Intro.</p><h2>Details</h2><p>More.</p>" }
+        { "context": "heading", "xhtml": "<h1>Pay bills</h1><p>Intro.</p><h2>Details</h2><p>More.</p>" },
+        { "context": "tracked-deletion", "xhtml": "<h1 MadCap:changes=\"removed\">Old title</h1><h1>New title</h1><p>Text.</p>" }
       ]
     },
     {
@@ -36,18 +41,21 @@
       ],
       "good": [
         { "context": "heading", "xhtml": "<h1>Pay bills</h1><h2>One</h2><h3>Two</h3><p>Text.</p>" },
-        { "context": "heading-back-up", "xhtml": "<h1>Title</h1><h2>One</h2><h3>Two</h3><h2>Three</h2><p>Text.</p>" }
+        { "context": "heading-back-up", "xhtml": "<h1>Title</h1><h2>One</h2><h3>Two</h3><h2>Three</h2><p>Text.</p>" },
+        { "context": "tracked-deletion", "xhtml": "<h1>Title</h1><h3 MadCap:changes=\"removed\">Gone</h3><h2>One</h2><p>Text.</p>" }
       ]
     },
     {
       "rule": "Structure.TableHeader",
       "bad": [
         { "context": "table", "xhtml": "<table><tr><td>Name</td><td>Amount</td></tr><tr><td>Rent</td><td>900</td></tr></table>" },
-        { "context": "step", "xhtml": "<ol><li>Compare the options.<table><tr><td>A</td><td>B</td></tr></table></li></ol>" }
+        { "context": "step", "xhtml": "<ol><li>Compare the options.<table><tr><td>A</td><td>B</td></tr></table></li></ol>" },
+        { "context": "tracked-header-deleted", "xhtml": "<table><tr MadCap:changes=\"removed\"><th>Name</th></tr><tr><td>Rent</td></tr></table>" }
       ],
       "good": [
         { "context": "table", "xhtml": "<table><tr><th>Name</th><th>Amount</th></tr><tr><td>Rent</td><td>900</td></tr></table>" },
-        { "context": "step", "xhtml": "<ol><li>Compare the options.<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table></li></ol>" }
+        { "context": "step", "xhtml": "<ol><li>Compare the options.<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table></li></ol>" },
+        { "context": "tracked-deletion", "xhtml": "<p>Text.</p><table MadCap:changes=\"removed\"><tr><td>A</td></tr></table>" }
       ]
     },
     {
@@ -63,7 +71,9 @@
         { "context": "paragraph", "xhtml": "<p>See <a href=\"y.htm\">Payee limits</a>.</p>" },
         { "context": "step", "xhtml": "<ol><li>Review <a href=\"y.htm\">the transfer limits</a> first.</li></ol>" },
         { "context": "table-cell", "xhtml": "<table><tr><th>Topic</th></tr><tr><td><a href=\"y.htm\">Payee limits</a></td></tr></table>" },
-        { "context": "xref", "xhtml": "<p>See <MadCap:xref href=\"y.htm\">Payee limits</MadCap:xref>.</p>" }
+        { "context": "xref", "xhtml": "<p>See <MadCap:xref href=\"y.htm\">Payee limits</MadCap:xref>.</p>" },
+        { "context": "tracked-deletion", "xhtml": "<p>See <a MadCap:changes=\"removed\" href=\"x.htm\">click here</a> the guide.</p>" },
+        { "context": "tracked-link-text", "xhtml": "<p>See <a href=\"x.htm\"><MadCap:change MadCap:changes=\"removed\">here</MadCap:change>Payee limits</a>.</p>" }
       ]
     },
     {

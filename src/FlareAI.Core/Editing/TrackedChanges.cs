@@ -46,6 +46,14 @@ namespace FlareAI.Core.Editing
             return false;
         }
 
+        /// <summary>True when the node, or anything it sits in, is a pending deletion.</summary>
+        public static bool IsGone(XmlNode n, HashSet<string> removed)
+        {
+            for (; n != null; n = n.ParentNode)
+                if (IsDeleted(n, removed)) return true;
+            return false;
+        }
+
         public static HashSet<string> RemoveIds(XmlDocument doc)
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);

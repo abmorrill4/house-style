@@ -62,6 +62,8 @@ namespace FlareAI.Core.Style
         public List<ContextSpan> Spans = new List<ContextSpan>();
         /// <summary>The Flare condition tags ("Set.Tag") of the line and everything around it, the topic included; null when not known.</summary>
         public ICollection<string> Conditions { get; set; }
+        /// <summary>Offsets in <see cref="Text"/> where the topic has something the text leaves out (an image, an index keyword).</summary>
+        public List<int> Gaps = new List<int>();
 
         /// <summary>A line whose context isn't known beyond whether it is a heading.</summary>
         public static LintLine Plain(string text, bool heading = false)

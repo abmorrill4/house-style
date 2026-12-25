@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -16,6 +17,11 @@ namespace FlareAI.Core.Style
         public int Offset { get; set; }
         /// <summary>The inline markup this piece sits in (UI label, link text, emphasis, code placeholder).</summary>
         public TextContext Context { get; set; }
+        /// <summary>
+        /// Where the line leaves something out, so the text on each side only looks adjacent: what it is ("image",
+        /// "keyword", "comment"), in words a report can send. Null everywhere else.
+        /// </summary>
+        public string Dropped { get; set; }
     }
 
     /// <summary>What the linter sees as one paragraph: a p, li, heading, table cell, … with inline markup flattened.</summary>
@@ -35,6 +41,7 @@ namespace FlareAI.Core.Style
             var l = new LintLine { Text = Text, Known = true, Context =Context | (IsHeading ? TextContext.Heading : TextContext.None), Conditions = Conditions };
             foreach (var s in Segments)
             {
+                if (s.Dropped != null) l.Gaps.Add(s.Offset);
                 var inline = s.Context & TextContext.Inline;
                 if (inline == TextContext.None || s.Text.Length == 0) continue;
                 var last = l.Spans.Count == 0 ? null : l.Spans[l.Spans.Count - 1];
@@ -101,9 +108,10 @@ namespace FlareAI.Core.Style
                 if (line != null) Add(line, new Segment { Text = " ", Context = InlineOf(n.ParentNode) });
                 return;
             }
+            if (n.NodeType == XmlNodeType.Comment) { Drop(line, n); return; }
             if (n.NodeType != XmlNodeType.Element || TrackedChanges.IsDeleted(n, removed)) return;
             var madcap = n.NamespaceURI == BlockSelector.MadCapNs;
-            if (madcap && Opaque.Contains(n.LocalName)) return;
+            if (madcap && Opaque.Contains(n.LocalName)) { Drop(line, n); return; }
             if (TextRuns.IsLiteral(n))
             {
                 // Keeps the sentence readable for the linter ("Edit x to…") without linting the code itself.
@@ -117,7 +125,7 @@ namespace FlareAI.Core.Style
                 string value = null;
                 try { value = variableValue == null ? null : variableValue(name); } catch (Exception) { }
                 if (line == null) { line = NewLine(n.ParentNode, false); lines.Add(line); }
-                Add(line, new Segment { Variable = name, Text = value ?? "", Context = InlineOf(n.ParentNode) });
+                Add(line, new Segment { Variable = name, Text = value ?? "", Context = InlineOf(n.ParentNode), Dropped = string.IsNullOrEmpty(value) ? "variable" : null });
                 return;
             }
 
@@ -128,7 +136,9 @@ namespace FlareAI.Core.Style
             }
 
             // A new line starts at every line-level element; inline elements continue the current line.
-            if ((!madcap && LineElements.Contains(n.LocalName)) || (madcap && MadCapLines.Contains(n.LocalName)))
+            var startsLine = (!madcap && LineElements.Contains(n.LocalName)) || (madcap && MadCapLines.Contains(n.LocalName));
+            var had = line == null ? 0 : line.Segments.Count;
+            if (startsLine)
             {
                 line = NewLine(n, !madcap && IsHeadingName(n.LocalName));
                 lines.Add(line);
@@ -142,6 +152,29 @@ namespace FlareAI.Core.Style
                     line = new TextLine { IsHeading = line.IsHeading, Context = line.Context, Conditions = line.Conditions };
                     lines.Add(line);
                 }
+            }
+            // An image, a named anchor or an empty span puts nothing in the line.
+            if (!startsLine && line != null && Inline(n) && !line.Segments.Skip(had).Any(s => s.Text.Length > 0 || s.Dropped != null)) Drop(line, n);
+        }
+
+        private static void Drop(TextLine line, XmlNode at)
+        {
+            if (line != null) Add(line, new Segment { Text = "", Context = InlineOf(at.ParentNode), Dropped = KindOf(at) });
+        }
+
+        /// <summary>A fixed set of names, so a report never carries a name taken from the topic.</summary>
+        private static string KindOf(XmlNode n)
+        {
+            if (n.NodeType == XmlNodeType.Comment) return "comment";
+            switch (n.LocalName)
+            {
+                case "img": return "image";
+                case "a": return "anchor";
+                case "span": return "empty span";
+                case "keyword": case "concept": return "keyword";
+                case "annotation": return "comment";
+                case "snippetText": case "snippetBlock": return "snippet";
+                default: return "element";
             }
         }
 

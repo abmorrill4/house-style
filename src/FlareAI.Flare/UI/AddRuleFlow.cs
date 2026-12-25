@@ -16,7 +16,7 @@ namespace FlareAI.Flare.UI
     {
         /// <summary>The checker over the configured guides; set by the plugin.</summary>
         public static Func<StyleEngine> Style;
-        /// <summary>A topic of the open project, or null; set by the plugin.</summary>
+        /// <summary>The open topic, or the open project's file when no topic is open; null without either. Set by the plugin.</summary>
         public static Func<string> OpenTopic;
         /// <summary>The open topic's variable lookup, or null; set by the plugin.</summary>
         public static Func<Func<string, string>> Variables;

@@ -739,6 +739,7 @@ namespace FlareAI.Core.Style
                 var raw = line.Text ?? "";
                 var text = raw.Replace('\r', ' ').Replace('\n', ' ');
                 var breaks = raw.IndexOfAny(LineBreaks) >= 0;
+                var joins = Joins.Of(line.Gaps, text);
                 foreach (var x in active)
                 {
                     if (skipped.Contains(x.r)) continue;
@@ -755,6 +756,7 @@ namespace FlareAI.Core.Style
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
                             if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
+                            if (joins != null && !joins.Confirms(swap.Key, m)) continue;
                             if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
                             if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
@@ -793,6 +795,52 @@ namespace FlareAI.Core.Style
                 else outer.AlsoFlaggedBy(h);
             }
             return shown;
+        }
+
+        /// <summary>
+        /// The places where leaving something out of a line put the spaces on each side of it together. That thing sits
+        /// between them in the topic, so they aren't two spaces in a row, and a match there counts only when the rule
+        /// still matches with the two read as one.
+        /// </summary>
+        private sealed class Joins
+        {
+            private readonly List<int> _removed = new List<int>();   // the second space of each pair, ascending
+            private string _text;
+
+            public static Joins Of(IList<int> gaps, string text)
+            {
+                Joins j = null;
+                foreach (var g in gaps.Distinct().OrderBy(g => g))
+                {
+                    if (g <= 0 || g >= text.Length || !IsSpace(text[g - 1]) || !IsSpace(text[g])) continue;
+                    if (j == null) j = new Joins();
+                    j._removed.Add(g);
+                }
+                if (j == null) return null;
+                var one = text;
+                for (var i = j._removed.Count - 1; i >= 0; i--) one = one.Remove(j._removed[i], 1);
+                j._text = one;
+                return j;
+            }
+
+            public bool Confirms(Regex pattern, Match m)
+            {
+                if (!_removed.Any(r => r >= m.Index && r <= m.Index + m.Length)) return true;
+                var at = m.Index - _removed.Count(r => r < m.Index);
+                try
+                {
+                    var again = pattern.Match(_text, at);
+                    if (again.Success && again.Index == at) return true;
+                    // A match that starts on the space read away starts on the one before it (" \u2014" after an image).
+                    if (!_removed.Contains(m.Index)) return false;
+                    var end = m.Index + m.Length - _removed.Count(r => r < m.Index + m.Length);
+                    again = pattern.Match(_text, at - 1);
+                    return again.Success && again.Index == at - 1 && again.Index + again.Length == end;
+                }
+                catch (TimeoutException) { return false; }
+            }
+
+            private static bool IsSpace(char c) { return char.IsWhiteSpace(c) && c != TextLines.LineBreak; }
         }
 
         private static readonly char[] LineBreaks = { '\r', '\n', TextLines.LineBreak };
@@ -866,6 +914,9 @@ namespace FlareAI.Core.Style
             return ruleId != null && _owners.TryGetValue(ruleId, out n) ? n : int.MaxValue;
         }
 
+        /// <summary>The message of an issue that removes spaces, whose flagged text can also hold the letter after them.</summary>
+        internal const string ExtraSpace = "Delete the extra space.";
+
         private static LintHit Hit(LintRule r, string use, string text, int start, int end, string severity)
         {
             var match = Words(text, start, end);
@@ -899,7 +950,7 @@ namespace FlareAI.Core.Style
                     end++;
                 }
                 else replacement = "";
-                message = match.Trim().Length == 0 ? "Delete the extra space." : "Delete '" + match.Trim() + "'.";
+                message = match.Trim().Length == 0 ? ExtraSpace : "Delete '" + match.Trim() + "'.";
                 match = Words(text, start, end);
             }
             else message = "Avoid '" + match + "'.";
