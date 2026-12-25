@@ -1013,7 +1013,9 @@ namespace FlareAI.Core.Actions
             if (f.Kind == "variable")
             {
                 GoTo(f, true);
-                if (!f.IsStale && !string.IsNullOrEmpty(f.Variable) && _doc.InsertVariable(f.Variable))
+                // In a project report the issue's file isn't the document the check started from.
+                var target = f.IsStale || string.IsNullOrEmpty(f.Variable) ? null : _project ? DocOf(f, true) : _doc;
+                if (target != null && target.InsertVariable(f.Variable))
                 {
                     f.IsFixed = true; f.Written = true;
                     RecordFeedback(f, _doc.SourcePath, "accepted", null);

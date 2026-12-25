@@ -685,13 +685,24 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
+                // The open topic's project, else the project Flare has open (#526).
+                IDocumentAdapter adapter = ActiveAdapter();
                 var files = ActionRunner.ProjectFiles(adapter == null ? null : adapter.SourcePath);
-                if (adapter == null || files.Count == 0)
+                if (files.Count == 0)
                 {
-                    Notify.Info(Owner, pickFolders ? "Open a topic in the project first. Lint Folders lints the folders you pick in that project."
-                                                   : "Open a topic in the project first. Lint Project lints every topic and snippet in that project.", command.Label);
-                    return;
+                    adapter = OpenProject();
+                    if (adapter == null)
+                    {
+                        Notify.Info(Owner, pickFolders ? "Open a project first. Lint Folders lints the folders you pick in it."
+                                                       : "Open a project first. Lint Project lints every topic and snippet in it.", command.Label);
+                        return;
+                    }
+                    files = ActionRunner.ProjectFiles(adapter.SourcePath);
+                    if (files.Count == 0)
+                    {
+                        Notify.Info(Owner, "This project has no topics or snippets to lint.", command.Label);
+                        return;
+                    }
                 }
                 var root = Path.GetDirectoryName(files[0]);
                 while (root != null && Directory.GetFiles(root, "*.flprj").Length == 0) root = Path.GetDirectoryName(root);
@@ -725,6 +736,33 @@ namespace FlareAI.Flare
                 Diagnostics.Log(pickFolders ? "Lint folders" : "Lint project", ex);
                 Notify.Failed(Owner, pickFolders ? "lint the folders" : "lint the project", ex, command.Label);
             }
+        }
+
+        /// <summary>
+        /// The project Flare has open, read from its main window, or null. What Flare reported goes to diag.log (folder
+        /// and file names only).
+        /// </summary>
+        private ProjectAdapter OpenProject()
+        {
+            var main = OwnerForm as B3.AppKit.Editor;
+            if (main == null) { Diagnostics.Log("open project: Flare's main window wasn't found"); return null; }
+            var source = LocalPath("ProjectSourceUrl", () => main.ProjectSourceUrl);
+            var root = LocalPath("ProjectRootUrl", () => main.ProjectRootUrl);
+            var project = ProjectAdapter.For(source, root);
+            Diagnostics.Log("open project: " + (project == null ? "none found" : "using " + Diagnostics.Path(project.SourcePath)));
+            return project;
+        }
+
+        private static string LocalPath(string name, Func<B3.CoreKit.IUrl> read)
+        {
+            try
+            {
+                var url = read();
+                var path = url == null ? null : url.ToSystemUri().LocalPath;
+                Diagnostics.Log("open project: " + name + " = " + (path == null ? "null" : Diagnostics.Path(path.TrimEnd('\\', '/'))));
+                return path;
+            }
+            catch (Exception ex) { Diagnostics.Log("open project: " + name + " failed, " + ex.GetType().Name); return null; }
         }
 
         private void OnSettings()
@@ -1176,7 +1214,7 @@ namespace FlareAI.Flare
 
         /// <param name="projectLayer">False for style-guide topics: the guide project is already a layer.</param>
         /// <param name="lintOnly">True for work that needs no AI (Lint Project): runs without a key; AI buttons then report why.</param>
-        private ActionRunner NewRunner(FlareDocumentAdapter adapter, bool projectLayer, bool lintOnly = false)
+        private ActionRunner NewRunner(IDocumentAdapter adapter, bool projectLayer, bool lintOnly = false)
         {
             if (adapter == null) return null;
             var topicPath = adapter.SourcePath;
