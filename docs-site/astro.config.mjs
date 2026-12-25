@@ -34,7 +34,7 @@ export default defineConfig({
         { label: 'AI assists', items: [{ autogenerate: { directory: 'ai-assists' } }] },
         { label: 'Team style guide', items: [{ autogenerate: { directory: 'team-style-guide' } }] },
         { label: 'Settings and privacy', items: [{ autogenerate: { directory: 'settings-and-privacy' } }] },
-        { label: 'Troubleshoot', slug: 'troubleshooting' },
+        { label: 'Troubleshoot', items: [{ autogenerate: { directory: 'troubleshooting' } }] },
         {
           label: 'Reference',
           items: [

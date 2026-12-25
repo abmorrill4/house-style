@@ -31,3 +31,20 @@ The next time you start Flare, **What's New** lists the changes. If a download f
 To turn updates off, select **House Style > Settings**, and on the **Advanced** tab clear **Keep House Style up to date**.
 
 **Diagnostics…** in **House Style > Settings > Advanced** shows your version and when House Style last checked for updates.
+
+If an install or update goes wrong, see [Fix install and update problems](/docs/troubleshooting/install-and-updates/).
+
+## Uninstall
+
+House Style has no entry in Windows installed apps. Remove it by hand.
+
+1. Close Flare.
+2. Open **Command Prompt** as administrator. Don't use PowerShell for the next command.
+3. Run this command. For another Flare version, change the folder name.
+
+```bat
+rmdir "C:\Program Files\MadCap Software\MadCap Flare 22\Flare.app\Plugins\FlareAI"
+```
+
+4. Delete the `%LOCALAPPDATA%\HouseStyle` folder.
+5. To remove your settings, your key and your own rule changes too, delete the `%APPDATA%\FlareAI` folder.

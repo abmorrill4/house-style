@@ -39,5 +39,5 @@ Select **House Style > Lint Project**. It lints every topic and snippet and sums
 ## What next
 
 - [Lint a topic](/docs/check-your-writing/lint-a-topic/) explains every button in the issues pane.
-- [Rewrite text](/docs/ai-assists/rewrite-text/) and [Ask AI as a conversation](/docs/ai-assists/ask-ai-conversation/) use your AI key.
+- [Rewrite text](/docs/ai-assists/rewrite-text/) and [Ask AI](/docs/ai-assists/ask-ai/) use your AI key.
 - Style guide owners start with [Set up a team style guide](/docs/team-style-guide/set-up-a-team-style-guide/).

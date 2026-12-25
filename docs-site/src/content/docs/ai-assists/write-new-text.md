@@ -2,12 +2,14 @@
 title: Write new text at the cursor
 description: Have the AI write new paragraphs or lists where your cursor is, and check them before they go in.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 Use **Insert at the cursor** when you want new text, not a change to text you already have.
 
 ## Write it
+
+Writing new text needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
 1. Click in a paragraph or heading. Select no text. **Insert at the cursor** is turned off while text is selected.
 2. Select **House Style > Ask AI**, and then choose **Insert at the cursor**.

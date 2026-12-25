@@ -2,7 +2,7 @@
 title: Ask AI as a conversation
 description: Ask, refine and then apply any reply as one tracked change.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 A conversation lets you ask about your text, change your mind, and apply the reply you like.
@@ -13,6 +13,8 @@ A conversation lets you ask about your text, change your mind, and apply the rep
 
 ![A conversation with a suggested change and the Reply to apply list.](../../../assets/screenshots/ask-ai-conversation.png)
 
+
+A conversation needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
 1. Select the text you want to talk about.
 2. Select **House Style > Ask AI**, and then choose **Have a conversation**.

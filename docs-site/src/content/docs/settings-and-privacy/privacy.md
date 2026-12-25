@@ -25,6 +25,8 @@ House Style sends a report only when you choose **Send**, or by itself when **Se
 
 Once a day House Style asks GitHub for the latest release. The request carries no text, key or identifier.
 
+If your team style guide is kept in Git, House Style also asks the guide's Git server whether there is a newer version. It does this when Flare starts, when you change Settings and when you lint. It sends none of your text, and signs in with the sign-in Git has already saved.
+
 ## Videos
 
 Videos in this guide load nothing from YouTube until you select play. After you select play, the video plays in YouTube's privacy-enhanced mode, and [YouTube's privacy policy](https://policies.google.com/privacy) covers what YouTube collects.
