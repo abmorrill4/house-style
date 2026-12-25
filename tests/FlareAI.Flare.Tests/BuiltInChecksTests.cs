@@ -94,7 +94,7 @@ namespace FlareAI.Flare.Tests
                     var item = list.Items.Cast<ListViewItem>().First(structure);
                     item.Selected = true;
                     var ignore = (Button)typeof(FindingsPanel).GetField("_ignore", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(panel);
-                    Assert.True(ignore.Enabled);
+                    Pump(() => ignore.Enabled, 15000);   // the pane acts on a selection after the message loop turns, and keeps buttons off while busy
                 }
             });
         }

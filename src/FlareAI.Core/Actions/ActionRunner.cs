@@ -375,18 +375,33 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// Null normally; when the team's style guide couldn't be read, which folder and why, and that checks used Google's
-        /// guide instead (<see cref="StyleEngine.Notice"/>). Show it with the check's result.
+        /// Null normally. What the writer must know about the last check, shown with its result: that the team's style
+        /// guide couldn't be read and Google's was used (<see cref="StyleEngine.Notice"/>), or that an open file couldn't
+        /// be read and its saved copy was linted.
         /// </summary>
         public string GuideNotice
         {
             get
             {
+                string guide = null;
                 var engine = _style as StyleEngine;
-                if (engine == null) return null;
-                try { return engine.Notice(_project); }
-                catch (Exception ex) { Diagnostics.Log("guide notice", ex); return null; }
+                if (engine != null)
+                    try { guide = engine.Notice(_project); }
+                    catch (Exception ex) { Diagnostics.Log("guide notice", ex); }
+                if (_unread == null) return guide;
+                return guide == null ? _unread : guide + "  " + _unread;
             }
+        }
+
+        private string _unread;
+
+        private static string UnreadNotice(IList<string> files)
+        {
+            if (files.Count == 0) return null;
+            var names = files.Count == 1 ? files[0]
+                : files.Count == 2 ? files[0] + " and " + files[1]
+                : files[0] + ", " + files[1] + " and " + (files.Count - 2) + " more";
+            return "House Style couldn't read your unsaved changes in " + names + ", so it linted the saved " + (files.Count == 1 ? "file." : "files.");
         }
 
         /// <summary>
@@ -465,16 +480,25 @@ namespace FlareAI.Core.Actions
             var owners = new List<string>();
             var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var open = OpenTopics == null ? new Dictionary<string, string>() : OpenTopics.Read(paths);
+            var unread = new List<string>();
+            _unread = null;
             var done = 0;
             foreach (var path in paths)
             {
                 done++;
                 try
                 {
+                    XmlDocument xml = null;
                     string shown;
-                    var xml = open.TryGetValue(path, out shown)
-                        ? FlareAI.Core.Editing.SafeXml.LoadXml(shown, true)
-                        : FlareAI.Core.Editing.SafeXml.Load(path, true);
+                    var isOpen = open.TryGetValue(path, out shown);
+                    if (isOpen && shown != null)
+                        try { xml = FlareAI.Core.Editing.SafeXml.LoadXml(shown, true); }
+                        catch (XmlException ex) { Diagnostics.Log("open copy of " + Diagnostics.Path(path), ex); }   // half-typed XML
+                    if (xml == null)
+                    {
+                        xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
+                        if (isOpen) unread.Add(BatchPlan.ProjectPath(path));
+                    }
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
@@ -507,6 +531,7 @@ namespace FlareAI.Core.Actions
                 if (string.IsNullOrEmpty(f.Excerpt) || f.DocumentPath == null || !texts.TryGetValue(f.DocumentPath, out t)) continue;
                 f.SeenInBody = f.Seen = HandFixes.Count(t, f.Excerpt);   // project issues have no block: both are body counts
             }
+            _unread = UnreadNotice(unread);
             Diagnostics.Log("Project lint: " + paths.Count + " files, " + lines.Count + " lines, " + findings.Count + " findings");
             return findings;
         }
@@ -1294,6 +1319,7 @@ namespace FlareAI.Core.Actions
         /// <summary>Selects the finding's text in the editor, or its image for an image finding. False when it is no longer in the topic.</summary>
         public bool GoTo(IDocumentAdapter doc, StyleFinding f)
         {
+            if (doc.TextView != TextView.None) return false;
             if (f.ImageSrc != null)
             {
                 XmlElement img;
@@ -1311,7 +1337,8 @@ namespace FlareAI.Core.Actions
         public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
         {
             var n = 0;
-            WriteTracked(doc.SourcePath, () => n = ApplyFixesNow(doc, findings, operationName));
+            if (doc.TextView != TextView.None) return 0;   // its XML may be out of date: nothing is written, nothing goes stale
+            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName));
             return n;
         }
 

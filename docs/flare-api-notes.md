@@ -58,9 +58,12 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `Editor.SaveToMemory(url)` returns what a save would write, for all of these. It writes nothing to disk and the tab
   stays marked unsaved. `MainRootEditor.ContainedEditors` lists every open editor, floating windows included.
 - So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
-- The API can't change or select text in a Text Editor view. Go To says the text is gone and Change skips the issue,
-  leaving the typed text alone. In the Internal Text Editor both say the file couldn't be opened. Lint Project needs
-  another topic active to start from there.
+- The API can't change or select text in a Text Editor view, and writing through `IDocument` there goes into the hidden
+  XML view. So the plugin refuses Change, Change All and Go To for a file open as text (`IDocumentAdapter.TextView`).
+  Lint Project needs another topic active to start from the Internal Text Editor.
+- **Not yet verified in real Flare:** the Internal Text Editor being a `B3.CodeEditorKit.CodeEditor` in
+  `ContainedEditors` (the class is from the assemblies' metadata), `Editor.Modified` being non-zero only with unsaved
+  changes, and the refusal itself (`tests/e2e/tests/project-unsaved.ps1` checks it for the Text Editor view).
 - The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
 
 ## IDocument

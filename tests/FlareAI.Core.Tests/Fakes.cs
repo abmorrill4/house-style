@@ -27,6 +27,7 @@ namespace FlareAI.Core.Tests
         public string SourcePath { get; private set; }
         public bool IsEditableTopic { get { return BlockSelector.FindBody(Document) != null; } }
         public XmlDocument Document { get; private set; }
+        public TextView TextView { get; set; }
         public string SelectionText { get; set; }
         public IList<XmlNode> SelectionNodes { get; set; }
         public List<Tuple<string, IList<XmlNode>, IList<XmlNode>>> Replacements { get; private set; }

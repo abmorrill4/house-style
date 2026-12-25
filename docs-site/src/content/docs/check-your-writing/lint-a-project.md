@@ -9,6 +9,8 @@ Open any topic in the project, and then select **House Style > Lint Project**. H
 
 A topic you have open in Flare is checked as it is on your screen, including changes you haven't saved.
 
+While a topic is open in the Text Editor or the Internal Text Editor, House Style lists its issues but doesn't change it or select its text. Switch to the XML Editor, or close the Internal Text Editor and open the topic in the XML Editor. If unfinished markup keeps House Style from reading your changes, it lints the saved file and tells you which one.
+
 The top of the pane sums up the result, for example: *117 issues in 42 files. 63 can be changed automatically across 9 rules.*
 
 ## Lint only some folders

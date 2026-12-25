@@ -170,6 +170,22 @@ namespace FlareAI.Core.Actions
         /// <summary>Status when the restore could not be saved: the issue is back for now only.</summary>
         public const string SaveFailedText = "Restored for now. House Style couldn't save this, so it may be hidden again next time.";
         private const string TextChanged = "The text changed. Lint the paragraph again.";
+
+        /// <summary>Why nothing is changed in (or selected for) a file the writer has open as text.</summary>
+        private static string TextViewRefusal(TextView view, bool goTo)
+        {
+            return (view == TextView.TextEditor ? "Switch to the XML Editor" : "Close the file in the Internal Text Editor and open it in the XML Editor")
+                   + (goTo ? " to go to this text." : " to change this.");
+        }
+
+        private static string SkipReason(TextView view) { return view == TextView.TextEditor ? "open in the Text Editor" : "open in the Internal Text Editor"; }
+
+        /// <summary>How an issue's file is open, without opening it: not as text when it isn't open.</summary>
+        private TextView ViewOf(StyleFinding f)
+        {
+            var doc = f.DocumentPath == null ? _doc : OpenedDocument == null ? null : OpenedDocument(f.DocumentPath);
+            return doc == null ? TextView.None : doc.TextView;
+        }
         private const string UndoneBack = "The change was undone. The issue is back.";
 
         private void Raise(ReviewEvent e)
@@ -658,6 +674,8 @@ namespace FlareAI.Core.Actions
                 IDocumentAdapter d = null;
                 if (OpenedDocument != null) d = OpenedDocument(path);
                 else if (!_writtenIn.TryGetValue(path, out d) && checkedTopic) d = _doc;
+                // Open as text: the XML lags what the writer typed, so there is nothing to compare. The undo history stays.
+                if (d != null && d.TextView != TextView.None) { seen[path] = null; return null; }
                 dom = d == null ? (checkedTopic ? _doc.Document : null) : d.Document;
             }
             catch (Exception ex) { Diagnostics.Log("recheck: " + Diagnostics.Path(path) + " " + ex.GetType().Name); dom = null; }
@@ -996,6 +1014,7 @@ namespace FlareAI.Core.Actions
             if (f.IsFixed) return;
             var doc = DocOf(f, report);
             if (doc == null) { if (report) Status = "Could not open " + System.IO.Path.GetFileName(f.DocumentPath); return; }
+            if (doc.TextView != TextView.None) { if (report) Status = TextViewRefusal(doc.TextView, true); return; }
             var ok = false;
             try { ok = _runner.GoTo(doc, f); } catch (Exception ex) { Diagnostics.Log("GoTo", ex); }
             if (!ok && report) Status = "That text is no longer in the topic. Lint the paragraph again.";
@@ -1010,6 +1029,8 @@ namespace FlareAI.Core.Actions
             if (f != null && f.IsFixed) RecheckApplied();   // Ctrl+Z since: it may be live again
             if (f == null || f.IsFixed) return AcceptOutcome.None;
             if (f.IsStale) { Status = TextChanged; return AcceptOutcome.Stale; }
+            var view = ViewOf(f);
+            if (view != TextView.None) { Status = TextViewRefusal(view, false); return AcceptOutcome.NotApplied; }
             if (f.Kind == "variable")
             {
                 GoTo(f, true);
@@ -1313,6 +1334,7 @@ namespace FlareAI.Core.Actions
         {
             var todo = WriteAllCandidates();
             if (todo.Count == 0) return;
+            if (_doc.TextView != TextView.None) { Status = TextViewRefusal(_doc.TextView, false); return; }
             if (!_host.Confirm((Filter.IsAll ? "Make " + Plural.Of(todo.Count, "change") + " in the topic as tracked changes?" : "Make " + Plural.Of(todo.Count, "change") + " to the issues shown as tracked changes?") + "\n\n" +
                     "You can accept them on the Review tab. One Ctrl+Z undoes them all.", "Change All Issues")) return;
             var n = Apply(todo, "House Style: " + Plural.Of(todo.Count, "change"));
@@ -1358,6 +1380,7 @@ namespace FlareAI.Core.Actions
                 }
                 var doc = DocOf(group[0], true);
                 if (doc == null) { Diagnostics.Log("Apply: could not open " + path); result.AddFailed(path, group.Count, "could not open it in Flare"); return; }
+                var view = doc.TextView;
                 var n = _runner.ApplyFixes(doc, group, operation);
                 var saved = false;
                 // Project-wide: a file opened just for this is saved and closed (one tab per file crashes Flare at ~100).
@@ -1370,7 +1393,7 @@ namespace FlareAI.Core.Actions
                 if (doc != _doc) { if (saved) _writtenIn.Remove(path); else if (n > 0) _writtenIn[path] = doc; }
                 if (n > 0) { result.AddChanged(path, n, saved); Raise(ReviewEvent.Changed); }
                 var handFixed = group.FindAll(x => x.FixedByEdit).Count;
-                if (n + handFixed < group.Count) result.AddSkipped(path, group.Count - n - handFixed, "text changed");
+                if (n + handFixed < group.Count) result.AddSkipped(path, group.Count - n - handFixed, view == TextView.None ? "text changed" : SkipReason(view));
             }
             catch (Exception ex)
             {
@@ -1389,6 +1412,9 @@ namespace FlareAI.Core.Actions
                 var status = Summary() + "  " + result.Status();
                 if (!_project && result.Changed.Exists(e => !string.Equals(e.Path, _doc.SourcePath, StringComparison.OrdinalIgnoreCase)))
                     status += " The snippet stays open in its own tab, unsaved.";
+                // Files open as text: say what to do about them, not only that they're in the list.
+                foreach (var view in new[] { TextView.TextEditor, TextView.InternalTextEditor })
+                    if (result.Skipped.Exists(e => e.Reason == SkipReason(view))) status += "  " + TextViewRefusal(view, false);
                 Status = status;
                 var h = BatchReported;
                 if (h != null) h(result);
@@ -1736,6 +1762,7 @@ namespace FlareAI.Core.Actions
         {
             related = null;
             if (f.DocumentPath != null) { Status = "Open the snippet and use Rewrite there."; return null; }
+            if (_doc.TextView != TextView.None) { Status = TextViewRefusal(_doc.TextView, false); return null; }
             var block = _runner.LocateBlock(_doc, f);
             if (block == null) { Status = "That text is no longer in the topic. Click Lint Again."; return null; }
             related = _findings.FindAll(x => !x.IsFixed && x.DocumentPath == null && _runner.LocateBlock(_doc, x) == block);

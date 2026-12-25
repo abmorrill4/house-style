@@ -76,6 +76,7 @@ namespace FlareAI.Flare
                 CreateRibbon();
                 CreateToolStrip();
                 _stopped = false;
+                FlareDocumentAdapter.MainWindow = () => OwnerForm;
                 try { Editors.DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
                 try { _host.GetCompilerContext().CompileComplete += OnCompileComplete; } catch (Exception ex) { Diagnostics.Log("subscribe compile", ex); }
                 _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset);
@@ -716,7 +717,7 @@ namespace FlareAI.Flare
                     files = FolderScope.Filter(files, content, picked);
                     name = name + " - " + FolderScope.Describe(picked);
                 }
-                var panel = FindingsPanel.ForProject(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, files, name);
+                var panel = FindingsPanel.ForProject(runner, adapter, () => NewRunner(adapter, true, true), OpenForPane, files, name);
                 panel.FindOpen = FindOpenAdapter;
                 PanelHost.Show(panel, _nav.GetParentForm());
             }
@@ -1255,7 +1256,7 @@ namespace FlareAI.Flare
 
         private void ShowFindings(FlareDocumentAdapter adapter, ActionRunner runner, bool aiOnStart, bool rulesOnly, bool front = true, bool fresh = false)
         {
-            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly, FreshReview = fresh }, _nav.GetParentForm(), front);
+            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenForPane, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly, FreshReview = fresh }, _nav.GetParentForm(), front);
         }
 
         /// <summary>
@@ -1410,6 +1411,20 @@ namespace FlareAI.Flare
             }
         }
 
+        /// <summary><see cref="OpenAdapter"/> for the issues pane, which also needs to know a file is open only as text.</summary>
+        private IDocumentAdapter OpenForPane(string path) { return OpenAdapter(path) ?? TextEditorOnly(path); }
+
+        /// <summary>A stand-in for a file with no document because it is in the Internal Text Editor, else null.</summary>
+        private IDocumentAdapter TextEditorOnly(string path)
+        {
+            try
+            {
+                var view = FlareOpenTopics.ViewOf(OwnerForm, Path.GetFullPath(path));
+                return view == TextView.None ? null : new TextEditorDocument(path, view);
+            }
+            catch (Exception ex) { Diagnostics.Log("editor view of " + path, ex); return null; }
+        }
+
         /// <summary>The document at <paramref name="path"/> if it is open in Flare (a fresh adapter: its current DOM), else null. Never opens or activates it.</summary>
         private IDocumentAdapter FindOpenAdapter(string path)
         {
@@ -1419,7 +1434,7 @@ namespace FlareAI.Flare
                 if (open != null) return new FlareDocumentAdapter(open);
             }
             catch (Exception ex) { Diagnostics.Log("find open " + path, ex); }
-            return null;
+            return TextEditorOnly(path);
         }
 
         private FlareDocumentAdapter ActiveAdapter()

@@ -142,7 +142,7 @@ namespace FlareAI.TestKit.Workspace
                 var wanted = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
                 var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var d in _ws.OpenDocuments)
-                    if (wanted.Contains(d.SourcePath)) copies[d.SourcePath] = d.Document.OuterXml;
+                    if (wanted.Contains(d.SourcePath)) copies[d.SourcePath] = d.TypedText ?? d.Document.OuterXml;
                 return copies;
             }
         }

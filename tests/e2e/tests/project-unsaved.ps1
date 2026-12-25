@@ -78,5 +78,18 @@ try {
     Save-E2EScreenshot "project-unsaved-3-text-editor"
     Assert-E2E (@(WordRows "troubleshoot.htm").Count -eq 1) "Lint Project lists the word typed in the Text Editor"
     Assert-E2E ((@(Get-Content -Path $other) -join "`n") -ceq ($disk -join "`n")) "troubleshoot.htm on disk is unchanged"
+
+    # Flare's XML view hasn't got the typed text, so Go To and Change are refused and say why.
+    $rows = [object[]](Get-E2EState).pane.panel.rows
+    $i = [array]::FindIndex($rows, [Predicate[object]]{ param($r) $r.file -like "*\billpay\troubleshoot.htm" -and $r.excerpt -eq "utilize" })
+    Send-E2E rowMenu "Go To" -Extra @{ index = $i } | Out-Null
+    Wait-Until { (Get-E2EState).pane.panel.status -like "*Switch to the XML Editor to go to this text.*" } 20 "Go To to say the topic is in the Text Editor" | Out-Null
+    Send-E2E click "Change" | Out-Null
+    Wait-Until { (Get-E2EState).pane.panel.status -like "*Switch to the XML Editor to change this.*" } 20 "Change to be refused in the Text Editor" | Out-Null
+    Save-E2EScreenshot "project-unsaved-4-refused"
+    Close-Pane
+    Invoke-Ribbon "Lint Project"
+    Wait-PaneDone 300 | Out-Null
+    Assert-E2E (@(WordRows "troubleshoot.htm").Count -eq 1) "the typed word is still there, so nothing was written over it"
 }
 finally { Show-View "XML Editor" }

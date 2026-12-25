@@ -3,6 +3,17 @@ using System.Xml;
 
 namespace FlareAI.Core.Editing
 {
+    /// <summary>Where the writer has a file open as XML text, which can't be changed or selected through the plugin.</summary>
+    public enum TextView
+    {
+        /// <summary>In the XML Editor, or not open.</summary>
+        None,
+        /// <summary>The topic's Text Editor view.</summary>
+        TextEditor,
+        /// <summary>Flare's Internal Text Editor.</summary>
+        InternalTextEditor
+    }
+
     /// <summary>
     /// Everything Core needs from the host editor. The Flare implementation wraps IDocument/ISelection;
     /// tests use FakeDocumentAdapter over a fixture file. No Flare types leak through this interface.
@@ -14,6 +25,12 @@ namespace FlareAI.Core.Editing
 
         /// <summary>True when the active file is a Flare topic/snippet (XHTML with a body).</summary>
         bool IsEditableTopic { get; }
+
+        /// <summary>
+        /// Not <see cref="Editing.TextView.None"/> while the writer has the file open as text. <see cref="Document"/> may
+        /// then be out of date, so nothing is written to it or selected in it.
+        /// </summary>
+        TextView TextView { get; }
 
         /// <summary>The topic DOM. Nodes returned by SelectionNodes belong to this document.</summary>
         XmlDocument Document { get; }

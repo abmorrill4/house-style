@@ -642,6 +642,7 @@ namespace FlareAI.Flare.Tests
             public string SourcePath { get { return _inner.SourcePath; } }
             public bool IsEditableTopic { get { return _inner.IsEditableTopic; } }
             public System.Xml.XmlDocument Document { get { return _inner.Document; } }
+            public FlareAI.Core.Editing.TextView TextView { get { return _inner.TextView; } }
             public string SelectionText { get { return _inner.SelectionText; } }
             public IList<System.Xml.XmlNode> SelectionNodes { get { return _inner.SelectionNodes; } }
             public void ReplaceBlocks(string operationName, IList<System.Xml.XmlNode> oldNodes, IList<System.Xml.XmlNode> newNodes) { _inner.ReplaceBlocks(operationName, oldNodes, newNodes); }

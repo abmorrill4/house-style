@@ -23,6 +23,7 @@ namespace B3.AppKit
         public global::B3.AppKit.Editor FindActiveEditor() { throw null; }
         public bool IsSplitViewEditorActive { get { throw null; } }
         public global::B3.AppKit.Editor MainRootEditor { get { throw null; } }
+        public int Modified { get { throw null; } set { } }
         public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
         public virtual global::System.IO.MemoryStream SaveToMemory(global::B3.CoreKit.IUrl @url) { throw null; }

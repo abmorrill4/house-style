@@ -88,6 +88,19 @@ namespace FlareAI.Flare
             get { try { return _doc == null ? null : _doc.GetSourceUrl(); } catch (Exception) { return null; } }
         }
 
+        /// <summary>Flare's main window, set when the plugin starts: where the open editors are listed.</summary>
+        internal static Func<System.Windows.Forms.Control> MainWindow { get; set; }
+
+        /// <summary>Read from Flare's editors: IDocument keeps the XML from before the writer went to the Text Editor.</summary>
+        public TextView TextView
+        {
+            get
+            {
+                var view = MainWindow == null ? TextView.None : FlareOpenTopics.ViewOf(MainWindow(), SourcePath);
+                return view == TextView.None && _doc != null && _doc.CurrentEditorView == EditorView.Text ? TextView.TextEditor : view;
+            }
+        }
+
         public bool IsEditableTopic
         {
             get

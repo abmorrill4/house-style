@@ -220,7 +220,12 @@ namespace FlareAI.Flare
                 var saved = SafePath(doc);
                 var report = PanelHost.ProjectPanel;
                 if (report != null && saved != null && report.Covers(saved))
-                    try { report.RecheckSaved(saved, new FlareDocumentAdapter(doc).Document); }   // the saved document's own DOM; nothing read from disk
+                    try
+                    {
+                        // The saved document's own DOM; nothing read from disk. Saved from the Text Editor, that DOM is old.
+                        var written = new FlareDocumentAdapter(doc);
+                        if (written.TextView == FlareAI.Core.Editing.TextView.None) report.RecheckSaved(saved, written.Document);
+                    }
                     catch (Exception ex) { Diagnostics.Log("recheck saved: " + saved + " " + ex.GetType().Name); }
                 var settings = PluginSettings.Load();
                 if (!settings.CheckOnSave) return;
