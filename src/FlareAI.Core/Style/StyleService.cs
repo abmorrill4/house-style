@@ -77,6 +77,8 @@ namespace FlareAI.Core.Style
         public bool SharedPacks;
         /// <summary>Every word rule for the content, whatever words the text uses (to tell whether the rules changed).</summary>
         public bool AllWords;
+        /// <summary>The topic's condition tags; null when not known (then rules for chosen tags aren't filtered out).</summary>
+        public HashSet<string> Tags;
         public static GuideScope Of(IEnumerable<string> content, string text = "") { return new GuideScope { Content = new HashSet<string>(content ?? new string[0]), Text = text ?? "" }; }
     }
 
@@ -102,6 +104,12 @@ namespace FlareAI.Core.Style
         public List<string> Applies = new List<string>();
         /// <summary>Product condition tags: the rule applies only to these products (empty = every product).</summary>
         public List<string> Products = new List<string>();
+        /// <summary>Topic condition tags ("Set.Tag"): the rule applies only to topics with one of them (empty = all topics).</summary>
+        public List<string> Topics = new List<string>();
+        /// <summary>The reason written with the rule, or null.</summary>
+        public string Why { get; set; }
+        /// <summary>The level written with a rule bullet (class="level-…"), or null: the AI reviewer chooses.</summary>
+        public string Level { get; set; }
         /// <summary>True when the rule's id comes from its permanent key (id="rule-…" on its bullet or row), not its position.</summary>
         public bool HasKey { get; set; }
         /// <summary>The bullet or table row the rule is written in, and its position in the topic (for assigning keys).</summary>
@@ -113,6 +121,9 @@ namespace FlareAI.Core.Style
         public bool UsesRoles { get; set; }
         /// <summary>Words or phrases the rule is about (a Term/Rule table row): it applies only when the text uses one.</summary>
         public List<string> Triggers = new List<string>();
+
+        /// <summary>The rule's text, saying which tagged topics it is limited to.</summary>
+        public string MarkedText { get { return Text + GuideLayer.TopicNote(Topics); } }
 
         /// <summary>True when the text uses one of the rule's terms (whole words; case-sensitive for terms with capitals after the first letter).</summary>
         public bool TriggeredBy(string text)

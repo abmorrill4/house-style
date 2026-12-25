@@ -474,7 +474,7 @@ namespace FlareAI.Core.Style
             var always = scope.Always;
             Func<GuideRule, bool> applies = r => r.Applies.Count == 0 || r.Applies.Any(scope.Content.Contains) || r.Applies.Any(always.Contains);
             // Web-markup rules (hand-written HTML: entities, attributes, elements) only when the scope asks for them: Flare writes the markup.
-            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) &&
+            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) && LintScope.InTopics(r.Topics, scope.Tags) &&
                                                   (!r.Applies.Contains(ContentTags.WebMarkup) || scope.Content.Contains(ContentTags.WebMarkup));
             // Always-on: untagged rules plus the packs nearly every section needs; one block, cached for an hour.
             core = r => eligible(r) && r.Triggers.Count == 0 && (r.Applies.Count == 0 || r.Applies.Any(always.Contains));
@@ -746,6 +746,7 @@ namespace FlareAI.Core.Style
             var active = Rules.Select((r, n) => new { r, n }).Where(x => ForOurProducts(x.r.Products))
                               .Select(x => new { x.r, o = Override(x.r), scope = LintScope.For(x.r), x.n }).Where(x => x.o != "off").ToList();
             var skipped = new HashSet<LintRule>();
+            var terms = active.Where(x => x.r.IsTerm).Select(x => x.r.Use).Distinct(StringComparer.Ordinal).ToList();
             for (var i = 0; i < lines.Count; i++)
             {
                 var line = lines[i] ?? LintLine.Plain("");
@@ -767,13 +768,17 @@ namespace FlareAI.Core.Style
                             if (m.Length == 0) continue;
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
+                            if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
-                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
+                            if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
+                            if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             // "one-click" is its own word, not the "click" a row swaps.
                             if (r.Action == "replace" && EndsACompound(text, m)) continue;
                             // The "!" in "!=" is an operator, not punctuation.
                             if (StartsAnOperator(text, m)) continue;
+                            // "Ledger" inside the term "Northwind Ledger" already reads right.
+                            if (r.Action == "replace" && AlreadyRight(text, m, (swap.Key.Options & RegexOptions.IgnoreCase) != 0, terms)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             // An address or file name is typed as it really is, so its spelling isn't corrected.
@@ -889,7 +894,57 @@ namespace FlareAI.Core.Style
             return false;
         }
 
+        /// <summary>True when the words at [start, end) are part of a host name, file name, email address, slash path or hyphenated identifier.</summary>
+        private static bool InAddress(string text, int start, int end)
+        {
+            Func<char, bool> joins = c => c == '.' || c == '@';
+            if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
+            if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
+            var from = start;
+            while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            var to = end;
+            while (to < text.Length && !char.IsWhiteSpace(text[to])) to++;
+            var before = start >= 2 && (text[start - 1] == '-' || text[start - 1] == '/') && char.IsLetterOrDigit(text[start - 2]);
+            var after = end + 1 < text.Length && (text[end] == '-' || text[end] == '/') && char.IsLetterOrDigit(text[end + 1]);
+            // "src/github" and "github-actions" are identifiers: all lower case. "A Github-hosted runner" is prose.
+            if ((before || after) && !text.Substring(from, to - from).Any(char.IsUpper)) return true;
+            if (start == 0 || text[start - 1] != '/') return false;
+            return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
+        }
+
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
+
+        private readonly Dictionary<string, Regex> _rights = new Dictionary<string, Regex>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// True when the match is part of a longer text that already reads as one of <paramref name="rights"/>, the terms
+        /// as they should be written.
+        /// </summary>
+        private bool AlreadyRight(string text, Match m, bool anyCase, IEnumerable<string> rights)
+        {
+            foreach (var right in rights)
+            {
+                if (right == null || right.Length <= m.Length || GuideLayer.IsDelete(right) || GuideLayer.IsFlagOnly(right) ||
+                    right.IndexOf(m.Value, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Regex found;
+                var key = (anyCase ? "i" : "c") + right;
+                lock (_rights)
+                    if (!_rights.TryGetValue(key, out found))
+                    {
+                        var words = right.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        var pattern = string.Join(@"\s+", words.Select(Regex.Escape).ToArray());
+                        // A right form written small may start a sentence with a capital.
+                        if (!anyCase && char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
+                        found = new Regex(GuideLayer.Bounded(pattern, right),
+                                          RegexOptions.CultureInvariant | (anyCase ? RegexOptions.IgnoreCase : RegexOptions.None));
+                        _rights[key] = found;
+                    }
+                // It has to reach past the match, or it is the same words.
+                for (var at = found.Match(text); at.Success; at = at.NextMatch())
+                    if (at.Length > m.Length && at.Index <= m.Index && m.Index + m.Length <= at.Index + at.Length) return true;
+            }
+            return false;
+        }
 
         private static bool StartsAnOperator(string text, Match m)
         {

@@ -213,6 +213,19 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
+        public void AWordThatIsPartOfItsReplacement_IsATerm_SoTheReplacementPasses()
+        {
+            var r = Csv("Word,Ledger,Northwind Ledger,,");
+            Assert.Equal("term", r.Rules.Single().Form);
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Guide(ws, r.Rules);
+                Assert.DoesNotContain(Lint(style, "Open Northwind Ledger."), h => h.Match == "Ledger");
+                Assert.Contains(Lint(style, "Open Ledger."), h => h.Match == "Ledger");
+            }
+        }
+
+        [Fact]
         public void TheTeamsRow_BeatsAnUnchangedStarterRow()
         {
             using (var ws = FakeWorkspace.Empty())

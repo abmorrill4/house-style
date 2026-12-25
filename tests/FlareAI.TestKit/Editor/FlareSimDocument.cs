@@ -93,6 +93,10 @@ namespace FlareAI.TestKit.Editor
         }
 
         public XmlDocument Document { get; private set; }
+        /// <summary>Set while the writer has the file open as text. <see cref="Document"/> then keeps what the XML view had.</summary>
+        public TextView TextView { get; set; }
+        /// <summary>What the text editor holds when it differs from <see cref="Document"/>; null when it doesn't.</summary>
+        public string TypedText { get; set; }
         public string SelectionText { get; private set; }
         public IList<XmlNode> SelectionNodes { get; private set; }
 

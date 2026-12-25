@@ -64,6 +64,9 @@ Rounds 1 to 4 were four in a row with no gain, one past the planned stop. Rounds
 
 After the second climb, three runs: luna 79.7 on development and 82.6 held-out, Claude Sonnet 84.6 and 86.8.
 
+Imports were then moved onto Add Rule's rule writer. On the same replies: luna 79.7 (13.0 misfires) and 83.0 held-out,
+Sonnet 85.2 and 86.8. The effort table below was measured before the move.
+
 ## Reasoning effort, gpt-6-luna
 `--effort` sets it. One run each on the development guides, against three runs at the default.
 

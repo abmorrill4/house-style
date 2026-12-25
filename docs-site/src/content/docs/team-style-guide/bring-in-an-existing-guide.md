@@ -57,7 +57,7 @@ A rules file is an Excel workbook (.xlsx), a CSV file or a Markdown table with t
 | Guideline | Gives advice that takes judgment, with examples. | AI review |
 | Pattern | Finds text that follows a pattern. | Lint |
 
-Not every column is saved yet. A guideline keeps its sentence and its two examples, but not its level or reason. A word, term or pattern keeps its level, reason and bad example, but not its good example. Keep your file until you no longer need those.
+Each rule keeps its level, reason and examples. When a word you don't want is part of the words you do want, it becomes a Term rule, so text that already reads right isn't flagged.
 
 ## Rows that are skipped
 

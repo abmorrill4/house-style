@@ -119,6 +119,7 @@ namespace FlareAI.Bench
     internal sealed class FileDoc : IDocumentAdapter
     {
         private readonly Dictionary<string, string> _vars;
+        public TextView TextView { get { return TextView.None; } }
         public FileDoc(string path, Dictionary<string, string> vars)
         {
             SourcePath = path; _vars = vars;

@@ -46,8 +46,10 @@ namespace FlareAI.Core.Style
         public string Text { get; set; }
         public string Bad { get; set; }
         public string Good { get; set; }
-        /// <summary>"word", "term", "pattern" or "guideline" for a rule from a rules file; else null.</summary>
+        /// <summary>A <see cref="RuleForms"/> value for a rule from a rules file or the Add Rule window; else null.</summary>
         public string Form { get; set; }
+        /// <summary>Topic condition tags, comma-separated; empty means all topics.</summary>
+        public string Topics { get; set; }
         /// <summary>What the writer should know about how this rule sits against the guide, shown with its evidence.</summary>
         public string GuideNote { get; set; }
         /// <summary>Why the writer has to look before picking this rule. Such a rule is never checked for them.</summary>
@@ -349,13 +351,6 @@ namespace FlareAI.Core.Style
             return topic;
         }
 
-        /// <summary>A table cell or example line whose runs of spaces are kept when the guide is read back.</summary>
-        private static XmlElement Kept(XmlElement e)
-        {
-            if (e.InnerText.Contains("  ")) e.SetAttribute("space", "http://www.w3.org/XML/1998/namespace", "preserve");
-            return e;
-        }
-
         /// <summary>
         /// Writes accepted candidates into the guide: rows go into the Avoid/Use table and bullets into the list of the
         /// topic <paramref name="topicPath"/> (created with both when missing). Returns how many were added.
@@ -363,86 +358,42 @@ namespace FlareAI.Core.Style
         public static int Write(string topicPath, IList<RuleCandidate> accepted, string title)
         {
             GuideCopy.RefuseWrite(topicPath);
-            // A pattern can also arrive in a request from a shared folder, so it is checked again before anything is written.
-            foreach (var c in accepted.Where(c => c.Form == "pattern"))
-            {
-                var wrong = RulesFile.PatternProblem(c.Avoid);
-                if (wrong != null) throw new InvalidOperationException(wrong);
-            }
+            // Rules from a rules file or the Add Rule window keep everything they hold, so the rule writer adds them.
+            var reviewed = accepted.Where(c => c.Form != null).ToList();
+            GuideLayer.AddRulesTo(topicPath, reviewed.Select(RuleDraft.FromCandidate).ToList(), title);
+            accepted = accepted.Where(c => c.Form == null).ToList();
+            if (accepted.Count == 0) return reviewed.Count;
             var doc = new XmlDocument { PreserveWhitespace = false };
             if (File.Exists(topicPath)) FlareAI.Core.Editing.SafeXml.Load(doc, topicPath);
             else FlareAI.Core.Editing.SafeXml.LoadXml(doc, "<?xml version=\"1.0\" encoding=\"utf-8\"?><html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><head><title>" +
                              Esc(title) + "</title></head><body><h1>" + Esc(title) + "</h1></body></html>");
             var body = (XmlElement)doc.SelectSingleNode("//*[local-name()='body']");
             var ns = body.NamespaceURI;
-            XmlElement table = null, patterns = null, list = null;
+            XmlElement table = null, list = null;
             foreach (XmlElement t in body.SelectNodes(".//*[local-name()='table']"))
             {
                 var head = t.SelectSingleNode(".//*[local-name()='tr']");
-                var heads = head == null ? "" : Regex.Replace(head.InnerText, @"\s", "");
-                if (table == null && heads.StartsWith("AvoidUse", StringComparison.OrdinalIgnoreCase)) table = t;
-                if (patterns == null && heads.StartsWith("PatternUse", StringComparison.OrdinalIgnoreCase)) patterns = t;
+                if (head != null && head.InnerText.Replace(" ", "").StartsWith("AvoidUse", StringComparison.OrdinalIgnoreCase)) { table = t; break; }
             }
             foreach (XmlElement u in body.SelectNodes("./*[local-name()='ul']")) list = u;
-
-            // The correct spellings of terms, from this import and from earlier ones. No imported row may flag them.
-            var terms = accepted.Where(c => c.Form == "term").Select(c => (c.Use ?? "").Trim()).ToList();
-            if (table != null)
-                terms.AddRange(table.SelectNodes(".//*[local-name()='tr']/*[local-name()='td'][2]").Cast<XmlNode>().Select(td => td.InnerText.Trim()));
-            terms = terms.Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToList();
 
             var added = 0;
             foreach (var c in accepted)
             {
                 if (c.IsRow)
                 {
-                    // (is it a pattern row, what it looks for)
-                    var rows = new List<KeyValuePair<bool, string>>();
-                    if (c.Form == "pattern") rows.Add(new KeyValuePair<bool, string>(true, RulesFile.KeepSpaces(c.Avoid)));
-                    else
+                    if (table == null)
                     {
-                        var plain = c.Avoid;
-                        if (c.Form != null)
-                        {
-                            // A wrong form inside a right one ("Ledger" in "Northwind Ledger", its own or another row's)
-                            // becomes a pattern that passes over the right one.
-                            var words = (c.Avoid ?? "").Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
-                            var inside = words.Select(w => new { w, p = OutsideOf(w, new[] { c.Use }.Concat(terms)) }).Where(x => x.p != null).ToList();
-                            rows.AddRange(inside.Select(x => new KeyValuePair<bool, string>(true, x.p)));
-                            plain = string.Join(", ", words.Except(inside.Select(x => x.w)).ToArray());
-                        }
-                        if (!string.IsNullOrEmpty(plain))
-                            rows.AddRange((c.Form == "term" ? TermRows(plain, c.Use) : new List<string> { plain }).Select(a => new KeyValuePair<bool, string>(false, a)));
-                        var capitals = c.Form == "term" ? OtherCapitals(c.Use) : null;
-                        if (capitals != null) rows.Add(new KeyValuePair<bool, string>(true, capitals));
+                        body.AppendChild(El(doc, ns, "h2", "Terms"));
+                        table = El(doc, ns, "table", null);
+                        var tr = El(doc, ns, "tr", null);
+                        foreach (var h in new[] { "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
+                        table.AppendChild(tr);
+                        body.AppendChild(table);
                     }
-                    foreach (var entry in rows)
-                    {
-                        var pattern = entry.Key;
-                        var avoid = entry.Value;
-                        var target = pattern ? patterns : table;
-                        if (target == null)
-                        {
-                            body.AppendChild(El(doc, ns, "h2", pattern ? "Patterns" : "Terms"));
-                            target = El(doc, ns, "table", null);
-                            var tr = El(doc, ns, "tr", null);
-                            foreach (var h in new[] { pattern ? "Pattern" : "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
-                            target.AppendChild(tr);
-                            body.AppendChild(target);
-                            if (pattern) patterns = target; else table = target;
-                        }
-                        var row = El(doc, ns, "tr", null);
-                        // One example for several rows: a row it doesn't break gets its own first word.
-                        var breaks = !pattern ? avoid.Split(',').Any(w => (c.Example ?? "").IndexOf(w.Trim(), StringComparison.Ordinal) >= 0)
-                            : c.Form == "pattern" || System.Text.RegularExpressions.Regex.IsMatch(c.Example ?? "", avoid);
-                        // The row for a name's other capitals is shown by the name in small letters.
-                        if (pattern && c.Form == "term" && avoid == OtherCapitals(c.Use)) { breaks = false; }
-                        var example = c.Form != "pattern" && c.Form != null && !string.IsNullOrEmpty(c.Example) && !breaks ? avoid.Split(',')[0].Trim() : c.Example;
-                        if (pattern && c.Form != "pattern" && !breaks) example = "";
-                        if (pattern && c.Form == "term" && avoid == OtherCapitals(c.Use)) example = (c.Use ?? "").ToLowerInvariant();
-                        foreach (var cell in new[] { avoid, c.Use, c.Severity, c.Why, example }) row.AppendChild(Kept(El(doc, ns, "td", cell ?? "")));
-                        target.AppendChild(row);
-                    }
+                    var row = El(doc, ns, "tr", null);
+                    foreach (var cell in new[] { c.Avoid, c.Use, c.Severity, c.Why, c.Example }) row.AppendChild(El(doc, ns, "td", cell ?? ""));
+                    table.AppendChild(row);
                 }
                 else
                 {
@@ -456,8 +407,8 @@ namespace FlareAI.Core.Style
                     if (!string.IsNullOrEmpty(c.Bad) || !string.IsNullOrEmpty(c.Good))
                     {
                         var sub = El(doc, ns, "ul", null);
-                        if (!string.IsNullOrEmpty(c.Bad)) sub.AppendChild(Kept(El(doc, ns, "li", "Bad: " + c.Bad)));
-                        if (!string.IsNullOrEmpty(c.Good)) sub.AppendChild(Kept(El(doc, ns, "li", "Good: " + c.Good)));
+                        if (!string.IsNullOrEmpty(c.Bad)) sub.AppendChild(El(doc, ns, "li", "Bad: " + c.Bad));
+                        if (!string.IsNullOrEmpty(c.Good)) sub.AppendChild(El(doc, ns, "li", "Good: " + c.Good));
                         li.AppendChild(sub);
                     }
                     list.AppendChild(li);
@@ -467,72 +418,7 @@ namespace FlareAI.Core.Style
             Directory.CreateDirectory(Path.GetDirectoryName(topicPath));
             var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
             using (var w = XmlWriter.Create(topicPath, settings)) doc.Save(w);
-            return added;
-        }
-
-        /// <summary>
-        /// The pattern that finds <paramref name="word"/> except where the text already reads as one of
-        /// <paramref name="rights"/>, or null when the word isn't a whole part of a longer one of them.
-        /// </summary>
-        private static string OutsideOf(string word, IEnumerable<string> rights)
-        {
-            var anyCase = !word.Any(char.IsUpper);
-            var guards = new List<string>();
-            foreach (var right in rights)
-            {
-                var use = (right ?? "").Trim();
-                if (GuideLayer.IsDelete(use) || GuideLayer.IsFlagOnly(use) || use.Length <= word.Length) continue;
-                var at = System.Text.RegularExpressions.Regex.Match(use, (anyCase ? "(?i)" : "") + Whole(word));
-                if (!at.Success) continue;
-                var before = use.Substring(0, at.Index);
-                var head = before.Length == 0 ? "" : Words(before, anyCase, true);
-                var guard = "(?!" + (head.Length == 0 ? "" : "(?<=" + head + ")") + Words(use.Substring(at.Index), anyCase, false) + @"(?!\w))";
-                if (!guards.Contains(guard)) guards.Add(guard);
-            }
-            if (guards.Count == 0) return null;
-            var pattern = (anyCase ? "(?i)" : "") + string.Join("", guards.ToArray()) + Whole(word);
-            // A guide with very many terms inside one another keeps the row's own word.
-            return pattern.Length > RulesFile.MaxPatternChars ? null : pattern;
-        }
-
-        /// <summary>
-        /// The pattern that finds a name written with any other capitals, or null. A name has a capital after its first
-        /// letter and a small letter, so an acronym such as "REST" is left alone: in other capitals it's another word.
-        /// </summary>
-        private static string OtherCapitals(string name)
-        {
-            name = (name ?? "").Trim();
-            if (!name.Skip(1).Any(char.IsUpper) || !name.Any(char.IsLower)) return null;
-            var pattern = @"(?<!\w)(?!" + System.Text.RegularExpressions.Regex.Escape(name) + @"(?!\w))(?i:" + System.Text.RegularExpressions.Regex.Escape(name) + @")(?!\w)";
-            return pattern.Length > RulesFile.MaxPatternChars ? null : pattern;
-        }
-
-        private static string Whole(string word)
-        {
-            return (char.IsLetterOrDigit(word[0]) ? @"(?<!\w)" : "") + System.Text.RegularExpressions.Regex.Escape(word) +
-                   (char.IsLetterOrDigit(word[word.Length - 1]) ? @"(?!\w)" : "");
-        }
-
-        /// <summary>The words of a use as a pattern. Its first letter may be a capital where a sentence starts.</summary>
-        private static string Words(string text, bool anyCase, bool first)
-        {
-            var p = string.Join(@"\s+", text.Split(' ').Select(System.Text.RegularExpressions.Regex.Escape).ToArray());
-            if (first && !anyCase && char.IsLower(text[0])) p = "[" + char.ToUpperInvariant(text[0]) + text[0] + "]" + p.Substring(1);
-            return p;
-        }
-
-        /// <summary>
-        /// A row matches in any capitals unless one of its words has a capital. So the spellings that differ only in
-        /// capitals get a row of their own, and the others keep matching at the start of a sentence.
-        /// </summary>
-        private static List<string> TermRows(string avoid, string use)
-        {
-            var words = (avoid ?? "").Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
-            var capitals = words.Where(w => string.Equals(w, use, StringComparison.OrdinalIgnoreCase)).ToList();
-            var others = words.Except(capitals).ToList();
-            // With no capital the row would match the term itself and never fire.
-            if (capitals.Count > 0 && !capitals.Any(w => w.Any(char.IsUpper))) capitals.Add(char.ToUpperInvariant(capitals[0][0]) + capitals[0].Substring(1));
-            return new[] { others, capitals }.Where(g => g.Count > 0).Select(g => string.Join(", ", g.ToArray())).ToList();
+            return added + reviewed.Count;
         }
 
         private static XmlElement El(XmlDocument doc, string ns, string name, string text)

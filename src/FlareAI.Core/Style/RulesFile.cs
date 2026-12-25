@@ -411,6 +411,9 @@ namespace FlareAI.Core.Style
                 var fits = header.Delimiter == null || row.Cells.Skip(header.Width).All(x => x.Trim().Length == 0) || Rejoin(header, row, notes);
                 if (!fits) problem = "It has more cells than the header. Write a | inside a cell as \\|.";
                 var c = fits ? Candidate(header, row, cell, notes, out problem) : null;
+                // Whatever the rule writer would refuse is left out here, with its reason.
+                if (c != null) problem = RuleDraft.FromCandidate(c).Problem(false);
+                if (problem != null) c = null;
                 if (c == null)
                 {
                     if (problem != null) { skipped++; if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + " was skipped. " + problem); }
@@ -428,11 +431,6 @@ namespace FlareAI.Core.Style
                 result.Add(c, row.Where);
                 foreach (var note in notes) if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + ". " + note);
             }
-            // What Import Rules' writer doesn't keep yet, so nothing is dropped without a word.
-            if (result.Rules.Any(c => c.Form == "guideline" && (c.Why.Length > 0 || c.Severity != Severity.Warning)))
-                result.Notes.Add("A guideline's level and reason aren't saved yet.");
-            if (result.Rules.Any(c => c.Form != "guideline" && c.Good != null))
-                result.Notes.Add("A good example on a Word, Term or Pattern row isn't saved yet.");
             if (examples > 0) result.Notes.Add(Plural.Of(examples, "template example row") + (examples == 1 ? " was" : " were") + " skipped.");
             if (result.Notes.Count >= MaxNotes && skipped > MaxNotes) result.Notes.Add("Only the first " + MaxNotes + " problems are listed. " + skipped + " rows were skipped in all.");
             if (table.Capped) result.Notes.Add("Only the first " + MaxRules + " rules were read. Split the file to add the rest.");
@@ -579,6 +577,13 @@ namespace FlareAI.Core.Style
             }
 
             if (guideline.Length > 0) notes.Add("Only a guideline uses the Guideline column, so it was left out.");
+            // Only a term rule passes over text that already reads right, so "Ledger" for "Northwind Ledger" is one.
+            if (form == "word" && !GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && write.Length <= MaxWordChars &&
+                write.IndexOfAny(new[] { ',', ';' }) < 0 && SplitWords(avoid).Any(w => IsPartOf(Unquote(w), write)))
+            {
+                form = c.Form = "term";
+                notes.Add("Don't write is part of Write instead, so it's a Term rule and text that already reads right isn't flagged.");
+            }
             if (write.Length > MaxWordsChars) { problem = "Write instead is longer than " + MaxWordsChars + " characters."; return null; }
             c.Use = write;
             c.Example = bad;
@@ -587,16 +592,16 @@ namespace FlareAI.Core.Style
             if (form == "pattern")
             {
                 // Some models write every backslash twice, and then the pattern looks for backslashes.
-                if (bad.Length > 0 && avoid.Contains(@"\\") && (PatternProblem(avoid) != null || !Matches(avoid, bad)))
+                if (bad.Length > 0 && avoid.Contains(@"\\") && (RuleDraft.PatternProblem(KeepSpaces(avoid)) != null || !Matches(avoid, bad)))
                 {
                     var halved = avoid.Replace(@"\\", @"\");
-                    if (PatternProblem(halved) == null && Matches(halved, bad))
+                    if (RuleDraft.PatternProblem(KeepSpaces(halved)) == null && Matches(halved, bad))
                     {
                         avoid = halved;
                         notes.Add("The pattern had doubled backslashes, so each pair was read as one.");
                     }
                 }
-                problem = PatternProblem(avoid);
+                problem = RuleDraft.PatternProblem(KeepSpaces(avoid));
                 if (problem != null) return null;
                 if (avoid != avoid.Trim()) notes.Add("The pattern starts or ends with a space, so it matches only where that space is.");
                 c.Avoid = KeepSpaces(avoid);
@@ -641,7 +646,7 @@ namespace FlareAI.Core.Style
                 // given are the rule, and with none it's the word in other capitals.
                 var usual = NameVariants(write);
                 if (usual.Count > 0) words = words.Union(usual, StringComparer.Ordinal).Take(MaxWords).ToList();
-                else if (words.Count == 0) words = CapitalVariants(write);
+                else if (words.Count == 0) words = RuleDraft.CapitalVariants(write);
                 if (words.Count == 0) { problem = "Add the other ways people write the term to Don't write."; return null; }
                 c.Title = "Write \"" + write + "\" one way";
             }
@@ -717,6 +722,13 @@ namespace FlareAI.Core.Style
             return b.ToString();
         }
 
+        /// <summary>True when <paramref name="word"/> is whole words inside the longer <paramref name="text"/>.</summary>
+        private static bool IsPartOf(string word, string text)
+        {
+            return word.Length > 0 && word.Length < text.Length &&
+                   Regex.IsMatch(text, @"(?<!\w)" + Regex.Escape(word) + @"(?!\w)", RegexOptions.IgnoreCase);
+        }
+
         private static List<string> SplitWords(string words)
         {
             return Regex.Split(words ?? "", @"[,;]").Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
@@ -736,19 +748,6 @@ namespace FlareAI.Core.Style
         }
 
         private static string UpperFirst(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
-
-        /// <summary>
-        /// The term in other capitals that lint flags with it (as the glossary does): title case, all capitals and all
-        /// lower case, for a term with lower-case letters, leaving out a lowercase term as it starts a sentence.
-        /// </summary>
-        public static List<string> CapitalVariants(string term)
-        {
-            term = (term ?? "").Trim();
-            if (!term.Any(char.IsLower)) return new List<string>();
-            var title = Regex.Replace(term.ToLowerInvariant(), @"\b[a-z]", m => m.Value.ToUpperInvariant());
-            return new[] { title, term.ToUpperInvariant(), term.ToLowerInvariant() }.Distinct(StringComparer.Ordinal)
-                .Where(v => v != term && v.Length > 3 && !SentenceStartOf(v, term)).ToList();
-        }
 
         /// <summary>
         /// The ways a name is usually misspelled: other capitals, and its parts run together, spaced or hyphenated
@@ -772,7 +771,7 @@ namespace FlareAI.Core.Style
                 var split = Regex.Split(term, @"(?<=\p{Ll})(?=\p{Lu})");
                 if (split.Length > 1 && split.All(p => p.Length > 1)) spacings.Add(string.Join(" ", split));
             }
-            var forms = CapitalVariants(term);
+            var forms = RuleDraft.CapitalVariants(term);
             foreach (var s in spacings)
             {
                 forms.Add(s);
@@ -780,30 +779,6 @@ namespace FlareAI.Core.Style
                 forms.Add(Regex.Replace(s, @"\b\p{Ll}", m => m.Value.ToUpperInvariant()));
             }
             return forms.Distinct(StringComparer.Ordinal).Where(f => f != term && !SentenceStartOf(f, term)).ToList();
-        }
-
-        /// <summary>
-        /// Why a pattern is refused, or null: it doesn't compile, looks for markup, matches empty text or runs too long
-        /// (the limit <see cref="RegexLimit.Apply"/> sets).
-        /// </summary>
-        public static string PatternProblem(string pattern)
-        {
-            if (string.IsNullOrWhiteSpace(pattern)) return "A pattern needs the regular expression in Don't write.";
-            if (pattern.Length > MaxPatternChars) return "The pattern is longer than " + MaxPatternChars + " characters.";
-            if (pattern.Any(c => c < ' ')) return "The pattern can't hold line breaks or tabs.";
-            Regex rx;
-            try { rx = new Regex(pattern, RegexOptions.CultureInvariant); }
-            catch (ArgumentException) { return "The pattern isn't a valid regular expression."; }
-            if (LintPatterns.MatchesMarkup(pattern)) return "House Style checks the text of a topic, so the pattern can't look for markup.";
-            try
-            {
-                if (rx.IsMatch("")) return "The pattern matches empty text, so it would match everywhere.";
-                // Long runs of one kind of character are where a pattern that backtracks badly shows itself.
-                foreach (var probe in new[] { new string('a', 40) + "!", new string(' ', 40) + "!", new string('1', 40) + "!", string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" })
-                    rx.IsMatch(probe);
-            }
-            catch (TimeoutException) { return "The pattern takes too long to run. Use a simpler pattern."; }
-            return null;
         }
 
         private static bool Matches(string pattern, string text)

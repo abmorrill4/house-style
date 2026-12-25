@@ -17,14 +17,19 @@ namespace B3.AppKit
     }
     public partial class Editor : global::B3.AppKit.CustomForm, global::B3.AppKit.IResponder, global::B3.AppKit.IResponderController, global::B3.AppKit.IPaneView, global::B3.AppKit.IKeyRouter
     {
+        public global::System.Collections.Generic.IList<global::B3.AppKit.Editor> ContainedEditors { get { throw null; } }
         public global::B3.CoreKit.IUrl CurrentUrl { get { throw null; } set { } }
         public global::B3.AppKit.Editor FindActiveEditor(global::System.Func<global::B3.AppKit.Editor, bool> @predicate) { throw null; }
         public global::B3.AppKit.Editor FindActiveEditor() { throw null; }
+        public bool IsSplitViewEditorActive { get { throw null; } }
         public global::B3.AppKit.Editor MainRootEditor { get { throw null; } }
+        public int Modified { get { throw null; } set { } }
         public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
         public global::B3.CoreKit.IUrl ProjectRootUrl { get { throw null; } }
         public global::B3.CoreKit.IUrl ProjectSourceUrl { get { throw null; } }
+        public virtual global::System.IO.MemoryStream SaveToMemory(global::B3.CoreKit.IUrl @url) { throw null; }
+        public global::B3.AppKit.Editor SplitViewEditor { get { throw null; } set { } }
         protected Editor() { }
     }
     public partial interface IKeyRouter

@@ -124,13 +124,29 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
+        public void AnImportedRule_IsSavedWithItsLevelReasonAndExamples()
+        {
+            var r = RulesFile.TryReadText("Type,Don't write,Write instead,Guideline,Level,Reason,Bad example,Good example\n" +
+                                          "Word,utilize,use,,Error,Plain words.,We utilize it.,We use it.\n" +
+                                          "Guideline,,,Write in the second person.,Suggestion,It reads as help.,The user saves.,You save.\n");
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var topic = Path.Combine(ws.Root, "From-our-content.htm");
+                GuideBuilder.Write(topic, r.Rules, "From our content");
+                var text = File.ReadAllText(topic);
+                foreach (var kept in new[] { "Plain words.", "We use it.", "level-suggestion", "Why: It reads as help.", "Good: You save." })
+                    Assert.Contains(kept, text);
+            }
+        }
+
+        [Fact]
         public void ARequestWithABadPattern_WritesNothing()
         {
             using (var ws = FakeWorkspace.Empty())
             {
                 var topic = Path.Combine(ws.Root, "From-our-content.htm");
                 var bad = new RuleCandidate { Form = "pattern", Avoid = "(unclosed", Use = "" };
-                Assert.Throws<System.InvalidOperationException>(() => GuideBuilder.Write(topic, new[] { bad }, "From our content"));
+                Assert.Throws<System.ArgumentException>(() => GuideBuilder.Write(topic, new[] { bad }, "From our content"));
                 Assert.False(File.Exists(topic));
             }
         }

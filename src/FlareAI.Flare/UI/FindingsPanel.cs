@@ -8,6 +8,7 @@ using System.Xml;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
+using FlareAI.Core.Style;
 using FlareAI.Core.Settings;
 
 namespace FlareAI.Flare.UI
@@ -753,6 +754,8 @@ namespace FlareAI.Flare.UI
         private void ShowGuideLine()
         {
             var text = _runner.GuideStatus;
+            var status = Team.Current == null ? null : Team.Current.Status;
+            if (status != null && status.Note != null) text = text == null ? status.Note : text + " " + status.Note;
             _guideLine.Text = text ?? "";
             _guideLine.Visible = text != null;
         }
@@ -1353,6 +1356,12 @@ namespace FlareAI.Flare.UI
             var exFile = menu.Items.Add("Exclude File from Lint Project", null, (s, e) => Safe.Run("Exclude file", () => Exclude(false)));
             var exFolder = menu.Items.Add("Exclude Folder from Lint Project", null, (s, e) => Safe.Run("Exclude folder", () => Exclude(true)));
             menu.Items.Add(new ToolStripSeparator());
+            var addRule = menu.Items.Add("Add to Style Guide", null, (s, e) => Safe.Run("Add to Style Guide", () =>
+            {
+                var f = Current();
+                if (f != null) AddRuleFlow.Add(FindForm(), RuleDraft.FromIssue(f));
+            }));
+            addRule.AccessibleName = "Add to Style Guide";
             var report = menu.Items.Add(ReportFalsePositiveLabel, null, (s, e) => Safe.Run("Report False Positive", ReportFalsePositive));
             var exempt = menu.Items.Add(ExemptLabel, null, (s, e) => Safe.Run("Exempt", ExemptSelectedHere));
             exempt.ToolTipText = exempt.AccessibleDescription = ExemptTip;
@@ -1372,6 +1381,7 @@ namespace FlareAI.Flare.UI
                 markFixed.Enabled = !f.IsFixed;
                 open.Enabled = _session.FilePathOf(f) != null;
                 report.Enabled = !string.IsNullOrEmpty(f.Excerpt);
+                addRule.Enabled = !string.IsNullOrEmpty(f.Excerpt);
                 exempt.Visible = !f.IsExempt && _session.CanExempt(f);
                 reopen.Visible = _session.CanReopen(f);
                 unexempt.Visible = _session.CanRemoveExemption(f);
@@ -1861,6 +1871,7 @@ namespace FlareAI.Flare.UI
             _worker.DoWork += (s, e) =>
             {
                 _requestNote = _session.CheckRequests();   // outcomes of the writer's requests to the owners
+                GuideUpdates.Refresh(Team.Current);
                 var blocks = _wholeTopic ? _runner.PickAllBlocks(_doc) : _runner.PickCheckBlocks(_doc);
                 List<StyleFinding> lint;
                 try { lint = _runner.Lint(blocks); }
@@ -1949,8 +1960,6 @@ namespace FlareAI.Flare.UI
                 if (guide != null) _status.Text += "  " + guide;
                 ShowGuideLine();
                 ShowRequestNote();
-                var team = Team.Current;
-                if (team != null && team.Status != null && team.Status.Behind > 0) _status.Text += "  " + team.Status;
                 if (_list.SelectedItems.Count == 0) _session.Next();
                 UpdateExemptions();
                 UpdateIgnored();
@@ -1983,7 +1992,7 @@ namespace FlareAI.Flare.UI
         private void StartProject()
         {
             _status.Text = "Linting " + Plural.Of(_files.Count, "file") + "…";
-            _worker.DoWork += (s, e) => { _requestNote = _session.CheckRequests(); e.Result = _runner.LintFiles(_files, (done, total) => _worker.ReportProgress(done * 100 / Math.Max(1, total), done + " of " + total)); };
+            _worker.DoWork += (s, e) => { _requestNote = _session.CheckRequests(); GuideUpdates.Refresh(Team.Current); e.Result = _runner.LintFiles(_files, (done, total) => _worker.ReportProgress(done * 100 / Math.Max(1, total), done + " of " + total)); };
             _worker.ProgressChanged += (s, e) => { if (!IsDisposed) _status.Text = "Linting " + e.UserState + " files…"; };
             _worker.RunWorkerCompleted += (s, e) =>
             {
