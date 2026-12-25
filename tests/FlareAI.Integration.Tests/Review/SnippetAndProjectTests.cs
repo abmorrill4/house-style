@@ -182,6 +182,20 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        [Fact]
+        public void Story07b_AnHtmlTopicsIssue_IsListedOnce_InTheProjectCheck()
+        {
+            using (var fx = ReviewFixture.Scratch("<h1>Tools</h1><p>Always utilize the console.</p>", topic: "Content/page.html"))
+            {
+                var files = ActionRunner.ProjectFiles(fx.Doc.SourcePath);
+                Assert.Equal(new[] { fx.Doc.SourcePath }, files.ToArray());
+
+                fx.Session.Add(fx.Runner.LintFiles(files));
+
+                Assert.Single(fx.Session.Findings, f => f.RuleId == "company:plain-language/1");
+            }
+        }
+
         // ---- 8 · TEST-PLAN C3 -------------------------------------------------------------------------------------
 
         [Fact]
