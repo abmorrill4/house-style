@@ -277,7 +277,10 @@ namespace FlareAI.Core.Actions
         // ---- check style -----------------------------------------------------------------------
 
         /// <summary>Deterministic findings from docstyle, in document order. Empty when no style service is configured.</summary>
-        public List<StyleFinding> Lint(IList<XmlNode> blocks)
+        public List<StyleFinding> Lint(IList<XmlNode> blocks) { return Lint(blocks, null); }
+
+        /// <param name="at">For new text that isn't in the topic yet: where it goes, so it keeps the condition tags there.</param>
+        private List<StyleFinding> Lint(IList<XmlNode> blocks, IEnumerable<XmlNode> at)
         {
             var findings = new List<StyleFinding>();
             if (_style == null) return findings;
@@ -288,6 +291,9 @@ namespace FlareAI.Core.Actions
             // Each line carries where it sits (step, cell, note, …) and its inline spans (UI labels, links), so rules fire
             // only in their Content scope and word rules leave UI labels alone.
             var lines = TextLines.Of(blocks, VariableValue);
+            if (at != null)
+                foreach (var node in at)
+                    foreach (var line in lines) TextLines.AddConditions(node, line.Conditions);
             var inputs = lines.ConvertAll(l => l.ToLint());
             var inVariables = 0;
             foreach (var h in _style.Lint(inputs, _project))
@@ -620,8 +626,8 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true }));
+                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
+                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
             }
             return units;
         }
@@ -822,7 +828,14 @@ namespace FlareAI.Core.Actions
         /// <summary>The unit's content tags and its visible text (reads the DOM: call on the thread that owns it).</summary>
         private static GuideScope ScopeOf(IList<XmlNode> blocks)
         {
-            return GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(TextLines.InnerTextOf).ToArray()));
+            var scope = GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(TextLines.InnerTextOf).ToArray()));
+            scope.Tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var b in blocks)
+            {
+                TextLines.AddConditions(b, scope.Tags);
+                foreach (XmlNode inner in b.SelectNodes(".//*")) TextLines.AddConditions(inner, scope.Tags);   // a tagged step or cell
+            }
+            return scope;
         }
 
         private static bool Contains(XmlNode block, StyleFinding f)
@@ -1244,6 +1257,7 @@ namespace FlareAI.Core.Actions
             {
                 f.RuleId = rule.Id; f.RuleLayer = rule.Layer; f.RuleSection = rule.Section;
                 if (string.IsNullOrEmpty(f.Link)) f.Link = rule.Link;
+                if (rule.Level != null) f.Severity = rule.Level;
             }
             else f.RuleId = null; // "general", or a made-up id
         }
@@ -1428,11 +1442,11 @@ namespace FlareAI.Core.Actions
             if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
-            var left = Significant(SafeLint(proposal.ProposedBlocks, notes));
+            var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
             if (left.Count > 0)
             {
                 var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + "Also fix these, which your first version left in:\n" + Summarize(left), found, task);
-                var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes));
+                var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
                 if (leftAfter.Count < left.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
             }
             proposal.RemainingLint = left;
@@ -1550,7 +1564,7 @@ namespace FlareAI.Core.Actions
             var kind = string.IsNullOrEmpty(instruction) ? ActionKind.Rewrite : ActionKind.Ask;
             var proposal = Propose(doc, blocks, view, _prompts.BuildUser(kind, XhtmlFragment.Serialize(view), instruction, Summarize(lint)), "restructure");
             proposal.Notes = notes;
-            proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes)) : new List<StyleFinding>();
+            proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
             return proposal;
         }
 
@@ -1643,9 +1657,9 @@ namespace FlareAI.Core.Actions
             return null;
         }
 
-        private List<StyleFinding> SafeLint(IList<XmlNode> blocks, List<string> notes)
+        private List<StyleFinding> SafeLint(IList<XmlNode> blocks, List<string> notes, IEnumerable<XmlNode> at = null)
         {
-            try { return Lint(blocks); }
+            try { return Lint(blocks, at); }
             catch (Exception ex)
             {
                 Diagnostics.Log("docstyle", ex);

@@ -31,12 +31,14 @@ namespace FlareAI.Core.Style
         public bool IsHeading;
         /// <summary>Where the line sits: heading, procedure step, list item, table cell, note, ….</summary>
         public TextContext Context;
+        /// <summary>The condition tags of the line's element and everything around it, the topic included.</summary>
+        public HashSet<string> Conditions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public string Text { get { var sb = new StringBuilder(); foreach (var s in Segments) sb.Append(s.Text); return sb.ToString(); } }
 
         /// <summary>The line as lint input: its text, its line context, and the inline spans (UI labels, links, …) by offset.</summary>
         public LintLine ToLint()
         {
-            var l = new LintLine { Text = Text, Known = true, Context =Context | (IsHeading ? TextContext.Heading : TextContext.None) };
+            var l = new LintLine { Text = Text, Known = true, Context =Context | (IsHeading ? TextContext.Heading : TextContext.None), Conditions = Conditions };
             foreach (var s in Segments)
             {
                 if (s.Dropped != null) l.Gaps.Add(s.Offset);
@@ -147,7 +149,7 @@ namespace FlareAI.Core.Style
                 // A nested line element (a p inside an li) ends the outer line's flow: text after it is a new line.
                 if (line != null && c.NodeType == XmlNodeType.Element && lines.Count > 0 && lines[lines.Count - 1] != line && !Inline(c))
                 {
-                    line = new TextLine { IsHeading = line.IsHeading, Context = line.Context };
+                    line = new TextLine { IsHeading = line.IsHeading, Context = line.Context, Conditions = line.Conditions };
                     lines.Add(line);
                 }
             }
@@ -224,7 +226,17 @@ namespace FlareAI.Core.Style
 
         private static TextLine NewLine(XmlNode at, bool heading)
         {
-            return new TextLine { IsHeading = heading, Context = LineOf(at) | (heading ? TextContext.Heading : TextContext.None) };
+            var line = new TextLine { IsHeading = heading, Context = LineOf(at) | (heading ? TextContext.Heading : TextContext.None) };
+            AddConditions(at, line.Conditions);
+            return line;
+        }
+
+        /// <summary>Adds the condition tags (MadCap:conditions="Set.Tag,Set.Other") of the node and its ancestors, up to the topic's root.</summary>
+        public static void AddConditions(XmlNode at, ICollection<string> into)
+        {
+            for (var n = at; n != null && n.NodeType == XmlNodeType.Element; n = n.ParentNode)
+                foreach (var c in ((XmlElement)n).GetAttribute("conditions", BlockSelector.MadCapNs).Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (c.Trim().Length > 0) into.Add(c.Trim());
         }
 
         private static bool IsHeadingName(string name) { return name.Length == 2 && name[0] == 'h' && char.IsDigit(name[1]); }

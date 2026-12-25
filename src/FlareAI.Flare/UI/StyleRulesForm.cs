@@ -29,7 +29,7 @@ namespace FlareAI.Flare.UI
         private readonly TextBox _search, _detail;
         private readonly ComboBox _source, _state, _fix, _content;
         private readonly ListView _list;
-        private readonly Button _edit, _delete, _off, _level, _restore, _clear;
+        private readonly Button _add, _edit, _delete, _off, _level, _restore, _clear;
         private readonly Timer _typing = new Timer { Interval = 250 };
         private RuleCatalog _catalog;
         private bool _filling;
@@ -92,8 +92,9 @@ namespace FlareAI.Flare.UI
             _off = new Button { Text = "&Disable Rule…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Enabled = false };
             _delete = new Button { Text = "Dele&te Rule…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Enabled = false };
             _edit = new Button { Text = "Ed&it Rule…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Enabled = false };
-            bar.Controls.AddRange(new Control[] { close, _restore, _level, _off, _delete, _edit });
-            _edit.TabIndex = 0; _delete.TabIndex = 1; _off.TabIndex = 2; _level.TabIndex = 3; _restore.TabIndex = 4; close.TabIndex = 5;   // Tab follows the buttons left to right
+            _add = new Button { Text = "&Add Rule…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+            bar.Controls.AddRange(new Control[] { close, _restore, _level, _off, _delete, _edit, _add });
+            _add.TabIndex = 0; _edit.TabIndex = 1; _delete.TabIndex = 2; _off.TabIndex = 3; _level.TabIndex = 4; _restore.TabIndex = 5; close.TabIndex = 6;   // Tab follows the buttons left to right
 
             root.Controls.Add(_head, 0, 0);
             root.Controls.Add(filters, 0, 1);
@@ -111,6 +112,7 @@ namespace FlareAI.Flare.UI
             tips.SetToolTip(_restore, "Lint with this rule again.");
             tips.SetToolTip(_edit, "Change the wording, words or examples of this rule in your style guide.");
             tips.SetToolTip(_delete, "Remove this rule from your style guide.");
+            tips.SetToolTip(_add, "Add a rule to your style guide.");
 
             A11y.Name(_search, "Search rules", "Words from the rule, its examples, its page or its reference. Every word must match.");
             A11y.Name(_source, "Source", "Show the rules from one source: Google, Starter rules, your team's guide, your own guide or the project.");
@@ -142,6 +144,7 @@ namespace FlareAI.Flare.UI
             _restore.Click += (s, e) => Restore();
             _edit.Click += (s, e) => EditRule();
             _delete.Click += (s, e) => DeleteRule();
+            _add.Click += (s, e) => { if (AddRuleFlow.Add(this)) Reload(null, Current() == null ? null : Current().Key); };
             KeyDown += (s, e) => { if (e.Control && e.KeyCode == Keys.F) { e.SuppressKeyPress = true; _search.Focus(); _search.SelectAll(); } else if (e.KeyCode == Keys.F5) { e.SuppressKeyPress = true; Reload(null, Current() == null ? null : Current().Key); } };
             Resize += (s, e) => FitHead();
             Shown += (s, e) => { _shown = true; split.SplitterDistance = Math.Max(split.Panel1MinSize, split.Width * 3 / 5); SizeColumns(); FitHead(); Reload(null, null); _search.Focus(); };
@@ -514,6 +517,8 @@ namespace FlareAI.Flare.UI
             {
                 var layer = GuideFor(r);
                 if (layer == null) return;
+                var draft = layer.ReadRule(r.Key, r.File, r.Text);
+                if (draft != null) { EditInWindow(r, draft); return; }
                 List<KeyValuePair<string, string>> fields;
                 using (var d = new RuleEditDialog(layer.RuleFields(r.Key, r.File, r.Text)))
                 {
@@ -532,6 +537,34 @@ namespace FlareAI.Flare.UI
             catch (Exception ex) { Failed(ex, "save the rule"); }
         }
 
+        /// <summary>Edit Rule for a rule the Add Rule window writes: the same window, with the rule's answers in it.</summary>
+        private void EditInWindow(CatalogRule r, RuleDraft draft)
+        {
+            var opened = draft.Copy();   // as the guide has it, to tell whether someone else changed it meanwhile
+            // The level in effect, which a Change Level row may hold rather than the rule's own.
+            var level = r.IsTable ? r.Level ?? draft.Level : draft.Level;
+            draft.Level = level;
+            var forms = draft.Form == RuleForms.Word || draft.Form == RuleForms.Term ? new[] { RuleForms.Word, RuleForms.Term } : new[] { draft.Form };
+            using (var d = new AddRuleForm("Edit Rule", "Save", null, draft, forms, false, RulePreview.ConditionTags(_openProject), AddRuleFlow.Preview(r.Id), changed =>
+            {
+                try
+                {
+                    // Read again: the topic may have changed while the window was open.
+                    var gone = false;
+                    var file = RuleSaver.Update(_team, () => { var layer = GuideFor(r); gone = layer == null; return layer; },
+                                                r.Key, r.File, r.Text, opened, changed, level, r.IsTable && r.Change != null);
+                    if (gone) return true;
+                    if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return true; }
+                    _style.Invalidate();
+                    Diagnostics.Log("Rules: edited " + r.Key + " in " + file);
+                    Reload("Rule saved." + Team.CommitHint(_team == null ? null : _team.GuideRoot) + " It applies the next time you lint.", r.Key);
+                    return true;
+                }
+                catch (Exception ex) { Failed(ex, "save the rule"); return false; }
+            }, opened))
+                d.ShowDialog(this);
+        }
+
         /// <summary>Delete Rule: removes the rule's row or bullet from its guide topic, after asking.</summary>
         private void DeleteRule()
         {
@@ -541,9 +574,9 @@ namespace FlareAI.Flare.UI
                                       "\n\nTo stop it for now and keep it in the guide, use Disable Rule instead.", "Delete Rule")) return;
             try
             {
-                var layer = GuideFor(r);
-                if (layer == null) return;
-                var file = layer.DeleteRule(r.Key, r.File, r.Text);
+                var gone = false;
+                var file = RuleSaver.Delete(() => { var layer = GuideFor(r); gone = layer == null; return layer; }, r.Key, r.File, r.Text);
+                if (gone) return;
                 if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return; }
                 _style.Invalidate();
                 Diagnostics.Log("Rules: deleted " + r.Key + " from " + file);

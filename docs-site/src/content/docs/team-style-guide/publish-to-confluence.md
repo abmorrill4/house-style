@@ -2,7 +2,7 @@
 title: Publish the style guide to Confluence
 description: Publish your team guide to Confluence Data Center so people who do not use Flare can read it.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 This topic is for style guide owners. A PowerShell script publishes your team's guide to Confluence Data Center 10, one page per topic, so people who don't use Flare can read it. The Flare guide stays the source. Don't edit the Confluence pages: the next publish overwrites them.

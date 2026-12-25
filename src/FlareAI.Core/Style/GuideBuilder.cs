@@ -45,6 +45,10 @@ namespace FlareAI.Core.Style
         public string Text { get; set; }
         public string Bad { get; set; }
         public string Good { get; set; }
+        /// <summary>A <see cref="RuleForms"/> value once the rule has been through the Add Rule window; else null.</summary>
+        public string Form { get; set; }
+        /// <summary>Topic condition tags, comma-separated; empty means all topics.</summary>
+        public string Topics { get; set; }
         /// <summary>Where a notes-extracted rule came from (quoted from the notes).</summary>
         public string Quote { get; set; }
         /// <summary>The file name, or "Pasted text", of the notes the rule was extracted from.</summary>
@@ -278,6 +282,11 @@ namespace FlareAI.Core.Style
         public static int Write(string topicPath, IList<RuleCandidate> accepted, string title)
         {
             GuideCopy.RefuseWrite(topicPath);
+            // Rules reviewed in the Add Rule window keep everything it asked for, so the same writer adds them.
+            var reviewed = accepted.Where(c => c.Form != null).ToList();
+            foreach (var c in reviewed) GuideLayer.AddRuleTo(topicPath, RuleDraft.FromCandidate(c), title);
+            accepted = accepted.Where(c => c.Form == null).ToList();
+            if (accepted.Count == 0) return reviewed.Count;
             var doc = new XmlDocument { PreserveWhitespace = false };
             if (File.Exists(topicPath)) FlareAI.Core.Editing.SafeXml.Load(doc, topicPath);
             else FlareAI.Core.Editing.SafeXml.LoadXml(doc, "<?xml version=\"1.0\" encoding=\"utf-8\"?><html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><head><title>" +
@@ -333,7 +342,7 @@ namespace FlareAI.Core.Style
             Directory.CreateDirectory(Path.GetDirectoryName(topicPath));
             var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
             using (var w = XmlWriter.Create(topicPath, settings)) doc.Save(w);
-            return added;
+            return added + reviewed.Count;
         }
 
         private static XmlElement El(XmlDocument doc, string ns, string name, string text)

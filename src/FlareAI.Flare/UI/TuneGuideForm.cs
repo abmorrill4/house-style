@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
@@ -33,6 +34,7 @@ namespace FlareAI.Flare.UI
         private readonly ListView _list;
         private readonly RichTextBox _detail;
         private readonly Button _openRule, _decide, _withdraw;
+        private readonly Action _followRole;
         private List<Decision> _decisions = new List<Decision>();
         private Dictionary<string, GuideRule> _rules = new Dictionary<string, GuideRule>(StringComparer.OrdinalIgnoreCase);
 
@@ -94,14 +96,21 @@ namespace FlareAI.Flare.UI
             _prompts.Click += (s, e) => CustomizePrompts();
             _turnedOff.Click += (s, e) => { using (var f = new TurnedOffRulesForm(_team, _style, _project, _guideRoots, _openProject, _isDefault)) f.ShowDialog(this); };
             bar.Controls.AddRange(new Control[] { close, refresh, _openRule, _draft, _prompts, _turnedOff, rules, import, _withdraw, _decide });
-            if (Requesting) _draft.Text = "Request Rule Change…";
             var tips = new ToolTip();
             tips.SetToolTip(rules, Commands.Rules.Tooltip);
             tips.SetToolTip(import, "Ask the style guide owners to add rules from an existing document.");
             tips.SetToolTip(_turnedOff, "See every disabled or changed rule, with who changed it, when and why.");
             tips.SetToolTip(_decide, "Approve the request, or decline it with a note. The writer sees the answer the next time they lint.");
             tips.SetToolTip(_withdraw, "Take back your open request.");
-            tips.SetToolTip(_draft, Requesting ? "Ask the style guide owners to change this rule." : "Have the AI rewrite this rule from the team's decisions. You review the change before it's made.");
+            // Who the writer is comes from owners.txt, which Load reads again: the buttons follow what it says then.
+            _followRole = () =>
+            {
+                _decide.Visible = CanDecide;
+                _prompts.Enabled = IsOwner;
+                _draft.Text = Requesting ? "Request Rule Change…" : "Draft a change with AI…";
+                tips.SetToolTip(_draft, Requesting ? "Ask the style guide owners to change this rule." : "Have the AI rewrite this rule from the team's decisions. You review the change before it's made.");
+            };
+            _followRole();
             tips.SetToolTip(_prompts, "Copy the AI's instructions into the style guide so your team can adjust them.");
             Controls.Add(_list);
             Controls.Add(_detail);
@@ -142,6 +151,7 @@ namespace FlareAI.Flare.UI
             {
                 if (IsDisposed) return;
                 if (e.Error != null) { Diagnostics.Log("Tune style guide", e.Error); ErrorReporter.Background(this, "House Style couldn't read the team's decisions.", e.Error); _head.Text = "Could not read feedback: " + e.Error.Message; return; }
+                _followRole();
                 var parts = (object[])e.Result;
                 var decisions = (List<Decision>)parts[0];
                 var items = (List<TuneItem>)parts[1];
@@ -246,9 +256,11 @@ namespace FlareAI.Flare.UI
         /// <summary>What the request asks, why, and the evidence, one line each.</summary>
         private List<string> RequestDetails(GuideRequest r)
         {
-            var lines = new List<string>();
-            lines.Add("From " + (ShowNames ? r.Writer : "a writer") + " on " + (r.Created > DateTime.MinValue ? r.Created.ToLocalTime().ToString("yyyy-MM-dd") : "an earlier date") + (r.IsLegacy ? " (sent before requests were tracked)" : "") + ".");
-            lines.Add("Reason: " + (string.IsNullOrEmpty(r.Reason) ? "(none given)" : r.Reason));
+            var from = "From " + (ShowNames ? r.Writer : "a writer") + " on " + (r.Created > DateTime.MinValue ? r.Created.ToLocalTime().ToString("yyyy-MM-dd") : "an earlier date") + (r.IsLegacy ? " (sent before requests were tracked)" : "") + ".";
+            // A new rule reads as the rule first, then who asked for it.
+            if (r.Kind == RequestKinds.AddRule) return new List<string>(GuideRequests.RuleDetails(r)) { from };
+            var lines = new List<string> { from };
+            lines.Add("Reason: " + (string.IsNullOrEmpty(r.Reason) ? "(none given)" : r.Reason.Replace('\r', ' ').Replace('\n', ' ')));
             GuideRule rule;
             if (r.RuleId != null && _rules.TryGetValue(r.RuleId, out rule)) lines.Add("Rule " + rule.Id + " (" + SourceOf(rule) + " · " + rule.Section + "): " + rule.Display);
             else if (!string.IsNullOrEmpty(r.RuleText)) lines.Add("Rule: " + r.RuleText);
@@ -256,14 +268,6 @@ namespace FlareAI.Flare.UI
             if (r.Kind == RequestKinds.Wording) lines.Add("New wording asked for: " + r.Wording);
             if (r.Kind == RequestKinds.ProjectException)
                 lines.Add("For project " + (r.Project ?? "(unnamed)") + " only. The team rule stays enabled. When you approve it, the exception is written into that project the next time the writer lints.");
-            if (r.Kind == RequestKinds.AddRule && r.Candidate != null)
-            {
-                var c = r.Candidate;
-                lines.Add(c.IsRow ? "Adds a row · Avoid: " + c.Avoid + " · Use: " + (string.IsNullOrEmpty(c.Use) ? "(flag only)" : c.Use) + " · " + c.Severity + " · Why: " + c.Why
-                                  : "Adds a prose rule: " + c.Text);
-                foreach (var f in c.Forms) lines.Add("“" + f.Text + "” " + f.Count + "×");
-                foreach (var ex in c.Examples.Take(3)) lines.Add("• " + ex.Text + (string.IsNullOrEmpty(ex.File) ? "" : "  (" + ex.File + ")"));
-            }
             int acc, rej;
             Counts(r, out acc, out rej);
             if (acc + rej > 0) lines.Add("The team's decisions on this rule: " + acc + " changed, " + rej + " ignored.");
@@ -283,7 +287,19 @@ namespace FlareAI.Flare.UI
                 _detail.Clear();
                 Write(ReqTitle(r), FontStyle.Bold);
                 Write(r.Outcome + ".", FontStyle.Italic);
-                foreach (var line in RequestDetails(r)) Write(line, FontStyle.Regular);
+                if (GuideRequests.NeedsCheck(r))
+                {
+                    _decide.Enabled = false;
+                    Write("Checking the rule…", FontStyle.Regular);
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        try { GuideRequests.Check(r); }
+                        catch (Exception ex) { Diagnostics.Log("tune: check " + r.Id, ex); return; }
+                        try { BeginInvoke((Action)(() => { if (!IsDisposed && CurrentRequest() == r) ShowDetail(); })); }
+                        catch (InvalidOperationException) { }   // the window closed meanwhile
+                    });
+                }
+                else foreach (var line in RequestDetails(r)) Write(line, FontStyle.Regular);
                 _detail.Select(0, 0);
                 GuideRule cited;
                 _openRule.Enabled = r.RuleId != null && _rules.TryGetValue(r.RuleId, out cited) && !string.IsNullOrEmpty(cited.Link);
@@ -312,9 +328,9 @@ namespace FlareAI.Flare.UI
         private void DecideCurrent()
         {
             var r = CurrentRequest();
-            if (r == null || !r.IsOpen) return;
+            if (r == null || !r.IsOpen || GuideRequests.NeedsCheck(r)) return;
             string decision; RequestDecision edits;
-            using (var form = new RequestDecisionForm(r, RequestDetails(r)))
+            using (var form = new RequestDecisionForm(r, () => RequestDetails(r)))
             {
                 if (form.ShowDialog(this) != DialogResult.OK) return;
                 decision = form.Decision; edits = form.Edits;
