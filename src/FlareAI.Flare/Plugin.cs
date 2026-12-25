@@ -440,7 +440,7 @@ namespace FlareAI.Flare
             LintTopicWith(rulesOnly);
         }
 
-        /// <summary>Lint Topic's menu: the AI looks at every paragraph again. It doesn't change the remembered checks.</summary>
+        /// <summary>Lint Topic's menu: the AI looks at every section again. It doesn't change the remembered checks.</summary>
         private void OnReviewAgain()
         {
             if (!AiReady(Commands.ReviewAgain.Label)) return;

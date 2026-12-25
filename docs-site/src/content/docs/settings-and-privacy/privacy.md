@@ -15,7 +15,7 @@ Your key is encrypted for your Windows account and never written to a log.
 
 ## Saved AI reviews
 
-House Style keeps AI reviews on your computer so unchanged text is not sent again. A saved review holds the AI issues, with the words they flag and the suggested changes, and the words the style rules would replace. It does not hold the rest of your topic. To delete them, open **House Style > Settings > Advanced** and select **Clear Saved AI Reviews**.
+House Style keeps AI reviews on your computer. When you lint again, a section you haven't changed uses its saved review and isn't sent for a new one. Editing text sends its section again, and a short topic is sent whole. **Rewrite** and **Ask** send your text every time you use them. A saved review holds the AI issues, with the words they flag, the suggested changes and the reason for each issue, which can quote a few words of your topic. It also holds the words the style rules would replace. It does not hold the rest of your topic. To delete them, open **House Style > Settings > Advanced** and select **Clear Saved AI Reviews**.
 
 ## Reports
 

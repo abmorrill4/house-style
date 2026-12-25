@@ -4,7 +4,7 @@ using System.IO;
 namespace FlareAI.Core
 {
     /// <summary>
-    /// The writer's own data folder (settings, logs, dismissals, review cache, writer id). One place, so tests and
+    /// The writer's own data folders (settings, logs, dismissals, saved reviews, writer id). One place, so tests and
     /// harnesses can redirect it to a temp folder instead of the real <c>%APPDATA%\FlareAI</c>.
     /// </summary>
     public static class Paths
@@ -36,8 +36,18 @@ namespace FlareAI.Core
         public static string DiagContentLog { get { return In("diag-content.log"); } }
         public static string Feedback { get { return In("feedback.jsonl"); } }
         public static string Dismissed { get { return In("dismissed.json"); } }
-        /// <summary>The folder of saved AI reviews (<see cref="Actions.ReviewCache"/>).</summary>
-        public static string Reviews { get { return In("reviews"); } }
+        /// <summary>
+        /// The folder of saved AI reviews (<see cref="Actions.ReviewCache"/>). It holds words from topics, so it stays on this
+        /// computer (<c>%LOCALAPPDATA%\FlareAI\reviews</c>) and never roams with the profile. A redirected <see cref="Root"/>
+        /// takes it along.
+        /// </summary>
+        public static string Reviews { get { return IsRedirected ? In("reviews") : DefaultReviews; } }
+
+        /// <summary>Where saved reviews are kept when <see cref="Root"/> isn't redirected.</summary>
+        public static string DefaultReviews
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
+        }
         public static string WriterId { get { return In("writer-id.txt"); } }
     }
 }

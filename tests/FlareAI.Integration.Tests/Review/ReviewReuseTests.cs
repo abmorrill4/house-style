@@ -163,12 +163,148 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(first - 1, after.Count(f => f.Source == "ai" && f.Excerpt == "can be out of date"));
                 Assert.Equal(first, after.Count(f => f.Source == "ai" && f.Excerpt == "shows each charge"));
 
+                int reopened;
+                fx.SaveAndReopen();
+                Assert.Contains("MadCap:change", File.ReadAllText(fx.Doc.SourcePath));   // the fixes are still tracked in the saved topic
+                var read = fx.PaneCheck(Store(), out reopened);
+                Assert.Equal(0, reopened);
+                Assert.Equal(first, read.Count(f => f.Source == "ai" && f.Excerpt == "shows each charge"));
+
                 var p = Paragraph(fx, "Transfers note 1");
                 fx.Doc.AuthorEdits(() => p.FirstChild.Value += " Ask us.");
-                fx.Restart();
-                fx.PaneCheck(Store(), out edited);
+                fx.PaneCheck(Store(), out edited, fx.NewSession());
                 Assert.Equal(1, edited);
-                _out.WriteLine("first " + first + ", after two applied fixes and a restart " + fixedThen + ", after a hand edit " + edited);
+                _out.WriteLine("first " + first + ", after two applied fixes " + fixedThen + ", saved and reopened " + reopened + ", after a hand edit " + edited);
+            }
+        }
+
+        // ---- the order of the calls -------------------------------------------------------------------------------------
+
+        [Fact]
+        public void TheFirstCallFinishesBeforeTheOthersStart_WhenOnlyLaterSectionsChanged()
+        {
+            var events = new List<string>();
+            var ai = new ScriptedLlmClient().When(r => true, r =>
+            {
+                lock (events) events.Add("start");
+                Thread.Sleep(300);
+                lock (events) events.Add("end");
+                return ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r);
+            });
+            using (var fx = ReviewFixture.Scratch(LongTopic(), ai))
+            {
+                int first, changed;
+                fx.PaneCheck(Store(), out first);
+                Assert.Equal(5, first);
+                foreach (var start in new[] { "Transfers note 3", "Cards note 3", "Statements note 3" })
+                {
+                    var p = Paragraph(fx, start);
+                    fx.Doc.AuthorEdits(() => p.FirstChild.Value += " Ask us about it.");
+                }
+                events.Clear();
+                fx.PaneCheck(Store(), out changed, fx.NewSession());
+                Assert.Equal(3, changed);
+                Assert.Equal(new[] { "start", "end", "start" }, events.Take(3));
+            }
+        }
+
+        // ---- Stop during Review Again with AI ---------------------------------------------------------------------------
+
+        [Fact]
+        public void StopDuringReviewAgain_StillShowsTheSavedReviewOfEachSectionNotReached()
+        {
+            var ai = ScriptedReview.Review(Timeless);
+            using (var fx = ReviewFixture.Scratch(LongTopic(), ai))
+            {
+                int first;
+                fx.PaneCheck(Store(), out first);
+                var blocks = fx.Runner.PickCheckBlocks(fx.Doc);
+                var units = fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks));
+                var got = new List<KeyValuePair<ReviewOutcome, int>>();
+                var before = ai.Calls;
+                fx.Runner.ReviewUnits(Store(), units, true, true, () => ai.Calls > before,   // Stop, pressed during the first call
+                    (unit, raw, outcome) => { lock (got) got.Add(new KeyValuePair<ReviewOutcome, int>(outcome, raw.Count)); });
+                Assert.Equal(1, ai.Calls - before);
+                Assert.Equal(1, got.Count(g => g.Key == ReviewOutcome.Reviewed));
+                Assert.Equal(4, got.Count(g => g.Key == ReviewOutcome.Earlier && g.Value == 1));
+            }
+        }
+
+        // ---- the title and a section's heading, which other sections' prompts name --------------------------------------
+
+        private static readonly ScriptedReview.Flag TitleFlag = new ScriptedReview.Flag { Excerpt = "Account fees", Rule = "Voice", Replacement = "Fees for your account" };
+
+        private static XmlNode Heading(ReviewFixture fx, string name) { return BlockSelector.FindBody(fx.Doc.Document).ChildNodes.Cast<XmlNode>().First(n => n.LocalName == name); }
+
+        /// <summary>One section long enough to be split into several units, each but the first naming it on its "Section:" line.</summary>
+        private static string SplitSection(string heading)
+        {
+            var sb = new StringBuilder("<h1>Account fees</h1><h2>").Append(heading).Append("</h2>");
+            for (var i = 0; i < 160; i++)
+                sb.Append("<p>Limit note ").Append(i).Append(": the bank shows each charge on the statement for the month it is posted to your account, with the date.</p>");
+            return sb.ToString();
+        }
+
+        [Fact]
+        public void AFixOnTheTitle_SendsNothing_ButAHandEditOfItSendsEverySection()
+        {
+            var ai = ScriptedReview.Review(Timeless);
+            using (var fx = ReviewFixture.Scratch(LongTopic().Replace("<h1>Account fees</h1>", "<h1>Utilize account fees</h1>"), ai))
+            {
+                int units, fixedThen, edited;
+                fx.PaneCheck(Store(), out units);
+                Assert.Equal(5, units);
+                var fix = fx.Session.Findings.First(f => f.Source == "lint" && f.CanFix && f.Block == Heading(fx, "h1") && f.Excerpt.Equals("Utilize", StringComparison.OrdinalIgnoreCase));
+                fx.Session.Select(fix);
+                Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
+                fx.PaneCheck(Store(), out fixedThen, fx.NewSession());
+                Assert.Equal(0, fixedThen);
+
+                var h1 = Heading(fx, "h1");
+                fx.Doc.AuthorEdits(() => h1.LastChild.Value += " and limits");
+                fx.PaneCheck(Store(), out edited, fx.NewSession());
+                Assert.Equal(units, edited);
+                _out.WriteLine("units " + units + ": after Change on the title " + fixedThen + ", after a hand edit of it " + edited);
+            }
+        }
+
+        [Fact]
+        public void AnAiFixOnTheTitle_SendsNothing_EvenOnTheSecondLintAfterIt()
+        {
+            var ai = ScriptedReview.Review(TitleFlag);
+            using (var fx = ReviewFixture.Scratch(LongTopic(), ai))
+            {
+                int units, fixedThen, again;
+                var found = fx.PaneCheck(Store(), out units);
+                fx.Session.Select(found.First(f => f.Source == "ai" && f.Replacement != null));
+                Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
+                fx.PaneCheck(Store(), out fixedThen, fx.NewSession());
+                Assert.Equal(0, fixedThen);
+                fx.PaneCheck(Store(), out again, fx.NewSession());
+                Assert.Equal(0, again);
+            }
+        }
+
+        [Fact]
+        public void AFixOnASplitSectionsHeading_SendsNothing_ButAHandEditOfItSendsItsUnits()
+        {
+            var ai = ScriptedReview.Review(Timeless);
+            using (var fx = ReviewFixture.Scratch(SplitSection("Utilize limits"), ai))
+            {
+                int units, fixedThen, edited;
+                fx.PaneCheck(Store(), out units);
+                Assert.True(units >= 3, "units: " + units);
+                var fix = fx.Session.Findings.First(f => f.Source == "lint" && f.CanFix && f.Block == Heading(fx, "h2") && f.Excerpt.Equals("Utilize", StringComparison.OrdinalIgnoreCase));
+                fx.Session.Select(fix);
+                Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
+                fx.PaneCheck(Store(), out fixedThen, fx.NewSession());
+                Assert.Equal(0, fixedThen);
+
+                var h2 = Heading(fx, "h2");
+                fx.Doc.AuthorEdits(() => h2.LastChild.Value += " for cards");
+                fx.PaneCheck(Store(), out edited, fx.NewSession());
+                Assert.Equal(units, edited);
+                _out.WriteLine("units " + units + ": after Change on the heading " + fixedThen + ", after a hand edit of it " + edited);
             }
         }
 
@@ -280,7 +416,10 @@ namespace FlareAI.Integration.Tests.Review
                 var put = watch.ElapsedMilliseconds / 10.0;
                 watch.Restart();
                 for (var i = 0; i < 10; i++) cache.Get(unit);
-                _out.WriteLine("with " + ReviewCache.DefaultCapacity + " saved: save " + put + " ms, find " + watch.ElapsedMilliseconds / 10.0 + " ms");
+                var find = watch.ElapsedMilliseconds / 10.0;
+                _out.WriteLine("with " + ReviewCache.DefaultCapacity + " saved: save " + put + " ms, find " + find + " ms");
+                Assert.True(put < 500, "save ms: " + put);    // a model call takes seconds: several times the measured time, for a slow runner
+                Assert.True(find < 500, "find ms: " + find);
                 Assert.Equal(ReviewCache.DefaultCapacity, Directory.GetFiles(Paths.Reviews, "*.json").Length);
             }
         }

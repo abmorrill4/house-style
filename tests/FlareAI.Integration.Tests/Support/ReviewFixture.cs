@@ -19,7 +19,7 @@ namespace FlareAI.Integration.Tests.Support
     public sealed class ReviewFixture : IDisposable
     {
         public readonly FakeWorkspace Ws;
-        public readonly FlareSimDocument Doc;
+        public FlareSimDocument Doc { get; private set; }
         public StyleEngine Style { get; private set; }
         public readonly ILlmClient Llm;
         public ActionRunner Runner { get; private set; }
@@ -56,6 +56,16 @@ namespace FlareAI.Integration.Tests.Support
         public void Restart(Func<Team> newTeam = null)
         {
             if (newTeam != null) Team = newTeam();
+            Build();
+        }
+
+        /// <summary>Save the topic with its tracked changes, close it, and open it again in a restarted Flare: a new document read from disk.</summary>
+        public void SaveAndReopen()
+        {
+            var path = Doc.SourcePath;
+            Doc.Save();
+            Doc.Close();
+            Doc = Ws.Open(path);
             Build();
         }
 
@@ -109,14 +119,18 @@ namespace FlareAI.Integration.Tests.Support
             lint.AddRange(Runner.StructureFindings(blocks));
             lint.AddRange(Runner.LintSnippets(blocks, Doc.SourcePath));
             var all = new List<StyleFinding>(lint);
+            var units = Runner.PrepareReview(blocks, lint);
+            var raws = new Dictionary<ReviewUnit, List<StyleFinding>>();
             var fresh = 0;
-            foreach (var unit in Runner.PrepareReview(blocks, lint))
+            Runner.ReviewUnits(cache, units, askAgain, true, () => false, (unit, raw, outcome) =>
             {
-                bool reused;
-                var raw = Runner.ReviewWith(cache, unit, askAgain, out reused);
-                if (!reused) fresh++;
-                all.AddRange(Runner.AnchorReview(raw, unit, lint));
-            }
+                lock (raws)
+                {
+                    raws[unit] = raw;
+                    if (outcome == ReviewOutcome.Reviewed) fresh++;
+                }
+            });
+            foreach (var unit in units) all.AddRange(Runner.AnchorReview(raws[unit], unit, lint));
             calls = fresh;
             s.Add(all);
             return all;

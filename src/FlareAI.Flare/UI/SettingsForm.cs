@@ -194,10 +194,10 @@ namespace FlareAI.Flare.UI
             if (reportProblem != null) ToolButton(tools, Commands.ReportProblem.Label, Commands.ReportProblem.Tooltip, () => reportProblem(this));
             ToolButton(tools, "Clear Saved AI Reviews", "Delete the AI reviews saved on this computer.", () =>
             {
-                new FlareAI.Core.Actions.ReviewCache(folder: FlareAI.Core.Paths.Reviews).Clear();
-                MessageBox.Show(this, "Saved AI reviews are cleared.", "House Style", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                var all = new FlareAI.Core.Actions.ReviewCache(folder: FlareAI.Core.Paths.Reviews).Clear();
+                MessageBox.Show(this, FlareAI.Core.Actions.ReviewCache.ClearedNote(all), "House Style", MessageBoxButtons.OK, all ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             });
-            ToolButton(tools, Commands.Tour.Label, Commands.Tour.Tooltip,() => { TourRequested = true; DialogResult = DialogResult.Cancel; Close(); });
+            ToolButton(tools, Commands.Tour.Label, Commands.Tour.Tooltip, () => { TourRequested = true; DialogResult = DialogResult.Cancel; Close(); });
             a.Y += tools.PreferredSize.Height + a.S(8);
 
             // ---- size: the tallest page, every AI block shown ----------------------------------------------------

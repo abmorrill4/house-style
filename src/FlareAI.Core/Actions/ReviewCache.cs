@@ -12,12 +12,13 @@ namespace FlareAI.Core.Actions
 {
     /// <summary>
     /// Saved AI reviews: the model's findings for a unit (unanchored; callers anchor copies against the live DOM), under
-    /// <see cref="ReviewUnit.Identity"/>, the hash of everything that determines them. An unchanged unit is not sent twice,
-    /// whatever its file name, and a changed guide, model or prompt is a different identity.
+    /// <see cref="ReviewUnit.Identity"/>, the hash of the unit's own request (<see cref="RequestKey"/>). An unchanged unit is
+    /// not sent twice, whatever its file name, and a changed guide, model or prompt is a different identity.
     /// <para>
     /// After the author applies the review's own fixes (or the linter's), the identity changes. <see cref="Get"/> then
     /// re-anchors instead of re-reviewing: when the rest of the request is the same (<see cref="ReviewUnit.Context"/>) and
-    /// every changed piece of text is one of those fixes, the findings not applied are still the review's answer.
+    /// every changed piece of text is one of those fixes, the findings not applied are still the review's answer. The same
+    /// goes for the title and section heading the prompt names when they are outside the unit.
     /// </para>
     /// <para>
     /// With a folder, each review is one file, <c>identity.shape.json</c>, written whole and then renamed into place. So two
@@ -107,12 +108,20 @@ namespace FlareAI.Core.Actions
             public List<string> Runs;
         }
 
+        /// <summary>A title or heading as saved: a hash of its text, and the fixes offered on it then.</summary>
+        private sealed class SavedHeading
+        {
+            public string Hash;
+            public List<Fix> Fixes;
+        }
+
         private sealed class Entry
         {
             public int V;
             public List<StyleFinding> Findings;
             public List<Segment> Segments;
             public List<Fix> Fixes;
+            public List<SavedHeading> Above, Headings;
         }
 
         /// <param name="folder">Where to save (the host uses <see cref="Paths.Reviews"/>); null keeps reviews in memory only.</param>
@@ -122,8 +131,41 @@ namespace FlareAI.Core.Actions
             _folder = folder;
             if (folder == null) return;
             // The single file of earlier versions: its keys say nothing about the guide or model, so none of it can be used.
-            try { File.Delete(folder + ".json"); }
+            try { File.Delete(Paths.In("reviews.json")); }
             catch (Exception ex) { Diagnostics.Log("saved reviews: old file", ex); }
+            // Saves cut short. A newer one may be another window's, still being written.
+            try
+            {
+                if (Directory.Exists(folder))
+                    foreach (var half in new DirectoryInfo(folder).GetFiles("*.tmp"))
+                        if (half.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1)) half.Delete();
+            }
+            catch (Exception ex) { Diagnostics.Log("saved reviews " + Diagnostics.Path(folder), ex); }
+        }
+
+        /// <summary>The message after Clear Saved AI Reviews.</summary>
+        public static string ClearedNote(bool all)
+        {
+            return all ? "Saved AI reviews are cleared." : "Some saved AI reviews couldn't be deleted. Try again in a moment.";
+        }
+
+        /// <summary>How much of a lint came from saved AI reviews, for the pane's status line ("" when none did).</summary>
+        public static string SavedNote(int saved, int units)
+        {
+            if (saved == 0) return "";
+            if (units == 1) return "  Used a saved AI review.";
+            return "  Used saved AI reviews for " + (saved >= units ? "all " + units : saved + " of " + units) + " sections.";
+        }
+
+        /// <summary>The pane's status after Stop AI Review.</summary>
+        /// <param name="done">Sections this lint reviewed or answered from a saved review.</param>
+        /// <param name="earlier">Sections Review Again with AI didn't reach that show their saved review.</param>
+        public static string StoppedNote(int done, int units, int earlier)
+        {
+            var head = "Stopped after " + done + " of " + Plural.Of(units, "section") + ".";
+            if (earlier == 0) return head + " Lint Again reviews the rest.";
+            if (done + earlier >= units) return head + " The others show their earlier AI issues.";
+            return head + " Some of the others show their earlier AI issues. Lint Again reviews the rest.";
         }
 
         /// <summary>The note the review pane shows when AI is off and earlier AI reviews of the text were hidden.</summary>
@@ -150,7 +192,7 @@ namespace FlareAI.Core.Actions
                 foreach (var name in Names("*." + Shape(unit, now)))
                 {
                     var entry = Read(name);
-                    var remaining = entry == null ? null : Explain(entry, now, unit.Runs);
+                    var remaining = entry == null ? null : Explain(entry, now, unit);
                     if (remaining == null) continue;
                     Diagnostics.Log("Review: re-anchored " + remaining.Count + " finding(s) after applied fixes");
                     Put(unit, remaining);
@@ -202,7 +244,21 @@ namespace FlareAI.Core.Actions
         /// <summary>Saves the unit's review, with what a later re-anchoring needs.</summary>
         public void Put(ReviewUnit unit, List<StyleFinding> raw)
         {
-            var entry = new Entry { V = Version, Findings = raw.ConvertAll(Copy), Segments = new List<Segment>(), Fixes = new List<Fix>() };
+            var entry = new Entry { V = Version, Findings = raw.ConvertAll(Copy), Segments = new List<Segment>(), Fixes = new List<Fix>(),
+                                    Above = new List<SavedHeading>(), Headings = new List<SavedHeading>() };
+            foreach (var h in unit.Above ?? new List<UnitHeading>())
+                entry.Above.Add(new SavedHeading { Hash = RequestKey.Hash(h.Text), Fixes = LintFixes(new[] { h.Text }, h.Lint) });
+            foreach (var h in unit.Headings ?? new List<UnitHeading>())
+            {
+                var fixes = LintFixes(new[] { h.Text }, h.Lint);
+                foreach (var f in entry.Findings)
+                {
+                    if (f.Replacement == null || string.IsNullOrEmpty(f.Excerpt) || !h.Runs.Contains(f.RunId)) continue;
+                    var at = h.Text.IndexOf(f.Excerpt, StringComparison.Ordinal);
+                    if (at >= 0) fixes.Add(new Fix { At = at, Excerpt = f.Excerpt, Replacement = f.Replacement });
+                }
+                entry.Headings.Add(new SavedHeading { Hash = RequestKey.Hash(h.Text), Fixes = fixes });
+            }
             var shape = "0";
             if (unit.Runs != null)
             {
@@ -217,16 +273,7 @@ namespace FlareAI.Core.Actions
                     var at = layout.Texts[seg].IndexOf(f.Excerpt, StringComparison.Ordinal);
                     if (at >= 0) entry.Fixes.Add(new Fix { Segment = seg, At = at, Finding = k });
                 }
-                // A lint finding doesn't say which occurrence it means, so each one in the unit is a place its fix may land.
-                var offered = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var f in unit.Lint ?? new List<StyleFinding>())
-                {
-                    if (f.Replacement == null || string.IsNullOrEmpty(f.Excerpt)) continue;
-                    for (var seg = 0; seg < layout.Texts.Count; seg++)
-                        for (var at = layout.Texts[seg].IndexOf(f.Excerpt, StringComparison.Ordinal); at >= 0; at = layout.Texts[seg].IndexOf(f.Excerpt, at + 1, StringComparison.Ordinal))
-                            if (offered.Add(seg + "\n" + at + "\n" + f.Excerpt + "\n" + f.Replacement))
-                                entry.Fixes.Add(new Fix { Segment = seg, At = at, Excerpt = f.Excerpt, Replacement = f.Replacement });
-                }
+                entry.Fixes.AddRange(LintFixes(layout.Texts, unit.Lint));
             }
             var json = JsonConvert.SerializeObject(entry, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
             lock (_gate)
@@ -238,15 +285,41 @@ namespace FlareAI.Core.Actions
             }
         }
 
-        /// <summary>Deletes every saved review (Settings).</summary>
-        public void Clear()
+        /// <summary>
+        /// Where lint fixes may land in these texts. A lint finding doesn't say which occurrence it means, so each one is a
+        /// place its fix may land.
+        /// </summary>
+        private static List<Fix> LintFixes(IList<string> texts, List<StyleFinding> lint)
+        {
+            var fixes = new List<Fix>();
+            var offered = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var f in lint ?? new List<StyleFinding>())
+            {
+                if (f.Replacement == null || string.IsNullOrEmpty(f.Excerpt)) continue;
+                for (var seg = 0; seg < texts.Count; seg++)
+                    for (var at = texts[seg].IndexOf(f.Excerpt, StringComparison.Ordinal); at >= 0; at = texts[seg].IndexOf(f.Excerpt, at + 1, StringComparison.Ordinal))
+                        if (offered.Add(seg + "\n" + at + "\n" + f.Excerpt + "\n" + f.Replacement))
+                            fixes.Add(new Fix { Segment = seg, At = at, Excerpt = f.Excerpt, Replacement = f.Replacement });
+            }
+            return fixes;
+        }
+
+        /// <summary>Deletes every saved review (Settings). False when any could not be deleted.</summary>
+        public bool Clear()
         {
             lock (_gate)
             {
-                foreach (var name in Names("*")) Delete(name);
-                if (_folder == null || !Directory.Exists(_folder)) return;
-                try { foreach (var half in Directory.GetFiles(_folder, "*.tmp")) File.Delete(half); }   // a save cut short
-                catch (Exception ex) { Diagnostics.Log("saved reviews " + Diagnostics.Path(_folder), ex); }
+                if (_folder == null) { _memory.Clear(); return true; }
+                try
+                {
+                    if (!Directory.Exists(_folder)) return true;
+                    var all = true;
+                    foreach (var file in Directory.GetFiles(_folder))   // the reviews, and saves cut short
+                        try { File.Delete(file); }
+                        catch (Exception ex) { Diagnostics.Log("saved reviews " + Diagnostics.Path(file), ex); all = false; }
+                    return all;
+                }
+                catch (Exception ex) { Diagnostics.Log("saved reviews " + Diagnostics.Path(_folder), ex); return false; }
             }
         }
 
@@ -260,11 +333,20 @@ namespace FlareAI.Core.Actions
         /// moved to the run that now holds its text; null when nothing changed, or a change isn't explained that way (the
         /// author wrote something else: review it again).
         /// </summary>
-        private static List<StyleFinding> Explain(Entry was, Layout now, RunMap map)
+        private List<StyleFinding> Explain(Entry was, Layout now, ReviewUnit unit)
         {
-            if (was.Segments.Count != now.Texts.Count) return null;
+            var map = unit.Runs;
+            var above = unit.Above ?? new List<UnitHeading>();
+            if (was.Segments.Count != now.Texts.Count || was.Above.Count != above.Count) return null;
             var applied = new HashSet<int>();
             var changed = false;
+            for (var i = 0; i < above.Count; i++)
+            {
+                var old = was.Above[i];
+                if (old.Hash == RequestKey.Hash(above[i].Text)) continue;
+                changed = true;
+                if (Matching(old.Hash, above[i].Text, old.Fixes.Concat(HeldFixes(above[i].Holder, old.Hash)).Take(10).ToList()) == null) return null;
+            }
             for (var i = 0; i < now.Texts.Count; i++)
             {
                 if (was.Segments[i].Hash == RequestKey.Hash(now.Texts[i])) continue;
@@ -277,7 +359,7 @@ namespace FlareAI.Core.Actions
                 if (subset == null) return null;
                 foreach (var x in subset) if (x.Finding != null) applied.Add(x.Finding.Value);
             }
-            if (!changed) return null;   // the same text under a different request (a title, a lint rule): a new review
+            if (!changed) return null;   // the same text under a different request (a lint rule): a new review
             var kept = new List<StyleFinding>();
             for (var k = 0; k < was.Findings.Count; k++)
             {
@@ -292,6 +374,24 @@ namespace FlareAI.Core.Actions
                 kept.Add(c);
             }
             return kept;
+        }
+
+        /// <summary>
+        /// The fixes offered on a heading by the reviews of the unit that holds it. That unit's review from before the heading
+        /// changed is still saved under its shape, whether or not it has been carried over since.
+        /// </summary>
+        private List<Fix> HeldFixes(ReviewUnit holder, string headingHash)
+        {
+            var fixes = new List<Fix>();
+            if (holder == null || holder.Runs == null) return fixes;
+            foreach (var name in Names("*." + Shape(holder, Layout.Of(holder.Runs))))
+            {
+                var entry = Read(name);
+                if (entry == null) continue;
+                foreach (var h in entry.Headings)
+                    if (h.Hash == headingHash) fixes.AddRange(h.Fixes);
+            }
+            return fixes;
         }
 
         /// <summary>
@@ -342,13 +442,17 @@ namespace FlareAI.Core.Actions
 
         private string FileOf(string name) { return Path.Combine(_folder, name + ".json"); }
 
-        /// <summary>The saved review, or null. A file that can't be read as a review of this version is deleted.</summary>
+        /// <summary>
+        /// The saved review, or null. A file whose content is not a review of this version is deleted. One that can't be opened
+        /// just now (another window is replacing it, a virus scan) is left for next time.
+        /// </summary>
         private Entry Read(string name)
         {
             string json;
             try { json = _folder == null ? _memory[name].Key : File.ReadAllText(FileOf(name), Encoding.UTF8); }
             catch (FileNotFoundException) { return null; }   // another window dropped it
-            catch (Exception ex) { Diagnostics.Log("saved review " + name, ex); Delete(name); return null; }
+            catch (IOException ex) { Diagnostics.Log("saved review " + name, ex); return null; }
+            catch (UnauthorizedAccessException ex) { Diagnostics.Log("saved review " + name, ex); return null; }
             try
             {
                 var e = JsonConvert.DeserializeObject<Entry>(json);
@@ -363,7 +467,10 @@ namespace FlareAI.Core.Actions
         private static bool Valid(Entry e)
         {
             if (e.Findings == null || e.Segments == null || e.Fixes == null) return false;
-            if (e.Findings.Any(f => f == null) || e.Segments.Any(s => s == null || s.Runs == null)) return false;
+            if (e.Findings.Any(f => f == null || string.IsNullOrEmpty(f.Excerpt)) || e.Segments.Any(s => s == null || s.Runs == null)) return false;
+            if (e.Above == null || e.Headings == null) return false;
+            foreach (var h in e.Above.Concat(e.Headings))
+                if (h == null || h.Fixes == null || h.Fixes.Any(x => x == null || x.At < 0 || x.Excerpt == null || x.Replacement == null)) return false;
             foreach (var x in e.Fixes)
             {
                 if (x == null || x.At < 0) return false;

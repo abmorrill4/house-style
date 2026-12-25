@@ -9,9 +9,19 @@ using Newtonsoft.Json.Linq;
 namespace FlareAI.Core.Llm
 {
     /// <summary>
-    /// Which answer a request asks for: a hash of the request as it goes on the wire (<see cref="ILlmClient.Wire"/>), so
+    /// Which answer a request asks for: a hash of its body as the client writes it (<see cref="ILlmClient.Wire"/>), so
     /// anything later added to a prompt or a body changes the key without anyone remembering to. Two parts of a body don't
     /// shape the answer and are left out: cache lifetimes, and the output ceiling (a cut-off answer is never saved).
+    /// <para>
+    /// A review's key is not made from the whole request sent. The call carries the rule packs of every unit in the check, so
+    /// they share the provider's prompt cache. The key is made with the unit's own packs only
+    /// (<see cref="Actions.ActionRunner.PrepareReview"/>), so a change to another section doesn't make this one look new.
+    /// </para>
+    /// <para>
+    /// The route (direct or gateway) and the model name are in the key, the address is not. The gateway client asks for a
+    /// named Claude version and the direct client sends the model name as written, so the name says which model is asked
+    /// for, and moving or respelling an address doesn't pay for every review again.
+    /// </para>
     /// </summary>
     public static class RequestKey
     {

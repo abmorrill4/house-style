@@ -244,7 +244,7 @@ namespace FlareAI.Flare.UI
         private bool _aiOnStart;
         /// <summary>Review Again with AI: the first lint doesn't use saved reviews. Lint Again does, as always.</summary>
         public bool FreshReview { get; set; }
-        private int _savedUnits;
+        private int _savedUnits, _earlierUnits;
 
         /// <param name="open">Opens another file (a snippet) in Flare and returns its adapter, or null.</param>
         /// <param name="cache">Shared AI review cache (same content = same review, across topics, renames and sessions).</param>
@@ -1713,7 +1713,7 @@ namespace FlareAI.Flare.UI
             _session.Clear(); UpdateIgnored(); _list.Items.Clear(); _list.Groups.Clear(); _lintNote = null;
             _aiOff = FlareAI.Core.Settings.PluginSettings.Load().AiOff; _aiSwitchedOff = false; _aiHidden = false; _aiOffNote.Visible = false;
             _reviewing = true; _progress.Visible = true; _progress.Style = ProgressBarStyle.Marquee; _status.Text = "Linting…";
-            _result.Visible = false; _stop.Visible = false; _stop.Enabled = true; _stopped = false; _unitCount = 0; _doneUnits = 0; _savedUnits = 0;
+            _result.Visible = false; _stop.Visible = false; _stop.Enabled = true; _stopped = false; _unitCount = 0; _doneUnits = 0; _savedUnits = 0; _earlierUnits = 0;
             ShowCard();
             UpdateChecklist();
 
@@ -1740,18 +1740,19 @@ namespace FlareAI.Flare.UI
                 _lint = lint;
                 _worker.ReportProgress(0, new object[] { lint, null, 0, units.Count });  // from here the author may edit while we wait
                 var done = 0;
-                // The first unit alone warms the prompt cache; the rest then read it (see ActionRunner.WarmThenParallel).
-                ActionRunner.WarmThenParallel(units.Count, _runner.Parallelism, i =>
+                if (_aiOff) { if (_cache != null && units.Exists(u => _cache.Get(u) != null)) _aiHidden = true; }   // saved AI issues aren't shown with AI off
+                else _runner.ReviewUnits(_cache, units, fresh, _aiOnStart, () => _worker.CancellationPending || _aiOff, (unit, raw, outcome) =>
                 {
-                    if (_worker.CancellationPending) return;
-                    var reused = false;
-                    List<StyleFinding> raw = null;
-                    if (_aiOff) { if (_cache != null && _cache.Get(units[i]) != null) _aiHidden = true; }   // saved AI issues aren't shown with AI off
-                    else if (_aiOnStart) raw = _runner.ReviewWith(_cache, units[i], fresh, out reused);
-                    else reused = (raw = _runner.SavedReview(_cache, units[i])) != null;
-                    if (reused) { cachedAny = true; System.Threading.Interlocked.Increment(ref _savedUnits); }
+                    if (outcome == ReviewOutcome.Earlier)
+                    {
+                        if (_aiOff) { _aiHidden = true; return; }
+                        System.Threading.Interlocked.Increment(ref _earlierUnits);
+                        _worker.ReportProgress(0, new object[] { raw, unit, done, units.Count });
+                        return;
+                    }
+                    if (outcome == ReviewOutcome.Saved) { cachedAny = true; System.Threading.Interlocked.Increment(ref _savedUnits); }
                     var n = System.Threading.Interlocked.Increment(ref done);
-                    if (raw != null) _worker.ReportProgress(n, new object[] { raw, units[i], n, units.Count });
+                    _worker.ReportProgress(0, new object[] { raw, unit, n, units.Count });
                 });
                 if (units.Count > 0 && !_aiOff)
                     Diagnostics.Log("Review: " + _savedUnits + " of " + units.Count + " units from saved reviews, " + (_aiOnStart ? done - _savedUnits : 0) + " sent");
@@ -1769,7 +1770,7 @@ namespace FlareAI.Flare.UI
                 if (_aiOnStart && !_aiOff && doneUnits < total && !_stopped)
                 {
                     // Rule issues are already in the list, and they cost nothing; only this phase spends.
-                    _status.Text = Summary() + "  Reviewing wording with AI, " + doneUnits + " of " + total + " paragraphs. You can work on these issues now.";
+                    _status.Text = Summary() + "  Reviewing wording with AI, " + doneUnits + " of " + Plural.Of(total, "section") + ". You can work on these issues now.";
                     _stop.Visible = true;
                 }
                 else _status.Text = Summary();
@@ -1783,7 +1784,7 @@ namespace FlareAI.Flare.UI
                 _cost.Text = AiCost.Session();
                 if (e.Cancelled)
                 {
-                    _status.Text = Summary() + "  Stopped after " + _doneUnits + " of " + _unitCount + " paragraphs. Lint Again reviews the rest.";
+                    _status.Text = Summary() + "  " + ReviewCache.StoppedNote(_doneUnits, _unitCount, _earlierUnits);
                     UpdateButtons();
                     UpdateChecklist();
                     return;
@@ -1796,15 +1797,15 @@ namespace FlareAI.Flare.UI
                         : "AI review failed. " + e.Error.Message);
                 }
                 else if (_aiSwitchedOff)
-                    _status.Text = Summary() + "  You switched AI off after " + _doneUnits + " of " + _unitCount + " paragraphs. The issues so far are kept.";
+                    _status.Text = Summary() + "  You switched AI off after " + _doneUnits + " of " + Plural.Of(_unitCount, "section") + ". The issues so far are kept.";
                 else if (_rulesOnly)
                     _status.Text = Open().Count == 0 ? Summary() : Summary() + "  " + LintChecksChoice.StatusEnding;
                 else if (_aiOff)
                     _status.Text = Open().Count == 0 ? Summary() : Summary() + "  These issues come from the rules only. No AI was used.";
                 else if (!_aiOnStart && !cachedAny)
-                    _status.Text = Summary() + "  These issues come from the rules only. Lint Again" + (_unitCount > 0 ? " reviews " + Plural.Of(_unitCount, "paragraph") + " with AI." : " adds the AI wording review.");
+                    _status.Text = Summary() + "  These issues come from the rules only. Lint Again" + (_unitCount > 0 ? " reviews " + Plural.Of(_unitCount, "section") + " with AI." : " adds the AI wording review.");
                 else _status.Text = Summary();
-                if (e.Error == null) _status.Text += SavedNote(_savedUnits, _unitCount);
+                if (e.Error == null) _status.Text += ReviewCache.SavedNote(_savedUnits, _unitCount);
                 _status.Text += ExemptNote();
                 if (_lintNote != null) _status.Text += "  " + _lintNote;
                 _aiOffNote.Visible = _aiOff && _aiHidden && !_rulesOnly;
@@ -1824,14 +1825,6 @@ namespace FlareAI.Flare.UI
             _worker.RunWorkerAsync();
         }
 
-        /// <summary>How much of this lint came from saved AI reviews, for the status line ("" when none did).</summary>
-        private static string SavedNote(int saved, int units)
-        {
-            if (saved == 0) return "";
-            if (units == 1) return "  Used a saved AI review.";
-            return "  Used saved AI reviews for " + (saved >= units ? "all " + units : saved + " of " + units) + " paragraphs.";
-        }
-
         /// <summary>Outcomes of the writer's requests (approved, declined), once each: in the status line and as a notice.</summary>
         private void ShowRequestNote()
         {
@@ -1847,7 +1840,7 @@ namespace FlareAI.Flare.UI
             if (_worker == null || !_worker.IsBusy) return;
             _stopped = true;
             _stop.Enabled = false;
-            _status.Text = "Stopping after the paragraphs already being reviewed…";
+            _status.Text = "Stopping after the sections already being reviewed…";
             _worker.CancelAsync();
         }
 
@@ -2371,7 +2364,7 @@ namespace FlareAI.Flare.UI
 
         /// <summary>A moment after typing stops: undone changes come back, issues the writer fixed by hand show as fixed, then Live check's lint (or null).</summary>
         /// <summary>
-        /// The writer turned AI off. A review that is running makes no more AI calls from the next paragraph on and keeps the
+        /// The writer turned AI off. A review that is running makes no more AI calls from the next section on and keeps the
         /// issues it already has. Does nothing when no review is running, or the review doesn't use AI.
         /// </summary>
         internal void AiSwitched(bool off)
@@ -2763,7 +2756,7 @@ namespace FlareAI.Flare.UI
                 var fresh = new List<StyleFinding>(lint);
                 if (parts[2] != null) fresh.AddRange(_runner.AnchorReview((List<StyleFinding>)parts[1], (ReviewUnit)parts[2], lint));
                 _session.Reanalyzed(f, block, fresh);
-                if ((bool)parts[3]) _status.Text += SavedNote(1, 1);
+                if ((bool)parts[3]) _status.Text += ReviewCache.SavedNote(1, 1);
                 _cost.Text = AiCost.Session();
             };
             worker.RunWorkerAsync();

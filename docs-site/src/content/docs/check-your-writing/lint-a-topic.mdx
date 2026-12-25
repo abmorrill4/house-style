@@ -13,7 +13,7 @@ Open a topic and select **House Style > Lint Topic**. With text selected, House 
 
 The style rules and the AI review don't flag words inside a block quotation or an inline quote, because you can't reword what someone else said. Checks such as missing alt text and link text still apply there.
 
-The issues pane opens. Issues from the style rules appear at once. If you use AI, a wording review follows, paragraph by paragraph. With **No AI** chosen in Settings, the pane says that the AI review is off and shows only the style rules. To stop the AI review, select **Stop AI Review**.
+The issues pane opens. Issues from the style rules appear at once. If you use AI, a wording review follows, section by section. With **No AI** chosen in Settings, the pane says that the AI review is off and shows only the style rules. To stop the AI review, select **Stop AI Review**.
 
 To lint without AI, select the arrow on **Lint Topic** and then **Rules Only**. **Rules and AI Review** adds the AI review. Lint Topic uses the one you chose last until you choose again. Until you first choose, it adds the AI review. If **No AI** is on in Settings, the AI review stays off either way.
 
@@ -101,6 +101,6 @@ If an issue is wrong, right-click it and select **Report False Positive…**, or
 
 If you undo a change with Ctrl+Z, or reject it in the **Review** tab, the issue comes back in the pane.
 
-**Lint Again** runs the style rules again. House Style saves AI reviews, so a paragraph you haven't changed shows its saved AI issues, at no cost, even after you close Flare. Text you edit is reviewed again, and so is everything a change to your style guide or AI model affects. When you make a change from the pane, the rest of that paragraph's AI issues stay without a new review.
+**Lint Again** runs the style rules again. The AI reviews a section at a time, and reviews a short topic whole. House Style saves these reviews, so a section you haven't changed shows its saved AI issues, at no cost, even after you close Flare. When you edit text, its section is reviewed again, and a short topic is reviewed again as a whole. A change to your style guide or AI model also gets a new review of the text it affects. When you make a change from the pane, the rest of that section's AI issues stay without a new review.
 
 To have the AI look again, select the arrow on **Lint Topic** and then **Review Again with AI**.

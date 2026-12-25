@@ -50,7 +50,7 @@ namespace FlareAI.Flare
         public static readonly CommandInfo ReviewAgain = new CommandInfo
         {
             Id = "reviewagain", Label = "Review Again with AI", KeyTip = "K", Icon = "check", Group = GroupLint,
-            Tooltip = "Lint this topic and have the AI review every paragraph again, even ones you haven't changed."
+            Tooltip = "Lint this topic and have the AI review every section again, even ones you haven't changed."
         };
         /// <summary>Added to Lint Topic's tooltip, after a space, while Rules Only is the remembered choice.</summary>
         public const string RulesOnlyNote = "Rules Only is on. Select the arrow to add the AI review.";
