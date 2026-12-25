@@ -375,10 +375,6 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// Lints whole files from disk (no AI): every topic/snippet in one linter call per batch. Findings carry the
-        /// file path; fixes are applied after opening the file in the editor.
-        /// </summary>
-        /// <summary>
         /// Null normally; when the team's style guide couldn't be read, which folder and why, and that checks used Google's
         /// guide instead (<see cref="StyleEngine.Notice"/>). Show it with the check's result.
         /// </summary>
@@ -452,6 +448,14 @@ namespace FlareAI.Core.Actions
             catch (Exception ex) { Diagnostics.Log("settle structure findings", ex); return new List<StyleFinding>(found); }
         }
 
+        /// <summary>The documents open in the editor. A project check reads them instead of their files; null reads every file.</summary>
+        public IOpenTopics OpenTopics { get; set; }
+
+        /// <summary>
+        /// Lints whole files (no AI): every topic/snippet in one linter call per batch. A file open in the editor is read as
+        /// the writer sees it (<see cref="OpenTopics"/>), any other from disk. Findings carry the file path; fixes are
+        /// applied after opening the file in the editor.
+        /// </summary>
         public List<StyleFinding> LintFiles(IList<string> paths, Action<int, int> progress = null)
         {
             var findings = new List<StyleFinding>();
@@ -460,13 +464,15 @@ namespace FlareAI.Core.Actions
             var lines = new List<TextLine>();
             var owners = new List<string>();
             var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var open = OpenTopics == null ? new Dictionary<string, XmlDocument>() : OpenTopics.Read(paths);
             var done = 0;
             foreach (var path in paths)
             {
                 done++;
                 try
                 {
-                    var xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
+                    XmlDocument xml;
+                    if (!open.TryGetValue(path, out xml)) xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);

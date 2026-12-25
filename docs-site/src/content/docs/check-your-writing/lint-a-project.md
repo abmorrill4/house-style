@@ -7,6 +7,8 @@ sidebar:
 
 Open any topic in the project, and then select **House Style > Lint Project**. House Style lints every topic and snippet against the style rules. It uses no AI and costs nothing.
 
+A topic you have open in Flare is checked as it is on your screen, including changes you haven't saved.
+
 The top of the pane sums up the result, for example: *117 issues in 42 files. 63 can be changed automatically across 9 rules.*
 
 ## Lint only some folders

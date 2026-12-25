@@ -1203,9 +1203,12 @@ namespace FlareAI.Flare
             return new ActionRunner(llm, PromptBuilder.For(style, project), settings.MaxTokens, style, project, RoutingFor(settings))
             {
                 Parallelism = settings.Parallelism > 0 ? settings.Parallelism : 6,
-                VariableValue = adapter.VariableValue
+                VariableValue = adapter.VariableValue,
+                OpenTopics = OpenTopics()
             };
         }
+
+        private FlareOpenTopics OpenTopics() { return new FlareOpenTopics(() => OwnerForm, () => Editors); }
 
         private static Routing RoutingFor(PluginSettings settings)
         {
@@ -1292,7 +1295,7 @@ namespace FlareAI.Flare
             var style = StyleService(settings);
             if (style == null) return null;
             var project = settings.UseProjectLayer ? adapter.SourcePath : null;
-            return new ActionRunner(null, PromptBuilder.For(style, project), 0, style, project, RoutingFor(settings)) { VariableValue = adapter.VariableValue };
+            return new ActionRunner(null, PromptBuilder.For(style, project), 0, style, project, RoutingFor(settings)) { VariableValue = adapter.VariableValue, OpenTopics = OpenTopics() };
         }
 
         private void OnDocumentSwitched(object sender, EventArgs e)

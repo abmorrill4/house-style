@@ -48,6 +48,14 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
+### Reading open documents that aren't active (#524)
+- `GetDocuments()` lists every open document, and each has `GetXmlDocument()` and `GetDocumentXml()` (Plug-In API guide,
+  `docs/api-dump.txt`). The API has no dirty or modified flag on `IDocument`.
+- Lint Project and Lint Folders read those documents instead of their files (`FlareOpenTopics`), copied on the UI thread
+  because the check runs on a worker thread.
+- **Not yet verified in real Flare:** that a background tab's `GetXmlDocument()` holds its unsaved changes, and what a
+  topic open in the Internal Text Editor reports. `tests/e2e/tests/project-unsaved.ps1` checks the first.
+
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`
 Methods:
