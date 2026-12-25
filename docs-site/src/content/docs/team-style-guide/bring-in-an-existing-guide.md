@@ -57,13 +57,14 @@ A rules file is an Excel workbook (.xlsx), a CSV file or a Markdown table with t
 | Guideline | Gives advice that takes judgment, with examples. | AI review |
 | Pattern | Finds text that follows a pattern. | Lint |
 
-A guideline keeps its sentence and its two examples. Its level and reason aren't saved. A word, term or pattern keeps its level, its reason and its bad example.
+Not every column is saved yet. A guideline keeps its sentence and its two examples, but not its level or reason. A word, term or pattern keeps its level, reason and bad example, but not its good example. Keep your file until you no longer need those.
 
 ## Rows that are skipped
 
 After the file loads, House Style lists the rows you should check, with the row or line number.
 
-- A row is left out when your guide or Google's rules already have the rule.
+- A row is left out when your guide already has the rule, or when Google's rules give the same replacement for the same words.
+- A row that gives a different replacement from Google's stays in the list, already checked, with Google's suggestion under **Evidence**. Your rule is used instead of Google's.
 - A row is left out when it has a problem, such as a missing word, a spreadsheet formula, HTML tags or a pattern that doesn't work.
 - A column that House Style doesn't know isn't read.
 

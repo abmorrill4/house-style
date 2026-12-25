@@ -78,6 +78,7 @@ namespace FlareAI.Flare.UI
                 if (wrong != null) { Notify.Info(this, wrong, "Edit rule"); _avoid.Focus(); return; }
                 _c.Avoid = _avoid.Text.Trim(); _c.Use = _use.Text.Trim(); _c.Severity = (string)_severity.SelectedItem;
                 _c.Why = _why.Text.Trim(); _c.Example = _example.Text.Trim();
+                _c.GuideNote = null;   // the words or their replacement may have changed
                 _c.Prefer = null; // hand-edited: the preferred-form picker no longer applies
                 _c.Forms.Clear();
             }

@@ -48,6 +48,8 @@ namespace FlareAI.Core.Style
         public string Good { get; set; }
         /// <summary>"word", "term", "pattern" or "guideline" for a rule from a rules file; else null.</summary>
         public string Form { get; set; }
+        /// <summary>What the writer should know about how this rule sits against the guide, shown with its evidence.</summary>
+        public string GuideNote { get; set; }
         /// <summary>Where a notes-extracted rule came from (quoted from the notes).</summary>
         public string Quote { get; set; }
         /// <summary>The file name, or "Pasted text", of the notes the rule was extracted from.</summary>

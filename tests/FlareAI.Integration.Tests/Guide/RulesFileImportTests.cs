@@ -67,6 +67,62 @@ namespace FlareAI.Integration.Tests.Guide
             }
         }
 
+        private static RulesFileResult Against(StyleEngine style, params string[] rows)
+        {
+            var result = RulesFile.TryReadText("Type,Don't write,Write instead\n" + string.Join("\n", rows) + "\n");
+            RulesFile.LeaveOutKnown(result, style, null);
+            return result;
+        }
+
+        [Fact]
+        public void ARowThatDisagreesWithGoogle_IsKept_AndTheTeamsReplacementIsUsed()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var none = Directory.CreateDirectory(Path.Combine(ws.Root, "no-rules")).FullName;
+                var guide = Files.TeamGuide(ws.Root, none);
+                var style = new StyleEngine(new[] { guide }, Repo.StyleGuide);
+                var google = style.Lint(new List<string> { ", utilize" }, null, null).Single();
+                Assert.Equal("use", google.Replacement);
+
+                Assert.Empty(Against(style, "Word,utilize,use").Rules);          // the same replacement is already covered
+                Assert.Empty(Against(style, "Word,utilize,").Rules);             // and so is a row that gives none
+
+                var result = Against(style, "Word,utilize,apply");
+                var rule = result.Rules.Single();
+                Assert.Equal("Google suggests \"use\". Your rule will be used instead.", rule.GuideNote);
+                Assert.DoesNotContain(result.Notes, n => n.Contains("skipped"));
+
+                int added;
+                GuideBuilder.AddToGuide(Team.Load(guide, null, Lead), result.Rules, out added);
+                var fresh = new StyleEngine(new[] { guide }, Repo.StyleGuide);
+                Assert.Equal("apply", fresh.Lint(new List<string> { ", utilize" }, null, null).Single().Replacement);
+
+                // Now it's the team's own rule, so the same words are a repeat whatever they suggest.
+                var again = Against(fresh, "Word,utilize,employ");
+                Assert.Empty(again.Rules);
+                Assert.Contains(again.Notes, n => n == "Row 2 was skipped. Your guide already flags \"utilize\" and suggests \"apply\".");
+            }
+        }
+
+        [Fact]
+        public void ARuleTheAiRead_IsComparedTheSameWay()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var none = Directory.CreateDirectory(Path.Combine(ws.Root, "no-rules")).FullName;
+                var style = new StyleEngine(new[] { Files.TeamGuide(ws.Root, none) }, Repo.StyleGuide);
+                var same = new RuleCandidate { Avoid = "utilize", Use = "use" };
+                var other = new RuleCandidate { Avoid = "utilize", Use = "apply" };
+
+                var covered = RulesFile.CoveredRows(new[] { same, other }, style, null);
+
+                Assert.Equal(new[] { same }, covered.Keys.ToArray());
+                Assert.Null(same.GuideNote);
+                Assert.Equal("Google suggests \"use\". Your rule will be used instead.", other.GuideNote);
+            }
+        }
+
         [Fact]
         public void ARequestWithABadPattern_WritesNothing()
         {

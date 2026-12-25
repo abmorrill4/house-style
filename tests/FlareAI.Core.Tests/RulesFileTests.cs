@@ -110,11 +110,20 @@ namespace FlareAI.Core.Tests
 
             var health = RulesFile.TryRead(Fixture("health-team.csv"));
             Assert.Equal(new[] { "word", "term", "word", "guideline" }, health.Rules.Select(c => c.Form).ToArray());
-            Assert.Equal("The column \"Owner\" isn't one House Style knows, so it wasn't read.", health.Notes.Single());
+            Assert.Equal(new[] { "The column \"Owner\" isn't one House Style knows, so it wasn't read.", "A good example on a Word, Term or Pattern row isn't saved yet." }, health.Notes.ToArray());
 
             var finance = RulesFile.TryRead(Fixture("finance-excel-export.csv"));
             Assert.Equal(4, finance.Rules.Count);
-            Assert.Empty(finance.Notes);
+            Assert.All(finance.Notes, n => Assert.EndsWith("saved yet.", n));
+        }
+
+        [Fact]
+        public void FieldsThatArentSavedYet_AreSaidSo()
+        {
+            var r = Csv(WordRow, GuideRow);
+            Assert.Contains("A guideline's level and reason aren't saved yet.", r.Notes);
+            Assert.Contains("A good example on a Word, Term or Pattern row isn't saved yet.", r.Notes);
+            Assert.Empty(Csv("Word,utilize,use,,,,,,", "Guideline,,,Write in the second person.,Warning,,The user saves.,You save.,").Notes);
         }
 
         // ---- documents that aren't rules files ------------------------------------------------------------------
@@ -278,7 +287,7 @@ namespace FlareAI.Core.Tests
             var csv = File.ReadAllText(Path.Combine(Templates, RulesTemplate.CsvFile)).Replace(RulesFile.ExampleMarker, "");
             var r = RulesFile.TryReadText(csv);
             Assert.Equal(new[] { "word", "term", "guideline", "pattern" }, r.Rules.Select(c => c.Form).ToArray());
-            Assert.Empty(r.Notes);
+            Assert.All(r.Notes, n => Assert.EndsWith("saved yet.", n));
         }
 
         [Fact]

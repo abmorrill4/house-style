@@ -398,6 +398,11 @@ namespace FlareAI.Core.Style
                 result.Add(c, row.Where);
                 foreach (var note in notes) if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + ". " + note);
             }
+            // What Import Rules' writer doesn't keep yet, so nothing is dropped without a word.
+            if (result.Rules.Any(c => c.Form == "guideline" && (c.Why.Length > 0 || c.Severity != Severity.Warning)))
+                result.Notes.Add("A guideline's level and reason aren't saved yet.");
+            if (result.Rules.Any(c => c.Form != "guideline" && c.Good != null))
+                result.Notes.Add("A good example on a Word, Term or Pattern row isn't saved yet.");
             if (examples > 0) result.Notes.Add(Plural.Of(examples, "template example row") + (examples == 1 ? " was" : " were") + " skipped.");
             if (result.Notes.Count >= MaxNotes && skipped > MaxNotes) result.Notes.Add("Only the first " + MaxNotes + " problems are listed. " + skipped + " rows were skipped in all.");
             if (table.Capped) result.Notes.Add("Only the first " + MaxRules + " rules were read. Split the file to add the rest.");
@@ -630,17 +635,13 @@ namespace FlareAI.Core.Style
         // ---- against the guide ------------------------------------------------------------------------------
 
         /// <summary>
-        /// Takes out the rules the guide already has, as Import Rules does for words it already flags (Google's rules
-        /// included), and says in <see cref="RulesFileResult.Notes"/> which rows were left out and why.
+        /// Takes out the rules the guide already has and says in <see cref="RulesFileResult.Notes"/> which rows were left
+        /// out and why. Words are compared as <see cref="CoveredRows"/> does.
         /// </summary>
         public static void LeaveOutKnown(RulesFileResult result, StyleEngine style, string project)
         {
             if (style == null || result.Rules.Count == 0) return;
-            var words = result.Rules.Where(c => c.IsRow && c.Form != "pattern").SelectMany(c => SplitWords(c.Avoid)).Distinct().ToList();
-            var flagged = new Dictionary<string, LintHit>(StringComparer.Ordinal);
-            if (words.Count > 0)
-                foreach (var h in style.Lint(words, new List<int>(), project))
-                    if (h.Start == 0 && h.Length >= words[h.Index].Length && !flagged.ContainsKey(words[h.Index])) flagged[words[h.Index]] = h;
+            var covered = CoveredRows(result.Rules, style, project);
             var patterns = new HashSet<string>(style.Compose(project).Layers.SelectMany(l => l.Rules).Where(r => r.IsPattern).SelectMany(r => r.Avoid), StringComparer.Ordinal);
             var guidelines = new HashSet<string>(style.Rules(project).Where(r => !r.IsLint).Select(r => Loose(r.Text)), StringComparer.Ordinal);
 
@@ -649,21 +650,70 @@ namespace FlareAI.Core.Style
                 string why = null;
                 if (!c.IsRow) { if (guidelines.Contains(Loose(c.Text))) why = "The guide already has this guideline."; }
                 else if (c.Form == "pattern") { if (patterns.Contains(c.Avoid)) why = "The guide already has this pattern."; }
-                else
-                {
-                    var avoid = SplitWords(c.Avoid);
-                    if (avoid.Count > 0 && avoid.All(flagged.ContainsKey))
-                    {
-                        var hit = flagged[avoid[0]];
-                        var google = string.Equals(hit.Layer, "google", StringComparison.OrdinalIgnoreCase);
-                        why = (google ? "Google's rules already flag \"" : "Your guide already flags \"") + avoid[0] + "\"" +
-                              (string.IsNullOrEmpty(hit.Replacement) ? "." : (google ? " and suggest \"" : " and suggests \"") + hit.Replacement + "\".");
-                    }
-                }
+                else covered.TryGetValue(c, out why);
                 if (why == null) continue;
                 result.Rules.Remove(c);
                 result.Notes.Add(result.Where(c) + " was skipped. " + why);
             }
+        }
+
+        /// <summary>
+        /// The word rows the guide already covers, each with why. The team's guide comes first: words the team's own rules
+        /// flag are a repeat, but words only Google flags are a repeat just when the row gives the same replacement or
+        /// none. A row that gives another one isn't covered, and gets Google's suggestion in
+        /// <see cref="RuleCandidate.GuideNote"/>.
+        /// </summary>
+        public static Dictionary<RuleCandidate, string> CoveredRows(IEnumerable<RuleCandidate> rules, StyleEngine style, string project)
+        {
+            var covered = new Dictionary<RuleCandidate, string>();
+            var rows = rules.Where(c => c.IsRow && c.Form != "pattern").ToList();
+            var words = rows.SelectMany(c => SplitWords(c.Avoid)).Distinct().ToList();
+            if (words.Count == 0) return covered;
+
+            // Each word follows a comma, so no replacement is capitalized as the start of a sentence.
+            const string Lead = ", ";
+            var flagged = new Dictionary<string, LintHit>(StringComparer.Ordinal);
+            foreach (var h in style.Lint(words.Select(w => Lead + w).ToList(), new List<int>(), project))
+                if (h.Start == Lead.Length && h.Length >= words[h.Index].Length && !flagged.ContainsKey(words[h.Index])) flagged[words[h.Index]] = h;
+
+            foreach (var c in rows)
+            {
+                var avoid = SplitWords(c.Avoid);
+                // Several words may each have their own replacement, in the same order.
+                var each = Regex.Split(c.Use ?? "", @"[,;]");
+                Func<int, string> use = i => (each.Length == avoid.Count ? each[i] : c.Use ?? "").Trim();
+                // The words Google flags with another suggestion than the row's.
+                var differs = Enumerable.Range(0, avoid.Count)
+                    .Where(i => flagged.ContainsKey(avoid[i]) && IsGoogle(flagged[avoid[i]]) && !GuideLayer.IsFlagOnly(use(i)) && !SameSuggestion(use(i), flagged[avoid[i]].Replacement)).ToList();
+                if (differs.Count == 0 && avoid.Count > 0 && avoid.All(flagged.ContainsKey))
+                {
+                    var word = avoid.FirstOrDefault(w => !IsGoogle(flagged[w])) ?? avoid[0];
+                    var hit = flagged[word];
+                    var google = IsGoogle(hit);
+                    covered[c] = (google ? "Google's rules already flag \"" : "Your guide already flags \"") + word + "\"" +
+                                 (string.IsNullOrEmpty(hit.Replacement) ? "." : (google ? " and suggest \"" : " and suggests \"") + hit.Replacement + "\".");
+                }
+                else if (differs.Count > 0)
+                    c.GuideNote = string.Join(" ", differs.Select(i => GoogleSays(flagged[avoid[i]], avoid.Count > 1 ? avoid[i] : null)).ToArray()) + " Your rule will be used instead.";
+            }
+            return covered;
+        }
+
+        private static string GoogleSays(LintHit hit, string word)
+        {
+            if (hit.Replacement == null) return "Google flags \"" + (word ?? hit.Match) + "\".";
+            var says = hit.Replacement.Length == 0 ? "Google suggests removing " + (word == null ? "it" : "\"" + word + "\"")
+                : "Google suggests \"" + hit.Replacement + "\"" + (word == null ? "" : " for \"" + word + "\"");
+            return says + ".";
+        }
+
+        private static bool IsGoogle(LintHit hit) { return string.Equals(hit.Layer, "google", StringComparison.OrdinalIgnoreCase); }
+
+        /// <summary>True when what a row says to write is what the rule already there puts in its place.</summary>
+        private static bool SameSuggestion(string use, string replacement)
+        {
+            if (GuideLayer.IsDelete(use)) return replacement != null && replacement.Trim().Length == 0;
+            return replacement != null && string.Equals(use, replacement.Trim(), StringComparison.Ordinal);
         }
 
         private static string Loose(string s) { return Regex.Replace((s ?? "").ToLowerInvariant(), @"[^a-z0-9]+", " ").Trim(); }

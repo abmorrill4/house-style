@@ -146,17 +146,9 @@ namespace FlareAI.Flare.UI
             worker.DoWork += (s, e) =>
             {
                 var found = runner.ExtractRules(sources);
-                // Like mining: drop rows whose words the guide already flags (the validator would report the duplicate).
+                // Like mining: drop rows the guide already covers (the validator would report the duplicate).
                 if (_style != null)
-                {
-                    var rows = found.Where(c => c.IsRow).ToList();
-                    var words = rows.SelectMany(c => Split(c.Avoid)).Distinct().ToList();
-                    if (words.Count > 0)
-                    {
-                        var flagged = new HashSet<string>(_style.Lint(words, new List<int>(), _project).Select(h => words[h.Index]));
-                        foreach (var c in rows) if (Split(c.Avoid).All(flagged.Contains)) { found.Remove(c); skipped++; }
-                    }
-                }
+                    foreach (var c in RulesFile.CoveredRows(found, _style, _project).Keys) { found.Remove(c); skipped++; }
                 e.Result = found;
             };
             worker.RunWorkerCompleted += (s, e) =>
@@ -183,22 +175,18 @@ namespace FlareAI.Flare.UI
         {
             foreach (var c in found)
             {
-                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group] };
+                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group], Checked = c.GuideNote != null };
                 _list.Items.Add(item);
             }
             if (_list.SelectedItems.Count == 0 && _list.Items.Count > 0) _list.Items[0].Selected = true;
             UpdateAdd();
         }
 
-        private static IEnumerable<string> Split(string list)
-        {
-            return (list ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0);
-        }
-
         private static string Becomes(RuleCandidate c) { return c.Form == "pattern" ? "Pattern row" : c.IsRow ? "Avoid/Use row" : "Prose rule"; }
 
         private static string Evidence(RuleCandidate c)
         {
+            if (c.GuideNote != null) return c.GuideNote;
             if (c.Forms.Count > 0) return string.Join(" · ", c.Forms.Select(f => "“" + f.Text + "” " + f.Count + "×").ToArray());
             return string.IsNullOrEmpty(c.Quote) ? "" : "“" + c.Quote + "”";
         }
@@ -226,6 +214,7 @@ namespace FlareAI.Flare.UI
         {
             _detail.Clear();
             Write(c.Title, FontStyle.Bold);
+            if (c.GuideNote != null) Write(c.GuideNote, FontStyle.Regular);
             if (c.Forms.Count > 0) Write("Your content: " + Evidence(c), FontStyle.Regular);
             if (!string.IsNullOrEmpty(c.Source)) Write("Source: " + c.Source, FontStyle.Regular);
             if (!string.IsNullOrEmpty(c.Quote)) Write("From your notes: “" + c.Quote + "”", FontStyle.Italic);
