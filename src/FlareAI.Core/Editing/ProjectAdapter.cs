@@ -45,6 +45,34 @@ namespace FlareAI.Core.Editing
             return null;
         }
 
+        /// <summary>
+        /// <see cref="For"/> what Flare's main window reports for the open project. Each is read on its own, so one that
+        /// fails doesn't hide the other. What each gave goes to diag.log (folder and file names only).
+        /// </summary>
+        public static ProjectAdapter FromFlare(Func<string> projectFile, Func<string> projectFolder)
+        {
+            var project = For(Reported("ProjectSourceUrl", projectFile), Reported("ProjectRootUrl", projectFolder));
+            Diagnostics.Log("open project: " + (project == null ? "none found" : "using " + Diagnostics.Path(project.SourcePath)));
+            return project;
+        }
+
+        private static string Reported(string name, Func<string> read)
+        {
+            try
+            {
+                var path = read();
+                Diagnostics.Log("open project: " + name + " = " + (path == null ? "null" : Diagnostics.Path(path.TrimEnd('\\', '/'))));
+                return path;
+            }
+            catch (Exception ex) { Diagnostics.Log("open project: " + name + " failed, " + ex.GetType().Name); return null; }
+        }
+
+        /// <summary>What a project check runs on: the open topic when it is in a project, else the project <paramref name="openProject"/> finds.</summary>
+        public static IDocumentAdapter Current(IDocumentAdapter topic, Func<IDocumentAdapter> openProject)
+        {
+            return topic != null && For(topic.SourcePath) != null ? topic : openProject();
+        }
+
         /// <summary>The project's .flprj file.</summary>
         public string SourcePath { get; private set; }
         public bool IsEditableTopic { get { return false; } }

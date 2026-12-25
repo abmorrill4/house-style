@@ -994,11 +994,19 @@ namespace FlareAI.Core.Actions
         public void GoTo(StyleFinding f, bool report)
         {
             if (f.IsFixed) return;
+            bool selected;
+            SelectIssue(f, report, out selected);
+        }
+
+        /// <summary>The finding's document, or null when it can't be opened; <paramref name="selected"/>: its text is now selected there.</summary>
+        private IDocumentAdapter SelectIssue(StyleFinding f, bool report, out bool selected)
+        {
+            selected = false;
             var doc = DocOf(f, report);
-            if (doc == null) { if (report) Status = "Could not open " + System.IO.Path.GetFileName(f.DocumentPath); return; }
-            var ok = false;
-            try { ok = _runner.GoTo(doc, f); } catch (Exception ex) { Diagnostics.Log("GoTo", ex); }
-            if (!ok && report) Status = "That text is no longer in the topic. Lint the paragraph again.";
+            if (doc == null) { if (report) Status = "Could not open " + System.IO.Path.GetFileName(f.DocumentPath); return null; }
+            try { selected = _runner.GoTo(doc, f); } catch (Exception ex) { Diagnostics.Log("GoTo", ex); }
+            if (!selected && report) Status = "That text is no longer in the topic. Lint the paragraph again.";
+            return doc;
         }
 
         // ---- decisions --------------------------------------------------------------------------
@@ -1012,10 +1020,14 @@ namespace FlareAI.Core.Actions
             if (f.IsStale) { Status = TextChanged; return AcceptOutcome.Stale; }
             if (f.Kind == "variable")
             {
-                GoTo(f, true);
-                // In a project report the issue's file isn't the document the check started from.
-                var target = f.IsStale || string.IsNullOrEmpty(f.Variable) ? null : _project ? DocOf(f, true) : _doc;
-                if (target != null && target.InsertVariable(f.Variable))
+                var known = !string.IsNullOrEmpty(f.Variable);
+                if (known && !ConfirmSnippet(f)) return AcceptOutcome.Declined;
+                // The variable goes into the issue's own document (its topic or snippet), and only over its selected text.
+                bool selected;
+                var target = SelectIssue(f, true, out selected);
+                if (target == null) return AcceptOutcome.NotApplied;
+                if (!selected) { f.IsStale = true; Status = TextChanged; return AcceptOutcome.Stale; }
+                if (known && target.InsertVariable(f.Variable))
                 {
                     f.IsFixed = true; f.Written = true;
                     RecordFeedback(f, _doc.SourcePath, "accepted", null);

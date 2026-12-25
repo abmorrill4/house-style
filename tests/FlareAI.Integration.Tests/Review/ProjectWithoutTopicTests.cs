@@ -48,6 +48,31 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
+        public void FromFlare_UsesTheFolderWhenTheProjectFileFails_AndIsNullWithNoProject()
+        {
+            using (var ws = Scratch())
+            {
+                var file = Path.GetFullPath(Directory.GetFiles(ws.ProjectDir, "*.flprj").Single());
+                Assert.Equal(file, ProjectAdapter.FromFlare(() => file, () => null).SourcePath);
+                Assert.Equal(file, ProjectAdapter.FromFlare(() => { throw new NullReferenceException(); }, () => ws.ProjectDir).SourcePath);
+                Assert.Null(ProjectAdapter.FromFlare(() => null, () => { throw new NullReferenceException(); }));
+            }
+        }
+
+        [Fact]
+        public void Current_KeepsATopicThatIsInAProject_ElseTakesTheOpenProject()
+        {
+            using (var ws = Scratch())
+            {
+                var open = ProjectAdapter.For(ws.ProjectDir);
+                var topic = ws.Open(Topic);
+                Assert.Same(topic, ProjectAdapter.Current(topic, () => { throw new InvalidOperationException(); }));
+                Assert.Same(open, ProjectAdapter.Current(null, () => open));
+                Assert.Same(open, ProjectAdapter.Current(FlareSimDocument.FromXml(Xml("Loose file."), @"C:\no-project-526\loose.htm"), () => open));
+            }
+        }
+
+        [Fact]
         public void VariableValue_ReadsTheProjectsVariableSet()
         {
             using (var ws = Scratch())

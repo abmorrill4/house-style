@@ -69,6 +69,19 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.Message, error);
         }
 
+        [Fact]
+        public void TheReportBeforeABuild_RunsOnTheOpenProject_WithNoTopic()
+        {
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_root, "Billpay.flprj"), "");
+            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(_root, "Content"));
+            System.IO.File.WriteAllText(System.IO.Path.Combine(_root, "Content", "t.htm"), "<html><body><p>Text.</p></body></html>");
+            var project = ProjectAdapter.For(_root);
+            IDocumentAdapter checkedOn = null;
+            var editor = new EditorIntegration(null, () => null, a => { checkedOn = a; return null; }, () => null, null, null, null, null);
+            editor.OnCompileStart(() => project);
+            Assert.Same(project, checkedOn);
+        }
+
         private static string StyleGuideFolder()
         {
             var dir = new System.IO.DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
