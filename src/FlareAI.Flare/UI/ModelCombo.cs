@@ -64,7 +64,8 @@ namespace FlareAI.Flare.UI
         public static string Value(ComboBox c)
         {
             var item = c.SelectedItem as Item;
-            return item != null ? item.Value : c.Text.Trim();
+            // Text set over a selected item leaves the item selected: what the box shows is what counts.
+            return item != null && c.Text == item.Text ? item.Value : c.Text.Trim();
         }
 
         /// <summary>The note under the Base URL or provider list: where the address comes from.</summary>

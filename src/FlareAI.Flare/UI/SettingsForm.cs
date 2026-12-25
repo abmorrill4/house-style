@@ -88,11 +88,11 @@ namespace FlareAI.Flare.UI
             _provider = ai.Row("Provider", ModelCombo.NewProvider());
             ModelCombo.SelectProvider(_provider, AiChoices.ProviderFor(_settings, AiChoice.OwnKey, null));
             _provider.SelectedIndexChanged += (s, e) => OnChoiceChanged();
-            _providerNote = ai.Status(3);
+            _providerNote = ai.Status(2);
 
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _settings.BaseUrl });
-            _urlHint = ai.Status(2);
+            _urlHint = ai.Status(1);
             _baseUrl.Leave += (s, e) =>   // show what will be used, and whether it needs its own key
             {
                 string url, err;
@@ -104,33 +104,35 @@ namespace FlareAI.Flare.UI
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
             _keyLabel = (Label)_key.Tag;
             _key.Leave += (s, e) => { if (_key.Text.Trim().Length > 0 && _key.Text.Trim() != _loadedKey) LoadModels(); };
-            _keyStatus = ai.Status(2);
-            var clearKey = _clearKey = ai.Add(new LinkLabel { Text = "Remove the stored key", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
+            // The link sits beside the key status, so it takes no line of its own.
+            var clearKey = _clearKey = ai.Add(new LinkLabel { Text = "Remove the stored key", AutoSize = true, Top = ai.Y });
+            clearKey.Left = ai.FieldLeft + ai.FieldWidth - clearKey.PreferredWidth;
             clearKey.LinkClicked += (s, e) => { _removedKeys.Add(_draft.CurrentProvider); _draft.SetApiKey(null); _key.Text = ""; RefreshKeyStatus(); _keyStatus.Text += " Save to apply."; };
-            ai.Y += clearKey.PreferredHeight + ai.S(8);
+            _keyStatus = ai.Status(2);
+            _keyStatus.Width = ai.FieldWidth - clearKey.PreferredWidth - ai.S(8);
 
             _testBlock = ai.Begin();
             _test = ai.Add(new Button { Text = "Test connection", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _test.Click += (s, e) => TestConnection();
             var testW = _test.PreferredSize.Width + ai.S(10);
-            _testResult = ai.Add(new LiveLabel { AutoSize = false, Text = "", Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 4, ForeColor = SystemColors.GrayText });
-            ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(6);
+            _testResult = ai.Add(new LiveLabel { AutoSize = false, Text = "", Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 3, ForeColor = SystemColors.GrayText });
+            ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(4);
 
             _modelBlock = ai.Begin();
             _model = ai.Row("Model (standard)", ModelCombo.New());
             _fastModel = ai.Row("Fast model", ModelCombo.New());
             _deepModel = ai.Row("Deep model", ModelCombo.New());
+            _modelNote = ai.Status(2);
             _refreshModels = ai.Add(new Button { Text = "Refresh", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _refreshModels.Click += (s, e) => LoadModels();
             var refreshW = _refreshModels.PreferredSize.Width + ai.S(10);
             _modelStatus = ai.Add(new LiveLabel { Text = "", AutoSize = false, Left = ai.FieldLeft + refreshW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - refreshW, Height = (Font.Height + 1) * 2, ForeColor = SystemColors.GrayText });
-            ai.Y += Math.Max(_refreshModels.PreferredSize.Height + ai.S(4), _modelStatus.Height + ai.S(4)) + ai.S(4);
-            _modelNote = ai.Status(3);
+            ai.Y += Math.Max(_refreshModels.PreferredSize.Height + ai.S(4), _modelStatus.Height + ai.S(4));
             _models = new ModelInfo[0];
 
             _aiNoteBlock = ai.Begin();
             ai.Note("AI runs only when you ask for it, in Lint Topic's wording review, Rewrite, Ask AI, Topic Metadata and Test Rules. " +
-                    "Linting as you type, on save, before a build and Lint Project never use AI and cost nothing.");
+                    "Linting as you type, on save, before a build and Lint Project never use AI and cost nothing.", true);
 
             _noAiBlock = ai.Begin();
             ai.Note("Without AI, House Style still lints your writing as you type, when you save, before a build, and with Lint Topic and Lint Project. " +
@@ -245,7 +247,9 @@ namespace FlareAI.Flare.UI
             {
                 // Very small screens: the pages scroll instead of the dialog growing off screen.
                 var cut = ClientSize.Height - room;
-                _tabs.Height -= cut; ClientSize = new Size(ClientSize.Width, room);
+                _tabs.Height -= cut; _tabs.Width += SystemInformation.VerticalScrollBarWidth;   // no sideways scrolling
+                ClientSize = new Size(ClientSize.Width + SystemInformation.VerticalScrollBarWidth, room);
+                foreach (var b in new[] { save, cancel }) b.Left += SystemInformation.VerticalScrollBarWidth;
                 foreach (var b in new[] { _runSetup, save, cancel }) b.Top -= cut;
                 foreach (TabPage p in _tabs.TabPages) p.AutoScroll = true;
             }
@@ -341,7 +345,9 @@ namespace FlareAI.Flare.UI
             var def = Providers.Find(_shownProvider);
             var own = AiChoices.UsesProvider(choice);
             _providerBlock.Visible = own;
-            _urlBlock.Visible = AiChoices.UsesBaseUrl(choice, _shownProvider);
+            // The Base URL row stays for every provider, so nothing moves when the provider changes. A fixed address can't be edited.
+            _urlBlock.Visible = AiChoices.UsesKey(choice);
+            _baseUrl.Enabled = AiChoices.UsesBaseUrl(choice, _shownProvider);
             _keyBlock.Visible = _testBlock.Visible = _aiNoteBlock.Visible = AiChoices.UsesKey(choice);
             _modelBlock.Visible = AiChoices.UsesModelPickers(choice);
             _noAiBlock.Visible = choice == AiChoice.None;
@@ -351,8 +357,8 @@ namespace FlareAI.Flare.UI
             _modelNote.Text = own && def != null ? ModelCombo.ModelNote(def) : "";
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: a stored key is never shown back. Leave blank to keep the stored key.");
             _testResult.Text = "";
-            RefreshKeyStatus();
             _ai.Reflow();
+            RefreshKeyStatus();
             _refreshModels.Visible = own && _shownProvider == Providers.Anthropic;
         }
 
@@ -611,7 +617,7 @@ namespace FlareAI.Flare.UI
             else if (_draft.HasStoredKey) _keyStatus.Text = "A key is stored (protected). Leave the box blank to keep it.";
             else if (def != null && def.KeyOptional) _keyStatus.Text = "No key yet. Leave the box blank if your server doesn't need one.";
             else _keyStatus.Text = "No key yet.";
-            _clearKey.Enabled = _draft.HasStoredKey;
+            _clearKey.Visible = _draft.HasStoredKey && _keyBlock.Visible;
         }
 
         private void OnSave()

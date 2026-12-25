@@ -43,6 +43,7 @@ namespace FlareAI.Flare.UI
         private readonly TextBox _baseUrl, _key;
         private readonly Label _keyLabel, _keyStatus, _testResult, _aiError;
         private readonly Button _test;
+        private readonly int _aiHeight;
 
         // Step 2: style guide
         private readonly StackLayout _guideLayout;
@@ -92,26 +93,26 @@ namespace FlareAI.Flare.UI
             _provider = ai.Row("Provider", ModelCombo.NewProvider());
             ModelCombo.SelectProvider(_provider, _answers.ProviderId);
             _provider.SelectedIndexChanged += (s, e) => OnAiChoice();
-            _providerNote = ai.Status(3);
+            _providerNote = ai.Status(2);
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _answers.BaseUrl ?? "" });
-            _urlHint = ai.Status(2);
+            _urlHint = ai.Status(1);
             _baseUrl.Leave += (s, e) => ShowAddress();
             _keyBlock = ai.Begin();
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
             _keyLabel = (Label)_key.Tag;
-            _keyStatus = ai.Status(1);
+            _keyStatus = ai.Status(2);
             _test = ai.Add(new Button { Text = "Test connection", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _test.Click += (s, e) => TestConnection();
             var testW = _test.PreferredSize.Width + ai.S(10);
-            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 4, ForeColor = SystemColors.GrayText });
+            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 3, ForeColor = SystemColors.GrayText });
             ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(4);
             ai.Note("The key is stored encrypted for your Windows account and never shown again.");
             _modelBlock = ai.Begin();
             _model = ai.Row("Model (standard)", ModelCombo.New());
             _fastModel = ai.Row("Fast model", ModelCombo.New());
             _deepModel = ai.Row("Deep model", ModelCombo.New());
-            _modelNote = ai.Status(3);
+            _modelNote = ai.Status(2);
             _noAiBlock = ai.Begin();
             ai.Note("You can turn AI on later in House Style > Settings, on the AI tab.", true);
             ai.Begin();
@@ -159,6 +160,7 @@ namespace FlareAI.Flare.UI
             d.Note("You can change any of this in Settings on the House Style tab.", true);
 
             // ---- size: each step as tall as what it shows (FitToStep), so no step has a big empty area ------------
+            _aiHeight = ai.FullHeight() - _noAiBlock.Height;   // the step with your own key, its tallest
             var stepH = new[] { role.FullHeight(), ai.FullHeight(), g.FullHeight(), d.FullHeight() }.Max() + S(8);
             foreach (var p in _steps) p.Size = new Size(ai.Width, stepH);
 
@@ -177,6 +179,14 @@ namespace FlareAI.Flare.UI
             _back.Location = new Point(_next.Left - S(8) - Math.Max(S(80), _back.PreferredSize.Width), by);
             _skipStep.Location = new Point(S(12), by);
             AcceptButton = _next;
+            // The dialog grows downward as the steps get taller: put it where the tallest one is still on screen.
+            var tallest = by - _steps[0].Bottom + _steps[0].Top + stepH + S(26) + S(12);
+            Shown += (s, e) =>
+            {
+                var area = Screen.FromControl(this).WorkingArea;
+                var height = Height - ClientSize.Height + tallest;
+                if (Top + height > area.Bottom) Top = Math.Max(area.Top, area.Bottom - height);
+            };
 
             A11y.Name(_provider, "Provider", "The company or server your API key belongs to.");
             A11y.Name(_baseUrl, "Base URL", "The address AI requests go to.");
@@ -249,7 +259,8 @@ namespace FlareAI.Flare.UI
             var layout = _step == SetupStep.Role ? _roleLayout : _step == SetupStep.Ai ? _aiLayout : _step == SetupStep.Guide ? _guideLayout : _doneLayout;
             if (layout == null) return;
             var page = _steps[(int)_step];
-            page.Height = layout.VisibleHeight() + _s(8);
+            // The AI step keeps one height, so choosing how to use AI or a provider doesn't move the buttons.
+            page.Height = (_step == SetupStep.Ai ? _aiHeight : layout.VisibleHeight()) + _s(8);
             var by = page.Bottom + _s(10);
             ClientSize = new Size(ClientSize.Width, by + Math.Max(_next.Height, _s(26)) + _s(12));
             foreach (var b in new[] { _skipStep, _back, _next }) b.Top = by;
@@ -389,7 +400,8 @@ namespace FlareAI.Flare.UI
             if (choice != AiChoice.None) ShowProvider(AiChoices.ProviderFor(_settings, choice, ModelCombo.ProviderId(_provider)));
             var def = Providers.Find(_shownProvider);
             _providerBlock.Visible = own;
-            _urlBlock.Visible = AiChoices.UsesBaseUrl(choice, _shownProvider);
+            _urlBlock.Visible = AiChoices.UsesKey(choice);   // stays for every provider, so nothing moves
+            _baseUrl.Enabled = AiChoices.UsesBaseUrl(choice, _shownProvider);
             _keyBlock.Visible = AiChoices.UsesKey(choice);
             _modelBlock.Visible = AiChoices.UsesModelPickers(choice);
             _noAiBlock.Visible = choice == AiChoice.None;
