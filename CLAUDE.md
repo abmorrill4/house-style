@@ -83,8 +83,9 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   - Request ids must match `GuideRequests.IsValidId`.
   - Project exceptions apply only from this machine's own ledger copy.
   - Never touch a UNC path that came from shared data.
-- **Never run git in a guide folder with its own config.** Always pass `Git.Untrusted`. A shared `.git/config` can
-  run programs.
+- **Never run git in a guide folder.** Read a clone's state as files (`Actions/GuideClone`). git starts only through
+  `Actions/GitProcess`, from an empty folder outside any repository, and gets nothing from a guide folder but a
+  validated https address and branch name.
 - **Updates must be signed, and only `release.yml` makes them.** Don't weaken `UpdateStager`'s signature check or the
   `contents: read` default in `build.yml` (see `src/FlareAI.Core/Update/CLAUDE.md`). Releases run only when asked,
   from `main`. What protects them: the `release` environment deploys only from `main` and holds the signing keys, the
