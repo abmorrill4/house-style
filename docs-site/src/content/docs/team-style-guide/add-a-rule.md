@@ -2,10 +2,10 @@
 title: Add a rule
 description: Add a rule to your style guide and see what it finds before you save it.
 sidebar:
-  order: 2
+  order: 1
 ---
 
-You can add a rule without opening your style guide's topics.
+Every writer can add a rule, without opening the style guide's topics. If only owners can change your guide, your rule goes to them as a request.
 
 ## Open Add Rule
 
@@ -45,4 +45,4 @@ Select the rule in **Rules** and then select **Edit Rule…**. A rule keeps its 
 
 ## When your guide has owners
 
-If only the owners can change your guide, the button reads **Send Request**. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/). Owners approve the request in **Rule Decisions**.
+If only the owners can change your guide, the window is titled **Request a Rule** and the button reads **Send Request**. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/). Owners approve the request in **Rule Decisions**.

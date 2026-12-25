@@ -1,6 +1,6 @@
 ---
 title: Browse and change style rules
-description: Find any rule, read it, and turn it off or change its level.
+description: Find any rule, read it, and disable it or change its level.
 sidebar:
   order: 4
 ---
@@ -27,6 +27,7 @@ Select a rule to see its wording, the words it flags and their replacement, its 
 
 ## Change a rule
 
+- **Add Rule…**: adds a rule of your own. See [Add a rule](/docs/team-style-guide/add-a-rule/).
 - **Edit Rule…**: changes the rule's wording, its words or its examples in your style guide. Use Change Level for its level. Rules from Google and the rules that ship with House Style can't be edited. Disable them instead.
 - **Delete Rule…**: removes the rule from your style guide. To stop it for a while and keep it, disable it instead.
 - **Disable Rule…**: disables the rule for the team, or for this project only. If other rules flag the same words, you can disable them too.

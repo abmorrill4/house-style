@@ -20,7 +20,7 @@ Leave the models on **Default** unless your style guide owner says otherwise. So
 
 ## What it costs
 
-An AI review costs a few cents per topic, more for long topics. **Lint Topic** and **Lint Again** reuse the saved review of each section you haven't changed, at no cost. Editing text reviews its section again, and a short topic is reviewed whole. Editing the topic title reviews the whole topic again. **Review Again with AI** pays for a new review. Your style guide is kept ready between requests, so AI reviews you run close together cost less. This works the same with your own key and through a gateway.
+An AI review costs a few cents per topic, more for long topics. **Lint Topic** and **Lint Again** reuse the saved review of each section you haven't changed, at no cost. Editing text reviews its section again, and a short topic is reviewed whole. Editing the topic title reviews the whole topic again. **Review Again with AI** pays for a new review. AI reviews you run close together cost less. This works the same with your own key and through a gateway.
 
 **Diagnostics…** in **House Style > Settings > Advanced** shows the models in use and, for this session, the AI calls and estimated cost per task.
 

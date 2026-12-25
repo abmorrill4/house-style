@@ -2,7 +2,7 @@
 title: Maintain the style guide
 description: Write rules, change Google rules, say where a rule applies, and test the guide.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 This topic is for style guide owners. The style guide is a Flare project. Your team's rules are in `Content/Resources/StyleGuide/Company`. Google's rules come with House Style. Don't copy or edit them: change them from your Company folder.
@@ -36,7 +36,7 @@ To limit a rule to topics that carry your own condition tags, choose **Topics wi
 
 ## Check the guide
 
-After you edit the guide, select **House Style > Test Rules**. It tests each rule table against its examples and finds rules that contradict or repeat each other. With AI, it also checks your team's written rules against their Bad and Good examples. To check Google's rules too, select **Include Google's rules**. That takes longer and costs more.
+After you edit the guide, select **House Style > Test Rules**. It tests each rule table against its examples and finds rules that contradict or repeat each other. To check your team's written rules against their Bad and Good examples, select **Test Prose Rules with AI…**. It asks you to confirm and uses your AI key. To check Google's rules the same way, check **Include Google's rules (slow, ~$15)** first. That takes much longer and costs about $15.
 
 ## Name your readers
 
