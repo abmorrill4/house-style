@@ -45,5 +45,45 @@ mean rose by more than the range and misfires didn't rise. Rounds 7 and 8 are fi
 | 7 | A wrong form passes over every correct term | 74.4 (73.2-75.0) | 16.0 | Kept (fix) |
 | 8 | Contradictions found from examples and two-way swaps | 74.4 (73.2-75.0) | 16.0 | Kept (fix) |
 
-Round 5 is worth another look. It works on the same replies each time, so its gain of 1.1 points is not noise. The added
-misfire is "click" now flagging "one-click".
+## Second climb
+Rounds that change the importer or engine rescore the same replies, so any difference is the change itself.
+
+| Round | Change | Usable | Misfires | Result |
+|---|---|---|---|---|
+| 0 | Start | 74.4 (73.2-75.0) | 16.0 | |
+| 1 | Advice that names a wrong and a right form becomes a check | 74.3 (73.5-75.0) | 16.7 | Reverted |
+| 2 | Example rows of each Type in the prompt | 75.2 (73.5-77.2) | 20.0 | Reverted, misfires rose |
+| 3 | Closing self-check line in the prompt | 74.3 (71.0-76.5) | 18.3 | Reverted |
+| 4 | A second paste that asks the model to check its table | 75.1 (73.9-76.8) | 20.7 | Reverted |
+| 5 | Sentence capitals don't limit a word; no swap at the end of a hyphenated word | 76.1 (74.6-76.8) | 15.0 | Kept |
+| 6 | A rule and its exception aren't contradictions | 76.3 (74.6-77.2) | 15.0 | Kept (fix) |
+| 7 | A product name is flagged in any other capitals | 78.7 (76.8-79.8) | 15.0 | Kept |
+| 8 | A punctuation rule skips the first mark of an operator such as `!=` | 79.7 (77.9-80.5) | 12.3 | Kept, fewer misfires |
+
+Rounds 1 to 4 were four in a row with no gain, one past the planned stop. Rounds 5 and 6 were asked for by name.
+
+After the second climb, three runs: luna 79.7 on development and 82.6 held-out, Claude Sonnet 84.6 and 86.8.
+
+## Reasoning effort, gpt-6-luna
+`--effort` sets it. One run each on the development guides, against three runs at the default.
+
+| Effort | Usable | Misfires | Completion tokens a guide | Seconds a guide |
+|---|---|---|---|---|
+| none | 72.8 | 28 | up to 3,600 | about 10 |
+| default | 79.7 | 12.3 | up to 6,700 | about 30 |
+| max | 77.2 | 11 | 45,000 to 70,000 | about 370 |
+
+Nearly all of the max reply is reasoning. With an output limit of 32,000 it used the whole limit and wrote no table on any
+of the 8 guides. `CONVERT_CAP` raises the limit the kit asks for. No reply was cut off at the default.
+
+## How far to trust these numbers
+- Claude wrote the guides, the gold lists and the test sentences. No writer's real style guide is in the set, and a
+  change can fit the habits of whoever wrote both sides.
+- 47 of the 272 development rules (13 of 96 held-out) are already flagged by the starter rules before any import. They
+  count as usable when the right words are flagged with the right replacement, whoever flags them, so the score
+  overstates what an import adds. Only imported rules count as misfires.
+- A model judges which gold rule a row carries and whether a guideline keeps its meaning. Hand checks agreed with all
+  30 random judgments and 9 of 12 "meaning lost" ones.
+- Scoring assumes the writer selects every rule that has no warning.
+- Several kept changes match cases the test sentences happen to include. The held-out gain is smaller than the
+  development gain (luna 2.0 against 5.3 in the second climb).

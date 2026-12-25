@@ -11,7 +11,7 @@ P = lambda *a: os.path.join(HERE, *a)
 MODELS = {'luna': ('openai/gpt-6-luna', 'CONVERT_LUNA_KEY', 'max_completion_tokens', 0.10, 0.50),
           'sonnet': ('anthropic/claude-sonnet-5-5', 'CONVERT_CLAUDE_KEY', 'max_tokens', 2.0, 10.0),
           'haiku': ('anthropic/claude-haiku-5-5', 'CONVERT_CLAUDE_KEY', 'max_tokens', 0.10, 0.50)}
-CAP = 32000
+CAP = int(os.environ.get("CONVERT_CAP", 32000))
 read = lambda p: open(p, encoding='utf-8-sig').read()
 sha = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()[:12]
 _slots, _lock = [], threading.Lock()
@@ -30,6 +30,7 @@ def call(model, message):
     mid, env, capname, _, _ = MODELS[model]
     body = {'model': mid, capname: CAP, 'stream': True, 'stream_options': {'include_usage': True},
             'messages': message if isinstance(message, list) else [{'role': 'user', 'content': message}]}
+    if EFFORT and model == 'luna': body['reasoning_effort'] = EFFORT
     last = None
     for attempt in range(3):
         throttle(model)
@@ -55,6 +56,7 @@ def call(model, message):
     raise RuntimeError(last)
 
 USED = set()
+EFFORT = None  # --effort: the model's reasoning effort, and part of the cached reply's name
 
 def cached(model, message, folder, name):
     d = P('cache', folder); os.makedirs(d, exist_ok=True)
@@ -77,7 +79,7 @@ def runs(a):
             guide = read(P('guides', g + '.md'))
             message = prompt + '\n\n--- Attached: style guide ---\n' + guide
             for n in range(1, a.runs + 1):
-                yield m, g, n, message, '%s.%s.%s.run%d' % (g, sha(prompt), sha(guide), n)
+                yield m, g, n, message, '%s.%s.%s.run%d' % (g, sha(prompt), sha(guide), n) + ('.' + EFFORT if EFFORT and m == 'luna' else '')
 
 def gen(a):
     def one(j):
@@ -364,8 +366,9 @@ if __name__ == '__main__':
     ap.add_argument('--prompt', default=os.path.join(REPO, 'src', 'FlareAI.Flare', 'Templates', 'convert-prompt.txt'))
     ap.add_argument('--set', default='dev')
     ap.add_argument('--models', default='luna,sonnet'); ap.add_argument('--runs', type=int, default=3)
-    ap.add_argument('--cause'); ap.add_argument('--n', type=int, default=30); ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--effort'); ap.add_argument('--cause'); ap.add_argument('--n', type=int, default=30); ap.add_argument('--seed', type=int, default=1)
     a = ap.parse_args()
+    EFFORT = a.effort
     {'gen': gen, 'score': score, 'spot': spot, 'spend': spend}[a.cmd](a)
     if os.environ.get('CONVERT_USED'):
         with open(os.environ['CONVERT_USED'], 'a', encoding='utf-8') as f: f.write(''.join(u + '\n' for u in sorted(USED)))

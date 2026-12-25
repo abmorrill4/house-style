@@ -1,0 +1,3 @@
+1;no;The guideline never says to address the reader as "you." It only says to give instructions directly, so a writer could still use "the user" or other non-"you" phrasing.
+2;no;The rule says to name whoever does the action, but the guideline requires naming Orchard as the actor. That would push writers to name Orchard even where the user acts, such as "Select Add."
+3;no;The rule covers "once" for time in general, but the guideline limits "when" to marking the point a task is complete. Writers would keep "once" for other time references.
