@@ -271,6 +271,9 @@ namespace FlareAI.Flare
                 // Flare caches a stylesheet by path: write each version under a new name, then swap.
                 var previous = state.Css;
                 state.Css = null;
+                // The last version is still linked. If its file was cleared away, Flare opens its Messages pane to report it
+                // missing when it loads the next one, so put an empty one back until it is unlinked below.
+                if (previous != null && !File.Exists(previous)) WriteStylesheet(previous, "");
                 if (css != null)
                 {
                     state.Css = Path.Combine(MarkerDir, StylesheetName(ThisProcess, doc.GetHashCode().ToString("x"), ++state.Version));

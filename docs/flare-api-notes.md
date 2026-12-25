@@ -194,3 +194,8 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   fails on a build that reads only `Text` nodes and passes once whitespace nodes between inline content count as a space.
 - A `<br />` inside a paragraph carries no text. The words on each side touch unless the walk adds a separator
   (`tests/e2e/tests/line-break-lint.ps1`).
+
+## A stylesheet applied to an open topic (verified Flare 2026, 2026-12-25, tests/e2e/tests/marker-folder.ps1)
+- If the file of an `ApplyStylesheet` stylesheet is deleted, the next lint's swap makes Flare open its Messages pane
+  with "CSS: Missing linked stylesheet". Calling `RemoveStylesheet` on it first does not prevent that. Putting an empty
+  file back at the path before the swap does.
