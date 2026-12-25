@@ -573,7 +573,8 @@ namespace FlareAI.Flare.UI
             _header.ClientSizeChanged += (s, e) => FitHeaderButtons();
             split.Panel1.SizeChanged += (s, e) => FitListExtras();
             _walkStrip.SizeChanged += (s, e) => FitPaneHeight();
-            _walkStrip.VisibleChanged += (s, e) => { FitPaneHeight(); FitListExtras(); };
+            _walkStrip.VisibleChanged += (s, e) => { FitPaneHeight(); SizeCard(); FitListExtras(); };
+            _result.VisibleChanged += (s, e) => { FitPaneHeight(); SizeCard(); FitListExtras(); };
             VisibleChanged += (s, e) => FitPaneHeight();
             HandleCreated += (s, e) =>
             {
@@ -872,8 +873,14 @@ namespace FlareAI.Flare.UI
         private int SplitNeed()
         {
             var need = RowsHeight(ShortRows) + _split.SplitterWidth + _drawerBar.Height + (_drawerOpen ? S(CardMinHeight) : 0);
-            if (_walkStrip.Visible) need += Math.Min(_walkStrip.Height, S(CardMinHeight));
-            return need;
+            return need + ExtrasMin();
+        }
+
+        /// <summary>The least the walk strip and the batch result take from over and under the list while they show.</summary>
+        private int ExtrasMin()
+        {
+            return (_walkStrip.Visible ? Math.Min(_walkStrip.Height, S(CardMinHeight)) : 0) +
+                   (_result != null && _result.Visible ? Math.Min(_result.Height, S(36)) : 0);
         }
 
         /// <summary>
@@ -889,12 +896,19 @@ namespace FlareAI.Flare.UI
                 var total = Stacked(_header) + Stacked(_footer);
                 var room = ClientSize.Height - Padding.Vertical - SplitNeed();
                 var isShort = total > room;
-                MoveBottomStrip(isShort ? _header : _footer);
+                var focused = FocusedIn(_paneBar) ?? FocusedIn(_cost);
+                var moved = MoveBottomStrip(isShort ? _header : _footer);
                 var footer = Stacked(_footer);
                 var header = isShort ? Math.Max(room, Math.Min(total, S(HeaderMinHeight))) : total - footer;
                 if (!isShort) _header.AutoScrollPosition = Point.Empty;
                 if (_header.Height != header) _header.Height = header;
                 if (_footer.Height != footer) _footer.Height = footer;
+                // Reparenting drops keyboard focus: give it back.
+                if (moved && focused != null)
+                {
+                    focused.Focus();
+                    if (isShort) _header.ScrollControlIntoView(focused);
+                }
                 // This can run inside the pane's own layout, which then leaves a strip docked where its old height put it.
                 if (IsHandleCreated && !_relayoutPosted && _footer.Bottom != ClientSize.Height - Padding.Bottom)
                 {
@@ -905,9 +919,16 @@ namespace FlareAI.Flare.UI
             finally { _fittingHeight = false; }
         }
 
-        private void MoveBottomStrip(Panel to)
+        private static Control FocusedIn(Control c)
         {
-            if (_paneBar.Parent == to) return;
+            if (c.Focused) return c;
+            foreach (Control k in c.Controls) { var f = FocusedIn(k); if (f != null) return f; }
+            return null;
+        }
+
+        private bool MoveBottomStrip(Panel to)
+        {
+            if (_paneBar.Parent == to) return false;
             var dock = to == _header ? DockStyle.Top : DockStyle.Bottom;
             to.SuspendLayout();
             foreach (var c in new Control[] { _cost, _paneBar }) { c.Dock = dock; to.Controls.Add(c); }
@@ -916,13 +937,14 @@ namespace FlareAI.Flare.UI
             else { to.Controls.SetChildIndex(_paneBar, 0); to.Controls.SetChildIndex(_cost, 1); }
             to.ResumeLayout(true);
             foreach (Control c in _paneBar.Controls) { var b = c as Button; if (b != null) FitButton(b); }
+            return true;
         }
 
         /// <summary>The walk strip and the batch result over and under the list give way before the list loses its rows.</summary>
         private void FitListExtras()
         {
             if (_split == null || _walkStrip == null || _result == null || _split.Panel1.Height <= 0) return;
-            var room = _split.Panel1.Height - RowsHeight(ShortRows - 1);
+            var room = _split.Panel1.Height - RowsHeight(ShortRows);
             _walkStrip.MaxHeight = Math.Max(S(40), room);
             if (_result.Visible) _result.Height = Math.Min(_resultHeight, Math.Max(S(36), room - (_walkStrip.Visible ? _walkStrip.Height : 0)));
         }
@@ -1170,7 +1192,7 @@ namespace FlareAI.Flare.UI
             var listMin = ListMin();
             if (_split.Height < listMin + bar + _split.SplitterWidth) return;
             var target = PaneRows.DrawerHeight(_drawerOpen, S(_drawerWriterLogical), _split.Height, _split.SplitterWidth, bar, listMin,
-                                                 RowsHeight(5), _drawerBar.Height + S(CardMinHeight), RowsHeight(ShortRows));
+                                                 RowsHeight(5), _drawerBar.Height + S(CardMinHeight), RowsHeight(ShortRows) + ExtrasMin());
             var distance = _split.Height - target - _split.SplitterWidth;
             _settingSplitter = true;
             try

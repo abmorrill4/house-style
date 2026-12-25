@@ -103,14 +103,16 @@ namespace FlareAI.Flare.UI
         /// (<paramref name="byWriter"/>, 0 = never) or the default 40% share. Never under the bar, and the list keeps
         /// at least <paramref name="listMin"/>. In a short pane the default still gives the drawer
         /// <paramref name="drawerMin"/> (so the card's buttons can be scrolled to) while the list keeps
-        /// <paramref name="listFloor"/>. Only when the list's preferred rows would leave the drawer under half of that.
+        /// <paramref name="listFloor"/>, which a dragged height never takes from it either. Only when the list's preferred rows would leave the drawer under half of that.
         /// </summary>
         public static int DrawerHeight(bool open, int byWriter, int splitHeight, int splitterWidth, int barHeight, int listMin,
                                        int listPreferred = 0, int drawerMin = 0, int listFloor = 0)
         {
             if (!open) return barHeight;
             var want = byWriter;
-            if (want <= 0)
+            // A height the writer dragged to in a taller pane still leaves the list its floor.
+            if (want > 0) listMin = Math.Max(listMin, listFloor);
+            else
             {
                 // By default the list keeps its preferred rows when the share would leave fewer; the list wins over the
                 // drawer's body, which scrolls.

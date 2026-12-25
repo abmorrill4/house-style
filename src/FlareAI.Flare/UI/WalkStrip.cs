@@ -181,7 +181,8 @@ namespace FlareAI.Flare.UI
         private void Relayout()
         {
             if (_laying || _title == null) return;
-            var width = ClientSize.Width - Padding.Horizontal;
+            // The whole strip, not ClientSize: that already leaves out a scroll bar that is showing.
+            var width = Width - Padding.Horizontal;
             if (width <= 0) return;
             _laying = true;
             SuspendLayout();
@@ -189,7 +190,7 @@ namespace FlareAI.Flare.UI
             {
                 var height = Arrange(width);
                 var scrolls = MaxHeight > 0 && height > MaxHeight;
-                // Beside the scroll bar the text is narrower, so it is placed again.
+                // Beside a scroll bar there is less room, so it is placed again.
                 if (scrolls) height = Arrange(Math.Max(20, width - SystemInformation.VerticalScrollBarWidth));
                 AutoScroll = scrolls;
                 AutoScrollMinSize = scrolls ? new Size(0, height) : Size.Empty;
