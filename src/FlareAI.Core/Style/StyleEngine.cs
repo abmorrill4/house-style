@@ -824,15 +824,21 @@ namespace FlareAI.Core.Style
             return false;
         }
 
-        /// <summary>True when the words at [start, end) are part of a host name, file name or email address without a scheme.</summary>
+        /// <summary>True when the words at [start, end) are part of a host name, file name, email address, slash path or hyphenated identifier.</summary>
         private static bool InAddress(string text, int start, int end)
         {
             Func<char, bool> joins = c => c == '.' || c == '@';
             if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
             if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
-            if (start == 0 || text[start - 1] != '/') return false;
-            var from = start - 1;
+            var from = start;
             while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            var to = end;
+            while (to < text.Length && !char.IsWhiteSpace(text[to])) to++;
+            var before = start >= 2 && (text[start - 1] == '-' || text[start - 1] == '/') && char.IsLetterOrDigit(text[start - 2]);
+            var after = end + 1 < text.Length && (text[end] == '-' || text[end] == '/') && char.IsLetterOrDigit(text[end + 1]);
+            // "src/github" and "github-actions" are identifiers: all lower case. "A Github-hosted runner" is prose.
+            if ((before || after) && !text.Substring(from, to - from).Any(char.IsUpper)) return true;
+            if (start == 0 || text[start - 1] != '/') return false;
             return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
         }
 

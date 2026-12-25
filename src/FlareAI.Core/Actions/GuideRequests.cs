@@ -243,6 +243,29 @@ namespace FlareAI.Core.Actions
             return lines;
         }
 
+        /// <summary>
+        /// Lets a decision window edit a copy of the request's rule. Running the returned action puts the request's own rule
+        /// back, so edits the owner didn't approve are never written.
+        /// </summary>
+        public static Action HoldRule(GuideRequest r)
+        {
+            var own = r.Candidate;
+            if (own == null) return () => { };
+            r.Candidate = JsonConvert.DeserializeObject<RuleCandidate>(JsonConvert.SerializeObject(own), new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace });
+            return () => r.Candidate = own;
+        }
+
+        /// <summary>True when showing the request would run a pattern check, which can take seconds.</summary>
+        public static bool NeedsCheck(GuideRequest r)
+        {
+            if (r.Kind != RequestKinds.AddRule || r.Candidate == null) return false;
+            var d = RuleDraft.FromCandidate(r.Candidate).Normalize();
+            return d.Form == RuleForms.Pattern && !RuleDraft.IsChecked(d.Pattern);
+        }
+
+        /// <summary>Runs that check; call it off the UI thread.</summary>
+        public static void Check(GuideRequest r) { RuleDetails(r); }
+
         public static List<GuideRequest> Load(Team team)
         {
             var list = new List<GuideRequest>();

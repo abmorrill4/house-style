@@ -139,7 +139,7 @@ namespace FlareAI.Core.Style
             }
             catch (XmlException) { return "Remove the characters that can't be saved in a topic."; }
             if (d.Level != Severity.Error && d.Level != Severity.Warning && d.Level != Severity.Tip) return "Choose Error, Warning or Suggestion.";
-            if (changed(x => string.Join(",", x.Topics.ToArray())))
+            if (original == null || !SameTags(d.Topics, original.Normalize().Topics))
             {
                 if (d.Topics.Count > MaxTags || d.Topics.Any(t => t.Length > MaxTagChars)) return "Choose fewer condition tags.";
                 if (d.Topics.Any(t => !TagName.IsMatch(t))) return "Write each condition tag as the tag set, a dot and the tag, for example Default.ScreenOnly.";
@@ -186,10 +186,15 @@ namespace FlareAI.Core.Style
             return null;
         }
 
+        /// <summary>The same condition tags, whatever their order and capitals.</summary>
+        internal static bool SameTags(IList<string> a, IList<string> b)
+        {
+            return new HashSet<string>(a, StringComparer.OrdinalIgnoreCase).SetEquals(b);
+        }
+
         private static readonly Regex TagName = new Regex(@"^[^.,;]+\.[^,;]+$");
 
         public const string SlowPattern = "The pattern takes too long to run. Use a simpler pattern.";
-        private static readonly TimeSpan ProbeTime = TimeSpan.FromSeconds(1);
         private static readonly ConcurrentDictionary<string, string> Answers = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>
@@ -202,6 +207,11 @@ namespace FlareAI.Core.Style
             if (pattern.Length > MaxPatternChars) return "The pattern can be at most 300 characters.";
             var answer = Answers.GetOrAdd(pattern, p => Probe(p) ?? "");
             return answer.Length > 0 ? answer : null;
+        }
+
+        internal static bool IsChecked(string pattern)
+        {
+            return string.IsNullOrWhiteSpace(pattern) || pattern.Length > MaxPatternChars || Answers.ContainsKey(pattern);
         }
 
         /// <summary>A pattern that ran too long on a project's own text is refused from then on.</summary>
@@ -221,12 +231,16 @@ namespace FlareAI.Core.Style
             try { new Regex(pattern, RegexOptions.CultureInvariant); }
             catch (ArgumentException ex) { return "The pattern isn't valid. " + ex.Message; }
             if (LintPatterns.MatchesMarkup(pattern)) return "Type the pattern without markup.";
-            var rx = Limited(pattern, ProbeTime);
+            var rx = Limited(pattern, RegexLimit.Timeout);   // what lint gives it
             // Long runs of one kind of character are where a pattern that backtracks badly shows itself, its own letters
             // and digits above all.
             var own = Regex.Replace(pattern, @"\\[pP]\{[^}]*\}|\\.", "").Where(char.IsLetterOrDigit).Distinct().Take(8);
             var probes = new[] { 'a', ' ', '1' }.Concat(own).Distinct().Select(c => new string(c, 40) + "!")
-                .Concat(new[] { "word " + string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" });
+                .Concat(new[] { "word " + string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" })
+                // Its own runs of letters over and over, for choices that overlap, such as (ab|ab). This finds the common
+                // cases, not every one: lint's time limit and the preview cover the rest.
+                .Concat(Regex.Split(Regex.Replace(pattern.Replace(@"\s", " "), @"\\[pP]\{[^}]*\}|\\.|\{[^}]*\}", "|"), @"[()|\[\]*+?^$.{}\\]")
+                    .Where(run => run.Length > 1).Distinct().Take(8).Select(run => string.Concat(Enumerable.Repeat(run, 40).ToArray()) + "!"));
             try
             {
                 if (rx.IsMatch("")) return "The pattern matches empty text, so it would match everywhere.";

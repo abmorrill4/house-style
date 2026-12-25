@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
@@ -281,7 +282,19 @@ namespace FlareAI.Flare.UI
                 _detail.Clear();
                 Write(ReqTitle(r), FontStyle.Bold);
                 Write(r.Outcome + ".", FontStyle.Italic);
-                foreach (var line in RequestDetails(r)) Write(line, FontStyle.Regular);
+                if (GuideRequests.NeedsCheck(r))
+                {
+                    _decide.Enabled = false;
+                    Write("Checking the rule…", FontStyle.Regular);
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        try { GuideRequests.Check(r); }
+                        catch (Exception ex) { Diagnostics.Log("tune: check " + r.Id, ex); return; }
+                        try { BeginInvoke((Action)(() => { if (!IsDisposed && CurrentRequest() == r) ShowDetail(); })); }
+                        catch (InvalidOperationException) { }   // the window closed meanwhile
+                    });
+                }
+                else foreach (var line in RequestDetails(r)) Write(line, FontStyle.Regular);
                 _detail.Select(0, 0);
                 GuideRule cited;
                 _openRule.Enabled = r.RuleId != null && _rules.TryGetValue(r.RuleId, out cited) && !string.IsNullOrEmpty(cited.Link);
@@ -310,7 +323,7 @@ namespace FlareAI.Flare.UI
         private void DecideCurrent()
         {
             var r = CurrentRequest();
-            if (r == null || !r.IsOpen) return;
+            if (r == null || !r.IsOpen || GuideRequests.NeedsCheck(r)) return;
             string decision; RequestDecision edits;
             using (var form = new RequestDecisionForm(r, () => RequestDetails(r)))
             {

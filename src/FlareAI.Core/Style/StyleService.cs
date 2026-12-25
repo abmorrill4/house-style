@@ -122,6 +122,9 @@ namespace FlareAI.Core.Style
         /// <summary>Words or phrases the rule is about (a Term/Rule table row): it applies only when the text uses one.</summary>
         public List<string> Triggers = new List<string>();
 
+        /// <summary>The rule's text, saying which tagged topics it is limited to.</summary>
+        public string MarkedText { get { return Text + GuideLayer.TopicNote(Topics); } }
+
         /// <summary>True when the text uses one of the rule's terms (whole words; case-sensitive for terms with capitals after the first letter).</summary>
         public bool TriggeredBy(string text)
         {

@@ -574,9 +574,9 @@ namespace FlareAI.Flare.UI
                                       "\n\nTo stop it for now and keep it in the guide, use Disable Rule instead.", "Delete Rule")) return;
             try
             {
-                var layer = GuideFor(r);
-                if (layer == null) return;
-                var file = layer.DeleteRule(r.Key, r.File, r.Text);
+                var gone = false;
+                var file = RuleSaver.Delete(() => { var layer = GuideFor(r); gone = layer == null; return layer; }, r.Key, r.File, r.Text);
+                if (gone) return;
                 if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return; }
                 _style.Invalidate();
                 Diagnostics.Log("Rules: deleted " + r.Key + " from " + file);

@@ -163,5 +163,76 @@ namespace FlareAI.Integration.Tests.Governance
 
             Assert.Equal(8, Load().Items.Count);
         }
+
+        [Fact]
+        public void ARuleAddedWhileAnotherIsDeletedIsKept()
+        {
+            GuideLayer.AddRuleTo(Topic, Word());
+            var item = Load().Items.Single();
+            var adding = new Thread(() => GuideLayer.AddRuleTo(Topic, new RuleDraft { Words = "leverage", Use = "use" }));
+
+            Assert.NotNull(RuleSaver.Delete(() =>
+            {
+                var layer = Load();
+                adding.Start();
+                adding.Join(500);   // it has to wait for the delete
+                return layer;
+            }, item.Id, item.Source, item.Text));
+            adding.Join();
+
+            Assert.Contains("leverage", File.ReadAllText(Topic));
+            Assert.DoesNotContain("utilize", File.ReadAllText(Topic));
+        }
+
+        [Fact]
+        public void ANewLevelLeavesADisabledRuleDisabled()
+        {
+            GuideLayer.AddRuleTo(Topic, Word());
+            var item = Load().Items.Single();
+            var key = item.Id.Substring(item.Id.IndexOf(':') + 1);
+            GuideOverrides.Set(_root, key, "off", "Not for now.");
+            var opened = Load().ReadRule(item.Id, item.Source, item.Text);
+            var changed = opened.Copy();
+            changed.Level = "suggestion";
+
+            Assert.NotNull(RuleSaver.Update(Team_(), Load, key, item.Source, item.Text, opened, changed, opened.Level, true));
+
+            Assert.Equal("off", GuideOverrides.Read(_root).Single().Setting);
+            Assert.Equal("suggestion", Load().ReadRule(item.Id, item.Source, null).Level);
+        }
+
+        [Fact]
+        public void ARuleLimitedToTagsSaysSoWhereverItIsListed()
+        {
+            var d = Word();
+            d.Form = RuleForms.Guideline;
+            d.Text = "Name the console.";
+            d.Topics.Add("Audience.Admin");
+            GuideLayer.AddRuleTo(Topic, d);
+
+            Assert.EndsWith("(only in topics tagged Audience.Admin)", Load().Items.Single().MarkedText);
+        }
+
+        [Fact]
+        public void EditsToARequestThatIsNotApprovedAreDropped()
+        {
+            var r = new GuideRequest { Kind = RequestKinds.AddRule, Candidate = new RuleCandidate { Avoid = "zorp", Use = "stop" } };
+
+            var restore = GuideRequests.HoldRule(r);
+            r.Candidate.Avoid = "changed";
+            restore();
+
+            Assert.Equal("zorp", r.Candidate.Avoid);
+        }
+
+        [Fact]
+        public void APatternRequestIsCheckedBeforeItIsShown()
+        {
+            var r = new GuideRequest { Kind = RequestKinds.AddRule, Candidate = new RuleCandidate { Form = RuleForms.Pattern, Avoid = @"\bzq" + Guid.NewGuid().ToString("N") } };
+
+            Assert.True(GuideRequests.NeedsCheck(r));
+            GuideRequests.Check(r);
+            Assert.False(GuideRequests.NeedsCheck(r));
+        }
     }
 }

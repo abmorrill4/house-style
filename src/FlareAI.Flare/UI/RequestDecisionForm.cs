@@ -48,6 +48,8 @@ namespace FlareAI.Flare.UI
             var title = new Label { Text = r.Title, Left = 12, Top = y, Width = W, Height = 34, AutoEllipsis = true, Font = new Font(Font, FontStyle.Bold) };
             Controls.Add(title); y += 38;
             var info = new TextBox { Left = 12, Top = y, Width = W, Height = 130, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
+            var restore = GuideRequests.HoldRule(r);
+            FormClosed += (s, e) => { if (Decision != RequestStatus.Approved || DialogResult != DialogResult.OK) restore(); };
             Action show = () => info.Text = string.Join(Environment.NewLine, new List<string>(details()).ToArray());
             show();
             if (r.Kind == RequestKinds.AddRule) info.Height = 200;

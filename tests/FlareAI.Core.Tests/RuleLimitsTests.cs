@@ -106,5 +106,43 @@ namespace FlareAI.Core.Tests
 
             Assert.Single(proposal.RemainingLint);
         }
+
+        [Theory]
+        [InlineData("(ab|ab)+c")]
+        [InlineData("(in |in )+x")]
+        public void APatternWithOverlappingChoicesIsRefused(string pattern)
+        {
+            Assert.Equal(RuleDraft.SlowPattern, new RuleDraft { Form = RuleForms.Pattern, Pattern = pattern }.Problem(false));
+        }
+
+        [Fact]
+        public void TagsListedAnotherWayDoNotRewriteTheRule()
+        {
+            GuideLayer.AddRuleTo(Topic, new RuleDraft { Words = "utilize", Use = "use", Topics = new List<string> { "Default.B", "Default.A" } });
+            var before = File.ReadAllText(Topic);
+            var item = Load().Items.Single();
+            var opened = Load().ReadRule(item.Id, item.Source, item.Text);
+            var saved = opened.Copy();
+            saved.Topics = new List<string> { "default.a", "default.b" };
+
+            Assert.NotNull(Load().UpdateRule(item.Id, item.Source, item.Text, opened, saved));
+
+            Assert.Equal(before, File.ReadAllText(Topic));
+        }
+
+        [Fact]
+        public void ATermLeavesIdentifiersAloneButNotProse()
+        {
+            GuideLayer.AddRuleTo(Topic, new RuleDraft { Form = RuleForms.Term, Words = "Git Hub", Use = "GitHub" });
+            var style = new StyleEngine(new[] { _root }, Path.Combine(_root, "none"));
+            Func<string, int> count = text => style.Lint(new[] { text }, null, null).Count(h => h.Match != null);
+
+            Assert.Equal(0, count("Open src/github now."));
+            Assert.Equal(0, count("Run github-actions today."));
+            Assert.Equal(0, count("The setup-github step runs."));
+            Assert.Equal(1, count("Use a Github-hosted runner."));
+            Assert.Equal(1, count("Choose Github/OneDrive."));
+            Assert.Equal(1, count("Open github."));
+        }
     }
 }

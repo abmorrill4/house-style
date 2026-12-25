@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using FlareAI.Core.Style;
 
@@ -35,6 +36,8 @@ namespace FlareAI.Core.Actions
                                     string levelShown, bool overridden)
         {
             var d = changed.Copy();
+            // A disabled rule stays disabled: its new level goes into the rule, and the row that disables it is left alone.
+            if (overridden && team != null && Disabled(team, id)) overridden = false;
             var levelChanged = d.Level != levelShown;
             if (overridden || !levelChanged) d.Level = opened.Level;
             using (GuideLayer.LockTopic(file))
@@ -43,6 +46,23 @@ namespace FlareAI.Core.Actions
                 var written = layer == null ? null : layer.UpdateRule(id, file, text, opened, d);
                 if (written != null && overridden && levelChanged) GuideOverrides.Set(team, id, changed.Level, null);
                 return written;
+            }
+        }
+
+        private static bool Disabled(Team team, string id)
+        {
+            if (string.IsNullOrEmpty(team.GuideRoot)) return false;
+            var last = GuideOverrides.Read(team.GuideRoot).LastOrDefault(o => string.Equals(StructureCheck.IdOf(o.RuleId), StructureCheck.IdOf(id), StringComparison.OrdinalIgnoreCase));
+            return last != null && last.Setting == "off";
+        }
+
+        /// <summary>Delete Rule: loads the guide and removes the rule while the topic is held, so an add alongside isn't lost.</summary>
+        public static string Delete(Func<GuideLayer> load, string id, string file, string text)
+        {
+            using (GuideLayer.LockTopic(file))
+            {
+                var layer = load();
+                return layer == null ? null : layer.DeleteRule(id, file, text);
             }
         }
 

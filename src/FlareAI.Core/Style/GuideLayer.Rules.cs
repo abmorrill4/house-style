@@ -30,7 +30,7 @@ namespace FlareAI.Core.Style
             return (s ?? "").Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
         }
 
-        private static string TopicNote(List<string> topics)
+        internal static string TopicNote(List<string> topics)
         {
             return topics.Count == 0 ? "" : "  (only in topics tagged " + string.Join(", ", topics.ToArray()) + ")";
         }
@@ -156,6 +156,7 @@ namespace FlareAI.Core.Style
             if (problem != null) throw new ArgumentException(problem);
             var before = now.Normalize();
             var d = draft.Normalize();
+            if (RuleDraft.SameTags(before.Topics, d.Topics)) d.Topics = before.Topics;   // the window lists them its own way
             var el = item.Element;
             if (before.IsRow != d.IsRow || (before.Form == RuleForms.Pattern) != (d.Form == RuleForms.Pattern))
                 throw new ArgumentException("A rule keeps its kind. Delete it and add a new one.");
