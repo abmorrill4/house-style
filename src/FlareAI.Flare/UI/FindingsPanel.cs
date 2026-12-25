@@ -727,6 +727,8 @@ namespace FlareAI.Flare.UI
         private void ShowGuideLine()
         {
             var text = _runner.GuideStatus;
+            var status = Team.Current == null ? null : Team.Current.Status;
+            if (status != null && status.Problem != GuideCheckProblem.None) text = text == null ? status.Note : text + " " + status.Note;
             _guideLine.Text = text ?? "";
             _guideLine.Visible = text != null;
         }
@@ -1814,7 +1816,7 @@ namespace FlareAI.Flare.UI
                 ShowGuideLine();
                 ShowRequestNote();
                 var team = Team.Current;
-                if (team != null && team.Status != null && team.Status.Behind > 0) _status.Text += "  " + team.Status;
+                if (team != null && team.Status != null && team.Status.Changed) _status.Text += "  " + team.Status.Note;
                 if (_list.SelectedItems.Count == 0) _session.Next();
                 UpdateExemptions();
                 UpdateIgnored();

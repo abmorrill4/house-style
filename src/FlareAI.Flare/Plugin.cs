@@ -839,7 +839,7 @@ namespace FlareAI.Flare
 
         /// <summary>
         /// Who is writing, who owns the guide, where shared feedback goes; then (in the background) whether the guide
-        /// checkout is behind the team's latest.
+        /// has changed on its git server.
         /// </summary>
         private void RefreshTeam()
         {
@@ -860,7 +860,12 @@ namespace FlareAI.Flare
                     // Read-only detection on load: a create-and-delete probe (shares report attributes unreliably).
                     try { if (team.IsStrict && !team.IsPersonal) Diagnostics.Log("Guide access: " + (team.ProbeGuide() ?? "writable") + (team.AccessNotice == null ? "" : " — " + team.AccessNotice)); }
                     catch (Exception ex) { Diagnostics.Log("guide access", ex); }
-                    try { team.Status = Team.ReadStatus(team.GuideRoot, true); if (team.Status != null) Diagnostics.Log(team.Status.ToString()); }
+                    try
+                    {
+                        if (team.IsPersonal) return;
+                        team.Status = GuideUpdateCheck.Run(team.GuideRoot);
+                        if (team.Status != null) Diagnostics.Log(team.Status.ToString());
+                    }
                     catch (Exception ex) { Diagnostics.Log("guide status", ex); }
                 });
             }

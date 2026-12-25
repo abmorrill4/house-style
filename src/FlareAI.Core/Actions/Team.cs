@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 
@@ -33,7 +32,7 @@ namespace FlareAI.Core.Actions
         public bool IsStrict { get { return Owners.Count > 0 || OwnersProblem != null; } }
         /// <summary>Why the guide's FlareAI\owners.txt exists but couldn't be read (then nobody is a listed owner), or null.</summary>
         public string OwnersProblem { get; private set; }
-        /// <summary>The guide's git state, filled in by a background check (null until then, or when not in git).</summary>
+        /// <summary>What the background update check found (null until then, or when the guide isn't kept in git).</summary>
         public GuideStatus Status { get; set; }
         public bool IsOwner { get { return !IsStrict || IsListedOwner; } }
         /// <summary>True when owners.txt names this writer (by email or Windows user name).</summary>
@@ -258,8 +257,8 @@ namespace FlareAI.Core.Actions
 
         private static string WriterId()
         {
-            var email = Git.Run(null, "config --get user.email", 5000);
-            return string.IsNullOrEmpty(email) ? Environment.UserName : email.Trim();
+            var email = GitProcess.Run("config --get user.email", 5000).Output.Trim();
+            return email.Length == 0 ? Environment.UserName : email;
         }
 
         private static bool Contains(IList<string> list, string id)
@@ -300,22 +299,6 @@ namespace FlareAI.Core.Actions
         {
             return IsUnderSourceControl(guideRoot) ? " Commit the style guide so everyone gets it." : "";
         }
-
-        /// <summary>
-        /// "CompanyStyle @ a1b2c3d" plus "· 3 change(s) behind — pull it" when the guide is a git checkout that is behind
-        /// its upstream. Fetches first when asked (no prompts; short timeout). Null when the guide is not in git.
-        /// </summary>
-        public static GuideStatus ReadStatus(string guideRoot, bool fetch)
-        {
-            if (string.IsNullOrEmpty(guideRoot) || !Directory.Exists(guideRoot)) return null;
-            // The guide folder is shared: its .git/config is other people's, so nothing in it may run a program here.
-            var head = Git.Run(guideRoot, Git.Untrusted + "rev-parse --short HEAD", 5000);
-            if (string.IsNullOrEmpty(head)) return null;
-            if (fetch) Git.Run(guideRoot, Git.Untrusted + "fetch --quiet --no-recurse-submodules", 20000);
-            var behind = Git.Run(guideRoot, Git.Untrusted + "rev-list --count HEAD..@{upstream}", 5000);
-            int n;
-            return new GuideStatus { Name = Path.GetFileName(guideRoot), Commit = head.Trim(), Behind = int.TryParse((behind ?? "").Trim(), out n) ? n : 0 };
-        }
     }
 
     /// <summary>Whether a guide folder can be written: a real create-and-delete probe, because shares report attributes unreliably.</summary>
@@ -342,76 +325,6 @@ namespace FlareAI.Core.Actions
             catch (UnauthorizedAccessException) { why = "you have read-only access"; return false; }
             catch (IOException ex) { why = ex.Message.TrimEnd('.', ' '); return false; }
             catch (Exception ex) { Diagnostics.Log("guide write probe", ex); why = ex.Message.TrimEnd('.', ' '); return false; }
-        }
-    }
-
-    public sealed class GuideStatus
-    {
-        public string Name { get; set; }
-        public string Commit { get; set; }
-        public int Behind { get; set; }
-        public override string ToString()
-        {
-            return "Style guide " + Name + " @ " + Commit + (Behind > 0 ? " — " + Plural.Of(Behind, "change") + " behind: pull it to get the team's latest rules." : "");
-        }
-    }
-
-    /// <summary>Runs git without prompts. Returns stdout, or null when git is missing, fails, or times out.</summary>
-    public static class Git
-    {
-        /// <summary>
-        /// Options for a repository someone else controls: its config can't start a program (hooks, fsmonitor, credential
-        /// helpers, askpass, ssh), and fetch talks HTTPS only (no ssh, file or ext:: transports, which run commands).
-        /// </summary>
-        public static readonly string Untrusted =
-            "-c core.hooksPath=\"" + Path.Combine(Path.GetTempPath(), "housestyle-no-hooks") + "\" -c core.fsmonitor=false -c core.askPass= " +
-            "-c credential.helper= -c core.sshCommand=ssh -c protocol.allow=never -c protocol.https.allow=always ";
-
-        public static string Run(string workDir, string args, int timeoutMs)
-        {
-            try
-            {
-                var exe = Find();
-                if (exe == null) return null;
-                var psi = new ProcessStartInfo(exe, (workDir == null ? "" : "-C \"" + workDir + "\" ") + args)
-                {
-                    UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
-                };
-                psi.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
-                using (var p = Process.Start(psi))
-                {
-                    var output = p.StandardOutput.ReadToEndAsyncCompat();
-                    if (!p.WaitForExit(timeoutMs)) { try { p.Kill(); } catch (Exception) { } return null; }
-                    return p.ExitCode == 0 ? output() : null;
-                }
-            }
-            catch (Exception) { return null; }
-        }
-
-        /// <summary>git.exe from an absolute PATH entry: never the current or Flare's own folder, where anyone could drop one.</summary>
-        private static string Find()
-        {
-            foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';'))
-            {
-                try
-                {
-                    var d = dir.Trim().Trim('"');
-                    if (d.Length == 0 || !Path.IsPathRooted(d) || d.StartsWith(@"\\")) continue;
-                    var exe = Path.Combine(d, "git.exe");
-                    if (File.Exists(exe)) return exe;
-                }
-                catch (Exception) { }   // a malformed PATH entry
-            }
-            return null;
-        }
-
-        // net40 has no ReadToEndAsync on StreamReader: read on a pool thread so a slow fetch can't deadlock the pipe.
-        public static Func<string> ReadToEndAsyncCompat(this StreamReader reader)
-        {
-            string result = null;
-            var done = new System.Threading.ManualResetEvent(false);
-            System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { result = reader.ReadToEnd(); } catch (Exception) { } done.Set(); });
-            return () => { done.WaitOne(5000); return result; };
         }
     }
 }
