@@ -52,5 +52,18 @@ namespace FlareAI.Core.Tests
             var layer = GuideLayer.Load(Path.Combine(_root, @"Content\Resources\StyleGuide"), "Team");
             Assert.Single(layer.Overrides);
         }
+
+        [Fact]
+        public void BackupAndLookalikeFiles_AreNotReadAsGuideTopics()
+        {
+            var folder = Path.Combine(_root, @"Content\Resources\StyleGuide");
+            const string table = "<html><body><table><tr><th>Rule</th><th>Setting</th></tr><tr><td>company:plain-language/1</td><td>Off</td></tr></table></body></html>";
+            File.WriteAllText(Path.Combine(folder, "Settings.htm"), table);
+            File.WriteAllText(Path.Combine(folder, "Settings.htm~"), table);
+            File.WriteAllText(Path.Combine(folder, "Settings.htmx"), table);
+
+            Assert.Single(GuideLayer.LoadOverrides(_root, "Bundled").Overrides);
+            Assert.Single(GuideOverrides.Read(_root));
+        }
     }
 }

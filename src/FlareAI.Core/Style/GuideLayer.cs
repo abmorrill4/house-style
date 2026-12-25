@@ -159,7 +159,7 @@ namespace FlareAI.Core.Style
             var ini = System.IO.Path.Combine(folder, "overrides.ini");
             if (File.Exists(ini))
                 foreach (var o in RuleOverrides.ReadIni(ini)) if (!o.IsAiName) layer.Overrides.Add(new KeyValuePair<string, string>(o.RuleId, o.Setting));
-            foreach (var t in Directory.GetFiles(folder, "*.htm", SearchOption.AllDirectories)
+            foreach (var t in TopicFiles.Under(folder)
                          .Where(f => !f.StartsWith(google, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                 layer.Overrides.AddRange(OverrideRows(t, name));
             return layer;
