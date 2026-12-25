@@ -21,11 +21,12 @@ Style rules and structure checks run on your computer. The AI review is optional
 
 ## Where the rules come from
 
-The rules come from these sources. A later source wins over an earlier one.
+The rules come from these sources. A later source wins over an earlier one. An exception made for one project still wins in that project.
 
 1. **Google**: the Google developer documentation style guide, built in.
 2. **Starter rules**: rules that come with House Style, used when you don't have a team guide or can't reach it.
-3. **Our rules**: your team's style guide, or your own changes if you don't have a team guide.
+3. **Your team's style guide**, shown by its name.
 4. **This project**: the open project's variables, glossary and its own rules.
+5. **My style guide**: your own rules and changes.
 
 To see every rule, select **House Style > Rules**. See [Browse and change style rules](/docs/check-your-writing/browse-and-change-rules/).

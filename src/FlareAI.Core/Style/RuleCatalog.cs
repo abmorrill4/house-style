@@ -25,7 +25,7 @@ namespace FlareAI.Core.Style
         public string Origin { get; internal set; }
         /// <summary>Position of the source in the guide order (Google first, the project last).</summary>
         public int SourceIndex { get; internal set; }
-        /// <summary>Where the rule comes from, for people: Google, Company, Team style guide (name), My style guide, Project (name).</summary>
+        /// <summary>Where the rule comes from, for people: Google, Starter rules, a team guide's name, My style guide, Project (name).</summary>
         public string Source { get; internal set; }
         public string Page { get; internal set; }
         public string Section { get; internal set; }
@@ -170,15 +170,15 @@ namespace FlareAI.Core.Style
             if (comp == null) throw new ArgumentNullException("comp");
             var cat = new RuleCatalog { Rules = new List<CatalogRule>() };
             var layers = comp.Layers;
-            var projectIndex = comp.ProjectRoot != null ? layers.Count - 1 : -1;
+            var projectIndex = layers.FindIndex(l => l.IsProject);
             var sources = new string[layers.Count];
             for (var i = 0; i < layers.Count; i++) sources[i] = SourceOf(layers[i], i, i == projectIndex, isDefault);
 
             // The changes in effect, in guide order (a later one wins, as in the checker): each guide's rows, then the project's.
             var changes = new List<KeyValuePair<RuleOverride, bool>>();
-            for (var i = 1; i < layers.Count; i++)
+            for (var i = 0; i < layers.Count; i++)
             {
-                if (layers[i].IsBuiltIn) continue;   // no folder, so no changes to read
+                if (layers[i].IsBuiltIn || layers[i].IsGoogle) continue;   // no folder, so no changes to read
                 var root = layers[i].Path;
                 var project = i == projectIndex;
                 var def = !project && (layers[i].OverridesOnly || isDefault != null && isDefault(root));
@@ -192,6 +192,11 @@ namespace FlareAI.Core.Style
                     changes.Add(new KeyValuePair<RuleOverride, bool>(o, project));
                 }
             }
+
+            // As in the checker, a project's exceptions (overrides.ini) stand over the writer's changes for every project.
+            var exceptions = changes.Where(c => c.Value && c.Key.File != null && c.Key.File.EndsWith(".ini", StringComparison.OrdinalIgnoreCase)).ToList();
+            changes.RemoveAll(exceptions.Contains);
+            changes.AddRange(exceptions);
 
             var open = (requests ?? Enumerable.Empty<GuideRequest>()).Where(r => r.IsOpen).OrderBy(r => r.Created).ToList();
             var lintById = new Dictionary<string, LintRule>(StringComparer.OrdinalIgnoreCase);
@@ -295,14 +300,15 @@ namespace FlareAI.Core.Style
 
         private static string SourceOf(GuideLayer layer, int index, bool project, Func<string, bool> isDefault)
         {
-            if (index == 0) return "Google";
+            if (layer.IsGoogle) return "Google";
             if (layer.IsBuiltIn) return "Built-in checks";
             var folder = Path.GetFileName((layer.Path ?? "").TrimEnd('\\', '/'));
             if (project) return "Project " + folder;
             if (layer.OverridesOnly) return RuleOverrides.DefaultScope;
-            if (GuideSeed.IsPersonal(layer.Path)) return "My style guide";
+            if (layer.DisplayName != null) return layer.DisplayName;
+            if (GuideSeed.IsPersonal(layer.Path)) return GuideSettings.PersonalName;
             if (isDefault != null && isDefault(layer.Path)) return string.Equals(layer.Name, "company", StringComparison.OrdinalIgnoreCase) ? StyleEngine.StarterRules : Cap(layer.Name);
-            return "Team style guide (" + folder + ")";
+            return GuideSettings.DisplayName(layer.Path);
         }
 
         private static string Cap(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpperInvariant(s[0]) + s.Substring(1); }

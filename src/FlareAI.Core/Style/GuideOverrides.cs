@@ -25,7 +25,24 @@ namespace FlareAI.Core.Style
             if (team == null) throw new ArgumentNullException("team");
             RefuseUnreachable(team);
             team.EnsureOwner();
-            return Set(team.WritableGuide(), ruleId, setting, reason, team.Writer, DateTime.Now);
+            var file = Set(team.WritableGuide(), ruleId, setting, reason, team.Writer, DateTime.Now);
+            if (!team.IsPersonal) RemoveOwn(team, ruleId);
+            return file;
+        }
+
+        /// <summary>
+        /// The writer's own change applies after the team's, so an older one for this rule would hide what they just chose
+        /// for the team: it is removed.
+        /// </summary>
+        private static void RemoveOwn(Team team, string ruleId)
+        {
+            var mine = team.PersonalGuide ?? FlareAI.Core.Settings.PluginSettings.UserGuidePath;
+            try
+            {
+                foreach (var o in Read(mine))
+                    if (string.Equals(o.RuleId, ruleId, StringComparison.OrdinalIgnoreCase)) Remove(o.File, o.RuleId);
+            }
+            catch (Exception ex) { Diagnostics.Log("your own change to " + ruleId, ex); }
         }
 
         /// <summary>

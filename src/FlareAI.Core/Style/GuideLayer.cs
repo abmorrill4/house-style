@@ -58,6 +58,14 @@ namespace FlareAI.Core.Style
         public bool IsBuiltIn { get; private set; }
         /// <summary>The style name used in rule names ("Google", "Company"), unique within a composition.</summary>
         public string Style { get; set; }
+        /// <summary>The generated Google guide: left out when a guide turns Google's rules off.</summary>
+        public bool IsGoogle { get; internal set; }
+        /// <summary>The open Flare project's own layer.</summary>
+        public bool IsProject { get; internal set; }
+        /// <summary>What writers call this layer's guide (a team guide's name, "My style guide"), or null.</summary>
+        public string DisplayName { get; internal set; }
+        /// <summary>The lines of the layer's overrides.ini (also in <see cref="Overrides"/>).</summary>
+        internal List<KeyValuePair<string, string>> IniOverrides = new List<KeyValuePair<string, string>>();
         public List<GuideRule> Items = new List<GuideRule>();
         public List<LintRule> Rules = new List<LintRule>();
         public List<KeyValuePair<string, string>> Overrides = new List<KeyValuePair<string, string>>();   // rule name or id → "off" / severity
@@ -123,7 +131,12 @@ namespace FlareAI.Core.Style
             // Override rows never stand in for each other: a shadowed file's rows still apply (a later layer's row for the
             // same rule wins in the composition), so the defaults shipped with House Style keep reaching every guide.
             if (File.Exists(ini))
-                foreach (var o in RuleOverrides.ReadIni(ini)) if (!o.IsAiName) Overrides.Add(new KeyValuePair<string, string>(o.RuleId, o.Setting));
+                foreach (var o in RuleOverrides.ReadIni(ini))
+                    if (!o.IsAiName)
+                    {
+                        Overrides.Add(new KeyValuePair<string, string>(o.RuleId, o.Setting));
+                        IniOverrides.Add(new KeyValuePair<string, string>(o.RuleId, o.Setting));
+                    }
             var owners = System.IO.Path.Combine(folder, "rule-owners.txt");
             if (Has(owners))
                 Owners.AddRange(File.ReadAllLines(owners).Select(l => l.Split('#')[0].Trim()).Where(l => l.Length > 0));

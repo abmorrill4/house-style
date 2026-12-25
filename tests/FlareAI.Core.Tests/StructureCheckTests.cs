@@ -428,7 +428,7 @@ namespace FlareAI.Core.Tests
             var cat = RuleCatalog.Build(comp, r => false);
             Assert.Equal(cat.Rules.Count, cat.Rules.Select(r => r.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());   // no id collision
             Assert.Equal("Structure.HeadingOrder", cat.Find("structure:heading-order").Name);
-            var teamRules = cat.Rules.Where(r => r.Source == "Team style guide (structure)").ToList();
+            var teamRules = cat.Rules.Where(r => r.Source == "structure").ToList();
             Assert.NotEmpty(teamRules);
             Assert.All(teamRules, r => Assert.StartsWith("StructureGuide.", r.Name));
             Assert.Equal(6, cat.Rules.Count(r => r.Source == "Built-in checks"));

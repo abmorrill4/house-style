@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Select **House Style > Rules** to see every rule in one list: Google's, your team's, your own changes, and the open project's. Rules are grouped by source and page.
+Select **House Style > Rules** to see every rule in one list: Google's, your team's, your own, and the open project's. Rules are grouped by source and page.
 
 ## Find a rule
 
@@ -14,7 +14,7 @@ Select **House Style > Rules** to see every rule in one list: Google's, your tea
 
 Type any word from the rule, its examples or its page in **Search**. Every word must match. To narrow the list, filter by:
 
-- **Source**: Google, Starter rules, your team's guide, your own guide, or the project.
+- **Source**: Google, Starter rules, your team's guide by name, My style guide, or the project.
 - **State**: enabled, disabled, or at a changed level.
 - The type of the rule's issues: **Auto-fix** or **Needs you**.
 - The content the rule applies to, such as steps or code.

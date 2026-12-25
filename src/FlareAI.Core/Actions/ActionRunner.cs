@@ -410,7 +410,7 @@ namespace FlareAI.Core.Actions
         private Composition _comp;
 
         /// <summary>
-        /// Where a rule comes from, in the writer's words (Google, Our rules, Starter rules, This project, AI), for the guide
+        /// Where a rule comes from, in the writer's words (Google, the guide's name, Starter rules, This project, AI), for the guide
         /// the last lint used. Composed once per lint, never per row.
         /// </summary>
         public string SourceName(string layer, string ruleId)

@@ -125,6 +125,15 @@ namespace FlareAI.Core.Actions
         /// a team guide.
         /// </summary>
         public string SeedFrom { get; set; }
+        /// <summary>Where the writer's own guide is (tests pass another). Decided by path: a shared guide could carry its marker.</summary>
+        public string PersonalGuide { get; set; }
+
+        /// <summary>True when <paramref name="file"/> is in the writer's own guide: theirs to change, whoever owns the team's guide.</summary>
+        public bool IsOwnFile(string file)
+        {
+            return FlareAI.Core.Settings.PluginSettings.IsUnder(file, PersonalGuide ?? FlareAI.Core.Settings.PluginSettings.UserGuidePath);
+        }
+
         /// <summary>True when rule changes go to the writer's own guide (no team guide is configured).</summary>
         public bool IsPersonal { get { return SeedFrom != null; } }
 

@@ -158,9 +158,9 @@ namespace FlareAI.Core.Settings
         public static string UserGuidePath { get { return Path.Combine(SettingsDirectory, "StyleGuide"); } }
 
         /// <summary>
-        /// The style guide projects in effect, in order: the configured ones, or the bundled guide; then the writer's own
-        /// guide (their changes only) once it exists, when rule changes go there. The bundled layers always load from the
-        /// plugin, so plugin updates reach the writer. A writer's guide in the old layout (a full copy of the bundled one)
+        /// The style guide projects in effect, in order: the configured team guides, or the bundled guide; then the writer's
+        /// own guide (their changes only) once it exists. With a team guide the bundled guide's starter rules don't apply:
+        /// the team's guide is its whole rulebook. Plugin updates still reach the writer through Google's rules. A writer's guide in the old layout (a full copy of the bundled one)
         /// is upgraded here first (<see cref="FlareAI.Core.Style.GuideSeed.Upgrade"/>); if that fails it stands in for the
         /// read-only guide as before, so the writer's changes still apply.
         /// </summary>
@@ -171,9 +171,10 @@ namespace FlareAI.Core.Settings
             var readOnly = ReadOnlyGuide(pluginDir);
             if (list.Count == 0) list.Add(readOnly);
             var mine = userGuide ?? UserGuidePath;
-            if (readOnly == null || !FlareAI.Core.Style.GuideSeed.IsSeeded(mine)) return list;
-            if (FlareAI.Core.Style.GuideSeed.Upgrade(readOnly, mine)) list.Add(mine);
-            else list[list.Count - 1] = mine;
+            if (!FlareAI.Core.Style.GuideSeed.IsSeeded(mine) || list.Exists(g => string.Equals(g, mine.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) return list;
+            // The writer's own changes apply after a team guide too, not only after the bundled guide.
+            if (FlareAI.Core.Style.GuideSeed.Upgrade(readOnly ?? BundledGuide(pluginDir), mine)) list.Add(mine);
+            else if (readOnly != null) list[list.Count - 1] = mine;
             return list;
         }
 

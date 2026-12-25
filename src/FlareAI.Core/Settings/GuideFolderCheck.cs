@@ -51,7 +51,7 @@ namespace FlareAI.Core.Settings
                 var rules = GuideLayer.Load(path).Items.Count;
                 var team = Team.Load(path, null, writer);
                 var writable = FolderAccess.CanWrite(path);
-                var name = Path.GetFileNameWithoutExtension(proj[0]);
+                var name = GuideSettings.Read(path).Name ?? Path.GetFileNameWithoutExtension(proj[0]);
                 // No check mark for a guide with no rules: it works, but it changes nothing until rules are added.
                 var head = rules == 0
                     ? name + " has no House Style rules yet. They go in topics in its Content\\Resources\\StyleGuide folder, and the guide's owner can add them with Import Rules. "
