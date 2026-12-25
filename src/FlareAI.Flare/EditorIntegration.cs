@@ -27,7 +27,7 @@ namespace FlareAI.Flare
     {
         private readonly Func<IEditorContext> _editors;
         private readonly Func<FlareDocumentAdapter> _active;
-        private readonly Func<FlareDocumentAdapter, ActionRunner> _lintRunner;
+        private readonly Func<IDocumentAdapter, ActionRunner> _lintRunner;
         private readonly Action _lintTopic, _rewrite, _ask, _lintProject;
         private readonly Action<CommandInfo> _rewritePreset;
         private readonly Func<Form> _owner;
@@ -44,7 +44,7 @@ namespace FlareAI.Flare
             public IDocument Doc;             // the wrapper we subscribed to
         }
 
-        public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<FlareDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
+        public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<IDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
                                  Action lintTopic, Action rewrite, Action ask, Action lintProject, Action<CommandInfo> rewritePreset = null)
         {
             _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
@@ -292,18 +292,20 @@ namespace FlareAI.Flare
         // ---- report before build -------------------------------------------------------------------------------
 
         /// <summary>When a build starts: check the project in the background and offer the report. The build isn't held up.</summary>
-        public void OnCompileStart(string anyProjectPath)
+        public void OnCompileStart(Func<IDocumentAdapter> openProject)
         {
             try
             {
                 // Flare raises CompileStart from its build, which may not be the UI thread: the pane, the toast and the timer below are.
                 var form = _owner();
-                if (form != null && form.IsHandleCreated && form.InvokeRequired) { form.BeginInvoke((Action)(() => OnCompileStart(anyProjectPath))); return; }
-                if (!PluginSettings.Load().ReportBeforeBuild || string.IsNullOrEmpty(anyProjectPath)) return;
+                if (form != null && form.IsHandleCreated && form.InvokeRequired) { form.BeginInvoke((Action)(() => OnCompileStart(openProject))); return; }
+                if (!PluginSettings.Load().ReportBeforeBuild) return;
+                var project = openProject();
+                if (project == null) return;
+                var anyProjectPath = project.SourcePath;
                 var files = ActionRunner.ProjectFiles(anyProjectPath);
                 if (files.Count == 0) return;
-                var active = _active();
-                var runner = active == null ? null : _lintRunner(active);
+                var runner = _lintRunner(project);
                 if (runner == null) return;
                 var owner = _owner();
                 var open = PanelHost.ProjectPanel;

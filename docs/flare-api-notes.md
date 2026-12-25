@@ -91,6 +91,15 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - `AddRibbonSplitMenuButton` returns Flare's wrapper `B3.PluginEngineKit.PluginRibbonMenu`, not a WPF control. It has no public members, and one private field, `mMenuButton`, a `Microsoft.Windows.Controls.Ribbon.RibbonMenuButton`. Lint Topic's tooltip is set through `FrameworkElement.ToolTip` on that field's value, found by type.
 - In UI Automation the menu items are `MenuItem` controls with no Invoke pattern, so the e2e harness clicks them (`Invoke-RibbonMenu`). The split button's menu opens through the expand pattern or its drop-down child button.
 
+## The open project (B3.AppKit, checked in real Flare 2026 on 2026-12-25)
+- `B3.AppKit.Editor` (the form from `INavContext.GetParentForm()`) has public `ProjectSourceUrl` and `ProjectRootUrl`
+  (`IUrl`). In the Flare 22 DLL's IL, `ProjectSourceUrl` is `RootEditor.GetCurrentProject().SourceUrl` and
+  `ProjectRootUrl` is `ProjectSourceUrl.ToFolder()`, so neither depends on a topic being open (inspected 2026-12-25).
+- Neither is in the plugin API (`api-dump.txt`). `Plugin.OpenProject` logs what both return to diag.log
+  (`open project:` lines). `tests/e2e/tests/lint-no-topic.ps1` is the live check.
+- With a project open, `ProjectSourceUrl` is the `.flprj` and `ProjectRootUrl` its folder. After File > Close > Close
+  Project both are null. With no project open the main window's title is just "MadCap Flare 2026".
+
 ## Flare topic XML shape (what the validator assumes)
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

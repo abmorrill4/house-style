@@ -685,12 +685,18 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                var files = ActionRunner.ProjectFiles(adapter == null ? null : adapter.SourcePath);
-                if (adapter == null || files.Count == 0)
+                // The open topic's project, else the project Flare has open (#526).
+                var adapter = ProjectAdapter.Current(ActiveAdapter(), OpenProject);
+                if (adapter == null)
                 {
-                    Notify.Info(Owner, pickFolders ? "Open a topic in the project first. Lint Folders lints the folders you pick in that project."
-                                                   : "Open a topic in the project first. Lint Project lints every topic and snippet in that project.", command.Label);
+                    Notify.Info(Owner, pickFolders ? "Open a project first. Lint Folders lints the folders you pick in it."
+                                                   : "Open a project first. Lint Project lints every topic and snippet in it.", command.Label);
+                    return;
+                }
+                var files = ActionRunner.ProjectFiles(adapter.SourcePath);
+                if (files.Count == 0)
+                {
+                    Notify.Info(Owner, "This project has no topics or snippets to lint.", command.Label);
                     return;
                 }
                 var root = Path.GetDirectoryName(files[0]);
@@ -726,6 +732,19 @@ namespace FlareAI.Flare
                 Notify.Failed(Owner, pickFolders ? "lint the folders" : "lint the project", ex, command.Label);
             }
         }
+
+        /// <summary>
+        /// The project Flare has open, read from its main window, or null. What Flare reported goes to diag.log (folder
+        /// and file names only).
+        /// </summary>
+        private ProjectAdapter OpenProject()
+        {
+            var main = OwnerForm as B3.AppKit.Editor;
+            if (main == null) { Diagnostics.Log("open project: Flare's main window wasn't found"); return null; }
+            return ProjectAdapter.FromFlare(() => LocalPath(main.ProjectSourceUrl), () => LocalPath(main.ProjectRootUrl));
+        }
+
+        private static string LocalPath(B3.CoreKit.IUrl url) { return url == null ? null : url.ToSystemUri().LocalPath; }
 
         private void OnSettings()
         {
@@ -1176,7 +1195,7 @@ namespace FlareAI.Flare
 
         /// <param name="projectLayer">False for style-guide topics: the guide project is already a layer.</param>
         /// <param name="lintOnly">True for work that needs no AI (Lint Project): runs without a key; AI buttons then report why.</param>
-        private ActionRunner NewRunner(FlareDocumentAdapter adapter, bool projectLayer, bool lintOnly = false)
+        private ActionRunner NewRunner(IDocumentAdapter adapter, bool projectLayer, bool lintOnly = false)
         {
             if (adapter == null) return null;
             var topicPath = adapter.SourcePath;
@@ -1260,7 +1279,6 @@ namespace FlareAI.Flare
         /// review only if this exact content was reviewed before (cache). Snippet tabs opened by our own fixes don't count.
         /// </summary>
         private EditorIntegration _editor;
-        private string _lastTopic;
 
         /// <summary>
         /// Flare raises the compile events from its build, which may not be the UI thread. The editor and its document list
@@ -1279,14 +1297,13 @@ namespace FlareAI.Flare
             try
             {
                 if (PostedToUi(() => OnCompileStart(sender, e))) return;
-                var active = ActiveAdapter();
-                _editor.OnCompileStart(active != null ? active.SourcePath : _lastTopic);
+                _editor.OnCompileStart(() => ProjectAdapter.Current(ActiveAdapter(), OpenProject));
             }
             catch (Exception ex) { Diagnostics.Log("CompileStart", ex); ErrorReporter.Background(OwnerForm, "House Style couldn't lint the project before the build.", ex); }
         }
 
         /// <summary>A runner for the linter only (live check, check on save, report before build): no API key needed.</summary>
-        private ActionRunner LintRunner(FlareDocumentAdapter adapter)
+        private ActionRunner LintRunner(IDocumentAdapter adapter)
         {
             var settings = PluginSettings.Load();
             var style = StyleService(settings);
@@ -1303,7 +1320,7 @@ namespace FlareAI.Flare
 
         private void NoteOpenDocuments()
         {
-            try { if (_editor != null) _editor.AttachAll(); var a = ActiveAdapter(); if (a != null) _lastTopic = a.SourcePath; } catch (Exception ex) { Diagnostics.Log("editor", ex); }
+            try { if (_editor != null) _editor.AttachAll(); } catch (Exception ex) { Diagnostics.Log("editor", ex); }
         }
 
         private System.Windows.Forms.Timer _topicWatch;
