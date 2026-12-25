@@ -105,8 +105,8 @@ namespace FlareAI.Core.Style
         }
 
         /// <summary>
-        /// True when two rules say different things about the same words or pattern, or when one guideline asks for what
-        /// the other says to leave out.
+        /// True when two rules say different things about the same words or pattern, swap two words both ways, or when
+        /// one guideline asks for what the other says to leave out or calls wrong.
         /// </summary>
         public static bool Contradicts(RuleCandidate a, RuleCandidate b)
         {
@@ -115,13 +115,23 @@ namespace FlareAI.Core.Style
             {
                 if ((a.Form == "pattern") != (b.Form == "pattern")) return false;
                 if (a.Form == "pattern") return a.Avoid == b.Avoid && !SameUse(a.Use, b.Use);
-                return Entries(a.Avoid).Overlaps(Entries(b.Avoid)) && !SameUse(a.Use, b.Use);
+                var bothWays = Entries(a.Avoid).Contains((b.Use ?? "").Trim()) && Entries(b.Avoid).Contains((a.Use ?? "").Trim());
+                return !SameUse(a.Use, b.Use) && (bothWays || Entries(a.Avoid).Overlaps(Entries(b.Avoid)));
             }
             bool na, nb;
             var sa = Subject(a.Text, out na); var sb = Subject(b.Text, out nb);
+            // One's good example is the other's bad one, about the same thing ("Title Case" and "sentence case").
+            if ((SameExample(a.Good, b.Bad) || SameExample(b.Good, a.Bad)) && sa.Overlaps(sb)) return true;
             if (na == nb) return false;
             var small = sa.Count <= sb.Count ? sa : sb;
             return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa);
+        }
+
+        /// <summary>The same sentence, capitals included, since capitals can be what a rule is about.</summary>
+        private static bool SameExample(string a, string b)
+        {
+            a = (a ?? "").Trim();
+            return a.Length > 0 && a == (b ?? "").Trim();
         }
 
         private static HashSet<string> Subject(string guideline, out bool negative)

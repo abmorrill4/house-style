@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -288,6 +288,39 @@ namespace FlareAI.Core.Tests
             var r = RulesFile.TryReadText(csv);
             Assert.Equal(new[] { "word", "term", "guideline", "pattern" }, r.Rules.Select(c => c.Form).ToArray());
             Assert.All(r.Notes, n => Assert.EndsWith("saved yet.", n));
+        }
+
+        [Fact]
+        public void GuidelinesWhoseExamplesSayTheOpposite_AreBothHeldForTheWriter()
+        {
+            var r = Csv("Guideline,,,Write headings in Title Case.,,,Set up your account,Set Up Your Account,",
+                        "Guideline,,,Write headings in sentence case.,,,Set Up Your Account,Set up your account,");
+            Assert.All(r.Rules, c => Assert.NotNull(c.Doubt));
+            Assert.Contains("Row 2 and row 3 disagree. Both are in the list, so select the one you want.", r.Notes);
+        }
+
+        [Fact]
+        public void GuidelinesAboutDifferentThings_AreNotHeld_WhenTheyShareAnExample()
+        {
+            var r = Csv("Guideline,,,Use contractions.,,,Do not stop.,Don't stop.,",
+                        "Guideline,,,Spell out warnings in full.,,,Don't stop.,Do not stop.,");
+            Assert.All(r.Rules, c => Assert.Null(c.Doubt));
+        }
+
+        [Fact]
+        public void RowsThatSwapTheSameWordsBothWays_AreBothHeldForTheWriter()
+        {
+            var r = Csv("Word,select,click,,,,,,", "Word,click,select,,,,,,");
+            Assert.All(r.Rules, c => Assert.NotNull(c.Doubt));
+        }
+
+        [Fact]
+        public void TermRowsForTheSameTerm_AreNotHeld()
+        {
+            var r = Csv("Term,Ledger,Northwind Ledger,,,,,,", "Term,NorthWind,Northwind Ledger,,,,,,",
+                        "Guideline,,,Use sentence case in headings.,,,Set Up Alerts,Set up alerts,",
+                        "Guideline,,,Omit end punctuation from headings.,,,Set up alerts.,Set up alerts,");
+            Assert.All(r.Rules, c => Assert.Null(c.Doubt));
         }
 
         [Fact]
