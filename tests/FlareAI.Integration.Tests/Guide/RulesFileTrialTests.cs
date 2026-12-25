@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FlareAI.Core.Actions;
@@ -104,6 +104,28 @@ namespace FlareAI.Integration.Tests.Guide
                 Assert.Contains(hits, h => h.Match == "ethernet" && h.Replacement == "Ethernet");
                 Assert.DoesNotContain(hits, h => h.Match == "Ethernet" || h.Match == "iOS");
             }
+        }
+
+        [Theory]
+        [InlineData("GitHub", "Github", "Use a GITHUB token and a git hub runner from Git Hub.", new[] { "GITHUB", "git hub", "Git Hub" })]
+        [InlineData("Tidewell Pay", "Tidewell pay", "TidewellPay and tidewell pay take cards.", new[] { "TidewellPay", "tidewell pay" })]
+        [InlineData("Wi-Fi", "wifi", "Join the WiFi or the Wi Fi.", new[] { "WiFi", "Wi Fi" })]
+        public void ATermsUsualOtherSpellings_AreFlaggedToo(string term, string listed, string text, string[] wrong)
+        {
+            var r = Csv("Term," + listed + "," + term + ",,");
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Guide(ws, r.Rules);
+                Assert.Equal(wrong.OrderBy(w => w), Lint(style, text).Select(h => h.Match).OrderBy(w => w));
+                Assert.Empty(Lint(style, "Open " + term + " now."));
+            }
+        }
+
+        [Fact]
+        public void AnOrdinaryWordOrLowercaseTerm_KeepsOnlyTheSpellingsListed()
+        {
+            var r = Csv("Term,Ether net,Ethernet,,", "Term,signin,sign-in,,");
+            Assert.Equal(new[] { "Ether net", "signin" }, r.Rules.Select(c => c.Avoid).ToArray());
         }
 
         [Fact]

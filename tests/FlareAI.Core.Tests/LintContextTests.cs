@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -52,6 +52,36 @@ namespace FlareAI.Core.Tests
         }
 
         // ---- extraction ----------------------------------------------------------------------------------------------
+
+        [Theory]
+        [InlineData("Clone from Github.com/acme.", false)]
+        [InlineData("The .Github folder holds it.", false)]
+        [InlineData("The log is in Github.log today.", false)]
+        [InlineData("Post to /api/Github/token.", false)]
+        [InlineData("Open C:\\tools\\Github\\config.", false)]
+        [InlineData("We use Github. It is fast.", true)]
+        [InlineData("Choose Github/gitlab in the list.", true)]
+        [InlineData("Push to Github.", true)]
+        public void Spelling_IsNotCorrected_InsideAnAddressOrFileName(string text, bool flagged)
+        {
+            var team = Path.Combine(_temp, "team");
+            Directory.CreateDirectory(team);
+            File.WriteAllText(Path.Combine(team, "Terms.htm"), "<html><body><h1>Terms</h1><table><tr><th>Avoid</th><th>Use</th></tr>" +
+                              "<tr><td>Github</td><td>GitHub</td></tr></table></body></html>");
+            var hits = new StyleEngine(new[] { team }, Guide).Lint(new List<string> { text }, null, null);
+            Assert.Equal(flagged, hits.Any(h => h.Match == "Github"));
+        }
+
+        [Fact]
+        public void AWordSwap_IsStillFlagged_InsideAnAddress()
+        {
+            var team = Path.Combine(_temp, "swap");
+            Directory.CreateDirectory(team);
+            File.WriteAllText(Path.Combine(team, "Terms.htm"), "<html><body><h1>Terms</h1><table><tr><th>Avoid</th><th>Use</th></tr>" +
+                              "<tr><td>frobnicate</td><td>adjust</td></tr></table></body></html>");
+            var hits = new StyleEngine(new[] { team }, Guide).Lint(new List<string> { "See frobnicate.example now." }, null, null);
+            Assert.Contains(hits, h => h.Match == "frobnicate");
+        }
 
         [Fact]
         public void Lines_KnowWhereTheySit()

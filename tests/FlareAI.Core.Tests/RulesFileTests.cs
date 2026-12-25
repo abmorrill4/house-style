@@ -76,7 +76,7 @@ namespace FlareAI.Core.Tests
         public void TermWithNoOtherSpellings_FlagsOtherCapitals()
         {
             var r = Csv("Term,,GitHub,,,,,,");
-            Assert.Equal("Github, GITHUB, github", r.Rules.Single().Avoid);
+            Assert.Equal("Github, GITHUB, github, Git Hub, git hub", r.Rules.Single().Avoid);
         }
 
         [Fact]

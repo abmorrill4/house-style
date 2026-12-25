@@ -637,8 +637,11 @@ namespace FlareAI.Core.Style
                 if (words.RemoveAll(w => SentenceStartOf(w, write)) > 0)
                     notes.Add("\"" + UpperFirst(write) + "\" was left out, because sentences start with a capital.");
                 words.RemoveAll(w => w == write);
-                // Spellings the writer gave are the rule. With none, the term in other capitals is what's wrong.
-                if (words.Count == 0) words = CapitalVariants(write);
+                // A name's other capitals and spacings are wrong too, listed or not. For an ordinary word, the spellings
+                // given are the rule, and with none it's the word in other capitals.
+                var usual = NameVariants(write);
+                if (usual.Count > 0) words = words.Union(usual, StringComparer.Ordinal).Take(MaxWords).ToList();
+                else if (words.Count == 0) words = CapitalVariants(write);
                 if (words.Count == 0) { problem = "Add the other ways people write the term to Don't write."; return null; }
                 c.Title = "Write \"" + write + "\" one way";
             }
@@ -724,6 +727,38 @@ namespace FlareAI.Core.Style
             var title = Regex.Replace(term.ToLowerInvariant(), @"\b[a-z]", m => m.Value.ToUpperInvariant());
             return new[] { title, term.ToUpperInvariant(), term.ToLowerInvariant() }.Distinct(StringComparer.Ordinal)
                 .Where(v => v != term && v.Length > 3 && !SentenceStartOf(v, term)).ToList();
+        }
+
+        /// <summary>
+        /// The ways a name is usually misspelled: other capitals, and its parts run together, spaced or hyphenated
+        /// ("Git Hub" for "GitHub", "TidewellPay" for "Tidewell Pay"). A name has a capital after its first letter, so
+        /// "Ethernet" or "sign-in" has none: their other forms can be ordinary words.
+        /// </summary>
+        public static List<string> NameVariants(string term)
+        {
+            term = (term ?? "").Trim();
+            if (!term.Skip(1).Any(char.IsUpper)) return new List<string>();
+            var spacings = new List<string>();
+            var parts = term.Split(new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 1)
+            {
+                spacings.Add(string.Join("", parts));
+                if (term.IndexOf('-') >= 0) spacings.Add(string.Join(" ", parts));
+            }
+            else
+            {
+                // Split where a capital follows a small letter, when both sides are words ("Mac OS", not "i OS").
+                var split = Regex.Split(term, @"(?<=\p{Ll})(?=\p{Lu})");
+                if (split.Length > 1 && split.All(p => p.Length > 1)) spacings.Add(string.Join(" ", split));
+            }
+            var forms = CapitalVariants(term);
+            foreach (var s in spacings)
+            {
+                forms.Add(s);
+                forms.Add(s.ToLowerInvariant());
+                forms.Add(Regex.Replace(s, @"\b\p{Ll}", m => m.Value.ToUpperInvariant()));
+            }
+            return forms.Distinct(StringComparer.Ordinal).Where(f => f != term && !SentenceStartOf(f, term)).ToList();
         }
 
         /// <summary>

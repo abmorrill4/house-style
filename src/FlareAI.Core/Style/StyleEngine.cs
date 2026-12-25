@@ -772,6 +772,8 @@ namespace FlareAI.Core.Style
                             if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
+                            // An address or file name is typed as it really is, so its spelling isn't corrected.
+                            if (IsRespelling(hit) && (InUrlOrPath(text, m.Index) || InDottedName(text, m.Index, m.Index + m.Length))) continue;
                             hit.Index = i;
                             if (r.UsesRoles && RoleNames.Count > 0) hit.Message = ((hit.Message ?? "") + " " + GuideLayer.RoleNote(RoleNames)).Trim();
                             hits.Add(hit);
@@ -884,6 +886,24 @@ namespace FlareAI.Core.Style
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
+
+        /// <summary>True when the fix changes only capitals, spaces or hyphens.</summary>
+        private static bool IsRespelling(LintHit hit)
+        {
+            return !string.IsNullOrEmpty(hit.Replacement) && string.Equals(Letters(hit.Match), Letters(hit.Replacement), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string Letters(string s) { return s.Replace(" ", "").Replace("-", ""); }
+
+        /// <summary>
+        /// True when the text is part of a name written with dots, such as "example.com", "setup.log" or ".config". A dot
+        /// that ends a sentence has a space or a capital after it.
+        /// </summary>
+        private static bool InDottedName(string text, int start, int end)
+        {
+            if (start > 0 && text[start - 1] == '.') return true;
+            return end + 1 < text.Length && text[end] == '.' && (char.IsLower(text[end + 1]) || char.IsDigit(text[end + 1]));
+        }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>
         private static string UseOf(LintRule r, int i)
