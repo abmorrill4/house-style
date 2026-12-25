@@ -226,7 +226,10 @@ namespace FlareAI.Labeler
                 {
                     Task = "judge", Model = model, System = JudgePrompt.System, User = call.User, Schema = JudgePrompt.Schema(), MaxTokens = opt.MaxTokens, Effort = opt.Effort
                 });
-                double usd = Price(model, response.InputTokens, response.OutputTokens);
+                // Price the whole response: a cached prompt's tokens are reported apart from the input, and they still cost money.
+                bool priced;
+                double usd = LabelPlan.Cost(PriceName(model), response, out priced);
+                if (!priced) throw new InvalidOperationException("No list price for " + model + " (FlareAI.Core Usage), so a cost cap cannot be kept.");
                 var answers = JudgePrompt.Parse(response.Json ?? JObject.Parse(response.Text), call.Batch.Count);
                 lock (gate)
                 {
