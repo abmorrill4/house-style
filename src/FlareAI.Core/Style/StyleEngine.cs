@@ -755,7 +755,8 @@ namespace FlareAI.Core.Style
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
                             if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
-                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
+                            if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
+                            if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -821,6 +822,18 @@ namespace FlareAI.Core.Style
                 if (i > 0 && EndsAClause.IndexOf(text[i - 1]) >= 0) return false;
             }
             return false;
+        }
+
+        /// <summary>True when the words at [start, end) are part of a host name, file name or email address without a scheme.</summary>
+        private static bool InAddress(string text, int start, int end)
+        {
+            Func<char, bool> joins = c => c == '.' || c == '@';
+            if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
+            if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
+            if (start == 0 || text[start - 1] != '/') return false;
+            var from = start - 1;
+            while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }

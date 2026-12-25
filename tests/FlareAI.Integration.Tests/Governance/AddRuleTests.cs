@@ -228,9 +228,10 @@ namespace FlareAI.Integration.Tests.Governance
             {
                 var folder = Path.Combine(fx.Feedback, "requests");
                 Directory.CreateDirectory(folder);
-                File.WriteAllText(Path.Combine(folder, "r-evil.json"), "{\"Id\":\"..\\\\..\\\\evil\",\"Kind\":\"add-rule\",\"Reason\":\"x\",\"Candidate\":{\"Avoid\":\"zorp\"}}");
+                foreach (var id in new[] { "good-id", "bad id" })   // each file is named for its id, so only the id is at fault
+                    File.WriteAllText(Path.Combine(folder, id + ".json"), "{\"Id\":\"" + id + "\",\"Kind\":\"add-rule\",\"Reason\":\"x\",\"Candidate\":{\"Avoid\":\"zorp\"}}");
 
-                Assert.DoesNotContain(GuideRequests.Load(fx.As(Lead)), r => r.Id.Contains(".."));
+                Assert.Equal("good-id", GuideRequests.Load(fx.As(Lead)).Single().Id);
             }
         }
 

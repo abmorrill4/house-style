@@ -93,7 +93,7 @@ namespace FlareAI.Core.Tests
             var before = File.ReadAllText(Topic);
             var item = Only();
 
-            Assert.Equal(Topic, Load().UpdateRule(item.Id, item.Source, item.Text, ReadBack(item)), ignoreCase: true);
+            Assert.Equal(Topic, Load().UpdateRule(item.Id, item.Source, item.Text, ReadBack(item), ReadBack(item)), ignoreCase: true);
 
             Assert.Equal(before, File.ReadAllText(Topic));
         }
@@ -114,7 +114,7 @@ namespace FlareAI.Core.Tests
             changed.Topics = new List<string>();
             if (form == RuleForms.Guideline) changed.Text = "Start each step with its goal.";
 
-            Assert.NotNull(Load().UpdateRule(item.Id, item.Source, item.Text, changed));
+            Assert.NotNull(Load().UpdateRule(item.Id, item.Source, item.Text, ReadBack(item), changed));
 
             var after = Only();
             Assert.Equal(item.Id, after.Id);

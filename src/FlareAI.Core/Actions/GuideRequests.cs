@@ -99,7 +99,8 @@ namespace FlareAI.Core.Actions
         {
             {
                 var named = nameOf == null ? null : nameOf(this);
-                var what = Kind == RequestKinds.AddRule && Candidate != null ? Candidate.Title : !string.IsNullOrEmpty(named) ? named : (Rule ?? RuleId ?? "");
+                // A rule request is named by the rule it would write, never by the title sent with it.
+                var what = Kind == RequestKinds.AddRule && Candidate != null ? ReviewSession.Shorten(RuleDraft.FromCandidate(Candidate).Title, 120) : !string.IsNullOrEmpty(named) ? named : (Rule ?? RuleId ?? "");
                 var to = Kind == RequestKinds.Severity || Kind == RequestKinds.ProjectException ? " (to " + FlareAI.Core.Severity.Label(Setting ?? "off") + ")"
                        : Kind == RequestKinds.Wording ? ": \"" + ReviewSession.Shorten(Wording, 60) + "\"" : "";
                 return RequestKinds.Label(Kind) + ": " + what + to + (Kind == RequestKinds.ProjectException && !string.IsNullOrEmpty(Project) ? " in " + Project : "");
@@ -231,6 +232,17 @@ namespace FlareAI.Core.Actions
         /// Every request the team can see: the files in the requests folder, older "propose-ignore" feedback lines (read as
         /// turn-off requests, nothing lost), and this writer's unsent ones. Each carries its decision, if any. Newest first.
         /// </summary>
+        /// <summary>What approving a rule request writes, one line each, as the owner reads it.</summary>
+        public static IList<string> RuleDetails(GuideRequest r)
+        {
+            if (r.Candidate == null) return new List<string> { "This request has no rule to add." };
+            var draft = RuleDraft.FromCandidate(r.Candidate);
+            var problem = draft.Problem(false);
+            var lines = new List<string> { problem == null ? "Approving adds this rule." : "This rule can't be added. " + problem };
+            lines.AddRange(draft.Describe());
+            return lines;
+        }
+
         public static List<GuideRequest> Load(Team team)
         {
             var list = new List<GuideRequest>();

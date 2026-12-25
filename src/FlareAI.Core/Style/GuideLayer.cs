@@ -28,6 +28,8 @@ namespace FlareAI.Core.Style
         public bool UsesRoles { get; set; }
         /// <summary>True for a Pattern/Use row: <see cref="Avoid"/> holds one regular expression, not words.</summary>
         public bool IsPattern { get; set; }
+        /// <summary>A "write a term one way" row: it leaves web addresses and file paths alone, where the spelling is as typed.</summary>
+        public bool IsTerm { get; set; }
         /// <summary>Each alternative: the regex that finds it and its replacement (null when Action isn't "replace").</summary>
         public List<KeyValuePair<Regex, string>> Swaps = new List<KeyValuePair<Regex, string>>();
         public List<string> Applies = new List<string>();   // Content condition tags (empty = everywhere)
@@ -497,7 +499,7 @@ namespace FlareAI.Core.Style
         /// </summary>
         private static LintRule BuildTermRule(List<string> avoid, string use, string severity, string why)
         {
-            var rule = new LintRule { Severity = severity, Why = why, Action = "replace" };
+            var rule = new LintRule { Severity = severity, Why = why, Action = "replace", IsTerm = true };
             foreach (var a in avoid)
                 rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
                     RegexOptions.CultureInvariant | (string.Equals(a, use, StringComparison.OrdinalIgnoreCase) ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
@@ -745,6 +747,9 @@ namespace FlareAI.Core.Style
 
         private static readonly Regex ExampleLine = new Regex(@"^(Bad|Good|Why|Only in topics tagged):\s*", RegexOptions.IgnoreCase);
 
+        /// <summary>The lines after a list that belong to its last bullet. "Why:" and topic lines count only inside a bullet.</summary>
+        private static readonly Regex AfterListLine = new Regex(@"^(Bad|Good):\s*", RegexOptions.IgnoreCase);
+
         /// <summary>
         /// The elements holding a bullet's Bad and Good examples, as the guide reads them: a nested list item, an inline
         /// paragraph, or, for the last bullet of a list, a "Bad:"/"Good:" paragraph right after the list. A later one wins.
@@ -770,7 +775,7 @@ namespace FlareAI.Core.Style
                 for (var n = list.NextSibling; n != null; n = n.NextSibling)
                 {
                     if (n.NodeType != XmlNodeType.Element) continue;
-                    if (n.LocalName != "p" || !add((XmlElement)n)) break;
+                    if (n.LocalName != "p" || !AfterListLine.IsMatch(TextOf(n)) || !add((XmlElement)n)) break;
                 }
             return map;
         }

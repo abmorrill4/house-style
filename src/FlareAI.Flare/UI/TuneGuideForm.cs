@@ -248,7 +248,13 @@ namespace FlareAI.Flare.UI
         {
             var lines = new List<string>();
             lines.Add("From " + (ShowNames ? r.Writer : "a writer") + " on " + (r.Created > DateTime.MinValue ? r.Created.ToLocalTime().ToString("yyyy-MM-dd") : "an earlier date") + (r.IsLegacy ? " (sent before requests were tracked)" : "") + ".");
-            lines.Add("Reason: " + (string.IsNullOrEmpty(r.Reason) ? "(none given)" : r.Reason));
+            lines.Add("Reason: " + (string.IsNullOrEmpty(r.Reason) ? "(none given)" : r.Reason.Replace('\r', ' ').Replace('\n', ' ')));
+            // A new rule shows exactly what approving it writes, and nothing else the request carries.
+            if (r.Kind == RequestKinds.AddRule)
+            {
+                lines.AddRange(GuideRequests.RuleDetails(r));
+                return lines;
+            }
             GuideRule rule;
             if (r.RuleId != null && _rules.TryGetValue(r.RuleId, out rule)) lines.Add("Rule " + rule.Id + " (" + SourceOf(rule) + " · " + rule.Section + "): " + rule.Display);
             else if (!string.IsNullOrEmpty(r.RuleText)) lines.Add("Rule: " + r.RuleText);
@@ -256,14 +262,6 @@ namespace FlareAI.Flare.UI
             if (r.Kind == RequestKinds.Wording) lines.Add("New wording asked for: " + r.Wording);
             if (r.Kind == RequestKinds.ProjectException)
                 lines.Add("For project " + (r.Project ?? "(unnamed)") + " only. The team rule stays enabled. When you approve it, the exception is written into that project the next time the writer lints.");
-            if (r.Kind == RequestKinds.AddRule && r.Candidate != null)
-            {
-                var c = r.Candidate;
-                lines.Add(c.IsRow ? "Adds a row · Avoid: " + c.Avoid + " · Use: " + (string.IsNullOrEmpty(c.Use) ? "(flag only)" : c.Use) + " · " + c.Severity + " · Why: " + c.Why
-                                  : "Adds a prose rule: " + c.Text);
-                foreach (var f in c.Forms) lines.Add("“" + f.Text + "” " + f.Count + "×");
-                foreach (var ex in c.Examples.Take(3)) lines.Add("• " + ex.Text + (string.IsNullOrEmpty(ex.File) ? "" : "  (" + ex.File + ")"));
-            }
             int acc, rej;
             Counts(r, out acc, out rej);
             if (acc + rej > 0) lines.Add("The team's decisions on this rule: " + acc + " changed, " + rej + " ignored.");
@@ -314,7 +312,7 @@ namespace FlareAI.Flare.UI
             var r = CurrentRequest();
             if (r == null || !r.IsOpen) return;
             string decision; RequestDecision edits;
-            using (var form = new RequestDecisionForm(r, RequestDetails(r)))
+            using (var form = new RequestDecisionForm(r, () => RequestDetails(r)))
             {
                 if (form.ShowDialog(this) != DialogResult.OK) return;
                 decision = form.Decision; edits = form.Edits;

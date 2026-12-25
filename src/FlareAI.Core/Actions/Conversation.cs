@@ -190,7 +190,7 @@ namespace FlareAI.Core.Actions
             proposal.ProposedBlocks = AcceptedView.Of(proposed);
             proposal.ProposedXml = XhtmlFragment.Serialize(proposal.ProposedBlocks);
             var notes = new List<string>();
-            proposal.RemainingLint = _style == null ? new List<StyleFinding>() : Significant(SafeLint(proposal.ProposedBlocks, notes));
+            proposal.RemainingLint = _style == null ? new List<StyleFinding>() : Significant(SafeLint(proposal.ProposedBlocks, notes, proposal.OriginalBlocks));
             proposal.Notes = notes.Concat(proposal.Held).ToList();
             return proposal;
         }

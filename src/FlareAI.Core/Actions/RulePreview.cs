@@ -40,6 +40,8 @@ namespace FlareAI.Core.Actions
         /// <summary>Null when there is no good example to check.</summary>
         public bool? GoodClean { get; internal set; }
         public List<PreviewOverlap> Overlaps { get; internal set; } = new List<PreviewOverlap>();
+        /// <summary>The pattern ran too long on the project's text or an example: it can't be saved.</summary>
+        public bool TooSlow { get; internal set; }
 
         /// <summary>The preview in the window's words.</summary>
         public string Text
@@ -47,6 +49,7 @@ namespace FlareAI.Core.Actions
             get
             {
                 if (AiOnly) return "This rule is checked only when AI review is on.";
+                if (TooSlow) return RuleDraft.SlowPattern;
                 var lines = new List<string>();
                 if (!ProjectOpen) lines.Add("Open a topic in a project to see what this rule finds.");
                 else if (Issues == 0) lines.Add("Finds no issues in " + Plural.Of(TopicsChecked, "topic") + ".");
@@ -91,10 +94,12 @@ namespace FlareAI.Core.Actions
         /// <summary>
         /// Runs off the UI thread. Returns null when <paramref name="cancelled"/> turned true.
         /// </summary>
-        /// <param name="original">The rule being edited, left out of the comparison; null for a new one.</param>
+        /// <param name="originalId">The rule being edited, left out of the comparison; null for a new one.</param>
         /// <param name="teamGuide">The guide the rule would be written to, or null.</param>
+        /// <param name="variableValue">The open topic's variable values, as lint resolves them.</param>
+        /// <param name="projectLayer">The writer's setting for the project's own rules, as lint follows it.</param>
         public static RulePreviewResult Run(StyleEngine style, string projectPath, RuleDraft draft, string originalId, string teamGuide,
-                                            Func<string, string> variableValue, Func<bool> cancelled)
+                                            Func<string, string> variableValue, Func<bool> cancelled, bool projectLayer = true)
         {
             var d = draft.Normalize();
             var problem = d.Problem(false);
@@ -104,6 +109,20 @@ namespace FlareAI.Core.Actions
 
             var layer = Candidate(d);
             var alone = new Composition(new List<GuideLayer> { layer });
+            // Lint skips a rule that times out without a word, so the pattern is tried here first.
+            var pattern = d.Form == RuleForms.Pattern ? RuleDraft.Limited(d.Pattern, RegexLimit.Timeout) : null;
+            Func<IEnumerable<string>, bool> tooSlow = texts =>
+            {
+                if (pattern == null) return false;
+                try { foreach (var t in texts) pattern.IsMatch(t); }
+                catch (TimeoutException)
+                {
+                    RuleDraft.MarkSlow(d.Pattern);
+                    result.TooSlow = true;
+                }
+                return result.TooSlow;
+            };
+            if (tooSlow(new[] { d.Bad, d.Good })) return result;
 
             var root = StyleEngine.FlareProjectRoot(projectPath);
             result.ProjectOpen = root != null;
@@ -117,6 +136,7 @@ namespace FlareAI.Core.Actions
                     var blocks = body.ChildNodes.Cast<XmlNode>().Where(c => c.NodeType == XmlNodeType.Element).ToList();
                     var lines = TextLines.Of(blocks, variableValue);
                     result.TopicsChecked++;
+                    if (tooSlow(lines.Select(l => l.Text))) return result;
                     var hits = alone.Lint(lines.Select(l => l.ToLint()).ToList());
                     if (hits.Count == 0) continue;
                     result.TopicsWithIssues++;
@@ -130,7 +150,7 @@ namespace FlareAI.Core.Actions
             if (d.Bad.Length > 0) result.BadFlagged = alone.Lint(new[] { d.Bad }, null).Count > 0;
             if (d.Good.Length > 0) result.GoodClean = alone.Lint(new[] { d.Good }, null).Count == 0;
             if (cancelled != null && cancelled()) return null;
-            Overlaps(style, projectPath, d, originalId, teamGuide, layer, alone, result);
+            Overlaps(style, projectLayer ? projectPath : null, d, originalId, teamGuide, layer, alone, result);
             return result;
         }
 

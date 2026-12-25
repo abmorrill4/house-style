@@ -82,6 +82,8 @@ namespace FlareAI.Flare
                 // The Add Rule window's way to the guide and the open topic, for every place that opens it.
                 AddRuleFlow.Style = () => StyleService(PluginSettings.Load());
                 AddRuleFlow.OpenTopic = () => { var a = ActiveAdapter(); return a == null ? _lastTopic : a.SourcePath; };
+                AddRuleFlow.Variables = () => { var a = ActiveAdapter(); return a == null ? null : (Func<string, string>)a.VariableValue; };
+                AddRuleFlow.ProjectLayer = () => PluginSettings.Load().UseProjectLayer;
                 try { _host.GetCompilerContext().CompileStart += OnCompileStart; } catch (Exception ex) { Diagnostics.Log("subscribe compile start", ex); }
                 _editor.AttachAll();
                 _activated = true;

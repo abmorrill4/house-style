@@ -24,6 +24,28 @@ namespace FlareAI.Core.Actions
             return Path.Combine(GuideOverrides.StyleFolder(team.WritableGuide()), GuideBuilder.ContentTopic);
         }
 
+        /// <summary>
+        /// Saves an edit of the rule in topic <paramref name="file"/>. <paramref name="opened"/> is the rule as
+        /// <see cref="GuideLayer.ReadRule"/> gave it when the window opened, and <paramref name="levelShown"/> the level the
+        /// window started with. A level the team set with Change Level stays in its own row, never in the rule's. Returns the
+        /// topic, or null when someone else changed the rule meanwhile.
+        /// </summary>
+        /// <param name="load">Loads the guide; it runs while the topic is held, so what is compared is what is written over.</param>
+        public static string Update(Team team, Func<GuideLayer> load, string id, string file, string text, RuleDraft opened, RuleDraft changed,
+                                    string levelShown, bool overridden)
+        {
+            var d = changed.Copy();
+            var levelChanged = d.Level != levelShown;
+            if (overridden || !levelChanged) d.Level = opened.Level;
+            using (GuideLayer.LockTopic(file))
+            {
+                var layer = load();
+                var written = layer == null ? null : layer.UpdateRule(id, file, text, opened, d);
+                if (written != null && overridden && levelChanged) GuideOverrides.Set(team, id, changed.Level, null);
+                return written;
+            }
+        }
+
         public static RuleSaveResult Add(Team team, RuleDraft draft)
         {
             if (team == null) throw new ArgumentNullException("team");

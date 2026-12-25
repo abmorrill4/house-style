@@ -29,15 +29,18 @@ namespace FlareAI.Flare.UI
         private readonly Button _stop, _ok;
         private readonly System.Windows.Forms.Timer _typing = new System.Windows.Forms.Timer { Interval = 600 };
         private int _run;
+        private readonly RuleDraft _original;
 
+        /// <param name="original">The rule being edited as the guide has it; what it already says isn't checked again.</param>
         /// <param name="forms">The kinds offered (editing keeps a rule's kind).</param>
         /// <param name="complete">A new rule needs a reason and both examples.</param>
         /// <param name="save">Saves the rule; false keeps the window open.</param>
         /// <param name="preview">What the rule would find, run off the UI thread; null hides the preview.</param>
         public AddRuleForm(string title, string ok, string notice, RuleDraft draft, string[] forms, bool complete,
-                           IList<string> conditionTags, Func<RuleDraft, Func<bool>, RulePreviewResult> preview, Func<RuleDraft, bool> save)
+                           IList<string> conditionTags, Func<RuleDraft, Func<bool>, RulePreviewResult> preview, Func<RuleDraft, bool> save,
+                           RuleDraft original = null)
         {
-            _save = save; _preview = preview; _complete = complete; _forms = forms;
+            _save = save; _preview = preview; _complete = complete; _forms = forms; _original = original;
             Text = Notify.Caption(title);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.Sizable; MaximizeBox = MinimizeBox = false; ShowInTaskbar = false;
@@ -59,7 +62,7 @@ namespace FlareAI.Flare.UI
 
             _words = Box(draft.Words, false); _wordRows.Add(Labelled("Words or phrases to avoid", _words, "Separate them with commas."));
             _use = Box(draft.Use, false); _wordRows.Add(Labelled("Use instead", _use, "Leave it empty to flag the words without a fix."));
-            _term = Box(draft.Form == RuleForms.Term ? draft.Use : "", false); _termRows.Add(Labelled("Write it like this", _term, "Other capitals are flagged too."));
+            _term = Box(draft.Form == RuleForms.Term ? draft.Use : "", false); _termRows.Add(Labelled("Write it like this", _term, "Title case, all capitals and lower case are usually flagged too."));
             _others = Box(draft.Form == RuleForms.Term ? draft.Words : "", false); _termRows.Add(Labelled("Other spellings to flag", _others, "Separate them with commas."));
             _pattern = Box(draft.Pattern, false); _patternRows.Add(Labelled("Pattern", _pattern, "A regular expression."));
             _patternUse = Box(draft.Form == RuleForms.Pattern ? draft.Use : "", false); _patternRows.Add(Labelled("Use instead", _patternUse, "Leave it empty to flag the text without a fix."));
@@ -105,7 +108,7 @@ namespace FlareAI.Flare.UI
             A11y.Name(bar, "Dialog buttons");
             A11y.Apply(this);
 
-            _kind.SelectedIndexChanged += (s, e) => { ShowKind(); Changed(); };
+            _kind.SelectedIndexChanged += (s, e) => { Carry(); ShowKind(); Changed(); };
             foreach (var box in new[] { _words, _use, _term, _others, _pattern, _patternUse, _text, _bad, _good }) box.TextChanged += (s, e) => Changed();
             _tagged.CheckedChanged += (s, e) => { _tags.Visible = _tagged.Checked; Changed(); };
             _tags.ItemCheck += (s, e) => { if (IsHandleCreated) BeginInvoke((Action)Changed); };
@@ -141,6 +144,14 @@ namespace FlareAI.Flare.UI
             };
         }
 
+        /// <summary>Changing between a word and a term keeps what was typed: empty boxes take the other kind's.</summary>
+        private void Carry()
+        {
+            Action<TextBox, TextBox> fill = (to, from) => { if (to.Text.Length == 0) to.Text = from.Text; };
+            if (Form_ == RuleForms.Term) { fill(_term, _use); fill(_others, _words); }
+            else if (Form_ == RuleForms.Word) { fill(_use, _term); fill(_words, _others); }
+        }
+
         private void ShowKind()
         {
             var form = Form_;
@@ -165,8 +176,6 @@ namespace FlareAI.Flare.UI
             if (_preview == null || IsDisposed) return;
             var draft = Draft();
             var run = ++_run;
-            var problem = draft.Problem(false);
-            if (problem != null) { _stop.Visible = false; _found.Text = problem; return; }
             _found.Text = "Looking for issues…";
             _stop.Visible = true;
             ThreadPool.QueueUserWorkItem(_ =>
@@ -174,28 +183,56 @@ namespace FlareAI.Flare.UI
                 string text = null;
                 try
                 {
-                    var r = _preview(draft, () => run != _run);
-                    if (r != null) text = r.Text;
+                    text = draft.Problem(false, _original);   // a pattern check can take a second
+                    if (text == null)
+                    {
+                        var r = _preview(draft, () => run != _run);
+                        if (r != null) text = r.Text;
+                    }
                 }
                 catch (Exception ex) { Diagnostics.Log("rule preview", ex); text = "House Style couldn't preview this rule. " + ex.Message; }
                 if (text == null) return;
-                try
-                {
-                    BeginInvoke((Action)(() => { if (run != _run) return; _found.Text = text; _stop.Visible = false; }));
-                }
-                catch (InvalidOperationException) { }   // the window closed while it was looking
+                Back(() => { if (run != _run) return; _found.Text = text; _stop.Visible = false; });
             });
+        }
+
+        /// <summary>Back on the UI thread, unless the window closed meanwhile.</summary>
+        private void Back(Action then)
+        {
+            try { BeginInvoke(then); }
+            catch (InvalidOperationException) { }
         }
 
         private void Save()
         {
             var draft = Draft();
-            var problem = draft.Problem(_complete);
-            if (problem != null) { Notify.Info(this, problem, Text); return; }
             if (_tagged.Checked && draft.Topics.Count == 0) { Notify.Info(this, "Check at least one condition tag, or choose All topics.", Text); return; }
             _ok.Enabled = false;
-            try { if (_save(draft.Normalize())) DialogResult = DialogResult.OK; }
-            finally { _ok.Enabled = true; }
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                string problem;
+                try
+                {
+                    problem = draft.Problem(_complete, _original);
+                    // A changed pattern is also tried on the project's own text before it is saved.
+                    if (problem == null && draft.Form == RuleForms.Pattern && _preview != null && (_original == null || _original.Pattern != draft.Pattern))
+                    {
+                        var r = _preview(draft, () => IsDisposed);
+                        if (r != null && r.TooSlow) problem = RuleDraft.SlowPattern;
+                    }
+                }
+                catch (Exception ex) { Diagnostics.Log("rule check", ex); problem = "House Style couldn't check this rule. " + ex.Message; }
+                Back(() =>
+                {
+                    if (IsDisposed || DialogResult != DialogResult.None) return;   // cancelled while it was checking
+                    try
+                    {
+                        if (problem != null) Notify.Info(this, problem, Text);
+                        else if (_save(draft.Normalize())) DialogResult = DialogResult.OK;
+                    }
+                    finally { if (!IsDisposed) _ok.Enabled = true; }
+                });
+            });
         }
 
         private void Add(Control c)

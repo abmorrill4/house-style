@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -39,6 +40,10 @@ namespace FlareAI.Core.Style
     /// <summary>A rule as the Add Rule window holds it, for any of the <see cref="RuleForms"/>.</summary>
     public sealed class RuleDraft
     {
+        /// <summary>The longest words or replacement, guideline or example (a reason is cut to it), and pattern.</summary>
+        public const int MaxWordsChars = 500, MaxTextChars = 1000, MaxPatternChars = 300;
+        private const int MaxTags = 100, MaxTagChars = 200;
+
         public string Form { get; set; } = RuleForms.Word;
         /// <summary>The words or phrases to avoid, or a term's other spellings. Commas separate them.</summary>
         public string Words { get; set; } = "";
@@ -76,6 +81,7 @@ namespace FlareAI.Core.Style
             d.Pattern = (d.Pattern ?? "").Trim();
             d.Text = Clean(d.Text);
             d.Why = Clean(d.Why);
+            if (d.Why.Length > MaxTextChars) d.Why = d.Why.Substring(0, MaxTextChars).TrimEnd();
             d.Bad = Clean(d.Bad);
             d.Good = Clean(d.Good);
             d.Level = Severity.Normalize(string.IsNullOrEmpty(d.Level) ? Severity.Warning : d.Level);
@@ -117,11 +123,15 @@ namespace FlareAI.Core.Style
 
         /// <summary>
         /// Why this rule can't be saved, in words for the writer, or null. <paramref name="complete"/> also asks for the
-        /// reason and both examples, as the window does.
+        /// reason and both examples, as the window does. <paramref name="original"/> is the rule being edited as the guide
+        /// has it: what it already says is not checked again, so every rule in a guide today can be saved.
         /// </summary>
-        public string Problem(bool complete)
+        public string Problem(bool complete, RuleDraft original = null)
         {
             var d = Normalize();
+            var o = original == null ? null : original.Normalize();
+            var sameRule = o != null && o.Form == d.Form && o.Words == d.Words && o.Use == d.Use && o.Pattern == d.Pattern && o.Text == d.Text;
+            Func<Func<RuleDraft, string>, bool> changed = of => o == null || of(o) != of(d);
             try
             {
                 foreach (var s in new[] { d.Words, d.Use, d.Pattern, d.Text, d.Why, d.Bad, d.Good }.Concat(d.Topics))
@@ -129,30 +139,45 @@ namespace FlareAI.Core.Style
             }
             catch (XmlException) { return "Remove the characters that can't be saved in a topic."; }
             if (d.Level != Severity.Error && d.Level != Severity.Warning && d.Level != Severity.Tip) return "Choose Error, Warning or Suggestion.";
-            if (d.Topics.Any(t => !TagName.IsMatch(t))) return "Write each condition tag as the tag set, a dot and the tag, for example Default.ScreenOnly.";
-            switch (d.Form)
+            if (changed(x => string.Join(",", x.Topics.ToArray())))
             {
-                case RuleForms.Word:
-                    if (d.Words.Length == 0) return "Type the word or phrase to avoid.";
-                    if (Split(d.Words).Any(LintPatterns.MatchesMarkup)) return "House Style checks the text of a topic, so the words can't contain markup.";
-                    if (!GuideLayer.IsDelete(d.Use) && !GuideLayer.IsFlagOnly(d.Use) && Split(d.Words).Any(w => string.Equals(w, d.Use, StringComparison.OrdinalIgnoreCase)))
-                        return "The word to use is the same as the word to avoid. To fix capitals, choose Write a term one way.";
-                    break;
-                case RuleForms.Term:
-                    if (d.Use.Length == 0) return "Type the term the way you want it written.";
-                    if (d.Use.IndexOfAny(new[] { ',', ';' }) >= 0) return "Type one term, without commas or semicolons.";
-                    if (d.AvoidList().Count == 0) return "Type at least one other way people write the term.";
-                    if (d.AvoidList().Any(LintPatterns.MatchesMarkup)) return "House Style checks the text of a topic, so the words can't contain markup.";
-                    break;
-                case RuleForms.Pattern:
-                    var bad = PatternProblem(d.Pattern);
-                    if (bad != null) return bad;
-                    break;
-                default:
-                    if (d.Text.Length == 0) return "Write the guideline.";
-                    if (Regex.IsMatch(d.Text, @"^(Bad|Good|Why|Only in topics tagged):", RegexOptions.IgnoreCase))
-                        return "Start the guideline with your own words.";
-                    break;
+                if (d.Topics.Count > MaxTags || d.Topics.Any(t => t.Length > MaxTagChars)) return "Choose fewer condition tags.";
+                if (d.Topics.Any(t => !TagName.IsMatch(t))) return "Write each condition tag as the tag set, a dot and the tag, for example Default.ScreenOnly.";
+            }
+            if (changed(x => x.Bad) && d.Bad.Length > MaxTextChars || changed(x => x.Good) && d.Good.Length > MaxTextChars)
+                return "Each example can be at most 1,000 characters.";
+            if (!sameRule)
+            {
+                switch (d.Form)
+                {
+                    case RuleForms.Word:
+                        if (d.Words.Length == 0) return "Type the word or phrase to avoid.";
+                        if (d.Words.Length > MaxWordsChars) return "The words to avoid can be at most 500 characters.";
+                        if (d.Use.Length > MaxWordsChars) return "The word to use can be at most 500 characters.";
+                        if (Split(d.Words).Any(LintPatterns.MatchesMarkup)) return "Type the words without markup.";
+                        // Only capitals differ for every word, so it is a term. A list with other spellings too is fine.
+                        if (!GuideLayer.IsDelete(d.Use) && !GuideLayer.IsFlagOnly(d.Use) && Split(d.Words).All(w => string.Equals(w, d.Use, StringComparison.OrdinalIgnoreCase)))
+                            return "The word to use is the same as the word to avoid. To fix capitals, choose Write a term one way.";
+                        break;
+                    case RuleForms.Term:
+                        if (d.Use.Length == 0) return "Type the term the way you want it written.";
+                        if (d.Use.Length > MaxWordsChars || d.Words.Length > MaxWordsChars) return "The term and its other spellings can be at most 500 characters.";
+                        if (d.Use.IndexOfAny(new[] { ',', ';' }) >= 0) return "Type one term, without commas or semicolons.";
+                        if (d.AvoidList().Count == 0) return "Type at least one other way people write the term.";
+                        if (d.AvoidList().Any(LintPatterns.MatchesMarkup)) return "Type the words without markup.";
+                        break;
+                    case RuleForms.Pattern:
+                        if (d.Use.Length > MaxWordsChars) return "The word to use can be at most 500 characters.";
+                        var bad = PatternProblem(d.Pattern);
+                        if (bad != null) return bad;
+                        break;
+                    default:
+                        if (d.Text.Length == 0) return "Write the guideline.";
+                        if (d.Text.Length > MaxTextChars) return "The guideline can be at most 1,000 characters.";
+                        if (Regex.IsMatch(d.Text, @"^(Bad|Good|Why|Only in topics tagged):", RegexOptions.IgnoreCase))
+                            return "Start the guideline with your own words.";
+                        break;
+                }
             }
             if (!complete) return null;
             if (d.Why.Length == 0) return "Type a reason.";
@@ -163,28 +188,82 @@ namespace FlareAI.Core.Style
 
         private static readonly Regex TagName = new Regex(@"^[^.,;]+\.[^,;]+$");
 
-        /// <summary>Why a pattern is refused: it doesn't compile, matches nothing, looks for markup, or runs too long.</summary>
+        public const string SlowPattern = "The pattern takes too long to run. Use a simpler pattern.";
+        private static readonly TimeSpan ProbeTime = TimeSpan.FromSeconds(1);
+        private static readonly ConcurrentDictionary<string, string> Answers = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Why a pattern is refused: it is too long, doesn't compile, matches nothing, looks for markup, or runs too long.
+        /// It can take a second, so windows call it off the UI thread. The answer is remembered.
+        /// </summary>
         public static string PatternProblem(string pattern)
         {
             if (string.IsNullOrWhiteSpace(pattern)) return "Type the pattern.";
-            if (pattern != Clean(pattern)) return @"Use \s in the pattern instead of line breaks or repeated spaces.";
-            Regex rx;
-            try { rx = new Regex(pattern, RegexOptions.CultureInvariant); }
-            catch (ArgumentException ex) { return "The pattern isn't valid. " + ex.Message; }
-            // The probes below must end, whatever the process default is. The .NET 4.0 reference has no constructor with a
-            // time limit; every runtime that loads Core has it.
+            if (pattern.Length > MaxPatternChars) return "The pattern can be at most 300 characters.";
+            var answer = Answers.GetOrAdd(pattern, p => Probe(p) ?? "");
+            return answer.Length > 0 ? answer : null;
+        }
+
+        /// <summary>A pattern that ran too long on a project's own text is refused from then on.</summary>
+        internal static void MarkSlow(string pattern) { Answers[pattern] = SlowPattern; }
+
+        /// <summary>The pattern with a time limit (the .NET 4.0 reference has no constructor with one; every runtime does).</summary>
+        internal static Regex Limited(string pattern, TimeSpan time)
+        {
             var limited = typeof(Regex).GetConstructor(new[] { typeof(string), typeof(RegexOptions), typeof(TimeSpan) });
-            if (limited != null) rx = (Regex)limited.Invoke(new object[] { pattern, RegexOptions.CultureInvariant, RegexLimit.Timeout });
-            if (LintPatterns.MatchesMarkup(pattern)) return "House Style checks the text of a topic, so the pattern can't look for markup.";
+            return limited == null ? new Regex(pattern, RegexOptions.CultureInvariant)
+                                   : (Regex)limited.Invoke(new object[] { pattern, RegexOptions.CultureInvariant, time });
+        }
+
+        private static string Probe(string pattern)
+        {
+            if (pattern != Clean(pattern)) return @"Use \s in the pattern instead of line breaks or repeated spaces.";
+            try { new Regex(pattern, RegexOptions.CultureInvariant); }
+            catch (ArgumentException ex) { return "The pattern isn't valid. " + ex.Message; }
+            if (LintPatterns.MatchesMarkup(pattern)) return "Type the pattern without markup.";
+            var rx = Limited(pattern, ProbeTime);
+            // Long runs of one kind of character are where a pattern that backtracks badly shows itself, its own letters
+            // and digits above all.
+            var own = Regex.Replace(pattern, @"\\[pP]\{[^}]*\}|\\.", "").Where(char.IsLetterOrDigit).Distinct().Take(8);
+            var probes = new[] { 'a', ' ', '1' }.Concat(own).Distinct().Select(c => new string(c, 40) + "!")
+                .Concat(new[] { "word " + string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" });
             try
             {
                 if (rx.IsMatch("")) return "The pattern matches empty text, so it would match everywhere.";
-                // Long runs of one kind of character are where a pattern that backtracks badly shows itself.
-                foreach (var probe in new[] { new string('a', 40) + "!", new string(' ', 40) + "!", new string('1', 40) + "!", "word " + string.Join(" ", Enumerable.Repeat("word", 30).ToArray()) + "!" })
-                    rx.IsMatch(probe);
+                foreach (var probe in probes) rx.IsMatch(probe);
             }
-            catch (TimeoutException) { return "The pattern takes too long to run. Use a simpler pattern."; }
+            catch (TimeoutException) { return SlowPattern; }
             return null;
+        }
+
+        /// <summary>
+        /// Everything saving this rule writes, one line each, for an owner deciding a request: nothing written to the guide is
+        /// left out, and nothing that isn't written is shown.
+        /// </summary>
+        public IList<string> Describe()
+        {
+            var d = Normalize();
+            var lines = new List<string> { "What the rule does: " + RuleForms.Label(d.Form) };
+            switch (d.Form)
+            {
+                case RuleForms.Term:
+                    lines.Add("Write it like this: " + d.Use);
+                    lines.Add("Spellings flagged: " + string.Join(", ", d.AvoidList().ToArray()));
+                    break;
+                case RuleForms.Guideline:
+                    lines.Add("Rule: " + d.Text);
+                    break;
+                default:
+                    lines.Add(d.Form == RuleForms.Pattern ? "Pattern: " + d.Pattern : "Words or phrases to avoid: " + d.Words);
+                    lines.Add("Use instead: " + (d.Use.Length == 0 ? "(nothing, the text is only flagged)" : d.Use));
+                    break;
+            }
+            lines.Add("Level: " + Severity.Label(d.Level));
+            lines.Add("Reason written with the rule: " + (d.Why.Length == 0 ? "(none)" : d.Why));
+            lines.Add("Bad example: " + (d.Bad.Length == 0 ? "(none)" : d.Bad));
+            lines.Add("Good example: " + (d.Good.Length == 0 ? "(none)" : d.Good));
+            lines.Add("Where it applies: " + (d.Topics.Count == 0 ? "All topics" : "Topics tagged " + string.Join(", ", d.Topics.ToArray())));
+            return lines;
         }
 
         /// <summary>The rule's short name, for lists and requests.</summary>

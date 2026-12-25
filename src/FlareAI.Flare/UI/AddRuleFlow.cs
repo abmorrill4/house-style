@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Windows.Forms;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
@@ -16,6 +18,10 @@ namespace FlareAI.Flare.UI
         public static Func<StyleEngine> Style;
         /// <summary>A topic of the open project, or null; set by the plugin.</summary>
         public static Func<string> OpenTopic;
+        /// <summary>The open topic's variable lookup, or null; set by the plugin.</summary>
+        public static Func<Func<string, string>> Variables;
+        /// <summary>The writer's setting for the project's own rules; set by the plugin.</summary>
+        public static Func<bool> ProjectLayer;
 
         private const string Title = "Add Rule";
 
@@ -47,7 +53,7 @@ namespace FlareAI.Flare.UI
                                               RulePreview.ConditionTags(Topic()), Preview(null), d =>
                                               {
                                                   var r = d.ToCandidate();
-                                                  if (c.Title == c.Text || c.Title == c.Avoid) c.Title = r.Title;
+                                                  c.Title = r.Title;
                                                   c.Form = r.Form; c.Avoid = r.Avoid; c.Use = r.Use; c.Severity = r.Severity; c.Why = r.Why; c.Example = r.Example;
                                                   c.Text = r.Text; c.Bad = r.Bad; c.Good = r.Good; c.Topics = r.Topics;
                                                   c.Prefer = null; c.Forms.Clear();   // hand-edited: the preferred-form picker no longer applies
@@ -66,7 +72,27 @@ namespace FlareAI.Flare.UI
             var topic = Topic();   // read on the UI thread; the preview runs off it
             var team = Team.Current;
             var guide = team == null || team.IsPersonal ? null : team.GuideRoot;
-            return (d, cancelled) => RulePreview.Run(style, topic, d, originalId, guide, null, cancelled);
+            var layer = ProjectLayer == null || ProjectLayer();
+            var values = Values();
+            return (d, cancelled) => RulePreview.Run(style, topic, d, originalId, guide, values, cancelled, layer);
+        }
+
+        /// <summary>The variables as lint resolves them: Flare's document answers on its own thread only.</summary>
+        private static Func<string, string> Values()
+        {
+            var lookup = Variables == null ? null : Variables();
+            if (lookup == null) return null;
+            var ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+            var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+            return name =>
+            {
+                string value;
+                lock (seen)
+                    if (seen.TryGetValue(name, out value)) return value;
+                ui.Send(_ => value = lookup(name), null);
+                lock (seen) seen[name] = value;
+                return value;
+            };
         }
 
         private static bool Save(IWin32Window owner, Team team, RuleDraft draft)

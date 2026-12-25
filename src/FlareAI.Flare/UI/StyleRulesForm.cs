@@ -540,6 +540,7 @@ namespace FlareAI.Flare.UI
         /// <summary>Edit Rule for a rule the Add Rule window writes: the same window, with the rule's answers in it.</summary>
         private void EditInWindow(CatalogRule r, RuleDraft draft)
         {
+            var opened = draft.Copy();   // as the guide has it, to tell whether someone else changed it meanwhile
             // The level in effect, which a Change Level row may hold rather than the rule's own.
             var level = r.IsTable ? r.Level ?? draft.Level : draft.Level;
             draft.Level = level;
@@ -549,18 +550,18 @@ namespace FlareAI.Flare.UI
                 try
                 {
                     // Read again: the topic may have changed while the window was open.
-                    var layer = GuideFor(r);
-                    if (layer == null) return true;
-                    var file = layer.UpdateRule(r.Key, r.File, r.Text, changed);
+                    var gone = false;
+                    var file = RuleSaver.Update(_team, () => { var layer = GuideFor(r); gone = layer == null; return layer; },
+                                                r.Key, r.File, r.Text, opened, changed, level, r.IsTable && r.Change != null);
+                    if (gone) return true;
                     if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return true; }
-                    if (r.IsTable && r.Change != null && changed.Level != level) GuideOverrides.Set(_team, r.Key, changed.Level, null);
                     _style.Invalidate();
                     Diagnostics.Log("Rules: edited " + r.Key + " in " + file);
                     Reload("Rule saved." + Team.CommitHint(_team == null ? null : _team.GuideRoot) + " It applies the next time you lint.", r.Key);
                     return true;
                 }
                 catch (Exception ex) { Failed(ex, "save the rule"); return false; }
-            }))
+            }, opened))
                 d.ShowDialog(this);
         }
 

@@ -13,7 +13,7 @@ Use any of these.
 
 - Select **House Style > Add Rule**.
 - Select **Add Rule…** in **Rules**.
-- Right-click an issue in the issues pane and select **Add to Style Guide**. The window starts with the issue's words.
+- Right-click an issue in the House Style Issues pane and select **Add to Style Guide**. The window starts with the issue's words.
 - Select text in a topic, right-click and select **House Style: Add Rule from Selection**.
 
 ## Fill in the rule
@@ -26,7 +26,7 @@ Use any of these.
 2. Fill in the words, the term, the rule or the pattern.
 3. Choose a **Level** of Error, Warning or Suggestion.
 4. Type a **Reason**, a **Bad example** and a **Good example**.
-5. Under **Where it applies**, keep **All topics**, or choose **Topics with these condition tags** and check the tags. The rule then applies to text that carries one of those tags, including a tag set on the whole topic.
+5. Under **Where it applies**, keep **All topics**, or choose **Topics with these condition tags** and check the tags. The rule then applies to text that carries one of those tags, including a tag set on the whole topic. A writer with an older version of House Style gets the rule on every topic.
 6. Select **Add Rule**.
 
 ## Check the preview

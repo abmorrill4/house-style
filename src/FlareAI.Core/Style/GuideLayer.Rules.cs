@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
@@ -117,15 +118,21 @@ namespace FlareAI.Core.Style
             var cells = Cells(el);
             Func<int, string> cell = i => i >= 0 && i < cells.Count ? TextOf(cells[i]) : "";
             var level = Severity.Normalize(cell(col.Level));
+            var marked = HasClass(el, TermClass);
+            var avoid = RuleDraft.Split(cell(col.Avoid));
+            // A row whose every word differs from the replacement only in capitals writes a term one way, marked or not.
+            var capitals = avoid.Count > 0 && cell(col.Use).Length > 0 && avoid.All(a => string.Equals(a, cell(col.Use), StringComparison.OrdinalIgnoreCase));
             var d = new RuleDraft
             {
-                Form = col.Avoid < 0 ? RuleForms.Pattern : HasClass(el, TermClass) ? RuleForms.Term : RuleForms.Word,
+                Form = col.Avoid < 0 ? RuleForms.Pattern : marked || capitals ? RuleForms.Term : RuleForms.Word,
                 Use = cell(col.Use), Level = Severities.Contains(level) ? level : Severity.Warning,
                 Why = cell(col.Why), Bad = cell(col.Example), Good = cell(col.Good), Topics = TagList(cell(col.Topics))
             };
             if (d.Form == RuleForms.Pattern) d.Pattern = cell(col.Pattern);
-            else d.Words = string.Join(", ", RuleDraft.Split(cell(col.Avoid)).ToArray());
-            if (d.Form == RuleForms.Term) d.Words = string.Join(", ", RuleDraft.Split(d.Words).Except(RuleDraft.CapitalVariants(d.Use)).ToArray());
+            else d.Words = string.Join(", ", avoid.ToArray());
+            // A marked row's capital variants were generated; another row keeps every spelling it lists.
+            if (d.Form == RuleForms.Term)
+                d.Words = string.Join(", ", (marked ? avoid.Except(RuleDraft.CapitalVariants(d.Use)) : avoid.Where(a => a != d.Use)).ToArray());
             return d;
         }
 
@@ -133,24 +140,55 @@ namespace FlareAI.Core.Style
 
         /// <summary>
         /// Rewrites the rule <see cref="ReadRule"/> read as <paramref name="draft"/> and saves its topic; the rule keeps its
-        /// id, and cells the window doesn't show are left alone. Returns the topic written, or null when the rule isn't
-        /// there any more.
+        /// id, and cells the window doesn't show are left alone. <paramref name="opened"/> is what <see cref="ReadRule"/>
+        /// gave when the editing started: when any part of the rule differs from it now, someone else changed the rule and
+        /// nothing is written. Returns the topic, or null when the rule changed or isn't there any more.
         /// </summary>
-        public string UpdateRule(string id, string file, string text, RuleDraft draft)
+        public string UpdateRule(string id, string file, string text, RuleDraft opened, RuleDraft draft)
         {
+            if (opened == null) throw new ArgumentNullException("opened");
+            if (draft == null) throw new ArgumentNullException("draft");
             var item = Find(id, file, text);
             if (item == null) return null;
-            var before = DraftOf(item);
-            if (before == null) return null;
-            var d = Checked(draft);
+            var now = DraftOf(item);
+            if (now == null || !Same(now, opened)) return null;
+            var problem = draft.Problem(false, now);
+            if (problem != null) throw new ArgumentException(problem);
+            var before = now.Normalize();
+            var d = draft.Normalize();
             var el = item.Element;
             if (before.IsRow != d.IsRow || (before.Form == RuleForms.Pattern) != (d.Form == RuleForms.Pattern))
                 throw new ArgumentException("A rule keeps its kind. Delete it and add a new one.");
+            if (Same(before, d)) return item.Source;   // nothing to write
             return SaveRule(item, () =>
             {
                 if (el.LocalName == "tr") FillRow(el, d, before);
                 else FillBullet(el, d, before);
             });
+        }
+
+        private static bool Same(RuleDraft a, RuleDraft b)
+        {
+            return a.Form == b.Form && a.Words == b.Words && a.Use == b.Use && a.Pattern == b.Pattern && a.Text == b.Text &&
+                   a.Level == b.Level && a.Why == b.Why && a.Bad == b.Bad && a.Good == b.Good && a.Topics.SequenceEqual(b.Topics);
+        }
+
+        /// <summary>
+        /// Holds the topic's lock file while a rule is added or edited, so two writers on one guide don't drop each other's
+        /// rule.
+        /// </summary>
+        internal static IDisposable LockTopic(string path)
+        {
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path)));
+            for (var tries = 0; ; tries++)
+            {
+                try { return new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)   // taken, or being deleted
+                {
+                    if (tries >= 100) throw new GuideWriteException(path, ex);
+                    Thread.Sleep(50);
+                }
+            }
         }
 
         private static RuleDraft Checked(RuleDraft draft)
@@ -169,6 +207,12 @@ namespace FlareAI.Core.Style
         {
             var d = Checked(draft);
             GuideCopy.RefuseWrite(path);
+            using (LockTopic(path))
+                return Insert(path, d, title);
+        }
+
+        private static string Insert(string path, RuleDraft d, string title)
+        {
             try
             {
                 var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path));
@@ -300,7 +344,9 @@ namespace FlareAI.Core.Style
             set(col.Example, "Example", d.Bad, old(before, x => x.Bad));
             set(col.Good, "Good", d.Good, old(before, x => x.Good));
             set(col.Topics, TopicsHeading, string.Join(", ", d.Topics.ToArray()), old(before, x => string.Join(", ", x.Topics.ToArray())));
-            SetClass(row, c => c == TermClass, d.Form == RuleForms.Term ? TermClass : null);
+            // Only a change of the words marks or unmarks the row: changing a level must not change what a row flags.
+            if (before == null || before.Form != d.Form || before.Use != d.Use || avoid(before) != avoid(d))
+                SetClass(row, c => c == TermClass, d.Form == RuleForms.Term ? TermClass : null);
         }
 
         private static void AddBullet(XmlElement body, RuleDraft d, string key)
@@ -311,7 +357,7 @@ namespace FlareAI.Core.Style
                 // A "Bad:" paragraph after a list belongs to its last bullet; another bullet would take it over.
                 XmlNode next = list.NextSibling;
                 while (next != null && next.NodeType != XmlNodeType.Element) next = next.NextSibling;
-                if (!Unscoped(list) || next != null && ExampleLine.IsMatch(TextOf(next))) list = null;
+                if (!Unscoped(list) || next != null && AfterListLine.IsMatch(TextOf(next))) list = null;
             }
             if (list == null)
             {

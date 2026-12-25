@@ -36,7 +36,7 @@ namespace FlareAI.Flare.UI
         }
 
         /// <param name="details">What the request says, with its evidence, one line each.</param>
-        public RequestDecisionForm(GuideRequest r, IList<string> details)
+        public RequestDecisionForm(GuideRequest r, Func<IList<string>> details)
         {
             _r = r;
             Text = "House Style — Decide a request";
@@ -47,8 +47,11 @@ namespace FlareAI.Flare.UI
             var y = 12;
             var title = new Label { Text = r.Title, Left = 12, Top = y, Width = W, Height = 34, AutoEllipsis = true, Font = new Font(Font, FontStyle.Bold) };
             Controls.Add(title); y += 38;
-            var info = new TextBox { Left = 12, Top = y, Width = W, Height = 130, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Text = string.Join(Environment.NewLine, new List<string>(details).ToArray()) };
-            Controls.Add(info); y += 138;
+            var info = new TextBox { Left = 12, Top = y, Width = W, Height = 130, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
+            Action show = () => info.Text = string.Join(Environment.NewLine, new List<string>(details()).ToArray());
+            show();
+            if (r.Kind == RequestKinds.AddRule) info.Height = 200;
+            Controls.Add(info); y += info.Height + 8;
             if (r.Kind == RequestKinds.TurnOff || r.Kind == RequestKinds.Severity || r.Kind == RequestKinds.ProjectException)
             {
                 Controls.Add(new Label { Text = "Set the rule to:", Left = 12, Top = y + 4, Width = 110 });
@@ -69,9 +72,9 @@ namespace FlareAI.Flare.UI
             if (r.Kind == RequestKinds.AddRule && r.Candidate != null)
             {
                 var edit = new Button { Text = "Edit the rule…", Left = 12, Top = y, AutoSize = true };
-                edit.Click += (s, e) => { AddRuleFlow.Review(this, r.Candidate); title.Text = r.Title; };
+                edit.Click += (s, e) => { AddRuleFlow.Review(this, r.Candidate); title.Text = r.Title; show(); };
                 Controls.Add(edit); y += 34;
-                A11y.Name(edit, "Edit the rule", "Change the rule's text, Avoid, Use, severity or reason before approving.");
+                A11y.Name(edit, "Edit the rule", "Change the rule's text, Avoid, Use, level or reason before approving.");
             }
             Controls.Add(new Label { Text = "Note to the writer (optional, but it helps them most when you decline):", Left = 12, Top = y, Width = W });
             _note = new TextBox { Left = 12, Top = y + 20, Width = W, Height = 48, Multiline = true, ScrollBars = ScrollBars.Vertical };
