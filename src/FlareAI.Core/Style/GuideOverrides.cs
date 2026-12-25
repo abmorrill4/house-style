@@ -169,7 +169,7 @@ namespace FlareAI.Core.Style
         {
             var google = Path.Combine(folder, "Google") + Path.DirectorySeparatorChar;
             return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*.htm", SearchOption.AllDirectories).Where(f => !f.StartsWith(google, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f)
+                ? TopicFiles.Under(folder).Where(f => !f.StartsWith(google, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f)
                 : Enumerable.Empty<string>();
         }
 

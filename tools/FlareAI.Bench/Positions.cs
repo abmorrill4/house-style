@@ -65,7 +65,7 @@ namespace FlareAI.Bench
         public Position[] Structure(IList<XmlNode> blocks, IList<StyleFinding> findings)
         {
             var result = new Position[findings.Count];
-            var elements = blocks.OfType<XmlElement>().SelectMany(b => new[] { b }.Concat(Xhtml.Descendants(b))).ToList();
+            var elements = blocks.SelectMany(StructureCheck.CurrentElements).ToList();
             foreach (var group in Enumerable.Range(0, findings.Count).GroupBy(i => findings[i].Rule))
             {
                 var at = group.ToList();
@@ -82,7 +82,7 @@ namespace FlareAI.Bench
                 }
                 var broken = Broken(group.Key, elements);
                 if (group.Key == "Structure.LinkText")
-                    broken = broken.Where(e => at.Any(i => findings[i].Suggestion.StartsWith("Link text \"" + LinkTextOf(e) + "\" ", StringComparison.Ordinal))).ToList();
+                    broken = broken.Where(e => at.Any(i => findings[i].Suggestion.StartsWith("Link text \"" + StructureCheck.LinkTextOf(e) + "\" ", StringComparison.Ordinal))).ToList();
                 if (broken.Count != at.Count) continue;
                 for (var k = 0; k < at.Count; k++) result[at[k]] = group.Key == "Structure.LinkText" ? Inline(broken[k]) : Whole(broken[k]);
             }
@@ -111,13 +111,11 @@ namespace FlareAI.Bench
                     if (lastLevel > 0 && level > lastLevel + 1 && rule == "Structure.HeadingOrder") list.Add(el);
                     lastLevel = level;
                 }
-                else if (name == "table" && rule == "Structure.TableHeader" && el.SelectSingleNode(".//*[local-name()='th']") == null) list.Add(el);
+                else if (name == "table" && rule == "Structure.TableHeader" && StructureCheck.CurrentElements(el).All(e => e.LocalName != "th")) list.Add(el);
                 else if (rule == "Structure.LinkText" && (name == "a" || (name == "xref" && el.NamespaceURI == BlockSelector.MadCapNs))) list.Add(el);
             }
             return list;
         }
-
-        private static string LinkTextOf(XmlElement el) { return Regex.Replace(el.InnerText, @"\s+", " ").Trim().TrimEnd('.', '!'); }
 
         /// <summary>A typed phone number, address or URL is a span of one run; repeats in one block are taken in document order.</summary>
         private void HardCoded(IList<StyleFinding> findings, List<int> at, Position[] result)

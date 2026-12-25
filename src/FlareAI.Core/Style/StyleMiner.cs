@@ -189,7 +189,7 @@ namespace FlareAI.Core.Style
             var content = Path.Combine(root, "Content");
             var guide = Path.Combine(content, @"Resources\StyleGuide") + Path.DirectorySeparatorChar;
             var files = !Directory.Exists(content) ? new List<string>() :
-                new[] { "*.htm", "*.html", "*.flsnp" }.SelectMany(p => Directory.GetFiles(content, p, SearchOption.AllDirectories))
+                TopicFiles.Under(content, true)
                 .Where(f => !f.StartsWith(guide, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
             nfiles = files.Count;
             var variables = new Dictionary<string, string>();

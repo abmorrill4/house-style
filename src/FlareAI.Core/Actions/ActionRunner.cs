@@ -367,9 +367,8 @@ namespace FlareAI.Core.Actions
             if (!System.IO.Directory.Exists(content)) return files;
             var guide = System.IO.Path.Combine(content, @"Resources\StyleGuide") + System.IO.Path.DirectorySeparatorChar;
             var excluded = includeExcluded ? null : LintExclusions.Load(dir.FullName);
-            foreach (var pattern in new[] { "*.htm", "*.html", "*.flsnp" })
-                foreach (var f in System.IO.Directory.GetFiles(content, pattern, System.IO.SearchOption.AllDirectories))
-                    if (!f.StartsWith(guide, StringComparison.OrdinalIgnoreCase) && new System.IO.FileInfo(f).Length < 2000000 && !LintExclusions.IsExcluded(f, excluded)) files.Add(f);
+            foreach (var f in TopicFiles.Under(content, true))
+                if (!f.StartsWith(guide, StringComparison.OrdinalIgnoreCase) && new System.IO.FileInfo(f).Length < 2000000 && !LintExclusions.IsExcluded(f, excluded)) files.Add(f);
             files.Sort(StringComparer.OrdinalIgnoreCase);
             return files;
         }
