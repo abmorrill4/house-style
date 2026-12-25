@@ -274,13 +274,22 @@ namespace FlareAI.Flare
                 if (css != null)
                 {
                     state.Css = Path.Combine(MarkerDir, "m" + doc.GetHashCode().ToString("x") + "-" + (++state.Version) + ".css");
-                    File.WriteAllText(state.Css, css);
+                    WriteStylesheet(state.Css, css);
                     doc.ApplyStylesheet(state.Css);
                 }
                 if (previous != null) { try { doc.RemoveStylesheet(previous); } catch (Exception) { } try { File.Delete(previous); } catch (Exception) { } }
                 if (css != null || previous != null) doc.UpdateView();
             }
             catch (Exception ex) { Diagnostics.Log("markers", ex); ErrorReporter.Background(_owner(), "House Style couldn't mark the paragraphs that have issues.", ex); }
+        }
+
+        /// <summary>
+        /// The folder is made again for every write: it is in %TEMP%, where it can be cleared away while Flare is running.
+        /// </summary>
+        internal static void WriteStylesheet(string path, string css)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, css);
         }
 
         private IDocument DocFor(string path)
