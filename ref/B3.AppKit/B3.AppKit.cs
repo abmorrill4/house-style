@@ -23,6 +23,8 @@ namespace B3.AppKit
         public global::B3.AppKit.Editor MainRootEditor { get { throw null; } }
         public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
+        public global::B3.CoreKit.IUrl ProjectRootUrl { get { throw null; } }
+        public global::B3.CoreKit.IUrl ProjectSourceUrl { get { throw null; } }
         protected Editor() { }
     }
     public partial interface IKeyRouter
