@@ -133,7 +133,9 @@ checked, so a model that doesn't gives "didn't match the expected format" and no
 
 ## Real check
 
-No provider other than Anthropic has been called for real. To check, save a key for each provider in House Style's
+The only real calls beyond Anthropic so far are through Custom (2026-12-25, real Flare): `openai/gpt-6-luna` behind a Bifrost
+gateway answered Test connection, the AI review, Rewrite, a two-turn Ask AI and Add Alt Text, and a model the key lacks gave
+the key-isn't-allowed message. No provider's own address has been called. To check, save a key for each provider in House Style's
 Settings on a test machine, then:
 
 ```powershell
