@@ -255,9 +255,21 @@ namespace FlareAI.Core.Actions
             get { return FeedbackFolder == null ? null : Path.Combine(FeedbackFolder, Safe(FeedbackWriter) + ".jsonl"); }
         }
 
+        private static readonly object EmailGate = new object();
+        private static string _email;
+        private static Func<string, int, GitResult> _writerGit;
+
+        /// <summary>How the writer's git email is asked for (tests replace it). Setting it forgets the saved answer.</summary>
+        public static Func<string, int, GitResult> WriterGit
+        {
+            set { lock (EmailGate) { _writerGit = value; _email = null; } }
+        }
+
+        /// <summary>The git email is asked for once per session: it runs git, and teams are loaded on the UI thread.</summary>
         private static string WriterId()
         {
-            var email = GitProcess.Run("config --get user.email", 5000).Output.Trim();
+            string email;
+            lock (EmailGate) email = _email ?? (_email = (_writerGit ?? GitProcess.Run)("config --get user.email", 5000).Output.Trim());
             return email.Length == 0 ? Environment.UserName : email;
         }
 

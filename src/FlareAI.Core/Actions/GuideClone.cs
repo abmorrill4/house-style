@@ -30,11 +30,12 @@ namespace FlareAI.Core.Actions
         /// <summary>Why the clone can't be checked, or <see cref="GuideCheckProblem.None"/>.</summary>
         public GuideCheckProblem Problem { get; private set; }
 
-        private string _git;
+        private string _git, _branch, _remote;
 
         private const int SmallFile = 4096;
         private const int ConfigLimit = 256 * 1024;
         private const int PackedRefsLimit = 8 * 1024 * 1024;
+        private const long IndexLimit = 512L * 1024 * 1024;
 
         private static readonly Regex CommitId = new Regex("^(?:[0-9a-f]{40}|[0-9a-f]{64})$");
 
@@ -87,6 +88,8 @@ namespace FlareAI.Core.Actions
                 return GuideCheckProblem.NoUpstream;
             if (string.IsNullOrEmpty(url)) return GuideCheckProblem.NoUpstream;
             Upstream = merge;
+            _branch = branchRef;
+            _remote = remote;
             Url = url;
             return GuideCheckProblem.None;
         }
@@ -191,13 +194,102 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// True when the clone's own files show that <paramref name="commit"/> is already part of the local branch (the
-        /// writer has commits the server doesn't). Reads only loose commits, which new local commits are; anything it
-        /// can't show is false.
+        /// True when the server's head commit isn't part of the writer's branch: the clone doesn't have it, or it was
+        /// fetched and the branch has never had it. A clone that is ahead of the server isn't behind.
         /// </summary>
-        public bool Contains(string commit)
+        public bool IsBehind(string serverHead)
         {
-            if (commit == null || Head == null) return false;
+            if (serverHead == null || Head == null || !CommitId.IsMatch(serverHead) || serverHead == Head) return false;
+            try
+            {
+                if (!Has(serverHead)) return true;
+                var tracking = "refs/remotes/" + _remote + _branch.Substring("refs/heads".Length);
+                if (!IsBranchRef("refs/heads/" + _remote) || ReadRef(tracking) != serverHead) return false;
+                var log = ReadText(Path.Combine("logs", _branch.Replace('/', Path.DirectorySeparatorChar)), PackedRefsLimit);
+                if (log == null) return false;
+                foreach (var line in log.Split('\n'))
+                {
+                    var ids = line.Split(new[] { ' ' }, 3);
+                    if (ids.Length > 1 && (ids[0] == serverHead || ids[1] == serverHead)) return false;
+                }
+                return !LooseHistoryReaches(serverHead);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Log("guide clone history", ex);
+                return false;
+            }
+        }
+
+        /// <summary>True when the clone holds the commit, loose or in one of its own packs.</summary>
+        private bool Has(string commit)
+        {
+            var objects = Path.Combine(_git, "objects");
+            if (!Directory.Exists(objects) || IsLink(objects)) return false;
+            var folder = Path.Combine(objects, commit.Substring(0, 2));
+            if (Directory.Exists(folder) && !IsLink(folder) && File.Exists(Path.Combine(folder, commit.Substring(2)))) return true;
+            var packs = Path.Combine(objects, "pack");
+            if (!Directory.Exists(packs) || IsLink(packs)) return false;
+            var id = new byte[commit.Length / 2];
+            for (var i = 0; i < id.Length; i++) id[i] = Convert.ToByte(commit.Substring(i * 2, 2), 16);
+            var seen = 0;
+            foreach (var index in Directory.GetFiles(packs, "pack-*.idx"))
+            {
+                if (++seen > 500) break;
+                try { if (!IsLink(index) && IndexHas(index, id)) return true; }
+                catch (Exception ex) { Diagnostics.Log("guide clone pack", ex); }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Looks an id up in a version 2 pack index: an 8 byte header, 256 running counts by first byte, then the ids in
+        /// order. Only the parts needed are read.
+        /// </summary>
+        private static bool IndexHas(string path, byte[] id)
+        {
+            const int header = 8, fanout = 256 * 4;
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            {
+                if (stream.Length < header + fanout || stream.Length > IndexLimit) return false;
+                var head = ReadAt(stream, 0, header + fanout);
+                if (head[0] != 0xff || head[1] != (byte)'t' || head[2] != (byte)'O' || head[3] != (byte)'c' || BigEndian(head, 4) != 2) return false;
+                long low = id[0] == 0 ? 0 : BigEndian(head, header + (id[0] - 1) * 4);
+                long high = BigEndian(head, header + id[0] * 4);
+                long count = BigEndian(head, header + 255 * 4);
+                if (low > high || high > count || header + fanout + count * id.Length > stream.Length) return false;
+                while (low < high)
+                {
+                    var middle = low + (high - low) / 2;
+                    var other = ReadAt(stream, header + fanout + middle * id.Length, id.Length);
+                    var order = 0;
+                    for (var i = 0; i < id.Length && order == 0; i++) order = id[i].CompareTo(other[i]);
+                    if (order == 0) return true;
+                    if (order < 0) high = middle; else low = middle + 1;
+                }
+                return false;
+            }
+        }
+
+        private static byte[] ReadAt(Stream stream, long offset, int length)
+        {
+            var data = new byte[length];
+            stream.Position = offset;
+            var read = 0;
+            int n;
+            while (read < length && (n = stream.Read(data, read, length - read)) > 0) read += n;
+            if (read < length) throw new IOException("A pack index in the guide's .git folder is cut short.");
+            return data;
+        }
+
+        private static uint BigEndian(byte[] b, int i) { return (uint)b[i] << 24 | (uint)b[i + 1] << 16 | (uint)b[i + 2] << 8 | b[i + 3]; }
+
+        /// <summary>
+        /// True when loose commits lead from the branch back to <paramref name="commit"/> (a merge or rebase made here and
+        /// not yet pushed). Anything it can't show is false.
+        /// </summary>
+        private bool LooseHistoryReaches(string commit)
+        {
             var queue = new Queue<string>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
             queue.Enqueue(Head);

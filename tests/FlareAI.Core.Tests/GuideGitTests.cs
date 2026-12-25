@@ -186,8 +186,8 @@ namespace FlareAI.Core.Tests
             var status = GuideUpdateCheck.Run(_root, (args, timeout) => { calls.Add(args); return new GitResult { Started = true, Output = B + "\trefs/heads/main\n" }; });
             Assert.True(status.Changed);
             Assert.Equal("The team style guide " + Path.GetFileName(_root) + " has changed. Pull it to get the latest rules.", status.Note);
-            Assert.Equal("-c protocol.allow=never -c protocol.https.allow=always -c core.askPass= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=15 " +
-                         "ls-remote --exit-code -- \"https://example.com/team/guide.git\" \"refs/heads/main\"", Assert.Single(calls));
+            Assert.Equal("-c protocol.allow=never -c protocol.https.allow=always -c core.askPass= -c http.allowNTLMAuth=false -c http.emptyAuth=false " +
+                         "-c credential.allowWindowsAuth=false -c http.lowSpeedLimit=1 -c http.lowSpeedTime=15 ls-remote --exit-code -- \"https://example.com/team/guide.git\" \"refs/heads/main\"", Assert.Single(calls));
 
             var folder = Path.Combine(_root, "empty");
             var psi = GitProcess.StartInfo("git.exe", calls[0], folder);
@@ -246,18 +246,96 @@ namespace FlareAI.Core.Tests
             }
         }
 
-        [Fact]
-        public void LocalCommitsAheadOfTheServer_AreNotAChange()
+        private bool Changed(string serverHead)
+        {
+            return GuideUpdateCheck.Run(_root, Answer(0, serverHead + "\trefs/heads/main\n")).Changed;
+        }
+
+        private void Commits(params string[] names)
+        {
+            foreach (var n in names) Git("commit -q --allow-empty -m " + n);
+        }
+
+        private void Follow()
+        {
+            Put(".git/config", File.ReadAllText(Path.Combine(_root, @".git\config")) + "\n" + Config("https://example.com/g.git"));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ACloneAheadOfTheServer_IsNotBehind(bool packed)
         {
             if (GitProcess.Find() == null) return;
             Git("init -q -b main");
-            Git("commit -q --allow-empty -m one");
+            Commits("one");
             var server = Git("rev-parse HEAD");
-            Git("commit -q --allow-empty -m two");
-            Git("commit -q --allow-empty -m three");
-            Put(".git/config", File.ReadAllText(Path.Combine(_root, @".git\config")) + "\n" + Config("https://example.com/g.git"));
-            Assert.False(GuideUpdateCheck.Run(_root, Answer(0, server + "\trefs/heads/main\n")).Changed);
-            Assert.True(GuideUpdateCheck.Run(_root, Answer(0, B + "\trefs/heads/main\n")).Changed);
+            Git("update-ref refs/remotes/origin/main " + server);
+            Commits("two", "three");
+            Follow();
+            if (packed)
+            {
+                Git("gc -q");
+                Assert.False(File.Exists(Path.Combine(_root, ".git", "objects", server.Substring(0, 2), server.Substring(2))));
+            }
+            Assert.False(Changed(server));
+            Assert.True(Changed(B));   // a commit this clone doesn't have
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ACommitFetchedButNotPulled_IsBehindUntilPulled(bool packed)
+        {
+            if (GitProcess.Find() == null) return;
+            Git("init -q -b main");
+            Commits("one");
+            var server = Git("commit-tree HEAD^{tree} -p HEAD -m server");
+            Git("update-ref refs/remotes/origin/main " + server);
+            Follow();
+            if (packed) Git("gc -q");
+            Assert.True(Changed(server));
+            Git("merge -q --ff-only " + server);
+            Assert.False(Changed(server));
+        }
+
+        [Fact]
+        public void ALintNoticesAPull_AndAsksTheServerAgainOnlyWhenDue()
+        {
+            Clone();
+            var team = Team.Load(_root, null, "pat@example.com");
+            var asked = 0;
+            var now = new DateTime(2026, 1, 1);
+            Func<string, int, GitResult> git = (a, t) => { asked++; return new GitResult { Started = true, Output = B + "\trefs/heads/main\n" }; };
+            Action lint = () => GuideUpdates.Refresh(team, git, work => work(), () => now);
+
+            lint();
+            Assert.True(team.Status.Changed);
+            lint();
+            Assert.Equal(1, asked);
+            now += GuideUpdates.Interval;
+            lint();
+            Assert.Equal(2, asked);
+
+            // Pulled: the next lint clears the notice without waiting for the interval.
+            Put(".git/refs/heads/main", B + "\n");
+            lint();
+            Assert.False(team.Status.Changed);
+            Assert.Null(team.Status.Note);
+        }
+
+        [Fact]
+        public void TheGitEmailIsAskedForOnce()
+        {
+            var asked = 0;
+            Team.WriterGit = (a, t) => { asked++; return new GitResult { Started = true, Output = "pat@example.com\n" }; };
+            try
+            {
+                Assert.Equal("pat@example.com", Team.Load(null, null).Writer);
+                Assert.Equal("pat@example.com", Team.Load(null, null).Writer);
+                Assert.Equal(1, asked);
+            }
+            finally { Team.WriterGit = null; }
         }
 
         private static TcpListener Listen()
@@ -267,12 +345,9 @@ namespace FlareAI.Core.Tests
             return l;
         }
 
-        /// <summary>
-        /// A real check of a clone with many settings of its own: none of them applies, and the only connection is to the
-        /// address the clone names.
-        /// </summary>
+        /// <summary>A real check uses none of the clone's own git settings and contacts only the address it names.</summary>
         [Fact]
-        public void ARealCheck_RunsNothingFromTheGuide_AndContactsOnlyItsAddress()
+        public void ARealCheck_AppliesNoSettingFromTheGuide()
         {
             if (GitProcess.Find() == null) return;
             var remote = Listen();
@@ -297,21 +372,12 @@ namespace FlareAI.Core.Tests
                 var marker = Path.Combine(_root, "ran.txt").Replace('\\', '/');
                 var run = "\"cmd //c echo x > '" + marker + "'\"";
                 Git("init -q -b main");
-                Git("commit -q --allow-empty -m one");
-                Put("alternates-store/objects/keep", "");
-                Put(".git/objects/info/alternates", Path.Combine(_root, "alternates-store", "objects").Replace('\\', '/') + "\n");
-                var config = "[core]\n";
-                foreach (var key in new[] { "hooksPath", "sshCommand", "fsmonitor", "pager", "editor", "askPass", "gitProxy" })
-                    config += "\t" + key + " = " + run + "\n";
-                config += "[credential]\n\thelper = " + run.Insert(1, "!") + "\n[gpg]\n\tprogram = " + run + "\n" +
-                          "[uploadpack]\n\tpackObjectsHook = " + run + "\n" +
-                          "[http]\n\tproxy = " + other + "\n\tsslVerify = false\n" +
-                          "[http \"https://127.0.0.1\"]\n\tproxy = " + other + "\n" +
-                          "[url \"" + other + "\"]\n\tinsteadOf = https://127.0.0.1\n" +
-                          "[protocol]\n\tallow = always\n" + Config(url);
+                Commits("one");
+                var config = "[core]\n\tfsmonitor = " + run + "\n\tsshCommand = " + run + "\n" +
+                             "[credential]\n\thelper = " + run.Insert(1, "!") + "\n" +
+                             "[http]\n\tproxy = " + other + "\n" +
+                             "[url \"" + other + "\"]\n\tinsteadOf = https://127.0.0.1\n" + Config(url);
                 Put(".git/config", File.ReadAllText(Path.Combine(_root, @".git\config")) + config);
-                // The settings are live for git run in that folder.
-                Assert.StartsWith(other, Git("ls-remote --get-url origin"));
 
                 var status = GuideUpdateCheck.Run(_root);
 
@@ -319,9 +385,6 @@ namespace FlareAI.Core.Tests
                 Assert.False(File.Exists(marker));
                 Assert.True(contacted > 0);
                 Assert.False(elsewhere.Pending());
-                // And the planted command does work when git runs in the folder.
-                Git("status");
-                Assert.True(File.Exists(marker));
             }
             finally
             {

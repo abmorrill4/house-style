@@ -860,13 +860,7 @@ namespace FlareAI.Flare
                     // Read-only detection on load: a create-and-delete probe (shares report attributes unreliably).
                     try { if (team.IsStrict && !team.IsPersonal) Diagnostics.Log("Guide access: " + (team.ProbeGuide() ?? "writable") + (team.AccessNotice == null ? "" : " — " + team.AccessNotice)); }
                     catch (Exception ex) { Diagnostics.Log("guide access", ex); }
-                    try
-                    {
-                        if (team.IsPersonal) return;
-                        team.Status = GuideUpdateCheck.Run(team.GuideRoot);
-                        if (team.Status != null) Diagnostics.Log(team.Status.ToString());
-                    }
-                    catch (Exception ex) { Diagnostics.Log("guide status", ex); }
+                    GuideUpdates.Refresh(team);
                 });
             }
             catch (Exception ex) { Diagnostics.Log("Team", ex); }

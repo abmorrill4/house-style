@@ -35,6 +35,8 @@ namespace FlareAI.Core.Actions
         public string Commit { get; set; }
         /// <summary>The server has a version of the guide this copy doesn't.</summary>
         public bool Changed { get; set; }
+        /// <summary>The server's head commit, when it answered.</summary>
+        public string ServerHead { get; set; }
         /// <summary>Why the check couldn't be made, or <see cref="GuideCheckProblem.None"/>.</summary>
         public GuideCheckProblem Problem { get; set; }
 
@@ -89,8 +91,8 @@ namespace FlareAI.Core.Actions
         /// <summary>The git arguments for a validated address and ref name.</summary>
         public static string Arguments(string url, string branchRef)
         {
-            return "-c protocol.allow=never -c protocol.https.allow=always -c core.askPass= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=15 " +
-                   "ls-remote --exit-code -- \"" + url + "\" \"" + branchRef + "\"";
+            return "-c protocol.allow=never -c protocol.https.allow=always -c core.askPass= -c http.allowNTLMAuth=false -c http.emptyAuth=false " +
+                   "-c credential.allowWindowsAuth=false -c http.lowSpeedLimit=1 -c http.lowSpeedTime=15 ls-remote --exit-code -- \"" + url + "\" \"" + branchRef + "\"";
         }
 
         /// <summary>Null when the guide isn't kept in git.</summary>
@@ -118,7 +120,8 @@ namespace FlareAI.Core.Actions
                 Diagnostics.Log("Guide update check failed: " + status.Problem + " (git exit " + result.ExitCode + ")");
                 return status;
             }
-            status.Changed = remote != clone.Head && !clone.Contains(remote);
+            status.ServerHead = remote;
+            status.Changed = clone.IsBehind(remote);
             return status;
         }
 
