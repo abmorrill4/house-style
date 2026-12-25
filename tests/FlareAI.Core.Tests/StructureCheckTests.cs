@@ -193,6 +193,16 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void AReplacedImage_IsAskedForAltTextOnce_ByItsNameAlone()
+        {
+            var head = "<MadCap:changeData><MadCap:RemoveChange MadCap:id=\"7\" /></MadCap:changeData>";
+            var doc = Page("<p>Open it. <img MadCap:changes=\"7\" src=\"a.png\" /><img src=\"a.png\" /></p>", head);
+            var f = Assert.Single(StructureCheck.Of(BlocksOf(doc)), x => x.Rule == "Structure.AltText");
+            Assert.Equal("Alt text for \"a.png\"", f.Title);
+            Assert.Equal(1, f.ImageIndex);   // the deleted one is still in the topic, so Go To counts it
+        }
+
+        [Fact]
         public void ImageIssueIsListedWhereItsAnchorTextWas()
         {
             var doc = Page("<h1>T</h1><p>Hello there. <img src=\"i.png\" /> Then more words.</p>");

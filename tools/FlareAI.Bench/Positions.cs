@@ -65,7 +65,7 @@ namespace FlareAI.Bench
         public Position[] Structure(IList<XmlNode> blocks, IList<StyleFinding> findings)
         {
             var result = new Position[findings.Count];
-            var elements = blocks.OfType<XmlElement>().SelectMany(b => new[] { b }.Concat(Xhtml.Descendants(b))).ToList();
+            var elements = blocks.SelectMany(StructureCheck.CurrentElements).ToList();
             foreach (var group in Enumerable.Range(0, findings.Count).GroupBy(i => findings[i].Rule))
             {
                 var at = group.ToList();

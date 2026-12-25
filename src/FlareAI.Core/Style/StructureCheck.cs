@@ -116,7 +116,7 @@ namespace FlareAI.Core.Style
             var h1s = 0;
             foreach (var block in blocks)
             {
-                foreach (var el in Elements(block))
+                foreach (var el in CurrentElements(block))
                 {
                     var name = el.LocalName.ToLowerInvariant();
                     if (name == "img")
@@ -135,12 +135,12 @@ namespace FlareAI.Core.Style
                     }
                     else if (name == "table")
                     {
-                        if (el.SelectSingleNode(".//*[local-name()='th']") == null)
+                        if (CurrentElements(el).All(e => e.LocalName != "th"))
                             Add(found, el, "Structure.TableHeader", "warning", "This table has no header row: use th cells for column headings so screen readers can announce them.");
                     }
                     else if (name == "a" || (name == "xref" && el.NamespaceURI == BlockSelector.MadCapNs))
                     {
-                        var text = Regex.Replace(el.InnerText, @"\s+", " ").Trim().TrimEnd('.', '!');
+                        var text = Squash(CurrentText(el)).TrimEnd('.', '!');
                         if (VagueLinks.Contains(text))
                             Add(found, el, "Structure.LinkText", "warning", "Link text \"" + text + "\" doesn't say where it goes: name the destination.");
                     }
@@ -160,11 +160,28 @@ namespace FlareAI.Core.Style
             return found;
         }
 
-        private static IEnumerable<XmlElement> Elements(XmlNode block)
+        /// <summary>
+        /// The block and its elements in document order, without pending tracked deletions and what is inside them: a
+        /// deleted image or heading is not in the topic any more.
+        /// </summary>
+        public static IEnumerable<XmlElement> CurrentElements(XmlNode block)
         {
-            if (block is XmlElement) yield return (XmlElement)block;
-            if (block.NodeType != XmlNodeType.Element) yield break;
-            foreach (XmlElement e in block.SelectNodes(".//*")) yield return e;
+            return Current(block, TrackedChanges.RemoveIds(block.OwnerDocument));
+        }
+
+        private static IEnumerable<XmlElement> Current(XmlNode n, HashSet<string> removed)
+        {
+            var el = n as XmlElement;
+            if (el == null || TrackedChanges.IsDeleted(el, removed)) yield break;
+            yield return el;
+            foreach (XmlNode c in el.ChildNodes)
+                foreach (var e in Current(c, removed)) yield return e;
+        }
+
+        /// <summary>The node's text as it reads now, without pending tracked deletions.</summary>
+        private static string CurrentText(XmlNode n)
+        {
+            return string.Concat(AcceptedView.Of(new List<XmlNode> { n }).Select(v => v.InnerText).ToArray());
         }
 
         private static bool InsideLink(XmlNode n)
@@ -225,9 +242,10 @@ namespace FlareAI.Core.Style
             foreach (var other in FindingLocator.ImagesOf(img.OwnerDocument))
             {
                 if (other == img) { index = same; }
-                if (other.GetAttribute("src") == src) same++;
-                if (string.Equals(FileName(other.GetAttribute("src")), name, StringComparison.OrdinalIgnoreCase)) all++;
+                if (other.GetAttribute("src") == src) same++;   // counted as TryLocateImage counts, deleted ones too
             }
+            var body = BlockSelector.FindBody(img.OwnerDocument);
+            if (body != null) all = CurrentElements(body).Count(e => e.LocalName == "img" && string.Equals(FileName(e.GetAttribute("src")), name, StringComparison.OrdinalIgnoreCase));
             f.ImageSrc = src;
             f.ImageIndex = index;
             f.ImageDetail = Detail(img);
@@ -254,7 +272,7 @@ namespace FlareAI.Core.Style
         private static string Words(XmlNode block)
         {
             if (block == null) return "";
-            var text = Regex.Replace(block.InnerText, @"\s+", " ").Trim();
+            var text = Squash(CurrentText(block));
             if (text.Length <= 30) return text;
             var cut = text.LastIndexOf(' ', 30);
             return text.Substring(0, cut > 10 ? cut : 30).TrimEnd(',', ';', '.') + "...";
@@ -270,7 +288,7 @@ namespace FlareAI.Core.Style
                 if (p.LocalName == "figure")
                 {
                     var cap = p.SelectSingleNode("*[local-name()='figcaption']");
-                    if (cap != null) return Squash(cap.InnerText);
+                    if (cap != null) return Squash(CurrentText(cap));
                 }
             }
             var block = TextRuns.BlockOf(img);
@@ -280,7 +298,7 @@ namespace FlareAI.Core.Style
                 var e = forward ? block.NextSibling : block.PreviousSibling;
                 while (e != null && e.NodeType != XmlNodeType.Element) e = forward ? e.NextSibling : e.PreviousSibling;
                 var el = e as XmlElement;
-                if (el != null && el.GetAttribute("class").IndexOf("caption", StringComparison.OrdinalIgnoreCase) >= 0 && Squash(el.InnerText).Length > 0) return Squash(el.InnerText);
+                if (el != null && el.GetAttribute("class").IndexOf("caption", StringComparison.OrdinalIgnoreCase) >= 0 && Squash(CurrentText(el)).Length > 0) return Squash(CurrentText(el));
             }
             return null;
         }
