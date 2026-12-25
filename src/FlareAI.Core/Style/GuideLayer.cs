@@ -129,7 +129,7 @@ namespace FlareAI.Core.Style
                 Owners.AddRange(File.ReadAllLines(owners).Select(l => l.Split('#')[0].Trim()).Where(l => l.Length > 0));
             var md = System.IO.Path.Combine(folder, "guide.md");
             if (Has(md)) LoadMarkdown(md);
-            var topics = Directory.GetFiles(folder, "*.htm", SearchOption.AllDirectories).Concat(Directory.GetFiles(folder, "*.html", SearchOption.AllDirectories))
+            var topics = TopicFiles.Under(folder)
                 .Where(f => except == null || !f.StartsWith(except + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
             foreach (var t in topics)
@@ -159,7 +159,7 @@ namespace FlareAI.Core.Style
             var ini = System.IO.Path.Combine(folder, "overrides.ini");
             if (File.Exists(ini))
                 foreach (var o in RuleOverrides.ReadIni(ini)) if (!o.IsAiName) layer.Overrides.Add(new KeyValuePair<string, string>(o.RuleId, o.Setting));
-            foreach (var t in Directory.GetFiles(folder, "*.htm", SearchOption.AllDirectories)
+            foreach (var t in TopicFiles.Under(folder)
                          .Where(f => !f.StartsWith(google, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                 layer.Overrides.AddRange(OverrideRows(t, name));
             return layer;
