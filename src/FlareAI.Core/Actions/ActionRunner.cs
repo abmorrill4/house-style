@@ -464,15 +464,17 @@ namespace FlareAI.Core.Actions
             var lines = new List<TextLine>();
             var owners = new List<string>();
             var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            var open = OpenTopics == null ? new Dictionary<string, XmlDocument>() : OpenTopics.Read(paths);
+            var open = OpenTopics == null ? new Dictionary<string, string>() : OpenTopics.Read(paths);
             var done = 0;
             foreach (var path in paths)
             {
                 done++;
                 try
                 {
-                    XmlDocument xml;
-                    if (!open.TryGetValue(path, out xml)) xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
+                    string shown;
+                    var xml = open.TryGetValue(path, out shown)
+                        ? FlareAI.Core.Editing.SafeXml.LoadXml(shown, true)
+                        : FlareAI.Core.Editing.SafeXml.Load(path, true);
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Xml;
 
 namespace FlareAI.Core.Editing
 {
@@ -10,9 +9,10 @@ namespace FlareAI.Core.Editing
     public interface IOpenTopics
     {
         /// <summary>
-        /// A copy of each document among <paramref name="paths"/> that is open in the editor, keyed by path without regard
-        /// to case. Called from the thread that lints, so an implementation moves to the editor's thread itself.
+        /// The XML of each file among <paramref name="paths"/> that is open in the editor, as saving it now would write it,
+        /// keyed by path without regard to case. Called from the thread that lints, so an implementation moves to the
+        /// editor's thread itself.
         /// </summary>
-        IDictionary<string, XmlDocument> Read(IList<string> paths);
+        IDictionary<string, string> Read(IList<string> paths);
     }
 }

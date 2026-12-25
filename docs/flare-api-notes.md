@@ -48,13 +48,20 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
-### Reading open documents that aren't active (#524)
-- `GetDocuments()` lists every open document, and each has `GetXmlDocument()` and `GetDocumentXml()` (Plug-In API guide,
-  `docs/api-dump.txt`). The API has no dirty or modified flag on `IDocument`.
-- Lint Project and Lint Folders read those documents instead of their files (`FlareOpenTopics`), copied on the UI thread
-  because the check runs on a worker thread.
-- **Not yet verified in real Flare:** that a background tab's `GetXmlDocument()` holds its unsaved changes, and what a
-  topic open in the Internal Text Editor reports. `tests/e2e/tests/project-unsaved.ps1` checks the first.
+### What an open editor holds, saved or not (#524, verified Flare 2026 on HSFACTORY)
+- In the XML Editor view, `IDocument.GetXmlDocument()` holds the unsaved changes, for the active tab and the others.
+- In the **Text Editor view, `IDocument` is stale.** `GetXmlDocument()`, `GetDocumentXml()` and `GetDocumentText()` keep
+  what the XML view had before the writer switched. `CurrentEditorView` says `Text`. The text is in the editor's
+  `SplitViewEditor` (a `B3.CodeEditorKit.CodeEditor`), and `IsSplitViewEditorActive` is true.
+- A file opened with **Open with > Internal Text Editor** is a `CodeEditor` of its own. `GetDocuments()` doesn't list it
+  and `GetActiveDocument()` is null while it is active.
+- `Editor.SaveToMemory(url)` returns what a save would write, for all of these. It writes nothing to disk and the tab
+  stays marked unsaved. `MainRootEditor.ContainedEditors` lists every open editor, floating windows included.
+- So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
+- The API can't change or select text in a Text Editor view. Go To says the text is gone and Change skips the issue,
+  leaving the typed text alone. In the Internal Text Editor both say the file couldn't be opened. Lint Project needs
+  another topic active to start from there.
+- The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
 
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`

@@ -1208,7 +1208,7 @@ namespace FlareAI.Flare
             };
         }
 
-        private FlareOpenTopics OpenTopics() { return new FlareOpenTopics(() => OwnerForm, () => Editors); }
+        private FlareOpenTopics OpenTopics() { return new FlareOpenTopics(() => OwnerForm); }
 
         private static Routing RoutingFor(PluginSettings settings)
         {
