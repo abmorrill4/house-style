@@ -166,6 +166,8 @@ namespace FlareAI.Core.Tests
             Diagnostics.Enabled = false; // keep test runs out of the real %APPDATA%\FlareAI\diag.log
         }
 
+        public string Wire(LlmRequest request) { return "anthropic\n" + AnthropicClient.BuildBody("", request); }
+
         public LlmResponse Complete(LlmRequest request)
         {
             lock (Requests) Requests.Add(request);

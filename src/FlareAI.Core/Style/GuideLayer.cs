@@ -836,10 +836,13 @@ namespace FlareAI.Core.Style
         public string Guide(Func<GuideRule, bool> include = null, IList<string> roles = null)
         {
             var parts = new List<string>();
+            // By id once, not a search of every rule for every line: a review composes the guide several times per unit.
+            var byId = new Dictionary<string, GuideRule>(StringComparer.Ordinal);
+            if (include != null) foreach (var i in Items) if (i.Id != null && !byId.ContainsKey(i.Id)) byId[i.Id] = i;
             foreach (var s in _sections)
             {
                 // Filtered (for the AI): rules and the headings above them only; context paragraphs stay in the topics.
-                var lines = include == null ? s.Lines : s.Lines.Where(l => (l.StartsWith("- [") || l.StartsWith("### ") || l.StartsWith("    ")) && Included(l, include)).ToList();
+                var lines = include == null ? s.Lines : s.Lines.Where(l => (l.StartsWith("- [") || l.StartsWith("### ") || l.StartsWith("    ")) && Included(l, byId, include)).ToList();
                 if (include != null)   // drop headings left with no rule under them
                     lines = lines.Where((l, i) => !l.StartsWith("### ") || (i + 1 < lines.Count && !lines[i + 1].StartsWith("### "))).ToList();
                 if (roles != null && roles.Count > 0) lines = lines.Select(l => WithRoles(l, roles)).ToList();
@@ -866,12 +869,12 @@ namespace FlareAI.Core.Style
             return "Your team's role names: " + string.Join(", ", roles.ToArray()) + ".";
         }
 
-        private bool Included(string line, Func<GuideRule, bool> include)
+        private static bool Included(string line, Dictionary<string, GuideRule> byId, Func<GuideRule, bool> include)
         {
             var m = Regex.Match(line, @"^- \[([^\]]+)\]");
             if (!m.Success) return true;
-            var item = Items.FirstOrDefault(i => i.Id == m.Groups[1].Value);
-            return item == null || include(item);
+            GuideRule item;
+            return !byId.TryGetValue(m.Groups[1].Value, out item) || include(item);
         }
 
         private void Problem(string level, string file, string location, string message)

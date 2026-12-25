@@ -89,13 +89,21 @@ namespace FlareAI.Core.Llm
     public interface ILlmClient
     {
         LlmResponse Complete(LlmRequest request);
+        /// <summary>The route ("anthropic" or "gateway"), a line break, then the body <see cref="Complete"/> would send.</summary>
+        string Wire(LlmRequest request);
     }
 
     /// <summary>Stands in when no client can be made (no key): lint-only work runs, and any AI call fails with the reason.</summary>
     public sealed class UnavailableClient : ILlmClient
     {
         private readonly string _reason;
-        public UnavailableClient(string reason) { _reason = reason; }
+        private readonly Settings.LlmProvider _provider;
+        public UnavailableClient(string reason, Settings.LlmProvider provider = Settings.LlmProvider.AnthropicDirect) { _reason = reason; _provider = provider; }
         public LlmResponse Complete(LlmRequest request) { throw new LlmException(_reason, 0, null, LlmFailure.Auth); }
+        /// <summary>As the configured route would send it, so saved reviews are found without a key.</summary>
+        public string Wire(LlmRequest request)
+        {
+            return _provider == Settings.LlmProvider.Bifrost ? "gateway\n" + BifrostClient.BuildBody(null, request) : "anthropic\n" + AnthropicClient.BuildBody(null, request);
+        }
     }
 }

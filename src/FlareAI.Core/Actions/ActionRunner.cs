@@ -55,6 +55,41 @@ namespace FlareAI.Core.Actions
         public HashSet<string> Allowed { get; set; }
         /// <summary>The lint findings in the unit when it was prepared: their fixes, once applied, don't call for a new review (<see cref="ReviewCache"/>).</summary>
         public List<StyleFinding> Lint { get; set; }
+        /// <summary>The hash of what determines this unit's review (<see cref="RequestKey"/>): what a saved review answers.</summary>
+        public string Identity { get; set; }
+        /// <summary>
+        /// The same hash without the unit's own text, its lint, and the title and heading lines: the instructions, every rule
+        /// that could apply to it and the model. A review carries over applied fixes only when this hasn't changed.
+        /// </summary>
+        public string Context { get; set; }
+        /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
+        public List<UnitHeading> Above { get; set; }
+        /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
+        public List<UnitHeading> Headings { get; set; }
+    }
+
+    /// <summary>A title or heading that review prompts name, with the fixes offered on it.</summary>
+    public sealed class UnitHeading
+    {
+        /// <summary>As the prompt names it.</summary>
+        public string Text { get; set; }
+        /// <summary>The lint findings on it.</summary>
+        public List<StyleFinding> Lint { get; set; }
+        /// <summary>For a heading outside the unit: the unit whose text holds it, so its review's fixes are known too.</summary>
+        public ReviewUnit Holder { get; set; }
+        /// <summary>For a heading inside the unit: its runs, so the review's findings on it are known.</summary>
+        public List<string> Runs { get; set; }
+    }
+
+    /// <summary>Where the findings <see cref="ActionRunner.ReviewUnits"/> hands back came from.</summary>
+    public enum ReviewOutcome
+    {
+        /// <summary>A new model call.</summary>
+        Reviewed,
+        /// <summary>A saved review (or one already being made): no call.</summary>
+        Saved,
+        /// <summary>The saved review of a unit that was to be reviewed again and was stopped first.</summary>
+        Earlier
     }
 
     /// <summary>
@@ -95,7 +130,7 @@ namespace FlareAI.Core.Actions
         /// <param name="routing">Model and effort per task; null = built-in defaults.</param>
         public ActionRunner(ILlmClient llm, PromptBuilder prompts, int maxTokens, IStyleService style = null, string project = null, Routing routing = null)
         {
-            _llm = llm;
+            _llm = llm ?? new UnavailableClient("No AI is available.");   // lint-only runners
             _prompts = prompts;
             _maxTokens = maxTokens;
             _style = style;
@@ -108,13 +143,10 @@ namespace FlareAI.Core.Actions
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
 
-        /// <summary>
-        /// One model call for a task: its route (model, effort), the system prompt, and the output contract. The token
-        /// ceiling is a safety net only; a cut-off answer is retried once with more room.
-        /// </summary>
+        /// <summary>The request for a task: its route (model, effort), the system prompt, and the output contract.</summary>
         /// <param name="scope">The text's content and words: the rules to send besides the always-on ones (null = none).</param>
         /// <param name="guide">False for tasks that apply no style rule (alt text, topic assists): a short system prompt, no guide.</param>
-        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
+        private LlmRequest Request(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
         {
             var route = Routing.For(task);
             // The cached prefix is (model, output schema, system prompt): the schema sits ahead of the system prompt, and
@@ -124,12 +156,25 @@ namespace FlareAI.Core.Actions
             scope = scope ?? new GuideScope();
             if (scope.Always.Count == 0) scope.Always = new HashSet<string>(Routing.AlwaysPacks ?? new List<string>());
             var system = guide ? _prompts.BuildSystemParts(scope) : new[] { _prompts.BuildPlainSystem(), null, null };
-            var req = new LlmRequest
+            return new LlmRequest
             {
                 Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
                 CacheTtl = Routing.CacheFor(task),
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
+        }
+
+        /// <summary>The key a saved answer to this request is kept under (<see cref="RequestKey"/>).</summary>
+        private string Identity(LlmRequest request) { return RequestKey.Of(_llm.Wire(request)); }
+
+        /// <summary>
+        /// One model call for a task (<see cref="Request"/>). The token ceiling is a safety net only; a cut-off answer is
+        /// retried once with more room.
+        /// </summary>
+        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
+        {
+            var req = Request(task, user, schema, images, scope, guide, history, documents);
+            var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
             try
@@ -503,16 +548,62 @@ namespace FlareAI.Core.Actions
                 ? ReviewOrder.Sections(blocks)
                 : blocks.Select(b => new List<XmlNode> { b }).ToList();
             var title = TopicTitle(blocks[0].OwnerDocument);
+            var heading = TitleHeading(blocks[0].OwnerDocument);
+            var sections = new List<XmlNode>();   // the heading each unit's "Section:" line names
+            var groupOf = new List<List<XmlNode>>();
             foreach (var g in groups)
             {
                 var map = RunMap.Of(g);
                 if (map.Ids.Count == 0 || WordCount(map) < minWords) continue;
                 var unitLint = (lint ?? new List<StyleFinding>()).Where(f => f.DocumentPath == null && g.Exists(b => Contains(b, f))).ToList();
-                var context = (title.Length > 0 ? "Topic: " + title + "\n" : "") + (SectionOf(g[0]).Length > 0 ? "Section: " + SectionOf(g[0]) : "");
-                units.Add(new ReviewUnit { Blocks = g, Runs = map, Prompt = _prompts.BuildReview(context, map.Marked, Summarize(unitLint)), Scope = ScopeOf(g), Lint = unitLint });
+                var sectionHeading = SectionHeading(g[0]);
+                var section = sectionHeading == null ? "" : HeadingText(sectionHeading);
+                var context = (title.Length > 0 ? "Topic: " + title + "\n" : "") + (section.Length > 0 ? "Section: " + section : "");
+                sections.Add(section.Length > 0 ? sectionHeading : null);
+                groupOf.Add(g);
+                units.Add(new ReviewUnit { Blocks = g, Runs = map, Prompt = _prompts.BuildReview(context, map.Marked, Summarize(unitLint)), Scope = ScopeOf(g), Lint = unitLint,
+                                           Above = new List<UnitHeading>(), Headings = new List<UnitHeading>() });
             }
+            DescribeHeadings(units, groupOf, heading, title, sections, lint ?? new List<StyleFinding>());
+            // Identities come from each unit's own content and words, before the packs are shared: the other sections' packs
+            // are sent along for the prompt cache, but they are rules about content this unit doesn't have, so a change to
+            // another section must not make this one look new.
+            var own = units.Select(u => new HashSet<string>(u.Scope.Content)).ToList();
             ShareScope(units.Select(u => u.Scope).ToList());
+            for (var i = 0; i < units.Count; i++)
+            {
+                var u = units[i];
+                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text }));
+                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true }));
+            }
             return units;
+        }
+
+        /// <summary>
+        /// The title and headings each unit's prompt names: the ones outside its own text (<see cref="ReviewUnit.Above"/>),
+        /// and the ones inside it that other prompts may name (<see cref="ReviewUnit.Headings"/>).
+        /// </summary>
+        private static void DescribeHeadings(List<ReviewUnit> units, List<List<XmlNode>> groupOf, XmlNode h1, string title, List<XmlNode> sections, IList<StyleFinding> lint)
+        {
+            Func<List<XmlNode>, XmlNode, bool> holds = (g, node) => g.Exists(b => b == node || IsInside(node, b));
+            Func<XmlNode, List<StyleFinding>> lintOn = node => lint.Where(f => f.DocumentPath == null && Contains(node, f)).ToList();
+            var named = sections.Concat(new[] { h1 }).Where(n => n != null).Distinct().ToList();
+            for (var i = 0; i < units.Count; i++)
+            {
+                // The title, then the section. A unit that holds one of them sees its changes in its own text.
+                if (h1 == null && title.Length > 0) units[i].Above.Add(new UnitHeading { Text = title, Lint = new List<StyleFinding>() });   // from <title>
+                foreach (var node in new[] { h1, sections[i] })
+                {
+                    if (node == null || holds(groupOf[i], node)) continue;
+                    var at = groupOf.FindIndex(g => holds(g, node));
+                    units[i].Above.Add(new UnitHeading { Text = HeadingText(node), Lint = lintOn(node), Holder = at < 0 ? null : units[at] });
+                }
+                foreach (var node in named.Where(n => holds(groupOf[i], n)))
+                {
+                    var runs = units[i].Runs.Ids.Where(id => IsInside(units[i].Runs.Runs[id], node)).ToList();
+                    units[i].Headings.Add(new UnitHeading { Text = HeadingText(node), Lint = lintOn(node), Runs = runs });
+                }
+            }
         }
 
         /// <summary>
@@ -538,11 +629,86 @@ namespace FlareAI.Core.Actions
             var raw = Contracts.ReadReview(resp.Json, unit.Runs, out dropped);
             if (dropped > 0) Diagnostics.Log("Review: dropped " + Plural.Of(dropped, "finding") + " that broke the contract");
             // The model may cite only the rules it was given for this unit.
-            HashSet<string> allowed = null;
-            if (_style != null) try { allowed = new HashSet<string>(_style.RuleIdsFor(_project, unit.Scope), StringComparer.OrdinalIgnoreCase); } catch (Exception ex) { Diagnostics.Log("rule ids", ex); }
-            unit.Allowed = allowed;
-            Contracts.KeepCitable(raw, allowed);
+            unit.Allowed = Citable(unit);
+            Contracts.KeepCitable(raw, unit.Allowed);
             return raw;
+        }
+
+        /// <summary>The ids of the rules sent with the unit; null when there is no guide to say.</summary>
+        private HashSet<string> Citable(ReviewUnit unit)
+        {
+            if (_style == null) return null;
+            try { return new HashSet<string>(_style.RuleIdsFor(_project, unit.Scope), StringComparer.OrdinalIgnoreCase); }
+            catch (Exception ex) { Diagnostics.Log("rule ids", ex); return null; }
+        }
+
+        /// <summary>The unit's saved review without calling the model, or null (no <paramref name="cache"/>, or none saved).</summary>
+        public List<StyleFinding> SavedReview(ReviewCache cache, ReviewUnit unit)
+        {
+            var raw = cache == null ? null : cache.Get(unit);
+            if (raw != null) Reused(unit, raw);
+            return raw;
+        }
+
+        /// <summary>
+        /// The unit's review: the saved one, the one already being made for the same request, or a new call that is then saved
+        /// (no DOM access; runs off the UI thread).
+        /// </summary>
+        /// <param name="fresh">The writer asked the AI to look again, so a saved review is not used.</param>
+        public List<StyleFinding> ReviewWith(ReviewCache cache, ReviewUnit unit, bool fresh, out bool reused)
+        {
+            reused = false;
+            if (cache == null) return CallReview(unit);
+            var raw = cache.GetOrReview(unit, fresh, () => CallReview(unit), out reused);
+            if (reused) Reused(unit, raw);
+            return raw;
+        }
+
+        /// <summary>
+        /// Step 2 for a whole check (no DOM access; runs off the UI thread). Every unit with a saved review is answered first,
+        /// without a call. The rest then go to the model, the first alone so it writes the provider's prompt cache and the
+        /// others read it (<see cref="WarmThenParallel"/>).
+        /// </summary>
+        /// <param name="fresh">The writer asked the AI to look again: every unit is sent. A unit <paramref name="stopped"/>
+        /// keeps from being sent still shows its saved review (<see cref="ReviewOutcome.Earlier"/>).</param>
+        /// <param name="call">False to hand back saved reviews only.</param>
+        /// <param name="stopped">Asked before each call: true makes no more.</param>
+        /// <param name="found">Each unit's findings, possibly several at once. A unit with none to give is not reported.</param>
+        public void ReviewUnits(ReviewCache cache, IList<ReviewUnit> units, bool fresh, bool call, Func<bool> stopped,
+                                Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
+        {
+            var send = new List<ReviewUnit>();
+            foreach (var unit in units)
+            {
+                var saved = fresh ? null : SavedReview(cache, unit);
+                if (saved != null) found(unit, saved, ReviewOutcome.Saved);
+                else send.Add(unit);
+            }
+            if (!call) return;
+            var sent = new bool[send.Count];
+            WarmThenParallel(send.Count, Parallelism, i =>
+            {
+                if (stopped()) return;
+                sent[i] = true;
+                bool reused;
+                var raw = ReviewWith(cache, send[i], fresh, out reused);
+                found(send[i], raw, reused ? ReviewOutcome.Saved : ReviewOutcome.Reviewed);
+            });
+            if (!fresh || cache == null) return;
+            for (var i = 0; i < send.Count; i++)
+            {
+                var earlier = sent[i] ? null : cache.Get(send[i]);
+                if (earlier == null) continue;
+                send[i].Allowed = Citable(send[i]);
+                found(send[i], earlier, ReviewOutcome.Earlier);
+            }
+        }
+
+        private void Reused(ReviewUnit unit, List<StyleFinding> raw)
+        {
+            unit.Allowed = Citable(unit);   // as the call would have set it, so both give the same findings
+            Usage.RecordSaved();
+            Diagnostics.Log("Review: used a saved review " + unit.Identity.Substring(0, 8) + ", " + Plural.Of(raw.Count, "finding"));
         }
 
         /// <summary>
@@ -624,23 +790,40 @@ namespace FlareAI.Core.Actions
             return n;
         }
 
-        private static string TopicTitle(XmlDocument doc)
+        private static XmlNode TitleHeading(XmlDocument doc)
         {
             var body = BlockSelector.FindBody(doc);
-            var h1 = body == null ? null : body.SelectSingleNode(".//*[local-name()='h1']");
-            if (h1 != null) return System.Text.RegularExpressions.Regex.Replace(h1.InnerText, @"\s+", " ").Trim();
+            return body == null ? null : body.SelectSingleNode(".//*[local-name()='h1']");
+        }
+
+        private static bool IsInside(XmlNode node, XmlNode block)
+        {
+            for (var n = node.ParentNode; n != null; n = n.ParentNode) if (n == block) return true;
+            return false;
+        }
+
+        /// <summary>The heading as the author reads it, on one line: pending tracked deletions left out.</summary>
+        private static string HeadingText(XmlNode heading)
+        {
+            var read = string.Join("", AcceptedView.Of(new List<XmlNode> { heading }).Select(TextLines.InnerTextOf).ToArray());
+            return System.Text.RegularExpressions.Regex.Replace(read, @"\s+", " ").Trim();
+        }
+
+        private static string TopicTitle(XmlDocument doc)
+        {
+            var h1 = TitleHeading(doc);
+            if (h1 != null) return HeadingText(h1);
             var t = doc == null ? null : doc.SelectSingleNode("//*[local-name()='title']");
             return t == null ? "" : t.InnerText.Trim();
         }
 
-        /// <summary>The heading the node falls under ("" before the first heading).</summary>
-        private static string SectionOf(XmlNode node)
+        /// <summary>The heading the node falls under (null before the first heading).</summary>
+        private static XmlNode SectionHeading(XmlNode node)
         {
             var block = TextRuns.BlockOf(node) ?? node;
             for (var n = block; n != null; n = n.PreviousSibling)
-                if (n.NodeType == XmlNodeType.Element && ReviewOrder.IsHeading(n))
-                    return System.Text.RegularExpressions.Regex.Replace(n.InnerText, @"\s+", " ").Trim();
-            return "";
+                if (n.NodeType == XmlNodeType.Element && ReviewOrder.IsHeading(n)) return n;
+            return null;
         }
 
         /// <summary>The words the project already uses: the unit's text and the glossary terms.</summary>

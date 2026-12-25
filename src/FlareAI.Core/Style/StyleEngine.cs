@@ -476,7 +476,7 @@ namespace FlareAI.Core.Style
                                                   (!r.Applies.Contains(ContentTags.WebMarkup) || scope.Content.Contains(ContentTags.WebMarkup));
             // Always-on: untagged rules plus the packs nearly every section needs; one block, cached for an hour.
             core = r => eligible(r) && r.Triggers.Count == 0 && (r.Applies.Count == 0 || r.Applies.Any(always.Contains));
-            packs = r => eligible(r) && (r.Triggers.Count > 0 ? applies(r) && r.TriggeredBy(scope.Text)
+            packs = r => eligible(r) && (r.Triggers.Count > 0 ? applies(r) && (scope.AllWords || r.TriggeredBy(scope.Text))
                                                               : r.Applies.Count > 0 && !r.Applies.Any(always.Contains) && r.Applies.Any(scope.Content.Contains));
         }
 

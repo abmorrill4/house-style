@@ -192,6 +192,11 @@ namespace FlareAI.Flare.UI
             if (diagnostics != null) ToolButton(tools, Commands.Diagnostics.Label + "…", Commands.Diagnostics.Tooltip, () => diagnostics(this));
             ToolButton(tools, "Send Diagnostics…", "Choose what to send to support. Nothing is sent until you confirm.", () => { using (var f = new SendDiagnosticsForm()) f.ShowDialog(this); });
             if (reportProblem != null) ToolButton(tools, Commands.ReportProblem.Label, Commands.ReportProblem.Tooltip, () => reportProblem(this));
+            ToolButton(tools, "Clear Saved AI Reviews", "Delete the AI reviews saved on this computer.", () =>
+            {
+                var all = new FlareAI.Core.Actions.ReviewCache(folder: FlareAI.Core.Paths.Reviews).Clear();
+                MessageBox.Show(this, FlareAI.Core.Actions.ReviewCache.ClearedNote(all), "House Style", MessageBoxButtons.OK, all ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            });
             ToolButton(tools, Commands.Tour.Label, Commands.Tour.Tooltip, () => { TourRequested = true; DialogResult = DialogResult.Cancel; Close(); });
             a.Y += tools.PreferredSize.Height + a.S(8);
 

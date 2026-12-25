@@ -364,6 +364,7 @@ namespace FlareAI.Flare
             if (c == Commands.LintTopic) return OnLintTopic;
             if (c == Commands.LintRulesOnly) return () => OnChooseChecks(true);
             if (c == Commands.LintRulesAndAi) return () => OnChooseChecks(false);
+            if (c == Commands.ReviewAgain) return OnReviewAgain;
             if (c == Commands.Rewrite) return OnRewrite;
             if (c == Commands.Simplify) return () => OnPreset(Commands.Simplify, RewritePresets.Simplify);
             if (c == Commands.Shorten) return () => OnPreset(Commands.Shorten, RewritePresets.Shorten);
@@ -437,6 +438,13 @@ namespace FlareAI.Flare
             });
             ShowLintChoice(rulesOnly);   // order 6 fills this in; add it now as an empty private method
             LintTopicWith(rulesOnly);
+        }
+
+        /// <summary>Lint Topic's menu: the AI looks at every section again. It doesn't change the remembered checks.</summary>
+        private void OnReviewAgain()
+        {
+            if (!AiReady(Commands.ReviewAgain.Label)) return;
+            RunAction(Commands.LintTopic.Label, ActionKind.CheckStyle, null, fresh: true);
         }
 
         private void LintTopicWith(bool rulesOnly) { RunAction(Commands.LintTopic.Label, ActionKind.CheckStyle, null, rulesOnly); }
@@ -1124,7 +1132,7 @@ namespace FlareAI.Flare
             }
         }
 
-        private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null)
+        private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null, bool fresh = false)
         {
             try
             {
@@ -1141,7 +1149,7 @@ namespace FlareAI.Flare
                 if (kind == ActionKind.CheckStyle)
                 {
                     // Docked (or floating) and modeless: the author works through the list while editing.
-                    ShowFindings(adapter, runner, true, rulesOnly);
+                    ShowFindings(adapter, runner, true, rulesOnly, fresh: fresh);
                     return;
                 }
                 using (var f = new ResultForm(title, runner, adapter, kind, instruction))
@@ -1177,7 +1185,7 @@ namespace FlareAI.Flare
             try { llm = LlmClientFactory.Create(settings); }
             catch (LlmException lex)
             {
-                if (lintOnly) llm = new UnavailableClient(lex.Message);
+                if (lintOnly) llm = new UnavailableClient(lex.Message, settings.Provider);
                 else if (settings.AiOff)
                 {
                     OfferAiOn(null);
@@ -1240,11 +1248,11 @@ namespace FlareAI.Flare
             return _style;
         }
 
-        private static readonly ReviewCache Reviews = new ReviewCache(300, Path.Combine(PluginSettings.SettingsDirectory, "reviews.json"));
+        private static readonly ReviewCache Reviews = new ReviewCache(ReviewCache.DefaultCapacity, FlareAI.Core.Paths.Reviews);
 
-        private void ShowFindings(FlareDocumentAdapter adapter, ActionRunner runner, bool aiOnStart, bool rulesOnly, bool front = true)
+        private void ShowFindings(FlareDocumentAdapter adapter, ActionRunner runner, bool aiOnStart, bool rulesOnly, bool front = true, bool fresh = false)
         {
-            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly }, _nav.GetParentForm(), front);
+            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly, FreshReview = fresh }, _nav.GetParentForm(), front);
         }
 
         /// <summary>

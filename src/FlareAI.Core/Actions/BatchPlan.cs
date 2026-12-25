@@ -281,13 +281,14 @@ namespace FlareAI.Core.Actions
     /// <summary>Plain wording for the AI cost shown in the pane footer.</summary>
     public static class AiCost
     {
-        public static string Session(int calls, double usd)
+        public static string Session(int calls, double usd, int saved = 0)
         {
-            if (calls == 0) return "AI this session: no calls yet";
+            var reused = saved == 0 ? "" : ", " + Plural.Of(saved, "saved review") + " used";
+            if (calls == 0) return "AI this session: no calls yet" + reused;
             var cost = usd < 0.01 ? "under $0.01" : "about $" + usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
-            return "AI this session: " + calls + (calls == 1 ? " call" : " calls") + " (" + cost + ")";
+            return "AI this session: " + calls + (calls == 1 ? " call" : " calls") + " (" + cost + ")" + reused;
         }
 
-        public static string Session() { int c; double u; FlareAI.Core.Llm.Usage.Totals(out c, out u); return Session(c, u); }
+        public static string Session() { int c; double u; FlareAI.Core.Llm.Usage.Totals(out c, out u); return Session(c, u, FlareAI.Core.Llm.Usage.Saved); }
     }
 }

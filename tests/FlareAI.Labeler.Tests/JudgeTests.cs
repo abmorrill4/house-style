@@ -67,6 +67,7 @@ namespace FlareAI.Labeler.Tests
             public readonly List<LlmRequest> Requests = new List<LlmRequest>();
             public string Verdict = "correct";
             public Exception Throws;
+            public string Wire(LlmRequest request) { return "anthropic\n" + AnthropicClient.BuildBody("", request); }
             public LlmResponse Complete(LlmRequest request)
             {
                 lock (Requests) Requests.Add(request);

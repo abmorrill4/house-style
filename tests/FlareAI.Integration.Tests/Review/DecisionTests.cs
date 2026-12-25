@@ -79,7 +79,7 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(calls, ai.Calls);
                 Assert.Contains(first, f => f.Source == "ai" && f.Excerpt == "can be out of date");
                 var paid = ai.Calls;
-                Assert.True(File.Exists(Paths.Reviews));
+                Assert.NotEmpty(Directory.GetFiles(Paths.Reviews, "*.json"));
 
                 // Close and reopen (a restart): the cache is read from disk.
                 var reopened = fx.NewSession();
@@ -100,9 +100,9 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
-        public void Story10b_WriterPressesCheckAgainOnAnUnchangedTopic_AFreshReviewIsMade()
+        public void Story10b_WriterLintsAnUnchangedTopicAgain_NothingIsSent_AndReviewAgainAsksTheAi()
         {
-            // A10 (#108): reopening serves the saved review; Check again on unchanged text asks the AI again, once per paragraph.
+            // A10: Lint Again reuses the saved review; Review Again with AI asks again, once per paragraph.
             var ai = ScriptedReview.Review(new ScriptedReview.Flag { Excerpt = "can be out of date", Rule = "Timeless wording", Replacement = "may be out of date" });
             using (var fx = new ReviewFixture("DigitalBanking", "Content/deposit/about.htm", ai))
             {
@@ -111,10 +111,11 @@ namespace FlareAI.Integration.Tests.Review
                 fx.PaneCheck(cache, out first);
                 Assert.True(first > 0);
                 fx.PaneCheck(cache, out reopened, fx.NewSession());
-                Assert.Equal(0, reopened);                                                    // opening the pane: the saved review
+                Assert.Equal(0, reopened);                                                    // Lint Again: the saved review
+                Assert.Equal(first, ai.Calls);
 
-                var fresh = fx.PaneCheck(cache, out again, fx.NewSession(), checkAgain: true);
-                Assert.Equal(first, again);                                                   // Check again: every paragraph reviewed afresh
+                var fresh = fx.PaneCheck(cache, out again, fx.NewSession(), askAgain: true);
+                Assert.Equal(first, again);                                                   // Review Again with AI: every paragraph
                 Assert.Equal(first * 2, ai.Calls);
                 Assert.Contains(fresh, f => f.Source == "ai" && f.Excerpt == "can be out of date");
 
@@ -124,9 +125,9 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
-        public void Story10c_WriterAppliesAFixThenPressesCheckAgain_TheFixedParagraphIsReanchored_NotReviewedAgain()
+        public void Story10c_WriterAppliesAFixThenLintsAgain_TheFixedParagraphIsReanchored_NotReviewedAgain()
         {
-            // #108 keeps the re-anchoring: a paragraph changed only by an applied fix keeps the rest of its review without a call.
+            // A paragraph changed only by an applied fix keeps the rest of its review without a call.
             var ai = ScriptedReview.Review(new ScriptedReview.Flag { Excerpt = "can be out of date", Rule = "Timeless wording", Replacement = "is sometimes out of date" });
             using (var fx = new ReviewFixture("DigitalBanking", "Content/deposit/about.htm", ai))
             {
@@ -137,8 +138,8 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Session.Select(fix);
                 Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
 
-                fx.PaneCheck(cache, out again, fx.NewSession(), checkAgain: true);
-                Assert.Equal(first - 1, again);                                               // every paragraph but the fixed one
+                fx.PaneCheck(cache, out again, fx.NewSession());
+                Assert.Equal(0, again);
             }
         }
 

@@ -94,6 +94,7 @@ namespace FlareAI.Core.Tests
             private readonly Exception _ex;
             public Throwing(Exception ex) { _ex = ex; }
             public LlmResponse Complete(LlmRequest request) { throw _ex; }
+            public string Wire(LlmRequest request) { return "anthropic\n" + AnthropicClient.BuildBody("", request); }
         }
 
         [Fact]

@@ -47,6 +47,11 @@ namespace FlareAI.Flare
             Id = "rulesai", Label = "Rules and AI Review", KeyTip = "V", Icon = "check", Group = GroupLint,
             Tooltip = "Lint this topic against your style guide rules and the AI review."
         };
+        public static readonly CommandInfo ReviewAgain = new CommandInfo
+        {
+            Id = "reviewagain", Label = "Review Again with AI", KeyTip = "K", Icon = "check", Group = GroupLint,
+            Tooltip = "Lint this topic and have the AI review every section again, even ones you haven't changed."
+        };
         /// <summary>Added to Lint Topic's tooltip, after a space, while Rules Only is the remembered choice.</summary>
         public const string RulesOnlyNote = "Rules Only is on. Select the arrow to add the AI review.";
         public static readonly CommandInfo ShowIssues = new CommandInfo
@@ -159,7 +164,7 @@ namespace FlareAI.Flare
         /// <summary>Every command, in ribbon order.</summary>
         public static readonly IList<CommandInfo> All = new List<CommandInfo>
         {
-            LintTopic, LintRulesOnly, LintRulesAndAi, LintProject, LintFolders, ShowIssues, Rules,
+            LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules,
             Rewrite, Ask, AiToggle, TopicMetadata, Introduction,
             RuleDecisions, ImportRules, TestRules,
             Settings, Help,
@@ -172,8 +177,8 @@ namespace FlareAI.Flare
         /// <summary>The items of the Help menu (Help itself opens the user guide). Report a Problem is also in Settings.</summary>
         public static readonly IList<CommandInfo> HelpMenu = new List<CommandInfo> { WhatsNew, Tour, ReportProblem };
 
-        /// <summary>The items of Lint Topic's menu: the checks Lint Topic runs.</summary>
-        public static readonly IList<CommandInfo> LintMenu = new List<CommandInfo> { LintRulesOnly, LintRulesAndAi };
+        /// <summary>The items of Lint Topic's menu: the checks Lint Topic runs, and a new AI review.</summary>
+        public static readonly IList<CommandInfo> LintMenu = new List<CommandInfo> { LintRulesOnly, LintRulesAndAi, ReviewAgain };
 
         /// <summary>The item of Lint Project's menu: lint part of the project.</summary>
         public static readonly IList<CommandInfo> ProjectMenu = new List<CommandInfo> { LintFolders };
@@ -210,7 +215,7 @@ namespace FlareAI.Flare
         /// <summary>The Tool Strip menu for a role, in order; null is a separator.</summary>
         public static IList<CommandInfo> Menu(UserRole role, bool teamGuide = false)
         {
-            var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, LintProject, LintFolders, ShowIssues, Rules };
+            var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules };
             if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
             list.AddRange(new CommandInfo[] { Rewrite, Ask, TopicMetadata, Introduction, null });
             if (role == UserRole.Owner) { list.AddRange(OwnerOnly); list.Add(null); }

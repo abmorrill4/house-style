@@ -55,7 +55,7 @@ header row, "click here", typed phone numbers and URLs). One shared snippet (`Le
 | A7 | On the "Customers who still use the legacy app" issue (from the snippet): **Change**. | The snippet opens, gets the tracked change, and the topic comes back to the front. The card said how many files use the snippet. |
 | A8 | **Fix All (n)**. | Every Auto-fix change is made; one Ctrl+Z undoes them. |
 | A9 | **Change All Issues (n)**, then Flare's **Review** tab. | Every issue with exact text, including AI rewording, is a tracked change you can accept or reject. |
-| A10 | Close and reopen the topic, **Lint Topic**. | Saved issues appear at once, with no AI cost. Then **Lint Again**: the AI reviews each paragraph again (a fresh review, with AI cost). |
+| A10 | Close and reopen the topic, **Lint Topic**. | Saved issues appear at once, with no AI cost. **Lint Again** also shows them with no AI cost. Then **Review Again with AI** from the **Lint Topic** menu reviews each section again, with AI cost. |
 | A11 | Select a missing alt text issue. | The button reads **Add Alt Text…**; the draft is 125 characters or fewer; adding it is a tracked change. |
 | A12 | In Settings, choose **No AI**, and lint the topic again. | The pane says the AI review is off and shows no AI issues, including saved ones. |
 | A13 | Right-click an issue. | **Go To**, **Open File**, **Copy File Path** and **Report False Positive…**. |
