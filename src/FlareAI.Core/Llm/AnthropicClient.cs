@@ -53,29 +53,8 @@ namespace FlareAI.Core.Llm
                 ["max_tokens"] = req.MaxTokens > 0 ? req.MaxTokens : DefaultMaxTokens,
                 ["messages"] = Messages(req)
             };
-            // The system prompt (instructions + the always-on rules) is identical across calls: cache it, so per-section
-            // reviews and repeat checks pay for it once. The rule packs for the unit's content are a second cached block.
-            if (!string.IsNullOrEmpty(req.System))
-            {
-                // How long it lives is the task's choice (Routing.CacheFor): an hour for review and rewrite, which writers
-                // use every few minutes all day (2x once, then 0.1x per read); five minutes or nothing for tasks used a few
-                // times a week, where an hour-long write would rarely be read.
-                var ttl = req.CacheTtl ?? "1h";
-                var cached = ttl != "none";
-                var block = new JObject { ["type"] = "text", ["text"] = req.System };
-                if (cached) block["cache_control"] = ttl == "1h" ? new JObject { ["type"] = "ephemeral", ["ttl"] = "1h" } : new JObject { ["type"] = "ephemeral" };
-                var system = new JArray(block);
-                if (!string.IsNullOrEmpty(req.SystemPacks))
-                {
-                    // Always 5 minutes: shared by the units of one check (a shorter TTL may follow a 1-hour one).
-                    var packs = new JObject { ["type"] = "text", ["text"] = req.SystemPacks };
-                    if (cached) packs["cache_control"] = new JObject { ["type"] = "ephemeral" };
-                    system.Add(packs);
-                }
-                if (!string.IsNullOrEmpty(req.SystemTerms))
-                    system.Add(new JObject { ["type"] = "text", ["text"] = req.SystemTerms });   // unique per text: caching it would only cost
-                body["system"] = system;
-            }
+            var system = SystemBlocks(req);
+            if (system != null) body["system"] = system;
             var output = new JObject();
             if (!string.IsNullOrEmpty(req.Effort)) output["effort"] = req.Effort;
             if (req.Schema != null) output["format"] = new JObject { ["type"] = "json_schema", ["schema"] = req.Schema };
@@ -85,21 +64,57 @@ namespace FlareAI.Core.Llm
         }
 
         /// <summary>
-        /// The history, then the new user message. The last history message carries a cache breakpoint (a 5-minute one, like the rule
-        /// packs), so the next turn reads the conversation so far instead of paying for it again.
+        /// The system prompt as text blocks with their cache breakpoints, or null without one. The gateway client sends the same
+        /// blocks, so what is cached and for how long is decided here and in <see cref="HistoryMessages"/> only.
         /// </summary>
-        private static JArray Messages(LlmRequest req)
+        internal static JArray SystemBlocks(LlmRequest req)
+        {
+            if (string.IsNullOrEmpty(req.System)) return null;
+            // The system prompt (instructions + the always-on rules) is identical across calls: cache it, so per-section
+            // reviews and repeat checks pay for it once. The rule packs for the unit's content are a second cached block.
+            // How long it lives is the task's choice (Routing.CacheFor): an hour for review and rewrite, which writers
+            // use every few minutes all day (2x once, then 0.1x per read); five minutes or nothing for tasks used a few
+            // times a week, where an hour-long write would rarely be read.
+            var ttl = req.CacheTtl ?? "1h";
+            var cached = ttl != "none";
+            var block = new JObject { ["type"] = "text", ["text"] = req.System };
+            if (cached) block["cache_control"] = ttl == "1h" ? new JObject { ["type"] = "ephemeral", ["ttl"] = "1h" } : new JObject { ["type"] = "ephemeral" };
+            var system = new JArray(block);
+            if (!string.IsNullOrEmpty(req.SystemPacks))
+            {
+                // Always 5 minutes: shared by the units of one check (a shorter TTL may follow a 1-hour one).
+                var packs = new JObject { ["type"] = "text", ["text"] = req.SystemPacks };
+                if (cached) packs["cache_control"] = new JObject { ["type"] = "ephemeral" };
+                system.Add(packs);
+            }
+            if (!string.IsNullOrEmpty(req.SystemTerms))
+                system.Add(new JObject { ["type"] = "text", ["text"] = req.SystemTerms });   // unique per text: caching it would only cost
+            return system;
+        }
+
+        /// <summary>
+        /// The earlier turns of a conversation. The last one carries a cache breakpoint (a 5-minute one, like the rule packs),
+        /// so the next turn reads the conversation so far instead of paying for it again.
+        /// </summary>
+        internal static JArray HistoryMessages(LlmRequest req)
         {
             var messages = new JArray();
             var history = req.History ?? new List<LlmTurn>();
             for (var i = 0; i < history.Count; i++)
             {
-                var last = i == history.Count - 1 && (req.CacheTtl ?? "1h") != "none";
-                JToken content = history[i].Text ?? "";
-                if (last)
-                    content = new JArray(new JObject { ["type"] = "text", ["text"] = history[i].Text ?? "", ["cache_control"] = new JObject { ["type"] = "ephemeral" } });
+                var text = history[i].Text ?? "";
+                JToken content = text;
+                if (i == history.Count - 1 && text.Length > 0 && (req.CacheTtl ?? "1h") != "none")
+                    content = new JArray(new JObject { ["type"] = "text", ["text"] = text, ["cache_control"] = new JObject { ["type"] = "ephemeral" } });
                 messages.Add(new JObject { ["role"] = history[i].Role, ["content"] = content });
             }
+            return messages;
+        }
+
+        /// <summary>The history, then the new user message.</summary>
+        private static JArray Messages(LlmRequest req)
+        {
+            var messages = HistoryMessages(req);
             messages.Add(new JObject { ["role"] = "user", ["content"] = UserContent(req) });
             return messages;
         }

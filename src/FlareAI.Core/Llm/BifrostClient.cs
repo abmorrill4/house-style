@@ -42,10 +42,11 @@ namespace FlareAI.Core.Llm
         public static string BuildBody(string model, LlmRequest req)
         {
             var messages = new JArray();
-            if (!string.IsNullOrEmpty(req.System))
-                messages.Add(new JObject { ["role"] = "system", ["content"] = req.System + (string.IsNullOrEmpty(req.SystemPacks) ? "" : "\n\n" + req.SystemPacks) + (string.IsNullOrEmpty(req.SystemTerms) ? "" : "\n\n" + req.SystemTerms) });
-            if (req.History != null)
-                foreach (var turn in req.History) messages.Add(new JObject { ["role"] = turn.Role, ["content"] = turn.Text ?? "" });
+            // Block-level cache_control (a marker on the message itself is dropped by older gateways). The gateway forwards it to
+            // Claude and strips it for providers that have no such field, so it is sent whatever the model.
+            var system = AnthropicClient.SystemBlocks(req);
+            if (system != null) messages.Add(new JObject { ["role"] = "system", ["content"] = system });
+            foreach (var turn in AnthropicClient.HistoryMessages(req)) messages.Add(turn);
             JToken content = req.User ?? "";
             if ((req.Images != null && req.Images.Count > 0) || (req.Documents != null && req.Documents.Count > 0))
             {
@@ -125,13 +126,21 @@ namespace FlareAI.Core.Llm
             var choice = o["choices"][0];
             var msg = choice["message"];
             var usage = o["usage"] as JObject;
+            var details = usage != null ? usage["prompt_tokens_details"] as JObject : null;
+            var read = details != null ? (int?)details["cached_read_tokens"] ?? (int?)details["cached_tokens"] ?? 0 : 0;
+            var write = details != null ? (int?)details["cached_write_tokens"] ?? (int?)details["cache_write_tokens"] ?? 0 : 0;
+            var byTtl = details != null ? details["cached_write_token_details"] as JObject : null;
             return new LlmResponse
             {
                 Text = (string)msg["content"] ?? "",
                 Model = (string)o["model"],
                 StopReason = (string)choice["finish_reason"],
-                InputTokens = usage != null ? (int?)usage["prompt_tokens"] ?? 0 : 0,
-                OutputTokens = usage != null ? (int?)usage["completion_tokens"] ?? 0 : 0
+                // prompt_tokens includes the cache reads and writes; InputTokens is the uncached part, as the direct client reports it.
+                InputTokens = usage != null ? Math.Max(0, ((int?)usage["prompt_tokens"] ?? 0) - read - write) : 0,
+                OutputTokens = usage != null ? (int?)usage["completion_tokens"] ?? 0 : 0,
+                CacheReadTokens = read,
+                CacheWriteTokens = write,
+                CacheWrite1hTokens = byTtl != null ? (int?)byTtl["cached_write_tokens_1h"] ?? 0 : 0
             };
         }
 
