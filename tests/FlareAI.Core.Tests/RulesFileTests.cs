@@ -243,7 +243,7 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void RepeatedRows_AreReported()
         {
-            var r = Csv("Word,utilize,use,,,,,,", "Word,Utilize,apply,,,,,,");
+            var r = Csv("Word,utilize,use,,,,,,", "Word,Utilize,use,,,,,,");
             Assert.Single(r.Rules);
             Assert.Equal("Row 3 was skipped. It repeats row 2.", r.Notes.Single());
         }

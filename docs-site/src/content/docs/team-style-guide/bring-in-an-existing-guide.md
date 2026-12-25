@@ -26,13 +26,13 @@ Any AI that can read an attached file can do this, on any plan.
 
 1. Select **House Style > Import Rules**.
 2. Select **Copy the Prompt**.
-3. Paste the prompt into your AI and attach your style guide.
-4. Copy the table in the reply.
-5. In Import Rules, select **Add notes or an old guide…**, paste the table into the box, and select **Extract rules**.
+3. Paste the prompt into your AI and attach your style guide. You don't need to attach the template.
+4. Copy the code block in the reply with its **Copy** button.
+5. In Import Rules, select **Add notes or an old guide…**, paste it into the box, and select **Extract rules**.
 
 You can also save the reply as a Markdown or CSV file and add it with **Add Files…**. Read each rule before you keep it, because an AI can get a rule wrong or add one that your guide doesn't have. Compare it with the sentence under **From your notes**.
 
-If your guide is long, your AI may stop partway and say that more rows follow. Ask it to continue, and paste each table in turn.
+If your guide is long, your AI may stop partway and say that more rows follow. Ask it to continue, and paste each code block in turn.
 
 ## Columns in a rules file
 
@@ -63,8 +63,12 @@ Not every column is saved yet. A guideline keeps its sentence and its two exampl
 
 After the file loads, House Style lists the rows you should check, with the row or line number.
 
-- A row is left out when your guide already has the rule, or when Google's rules give the same replacement for the same words.
-- A row that gives a different replacement from Google's stays in the list, already checked, with Google's suggestion under **Evidence**. Your rule is used instead of Google's.
+- A row is left out when your own rules already cover it, or when Google's rules or the starter rules give the same replacement for the same words.
+- A row that gives a different replacement from Google's or the starter rules' stays in the list, already checked, with their suggestion under **Evidence**. Your rule is used instead.
+- Two rows that disagree both stay in the list, unchecked. Check the one you want.
+- A Word or Term row that is only symbols, such as *&*, stays unchecked, because it's flagged even inside other text.
+- When a file ends partway through a row, that row is left out and the rows before it load.
+- A pattern that doesn't match its bad example, or that matches its good example, stays unchecked.
 - A row is left out when it has a problem, such as a missing word, a spreadsheet formula, HTML tags or a pattern that doesn't work.
 - A column that House Style doesn't know isn't read.
 
@@ -81,7 +85,7 @@ This is the text that **Copy the Prompt** copies.
 ```text
 Convert the attached style guide into a table of style rules for House Style, a style checker for MadCap Flare.
 
-Reply with one Markdown table and nothing else. Use exactly these columns, in this order:
+Reply with one Markdown table inside a code block, and nothing else. Use exactly these columns, in this order:
 
 | Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
 
@@ -104,11 +108,16 @@ What goes in each column
 How to choose
 
 - Put one rule in each row. Put each word swap in its own row.
+- Give every name in a product or term table its own Term row.
+- Word and Term rows match whole words. Put only the words themselves in Don't write, with no quotation marks. For punctuation, symbols, spacing and abbreviations that end with a period, use a Pattern or a Guideline.
+- A Word or Term row is used everywhere. If the guide allows the word in some places, or bans it only as a verb or in one sense, use a Guideline.
+- A Term row can't catch a lowercase term written with a capital first letter, such as "Work order" for work order. Use a Guideline for that.
+- If two statements in the guide disagree, keep both rows.
 - Prefer Word and Term, because House Style checks them without AI. Use Guideline only when matching words would flag correct text.
 - A word that is right in some senses, such as "once", "since", "here" or "above", belongs in a Guideline row.
-- Use Pattern only when Word and Term can't express the rule.
-- Include only rules that the style guide states. Don't invent rules, and don't add general writing advice of your own.
-- Skip text that isn't a writing rule, such as the guide's history, its contacts and its approval process.
+- Use Pattern only when Word and Term can't express the rule. Write a space in a pattern as \s, never as a typed space. Inside a pattern, write | as \|. Check that the pattern matches the bad example and doesn't match the good example.
+- Include every rule that the style guide states. Don't invent rules, and don't add general writing advice of your own.
+- The guide's history, its contacts and its approval process aren't writing rules, so they need no row.
 
 How to format the table
 

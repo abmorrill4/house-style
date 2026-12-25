@@ -885,7 +885,12 @@ namespace FlareAI.Core.Style
         // ---- text helpers --------------------------------------------------------------------------------------
 
         /// <summary>The element's text with source whitespace collapsed. A nonbreaking space is content (an Example can need one), so it stays.</summary>
-        internal static string TextOf(XmlNode n) { return Regex.Replace(n.InnerText, @"[ \t\r\n\f\v]+", " ").Trim(' ', '\t', '\r', '\n'); }
+        internal static string TextOf(XmlNode n)
+        {
+            var e = n as XmlElement;
+            var kept = e != null && e.GetAttribute("space", "http://www.w3.org/XML/1998/namespace") == "preserve";
+            return (kept ? n.InnerText : Regex.Replace(n.InnerText, @"[ \t\r\n\f\v]+", " ")).Trim(' ', '\t', '\r', '\n');
+        }
 
         /// <summary>(own text, bad, good) of a list item: nested "Bad:"/"Good:" lines are its examples.</summary>
         private static void BulletParts(XmlNode li, out string own, out string bad, out string good)

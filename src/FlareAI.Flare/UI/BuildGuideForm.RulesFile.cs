@@ -61,7 +61,22 @@ namespace FlareAI.Flare.UI
                     {
                         c.Source = source.Name;
                         if (have.Any(h => RuleCandidate.SameRule(h, c))) file.Notes.Add(file.Where(c) + " was skipped. It's already in the list.");
-                        else { fresh.Add(c); have.Add(c); }
+                        else
+                        {
+                            // Another file, or your notes, can say the opposite. Neither stays checked.
+                            foreach (ListViewItem item in _list.Items)
+                            {
+                                var other = (RuleCandidate)item.Tag;
+                                if (!RuleCandidate.Contradicts(other, c)) continue;
+                                RulesFile.Doubts(other, "A rule from " + source.Name + " disagrees with this one. Select only one.");
+                                RulesFile.Doubts(c, "A rule already in the list disagrees with this one. Select only one.");
+                                item.Checked = false;
+                                item.SubItems[2].Text = Evidence(other);
+                                file.Notes.Add(file.Where(c) + " disagrees with a rule already in the list. Both are there, so select the one you want.");
+                            }
+                            fresh.Add(c);
+                            have.Add(c);
+                        }
                     }
                     Add(fresh, "file");
                     loaded += fresh.Count;

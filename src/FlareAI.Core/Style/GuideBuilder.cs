@@ -50,6 +50,8 @@ namespace FlareAI.Core.Style
         public string Form { get; set; }
         /// <summary>What the writer should know about how this rule sits against the guide, shown with its evidence.</summary>
         public string GuideNote { get; set; }
+        /// <summary>Why the writer has to look before picking this rule. Such a rule is never checked for them.</summary>
+        public string Doubt { get; set; }
         /// <summary>Where a notes-extracted rule came from (quoted from the notes).</summary>
         public string Quote { get; set; }
         /// <summary>The file name, or "Pasted text", of the notes the rule was extracted from.</summary>
@@ -66,10 +68,13 @@ namespace FlareAI.Core.Style
         public static bool SameRule(RuleCandidate a, RuleCandidate b)
         {
             if (a == null || b == null) return false;
+            // A rules file says what its author meant, so only an identical rule of it is a repeat.
+            var file = a.Kind == "file" || b.Kind == "file";
             if (a.Form == "pattern" || b.Form == "pattern")
-                return a.Form == b.Form && a.Avoid == b.Avoid;
+                return a.Form == b.Form && a.Avoid == b.Avoid && (!file || SameUse(a.Use, b.Use));
             if (a.IsRow || b.IsRow)
-                return a.IsRow && b.IsRow && Words(a.Avoid).SetEquals(Words(b.Avoid));
+                return a.IsRow && b.IsRow && Entries(a.Avoid).SetEquals(Entries(b.Avoid)) && (!file || SameUse(a.Use, b.Use));
+            if (file) return Exact(a.Text) == Exact(b.Text);
             var ta = Words(a.Title); var tb = Words(b.Title);
             if (ta.Count > 0 && ta.SetEquals(tb)) return true;
             var wa = Words((a.Title ?? "") + " " + (a.Text ?? "")); var wb = Words((b.Title ?? "") + " " + (b.Text ?? ""));
@@ -80,6 +85,54 @@ namespace FlareAI.Core.Style
 
         private static readonly HashSet<string> Filler = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "a", "an", "the", "of", "to", "and", "or", "in", "on", "for", "is", "are", "be", "it", "that", "this", "with", "as", "at", "by", "never", "always", "do", "not", "use", "write", "avoid" };
+
+        /// <summary>The words of a row as typed, symbols included.</summary>
+        private static HashSet<string> Entries(string list)
+        {
+            return new HashSet<string>((list ?? "").Split(',', ';').Select(w => w.Trim()).Where(w => w.Length > 0), StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static bool SameUse(string a, string b)
+        {
+            a = (a ?? "").Trim(); b = (b ?? "").Trim();
+            return a == b || GuideLayer.IsDelete(a) && GuideLayer.IsDelete(b) || GuideLayer.IsFlagOnly(a) && GuideLayer.IsFlagOnly(b);
+        }
+
+        /// <summary>A sentence for comparing: capitals, runs of spaces and the closing period don't count.</summary>
+        internal static string Exact(string text)
+        {
+            return System.Text.RegularExpressions.Regex.Replace((text ?? "").ToLowerInvariant(), @"\s+", " ").Trim().TrimEnd('.');
+        }
+
+        /// <summary>
+        /// True when two rules say different things about the same words or pattern, or when one guideline asks for what
+        /// the other says to leave out.
+        /// </summary>
+        public static bool Contradicts(RuleCandidate a, RuleCandidate b)
+        {
+            if (a == null || b == null || a.IsRow != b.IsRow) return false;
+            if (a.IsRow)
+            {
+                if ((a.Form == "pattern") != (b.Form == "pattern")) return false;
+                if (a.Form == "pattern") return a.Avoid == b.Avoid && !SameUse(a.Use, b.Use);
+                return Entries(a.Avoid).Overlaps(Entries(b.Avoid)) && !SameUse(a.Use, b.Use);
+            }
+            bool na, nb;
+            var sa = Subject(a.Text, out na); var sb = Subject(b.Text, out nb);
+            if (na == nb) return false;
+            var small = sa.Count <= sb.Count ? sa : sb;
+            return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa);
+        }
+
+        private static HashSet<string> Subject(string guideline, out bool negative)
+        {
+            var text = (guideline ?? "").ToLowerInvariant().Replace('\u2019', '\'');
+            const string No = @"\b(omit|avoid|never|don't|do not|no|without|skip|leave out|leave off)\b";
+            negative = System.Text.RegularExpressions.Regex.IsMatch(text, No);
+            var set = Words(System.Text.RegularExpressions.Regex.Replace(text, No, " "));
+            set.ExceptWith(new[] { "use", "add", "include", "always", "write" });
+            return set;
+        }
 
         private static HashSet<string> Words(string text)
         {
@@ -278,6 +331,13 @@ namespace FlareAI.Core.Style
             return topic;
         }
 
+        /// <summary>A table cell or example line whose runs of spaces are kept when the guide is read back.</summary>
+        private static XmlElement Kept(XmlElement e)
+        {
+            if (e.InnerText.Contains("  ")) e.SetAttribute("space", "http://www.w3.org/XML/1998/namespace", "preserve");
+            return e;
+        }
+
         /// <summary>
         /// Writes accepted candidates into the guide: rows go into the Avoid/Use table and bullets into the list of the
         /// topic <paramref name="topicPath"/> (created with both when missing). Returns how many were added.
@@ -312,25 +372,46 @@ namespace FlareAI.Core.Style
             {
                 if (c.IsRow)
                 {
-                    var pattern = c.Form == "pattern";
-                    var target = pattern ? patterns : table;
-                    if (target == null)
+                    // (is it a pattern row, what it looks for)
+                    var rows = new List<KeyValuePair<bool, string>>();
+                    if (c.Form == "pattern") rows.Add(new KeyValuePair<bool, string>(true, RulesFile.KeepSpaces(c.Avoid)));
+                    else
                     {
-                        body.AppendChild(El(doc, ns, "h2", pattern ? "Patterns" : "Terms"));
-                        target = El(doc, ns, "table", null);
-                        var tr = El(doc, ns, "tr", null);
-                        foreach (var h in new[] { pattern ? "Pattern" : "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
-                        target.AppendChild(tr);
-                        body.AppendChild(target);
-                        if (pattern) patterns = target; else table = target;
+                        var plain = c.Avoid;
+                        if (c.Form != null)
+                        {
+                            // A wrong form inside the right one ("Ledger" in "Northwind Ledger") becomes a pattern that
+                            // passes over the right one.
+                            var words = (c.Avoid ?? "").Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
+                            var inside = words.Select(w => new { w, p = OutsideOf(w, c.Use) }).Where(x => x.p != null).ToList();
+                            rows.AddRange(inside.Select(x => new KeyValuePair<bool, string>(true, x.p)));
+                            plain = string.Join(", ", words.Except(inside.Select(x => x.w)).ToArray());
+                        }
+                        if (!string.IsNullOrEmpty(plain))
+                            rows.AddRange((c.Form == "term" ? TermRows(plain, c.Use) : new List<string> { plain }).Select(a => new KeyValuePair<bool, string>(false, a)));
                     }
-                    foreach (var avoid in c.Form == "term" ? TermRows(c.Avoid, c.Use) : new List<string> { c.Avoid })
+                    foreach (var entry in rows)
                     {
+                        var pattern = entry.Key;
+                        var avoid = entry.Value;
+                        var target = pattern ? patterns : table;
+                        if (target == null)
+                        {
+                            body.AppendChild(El(doc, ns, "h2", pattern ? "Patterns" : "Terms"));
+                            target = El(doc, ns, "table", null);
+                            var tr = El(doc, ns, "tr", null);
+                            foreach (var h in new[] { pattern ? "Pattern" : "Avoid", "Use", "Severity", "Why", "Example" }) tr.AppendChild(El(doc, ns, "th", h));
+                            target.AppendChild(tr);
+                            body.AppendChild(target);
+                            if (pattern) patterns = target; else table = target;
+                        }
                         var row = El(doc, ns, "tr", null);
-                        // A term written as two rows has one example: the row it doesn't break gets its own first word.
-                        var example = c.Form == "term" && !string.IsNullOrEmpty(c.Example) && !avoid.Split(',').Any(w => c.Example.IndexOf(w.Trim(), StringComparison.Ordinal) >= 0)
-                            ? avoid.Split(',')[0].Trim() : c.Example;
-                        foreach (var cell in new[] { avoid, c.Use, c.Severity, c.Why, example }) row.AppendChild(El(doc, ns, "td", cell ?? ""));
+                        // One example for several rows: a row it doesn't break gets its own first word.
+                        var breaks = !pattern ? avoid.Split(',').Any(w => (c.Example ?? "").IndexOf(w.Trim(), StringComparison.Ordinal) >= 0)
+                            : c.Form == "pattern" || System.Text.RegularExpressions.Regex.IsMatch(c.Example ?? "", avoid);
+                        var example = c.Form != "pattern" && c.Form != null && !string.IsNullOrEmpty(c.Example) && !breaks ? avoid.Split(',')[0].Trim() : c.Example;
+                        if (pattern && c.Form != "pattern" && !breaks) example = "";
+                        foreach (var cell in new[] { avoid, c.Use, c.Severity, c.Why, example }) row.AppendChild(Kept(El(doc, ns, "td", cell ?? "")));
                         target.AppendChild(row);
                     }
                 }
@@ -346,8 +427,8 @@ namespace FlareAI.Core.Style
                     if (!string.IsNullOrEmpty(c.Bad) || !string.IsNullOrEmpty(c.Good))
                     {
                         var sub = El(doc, ns, "ul", null);
-                        if (!string.IsNullOrEmpty(c.Bad)) sub.AppendChild(El(doc, ns, "li", "Bad: " + c.Bad));
-                        if (!string.IsNullOrEmpty(c.Good)) sub.AppendChild(El(doc, ns, "li", "Good: " + c.Good));
+                        if (!string.IsNullOrEmpty(c.Bad)) sub.AppendChild(Kept(El(doc, ns, "li", "Bad: " + c.Bad)));
+                        if (!string.IsNullOrEmpty(c.Good)) sub.AppendChild(Kept(El(doc, ns, "li", "Good: " + c.Good)));
                         li.AppendChild(sub);
                     }
                     list.AppendChild(li);
@@ -358,6 +439,36 @@ namespace FlareAI.Core.Style
             var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };
             using (var w = XmlWriter.Create(topicPath, settings)) doc.Save(w);
             return added;
+        }
+
+        /// <summary>
+        /// The pattern that finds <paramref name="word"/> except where the text already reads as <paramref name="use"/>,
+        /// or null when the word isn't a whole part of a longer use.
+        /// </summary>
+        private static string OutsideOf(string word, string use)
+        {
+            use = (use ?? "").Trim();
+            if (GuideLayer.IsDelete(use) || GuideLayer.IsFlagOnly(use) || use.Length <= word.Length) return null;
+            var anyCase = !word.Any(char.IsUpper);
+            var at = System.Text.RegularExpressions.Regex.Match(use, (anyCase ? "(?i)" : "") + Whole(word));
+            if (!at.Success) return null;
+            var before = use.Substring(0, at.Index);
+            var head = before.Length == 0 ? "" : Words(before, anyCase, true);
+            return (anyCase ? "(?i)" : "") + "(?!" + (head.Length == 0 ? "" : "(?<=" + head + ")") + Words(use.Substring(at.Index), anyCase, false) + @"(?!\w))" + Whole(word);
+        }
+
+        private static string Whole(string word)
+        {
+            return (char.IsLetterOrDigit(word[0]) ? @"(?<!\w)" : "") + System.Text.RegularExpressions.Regex.Escape(word) +
+                   (char.IsLetterOrDigit(word[word.Length - 1]) ? @"(?!\w)" : "");
+        }
+
+        /// <summary>The words of a use as a pattern. Its first letter may be a capital where a sentence starts.</summary>
+        private static string Words(string text, bool anyCase, bool first)
+        {
+            var p = string.Join(@"\s+", text.Split(' ').Select(System.Text.RegularExpressions.Regex.Escape).ToArray());
+            if (first && !anyCase && char.IsLower(text[0])) p = "[" + char.ToUpperInvariant(text[0]) + text[0] + "]" + p.Substring(1);
+            return p;
         }
 
         /// <summary>

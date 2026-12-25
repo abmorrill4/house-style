@@ -175,7 +175,7 @@ namespace FlareAI.Flare.UI
         {
             foreach (var c in found)
             {
-                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group], Checked = c.GuideNote != null };
+                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group], Checked = c.GuideNote != null && c.Doubt == null };
                 _list.Items.Add(item);
             }
             if (_list.SelectedItems.Count == 0 && _list.Items.Count > 0) _list.Items[0].Selected = true;
@@ -186,6 +186,7 @@ namespace FlareAI.Flare.UI
 
         private static string Evidence(RuleCandidate c)
         {
+            if (c.Doubt != null) return c.Doubt;
             if (c.GuideNote != null) return c.GuideNote;
             if (c.Forms.Count > 0) return string.Join(" · ", c.Forms.Select(f => "“" + f.Text + "” " + f.Count + "×").ToArray());
             return string.IsNullOrEmpty(c.Quote) ? "" : "“" + c.Quote + "”";
@@ -214,6 +215,7 @@ namespace FlareAI.Flare.UI
         {
             _detail.Clear();
             Write(c.Title, FontStyle.Bold);
+            if (c.Doubt != null) Write(c.Doubt, FontStyle.Regular);
             if (c.GuideNote != null) Write(c.GuideNote, FontStyle.Regular);
             if (c.Forms.Count > 0) Write("Your content: " + Evidence(c), FontStyle.Regular);
             if (!string.IsNullOrEmpty(c.Source)) Write("Source: " + c.Source, FontStyle.Regular);

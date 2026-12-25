@@ -242,6 +242,8 @@ namespace FlareAI.Core.Style
                 if (layer != null) s.Rules = layer.Items.Count;
             }
             var comp = new Composition(layers, notice != null ? (Func<string, bool>)null : k => { lock (_gate) return _logged.Add(k); }) { ProjectRoot = root, Notice = notice ?? EmptyGuideNotice(guides, layers), TeamGuides = states };
+            if (!string.IsNullOrEmpty(_bundled) && Directory.Exists(Path.Combine(_bundled, @"Content\Resources\StyleGuide\Company")))
+                comp.MarkStarterRows(GuideLayer.Load(_bundled, "company", "Company").Rules);
             lock (_gate) _cache[key] = new KeyValuePair<string, Composition>(stamp, comp);
             var onRead = GuideRead;
             if (onRead != null)
@@ -675,6 +677,17 @@ namespace FlareAI.Core.Style
         /// <summary>Rule id to "written in the bundled starter topics", built once by <see cref="StyleEngine.SourceName"/>.</summary>
         internal Dictionary<string, bool> StarterIds { get; set; }
 
+        /// <summary>Ids of rows that are still as the starter rules ship them, wherever the team keeps its copy.</summary>
+        private readonly HashSet<string> _starterRows = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        internal bool IsStarter(string ruleId) { return ruleId != null && _starterRows.Contains(ruleId); }
+
+        internal void MarkStarterRows(IEnumerable<LintRule> shipped)
+        {
+            Func<LintRule, string> key = r => string.Join(",", r.Avoid.ToArray()) + "|" + r.Use + "|" + r.Severity;
+            var keys = new HashSet<string>(shipped.Select(key), StringComparer.Ordinal);
+            foreach (var r in Rules.Where(r => r.Id != null && r.Layer != "google" && keys.Contains(key(r)))) _starterRows.Add(r.Id);
+        }
+
         /// <summary>
         /// What the guides and the project say about a rule, the later one winning: "off", "on" (back on at its own level), a
         /// severity, or null (nothing). Looked up by id, then by name (a bare name is a Google rule's).
@@ -774,7 +787,7 @@ namespace FlareAI.Core.Style
             var kept = new List<LintHit>();
             var byKey = new Dictionary<string, LintHit>();
             foreach (var h in hits.OrderBy(h => h.Index).ThenBy(h => h.Start).ThenBy(h => h.Length)
-                         .ThenBy(h => -(rank.ContainsKey(h.Layer) ? rank[h.Layer] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => h.Replacement == null)
+                         .ThenBy(h => -(rank.ContainsKey(h.Layer) ? rank[h.Layer] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => IsStarter(h.RuleId)).ThenBy(h => h.Replacement == null)
                          .ThenBy(h => Rank.ContainsKey(h.Severity) ? Rank[h.Severity] : 3)
                          .ThenBy(h => OwnerRank(h.RuleId)).ThenBy(h => order[h]))
             {
@@ -1064,6 +1077,12 @@ namespace FlareAI.Core.Style
                     if (pair == null) continue;
                     string term = b.Avoid[pair[1]], useA = UseOf(a, pair[0]), useB = UseOf(b, pair[1]);
                     var same = string.Equals(useA, useB, StringComparison.OrdinalIgnoreCase);
+                    if (a.Layer == b.Layer && !same && IsStarter(a.Id) != IsStarter(b.Id))
+                    {
+                        var own = IsStarter(a.Id) ? b : a;
+                        issue("warning", own, "Overrides the starter rule " + (own == a ? b : a).Id + " for '" + term + "'. Your rule wins.");
+                        continue;
+                    }
                     if (a.Layer == b.Layer)
                     {
                         if (!a.Products.SequenceEqual(b.Products)) continue;   // rows for different products never meet
