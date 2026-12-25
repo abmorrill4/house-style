@@ -250,13 +250,28 @@ namespace FlareAI.Core.Actions
             return PickBlocks(doc, new List<XmlNode>());
         }
 
-        private static IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
-            var blocks = BlockSelector.SelectBlocks(doc.Document, selection);
+            var xml = doc.Document;
+            // In the Text Editor view the document is out of date and so is its selection: read the whole topic as typed.
+            // Only reading gets this far with such a copy, because every write is refused for a file open as text.
+            var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
+            if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
+            var blocks = BlockSelector.SelectBlocks(xml, selection);
             if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
             return blocks;
+        }
+
+        /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
+        private XmlDocument TypedCopy(string path)
+        {
+            if (OpenTopics == null || path == null) return null;
+            string shown;
+            if (!OpenTopics.Read(new[] { path }).TryGetValue(path, out shown) || shown == null) return null;
+            try { return SafeXml.LoadXml(shown, true); }
+            catch (XmlException ex) { Diagnostics.Log("open copy of " + Diagnostics.Path(path), ex); return null; }
         }
 
         // ---- check style -----------------------------------------------------------------------
@@ -374,22 +389,33 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// Lints whole files from disk (no AI): every topic/snippet in one linter call per batch. Findings carry the
-        /// file path; fixes are applied after opening the file in the editor.
-        /// </summary>
-        /// <summary>
-        /// Null normally; when the team's style guide couldn't be read, which folder and why, and that checks used Google's
-        /// guide instead (<see cref="StyleEngine.Notice"/>). Show it with the check's result.
+        /// Null normally. What the writer must know about the last check, shown with its result: that the team's style
+        /// guide couldn't be read and Google's was used (<see cref="StyleEngine.Notice"/>), or that an open file couldn't
+        /// be read and its saved copy was linted.
         /// </summary>
         public string GuideNotice
         {
             get
             {
+                string guide = null;
                 var engine = _style as StyleEngine;
-                if (engine == null) return null;
-                try { return engine.Notice(_project); }
-                catch (Exception ex) { Diagnostics.Log("guide notice", ex); return null; }
+                if (engine != null)
+                    try { guide = engine.Notice(_project); }
+                    catch (Exception ex) { Diagnostics.Log("guide notice", ex); }
+                if (_unread == null) return guide;
+                return guide == null ? _unread : guide + "  " + _unread;
             }
+        }
+
+        private string _unread;
+
+        private static string UnreadNotice(IList<string> files)
+        {
+            if (files.Count == 0) return null;
+            var names = files.Count == 1 ? files[0]
+                : files.Count == 2 ? files[0] + " and " + files[1]
+                : files[0] + ", " + files[1] + " and " + (files.Count - 2) + " more";
+            return "House Style couldn't read your unsaved changes in " + names + ", so it linted the saved " + (files.Count == 1 ? "file." : "files.");
         }
 
         /// <summary>
@@ -451,6 +477,14 @@ namespace FlareAI.Core.Actions
             catch (Exception ex) { Diagnostics.Log("settle structure findings", ex); return new List<StyleFinding>(found); }
         }
 
+        /// <summary>The documents open in the editor. A project check reads them instead of their files; null reads every file.</summary>
+        public IOpenTopics OpenTopics { get; set; }
+
+        /// <summary>
+        /// Lints whole files (no AI): every topic/snippet in one linter call per batch. A file open in the editor is read as
+        /// the writer sees it (<see cref="OpenTopics"/>), any other from disk. Findings carry the file path; fixes are
+        /// applied after opening the file in the editor.
+        /// </summary>
         public List<StyleFinding> LintFiles(IList<string> paths, Action<int, int> progress = null)
         {
             var findings = new List<StyleFinding>();
@@ -459,13 +493,26 @@ namespace FlareAI.Core.Actions
             var lines = new List<TextLine>();
             var owners = new List<string>();
             var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var open = OpenTopics == null ? new Dictionary<string, string>() : OpenTopics.Read(paths);
+            var unread = new List<string>();
+            _unread = null;
             var done = 0;
             foreach (var path in paths)
             {
                 done++;
                 try
                 {
-                    var xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
+                    XmlDocument xml = null;
+                    string shown;
+                    var isOpen = open.TryGetValue(path, out shown);
+                    if (isOpen && shown != null)
+                        try { xml = FlareAI.Core.Editing.SafeXml.LoadXml(shown, true); }
+                        catch (XmlException ex) { Diagnostics.Log("open copy of " + Diagnostics.Path(path), ex); }   // half-typed XML
+                    if (xml == null)
+                    {
+                        xml = FlareAI.Core.Editing.SafeXml.Load(path, true);
+                        if (isOpen) unread.Add(BatchPlan.ProjectPath(path));
+                    }
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
@@ -498,6 +545,7 @@ namespace FlareAI.Core.Actions
                 if (string.IsNullOrEmpty(f.Excerpt) || f.DocumentPath == null || !texts.TryGetValue(f.DocumentPath, out t)) continue;
                 f.SeenInBody = f.Seen = HandFixes.Count(t, f.Excerpt);   // project issues have no block: both are body counts
             }
+            _unread = UnreadNotice(unread);
             Diagnostics.Log("Project lint: " + paths.Count + " files, " + lines.Count + " lines, " + findings.Count + " findings");
             return findings;
         }
@@ -1285,6 +1333,7 @@ namespace FlareAI.Core.Actions
         /// <summary>Selects the finding's text in the editor, or its image for an image finding. False when it is no longer in the topic.</summary>
         public bool GoTo(IDocumentAdapter doc, StyleFinding f)
         {
+            if (doc.TextView != TextView.None) return false;
             if (f.ImageSrc != null)
             {
                 XmlElement img;
@@ -1302,7 +1351,8 @@ namespace FlareAI.Core.Actions
         public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
         {
             var n = 0;
-            WriteTracked(doc.SourcePath, () => n = ApplyFixesNow(doc, findings, operationName));
+            if (doc.TextView != TextView.None) return 0;   // its XML may be out of date: nothing is written, nothing goes stale
+            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName));
             return n;
         }
 
@@ -1367,6 +1417,7 @@ namespace FlareAI.Core.Actions
         /// <param name="task">Route: "rewrite", or "draft" for owner edits to the style guide.</param>
         public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite")
         {
+            TextViews.RequireWritable(doc);   // no AI call for a change that couldn't be made
             foreach (var b in blocks)
                 if (BlockSelector.IsOpaque(b))
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
@@ -1489,6 +1540,7 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public RewriteProposal Restructure(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction)
         {
+            TextViews.RequireWritable(doc);
             foreach (var b in blocks)
                 if (BlockSelector.IsOpaque(b))
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
@@ -1543,6 +1595,7 @@ namespace FlareAI.Core.Actions
         {
             if (proposal == null || !proposal.Validation.IsValid)
                 throw new InvalidOperationException("Cannot apply: the suggestion failed validation.");
+            TextViews.RequireWritable(doc);
             if (proposal.ApplyBlocked != null) throw new InvalidOperationException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;
