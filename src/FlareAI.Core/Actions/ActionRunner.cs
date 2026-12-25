@@ -250,13 +250,28 @@ namespace FlareAI.Core.Actions
             return PickBlocks(doc, new List<XmlNode>());
         }
 
-        private static IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
-            var blocks = BlockSelector.SelectBlocks(doc.Document, selection);
+            var xml = doc.Document;
+            // In the Text Editor view the document is out of date and so is its selection: read the whole topic as typed.
+            // Only reading gets this far with such a copy, because every write is refused for a file open as text.
+            var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
+            if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
+            var blocks = BlockSelector.SelectBlocks(xml, selection);
             if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
             return blocks;
+        }
+
+        /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
+        private XmlDocument TypedCopy(string path)
+        {
+            if (OpenTopics == null || path == null) return null;
+            string shown;
+            if (!OpenTopics.Read(new[] { path }).TryGetValue(path, out shown) || shown == null) return null;
+            try { return SafeXml.LoadXml(shown, true); }
+            catch (XmlException ex) { Diagnostics.Log("open copy of " + Diagnostics.Path(path), ex); return null; }
         }
 
         // ---- check style -----------------------------------------------------------------------
@@ -1402,6 +1417,7 @@ namespace FlareAI.Core.Actions
         /// <param name="task">Route: "rewrite", or "draft" for owner edits to the style guide.</param>
         public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite")
         {
+            TextViews.RequireWritable(doc);   // no AI call for a change that couldn't be made
             foreach (var b in blocks)
                 if (BlockSelector.IsOpaque(b))
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
@@ -1524,6 +1540,7 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public RewriteProposal Restructure(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction)
         {
+            TextViews.RequireWritable(doc);
             foreach (var b in blocks)
                 if (BlockSelector.IsOpaque(b))
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
@@ -1578,6 +1595,7 @@ namespace FlareAI.Core.Actions
         {
             if (proposal == null || !proposal.Validation.IsValid)
                 throw new InvalidOperationException("Cannot apply: the suggestion failed validation.");
+            TextViews.RequireWritable(doc);
             if (proposal.ApplyBlocked != null) throw new InvalidOperationException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;

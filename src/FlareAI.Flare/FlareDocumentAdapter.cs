@@ -27,6 +27,7 @@ namespace FlareAI.Flare
         /// </summary>
         public bool InsertVariable(string name)
         {
+            if (TextView != TextView.None) return false;
             string error;
             if (TryInsertVariable(name, out error)) return true;
             Diagnostics.Log("InsertVariable: " + error);
@@ -96,9 +97,17 @@ namespace FlareAI.Flare
         {
             get
             {
-                var view = MainWindow == null ? TextView.None : FlareOpenTopics.ViewOf(MainWindow(), SourcePath);
-                return view == TextView.None && _doc != null && _doc.CurrentEditorView == EditorView.Text ? TextView.TextEditor : view;
+                var main = MainWindow == null ? null : MainWindow();
+                // Lint reads this from its worker thread, and Flare's editors answer on their own thread only.
+                if (main != null && main.InvokeRequired) return (TextView)main.Invoke(new Func<TextView>(() => ViewNow(main)));
+                return ViewNow(main);
             }
+        }
+
+        private TextView ViewNow(System.Windows.Forms.Control main)
+        {
+            var view = main == null ? TextView.None : FlareOpenTopics.ViewOf(main, SourcePath);
+            return view == TextView.None && _doc != null && _doc.CurrentEditorView == EditorView.Text ? TextView.TextEditor : view;
         }
 
         public bool IsEditableTopic
@@ -144,6 +153,7 @@ namespace FlareAI.Flare
 
         public void ReplaceBlocks(string operationName, IList<XmlNode> oldNodes, IList<XmlNode> newNodes)
         {
+            TextViews.RequireWritable(this);   // every write in this class starts here, whatever command asked for it
             if (oldNodes == null || oldNodes.Count == 0) throw new InvalidOperationException("Nothing to replace.");
             // Last line of defence (callers check first): never a node operation Flare 22 can't take (flare-api-notes.md).
             var refusal = NodeWrites.Refusal(oldNodes, newNodes ?? new List<XmlNode>());
@@ -179,6 +189,7 @@ namespace FlareAI.Flare
 
         public void InsertBlocks(string operationName, XmlNode parent, int index, IList<XmlNode> newNodes)
         {
+            TextViews.RequireWritable(this);
             var refusal = NodeWrites.InsertRefusal(newNodes);
             if (refusal != null) throw new InvalidOperationException(refusal);
             _doc.StartOperation(operationName);
@@ -340,6 +351,7 @@ namespace FlareAI.Flare
 
         public void Edit(string operationName, Action body)
         {
+            TextViews.RequireWritable(this);
             _doc.StartOperation(operationName);
             try { body(); }
             finally
@@ -356,6 +368,7 @@ namespace FlareAI.Flare
         /// </summary>
         public bool ReplaceSpan(XmlText run, int start, int length, string replacement)
         {
+            if (TextView != TextView.None) return false;
             // Select(string) cannot target an offset, so widen the span until it is unique in its text node
             // and re-type the extra characters unchanged ("you" in "your … you" → "you " / "members ").
             int s, l;

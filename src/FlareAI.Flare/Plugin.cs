@@ -612,12 +612,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
-                {
-                    Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
-                    return;
-                }
+                var adapter = TopicToChange(title);
+                if (adapter == null) return;
                 var runner = NewRunner(adapter, true, false);
                 if (runner == null) return;
                 runner.LogChecks = "rules+ai";
@@ -636,8 +632,8 @@ namespace FlareAI.Flare
         private void OnIntroduction()
         {
             if (!AiReady(Commands.Introduction.Label)) return;
-            var adapter = ActiveAdapter();
-            if (adapter == null || !adapter.IsEditableTopic) { Notify.Info(Owner, "Open a topic in the XML Editor first.", Commands.Introduction.Label); return; }
+            var adapter = TopicToChange(Commands.Introduction.Label);
+            if (adapter == null) return;
             string refusal;
             var anchor = DraftAnchor.ForIntroduction(adapter, out refusal);
             if (anchor == null) { Notify.Info(Owner, refusal, Commands.Introduction.Label); return; }
@@ -649,12 +645,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
-                {
-                    Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
-                    return;
-                }
+                var adapter = TopicToChange(title);
+                if (adapter == null) return;
                 string refusal;
                 if (anchor == null) anchor = DraftAnchor.For(adapter, out refusal);
                 else refusal = null;
@@ -891,8 +883,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic) { Notify.Info(Owner, "Open a topic in the XML Editor first.", Commands.TopicMetadata.Label); return; }
+                var adapter = TopicToChange(Commands.TopicMetadata.Label);
+                if (adapter == null) return;
                 var runner = NewRunner(adapter);
                 if (runner == null) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
@@ -1151,16 +1143,39 @@ namespace FlareAI.Flare
             }
         }
 
+        /// <summary>
+        /// The open topic a command is about to change, or null after saying why not. Every command that changes the topic
+        /// starts here, so it is refused for a file open as text before any AI call.
+        /// </summary>
+        private FlareDocumentAdapter TopicToChange(string title)
+        {
+            var path = ActiveEditorPath();
+            var adapter = ActiveAdapter();
+            // A file in the Internal Text Editor has no adapter of Flare's, only the stand-in that says so.
+            var open = (IDocumentAdapter)adapter ?? (path == null ? null : TextEditorOnly(path));
+            if (open != null && open.TextView != TextView.None)
+            {
+                Notify.Info(Owner, TextViews.Refusal(open.TextView), title);
+                return null;
+            }
+            if (adapter != null && adapter.IsEditableTopic) return adapter;
+            Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
+            return null;
+        }
+
         private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null, bool fresh = false)
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
+                // Lint and questions only read, so they run on a file open as text. Everything else changes the topic.
+                var reads = kind == ActionKind.CheckStyle || kind == ActionKind.Question;
+                var adapter = reads ? ActiveAdapter() : TopicToChange(title);
+                if (reads && (adapter == null || !adapter.IsEditableTopic))
                 {
                     Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
                     return;
                 }
+                if (adapter == null) return;
                 var runner = NewRunner(adapter, true, kind == ActionKind.CheckStyle);
                 if (runner == null) return;
                 if (preset != null) instruction = runner.PresetInstruction(preset);

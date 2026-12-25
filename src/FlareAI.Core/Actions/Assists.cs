@@ -99,6 +99,7 @@ namespace FlareAI.Core.Actions
         /// <summary>As above, for the given image of the block (null: the first one with this src and no alt text).</summary>
         public static void Apply(IDocumentAdapter doc, XmlNode block, string src, string alt, XmlElement original)
         {
+            TextViews.RequireWritable(doc);
             var copy = block.CloneNode(true);
             XmlElement target = null;
             // The nth missing one with this src, counted as in the original block (a paragraph can repeat one file).

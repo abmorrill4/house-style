@@ -60,6 +60,10 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
 - The API can't change or select text in a Text Editor view, and writing through `IDocument` there goes into the hidden
   XML view. So the plugin refuses Change, Change All and Go To for a file open as text (`IDocumentAdapter.TextView`).
+- A block insert through `IDocument` while the Text Editor view holds unsaved typing replaces that typing. Every command
+  that changes the topic therefore refuses before its AI call (`Plugin.TopicToChange`, `TextViews.RequireWritable`), and
+  `FlareDocumentAdapter`'s writers refuse too. Lint Topic and questions read the editor's copy (`ActionRunner.PickBlocks`)
+  (`tests/e2e/tests/ai-text-view-refused.ps1`).
 - Verified on HSFACTORY (2026-12-25, `tests/e2e/tests/project-internal-text.ps1` and `project-unsaved.ps1`): the
   Internal Text Editor is found in `ContainedEditors`, Lint Project runs while it is active, a floating XML Editor
   window is read and can be changed, and half-typed XML makes the check use the saved file.

@@ -15,6 +15,27 @@ namespace FlareAI.Core.Editing
     }
 
     /// <summary>
+    /// The one refusal for a file open as text: the XML the plugin could write to is out of date, so a write would be lost
+    /// or would replace what the writer typed.
+    /// </summary>
+    public static class TextViews
+    {
+        /// <summary>What the writer has to do first. <paramref name="goTo"/>: selecting text rather than changing it.</summary>
+        public static string Refusal(TextView view, bool goTo = false)
+        {
+            return (view == TextView.TextEditor ? "Switch to the XML Editor" : "Close the file in the Internal Text Editor and open it in the XML Editor")
+                   + (goTo ? " to go to this text." : " to change this.");
+        }
+
+        /// <summary>Throws the refusal when <paramref name="doc"/> is open as text. Call before anything that leads to a write.</summary>
+        public static void RequireWritable(IDocumentAdapter doc)
+        {
+            var view = doc.TextView;
+            if (view != TextView.None) throw new System.InvalidOperationException(Refusal(view));
+        }
+    }
+
+    /// <summary>
     /// Everything Core needs from the host editor. The Flare implementation wraps IDocument/ISelection;
     /// tests use FakeDocumentAdapter over a fixture file. No Flare types leak through this interface.
     /// </summary>

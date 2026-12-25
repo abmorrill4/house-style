@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
+using FlareAI.Core.Llm;
 using FlareAI.Integration.Tests.Support;
 using FlareAI.TestKit.Editor;
 using Xunit;
@@ -141,6 +143,51 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(before, other.Xml);
                 Assert.Equal(fx.Doc.SourcePath, result.Changed.Single().Path);
                 Assert.Equal("open in the Text Editor", result.Skipped.Single().Reason);
+            }
+        }
+
+        [Theory]
+        [InlineData(TextView.TextEditor, TextEditor)]
+        [InlineData(TextView.InternalTextEditor, InternalEditor)]
+        public void AiChanges_AreRefused_BeforeAnyAiCall(TextView view, string message)
+        {
+            // Any AI call would throw this message instead of the refusal.
+            using (var fx = ReviewFixture.Scratch("<p>Always utilize the console.</p>", new UnavailableClient("an AI call was made")))
+            {
+                fx.Doc.TextView = view;
+                var before = fx.Doc.Xml;
+                var blocks = fx.Runner.PickAllBlocks(fx.Doc);
+                var draft = new DraftProposal { Validation = new ValidationResult() };
+                Action[] writes =
+                {
+                    () => fx.Runner.Rewrite(fx.Doc, blocks, "Shorten it."),
+                    () => fx.Runner.Restructure(fx.Doc, blocks, "Make it a list."),
+                    () => fx.Runner.Draft(fx.Doc, blocks[0], "Say more."),
+                    () => fx.Runner.ApplyInsert(fx.Doc, draft, "House Style: insert"),
+                    () => fx.Runner.Converse(fx.Doc, new Conversation(blocks), "Shorten it.")
+                };
+
+                foreach (var write in writes) Assert.Equal(message, Assert.Throws<InvalidOperationException>(write).Message);
+
+                Assert.Equal(before, fx.Doc.Xml);
+                Assert.Equal(0, fx.Doc.UndoCount);
+            }
+        }
+
+        [Fact]
+        public void AQuestionAndALint_ReadWhatWasTyped()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Fine.</p>"))
+            {
+                fx.Doc.TextView = TextView.TextEditor;
+                fx.Doc.TypedText = Topic("<p>Fine.</p><p>Always utilize the console.</p>");
+                fx.Runner.OpenTopics = fx.Ws.OpenTopics;
+
+                Assert.Contains("utilize", string.Join(" ", fx.Runner.PickAllBlocks(fx.Doc).Select(b => b.InnerText).ToArray()));
+                Assert.Single(fx.Runner.Lint(fx.Runner.PickCheckBlocks(fx.Doc)), f => f.RuleId == Rule);
+
+                fx.Doc.TextView = TextView.None;
+                Assert.DoesNotContain("utilize", string.Join(" ", fx.Runner.PickAllBlocks(fx.Doc).Select(b => b.InnerText).ToArray()));
             }
         }
 
