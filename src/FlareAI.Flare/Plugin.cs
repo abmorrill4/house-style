@@ -78,7 +78,10 @@ namespace FlareAI.Flare
                 _stopped = false;
                 try { Editors.DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
                 try { _host.GetCompilerContext().CompileComplete += OnCompileComplete; } catch (Exception ex) { Diagnostics.Log("subscribe compile", ex); }
-                _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset);
+                _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset, WithSetup(OnAddRuleFromSelection));
+                // The Add Rule window's way to the guide and the open topic, for every place that opens it.
+                AddRuleFlow.Style = () => StyleService(PluginSettings.Load());
+                AddRuleFlow.OpenTopic = () => { var a = ActiveAdapter(); return a == null ? _lastTopic : a.SourcePath; };
                 try { _host.GetCompilerContext().CompileStart += OnCompileStart; } catch (Exception ex) { Diagnostics.Log("subscribe compile start", ex); }
                 _editor.AttachAll();
                 _activated = true;
@@ -377,6 +380,7 @@ namespace FlareAI.Flare
             if (c == Commands.Introduction) return OnIntroduction;
             if (c == Commands.TestRules) return OnValidateGuide;
             if (c == Commands.Rules) return OnStyleRules;
+            if (c == Commands.AddRule) return () => AddRuleFlow.Add(Owner);
             if (c == Commands.RuleDecisions) return () => OnTuneGuide(null);
             if (c == Commands.MyRequests) return () => OnTuneGuide(Commands.MyRequests);
             if (c == Commands.ImportRules) return OnBuildGuide;
@@ -971,6 +975,13 @@ namespace FlareAI.Flare
             while (t.Parent != null && t.Parent.Parent != null && !t.Parent.FullName.Equals(root, StringComparison.OrdinalIgnoreCase)
                    && !t.Parent.Parent.FullName.Equals(root, StringComparison.OrdinalIgnoreCase)) t = t.Parent;
             return t.FullName;
+        }
+
+        /// <summary>Right-click Add Rule from Selection: the Add Rule window, started from the selected text.</summary>
+        private void OnAddRuleFromSelection()
+        {
+            var adapter = ActiveAdapter();
+            AddRuleFlow.Add(Owner, RuleDraft.FromSelection(adapter == null ? null : adapter.SelectionText));
         }
 
         /// <summary>Proposes style-guide rules from the open project's content and from notes.</summary>

@@ -240,8 +240,7 @@ namespace FlareAI.Flare.UI
         {
             var c = Current();
             if (c == null) return;
-            using (var dlg = new CandidateEditDialog(c))
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            if (!AddRuleFlow.Review(this, c)) return;
             foreach (ListViewItem item in _list.Items)
                 if (item.Tag == c) { item.SubItems[0].Text = c.Title; item.SubItems[1].Text = Becomes(c); }
             ShowDetail();

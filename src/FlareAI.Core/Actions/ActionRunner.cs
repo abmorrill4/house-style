@@ -572,8 +572,8 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true }));
+                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
+                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
             }
             return units;
         }
@@ -774,7 +774,10 @@ namespace FlareAI.Core.Actions
         /// <summary>The unit's content tags and its visible text (reads the DOM: call on the thread that owns it).</summary>
         private static GuideScope ScopeOf(IList<XmlNode> blocks)
         {
-            return GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(TextLines.InnerTextOf).ToArray()));
+            var scope = GuideScope.Of(ContentTags.Of(blocks), string.Join(" ", AcceptedView.Of(blocks).Select(TextLines.InnerTextOf).ToArray()));
+            scope.Tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var b in blocks) TextLines.AddConditions(b, scope.Tags);
+            return scope;
         }
 
         private static bool Contains(XmlNode block, StyleFinding f)
@@ -1196,6 +1199,7 @@ namespace FlareAI.Core.Actions
             {
                 f.RuleId = rule.Id; f.RuleLayer = rule.Layer; f.RuleSection = rule.Section;
                 if (string.IsNullOrEmpty(f.Link)) f.Link = rule.Link;
+                if (rule.Level != null) f.Severity = rule.Level;
             }
             else f.RuleId = null; // "general", or a made-up id
         }

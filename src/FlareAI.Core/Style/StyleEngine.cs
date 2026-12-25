@@ -472,7 +472,7 @@ namespace FlareAI.Core.Style
             var always = scope.Always;
             Func<GuideRule, bool> applies = r => r.Applies.Count == 0 || r.Applies.Any(scope.Content.Contains) || r.Applies.Any(always.Contains);
             // Web-markup rules (hand-written HTML: entities, attributes, elements) only when the scope asks for them: Flare writes the markup.
-            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) &&
+            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) && LintScope.InTopics(r.Topics, scope.Tags) &&
                                                   (!r.Applies.Contains(ContentTags.WebMarkup) || scope.Content.Contains(ContentTags.WebMarkup));
             // Always-on: untagged rules plus the packs nearly every section needs; one block, cached for an hour.
             core = r => eligible(r) && r.Triggers.Count == 0 && (r.Applies.Count == 0 || r.Applies.Any(always.Contains));
@@ -753,6 +753,7 @@ namespace FlareAI.Core.Style
                             if (m.Length == 0) continue;
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
+                            if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
                             if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);

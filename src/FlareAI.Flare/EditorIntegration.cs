@@ -28,7 +28,7 @@ namespace FlareAI.Flare
         private readonly Func<IEditorContext> _editors;
         private readonly Func<FlareDocumentAdapter> _active;
         private readonly Func<FlareDocumentAdapter, ActionRunner> _lintRunner;
-        private readonly Action _lintTopic, _rewrite, _ask, _lintProject;
+        private readonly Action _lintTopic, _rewrite, _ask, _lintProject, _addRule;
         private readonly Action<CommandInfo> _rewritePreset;
         private readonly Func<Form> _owner;
         // Keyed by file path: Flare hands out a new IDocument wrapper for the same document on each call.
@@ -45,9 +45,9 @@ namespace FlareAI.Flare
         }
 
         public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<FlareDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
-                                 Action lintTopic, Action rewrite, Action ask, Action lintProject, Action<CommandInfo> rewritePreset = null)
+                                 Action lintTopic, Action rewrite, Action ask, Action lintProject, Action<CommandInfo> rewritePreset = null, Action addRule = null)
         {
-            _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
+            _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset; _addRule = addRule;
             _lintTopic = lintTopic; _rewrite = rewrite; _ask = ask; _lintProject = lintProject;
             FindingsPanel.Changed += panel => { var d = DocFor(panel.TopicPath); if (d != null) UpdateMarkers(d); };
             try { Directory.CreateDirectory(MarkerDir); foreach (var f in Directory.GetFiles(MarkerDir, "*.css")) File.Delete(f); } catch (Exception) { }
@@ -82,6 +82,7 @@ namespace FlareAI.Flare
                     items.Add(new ToolStripSeparator());
                     foreach (var c in Commands.Context)
                         items.Add(c == Commands.Rewrite ? RewriteItem() : Item(c, c == Commands.LintTopic ? _lintTopic : _ask));
+                    if (_addRule != null) items.Add(Item(Commands.AddRuleFromSelection, _addRule));
                 }
             }
             catch (Exception ex) { Diagnostics.Log("context menu", ex); }

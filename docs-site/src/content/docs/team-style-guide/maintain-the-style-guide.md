@@ -2,7 +2,7 @@
 title: Maintain the style guide
 description: Write rules, change Google rules, say where a rule applies, and test the guide.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 This topic is for style guide owners. The style guide is a Flare project. Your team's rules are in `Content/Resources/StyleGuide/Company`. Google's rules come with House Style. Don't copy or edit them: change them from your Company folder.
@@ -11,7 +11,9 @@ To set up a guide for a team, see [Set up a team style guide](/docs/team-style-g
 
 ## Write rules
 
-The **About this style guide** topic in the Company folder explains the format. In short:
+The quickest way is **House Style > Add Rule**. See [Add a rule](/docs/team-style-guide/add-a-rule/). To change a rule, select it in **Rules** and then select **Edit Rule…**.
+
+You can also write rules in the guide's topics. The **About this style guide** topic in the Company folder explains the format. In short:
 
 - A bullet is a rule for the AI. Add nested **Bad:** and **Good:** items so it can be tested. Paragraphs are context, not rules.
 - A table with the headers **Avoid**, **Use**, **Severity**, **Why** and **Example** becomes rules with exact fixes.
@@ -29,6 +31,8 @@ A rule applies to every topic unless you tag it with Flare condition tags:
 
 - **Content** tags, such as Steps, Code, Numbers or UI, limit a rule to sections with that content.
 - **Product** tags limit a rule to products. The guide's Product tag set lists the products it covers. Rules for other products never apply.
+
+To limit a rule to topics that carry your own condition tags, choose **Topics with these condition tags** in **Add Rule**. In a topic, this is an **Only in topics tagged** column in the rule's table, or a nested **Only in topics tagged:** item under a bullet.
 
 ## Check the guide
 

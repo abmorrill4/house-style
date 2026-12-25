@@ -107,6 +107,9 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 ```
 - XHTML elements are in **no namespace**; MadCap elements are in the MadCap namespace.
 - Conditions: `MadCap:conditions="Default.Print"` attributes on any element.
+- A rule limited to condition tags ("Only in topics tagged") matches the tags of the line's element and its ancestors,
+  including a topic-wide tag on the root `html` element. That Topic Properties writes the topic's tags there has not been
+  checked in real Flare.
 
 ## Docked panes (internal API, verified Flare 22)
 - `INavContext.GetParentForm()` is a `B3.AppKit.Editor`; its `PaneDock` (`IPaneDock`) hosts every pane.

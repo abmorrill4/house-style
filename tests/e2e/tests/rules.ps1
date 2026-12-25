@@ -31,10 +31,10 @@ $d = Wait-Until { $d = Rules; if ($d.focus -eq "Rules" -and @($d.rows | Where-Ob
 Save-E2EScreenshot "rules-2-search"
 
 $order = @()
-foreach ($i in 1..5) { Keys "{TAB}"; $order += Focused }
+foreach ($i in 1..6) { Keys "{TAB}"; $order += Focused }
 Save-E2EScreenshot "rules-3-buttons"
 # Change Level and Enable Rule are off for an enabled bullet rule, so Tab skips them.
-$want = "Details for the selected rule", "Edit Rule", "Delete Rule", "Disable Rule", "Close"
+$want = "Details for the selected rule", "Add Rule", "Edit Rule", "Delete Rule", "Disable Rule", "Close"
 Assert-E2E (($order -join " > ") -eq ($want -join " > ")) "Tab goes details, then the buttons left to right (got: $($order -join ' > '))"
 
 Keys "%i"
@@ -78,9 +78,9 @@ $d = (Get-E2EState).dialogs | Where-Object { $_.title -like "*Rules*" }
 Assert-E2E (@($d.buttons | Where-Object { $_.text -eq "Edit Rule" -and $_.enabled }).Count -eq 1) "Edit Rule is enabled for a team rule (buttons: $(($d.buttons | ForEach-Object { "$($_.text)=$($_.enabled)" }) -join ' | '))"
 Send-E2E dialogClick "Edit Rule" -Extra @{ title = "Rules" } -NoWait
 $e = Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Edit Rule*" } } 15 "the Edit Rule dialog"
-Assert-E2E ((@($e.boxes | Where-Object { $_.name -eq "Bad" })[0].text) -eq "Our users can sign in.") "Edit Rule shows the rule's Bad example"
+Assert-E2E ((@($e.boxes | Where-Object { $_.name -eq "Bad example" })[0].text) -eq "Our users can sign in.") "Edit Rule shows the rule's Bad example"
 Send-E2E dialogType "Say members, not users, for our customers." -Extra @{ title = "Edit Rule"; name = "Rule" } | Out-Null
-Send-E2E dialogType "Our members can sign in." -Extra @{ title = "Edit Rule"; name = "Good" } | Out-Null
+Send-E2E dialogType "Our members can sign in." -Extra @{ title = "Edit Rule"; name = "Good example" } | Out-Null
 Send-E2E dialogClick "Save" -Extra @{ title = "Edit Rule" } | Out-Null
 Wait-Until { -not ((Get-E2EState).dialogs | Where-Object { $_.title -like "*Edit Rule*" }) } 15 "Edit Rule to close" | Out-Null
 $text = Get-Content $topic -Raw

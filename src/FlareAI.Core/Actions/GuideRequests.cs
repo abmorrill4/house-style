@@ -466,7 +466,11 @@ namespace FlareAI.Core.Actions
                     team.EnsureOwner();
                     var candidate = d.Candidate ?? r.Candidate;
                     if (candidate == null) throw new InvalidOperationException("This request has no rule to add.");
-                    GuideBuilder.Write(Path.Combine(GuideOverrides.StyleFolder(team.WritableGuide()), "From-our-content.htm"), new List<RuleCandidate> { candidate }, "From our content");
+                    // The request came through a shared folder: every field is checked by the writer before anything is written.
+                    var draft = RuleDraft.FromCandidate(candidate);
+                    var wrong = draft.Problem(false);
+                    if (wrong != null) throw new InvalidOperationException("This request's rule can't be added. " + wrong);
+                    GuideLayer.AddRuleTo(RuleSaver.TopicOf(team), draft);
                     break;
                 case RequestKinds.ProjectException:
                     break;

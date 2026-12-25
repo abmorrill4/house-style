@@ -69,7 +69,7 @@ namespace FlareAI.Flare.UI
             if (r.Kind == RequestKinds.AddRule && r.Candidate != null)
             {
                 var edit = new Button { Text = "Edit the rule…", Left = 12, Top = y, AutoSize = true };
-                edit.Click += (s, e) => { using (var d = new CandidateEditDialog(r.Candidate)) d.ShowDialog(this); title.Text = r.Title; };
+                edit.Click += (s, e) => { AddRuleFlow.Review(this, r.Candidate); title.Text = r.Title; };
                 Controls.Add(edit); y += 34;
                 A11y.Name(edit, "Edit the rule", "Change the rule's text, Avoid, Use, severity or reason before approving.");
             }
