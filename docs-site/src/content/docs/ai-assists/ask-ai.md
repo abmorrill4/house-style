@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Select the text you want to talk about, and then select **House Style > Ask AI**. With nothing selected, your question or instruction applies to the whole topic.
+Select the text you want to talk about, and then select **House Style > Ask AI**. With nothing selected, your question or instruction applies only to the paragraph or other block your cursor is in. In a list or table, that is the item or row. To include the whole topic, select all of it.
 
 Choose one of these, type your question or instruction, and then select **Run**.
 
@@ -24,8 +24,7 @@ The answer opens in its own window. Read it, and then select **Close**.
 
 ## Make a change
 
-1. The result window shows removed words struck through and added words underlined. To see the change as markup, check **Show the markup**.
-2. Select **Change** to apply it as a tracked change, or **Cancel** to leave the topic as it is.
+The result window shows removed words struck through and added words underlined. To see the change as markup, check **Show the markup**. Select **Change** to apply it as a tracked change, or **Cancel** to leave the topic as it is.
 
 Some edits need a new structure, such as splitting one step into two or turning a paragraph into a list. See [When the structure must change](/docs/ai-assists/rewrite-text/#when-the-structure-must-change).
 

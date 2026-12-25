@@ -12,10 +12,11 @@ This topic is for style guide owners. A team shares one style guide, a Flare pro
 1. Create a folder that every writer can reach: OneDrive, SharePoint, Google Drive or a network drive.
 2. Copy the starter guide into it. The starter guide comes with House Style. Paste `%LOCALAPPDATA%\HouseStyle\current\StyleGuide` into the File Explorer address bar, and then copy everything in that folder into your new folder.
 3. In your new folder, delete the `Content\Resources\StyleGuide\Google` folder. Keep the `Company` folder. House Style always loads Google's rules itself, so updates to them reach your team. A guide that still holds the `Google` folder can't be chosen as a team guide.
-4. Set the folder's permissions: owners can edit, everyone else can only read.
-5. In the `FlareAI` folder, copy `owners.example.txt` to `owners.txt`, and list two or more owners, one per line. Use each owner's email address or Windows user name. Anyone listed gets the Style Guide group on the ribbon, whatever they chose in setup.
-6. Create a second shared folder for team feedback. Every writer can edit it. Requests and review decisions go there.
-7. Tell the writers both folder paths. Each writer chooses the guide folder in setup or in **Settings > Style guide**, and the feedback folder in setup or in **Settings > Style guide > Team feedback folder**.
+4. Open `StyleGuide.flprj` in your new folder with Flare. Under **TOCs**, open **Main**, delete the **Google** entry and the entries under it, and save. This removes the links to the topics you deleted. Then close the project.
+5. Set the folder's permissions: owners can edit, everyone else can only read.
+6. In the `FlareAI` folder, copy `owners.example.txt` to `owners.txt`, and list two or more owners, one per line. Use each owner's email address or Windows user name. Anyone listed gets the Style Guide group on the ribbon, whatever they chose in setup.
+7. Create a second shared folder for team feedback. Every writer can edit it. Requests and review decisions go there.
+8. Tell the writers both folder paths. Each writer chooses the guide folder in setup or in **Settings > Style guide**, and the feedback folder in setup or in **Settings > Style guide > Team feedback folder**.
 
 To change one of House Style's default changes to Google's rules, add a row for the same rule to your guide's Rule/Setting table. Your row wins.
 

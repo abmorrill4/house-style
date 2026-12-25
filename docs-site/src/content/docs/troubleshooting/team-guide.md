@@ -15,7 +15,7 @@ House Style can't reach the team's guide folder, such as when you're offline. It
 
 Check the folder in **Settings > Style guide**, and that your network, VPN or synced drive is connected. If the message says you can't read it, ask whoever manages the folder for read access.
 
-## "Your team style guide has no rules yet"
+## "Your team's style guide has no rules yet"
 
 The folder you chose is a Flare project with nothing House Style can read in `Content\Resources\StyleGuide`. House Style lints with Google's guide until you add rules. See [Maintain the style guide](/docs/team-style-guide/maintain-the-style-guide/).
 

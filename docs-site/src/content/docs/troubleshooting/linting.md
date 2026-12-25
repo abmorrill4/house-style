@@ -8,7 +8,7 @@ sidebar:
 ## Lint finds nothing
 
 - Check the line at the top of the pane. **No issues match these filters** means a filter is hiding them. Select **Clear Filters**.
-- Select **Ignored Issues** and **Exemptions** at the bottom of the pane to see issues you or your team set aside.
+- To see issues you or your team set aside, select **Ignored Issues** or **Exemptions**. Both are at the bottom of the pane after Lint Topic. After Lint Project, **Ignored Issues** is at the top.
 - After Lint Project, check **Excluded Files** and **Show Skipped Rules** at the top of the pane.
 - Text inside a block quotation or an inline quote isn't checked for wording.
 - With text selected, Lint Topic lints only the paragraphs that contain it.

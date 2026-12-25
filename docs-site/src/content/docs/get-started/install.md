@@ -46,5 +46,8 @@ House Style has no entry in Windows installed apps. Remove it by hand.
 rmdir "C:\Program Files\MadCap Software\MadCap Flare 22\Flare.app\Plugins\FlareAI"
 ```
 
-4. Delete the `%LOCALAPPDATA%\HouseStyle` folder.
+   If the command says the directory is not empty, you have an older install that copied its files there. Delete that `FlareAI` folder in File Explorer instead.
+4. Delete the `%LOCALAPPDATA%\HouseStyle` folder, if you have one.
 5. To remove your settings, your key and your own rule changes too, delete the `%APPDATA%\FlareAI` folder.
+
+One Windows registry entry stays behind. It tells Flare to turn House Style on, and does nothing once the files are gone.
