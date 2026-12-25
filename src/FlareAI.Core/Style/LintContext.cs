@@ -60,6 +60,8 @@ namespace FlareAI.Core.Style
         /// </summary>
         public bool Known { get; set; }
         public List<ContextSpan> Spans = new List<ContextSpan>();
+        /// <summary>Offsets in <see cref="Text"/> where the topic has something the text leaves out (an image, an index keyword).</summary>
+        public List<int> Gaps = new List<int>();
 
         /// <summary>A line whose context isn't known beyond whether it is a heading.</summary>
         public static LintLine Plain(string text, bool heading = false)

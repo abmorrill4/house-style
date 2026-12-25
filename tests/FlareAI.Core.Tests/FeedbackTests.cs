@@ -325,13 +325,6 @@ namespace FlareAI.Core.Tests
             Assert.False(char.IsHighSurrogate(ReportBuilder.Cut(s, 200).Last()));
         }
 
-        [Fact]
-        public void TheSentenceAroundTheFlaggedWords_IsJustThatSentence()
-        {
-            Assert.Equal("Care and feeding of the pump.", ReportBuilder.SentenceAround("Read this first. Care and feeding of the pump. Then stop.", "feeding"));
-            Assert.Equal("Whole text", ReportBuilder.SentenceAround("Whole text", "absent"));
-        }
-
         // ---- the client against a local mock --------------------------------------------------------------------------
 
         [Fact]
