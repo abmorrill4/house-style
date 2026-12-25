@@ -60,10 +60,11 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
 - The API can't change or select text in a Text Editor view, and writing through `IDocument` there goes into the hidden
   XML view. So the plugin refuses Change, Change All and Go To for a file open as text (`IDocumentAdapter.TextView`).
-  Lint Project needs another topic active to start from the Internal Text Editor.
-- **Not yet verified in real Flare:** the Internal Text Editor being a `B3.CodeEditorKit.CodeEditor` in
-  `ContainedEditors` (the class is from the assemblies' metadata), `Editor.Modified` being non-zero only with unsaved
-  changes, and the refusal itself (`tests/e2e/tests/project-unsaved.ps1` checks it for the Text Editor view).
+- Verified on HSFACTORY (2026-12-25, `tests/e2e/tests/project-internal-text.ps1` and `project-unsaved.ps1`): the
+  Internal Text Editor is found in `ContainedEditors`, Lint Project runs while it is active, a floating XML Editor
+  window is read and can be changed, and half-typed XML makes the check use the saved file.
+- `MainRootEditor.Open` on a file that is in the Internal Text Editor opens a second copy of it in the XML Editor,
+  without the unsaved text. So Go To and Change look for that case before they open anything.
 - The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
 
 ## IDocument

@@ -84,6 +84,23 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
+        public void GoToAndChange_DontOpenAFileThatIsInTheInternalTextEditor()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Always utilize the console.</p>"))
+            {
+                var found = CheckWithTypedText(fx, TextView.InternalTextEditor);
+                var opened = fx.Host.Opened.Count;
+
+                fx.Session.GoTo(found[0], true);
+                fx.Session.Select(found[0]);
+                Assert.Equal(AcceptOutcome.NotApplied, fx.Session.Accept());
+
+                Assert.Equal(opened, fx.Host.Opened.Count);
+                Assert.Equal(InternalEditor, fx.Session.Status);
+            }
+        }
+
+        [Fact]
         public void ChangeAll_SkipsTheFileOpenAsText_AndSaysWhy()
         {
             using (var fx = ReviewFixture.Scratch("<p>Always utilize the console.</p>"))

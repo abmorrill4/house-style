@@ -2050,6 +2050,9 @@ namespace FlareAI.Core.Actions
             var path = f.DocumentPath ?? _doc.SourcePath;
             if (open && path != null && (!_project || IsOpenablePath(path)))
             {
+                // Opening a file that is in the Internal Text Editor puts a second, saved-only copy of it beside the writer's.
+                var asText = OpenedDocument == null ? null : OpenedDocument(path);
+                if (asText != null && asText.TextView == TextView.InternalTextEditor) return asText;
                 var opened = _host.OpenDocument(path);
                 if (opened != null && f.DocumentPath == null) return _doc; // keep the adapter whose DOM the findings came from
                 if (opened != null) return opened;
