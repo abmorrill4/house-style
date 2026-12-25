@@ -73,8 +73,7 @@ namespace FlareAI.Flare.UI
         /// <summary>Which provider receives the writer's text, and what it can't do.</summary>
         public static string ProviderNote(ProviderDef def)
         {
-            var to = def.Id == Providers.Custom ? "the server at this address" : def.Name;
-            var note = "When you use AI, House Style sends the text to " + to + " and to no other provider.";
+            var note = def.SendsNote;
             if (!def.TakesPdf) note += " Import Rules can't read PDF files with this choice.";
             return note;
         }

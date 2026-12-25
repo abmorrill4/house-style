@@ -13,7 +13,7 @@ When you use an AI feature, the text being checked and the rules that apply go t
 
 The provider can be Anthropic, OpenAI, Google Gemini, Azure OpenAI, Amazon Bedrock, Mistral, xAI, or a server whose address you enter. A service such as OpenRouter passes your text on to the company that runs the model. A server on your computer keeps it there unless that server sends it on. How your text is stored and used is set by your provider's terms.
 
-Each key is encrypted for your Windows account, sent only to its own provider, and never written to a log.
+Each key is encrypted for your Windows account, sent only to its own provider, and never written to a log. A key stays saved for each provider you have used, so you can switch back. Choosing **No AI** removes them all. If you change the Base URL to another server, you need to enter a key for it.
 
 ## Saved AI reviews
 

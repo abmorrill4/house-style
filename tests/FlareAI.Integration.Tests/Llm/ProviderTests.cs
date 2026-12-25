@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -52,6 +52,75 @@ namespace FlareAI.Integration.Tests.Llm
                 History = new List<LlmTurn> { new LlmTurn("user", "Q"), new LlmTurn("assistant", "A") },
                 Schema = JObject.Parse("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"}},\"required\":[\"a\"],\"additionalProperties\":false}")
             };
+        }
+
+        [Theory]
+        [InlineData("openai")]
+        [InlineData("gemini")]
+        [InlineData("bedrock")]
+        public void ARedirect_IsNotFollowed(string id)
+        {
+            using (var target = new MockLlmServer())
+            using (var server = new MockLlmServer())
+            {
+                server.Enqueue(MockReply.Redirect(target.BaseUrl + "/elsewhere", 307));
+                var ex = Assert.Throws<LlmException>(() => Client(id, server).Complete(Request()));
+                Assert.Contains("redirects", ex.Message);
+                Assert.Empty(target.Received);
+            }
+        }
+
+        [Theory]
+        [InlineData("{\"error\":{\"message\":\"No endpoints found for m\"}}", "No endpoints found for m", LlmFailure.Contract)]
+        [InlineData("{\"error\":{\"message\":\"slow down fake-fake-fake-fake-fake-fake\",\"code\":429}}", "rate limit", LlmFailure.Budget)]
+        public void AnErrorInASuccessfulReply_IsShown(string body, string says, LlmFailure failure)
+        {
+            using (var server = new MockLlmServer())
+            {
+                server.Enqueue(MockReply.Json(body));
+                var ex = Assert.Throws<LlmException>(() => Client("custom", server).Complete(Request()));
+                Assert.Contains(says, ex.Message);
+                Assert.Equal(failure, ex.Failure);
+                Assert.DoesNotContain(Key, ex.Message);
+            }
+        }
+
+        [Fact]
+        public void RetryAfter_IsPassedOn()
+        {
+            using (var server = new MockLlmServer())
+            {
+                var reply = MockReply.Json("{\"error\":{\"message\":\"slow down\"}}", 429);
+                reply.RetryAfter = "30";
+                server.Enqueue(reply);
+                var ex = Assert.Throws<LlmException>(() => Client("openai", server).Complete(Request()));
+                Assert.Contains("Try again in 30 seconds", ex.Message);
+            }
+        }
+
+        [Theory]
+        [InlineData("{\"findings\":[\"x\"]}", "findings[0]")]
+        [InlineData("{\"findings\":\"x\"}", "findings")]
+        [InlineData("{\"findings\":[{\"id\":{}}]}", "findings[0].id")]
+        public void AnswerOfTheWrongShape_IsFound(string json, string where)
+        {
+            var schema = JObject.Parse("{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}}}}}}");
+            Assert.Equal(where, Contracts.WrongShape(JObject.Parse(json), schema));
+            Assert.Null(Contracts.WrongShape(JObject.Parse("{\"findings\":[{\"id\":\"a\"}]}"), schema));
+        }
+
+        [Fact]
+        public void SavedReviews_AreKeptPerServer()
+        {
+            var def = Providers.Get("custom");
+            var a = new OpenAiClient(def, "https://one.example.com/v1", Key, "m", 30).Wire(Request());
+            var b = new OpenAiClient(def, "https://two.example.com/v1", Key, "m", 30).Wire(Request());
+            Assert.NotEqual(RequestKey.Of(a), RequestKey.Of(b));
+            var s = new PluginSettings();
+            s.SelectProvider("custom");
+            s.BaseUrl = "https://one.example.com/v1";
+            s.Model = "m";
+            Assert.Equal(RequestKey.Of(a), RequestKey.Of(LlmClientFactory.Wire(s, Request())));
         }
 
         [Fact]

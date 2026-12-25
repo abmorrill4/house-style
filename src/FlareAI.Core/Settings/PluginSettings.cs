@@ -197,6 +197,34 @@ namespace FlareAI.Core.Settings
             ProviderId = Provider == LlmProvider.Compatible ? id : null;
         }
 
+        /// <summary>
+        /// A stored key belongs to the server it was entered for. The key, when this address still names that server;
+        /// null otherwise, so it is never sent to another one.
+        /// </summary>
+        public string KeyFor(string address) { return SameServer(address) ? ResolveApiKey() : null; }
+
+        /// <summary>Sets the address, dropping the stored key when it names another server.</summary>
+        public void SetAddress(string address)
+        {
+            if (!SameServer(address)) ProtectedApiKey = null;
+            BaseUrl = address;
+        }
+
+        /// <summary>Whether this address names the server the stored key was entered for.</summary>
+        public bool SameServer(string address)
+        {
+            var stored = Server(BaseUrl);
+            return stored == null || stored == Server(address);
+        }
+
+        /// <summary>The host and port an address names (a blank one is the provider's own); null when there is none.</summary>
+        private string Server(string address)
+        {
+            var def = FlareAI.Core.Llm.Providers.Find(CurrentProvider);
+            var text = !string.IsNullOrWhiteSpace(address) ? address : def == null ? null : def.BaseUrl;
+            return FlareAI.Core.Llm.Providers.Server(text);
+        }
+
         /// <summary>Removes every provider's stored key.</summary>
         public void ClearKeys()
         {

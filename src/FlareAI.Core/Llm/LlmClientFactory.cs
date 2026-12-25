@@ -40,11 +40,12 @@ namespace FlareAI.Core.Llm
             var def = s != null && s.Provider == LlmProvider.Compatible ? Providers.Find(s.ProviderId) : null;
             if (def == null) return "anthropic\n" + AnthropicClient.BuildBody(null, request);
             var model = s.ModelFor(Routing.Standard);
+            var route = def.Route(s.BaseUrl);
             switch (def.Api)
             {
-                case "gemini": return def.Id + "\n" + GeminiClient.WireBody(def, model, request);
-                case "anthropic": return def.Id + "\n" + AnthropicClient.BuildBody(model, request);
-                default: return def.Id + "\n" + OpenAiClient.BuildBody(def, model, request);
+                case "gemini": return route + "\n" + GeminiClient.WireBody(def, model, request);
+                case "anthropic": return route + "\n" + AnthropicClient.BuildBody(model, request);
+                default: return route + "\n" + OpenAiClient.BuildBody(def, model, request);
             }
         }
 

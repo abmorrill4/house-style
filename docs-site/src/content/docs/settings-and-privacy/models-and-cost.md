@@ -43,7 +43,7 @@ Leave the models on **Default** unless your style guide owner says otherwise. So
 
 An AI review costs a few cents per topic, more for long topics. **Lint Topic** and **Lint Again** reuse the saved review of each section you haven't changed, at no cost. Editing text reviews its section again, and a short topic is reviewed whole. Editing the topic title reviews the whole topic again. **Review Again with AI** pays for a new review. Your style guide is kept ready between requests, so AI reviews you run close together cost less. This works the same with your own key and through a gateway.
 
-The footer of the issues pane shows the estimated cost of this session's AI calls, from each provider's list prices. When House Style doesn't know a model's price, as with Azure OpenAI, Amazon Bedrock, custom servers and models you type in, it shows the number of tokens used instead. Check your provider's bill for what you pay.
+The footer of the House Style Issues pane shows the estimated cost of this session's AI calls, from each provider's list prices. When House Style doesn't know a model's price, as with Azure OpenAI, Amazon Bedrock, custom servers and models you type in, it shows the number of tokens used instead. Check your provider's bill for what you pay.
 
 **Diagnostics…** in **House Style > Settings > Advanced** shows the models in use and, for this session, the AI calls and estimated cost per task.
 

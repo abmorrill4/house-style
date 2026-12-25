@@ -93,6 +93,12 @@ namespace FlareAI.Flare.UI
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _settings.BaseUrl });
             _urlHint = ai.Status(2);
+            _baseUrl.Leave += (s, e) =>   // show what will be used, and whether it needs its own key
+            {
+                string url, err;
+                if (_baseUrl.Text.Trim().Length > 0 && CleanUrl(_shownProvider, _baseUrl.Text.Trim(), out url, out err)) _baseUrl.Text = url;
+                RefreshKeyStatus();
+            };
 
             _keyBlock = ai.Begin();
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
@@ -410,6 +416,8 @@ namespace FlareAI.Flare.UI
             if (!CleanUrl(_shownProvider, typed, out url, out err)) { ShowTestResult(false, err); return; }
             _baseUrl.Text = url;   // show what will be used
             var key = KeyForLoading();
+            var def = Providers.Find(_shownProvider);
+            if (string.IsNullOrEmpty(key) && NeedsNewKey(url) && (def == null || !def.KeyOptional)) { ShowTestResult(false, NewAddressMessage()); return; }
             var probe = _draft.Clone();
             probe.BaseUrl = url;
             if (!Gateway) KeepModels(probe);
@@ -451,8 +459,28 @@ namespace FlareAI.Flare.UI
         private string KeyForLoading()
         {
             var typed = _key.Text.Trim();
-            return typed.Length > 0 ? typed : _draft.ResolveApiKey();
+            if (typed.Length > 0) return typed;
+            string url, err;
+            return CleanUrl(_shownProvider, _baseUrl.Text.Trim(), out url, out err) ? Stored().KeyFor(url) : null;
         }
+
+        /// <summary>The shown provider as it was saved, without a key the writer has removed here.</summary>
+        private PluginSettings Stored()
+        {
+            var s = _settings.Clone();
+            s.SelectProvider(_shownProvider);
+            if (_removedKeys.Contains(s.CurrentProvider)) s.SetApiKey(null);
+            return s;
+        }
+
+        /// <summary>A key is stored, but for another server than the one at this address.</summary>
+        private bool NeedsNewKey(string address)
+        {
+            var stored = Stored();
+            return stored.HasStoredKey && !stored.SameServer(address);
+        }
+
+        private string NewAddressMessage() { return "Enter your " + (Gateway ? "gateway key" : "API key") + " for the new address."; }
 
         /// <summary>Only Anthropic's list comes from the key.</summary>
         private bool Lists { get { return AiChoices.UsesModelPickers(Choice) && _shownProvider == Providers.Anthropic; } }
@@ -577,7 +605,10 @@ namespace FlareAI.Flare.UI
         private void RefreshKeyStatus()
         {
             var def = Providers.Find(_shownProvider);
-            if (_draft.HasStoredKey) _keyStatus.Text = "A key is stored (protected). Leave the box blank to keep it.";
+            string url, err;
+            if (CleanUrl(_shownProvider, _baseUrl.Text.Trim(), out url, out err) && NeedsNewKey(url))
+                _keyStatus.Text = def != null && def.KeyOptional ? "Enter a key for the new address, or leave the box blank if your server doesn't need one." : NewAddressMessage();
+            else if (_draft.HasStoredKey) _keyStatus.Text = "A key is stored (protected). Leave the box blank to keep it.";
             else if (def != null && def.KeyOptional) _keyStatus.Text = "No key yet. Leave the box blank if your server doesn't need one.";
             else _keyStatus.Text = "No key yet.";
             _clearKey.Enabled = _draft.HasStoredKey;
@@ -607,12 +638,17 @@ namespace FlareAI.Flare.UI
                     Notify.Warn(this, "Enter a standard model name.", "Settings");
                     _tabs.SelectedIndex = 0; _model.Focus(); return;
                 }
+                if (_key.Text.Trim().Length == 0 && NeedsNewKey(cleanUrl) && (def == null || !def.KeyOptional))
+                {
+                    Notify.Warn(this, NewAddressMessage(), "Settings");
+                    _tabs.SelectedIndex = 0; _key.Focus(); return;
+                }
             }
             foreach (var id in _removedKeys) { _settings.SelectProvider(id); _settings.SetApiKey(null); }
             AiChoices.Apply(_settings, choice, _shownProvider);   // No AI also removes the stored keys
             if (choice != AiChoice.None)
             {
-                _settings.BaseUrl = cleanUrl;
+                _settings.SetAddress(cleanUrl);
                 if (choice == AiChoice.OwnKey)   // the gateway's models are fixed
                 {
                     KeepModels(_settings);

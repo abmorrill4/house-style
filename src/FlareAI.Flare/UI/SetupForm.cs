@@ -96,6 +96,7 @@ namespace FlareAI.Flare.UI
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _answers.BaseUrl ?? "" });
             _urlHint = ai.Status(2);
+            _baseUrl.Leave += (s, e) => ShowAddress();
             _keyBlock = ai.Begin();
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
             _keyLabel = (Label)_key.Tag;
@@ -396,12 +397,34 @@ namespace FlareAI.Flare.UI
             _urlHint.Text = choice == AiChoice.Gateway ? "The address your admin gave you, e.g. https://gateway.example.com" : ModelCombo.UrlHint(def);
             _providerNote.Text = own && def != null ? ModelCombo.ProviderNote(def) : "";
             _modelNote.Text = own && def != null ? (def.ModelHint ?? "Leave a model as it is to use House Style's choice for this provider.") : "";
-            _keyStatus.Text = _draft != null && _draft.HasStoredKey ? "A key is stored. Leave the box blank to keep it."
-                            : def != null && def.KeyOptional ? "Leave the box blank if your server doesn't need a key." : "";
+            RefreshKeyStatus();
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: the key is stored encrypted and never shown back.");
             _testResult.Text = ""; _aiError.Text = "";
             _aiLayout.Reflow();
             FitToStep();
+        }
+
+        /// <summary>Puts the address as it will be used in the box, and says whether it needs its own key.</summary>
+        private void ShowAddress()
+        {
+            var typed = _baseUrl.Text.Trim();
+            var def = Providers.Find(_shownProvider);
+            string url = null, err;
+            if (typed.Length > 0 && _shownProvider == Providers.Gateway) LlmErrors.TryNormalizeBaseUrl(typed, out url, out err);
+            else if (typed.Length > 0 && def != null && def.EditableUrl) LlmErrors.TryNormalizeApiUrl(typed, def.DefaultPath, out url, out err);
+            if (url != null) _baseUrl.Text = url;
+            RefreshKeyStatus();
+        }
+
+        private void RefreshKeyStatus()
+        {
+            var def = Providers.Find(_shownProvider);
+            var optional = def != null && def.KeyOptional;
+            var keyName = _shownProvider == Providers.Gateway ? "gateway key" : "API key";
+            if (_draft != null && _draft.HasStoredKey && !_draft.SameServer(_baseUrl.Text))
+                _keyStatus.Text = optional ? "Enter a key for the new address, or leave the box blank if your server doesn't need one." : "Enter your " + keyName + " for the new address.";
+            else if (_draft != null && _draft.HasStoredKey) _keyStatus.Text = "A key is stored. Leave the box blank to keep it.";
+            else _keyStatus.Text = optional ? "Leave the box blank if your server doesn't need a key." : "";
         }
 
         /// <summary>Fills the step with a provider's own stored address, models and key status.</summary>
@@ -432,7 +455,8 @@ namespace FlareAI.Flare.UI
             if (choice == AiChoice.Gateway)
             {
                 if (!LlmErrors.TryNormalizeBaseUrl(_baseUrl.Text, out url, out err)) { ShowTestResult(false, err); return; }
-                _baseUrl.Text = probe.BaseUrl = url;   // show what will be used
+                _baseUrl.Text = url;   // show what will be used
+                probe.SetAddress(url);
             }
             else
             {
@@ -440,13 +464,19 @@ namespace FlareAI.Flare.UI
                 {
                     var typed = _baseUrl.Text.Trim().Length > 0 ? _baseUrl.Text : def.BaseUrl;
                     if (!LlmErrors.TryNormalizeApiUrl(typed, def.DefaultPath, out url, out err)) { ShowTestResult(false, err); return; }
-                    _baseUrl.Text = probe.BaseUrl = url;
+                    _baseUrl.Text = url;
+                    probe.SetAddress(url);
                 }
                 probe.Model = _answers.Model.Length > 0 ? _answers.Model : probe.Provider == LlmProvider.AnthropicDirect ? PluginSettings.DefaultModel : null;
                 probe.FastModel = _answers.FastModel.Length > 0 ? _answers.FastModel : null;
                 probe.DeepModel = _answers.DeepModel.Length > 0 ? _answers.DeepModel : null;
             }
             var key = _answers.Key.Length > 0 ? _answers.Key : probe.ResolveApiKey();
+            if (string.IsNullOrEmpty(key) && _draft.HasStoredKey && !probe.HasStoredKey && (def == null || !def.KeyOptional))
+            {
+                ShowTestResult(false, "Enter your " + (choice == AiChoice.Gateway ? "gateway key" : "API key") + " for the new address.");
+                return;
+            }
             var seq = ++_testSeq;
             _test.Enabled = false;
             _testResult.ForeColor = SystemColors.GrayText;

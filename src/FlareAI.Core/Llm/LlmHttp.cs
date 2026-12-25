@@ -50,7 +50,7 @@ namespace FlareAI.Core.Llm
                 var r = wex.Response as HttpWebResponse;
                 if (r == null) throw LlmErrors.FromNetwork(wex, gateway, baseUrl, who);
                 var text = ReadAll(r);
-                throw LlmErrors.FromHttp((int)r.StatusCode, Detail(text), gateway, key, who);
+                throw LlmErrors.FromHttp((int)r.StatusCode, Detail(text), gateway, key, who, r.Headers["Retry-After"]);
             }
         }
 

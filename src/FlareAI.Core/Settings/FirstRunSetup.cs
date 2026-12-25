@@ -74,10 +74,12 @@ namespace FlareAI.Core.Settings
             var def = Ai == AiChoice.OwnKey ? Providers.Find(id) : null;
             var probe = (current ?? new PluginSettings()).Clone();
             probe.SelectProvider(id);
+            var hadKey = !string.IsNullOrEmpty(probe.ResolveApiKey());
             if (Ai == AiChoice.Gateway)
             {
                 string url, err;
                 if (!LlmErrors.TryNormalizeBaseUrl(BaseUrl, out url, out err)) return err;
+                probe.SetAddress(url);
             }
             else if (def != null)
             {
@@ -85,13 +87,18 @@ namespace FlareAI.Core.Settings
                 {
                     string url, err;
                     if (!LlmErrors.TryNormalizeApiUrl(string.IsNullOrWhiteSpace(BaseUrl) ? def.BaseUrl : BaseUrl, def.DefaultPath, out url, out err)) return err;
+                    probe.SetAddress(url);
                 }
                 var standard = Model != null ? Model.Trim() : probe.Model;
                 if (string.IsNullOrEmpty(standard) && string.IsNullOrEmpty(def.DefaultModel(Routing.Standard))) return "Enter a standard model name.";
             }
             var typed = (Key ?? "").Trim();
             if (typed.Length == 0 && (def == null || !def.KeyOptional) && string.IsNullOrEmpty(probe.ResolveApiKey()))
-                return "Enter your " + (Ai == AiChoice.Gateway ? "gateway key" : "API key") + ", or choose Skip this step to add it later in Settings.";
+            {
+                var keyName = Ai == AiChoice.Gateway ? "gateway key" : "API key";
+                return hadKey ? "Enter your " + keyName + " for the new address."
+                              : "Enter your " + keyName + ", or choose Skip this step to add it later in Settings.";
+            }
             if (typed.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0) return "The key contains spaces or line breaks. Paste it again in full.";
             return null;
         }
@@ -150,12 +157,17 @@ namespace FlareAI.Core.Settings
                 {
                     string url, err;
                     LlmErrors.TryNormalizeBaseUrl(BaseUrl, out url, out err);
-                    s.BaseUrl = url;
+                    s.SetAddress(url);
                 }
                 else if (Ai == AiChoice.OwnKey)
                 {
                     var def = Providers.Find(s.CurrentProvider);
-                    if (def != null && def.EditableUrl) s.BaseUrl = string.IsNullOrWhiteSpace(BaseUrl) ? def.BaseUrl : BaseUrl.Trim();
+                    if (def != null && def.EditableUrl)
+                    {
+                        string url, err;
+                        LlmErrors.TryNormalizeApiUrl(string.IsNullOrWhiteSpace(BaseUrl) ? def.BaseUrl : BaseUrl, def.DefaultPath, out url, out err);
+                        s.SetAddress(url);
+                    }
                     var anthropic = s.Provider == LlmProvider.AnthropicDirect;
                     if (Model != null) s.Model = Model.Trim().Length > 0 ? Model.Trim() : anthropic ? PluginSettings.DefaultModel : null;
                     if (FastModel != null) s.FastModel = FastModel.Trim().Length > 0 ? FastModel.Trim() : null;

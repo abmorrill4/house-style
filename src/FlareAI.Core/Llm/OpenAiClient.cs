@@ -80,7 +80,7 @@ namespace FlareAI.Core.Llm
             return parts;
         }
 
-        public string Wire(LlmRequest request) { return _def.Id + "\n" + BuildBody(_def, _model, request); }
+        public string Wire(LlmRequest request) { return _def.Route(_baseUrl) + "\n" + BuildBody(_def, _model, request); }
 
         public LlmResponse Complete(LlmRequest request)
         {
@@ -90,7 +90,7 @@ namespace FlareAI.Core.Llm
                 if (string.IsNullOrEmpty(_key)) return;
                 if (_def.Auth == "api-key") http.Headers["api-key"] = _key;
                 else http.Headers["Authorization"] = "Bearer " + _key;
-            }, Parse);
+            }, json => { LlmErrors.ThrowIfErrorReply(json, false, _key, _def.Name); return Parse(json); });
             result.Provider = _def.Id;
             return AnthropicClient.Check(result, request);
         }

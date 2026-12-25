@@ -26,6 +26,7 @@ namespace FlareAI.Core.Llm
         private readonly int _timeoutMs;
         private readonly string _route = Providers.Anthropic;
         private readonly string _who;
+        private readonly string _wireRoute = Providers.Anthropic;
 
         /// <summary>The same Messages API served by another provider (Amazon Bedrock).</summary>
         public AnthropicClient(string baseUrl, string apiKey, string model, int timeoutSeconds, ProviderDef provider)
@@ -33,6 +34,7 @@ namespace FlareAI.Core.Llm
         {
             _route = provider.Id;
             _who = provider.Name;
+            _wireRoute = provider.Route(baseUrl);
         }
 
         public AnthropicClient(string baseUrl, string apiKey, string model, int timeoutSeconds)
@@ -143,7 +145,7 @@ namespace FlareAI.Core.Llm
             return parts;
         }
 
-        public string Wire(LlmRequest request) { return _route + "\n" + BuildBody(_model, request); }
+        public string Wire(LlmRequest request) { return _wireRoute + "\n" + BuildBody(_model, request); }
 
         public LlmResponse Complete(LlmRequest request)
         {
@@ -183,7 +185,7 @@ namespace FlareAI.Core.Llm
                 var text = ReadAll(r);
                 var detail = text;
                 try { detail = JObject.Parse(text)["error"]["message"].ToString(); } catch (Exception) { }
-                throw LlmErrors.FromHttp((int)r.StatusCode, detail, false, _apiKey, _who);
+                throw LlmErrors.FromHttp((int)r.StatusCode, detail, false, _apiKey, _who, r.Headers["Retry-After"]);
             }
             if (_route != Providers.Anthropic) resp.Provider = _route;
             return Check(resp, request);

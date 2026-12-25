@@ -80,7 +80,8 @@ namespace FlareAI.Core.Llm
         {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
             var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, _timeoutMs, _baseUrl, _virtualKey, true, null,
-                                      http => http.Headers["x-bf-vk"] = _virtualKey, Parse);
+                                      http => http.Headers["x-bf-vk"] = _virtualKey,
+                                      json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); });
             return AnthropicClient.Check(result, request);
         }
 

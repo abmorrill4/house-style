@@ -52,6 +52,21 @@ namespace FlareAI.Core.Llm
 
         public override string ToString() { return Name; }
 
+        /// <summary>Where the writer's text goes, as Settings and setup say it.</summary>
+        public string SendsNote
+        {
+            get { return "When you use AI, House Style sends your text to " + (Id == Providers.Custom ? "the server at this address" : Name) + "."; }
+        }
+
+        /// <summary>
+        /// The first line of a request's wire form. Where the address can be typed it names the server too, so two servers
+        /// never share saved reviews.
+        /// </summary>
+        public string Route(string baseUrl)
+        {
+            return EditableUrl ? Id + " " + Providers.Server(string.IsNullOrWhiteSpace(baseUrl) ? BaseUrl : baseUrl) : Id;
+        }
+
         public bool TakesPdf { get { return !string.IsNullOrEmpty(Pdf) && Pdf != "none"; } }
 
         /// <summary>The model the plugin uses for a tier when the writer left it blank, or null when there is none.</summary>
@@ -85,6 +100,16 @@ namespace FlareAI.Core.Llm
                     return _all;
                 }
             }
+        }
+
+        /// <summary>The host and port an address names, in lower case; null when it is blank.</summary>
+        public static string Server(string address)
+        {
+            var s = (address ?? "").Trim();
+            if (s.Length == 0) return null;
+            Uri uri;
+            if (!Uri.TryCreate(s.IndexOf("://", StringComparison.Ordinal) < 0 ? "https://" + s : s, UriKind.Absolute, out uri)) return s.ToLowerInvariant();
+            return uri.Authority.ToLowerInvariant();
         }
 
         /// <summary>The provider with this id, or null.</summary>
