@@ -50,7 +50,7 @@ namespace FlareAI.Flare
             _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
             _lintTopic = lintTopic; _rewrite = rewrite; _ask = ask; _lintProject = lintProject;
             FindingsPanel.Changed += panel => { var d = DocFor(panel.TopicPath); if (d != null) UpdateMarkers(d); };
-            try { Directory.CreateDirectory(MarkerDir); foreach (var f in Directory.GetFiles(MarkerDir, "*.css")) File.Delete(f); } catch (Exception) { }
+            RemoveLeftoverStylesheets(MarkerDir, ThisProcess, IsRunning);
         }
 
         /// <summary>Hooks every open document (call on activation and whenever the active document changes).</summary>
@@ -273,7 +273,7 @@ namespace FlareAI.Flare
                 state.Css = null;
                 if (css != null)
                 {
-                    state.Css = Path.Combine(MarkerDir, "m" + doc.GetHashCode().ToString("x") + "-" + (++state.Version) + ".css");
+                    state.Css = Path.Combine(MarkerDir, StylesheetName(ThisProcess, doc.GetHashCode().ToString("x"), ++state.Version));
                     WriteStylesheet(state.Css, css);
                     doc.ApplyStylesheet(state.Css);
                 }
@@ -281,6 +281,40 @@ namespace FlareAI.Flare
                 if (css != null || previous != null) doc.UpdateView();
             }
             catch (Exception ex) { Diagnostics.Log("markers", ex); ErrorReporter.Background(_owner(), "House Style couldn't mark the paragraphs that have issues.", ex); }
+        }
+
+        private static readonly int ThisProcess = System.Diagnostics.Process.GetCurrentProcess().Id;
+
+        internal static string StylesheetName(int process, string document, int version) { return "p" + process + "-m" + document + "-" + version + ".css"; }
+
+        internal static bool IsRunning(int process)
+        {
+            try { using (var p = System.Diagnostics.Process.GetProcessById(process)) return true; }
+            catch (ArgumentException) { return false; }
+            catch (Exception) { return true; }   // it can't be told: keep the file
+        }
+
+        /// <summary>
+        /// Removes what earlier sessions left, and nothing another Flare window is using: a file is named for the process that
+        /// wrote it and goes when that process has ended (or has this one's number, which has written none yet). A file from a
+        /// version that didn't name the process goes once it is a day old.
+        /// </summary>
+        internal static void RemoveLeftoverStylesheets(string dir, int ownProcess, Func<int, bool> running)
+        {
+            string[] files;
+            try { files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.css") : new string[0]; } catch (Exception) { return; }
+            foreach (var file in files)
+                try
+                {
+                    var name = Path.GetFileName(file);
+                    var dash = name.IndexOf('-');
+                    int process;
+                    var leftover = name.StartsWith("p", StringComparison.Ordinal) && dash > 1 && int.TryParse(name.Substring(1, dash - 1), out process)
+                        ? process == ownProcess || !running(process)
+                        : File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-1);
+                    if (leftover) File.Delete(file);
+                }
+                catch (Exception) { }
         }
 
         /// <summary>

@@ -1,2 +1,3 @@
 Kind: Fixed
-- Paragraph markers keep showing after Windows clears your temporary files while Flare is open.
+- Paragraph markers come back after your temporary files are cleared while Flare is open.
+- Opening a second Flare window no longer removes the paragraph markers in the first.
