@@ -48,6 +48,31 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
+### What an open editor holds, saved or not (#524, verified Flare 2026 on HSFACTORY)
+- In the XML Editor view, `IDocument.GetXmlDocument()` holds the unsaved changes, for the active tab and the others.
+- In the **Text Editor view, `IDocument` is stale.** `GetXmlDocument()`, `GetDocumentXml()` and `GetDocumentText()` keep
+  what the XML view had before the writer switched. `CurrentEditorView` says `Text`. The text is in the editor's
+  `SplitViewEditor` (a `B3.CodeEditorKit.CodeEditor`), and `IsSplitViewEditorActive` is true.
+- A file opened with **Open with > Internal Text Editor** is a `CodeEditor` of its own. `GetDocuments()` doesn't list it
+  and `GetActiveDocument()` is null while it is active.
+- `Editor.SaveToMemory(url)` returns what a save would write, for all of these. It writes nothing to disk and the tab
+  stays marked unsaved. `MainRootEditor.ContainedEditors` lists every open editor, floating windows included.
+- So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
+- The API can't change or select text in a Text Editor view, and writing through `IDocument` there goes into the hidden
+  XML view. So the plugin refuses Change, Change All and Go To for a file open as text (`IDocumentAdapter.TextView`).
+- A block insert through `IDocument` while the Text Editor view holds unsaved typing replaces that typing. Every command
+  that changes the topic therefore refuses before its AI call (`Plugin.TopicToChange`, `TextViews.RequireWritable`), and
+  `FlareDocumentAdapter`'s writers refuse too. Lint Topic and questions read the editor's copy (`ActionRunner.PickBlocks`)
+  (`tests/e2e/tests/ai-text-view-refused.ps1`).
+- Verified on HSFACTORY (2026-12-25, `tests/e2e/tests/project-internal-text.ps1` and `project-unsaved.ps1`): the
+  Internal Text Editor is found in `ContainedEditors`, Lint Project runs while it is active, a floating XML Editor
+  window is read and can be changed, and half-typed XML makes the check use the saved file.
+- `MainRootEditor.Open` on a file that is in the Internal Text Editor opens a second copy of it in the XML Editor,
+  without the unsaved text. So Go To and Change look for that case before they open anything.
+- Seen on HSFACTORY (2026-12-25): a block inserted through `IDocument` while the Text Editor held unsaved typing
+  replaced that typing. A block write to a file open as text loses the writer's work, so refuse it too.
+- The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
+
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`
 Methods:

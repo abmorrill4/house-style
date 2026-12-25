@@ -94,7 +94,7 @@ namespace FlareAI.Flare.Tests
                     var item = list.Items.Cast<ListViewItem>().First(structure);
                     item.Selected = true;
                     var ignore = (Button)typeof(FindingsPanel).GetField("_ignore", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(panel);
-                    Assert.True(ignore.Enabled);
+                    Pump(() => ignore.Enabled, 15000);   // the pane acts on a selection after the message loop turns, and keeps buttons off while busy
                 }
             });
         }
@@ -222,6 +222,7 @@ namespace FlareAI.Flare.Tests
                     case "GetSourceUrl": result = "Content/Topic.htm"; break;
                     case "GetXmlDocument": result = _xml; break;
                     case "get_Selection": result = null; break;
+                    case "get_CurrentEditorView": result = default(EditorView); break;   // not the Text Editor view
                     case "LookupVariableValue": result = null; break;
                     default:
                         if (call.MethodName.StartsWith("add_", StringComparison.Ordinal) || call.MethodName.StartsWith("remove_", StringComparison.Ordinal)) { result = null; break; }

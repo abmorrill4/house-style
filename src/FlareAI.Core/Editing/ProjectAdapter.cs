@@ -76,6 +76,7 @@ namespace FlareAI.Core.Editing
         /// <summary>The project's .flprj file.</summary>
         public string SourcePath { get; private set; }
         public bool IsEditableTopic { get { return false; } }
+        public TextView TextView { get { return TextView.None; } }
         public XmlDocument Document { get { return _empty; } }
         public string SelectionText { get { return ""; } }
         public IList<XmlNode> SelectionNodes { get { return new List<XmlNode>(); } }

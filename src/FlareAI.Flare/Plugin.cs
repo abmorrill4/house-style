@@ -76,6 +76,7 @@ namespace FlareAI.Flare
                 CreateRibbon();
                 CreateToolStrip();
                 _stopped = false;
+                FlareDocumentAdapter.MainWindow = () => OwnerForm;
                 try { Editors.DocumentSwitched += OnDocumentSwitched; } catch (Exception ex) { Diagnostics.Log("subscribe", ex); }
                 try { _host.GetCompilerContext().CompileComplete += OnCompileComplete; } catch (Exception ex) { Diagnostics.Log("subscribe compile", ex); }
                 _editor = new EditorIntegration(() => Editors, ActiveAdapter, LintRunner, () => _nav.GetParentForm(), WithSetup(OnLintTopic), WithSetup(OnRewrite), WithSetup(OnAsk), WithSetup(OnLintProject), RawPreset, WithSetup(OnAddRuleFromSelection));
@@ -617,12 +618,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
-                {
-                    Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
-                    return;
-                }
+                var adapter = TopicToChange(title);
+                if (adapter == null) return;
                 var runner = NewRunner(adapter, true, false);
                 if (runner == null) return;
                 runner.LogChecks = "rules+ai";
@@ -641,8 +638,8 @@ namespace FlareAI.Flare
         private void OnIntroduction()
         {
             if (!AiReady(Commands.Introduction.Label)) return;
-            var adapter = ActiveAdapter();
-            if (adapter == null || !adapter.IsEditableTopic) { Notify.Info(Owner, "Open a topic in the XML Editor first.", Commands.Introduction.Label); return; }
+            var adapter = TopicToChange(Commands.Introduction.Label);
+            if (adapter == null) return;
             string refusal;
             var anchor = DraftAnchor.ForIntroduction(adapter, out refusal);
             if (anchor == null) { Notify.Info(Owner, refusal, Commands.Introduction.Label); return; }
@@ -654,12 +651,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
-                {
-                    Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
-                    return;
-                }
+                var adapter = TopicToChange(title);
+                if (adapter == null) return;
                 string refusal;
                 if (anchor == null) anchor = DraftAnchor.For(adapter, out refusal);
                 else refusal = null;
@@ -728,7 +721,7 @@ namespace FlareAI.Flare
                     files = FolderScope.Filter(files, content, picked);
                     name = name + " - " + FolderScope.Describe(picked);
                 }
-                var panel = FindingsPanel.ForProject(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, files, name);
+                var panel = FindingsPanel.ForProject(runner, adapter, () => NewRunner(adapter, true, true), OpenForPane, files, name);
                 panel.FindOpen = FindOpenAdapter;
                 PanelHost.Show(panel, _nav.GetParentForm());
             }
@@ -896,8 +889,8 @@ namespace FlareAI.Flare
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic) { Notify.Info(Owner, "Open a topic in the XML Editor first.", Commands.TopicMetadata.Label); return; }
+                var adapter = TopicToChange(Commands.TopicMetadata.Label);
+                if (adapter == null) return;
                 var runner = NewRunner(adapter);
                 if (runner == null) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
@@ -1163,16 +1156,39 @@ namespace FlareAI.Flare
             }
         }
 
+        /// <summary>
+        /// The open topic a command is about to change, or null after saying why not. Every command that changes the topic
+        /// starts here, so it is refused for a file open as text before any AI call.
+        /// </summary>
+        private FlareDocumentAdapter TopicToChange(string title)
+        {
+            var path = ActiveEditorPath();
+            var adapter = ActiveAdapter();
+            // A file in the Internal Text Editor has no adapter of Flare's, only the stand-in that says so.
+            var open = (IDocumentAdapter)adapter ?? (path == null ? null : TextEditorOnly(path));
+            if (open != null && open.TextView != TextView.None)
+            {
+                Notify.Info(Owner, TextViews.Refusal(open.TextView), title);
+                return null;
+            }
+            if (adapter != null && adapter.IsEditableTopic) return adapter;
+            Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
+            return null;
+        }
+
         private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null, bool fresh = false)
         {
             try
             {
-                var adapter = ActiveAdapter();
-                if (adapter == null || !adapter.IsEditableTopic)
+                // Lint and questions only read, so they run on a file open as text. Everything else changes the topic.
+                var reads = kind == ActionKind.CheckStyle || kind == ActionKind.Question;
+                var adapter = reads ? ActiveAdapter() : TopicToChange(title);
+                if (reads && (adapter == null || !adapter.IsEditableTopic))
                 {
                     Notify.Info(Owner, "Open a topic in the XML Editor first.", title);
                     return;
                 }
+                if (adapter == null) return;
                 var runner = NewRunner(adapter, true, kind == ActionKind.CheckStyle);
                 if (runner == null) return;
                 if (preset != null) instruction = runner.PresetInstruction(preset);
@@ -1234,9 +1250,12 @@ namespace FlareAI.Flare
             return new ActionRunner(llm, PromptBuilder.For(style, project), settings.MaxTokens, style, project, RoutingFor(settings))
             {
                 Parallelism = settings.Parallelism > 0 ? settings.Parallelism : 6,
-                VariableValue = adapter.VariableValue
+                VariableValue = adapter.VariableValue,
+                OpenTopics = OpenTopics()
             };
         }
+
+        private FlareOpenTopics OpenTopics() { return new FlareOpenTopics(() => OwnerForm); }
 
         private static Routing RoutingFor(PluginSettings settings)
         {
@@ -1283,7 +1302,7 @@ namespace FlareAI.Flare
 
         private void ShowFindings(FlareDocumentAdapter adapter, ActionRunner runner, bool aiOnStart, bool rulesOnly, bool front = true, bool fresh = false)
         {
-            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenAdapter, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly, FreshReview = fresh }, _nav.GetParentForm(), front);
+            PanelHost.Show(new FindingsPanel(runner, adapter, () => NewRunner(adapter, true, true), OpenForPane, Reviews, aiOnStart) { FindOpen = FindOpenAdapter, OpenSettings = OnSettings, RulesOnly = rulesOnly, FreshReview = fresh }, _nav.GetParentForm(), front);
         }
 
         /// <summary>
@@ -1321,7 +1340,7 @@ namespace FlareAI.Flare
             var style = StyleService(settings);
             if (style == null) return null;
             var project = settings.UseProjectLayer ? adapter.SourcePath : null;
-            return new ActionRunner(null, PromptBuilder.For(style, project), 0, style, project, RoutingFor(settings)) { VariableValue = adapter.VariableValue };
+            return new ActionRunner(null, PromptBuilder.For(style, project), 0, style, project, RoutingFor(settings)) { VariableValue = adapter.VariableValue, OpenTopics = OpenTopics() };
         }
 
         private void OnDocumentSwitched(object sender, EventArgs e)
@@ -1436,6 +1455,20 @@ namespace FlareAI.Flare
             }
         }
 
+        /// <summary><see cref="OpenAdapter"/> for the issues pane, which also needs to know a file is open only as text.</summary>
+        private IDocumentAdapter OpenForPane(string path) { return OpenAdapter(path) ?? TextEditorOnly(path); }
+
+        /// <summary>A stand-in for a file with no document because it is in the Internal Text Editor, else null.</summary>
+        private IDocumentAdapter TextEditorOnly(string path)
+        {
+            try
+            {
+                var view = FlareOpenTopics.ViewOf(OwnerForm, Path.GetFullPath(path));
+                return view == TextView.None ? null : new TextEditorDocument(path, view);
+            }
+            catch (Exception ex) { Diagnostics.Log("editor view of " + path, ex); return null; }
+        }
+
         /// <summary>The document at <paramref name="path"/> if it is open in Flare (a fresh adapter: its current DOM), else null. Never opens or activates it.</summary>
         private IDocumentAdapter FindOpenAdapter(string path)
         {
@@ -1445,7 +1478,7 @@ namespace FlareAI.Flare
                 if (open != null) return new FlareDocumentAdapter(open);
             }
             catch (Exception ex) { Diagnostics.Log("find open " + path, ex); }
-            return null;
+            return TextEditorOnly(path);
         }
 
         private FlareDocumentAdapter ActiveAdapter()
