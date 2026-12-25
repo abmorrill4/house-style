@@ -129,6 +129,35 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
+        public void AWrongForm_DoesNotFlagAnotherRowsCorrectTerm()
+        {
+            var r = Csv("Term,Ledger,Northwind Ledger,,", "Term,Ledger cloud,Ledger Cloud,,");
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Guide(ws, r.Rules);
+                Assert.DoesNotContain(Lint(style, "Sign in to Ledger Cloud."), h => h.Match == "Ledger");
+                Assert.DoesNotContain(Lint(style, "Open Northwind Ledger."), h => h.Match == "Ledger");
+                Assert.Contains(Lint(style, "Open Ledger now."), h => h.Match == "Ledger" && h.Replacement == "Northwind Ledger");
+            }
+        }
+
+        [Fact]
+        public void ATermAddedLater_IsNotFlaggedByARowAlreadyInTheGuide_WhenBothComeTogether()
+        {
+            var first = Csv("Term,Ledger cloud,Ledger Cloud,,");
+            var later = Csv("Term,Ledger,Northwind Ledger,,");
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var guide = Files.TeamGuide(ws.Root);
+                int added;
+                GuideBuilder.AddToGuide(Team.Load(guide, null, Lead), first.Rules, out added);
+                GuideBuilder.AddToGuide(Team.Load(guide, null, Lead), later.Rules, out added);
+                var style = new StyleEngine(new[] { guide }, Repo.StyleGuide);
+                Assert.DoesNotContain(Lint(style, "Sign in to Ledger Cloud."), h => h.Match == "Ledger");
+            }
+        }
+
+        [Fact]
         public void TheTeamsRow_BeatsAnUnchangedStarterRow()
         {
             using (var ws = FakeWorkspace.Empty())

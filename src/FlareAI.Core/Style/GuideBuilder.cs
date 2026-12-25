@@ -367,6 +367,12 @@ namespace FlareAI.Core.Style
             }
             foreach (XmlElement u in body.SelectNodes("./*[local-name()='ul']")) list = u;
 
+            // The correct spellings of terms, from this import and from earlier ones. No imported row may flag them.
+            var terms = accepted.Where(c => c.Form == "term").Select(c => (c.Use ?? "").Trim()).ToList();
+            if (table != null)
+                terms.AddRange(table.SelectNodes(".//*[local-name()='tr']/*[local-name()='td'][2]").Cast<XmlNode>().Select(td => td.InnerText.Trim()));
+            terms = terms.Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+
             var added = 0;
             foreach (var c in accepted)
             {
@@ -380,10 +386,10 @@ namespace FlareAI.Core.Style
                         var plain = c.Avoid;
                         if (c.Form != null)
                         {
-                            // A wrong form inside the right one ("Ledger" in "Northwind Ledger") becomes a pattern that
-                            // passes over the right one.
+                            // A wrong form inside a right one ("Ledger" in "Northwind Ledger", its own or another row's)
+                            // becomes a pattern that passes over the right one.
                             var words = (c.Avoid ?? "").Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
-                            var inside = words.Select(w => new { w, p = OutsideOf(w, c.Use) }).Where(x => x.p != null).ToList();
+                            var inside = words.Select(w => new { w, p = OutsideOf(w, new[] { c.Use }.Concat(terms)) }).Where(x => x.p != null).ToList();
                             rows.AddRange(inside.Select(x => new KeyValuePair<bool, string>(true, x.p)));
                             plain = string.Join(", ", words.Except(inside.Select(x => x.w)).ToArray());
                         }
@@ -442,19 +448,28 @@ namespace FlareAI.Core.Style
         }
 
         /// <summary>
-        /// The pattern that finds <paramref name="word"/> except where the text already reads as <paramref name="use"/>,
-        /// or null when the word isn't a whole part of a longer use.
+        /// The pattern that finds <paramref name="word"/> except where the text already reads as one of
+        /// <paramref name="rights"/>, or null when the word isn't a whole part of a longer one of them.
         /// </summary>
-        private static string OutsideOf(string word, string use)
+        private static string OutsideOf(string word, IEnumerable<string> rights)
         {
-            use = (use ?? "").Trim();
-            if (GuideLayer.IsDelete(use) || GuideLayer.IsFlagOnly(use) || use.Length <= word.Length) return null;
             var anyCase = !word.Any(char.IsUpper);
-            var at = System.Text.RegularExpressions.Regex.Match(use, (anyCase ? "(?i)" : "") + Whole(word));
-            if (!at.Success) return null;
-            var before = use.Substring(0, at.Index);
-            var head = before.Length == 0 ? "" : Words(before, anyCase, true);
-            return (anyCase ? "(?i)" : "") + "(?!" + (head.Length == 0 ? "" : "(?<=" + head + ")") + Words(use.Substring(at.Index), anyCase, false) + @"(?!\w))" + Whole(word);
+            var guards = new List<string>();
+            foreach (var right in rights)
+            {
+                var use = (right ?? "").Trim();
+                if (GuideLayer.IsDelete(use) || GuideLayer.IsFlagOnly(use) || use.Length <= word.Length) continue;
+                var at = System.Text.RegularExpressions.Regex.Match(use, (anyCase ? "(?i)" : "") + Whole(word));
+                if (!at.Success) continue;
+                var before = use.Substring(0, at.Index);
+                var head = before.Length == 0 ? "" : Words(before, anyCase, true);
+                var guard = "(?!" + (head.Length == 0 ? "" : "(?<=" + head + ")") + Words(use.Substring(at.Index), anyCase, false) + @"(?!\w))";
+                if (!guards.Contains(guard)) guards.Add(guard);
+            }
+            if (guards.Count == 0) return null;
+            var pattern = (anyCase ? "(?i)" : "") + string.Join("", guards.ToArray()) + Whole(word);
+            // A guide with very many terms inside one another keeps the row's own word.
+            return pattern.Length > RulesFile.MaxPatternChars ? null : pattern;
         }
 
         private static string Whole(string word)
