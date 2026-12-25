@@ -20,7 +20,7 @@ Leave the models on **Default** unless your style guide owner says otherwise. So
 
 ## What it costs
 
-An AI review costs a few cents per topic, more for long topics. Saved reviews are reused at no cost. Your style guide is kept ready between requests, so checks you run close together cost less. This works the same with your own key and through a gateway.
+An AI review costs a few cents per topic, more for long topics. Saved reviews are reused at no cost. Your style guide is kept ready between requests, so AI reviews you run close together cost less. This works the same with your own key and through a gateway.
 
 **Diagnostics…** in **House Style > Settings > Advanced** shows the models in use and, for this session, the AI calls and estimated cost per task.
 

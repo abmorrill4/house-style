@@ -96,6 +96,24 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void BothSpellingsTogether_AsTheGatewaySendsThem_AreCountedOnce()
+        {
+            var r = Parse("{'prompt_tokens':40000,'completion_tokens':200,'prompt_tokens_details':{'cached_read_tokens':30000,'cached_tokens':30000," +
+                          "'cached_write_tokens':8000,'cache_write_tokens':8000,'cached_write_token_details':{'cached_write_tokens_5m':2000,'cached_write_tokens_1h':6000}}}");
+            Assert.Equal(2000, r.InputTokens);
+            Assert.Equal(30000, r.CacheReadTokens);
+            Assert.Equal(8000, r.CacheWriteTokens);
+        }
+
+        [Fact]
+        public void APromptCountSmallerThanItsCachedPart_GivesNoNegativeInput()
+        {
+            var r = Parse("{'prompt_tokens':1000,'completion_tokens':5,'prompt_tokens_details':{'cached_read_tokens':30000}}");
+            Assert.Equal(0, r.InputTokens);
+            Assert.Equal(30000, r.CacheReadTokens);
+        }
+
+        [Fact]
         public void UsageWithoutCacheDetails_IsAllInput()
         {
             var r = Parse("{'prompt_tokens':120,'completion_tokens':30}");

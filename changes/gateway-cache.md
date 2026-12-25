@@ -1,2 +1,2 @@
 Kind: Improved
-- AI review through a gateway now costs less, because the gateway keeps your style guide ready between requests.
+- AI reviews you run close together through a gateway now cost less.
