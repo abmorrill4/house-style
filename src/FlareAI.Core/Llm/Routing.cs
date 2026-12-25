@@ -183,6 +183,12 @@ namespace FlareAI.Core.Llm
         }
 
         public static List<Line> Snapshot() { lock (Gate) return new List<Line>(Lines.Values); }
-        public static void Reset() { lock (Gate) Lines.Clear(); }
+        public static void Reset() { lock (Gate) Lines.Clear(); _saved = 0; }
+
+        private static int _saved;
+        /// <summary>A review served from a saved one, or from one already being made: no call.</summary>
+        public static void RecordSaved() { System.Threading.Interlocked.Increment(ref _saved); }
+        /// <summary>How many reviews were served without a call this session.</summary>
+        public static int Saved { get { return _saved; } }
     }
 }

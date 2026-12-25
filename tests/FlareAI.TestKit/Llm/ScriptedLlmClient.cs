@@ -48,6 +48,8 @@ namespace FlareAI.TestKit.Llm
         /// <summary>A review that finds nothing (the review contract with no findings).</summary>
         public static ScriptedLlmClient NoFindings() { return new ScriptedLlmClient().WhenTask("review", "{\"findings\":[]}"); }
 
+        public string Wire(LlmRequest request) { return "anthropic\n" + AnthropicClient.BuildBody("", request); }
+
         public LlmResponse Complete(LlmRequest request)
         {
             Func<LlmRequest, LlmResponse> reply = null;

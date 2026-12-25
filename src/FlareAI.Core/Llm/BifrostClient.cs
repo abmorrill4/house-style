@@ -76,6 +76,8 @@ namespace FlareAI.Core.Llm
             return body.ToString(Formatting.None);
         }
 
+        public string Wire(LlmRequest request) { return "gateway\n" + BuildBody(_model, request); }
+
         public LlmResponse Complete(LlmRequest request)
         {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));

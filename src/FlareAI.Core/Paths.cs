@@ -36,7 +36,8 @@ namespace FlareAI.Core
         public static string DiagContentLog { get { return In("diag-content.log"); } }
         public static string Feedback { get { return In("feedback.jsonl"); } }
         public static string Dismissed { get { return In("dismissed.json"); } }
-        public static string Reviews { get { return In("reviews.json"); } }
+        /// <summary>The folder of saved AI reviews (<see cref="Actions.ReviewCache"/>).</summary>
+        public static string Reviews { get { return In("reviews"); } }
         public static string WriterId { get { return In("writer-id.txt"); } }
     }
 }

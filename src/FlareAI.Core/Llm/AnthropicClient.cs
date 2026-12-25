@@ -118,6 +118,8 @@ namespace FlareAI.Core.Llm
             return parts;
         }
 
+        public string Wire(LlmRequest request) { return "anthropic\n" + BuildBody(_model, request); }
+
         public LlmResponse Complete(LlmRequest request)
         {
             var model = string.IsNullOrEmpty(request.Model) ? _model : request.Model;

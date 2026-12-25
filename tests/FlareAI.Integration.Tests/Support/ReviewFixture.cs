@@ -96,10 +96,11 @@ namespace FlareAI.Integration.Tests.Support
 
         /// <summary>
         /// What the review pane does on Check style (it keeps this logic in the view): lint, structure and snippet findings at
-        /// once, then the AI review unit by unit, each answered from <paramref name="cache"/> when the same text was reviewed
-        /// before. <paramref name="calls"/> counts the units that went to the model.
+        /// once, then the AI review unit by unit, each answered from <paramref name="cache"/> when nothing sent for it has
+        /// changed, unless <paramref name="askAgain"/> (Review Again with AI). <paramref name="calls"/> counts the units that
+        /// went to the model.
         /// </summary>
-        public List<StyleFinding> PaneCheck(ReviewCache cache, out int calls, ReviewSession session = null, bool checkAgain = false)
+        public List<StyleFinding> PaneCheck(ReviewCache cache, out int calls, ReviewSession session = null, bool askAgain = false)
         {
             var s = session ?? Session;
             s.Clear();
@@ -111,8 +112,9 @@ namespace FlareAI.Integration.Tests.Support
             var fresh = 0;
             foreach (var unit in Runner.PrepareReview(blocks, lint))
             {
-                var raw = cache.Get(unit, checkAgain);   // as the pane: Check again reviews unchanged text afresh
-                if (raw == null) { raw = Runner.CallReview(unit); cache.Put(unit, raw); fresh++; }
+                bool reused;
+                var raw = Runner.ReviewWith(cache, unit, askAgain, out reused);
+                if (!reused) fresh++;
                 all.AddRange(Runner.AnchorReview(raw, unit, lint));
             }
             calls = fresh;

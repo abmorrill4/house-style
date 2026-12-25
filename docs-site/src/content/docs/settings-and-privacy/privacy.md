@@ -13,6 +13,10 @@ When you use an AI feature, the text being checked and the rules that apply go t
 
 Your key is encrypted for your Windows account and never written to a log.
 
+## Saved AI reviews
+
+House Style keeps AI reviews on your computer so unchanged text is not sent again. A saved review holds the AI issues, with the words they flag and the suggested changes, and the words the style rules would replace. It does not hold the rest of your topic. To delete them, open **House Style > Settings > Advanced** and select **Clear Saved AI Reviews**.
+
 ## Reports
 
 House Style sends a report only when you choose **Send**, or by itself when **Send error reports automatically** is checked in Settings. Reports never include your topic text unless you type it in. They never include your key or any setting that could hold a secret. Select **Show Details** to see exactly what a report holds before it goes.
