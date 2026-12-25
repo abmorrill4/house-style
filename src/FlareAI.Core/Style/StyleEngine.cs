@@ -772,6 +772,8 @@ namespace FlareAI.Core.Style
                             if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
                             // "one-click" is its own word, not the "click" a row swaps.
                             if (r.Action == "replace" && EndsACompound(text, m)) continue;
+                            // The "!" in "!=" is an operator, not punctuation.
+                            if (StartsAnOperator(text, m)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             // An address or file name is typed as it really is, so its spelling isn't corrected.
@@ -888,6 +890,12 @@ namespace FlareAI.Core.Style
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
+
+        private static bool StartsAnOperator(string text, Match m)
+        {
+            var end = m.Index + m.Length;
+            return m.Length == 1 && char.IsPunctuation(m.Value[0]) && end < text.Length && text[end] == '=';
+        }
 
         /// <summary>True for a single word that is the last part of a hyphenated one.</summary>
         private static bool EndsACompound(string text, Match m)

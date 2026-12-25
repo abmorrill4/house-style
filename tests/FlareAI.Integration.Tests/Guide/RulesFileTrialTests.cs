@@ -202,6 +202,16 @@ namespace FlareAI.Integration.Tests.Guide
             }
         }
 
+        [Theory]
+        [InlineData("It works!", true)]
+        [InlineData("The formula uses != to compare values.", false)]
+        public void ASymbolRule_LeavesOperatorsAlone(string text, bool flagged)
+        {
+            var r = Csv("Pattern,!,,,");
+            using (var ws = FakeWorkspace.Empty())
+                Assert.Equal(flagged, Lint(Guide(ws, r.Rules), text).Any(h => h.Match == "!"));
+        }
+
         [Fact]
         public void TheTeamsRow_BeatsAnUnchangedStarterRow()
         {
