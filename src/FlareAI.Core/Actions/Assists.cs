@@ -47,11 +47,12 @@ namespace FlareAI.Core.Actions
         {
             if (block == null || block.NodeType != XmlNodeType.Element) return null;
             // An image alone in its paragraph has no text, so its finding sits on the text next to it: look there too.
+            var removed = TrackedChanges.RemoveIds(block.OwnerDocument);
             foreach (var b in new[] { block, Sibling(block, true), Sibling(block, false) })
             {
                 if (b == null) continue;
                 foreach (XmlElement img in b.SelectNodes("descendant-or-self::*[local-name()='img']"))
-                    if (img.GetAttribute("alt").Trim().Length == 0) return img;
+                    if (img.GetAttribute("alt").Trim().Length == 0 && !TrackedChanges.IsGone(img, removed)) return img;
             }
             return null;
         }
