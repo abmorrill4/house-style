@@ -194,3 +194,11 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   fails on a build that reads only `Text` nodes and passes once whitespace nodes between inline content count as a space.
 - A `<br />` inside a paragraph carries no text. The words on each side touch unless the walk adds a separator
   (`tests/e2e/tests/line-break-lint.ps1`).
+
+## Images changed with Track Changes on (verified Flare 2026, 2026-12-25, tests/e2e/tests/alt-text-tracked.ps1)
+- Deleting an image with the Delete key keeps the `img` where it was and adds `MadCap:changes="1"` to it. The id is
+  a `MadCap:RemoveChange` (`MadCap:id`, `userName`, `initials`, `timestamp`) in `head/MadCap:changeData`.
+- Pasting an image over a selected one saves two siblings: the new `img` with a `MadCap:changes` id listed as a
+  `MadCap:AddChange`, then the old `img` with an id listed as a `RemoveChange`.
+- A pasted copy keeps the source image's attributes, `alt` included.
+- Neither is wrapped in a `MadCap:change` element, which Flare uses for text.
