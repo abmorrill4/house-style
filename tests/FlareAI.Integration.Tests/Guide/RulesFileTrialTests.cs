@@ -158,6 +158,31 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
+        public void AWordWrittenWithASentenceCapital_IsFlaggedMidSentenceToo()
+        {
+            var r = RulesFile.TryReadText("Type,Don't write,Write instead,Good example\n" +
+                                          "Word,Navigate to,Go to,Go to Reports.\n" +
+                                          "Word,Frobnicate,(delete),We fix it.\n" +
+                                          "Word,Widget App,app,Open the app.\n" +
+                                          "Word,Sprocket tool,Acme,We use Acme daily.\n");
+            Assert.Equal(new[] { "navigate to", "frobnicate", "Widget App", "sprocket tool" }, r.Rules.Select(c => c.Avoid).ToArray());
+            Assert.Equal(new[] { "go to", "(delete)", "app", "Acme" }, r.Rules.Select(c => c.Use).ToArray());
+            using (var ws = FakeWorkspace.Empty())
+                Assert.Equal("go to", Lint(Guide(ws, r.Rules), "Then navigate to Reports.").Single(h => h.Match == "navigate to").Replacement);
+        }
+
+        [Theory]
+        [InlineData("Your one-click link expires.", false)]
+        [InlineData("Then click it.", true)]
+        [InlineData("A click-through rate.", true)]
+        public void ASwappedWord_IsNotFlaggedAsTheEndOfACompound(string text, bool flagged)
+        {
+            var r = Csv("Word,Click,Select,,");
+            using (var ws = FakeWorkspace.Empty())
+                Assert.Equal(flagged, Lint(Guide(ws, r.Rules), text).Any(h => h.Match.ToLowerInvariant().StartsWith("click")));
+        }
+
+        [Fact]
         public void TheTeamsRow_BeatsAnUnchangedStarterRow()
         {
             using (var ws = FakeWorkspace.Empty())

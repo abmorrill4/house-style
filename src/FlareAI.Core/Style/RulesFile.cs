@@ -647,6 +647,14 @@ namespace FlareAI.Core.Style
             }
             else
             {
+                // A capital that only starts the cell would make the row match in that exact case, so a word in the
+                // middle of a sentence would be missed.
+                if (words.Any(StartsAsASentence))
+                {
+                    words = words.Select(w => StartsAsASentence(w) ? LowerFirst(w) : w).Distinct(StringComparer.Ordinal).ToList();
+                    // The replacement starts the same way, unless the row shows it's a name by its capital mid-sentence.
+                    if (StartsAsASentence(write) && !CapitalMidSentence(write, good, quote)) write = c.Use = LowerFirst(write);
+                }
                 if (words.Count == 0) { problem = "It has no word in Don't write. For symbols or spacing, use a Pattern row."; return null; }
                 if (!GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && words.Any(w => string.Equals(w, write, StringComparison.OrdinalIgnoreCase)))
                 {
@@ -712,6 +720,19 @@ namespace FlareAI.Core.Style
         private static List<string> SplitWords(string words)
         {
             return Regex.Split(words ?? "", @"[,;]").Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>"Navigate to": a capital first letter and no other.</summary>
+        private static bool StartsAsASentence(string s)
+        {
+            return s.Length > 1 && char.IsUpper(s[0]) && char.IsLower(s[1]) && !s.Skip(1).Any(char.IsUpper);
+        }
+
+        private static string LowerFirst(string s) { return char.ToLowerInvariant(s[0]) + s.Substring(1); }
+
+        private static bool CapitalMidSentence(string word, params string[] texts)
+        {
+            return texts.Any(t => t != null && Regex.IsMatch(t, @"[\p{Ll},] " + Regex.Escape(word) + @"(?!\w)"));
         }
 
         private static string UpperFirst(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }

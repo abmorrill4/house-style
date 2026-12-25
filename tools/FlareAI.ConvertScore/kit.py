@@ -29,7 +29,7 @@ def throttle(model):
 def call(model, message):
     mid, env, capname, _, _ = MODELS[model]
     body = {'model': mid, capname: CAP, 'stream': True, 'stream_options': {'include_usage': True},
-            'messages': [{'role': 'user', 'content': message}]}
+            'messages': message if isinstance(message, list) else [{'role': 'user', 'content': message}]}
     last = None
     for attempt in range(3):
         throttle(model)
@@ -275,6 +275,9 @@ def score(a):
     results = {}
     for k, (rules, idx, reply, sentences) in info.items():
         s = scored[k]; rows = table(reply); verdict = verdicts[k]
+        # A row is the kind the importer made it, which isn't always the kind the model typed.
+        for r in s['rules']:
+            if r['where'].startswith('Line ') and r['form'] and int(r['where'].split()[1]) in rows: rows[int(r['where'].split()[1])]['type'] = r['form']
         kept = {int(r['where'].split()[1]) for r in s['rules'] if r['where'].startswith('Line ') and not r.get('doubt')}
         doubted = {int(r['where'].split()[1]) for r in s['rules'] if r['where'].startswith('Line ') and r.get('doubt')}
         hits = {}
@@ -282,7 +285,7 @@ def score(a):
         ok_all = {i for _, oi in idx for i in oi}
         misrules = {h['rule'] for i in ok_all for h in hits.get(i, []) if h['imported']}
         notes = s['notes']
-        fix = [x for x in notes if re.match(r'(Line|Row) \d+', x) and not re.search(r'already flag|already has|already in the list|right in some', x)]
+        fix = [x for x in notes if re.match(r'(Line|Row) \d+', x) and not re.search(r"already flag|already has|already in the list|right in some|so it's a", x)]
         meta = json.load(open(reply[:-3] + '.json'))
         base = {}
         for h in s['baseline']: base.setdefault(h['s'], []).append(h)

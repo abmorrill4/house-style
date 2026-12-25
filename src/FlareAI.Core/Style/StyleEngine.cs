@@ -770,6 +770,8 @@ namespace FlareAI.Core.Style
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
                             if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
+                            // "one-click" is its own word, not the "click" a row swaps.
+                            if (r.Action == "replace" && EndsACompound(text, m)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             // An address or file name is typed as it really is, so its spelling isn't corrected.
@@ -886,6 +888,14 @@ namespace FlareAI.Core.Style
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
+
+        /// <summary>True for a single word that is the last part of a hyphenated one.</summary>
+        private static bool EndsACompound(string text, Match m)
+        {
+            var end = m.Index + m.Length;
+            return m.Index > 1 && text[m.Index - 1] == '-' && char.IsLetterOrDigit(text[m.Index - 2]) && m.Value.All(char.IsLetter) &&
+                   (end >= text.Length || text[end] != '-');
+        }
 
         /// <summary>True when the fix changes only capitals, spaces or hyphens.</summary>
         private static bool IsRespelling(LintHit hit)
