@@ -227,7 +227,7 @@ function buildRules() {
     }),
     'This is every rule in the style guide that comes with House Style: the starter rules, and the Google developer documentation style guide. It is built from the guide itself, so it is always the same as the rules in **House Style > Rules**.',
     '',
-    'Your team and your project can add rules and change these. Where rules disagree, a later source wins: Google, then the starter rules, then your team\'s guide, then the open project. See [What House Style does](/docs/get-started/what-house-style-does/).',
+    'Your team and your project can add rules and change these. Where rules disagree, a later source wins: Google, then your team\'s guide, then this project\'s rules, then your own changes. The starter rules take the place of a team guide when you have none. See [What House Style does](/docs/get-started/what-house-style-does/).',
     '',
     '## How to read a rule',
     '',

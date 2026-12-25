@@ -765,7 +765,6 @@ namespace FlareAI.Flare
             settings = PluginSettings.Load();
             settings.StyleLayers = folder;
             settings.Save();
-            if (share) GuideProject.SetAside(PluginSettings.UserGuidePath);
             RefreshTeam();
             Notify.Info(Owner, share ? "Your team can now use " + name + ". Ask them to choose " + folder + " in House Style Settings."
                                      : "House Style now uses " + name + ". It applies the next time you lint.", command.Label);

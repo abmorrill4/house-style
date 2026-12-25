@@ -37,7 +37,7 @@ namespace FlareAI.Core.Settings
         public static string Line(GuideInUseInfo info)
         {
             var line = StateLine(info);
-            return line == null || !info.GoogleOff ? line : line + " Google's rules are turned off in this guide.";
+            return line == null || !info.GoogleOff ? line : line + " Google's rules are disabled in this guide.";
         }
 
         private static string StateLine(GuideInUseInfo info)

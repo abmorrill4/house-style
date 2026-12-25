@@ -230,7 +230,7 @@ namespace FlareAI.Core.Tests
             Assert.Contains("AI: off", FirstRun.Summary(s));
             Assert.Contains("Google's guide", FirstRun.Summary(s));
             s.StyleLayers = @"D:\team";
-            Assert.Contains(@"D:\team", FirstRun.Summary(s));
+            Assert.Contains("your team's guide team.", FirstRun.Summary(s));
         }
 
         // ---- team feedback folder (#257, for #91) -----------------------------------------------------------------

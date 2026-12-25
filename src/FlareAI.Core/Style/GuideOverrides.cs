@@ -84,6 +84,38 @@ namespace FlareAI.Core.Style
         }
 
         /// <summary>
+        /// Writes a change made elsewhere, with who made it and when, into the topic <see cref="Set(string,string,string,string,string,DateTime?)"/>
+        /// writes to, so a later change replaces it.
+        /// </summary>
+        internal static void Carry(string guideRoot, RuleOverride change)
+        {
+            var folder = StyleFolder(guideRoot);
+            var topic = Topics(folder).FirstOrDefault(f => ReadTopic(f).Count > 0 || HasOverrideTable(f));
+            if (topic == null)
+            {
+                topic = Path.Combine(Path.Combine(folder, "Company"), DefaultTopic);
+                CreateTopic(topic, false);
+            }
+            Put(topic, change.RuleId, change.Setting, change.Note, change.By, change.Date);
+        }
+
+        internal static List<RuleOverride> ReadTopic(string file)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true };
+            try { FlareAI.Core.Editing.SafeXml.Load(doc, file); }
+            catch (Exception ex) when (ex is XmlException || ex is IOException) { return new List<RuleOverride>(); }
+            return Read(file, doc);
+        }
+
+        private static bool HasOverrideTable(string file)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true };
+            try { FlareAI.Core.Editing.SafeXml.Load(doc, file); }
+            catch (Exception ex) when (ex is XmlException || ex is IOException) { return false; }
+            return doc.SelectNodes("//*[local-name()='table']").Cast<XmlElement>().Any(IsOverrideTable);
+        }
+
+        /// <summary>
         /// Writes one row (rule, setting, reason, who, when as recorded) into <paramref name="topic"/>'s first override table,
         /// creating the writer's own rule-changes topic when missing. Used to carry rows over when a guide is upgraded.
         /// </summary>

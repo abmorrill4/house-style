@@ -42,7 +42,7 @@ namespace FlareAI.Flare.UI
             var p = new StackLayout(this, DeviceDpi / 96f);
             p.Note(share ? "Your team gets your rules and changes, and the rules that come with House Style. You then use the shared guide."
                          : "Start an empty style guide for your team. House Style then uses it.", true, false);
-            if (!string.IsNullOrEmpty(replaces)) p.Note("The new guide takes the place of " + replaces + ".", true, false);
+            if (!string.IsNullOrEmpty(replaces)) p.Note("The new guide takes the place of " + replaces.Replace("&", "&&") + ".", true, false);
             _name = p.Row("Name", new TextBox { MaxLength = GuideSettings.MaxNameLength });
             _folder = p.Row("Folder", new TextBox(), p.FieldWidth - p.S(92));
             var browse = p.Add(new Button { Text = "Browse…", Left = p.FieldLeft + p.FieldWidth - p.S(86), Top = _folder.Top - 1, Width = p.S(86), Height = Math.Max(p.S(26), _folder.Height + 2) });
@@ -86,13 +86,14 @@ namespace FlareAI.Flare.UI
                 }
                 else GuideProject.Create(GuideProject.Template(_pluginDir), folder, name);
             }
+            catch (InvalidOperationException ex) { _status.Text = ex.Message; return; }
             catch (Exception ex)
             {
                 Diagnostics.Log(Text, ex);
                 Notify.Error(this, "House Style couldn't create the style guide.", "Check that you can save files in the folder, then try again.", ex, _share ? Commands.ShareGuide.Label : Commands.NewGuide.Label);
                 return;
             }
-            Folder = Path.GetFullPath(folder).TrimEnd('\\');
+            Folder = GuideProject.FullFolder(folder);
             GuideName = GuideSettings.CleanName(name);
             DialogResult = DialogResult.OK;
             Close();
@@ -112,6 +113,7 @@ namespace FlareAI.Flare.UI
         private readonly Label _status;
         private readonly StackLayout _page;
         private readonly Button _save, _cancel;
+        private readonly string _ownersAtOpen;
 
         public GuideSettingsForm(Team team)
         {
@@ -124,14 +126,14 @@ namespace FlareAI.Flare.UI
             AutoScaleMode = AutoScaleMode.None;
 
             var personal = team.IsPersonal;
-            var missing = !personal && !Directory.Exists(team.GuideRoot);
-            var cantWrite = team.Recheck();
+            var locked = GuideProject.Locked(team);
+            _ownersAtOpen = GuideProject.OwnersText(team);
             var settings = GuideSettings.Read(team.GuideRoot);
 
             var p = _page = new StackLayout(this, DeviceDpi / 96f);
             _name = p.Row("Name", new TextBox { MaxLength = GuideSettings.MaxNameLength, Text = personal ? GuideSettings.PersonalName : GuideSettings.DisplayName(team.GuideRoot) });
             _google = p.Check("Use Google's rules too", settings.UseGoogle != false);
-            p.Note(personal ? "When this box is cleared, only your own rules are used." : "When this box is cleared, only your team's rules are used. This applies to everyone on the team.");
+            p.Note("When this box is cleared, Google's rules are disabled. Other rules and built-in checks still apply." + (personal ? "" : " This applies to everyone on the team."));
 
             var whoBlock = p.Begin();
             p.Heading("Who can change this guide");
@@ -159,16 +161,12 @@ namespace FlareAI.Flare.UI
                     Arrange();
                 };
 
-            string locked = null;
-            if (missing) locked = GuideWriteException.UnreachableMessage;
-            else if (!team.IsOwner) locked = "Only the owners (" + team.OwnerNames + ") can change these settings.";
-            else if (!personal && cantWrite != null) locked = "You can't save files in this guide's folder, so you can't change these settings.";
             _name.ReadOnly = personal || locked != null;
             _owners.ReadOnly = locked != null;
             _google.Enabled = locked == null;
             foreach (var r in _who) r.Enabled = locked == null;
             _save.Enabled = locked == null;
-            _status.Text = locked ?? "";
+            _status.Text = (locked ?? "").Replace("&", "&&");
 
             _save.Click += (s, e) => Save();
             AcceptButton = _save; CancelButton = _cancel;
@@ -191,12 +189,13 @@ namespace FlareAI.Flare.UI
 
         private void Save()
         {
-            if (!_team.IsPersonal && GuideSettings.CleanName(_name.Text) == null) { Problem("Enter a name for your style guide."); return; }
+            var named = _team.IsPersonal ? null : GuideProject.NameProblem(_name.Text);
+            if (named != null) { Problem(named); return; }
             var approve = !_team.IsPersonal && _who[1].Checked;
             var owners = approve ? GuideProject.ParseOwners(_owners.Text) : null;
             var problem = approve ? GuideProject.OwnersProblem(_team, true, owners) : null;
             if (problem != null) { Problem(problem); return; }
-            try { GuideProject.SaveSettings(_team, _name.Text, _google.Checked, owners); }
+            try { GuideProject.SaveSettings(_team, _name.Text, _google.Checked, owners, _ownersAtOpen); }
             catch (Exception ex)
             {
                 Diagnostics.Log(Text, ex);

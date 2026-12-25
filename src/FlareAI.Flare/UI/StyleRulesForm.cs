@@ -469,13 +469,23 @@ namespace FlareAI.Flare.UI
             var toDefault = r != null && r.State != RuleState.Off && r.Change != null && !r.IsDefault;
             _restore.Text = toDefault ? (restoreAsks ? "Request the &Default…" : "Use the &Default") : (restoreAsks ? "Request to &Enable…" : "&Enable Rule");
             _restore.Enabled = r != null && r.Change != null && !(r.IsDefault && r.State != RuleState.Off) && (r.ChangeIsProject || canTeam);
-            // Edit and Delete change the guide's own topic, so they're for whoever can write it (owners, a writer's own guide).
-            _edit.Visible = _delete.Visible = !asking;
-            _edit.Enabled = _delete.Enabled = !asking && Editable(r);
+            // Edit and Delete change the guide's own topic, so they're for whoever can write it (owners, and anyone for
+            // their own rules).
+            _edit.Visible = _delete.Visible = !asking || Own(r);
+            _edit.Enabled = _delete.Enabled = Editable(r);
             foreach (var b in new[] { _edit, _delete, _off, _level, _restore }) b.AccessibleName = b.Text.Replace("&", "").Replace("…", "");
         }
 
-        /// <summary>A rule written in a topic of the guide this writer's changes go to (the team's guide, or their own):
+        /// <summary>A rule in the writer's own guide, which is theirs to change whatever guide the team uses.</summary>
+        private bool Own(CatalogRule r) { return r != null && r.File != null && _team != null && _team.IsOwnFile(r.File); }
+
+        /// <summary>The guide that holds <paramref name="r"/>: the writer's own, or the one their changes go to.</summary>
+        private string GuideOf(CatalogRule r)
+        {
+            return Own(r) ? _team.PersonalGuide ?? FlareAI.Core.Settings.PluginSettings.UserGuidePath : _team == null ? null : _team.GuideRoot;
+        }
+
+        /// <summary>A rule written in a topic of the writer's own guide, or of the guide their changes go to:
         /// not Google's generated rules, not the guide shipped with House Style, not an earlier configured guide with owners
         /// of its own, not the open project's (edited in that project), not generated from variables or a guide.md file.</summary>
         private bool Editable(CatalogRule r)
@@ -484,19 +494,19 @@ namespace FlareAI.Flare.UI
             var ext = System.IO.Path.GetExtension(r.File);
             return (ext.Equals(".htm", StringComparison.OrdinalIgnoreCase) || ext.Equals(".html", StringComparison.OrdinalIgnoreCase)) &&
                    r.Origin != "google" && !(_isDefault != null && _isDefault(r.File)) && !r.Source.StartsWith("Project ", StringComparison.Ordinal) &&
-                   FlareAI.Core.Settings.PluginSettings.IsUnder(r.File, _team.GuideRoot);
+                   (Own(r) || (!Requesting && FlareAI.Core.Settings.PluginSettings.IsUnder(r.File, _team.GuideRoot)));
         }
 
         /// <summary>The guide topic as it is now, for Edit Rule and Delete Rule; null (with the reason shown) when this
         /// writer may no longer change the guide or the rule isn't where Rules last read it.</summary>
         private GuideLayer GuideFor(CatalogRule r)
         {
-            if (RuleChanges.NeedsRequest(_team))
+            if (!Own(r) && RuleChanges.NeedsRequest(_team))
             {
                 Reload("Your changes to this style guide now go to its owners as requests.", r.Key);
                 return null;
             }
-            var layer = _style.EditableGuide(_team.GuideRoot);
+            var layer = _style.EditableGuide(GuideOf(r));
             if (layer == null || layer.RuleFields(r.Key, r.File, r.Text) == null)
             {
                 Reload("The style guide changed. Check the rule and try again.", r.Key);
@@ -527,7 +537,7 @@ namespace FlareAI.Flare.UI
                 if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return; }
                 _style.Invalidate();
                 Diagnostics.Log("Rules: edited " + r.Key + " in " + file);
-                Reload("Rule saved." + Team.CommitHint(_team == null ? null : _team.GuideRoot) + " It applies the next time you lint.", r.Key);
+                Reload("Rule saved." + Team.CommitHint(Own(r) ? null : GuideOf(r)) + " It applies the next time you lint.", r.Key);
             }
             catch (Exception ex) { Failed(ex, "save the rule"); }
         }
@@ -547,7 +557,7 @@ namespace FlareAI.Flare.UI
                 if (file == null) { Reload("The style guide changed. Check the rule and try again.", r.Key); return; }
                 _style.Invalidate();
                 Diagnostics.Log("Rules: deleted " + r.Key + " from " + file);
-                Reload("Rule deleted." + Team.CommitHint(_team == null ? null : _team.GuideRoot) + " It stops applying the next time you lint.", null);
+                Reload("Rule deleted." + Team.CommitHint(Own(r) ? null : GuideOf(r)) + " It stops applying the next time you lint.", null);
             }
             catch (Exception ex) { Failed(ex, "delete the rule"); }
         }

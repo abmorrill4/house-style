@@ -30,8 +30,45 @@ namespace FlareAI.Core.Style
         // Labels House Style uses for other places: a guide can't pass itself off as one of them.
         private static readonly string[] Reserved = { "Google", "My style guide", "Starter rules", "This project", "Built-in checks", "AI", "Default" };
 
+        /// <summary>True for a name House Style uses for something else, or one made to look like it.</summary>
+        public static bool IsReserved(string name)
+        {
+            var clean = Clean(name);
+            if (clean == null) return false;
+            var key = Skeleton(clean);
+            if (Reserved.Any(r => Skeleton(r) == key)) return true;
+            // "Google's guide", "Google style guide" and the like read as Google's own rules.
+            var words = key.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(w => w.EndsWith("'s") || w.EndsWith("\u2019s") ? w.Substring(0, w.Length - 2) : w)
+                .Where(w => w != "the" && w != "style" && w != "guide" && w != "rules").ToList();
+            return words.Count == 1 && words[0] == "google";
+        }
+
+        /// <summary>The name as it looks: lower case, without accents, with Cyrillic and Greek look-alikes as Latin letters.</summary>
+        private static string Skeleton(string s)
+        {
+            const string from = "\u0430\u0435\u043E\u0440\u0441\u0443\u0445\u0456\u0455\u0458\u0501\u051B\u0261\u0581\u03BF\u03B9\u03B1\u03BD\u0131";
+            const string to = "aeopcyxisjdqggoiavi";
+            var sb = new StringBuilder();
+            try { s = s.Normalize(NormalizationForm.FormKD); }
+            catch (ArgumentException) { }   // a broken surrogate pair: compare as written
+            foreach (var c in s)
+            {
+                if (char.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+                var lower = char.ToLowerInvariant(c);
+                var i = from.IndexOf(lower);
+                sb.Append(i < 0 ? lower : to[i]);
+            }
+            return sb.ToString();
+        }
+
         /// <summary>One line of printable text, trimmed and limited; null when nothing usable is left.</summary>
         public static string CleanName(string name)
+        {
+            return IsReserved(name) ? null : Clean(name);
+        }
+
+        private static string Clean(string name)
         {
             if (name == null) return null;
             var sb = new StringBuilder();
@@ -43,8 +80,7 @@ namespace FlareAI.Core.Style
             }
             var s = string.Join(" ", sb.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
             if (s.Length > MaxNameLength) s = s.Substring(0, char.IsHighSurrogate(s[MaxNameLength - 1]) ? MaxNameLength - 1 : MaxNameLength).TrimEnd();
-            if (s.Length == 0 || Reserved.Any(r => string.Equals(r, s, StringComparison.OrdinalIgnoreCase))) return null;
-            return s;
+            return s.Length == 0 ? null : s;
         }
 
         /// <summary>The settings of the guide at <paramref name="root"/>. Never throws: a missing or unreadable file says nothing.</summary>

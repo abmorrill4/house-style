@@ -26,7 +26,7 @@ A new guide has no rules or glossary terms of its own. Google's rules apply too 
 2. Enter a name and choose an empty folder that every writer can open.
 3. Select **Share**.
 
-Your rules, your changes and the rules that come with House Style go into the new guide, so your results stay the same. House Style then uses the shared guide, and keeps a backup of your own.
+Your rules, your changes and the rules that come with House Style go into the new guide, and the owners can change them like any other team rule. In a project with its own rules, those rules now come before the ones you shared. House Style then uses the shared guide, and keeps a backup of your own.
 
 If you already use a team guide, remove its folder in **Settings > Style guide** first.
 

@@ -74,7 +74,7 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData("", "C:\\x", "Enter a name for your style guide.")]
-        [InlineData("Google", "C:\\x", "Enter a name for your style guide.")]
+        [InlineData("Google", "C:\\x", "That name is already used by House Style. Enter a different name.")]
         [InlineData("Acme", "", "Choose a folder for your style guide.")]
         [InlineData("Acme", "relative\\folder", "Enter the folder's full path.")]
         public void AGuideNeedsANameAndAFolder(string name, string folder, string problem)
@@ -96,7 +96,7 @@ namespace FlareAI.Core.Tests
         {
             var mine = Personal();
             var folder = At("Shared");
-            GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help");
+            var backup = GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help");
 
             var e = Engine(folder);
             Assert.Contains(Lint(e, "We wibble it."), h => h.Match == "wibble");
@@ -104,7 +104,6 @@ namespace FlareAI.Core.Tests
             Assert.Equal(0, e.Validate(null).Errors);
             Assert.False(File.Exists(Path.Combine(folder, @"FlareAI\personal.txt")));
 
-            var backup = GuideProject.SetAside(mine);
             Assert.False(Directory.Exists(mine));
             Assert.True(File.Exists(Path.Combine(backup, @"Content\Resources\StyleGuide\Company\Mine.htm")));
         }
@@ -146,7 +145,7 @@ namespace FlareAI.Core.Tests
             Assert.Contains("This team doesn't use the Google developer documentation style guide.", e.Guide(null));
             var status = GuideInUse.Describe(team);
             Assert.StartsWith("Using your team style guide Acme Help with ", status.Line);
-            Assert.EndsWith("Google's rules are turned off in this guide.", status.Line);
+            Assert.EndsWith("Google's rules are disabled in this guide.", status.Line);
         }
 
         [Theory]
@@ -203,18 +202,224 @@ namespace FlareAI.Core.Tests
             var owners = GuideProject.ParseOwners("pat@example.com\r\nlee@example.com # docs lead\r\nPAT@example.com");
             Assert.Equal(new[] { "pat@example.com", "lee@example.com" }, owners);
 
-            GuideProject.SaveSettings(pat, "Acme Docs", false, owners);
+            GuideProject.SaveSettings(pat, "Acme Docs", false, owners, GuideProject.OwnersText(pat));
             Assert.Equal("Acme Docs", GuideSettings.Read(team).Name);
             Assert.False(GuideSettings.Read(team).UseGoogle);
             Assert.True(Team.Load(team, null, "lee@example.com").IsOwner);
 
             var sam = Team.Load(team, null, "sam@example.com");
             Assert.False(sam.IsOwner);
-            Assert.ThrowsAny<Exception>(() => GuideProject.SaveSettings(sam, "Mine now", true, null));
+            Assert.ThrowsAny<Exception>(() => GuideProject.SaveSettings(sam, "Mine now", true, null, GuideProject.OwnersText(sam)));
             Assert.Equal("Acme Docs", GuideSettings.Read(team).Name);
 
-            GuideProject.SaveSettings(Team.Load(team, null, "pat@example.com"), "Acme Docs", true, null);
+            var again = Team.Load(team, null, "pat@example.com");
+            GuideProject.SaveSettings(again, "Acme Docs", true, null, GuideProject.OwnersText(again));
             Assert.False(File.Exists(Path.Combine(team, @"FlareAI\owners.txt")));
         }
+
+        // ---- review fixes ----------------------------------------------------------------------------------------
+
+        [Fact]
+        public void AnOwnersChangeAfterSharing_WinsOverTheSharersOldChange()
+        {
+            var mine = Personal();
+            GuideOverrides.Set(mine, "company:terminology/1", "off", "Mine.", "pat@example.com");
+            var folder = At("Shared");
+            GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help");
+
+            var shared = Assert.Single(GuideOverrides.Read(folder), o => o.RuleId == "company:terminology/1");
+            Assert.Equal("off", shared.Setting);
+            Assert.Equal("pat@example.com", shared.By);
+
+            var lee = Team.Load(folder, null, "lee@example.com");
+            lee.PersonalGuide = At("style-guide");
+            GuideOverrides.Set(lee, "company:terminology/1", "error", "We care.");
+            Assert.False(Engine(folder).IsOff(null, "company:terminology/1"));
+            var row = Assert.Single(GuideOverrides.Read(folder), o => o.RuleId == "company:terminology/1");
+            Assert.Equal("error", row.Setting);
+        }
+
+        [Fact]
+        public void WhenYourOwnGuideCantBeMoved_ItSaysSo()
+        {
+            var mine = Personal();
+            using (new FileStream(Path.Combine(mine, @"FlareAI\layer.txt"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.ThrowsAny<Exception>(() => GuideProject.SetAside(mine));
+            Assert.True(Directory.Exists(mine));
+        }
+
+        [Fact]
+        public void AFolderInsideAFlareProjectsContent_IsRefused()
+        {
+            Write(At("Docs"), "Docs.flprj", "<CatapultProject />");
+            Directory.CreateDirectory(At(@"Docs\Content\Resources\Guide"));
+            Assert.Equal("Choose a folder outside your Flare project's Content folder.", GuideProject.Problem("Acme", At(@"Docs\Content\Resources\Guide")));
+        }
+
+        [Fact]
+        public void AFreshClone_CanTakeANewGuide()
+        {
+            Write(At("Clone"), @".git\HEAD", "ref: refs/heads/main");
+            Assert.Null(GuideProject.Problem("Acme", At("Clone")));
+        }
+
+        [Fact]
+        public void AFailedCreate_LeavesTheFolderAsItWas()
+        {
+            var template = At("template");
+            Write(template, "a.txt", "a");
+            Write(template, "G.flprj", "<CatapultProject />");
+            Write(At("Clone"), @".git\HEAD", "x");
+            using (new FileStream(Path.Combine(template, "G.flprj"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.ThrowsAny<Exception>(() => GuideProject.Create(template, At("Clone"), "Acme"));
+            Assert.Equal(new[] { At(@"Clone\.git") }, Directory.GetFileSystemEntries(At("Clone")));
+            Assert.Null(GuideProject.Problem("Acme", At("Clone")));
+        }
+
+        [Fact]
+        public void Sharing_CarriesConditionTagsPromptsAndModels_ButNotOwners()
+        {
+            var mine = Personal();
+            Write(mine, @"Project\ConditionTagSets\Product.flcts", "<CatapultConditionTagSet><ConditionTag Name=\"Pro\" /></CatapultConditionTagSet>");
+            Write(mine, @"FlareAI\prompts\ask.md", "Ask.");
+            Write(mine, @"FlareAI\models.json", "{}");
+            Write(mine, @"FlareAI\owners.txt", "pat@example.com");
+            var folder = At("Shared");
+            GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help");
+
+            Assert.Contains("Pro", File.ReadAllText(Path.Combine(folder, @"Project\ConditionTagSets\Product.flcts")));
+            Assert.True(File.Exists(Path.Combine(folder, @"FlareAI\prompts\ask.md")));
+            Assert.True(File.Exists(Path.Combine(folder, @"FlareAI\models.json")));
+            Assert.False(File.Exists(Path.Combine(folder, @"FlareAI\owners.txt")));
+        }
+
+        [Theory]
+        [InlineData("Google")]
+        [InlineData("Google's guide")]
+        [InlineData("G\u043E\u043Egle")]
+        public void ANameHouseStyleUses_GetsItsOwnMessage(string name)
+        {
+            Assert.Null(GuideSettings.CleanName(name));
+            Assert.Equal("That name is already used by House Style. Enter a different name.", GuideProject.Problem(name, At("New")));
+        }
+
+        [Fact]
+        public void ADriveRootStaysARoot()
+        {
+            Assert.Equal(@"D:\", GuideProject.FullFolder(@"D:\"));
+            Assert.Equal(@"D:\a", GuideProject.FullFolder(@"D:\a\"));
+        }
+
+        [Fact]
+        public void TheFolderCheck_UsesTheSameNameAsThePane()
+        {
+            var team = At("Old Team Guide");
+            Write(team, "Other.flprj", "<CatapultProject />");
+            Write(team, @"Content\Resources\StyleGuide\Mine.htm", Words("frobnicate"));
+            Assert.StartsWith("\u2713 Old Team Guide (", GuideFolderCheck.Check(team, "pat@example.com").Message);
+        }
+
+        [Fact]
+        public void TheRuleReference_GivesTheOrderRulesStackIn()
+        {
+            var script = File.ReadAllText(Path.Combine(GuideSourceTests.Repo, @"docs-site\scripts\sync.mjs"));
+            Assert.Contains("then your team\\'s guide, then this project\\'s rules, then your own changes.", script);
+        }
+
+        [Fact]
+        public void ATeamProjectAndPersonalConflict_EndsWithTheWritersChange_UnlessTheProjectMadeAnException()
+        {
+            var team = At("Team");
+            GuideProject.Create(Template, team, "Acme Help");
+            Write(team, @"Content\Resources\StyleGuide\Company\Team.htm", Words("frobnicate"));
+            var mine = Personal();
+            var project = At("Docs");
+            Write(project, "Docs.flprj", "<CatapultProject />");
+            Write(project, @"Content\a.htm", "<html><body><p>a</p></body></html>");
+            var topic = Path.Combine(project, @"Content\a.htm");
+            var e = Engine(team, mine);
+            e.PersonalGuide = mine;
+            var rule = Lint(e, "We frobnicate it.").Single(h => h.Match == "frobnicate").RuleId;
+
+            Func<string> level = () =>
+            {
+                e.Invalidate();
+                var found = e.Lint(new[] { "We frobnicate it." }, null, topic).Where(h => h.Match == "frobnicate").ToList();
+                return found.Count == 0 ? "off" : found[0].Severity;
+            };
+            GuideOverrides.Set(team, rule, "error", "Team.");
+            Assert.Equal("error", level());
+            GuideOverrides.Set(mine, rule, "off", "Mine.");
+            Assert.Equal("off", level());
+            GuideOverrides.Set(mine, rule, "suggestion", "Mine again.");   // enabled again, at their level
+            Assert.Equal("suggestion", level());
+            ProjectRules.Ignore(topic, new StyleFinding { RuleId = rule, Rule = "Team.Words", Layer = "company" }, "off", "Here it is fine.", "pat@example.com");
+            Assert.Equal("off", level());
+        }
+
+        [Fact]
+        public void AShareThatCantSetYourGuideAside_LeavesNothingBehind_AndCanBeRetried()
+        {
+            var mine = Personal();
+            var folder = At("Shared");
+            using (new FileStream(Path.Combine(mine, @"FlareAI\layer.txt"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.Throws<InvalidOperationException>(() => GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help"));
+            Assert.True(Directory.Exists(mine));
+            Assert.False(Directory.Exists(folder));
+            Assert.NotNull(GuideProject.Share(Template, GuideSourceTests.Bundled, mine, folder, "Acme Help"));
+        }
+
+        [Fact]
+        public void SavingOwners_KeepsComments_AndNeverWritesOverSomeoneElsesChange()
+        {
+            var team = At("Team");
+            GuideProject.Create(Template, team, "Acme Help");
+            var file = Path.Combine(team, @"FlareAI\owners.txt");
+            Write(team, @"FlareAI\owners.txt", "# Docs leads\r\npat@example.com # primary\r\nold@example.com\r\n");
+            var pat = Team.Load(team, null, "pat@example.com");
+            var opened = GuideProject.OwnersText(pat);
+            GuideProject.SaveSettings(pat, "Acme Help", true, new[] { "pat@example.com", "lee@example.com" }, opened);
+            Assert.Equal(new[] { "# Docs leads", "pat@example.com # primary", "lee@example.com" }, File.ReadAllLines(file));
+
+            opened = GuideProject.OwnersText(pat);
+            File.AppendAllText(file, "sam@example.com\r\n");
+            var ex = Assert.Throws<InvalidOperationException>(() => GuideProject.SaveSettings(pat, "Renamed", true, new[] { "pat@example.com" }, opened));
+            Assert.StartsWith("Someone else changed the owners list", ex.Message);
+            Assert.Contains("sam@example.com", File.ReadAllText(file));
+            Assert.Equal("Acme Help", GuideSettings.Read(team).Name);
+        }
+
+        [Fact]
+        public void AnOwnersListThatCantBeRead_IsSaidInPlainWords()
+        {
+            var team = At("Team");
+            GuideProject.Create(Template, team, "Acme Help");
+            Write(team, @"FlareAI\owners.txt", "pat@example.com");
+            using (new FileStream(Path.Combine(team, @"FlareAI\owners.txt"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Equal("House Style can't read the owners list, so you can't change these settings.", GuideProject.Locked(Team.Load(team, null, "pat@example.com")));
+        }
+
+        [Theory]
+        [InlineData("name = <b>Acme</b>\u0007\u0000", "<b>Acme</b>")]
+        [InlineData("name = \\\\evil\\share\\x", "\\\\evil\\share\\x")]
+        [InlineData("name = ..\\..\\Windows", "..\\..\\Windows")]
+        public void APathOrMarkupInTheSettings_IsOnlyEverAName(string line, string name)
+        {
+            var g = At("g");
+            Write(g, GuideSettings.FileRelative, line + "\r\ngoogle = \\\\evil\\share\r\n");
+            var read = GuideSettings.Read(g);
+            Assert.Equal(name, read.Name);
+            Assert.DoesNotContain(read.Name, c => char.IsControl(c));
+            Assert.True(read.UseGoogle);
+        }
+
+        [Fact]
+        public void HostileOwnerLines_AreLimited()
+        {
+            var owners = GuideProject.ParseOwners(new string('a', 100000) + "\r\npat\u0007@example.com\r\n\\\\evil\\share");
+            Assert.Equal(new[] { "pat@example.com", "\\\\evil\\share" }, owners);
+        }
+
+
     }
 }

@@ -177,7 +177,7 @@ namespace FlareAI.Core.Style
         public const string EmptyNotice = "Your team's style guide has no rules yet, so House Style linted with Google's guide.";
 
         /// <summary><see cref="EmptyNotice"/> for a guide that also turns Google's rules off.</summary>
-        public const string EmptyNoGoogleNotice = "Your team's style guide has no rules yet and Google's rules are turned off in it, so House Style only ran its built-in checks.";
+        public const string EmptyNoGoogleNotice = "Your team's style guide has no rules yet and Google's rules are disabled in it, so House Style linted without Google's rules.";
 
         /// <summary>By path when the plugin said where the writer's own guide is (a shared guide could carry its marker).</summary>
         private bool IsOwnGuide(string g)

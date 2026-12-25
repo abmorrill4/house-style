@@ -36,7 +36,7 @@ Send-E2E open $topic | Out-Null
 Invoke-Ribbon "Lint Topic"
 $p = Wait-Until { $s = Wait-PaneDone; if ($s.pane.panel) { $s.pane.panel } } 180 "the Lint Topic result"
 Assert-E2E ($p.status -like "*Acme Help*") "the status names the guide (status: $($p.status))"
-Assert-E2E ($p.status -like "*Google's rules are turned off in this guide.*") "the status says Google's rules are off (status: $($p.status))"
+Assert-E2E ($p.status -like "*Google's rules are disabled in this guide.*") "the status says Google's rules are off (status: $($p.status))"
 Assert-E2E (@($p.rows | Where-Object { $_.source -eq "Google" }).Count -eq 0) "no issue comes from Google"
 
 Remove-Item $guide -Recurse -Force -ErrorAction SilentlyContinue
