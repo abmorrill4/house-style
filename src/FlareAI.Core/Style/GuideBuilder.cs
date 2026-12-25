@@ -413,6 +413,8 @@ namespace FlareAI.Core.Style
                         }
                         if (!string.IsNullOrEmpty(plain))
                             rows.AddRange((c.Form == "term" ? TermRows(plain, c.Use) : new List<string> { plain }).Select(a => new KeyValuePair<bool, string>(false, a)));
+                        var capitals = c.Form == "term" ? OtherCapitals(c.Use) : null;
+                        if (capitals != null) rows.Add(new KeyValuePair<bool, string>(true, capitals));
                     }
                     foreach (var entry in rows)
                     {
@@ -433,8 +435,11 @@ namespace FlareAI.Core.Style
                         // One example for several rows: a row it doesn't break gets its own first word.
                         var breaks = !pattern ? avoid.Split(',').Any(w => (c.Example ?? "").IndexOf(w.Trim(), StringComparison.Ordinal) >= 0)
                             : c.Form == "pattern" || System.Text.RegularExpressions.Regex.IsMatch(c.Example ?? "", avoid);
+                        // The row for a name's other capitals is shown by the name in small letters.
+                        if (pattern && c.Form == "term" && avoid == OtherCapitals(c.Use)) { breaks = false; }
                         var example = c.Form != "pattern" && c.Form != null && !string.IsNullOrEmpty(c.Example) && !breaks ? avoid.Split(',')[0].Trim() : c.Example;
                         if (pattern && c.Form != "pattern" && !breaks) example = "";
+                        if (pattern && c.Form == "term" && avoid == OtherCapitals(c.Use)) example = (c.Use ?? "").ToLowerInvariant();
                         foreach (var cell in new[] { avoid, c.Use, c.Severity, c.Why, example }) row.AppendChild(Kept(El(doc, ns, "td", cell ?? "")));
                         target.AppendChild(row);
                     }
@@ -487,6 +492,18 @@ namespace FlareAI.Core.Style
             if (guards.Count == 0) return null;
             var pattern = (anyCase ? "(?i)" : "") + string.Join("", guards.ToArray()) + Whole(word);
             // A guide with very many terms inside one another keeps the row's own word.
+            return pattern.Length > RulesFile.MaxPatternChars ? null : pattern;
+        }
+
+        /// <summary>
+        /// The pattern that finds a name written with any other capitals, or null. A name has a capital after its first
+        /// letter and a small letter, so an acronym such as "REST" is left alone: in other capitals it's another word.
+        /// </summary>
+        private static string OtherCapitals(string name)
+        {
+            name = (name ?? "").Trim();
+            if (!name.Skip(1).Any(char.IsUpper) || !name.Any(char.IsLower)) return null;
+            var pattern = @"(?<!\w)(?!" + System.Text.RegularExpressions.Regex.Escape(name) + @"(?!\w))(?i:" + System.Text.RegularExpressions.Regex.Escape(name) + @")(?!\w)";
             return pattern.Length > RulesFile.MaxPatternChars ? null : pattern;
         }
 

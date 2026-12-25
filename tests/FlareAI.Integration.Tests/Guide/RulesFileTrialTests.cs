@@ -190,6 +190,19 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
+        public void AName_IsFlaggedInAnyOtherCapitals_ButAnAcronymIsNot()
+        {
+            var r = Csv("Term,Postgres QL,PostgreSQL,,", "Term,Rest API,REST,,");
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Guide(ws, r.Rules);
+                Assert.Equal("PostgreSQL", Lint(style, "Use PostGreSql now.").Single(h => h.Match == "PostGreSql").Replacement);
+                Assert.DoesNotContain(Lint(style, "Use PostgreSQL and take a rest."), h => h.Match == "PostgreSQL" || h.Match == "rest");
+                Assert.DoesNotContain(Lint(style, "See postgresql.conf."), h => h.Match == "postgresql");
+            }
+        }
+
+        [Fact]
         public void TheTeamsRow_BeatsAnUnchangedStarterRow()
         {
             using (var ws = FakeWorkspace.Empty())
