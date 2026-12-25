@@ -31,7 +31,7 @@ namespace FlareAI.Flare.Tests
         {
             var settings = PluginSettings.Load(); settings.ReportBeforeBuild = false; settings.Save();
             var before = Toast.Last;
-            Editor().OnCompileStart(System.IO.Path.Combine(_root, "Any.flprj"));   // returns before it reads the editor or the project
+            Editor().OnCompileStart(() => { throw new System.InvalidOperationException("looked for the project"); });   // returns first
             Assert.Same(before, Toast.Last);
         }
 

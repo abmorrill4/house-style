@@ -899,6 +899,185 @@ namespace FlareAI.Flare.Tests
             Assert.True(split.Panel2.Top >= list.Parent.Bottom, where + "the card starts above the list's bottom");
         }
 
+        // ---- Short pane (#523) -------------------------------------------------------------------------------------
+
+        [Theory]
+        [InlineData(320, 250)]
+        [InlineData(320, 360)]
+        [InlineData(150, 300)]
+        [InlineData(500, 250)]
+        public void AShortPane_KeepsThreeRows_AndEveryControlCanBeScrolledTo(int width, int height)
+        {
+            WithByFile((panel, form, list) => AssertShortPane(width + "x" + height + ": ", panel, list), width, height);
+        }
+
+        [Theory]
+        [InlineData(320, 800)]
+        [InlineData(500, 700)]
+        public void ATallPane_HasNoScrollingStrip_AndTheButtonsStayUnderTheList(int width, int height)
+        {
+            WithByFile((panel, form, list) =>
+            {
+                var again = ButtonNamed(panel, "Lint Again");
+                var top = StripOf(panel, DockStyle.Top);
+                Assert.False(top.VerticalScroll.Visible);
+                Assert.Same(StripOf(panel, DockStyle.Bottom), again.Parent.Parent);
+                Assert.True(RectIn(panel, again).Top > RectIn(panel, list).Bottom);
+                Assert.True(RectIn(panel, again).Bottom <= panel.ClientSize.Height);
+            }, width, height);
+        }
+
+        [Fact]
+        public void AShortPane_MadeTallAgain_PutsTheButtonsBackUnderTheList()
+        {
+            WithByFile((panel, form, list) =>
+            {
+                var again = ButtonNamed(panel, "Lint Again");
+                for (var i = 0; i < 2; i++)
+                {
+                    form.ClientSize = new Size(320, 250); Pump(null, 300);
+                    AssertShortPane("short " + i + ": ", panel, list);
+                    form.ClientSize = new Size(320, 800); Pump(null, 300);
+                    Assert.False(StripOf(panel, DockStyle.Top).VerticalScroll.Visible);
+                    Assert.Same(StripOf(panel, DockStyle.Bottom), again.Parent.Parent);
+                    Assert.True(RectIn(panel, again).Top > RectIn(panel, list).Bottom, "over " + RectIn(panel, again) + RectIn(panel, list));
+                    var strip = StripOf(panel, DockStyle.Bottom); Assert.True(RectIn(panel, again).Bottom <= panel.ClientSize.Height, "again " + RectIn(panel, again) + " strip " + strip.Bounds + " [" + string.Join(", ", strip.Controls.Cast<Control>().Select(c => c.GetType().Name + " " + c.Dock + " " + c.Visible + " " + c.Bounds)) + "] pane " + panel.ClientSize);
+                }
+            }, 320, 800);
+        }
+
+        private static Panel StripOf(FindingsPanel panel, DockStyle dock) { return panel.Controls.OfType<Panel>().Single(p => p.Dock == dock); }
+
+        private static Rectangle RectIn(Control root, Control c) { return root.RectangleToClient(c.RectangleToScreen(c.ClientRectangle)); }
+
+        private static void AssertShortPane(string where, FindingsPanel panel, ListView list)
+        {
+            var top = StripOf(panel, DockStyle.Top);
+            var split = SplitOf(panel);
+            var rowHeight = list.Items[0].Bounds.Height;
+            var room = RowRoom(list);
+            where += "(top " + top.Height + ", split " + split.Height + ", rows' room " + room + ", row " + rowHeight + ", drawer " + split.Panel2.Height + ") ";
+            Assert.True(room >= 3 * rowHeight, where + "the list has under three rows");
+            Assert.True(RectIn(panel, list).Bottom <= panel.ClientSize.Height, where + "the list runs off the pane");
+            Assert.True(CardOf(panel).Height > 0, where + "the card can't be reached");
+
+            var buttons = All(top).OfType<Button>().Concat(All(StripOf(panel, DockStyle.Bottom)).OfType<Button>()).Where(b => b.Visible).ToList();
+            Assert.Contains(buttons, b => b.Text == "Lint Again");
+            Assert.Contains(buttons, b => b.Text == "Close");
+            foreach (var b in buttons)
+            {
+                top.ScrollControlIntoView(b);
+                var at = RectIn(top, b);
+                Assert.True(at.Left >= 0 && at.Right <= top.ClientSize.Width, where + "'" + b.Text + "' is cut off at the side " + at);
+                Assert.True(at.Top >= 0 && at.Bottom <= top.ClientSize.Height, where + "'" + b.Text + "' can't be scrolled into view " + at + " of " + top.ClientSize);
+            }
+            Assert.False(top.HorizontalScroll.Visible, where + "a sideways scroll bar");
+        }
+
+        /// <summary>The height left for rows: the list's client area under its column header.</summary>
+        private static int RowRoom(ListView list)
+        {
+            list.EnsureVisible(0);
+            return list.ClientSize.Height - Math.Max(0, list.Items[0].Bounds.Top);
+        }
+
+        private static void AssertThreeRows(ListView list, string where)
+        {
+            var row = list.Items[0].Bounds.Height;
+            var room = RowRoom(list);
+            Assert.True(room >= 3 * row, where + ": room for rows " + room + ", row " + row);
+        }
+
+        [Theory]
+        [InlineData(500)]
+        [InlineData(360)]
+        [InlineData(250)]
+        public void ADraggedDetailsHeight_StillLeavesThreeRows_WhenThePaneGetsShorter(int height)
+        {
+            WithByFile((panel, form, list) =>
+            {
+                panel.E2ESetDrawerHeight(300); Pump(null, 200);
+                form.ClientSize = new Size(320, height); Pump(null, 300);
+                AssertThreeRows(list, "at " + height);
+            }, 320, 800);
+        }
+
+        [Theory]
+        [InlineData(250)]
+        [InlineData(320)]
+        public void ReviewOneByOne_InAShortPane_LeavesThreeRows(int height)
+        {
+            WithProject(Enumerable.Repeat(Topic, 6).ToArray(), 320, 800, (panel, form) =>
+            {
+                var list = All(panel).OfType<ListView>().Single();
+                Pump(() => list.Items.Count > 0, 15000);
+                list.Items[0].Selected = true; Pump(null, 300);
+                ButtonNamed(panel, "Review One by One").PerformClick(); Pump(null, 300);
+                var walk = All(panel).OfType<WalkStrip>().Single();
+                Assert.True(walk.Visible, "no walk");
+                form.ClientSize = new Size(320, height); Pump(null, 500);
+                AssertThreeRows(list, "walking at " + height);
+            });
+        }
+
+        [Theory]
+        [InlineData(250)]
+        [InlineData(320)]
+        public void ABatchResult_InAShortPane_LeavesThreeRows(int height)
+        {
+            WithByFile((panel, form, list) =>
+            {
+                var result = new BatchResult();
+                for (var i = 0; i < 6; i++) result.AddSkipped("t" + i + ".htm", 1, "text changed");
+                typeof(FindingsPanel).GetMethod("ShowResult", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(panel, new object[] { result });
+                form.ClientSize = new Size(320, height); Pump(null, 500);
+                Assert.Contains(All(panel).OfType<TextBox>(), t => t.Visible && t.AccessibleName == "Result of the last batch");
+                AssertThreeRows(list, "with a result at " + height);
+            }, 320, 800);
+        }
+
+        [Theory]
+        [InlineData("Lint Again")]
+        [InlineData("Close")]
+        public void KeyboardFocusStaysOnAButton_ThatMovesWhenThePaneShrinksOrGrows(string name)
+        {
+            WithByFile((panel, form, list) =>
+            {
+                form.Activate();
+                var button = ButtonNamed(panel, name);
+                button.Focus(); Pump(null, 100);
+                Assert.True(button.Focused, "couldn't focus it");
+                form.ClientSize = new Size(320, 300); Pump(null, 300);
+                Assert.True(button.Focused, "focus left " + name + " when the pane shrank");
+                form.ClientSize = new Size(320, 800); Pump(null, 300);
+                Assert.True(button.Focused, "focus left " + name + " when the pane grew");
+            }, 320, 800);
+        }
+
+        [Fact]
+        public void AScrollingWalkStrip_UsesTheWholeWidthBesideItsScrollBar()
+        {
+            Sta(() =>
+            {
+                using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(320, 300) })
+                using (var walk = new WalkStrip { Width = 300 })
+                {
+                    form.Controls.Add(walk);
+                    form.Show();
+                    walk.MaxHeight = 60;
+                    walk.Visible = true;
+                    var reason = string.Join(" ", Enumerable.Repeat("because", 60));
+                    walk.ShowWalk("Rule", "warning", reason, "", 1, 5, 0, null);
+                    walk.ShowWalk("Rule", "warning", reason, "", 2, 5, 0, null);
+                    walk.PerformLayout(); Application.DoEvents();
+                    Assert.True(walk.AutoScroll, "not scrolling " + walk.Size);
+                    Assert.True(walk.VerticalScroll.Visible, "no scroll bar " + walk.Size + walk.AutoScrollMinSize);
+                    var label = walk.Controls.OfType<Label>().Single(l => l.Text == reason);
+                    Assert.Equal(walk.ClientSize.Width - walk.Padding.Horizontal, label.Width);
+                }
+            });
+        }
+
         // ---- One-line rows and the details drawer (#324) -----------------------------------------------------------
 
         /// <summary>A project report over six copies of Topic, in the By file view, at the given size; runs <paramref name="body"/>.</summary>

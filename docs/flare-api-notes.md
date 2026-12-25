@@ -91,6 +91,15 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - `AddRibbonSplitMenuButton` returns Flare's wrapper `B3.PluginEngineKit.PluginRibbonMenu`, not a WPF control. It has no public members, and one private field, `mMenuButton`, a `Microsoft.Windows.Controls.Ribbon.RibbonMenuButton`. Lint Topic's tooltip is set through `FrameworkElement.ToolTip` on that field's value, found by type.
 - In UI Automation the menu items are `MenuItem` controls with no Invoke pattern, so the e2e harness clicks them (`Invoke-RibbonMenu`). The split button's menu opens through the expand pattern or its drop-down child button.
 
+## The open project (B3.AppKit, checked in real Flare 2026 on 2026-12-25)
+- `B3.AppKit.Editor` (the form from `INavContext.GetParentForm()`) has public `ProjectSourceUrl` and `ProjectRootUrl`
+  (`IUrl`). In the Flare 22 DLL's IL, `ProjectSourceUrl` is `RootEditor.GetCurrentProject().SourceUrl` and
+  `ProjectRootUrl` is `ProjectSourceUrl.ToFolder()`, so neither depends on a topic being open (inspected 2026-12-25).
+- Neither is in the plugin API (`api-dump.txt`). `Plugin.OpenProject` logs what both return to diag.log
+  (`open project:` lines). `tests/e2e/tests/lint-no-topic.ps1` is the live check.
+- With a project open, `ProjectSourceUrl` is the `.flprj` and `ProjectRootUrl` its folder. After File > Close > Close
+  Project both are null. With no project open the main window's title is just "MadCap Flare 2026".
+
 ## Flare topic XML shape (what the validator assumes)
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -194,3 +203,16 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   fails on a build that reads only `Text` nodes and passes once whitespace nodes between inline content count as a space.
 - A `<br />` inside a paragraph carries no text. The words on each side touch unless the walk adds a separator
   (`tests/e2e/tests/line-break-lint.ps1`).
+
+## A stylesheet applied to an open topic (verified Flare 2026, 2026-12-25, tests/e2e/tests/marker-folder.ps1)
+- If the file of an `ApplyStylesheet` stylesheet is deleted, the next lint's swap makes Flare open its Messages pane
+  with "CSS: Missing linked stylesheet". Calling `RemoveStylesheet` on it first does not prevent that. Putting an empty
+  file back at the path before the swap does.
+
+## Images changed with Track Changes on (verified Flare 2026, 2026-12-25, tests/e2e/tests/alt-text-tracked.ps1)
+- Deleting an image with the Delete key keeps the `img` where it was and adds `MadCap:changes="1"` to it. The id is
+  a `MadCap:RemoveChange` (`MadCap:id`, `userName`, `initials`, `timestamp`) in `head/MadCap:changeData`.
+- Pasting an image over a selected one saves two siblings: the new `img` with a `MadCap:changes` id listed as a
+  `MadCap:AddChange`, then the old `img` with an id listed as a `RemoveChange`.
+- A pasted copy keeps the source image's attributes, `alt` included.
+- Neither is wrapped in a `MadCap:change` element, which Flare uses for text.
