@@ -10,7 +10,7 @@ The first time you start Flare with House Style, a four-step setup opens. Use **
 1. **How will you use House Style?** Choose **To check my own writing**, or **To set up the style guide for my team**. Your answer decides the ribbon. A style guide owner also gets the **Style Guide** group: **Rule Decisions**, **Import Rules** and **Test Rules**. Anyone listed as an owner in the team guide gets that group whatever they choose.
 2. **How will you use AI?** Choose one of these. Then select **Test connection** to check the key.
     - **No AI (rules only)**: linting still works, at no cost.
-    - **My Anthropic API key**: paste your key.
+    - **My own API key**: choose your **Provider** and paste its key. You can also change the three models. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
     - **My company's AI service (gateway)**: enter the **Base URL** and **Gateway key** that your admin gave you.
 3. **Whose rules?** Choose **Google's guide plus my own changes**, or **My team's shared style guide folder**. For a team guide, select **Browse…** and choose the folder. Your style guide owner tells you where it is. This step also has a **Team feedback folder** field with its own **Browse…** button. If you chose to set up the guide for your team, the step asks where your team's style guide is, and the team folder is already chosen.
 4. **You're ready.** Select **Finish**.

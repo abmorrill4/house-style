@@ -20,8 +20,14 @@ namespace FlareAI.Core.Settings
         public AiChoice Ai { get; set; }
         /// <summary>The key as typed (never stored here beyond setup). Blank keeps a stored key for the same choice.</summary>
         public string Key { get; set; }
-        /// <summary>The gateway address as typed.</summary>
+        /// <summary>The gateway's or provider's address as typed.</summary>
         public string BaseUrl { get; set; }
+        /// <summary>The providers.json id for <see cref="AiChoice.OwnKey"/>; null keeps the current one.</summary>
+        public string ProviderId { get; set; }
+        /// <summary>The models as typed, for <see cref="AiChoice.OwnKey"/>. Null keeps what is stored; blank means the default.</summary>
+        public string FastModel { get; set; }
+        public string Model { get; set; }
+        public string DeepModel { get; set; }
 
         /// <summary>The writer skipped the style guide step: the guide settings stay as they are.</summary>
         public bool GuideSkipped { get; set; }
@@ -49,7 +55,8 @@ namespace FlareAI.Core.Settings
             {
                 Role = s.Role ?? UserRole.Writer,
                 Ai = ai,
-                BaseUrl = ai == AiChoice.Gateway ? s.BaseUrl : "",
+                BaseUrl = AiChoices.UsesBaseUrl(ai, s.CurrentProvider) ? s.BaseUrl : "",
+                ProviderId = AiChoices.ProviderFor(s, AiChoice.OwnKey, null),
                 UseTeamGuide = last != null,
                 TeamGuideFolder = last ?? "",
                 FeedbackFolder = s.FeedbackFolder ?? "",
@@ -63,13 +70,27 @@ namespace FlareAI.Core.Settings
         public string AiProblem(PluginSettings current)
         {
             if (AiSkipped || Ai == AiChoice.None) return null;
-            if (AiChoices.UsesBaseUrl(Ai))
+            var id = AiChoices.ProviderFor(current, Ai, ProviderId);
+            var def = Ai == AiChoice.OwnKey ? Providers.Find(id) : null;
+            var probe = (current ?? new PluginSettings()).Clone();
+            probe.SelectProvider(id);
+            if (Ai == AiChoice.Gateway)
             {
                 string url, err;
                 if (!LlmErrors.TryNormalizeBaseUrl(BaseUrl, out url, out err)) return err;
             }
+            else if (def != null)
+            {
+                if (def.EditableUrl)
+                {
+                    string url, err;
+                    if (!LlmErrors.TryNormalizeApiUrl(string.IsNullOrWhiteSpace(BaseUrl) ? def.BaseUrl : BaseUrl, def.DefaultPath, out url, out err)) return err;
+                }
+                var standard = Model != null ? Model.Trim() : probe.Model;
+                if (string.IsNullOrEmpty(standard) && string.IsNullOrEmpty(def.DefaultModel(Routing.Standard))) return "Enter a standard model name.";
+            }
             var typed = (Key ?? "").Trim();
-            if (typed.Length == 0 && !HasKeyFor(current, Ai))
+            if (typed.Length == 0 && (def == null || !def.KeyOptional) && string.IsNullOrEmpty(probe.ResolveApiKey()))
                 return "Enter your " + (Ai == AiChoice.Gateway ? "gateway key" : "API key") + ", or choose Skip this step to add it later in Settings.";
             if (typed.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0) return "The key contains spaces or line breaks. Paste it again in full.";
             return null;
@@ -124,20 +145,24 @@ namespace FlareAI.Core.Settings
             s.Role = Role;
             if (!AiSkipped)
             {
-                var sameChoice = AiChoices.Of(s) == Ai;
-                AiChoices.Apply(s, Ai);
-                if (AiChoices.UsesBaseUrl(Ai))
+                AiChoices.Apply(s, Ai, ProviderId);
+                if (Ai == AiChoice.Gateway)
                 {
                     string url, err;
                     LlmErrors.TryNormalizeBaseUrl(BaseUrl, out url, out err);
                     s.BaseUrl = url;
                 }
-                var typed = (Key ?? "").Trim();
-                if (AiChoices.UsesKey(Ai))
+                else if (Ai == AiChoice.OwnKey)
                 {
-                    if (typed.Length > 0) s.SetApiKey(typed);
-                    else if (!sameChoice) s.SetApiKey(null);   // never send one provider's key to the other
+                    var def = Providers.Find(s.CurrentProvider);
+                    if (def != null && def.EditableUrl) s.BaseUrl = string.IsNullOrWhiteSpace(BaseUrl) ? def.BaseUrl : BaseUrl.Trim();
+                    var anthropic = s.Provider == LlmProvider.AnthropicDirect;
+                    if (Model != null) s.Model = Model.Trim().Length > 0 ? Model.Trim() : anthropic ? PluginSettings.DefaultModel : null;
+                    if (FastModel != null) s.FastModel = FastModel.Trim().Length > 0 ? FastModel.Trim() : null;
+                    if (DeepModel != null) s.DeepModel = DeepModel.Trim().Length > 0 ? DeepModel.Trim() : null;
                 }
+                var typed = (Key ?? "").Trim();
+                if (AiChoices.UsesKey(Ai) && typed.Length > 0) s.SetApiKey(typed);
             }
             if (!GuideSkipped)
             {
@@ -156,12 +181,6 @@ namespace FlareAI.Core.Settings
                 }
             }
             return true;
-        }
-
-        private static bool HasKeyFor(PluginSettings s, AiChoice c)
-        {
-            if (s == null || AiChoices.Of(s) != c) return false;
-            return !string.IsNullOrEmpty(s.ResolveApiKey());
         }
     }
 
@@ -206,7 +225,9 @@ namespace FlareAI.Core.Settings
             else
             {
                 var hasKey = !string.IsNullOrEmpty(s.ResolveApiKey());
-                aiLine = "AI: " + AiChoices.Label(ai) + (hasKey ? "." : ". No key yet: add it in Settings when you have one.");
+                var def = ai == AiChoice.OwnKey ? Providers.Find(s.CurrentProvider) : null;
+                var label = AiChoices.Label(ai) + (def == null ? "" : " (" + def.Name + ")");
+                aiLine = "AI: " + label + (hasKey || (def != null && def.KeyOptional) ? "." : ". No key yet: add it in Settings when you have one.");
             }
             var guide = (s.StyleLayers ?? "").Trim().Length == 0 ? "Rules: Google's guide plus your own changes." : "Rules: your team's guide in " + s.StyleLayers.Trim().Replace("\r", "").Replace("\n", ", ") + ".";
             var summary = Roles.Summary(s.Role ?? UserRole.Writer) + "\n" + aiLine + "\n" + guide;

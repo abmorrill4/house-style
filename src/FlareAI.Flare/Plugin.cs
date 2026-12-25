@@ -1120,7 +1120,7 @@ namespace FlareAI.Flare
                 {
                     sb.AppendLine("AI use this session:");
                     foreach (var u in usage)
-                        sb.AppendLine("  " + u.Task + " · " + u.Model + ": " + Plural.Of(u.Calls, "call") + ", " + u.Input + " in (" + u.CacheRead + " cached) / " + u.Output + " out, ~$" + u.Usd.ToString("0.000") + ", " + u.Seconds.ToString("0") + " s");
+                        sb.AppendLine("  " + u.Task + " · " + u.Model + ": " + Plural.Of(u.Calls, "call") + ", " + u.Input + " in (" + u.CacheRead + " cached) / " + u.Output + " out" + (u.Priced ? ", ~$" + u.Usd.ToString("0.000") : "") + ", " + u.Seconds.ToString("0") + " s");
                 }
                 // The selection and blocks quote the topic: the content log only, never diag.log (which can go with a report).
                 Notify.Report(owner, Commands.Diagnostics.Label, sb + "\n(The same text is in the log at " + Diagnostics.ContentLogPath + ".)");
@@ -1185,7 +1185,7 @@ namespace FlareAI.Flare
             try { llm = LlmClientFactory.Create(settings); }
             catch (LlmException lex)
             {
-                if (lintOnly) llm = new UnavailableClient(lex.Message, settings.Provider);
+                if (lintOnly) llm = new UnavailableClient(lex.Message, settings);
                 else if (settings.AiOff)
                 {
                     OfferAiOn(null);

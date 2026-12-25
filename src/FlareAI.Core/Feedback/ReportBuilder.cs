@@ -137,7 +137,8 @@ namespace FlareAI.Core.Feedback
         {
             var d = new SortedDictionary<string, object>(StringComparer.Ordinal);
             if (s == null) return d;
-            d["provider"] = s.Provider.ToString();
+            var def = s.Provider == LlmProvider.Compatible ? FlareAI.Core.Llm.Providers.Find(s.CurrentProvider) : null;
+            d["provider"] = def != null ? def.Id : s.Provider.ToString();
             d["ai_off"] = s.AiOff;
             d["model"] = Text(s.Model, FeedbackLimits.SettingValue, false, null);
             d["fast_model"] = Text(s.FastModel, FeedbackLimits.SettingValue, false, null);
@@ -149,7 +150,8 @@ namespace FlareAI.Core.Feedback
             d["use_project_guide"] = s.UseProjectLayer;
             d["team_guide_count"] = CountLines(s.StyleLayers);
             d["team_feedback_folder_set"] = !string.IsNullOrEmpty(s.FeedbackFolder);
-            d["custom_address"] = s.Provider == LlmProvider.Bifrost || !string.Equals((s.BaseUrl ?? "").TrimEnd('/'), PluginSettings.DefaultAnthropicBaseUrl, StringComparison.OrdinalIgnoreCase);
+            var usual = def != null ? def.BaseUrl : PluginSettings.DefaultAnthropicBaseUrl;
+            d["custom_address"] = s.Provider == LlmProvider.Bifrost || !string.Equals((s.BaseUrl ?? "").TrimEnd('/'), usual, StringComparison.OrdinalIgnoreCase);
             d["llm_export_after_build"] = s.LlmExportAfterBuild;
             d["show_markers"] = s.ShowMarkers;
             d["live_check"] = s.LiveCheck;
@@ -171,14 +173,15 @@ namespace FlareAI.Core.Feedback
 
         // ---- text: limits, control characters, secrets ----------------------------------------------------------------
 
-        /// <summary>The API key in effect, which must never be sent even if it ended up in a log line or an exception.</summary>
+        /// <summary>Every stored API key, which must never be sent even if it ended up in a log line or an exception.</summary>
         private static List<string> Secrets(ReportContext ctx)
         {
             var list = new List<string>();
             try
             {
-                var key = ctx.Settings == null ? null : ctx.Settings.ResolveApiKey();
-                if (!string.IsNullOrEmpty(key) && key.Length >= 8) list.Add(key);
+                if (ctx.Settings != null)
+                    foreach (var key in ctx.Settings.StoredKeys())
+                        if (key.Length >= 8 && !list.Contains(key)) list.Add(key);
             }
             catch (Exception) { }
             var env = Environment.GetEnvironmentVariable(PluginSettings.EnvKeyName);
@@ -193,6 +196,7 @@ namespace FlareAI.Core.Feedback
         {
             Pattern(@"sk-ant-[A-Za-z0-9_\-]{8,}", "[removed]"),                                               // an Anthropic key
             Pattern(@"\bsk-[A-Za-z0-9_\-]{16,}", "[removed]"),                                                // other sk- keys
+            Pattern(@"\b(?:AIza[A-Za-z0-9_\-]{20,}|xai-[A-Za-z0-9]{20,})", "[removed]"),                       // Google and xAI keys
             Pattern(@"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=\-]{12,}", "$1 [removed]"),
             Pattern(@"(?i)\b(x-api-key|api[_-]?key|key|authorization|token|secret|password|pwd)(\s*[:=]\s*""?)[^\s"",;&]{4,}", "$1$2[removed]"),
             Pattern(@"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}", "[removed]"),          // a JWT

@@ -19,10 +19,16 @@ namespace FlareAI.Flare.UI
         private readonly TextBox _feedback;
         private readonly Button _addGuide, _removeGuide, _browseFeedback, _refreshModels, _test, _runSetup;
         private readonly Label _lintGuideStatus, _guideStatus, _feedbackStatus, _modelStatus, _testResult, _keyLabel, _keyStatus;
+        private readonly Label _providerNote, _urlHint, _modelNote;
+        private readonly ComboBox _provider;
+        private readonly StackLayout.Block _providerBlock, _modelBlock;
+        /// <summary>The settings as the AI tab shows them: the chosen provider's address, models and key. Not saved as is.</summary>
+        private readonly PluginSettings _draft;
+        /// <summary>Providers whose stored key is removed on Save.</summary>
+        private readonly HashSet<string> _removedKeys = new HashSet<string>();
         private readonly CheckBox _projectLayer, _llmExport, _markers, _live, _onSave, _beforeBuild, _diag, _debugLog, _autoUpdate, _autoReports;
         private readonly Label _updateStatus;
         private readonly StackLayout _guide, _adv;
-        private readonly StackLayout.Block _modelNoteBlock;
         private readonly string _pluginDir;
         private readonly Func<string> _whyUpdatesOff;
         private readonly RadioButton[] _choices;
@@ -54,6 +60,7 @@ namespace FlareAI.Flare.UI
                             Action<IWin32Window> exportLlm = null, Action<IWin32Window> diagnostics = null, Action<IWin32Window> reportProblem = null)
         {
             _settings = PluginSettings.Load();
+            _draft = _settings.Clone();
             _startRole = _settings.Role ?? role;
             _pluginDir = pluginDir;
             _whyUpdatesOff = whyUpdatesOff;
@@ -77,9 +84,15 @@ namespace FlareAI.Flare.UI
             _choices = ai.Choices("How House Style uses AI", AiChoices.All.Select(AiChoices.Label).ToArray(), ai.S(8));
             foreach (var r in _choices) r.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) OnChoiceChanged(); };
 
+            _providerBlock = ai.Begin();
+            _provider = ai.Row("Provider", ModelCombo.NewProvider());
+            ModelCombo.SelectProvider(_provider, AiChoices.ProviderFor(_settings, AiChoice.OwnKey, null));
+            _provider.SelectedIndexChanged += (s, e) => OnChoiceChanged();
+            _providerNote = ai.Status(3);
+
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _settings.BaseUrl });
-            ai.Note(GatewayHint);
+            _urlHint = ai.Status(2);
 
             _keyBlock = ai.Begin();
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
@@ -87,7 +100,7 @@ namespace FlareAI.Flare.UI
             _key.Leave += (s, e) => { if (_key.Text.Trim().Length > 0 && _key.Text.Trim() != _loadedKey) LoadModels(); };
             _keyStatus = ai.Status(2);
             var clearKey = _clearKey = ai.Add(new LinkLabel { Text = "Remove the stored key", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
-            clearKey.LinkClicked += (s, e) => { _settings.SetApiKey(null); _key.Text = ""; RefreshKeyStatus(); _keyStatus.Text += " Save to apply."; };
+            clearKey.LinkClicked += (s, e) => { _removedKeys.Add(_draft.CurrentProvider); _draft.SetApiKey(null); _key.Text = ""; RefreshKeyStatus(); _keyStatus.Text += " Save to apply."; };
             ai.Y += clearKey.PreferredHeight + ai.S(8);
 
             _testBlock = ai.Begin();
@@ -96,6 +109,18 @@ namespace FlareAI.Flare.UI
             var testW = _test.PreferredSize.Width + ai.S(10);
             _testResult = ai.Add(new LiveLabel { AutoSize = false, Text = "", Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 4, ForeColor = SystemColors.GrayText });
             ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(6);
+
+            _modelBlock = ai.Begin();
+            _model = ai.Row("Model (standard)", ModelCombo.New());
+            _fastModel = ai.Row("Fast model", ModelCombo.New());
+            _deepModel = ai.Row("Deep model", ModelCombo.New());
+            _refreshModels = ai.Add(new Button { Text = "Refresh", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
+            _refreshModels.Click += (s, e) => LoadModels();
+            var refreshW = _refreshModels.PreferredSize.Width + ai.S(10);
+            _modelStatus = ai.Add(new LiveLabel { Text = "", AutoSize = false, Left = ai.FieldLeft + refreshW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - refreshW, Height = (Font.Height + 1) * 2, ForeColor = SystemColors.GrayText });
+            ai.Y += Math.Max(_refreshModels.PreferredSize.Height + ai.S(4), _modelStatus.Height + ai.S(4)) + ai.S(4);
+            _modelNote = ai.Status(3);
+            _models = new ModelInfo[0];
 
             _aiNoteBlock = ai.Begin();
             ai.Note("AI runs only when you ask for it, in Lint Topic's wording review, Rewrite, Ask AI, Topic Metadata and Test Rules. " +
@@ -161,18 +186,6 @@ namespace FlareAI.Flare.UI
 
             // ---- Advanced -----------------------------------------------------------------------------------------
             var a = _adv = new StackLayout(advPage, scale);
-            _model = a.Row("Model (standard)", NewModelCombo());
-            _fastModel = a.Row("Fast model", NewModelCombo());
-            _deepModel = a.Row("Deep model", NewModelCombo());
-            _refreshModels = a.Add(new Button { Text = "Refresh", AutoSize = true, Left = a.FieldLeft, Top = a.Y });
-            _refreshModels.Click += (s, e) => LoadModels();
-            var refreshW = _refreshModels.PreferredSize.Width + a.S(10);
-            _modelStatus = a.Add(new LiveLabel { Text = "", AutoSize = false, Left = a.FieldLeft + refreshW, Top = a.Y + a.S(4), Width = a.FieldWidth - refreshW, Height = (Font.Height + 1) * 2, ForeColor = SystemColors.GrayText });
-            a.Y += Math.Max(_refreshModels.PreferredSize.Height + a.S(4), _modelStatus.Height + a.S(4)) + a.S(4);
-            _modelNoteBlock = a.Begin();   // only when the lists do come from the key (not with AI off or a gateway)
-            a.Note("The lists come from your key. Default means the plugin's built-in model. A style guide's FlareAI\\models.json overrides these for the team.");
-            a.Begin();
-            _models = new ModelInfo[0];
             _timeout = a.Row("Timeout (s)", new TextBox { Text = _settings.TimeoutSeconds.ToString() }, a.S(60));
             _diag = a.Check("Write a diagnostics log (for support)", _settings.WriteDiagnostics);
             _debugLog = a.Check("Log in more detail (for support)", _settings.DebugLogging);
@@ -232,8 +245,9 @@ namespace FlareAI.Flare.UI
             }
 
             A11y.Name(_choices[0].Parent, "How House Style uses AI");
-            A11y.Name(_baseUrl, "Base URL", "The gateway address your admin gave you.");
-            A11y.Name(_model, "Standard model", "Pick from the models your key can use.");
+            A11y.Name(_provider, "Provider", "The company or server your API key belongs to.");
+            A11y.Name(_baseUrl, "Base URL", "The address AI requests go to.");
+            A11y.Name(_model, "Standard model", "The model for most AI work.");
             A11y.Name(_deepModel, "Deep model");
             A11y.Name(_fastModel, "Fast model");
             A11y.Name(_refreshModels, "Refresh models", "Reload the model lists from your key.");
@@ -256,7 +270,7 @@ namespace FlareAI.Flare.UI
 
             var choice = AiChoices.Of(_settings);
             _choices[Array.IndexOf(AiChoices.All, choice)].Checked = true;   // runs OnChoiceChanged
-            if (_shownProvider < 0) OnChoiceChanged();
+            if (_shownProvider == null) OnChoiceChanged();
             RefreshKeyStatus();
             A11y.Apply(this);
             CheckGuides(); CheckFeedback(); ShowUpdateStatus();
@@ -305,66 +319,109 @@ namespace FlareAI.Flare.UI
             get
             {
                 for (var i = 0; i < _choices.Length; i++) if (_choices[i].Checked) return AiChoices.All[i];
-                return AiChoice.AnthropicKey;
+                return AiChoice.OwnKey;
             }
         }
 
         private bool Gateway { get { return Choice == AiChoice.Gateway; } }
 
-        private int _shownProvider = -1;   // the provider whose address is in the Base URL box
-        private string _otherBaseUrl;      // the other provider's address, so switching back and forth restores it
+        private string _shownProvider;   // the provider whose address, models and key status the tab shows
 
-        /// <summary>Shows only the fields the choice needs (<see cref="AiChoices"/>) and keeps each provider's address.</summary>
+        /// <summary>Shows only the fields the choice needs (<see cref="AiChoices"/>), with the chosen provider's own values.</summary>
         private void OnChoiceChanged()
         {
             var choice = Choice;
-            if (choice != AiChoice.None)
-            {
-                var provider = (int)AiChoices.Provider(choice);
-                if (_shownProvider >= 0 && _shownProvider != provider)
-                {
-                    var url = _baseUrl.Text;
-                    _baseUrl.Text = _otherBaseUrl ?? "";
-                    _otherBaseUrl = url;
-                }
-                _shownProvider = provider;
-                var gateway = choice == AiChoice.Gateway;
-                if (gateway && _baseUrl.Text.Trim() == PluginSettings.DefaultAnthropicBaseUrl) _baseUrl.Text = "";   // the gateway's URL goes here
-                if (!gateway && (string.IsNullOrEmpty(_baseUrl.Text) || _baseUrl.Text.Contains("/v1"))) _baseUrl.Text = PluginSettings.DefaultAnthropicBaseUrl;
-            }
-            _urlBlock.Visible = AiChoices.UsesBaseUrl(choice);
+            if (choice != AiChoice.None) Show(AiChoices.ProviderFor(_draft, choice, ModelCombo.ProviderId(_provider)));
+            var def = Providers.Find(_shownProvider);
+            var own = AiChoices.UsesProvider(choice);
+            _providerBlock.Visible = own;
+            _urlBlock.Visible = AiChoices.UsesBaseUrl(choice, _shownProvider);
             _keyBlock.Visible = _testBlock.Visible = _aiNoteBlock.Visible = AiChoices.UsesKey(choice);
+            _modelBlock.Visible = AiChoices.UsesModelPickers(choice);
             _noAiBlock.Visible = choice == AiChoice.None;
             _keyLabel.Text = AiChoices.KeyLabel(choice);
+            _urlHint.Text = choice == AiChoice.Gateway ? GatewayHint : ModelCombo.UrlHint(def);
+            _providerNote.Text = own && def != null ? ModelCombo.ProviderNote(def) : "";
+            _modelNote.Text = own && def != null ? ModelCombo.ModelNote(def) : "";
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: a stored key is never shown back. Leave blank to keep the stored key.");
             _testResult.Text = "";
             RefreshKeyStatus();
             _ai.Reflow();
-            _modelNoteBlock.Visible = AiChoices.UsesModelPickers(choice);   // AI off or a gateway: the lists don't come from a key
-            _adv.Reflow();
-            ShowModels(choice);
+            _refreshModels.Visible = own && _shownProvider == Providers.Anthropic;
+        }
+
+        /// <summary>Puts what was typed for the shown provider aside and fills the tab with another's.</summary>
+        private void Show(string id)
+        {
+            if (id == _shownProvider) return;
+            if (_shownProvider != null)
+            {
+                _draft.BaseUrl = _baseUrl.Text.Trim();
+                if (_shownProvider != Providers.Gateway) KeepModels(_draft);
+                _key.Text = "";   // a typed key belongs to the provider it was typed for
+            }
+            _draft.SelectProvider(id);
+            _shownProvider = id;
+            _baseUrl.Text = _draft.BaseUrl ?? "";
+            _loadSeq++;   // a list still loading is another provider's
+            _models = new ModelInfo[0];
+            _modelStatus.Text = "";
+            var def = Providers.Find(id);
+            if (def == null) return;
+            ShowModels(def, _draft.Model, _draft.FastModel, _draft.DeepModel);
+            if (IsHandleCreated) LoadModels();
+        }
+
+        private void ShowModels(ProviderDef def, string standard, string fast, string deep)
+        {
+            var listed = def.Id == Providers.Anthropic ? _models : null;
+            ModelCombo.Fill(_model, def, Routing.Standard, standard, listed);
+            ModelCombo.Fill(_fastModel, def, Routing.Fast, fast, listed);
+            ModelCombo.Fill(_deepModel, def, Routing.Deep, deep, listed);
+        }
+
+        private void KeepModels(PluginSettings s)
+        {
+            string standard = ModelCombo.Value(_model), fast = ModelCombo.Value(_fastModel), deep = ModelCombo.Value(_deepModel);
+            s.Model = standard.Length > 0 ? standard : null;
+            s.FastModel = fast.Length > 0 ? fast : null;
+            s.DeepModel = deep.Length > 0 ? deep : null;
+        }
+
+        /// <summary>The address as it will be used, or false with what is wrong with it.</summary>
+        private bool CleanUrl(string providerId, string typed, out string url, out string error)
+        {
+            url = (typed ?? "").Trim(); error = null;
+            if (providerId == Providers.Gateway) return url.Length == 0 || LlmErrors.TryNormalizeBaseUrl(url, out url, out error);
+            if (providerId == Providers.Anthropic)
+                return LlmErrors.TryNormalizeBaseUrl(url.Length == 0 ? PluginSettings.DefaultAnthropicBaseUrl : url, out url, out error);
+            var def = Providers.Find(providerId);
+            if (def == null || !def.EditableUrl) return true;
+            return LlmErrors.TryNormalizeApiUrl(url.Length == 0 ? def.BaseUrl : url, def.DefaultPath, out url, out error);
         }
 
         private int _testSeq;
 
         private void TestConnection()
         {
-            var provider = AiChoices.Provider(Choice);
             string url, err;
             var typed = _baseUrl.Text.Trim();
-            if (!Gateway && typed.Length == 0) typed = PluginSettings.DefaultAnthropicBaseUrl;
-            if (!LlmErrors.TryNormalizeBaseUrl(typed, out url, out err)) { ShowTestResult(false, err); return; }
+            if (Gateway && typed.Length == 0) { LlmErrors.TryNormalizeBaseUrl(typed, out url, out err); ShowTestResult(false, err); return; }
+            if (!CleanUrl(_shownProvider, typed, out url, out err)) { ShowTestResult(false, err); return; }
             _baseUrl.Text = url;   // show what will be used
             var key = KeyForLoading();
-            var model = GetModel(_model);
+            var probe = _draft.Clone();
+            probe.BaseUrl = url;
+            if (!Gateway) KeepModels(probe);
             int timeout;
             if (!int.TryParse(_timeout.Text, out timeout)) timeout = 30;
+            probe.TimeoutSeconds = timeout;
             var seq = ++_testSeq;
             _test.Enabled = false;
             _testResult.ForeColor = SystemColors.GrayText;
             _testResult.Text = "Testing…";
             var w = new BackgroundWorker();
-            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(provider, url, key, model, timeout);
+            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key);
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed) return;
@@ -385,74 +442,26 @@ namespace FlareAI.Flare.UI
 
         // ---- models --------------------------------------------------------------------------------------------
 
-        private sealed class ModelItem
-        {
-            public string Value, Text;
-            public override string ToString() { return Text; }
-        }
-
         private IList<ModelInfo> _models;
         private string _loadedKey = "";
         private int _loadSeq;
         private bool _closed;
 
-        private ComboBox NewModelCombo() { return new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DropDownWidth = 480 }; }
-
-        private string DefaultOf(ComboBox c)
-        {
-            return c == _model ? PluginSettings.DefaultModel : c == _fastModel ? "claude-haiku-5-5" : "claude-opus-5-5";
-        }
-
-        private string GetModel(ComboBox c)
-        {
-            var item = c.SelectedItem as ModelItem;
-            return item != null ? item.Value : c.Text.Trim();
-        }
-
-        /// <summary>Fills one combo from the loaded list, keeping <paramref name="value"/> selectable even if the list lacks it.</summary>
-        private void SetModel(ComboBox c, string value)
-        {
-            value = (value ?? "").Trim();
-            if (Gateway)
-            {
-                var gm = BifrostClient.GatewayModel(DefaultOf(c));
-                c.Items.Clear(); c.Items.Add(new ModelItem { Value = gm, Text = gm }); c.SelectedIndex = 0;
-                return;
-            }
-            c.Items.Clear();
-            var optional = c != _model;
-            if (optional) c.Items.Add(new ModelItem { Value = "", Text = "Default (" + DefaultOf(c) + ")" });
-            foreach (var m in _models) c.Items.Add(new ModelItem { Value = m.Id, Text = m.ToString() });
-            if (value.Length == 0 && !optional) value = PluginSettings.DefaultModel;
-            var pick = c.Items.Cast<ModelItem>().FirstOrDefault(i => string.Equals(i.Value, value, StringComparison.OrdinalIgnoreCase));
-            if (pick == null) { pick = new ModelItem { Value = value, Text = value }; c.Items.Add(pick); }
-            c.SelectedItem = pick;
-        }
-
-        /// <summary>Model pickers work for your own key only: the gateway's models are fixed, and No AI has none.</summary>
-        private void ShowModels(AiChoice choice)
-        {
-            var pickers = AiChoices.UsesModelPickers(choice);
-            foreach (var c in new[] { _model, _fastModel, _deepModel }) c.Enabled = pickers;
-            _refreshModels.Enabled = pickers;
-            _modelStatus.Text = choice == AiChoice.Gateway ? "Fixed for the gateway." : choice == AiChoice.None ? "AI is off (see the AI tab)." : "";
-            SetModel(_model, _settings.Model); SetModel(_fastModel, _settings.FastModel); SetModel(_deepModel, _settings.DeepModel);
-            if (pickers && IsHandleCreated) LoadModels();
-        }
-
+        /// <summary>The typed key, else the shown provider's stored one. Never another provider's.</summary>
         private string KeyForLoading()
         {
             var typed = _key.Text.Trim();
-            if (typed.Length > 0) return typed;
-            if (AiChoices.Of(_settings) == Choice) return _settings.ResolveApiKey();
-            return null;
+            return typed.Length > 0 ? typed : _draft.ResolveApiKey();
         }
+
+        /// <summary>Only Anthropic's list comes from the key.</summary>
+        private bool Lists { get { return AiChoices.UsesModelPickers(Choice) && _shownProvider == Providers.Anthropic; } }
 
         private void LoadModels()
         {
-            if (!AiChoices.UsesModelPickers(Choice) || _closed) return;
+            if (!Lists || _closed) return;
             var key = KeyForLoading();
-            if (string.IsNullOrEmpty(key)) { _modelStatus.Text = "Add a key on the AI tab to load the models it can use."; return; }
+            if (string.IsNullOrEmpty(key)) { _modelStatus.Text = "Add a key to load the models it can use."; return; }
             var baseUrl = _baseUrl.Text.Trim(); var timeout = 30;
             var seq = ++_loadSeq;
             _loadedKey = _key.Text.Trim();
@@ -463,8 +472,8 @@ namespace FlareAI.Flare.UI
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed || seq != _loadSeq) return;
-                var pickers = AiChoices.UsesModelPickers(Choice);
-                _refreshModels.Enabled = pickers;
+                var pickers = Lists;
+                _refreshModels.Enabled = true;
                 if (e.Error != null)
                 {
                     if (pickers) _modelStatus.Text = e.Error is LlmException ? e.Error.Message : "Couldn't load models.";
@@ -472,9 +481,9 @@ namespace FlareAI.Flare.UI
                 }
                 if (!pickers) return;
                 var list = (IList<ModelInfo>)e.Result;
-                var vals = new[] { GetModel(_model), GetModel(_fastModel), GetModel(_deepModel) };
+                string standard = ModelCombo.Value(_model), fast = ModelCombo.Value(_fastModel), deep = ModelCombo.Value(_deepModel);
                 _models = list;
-                SetModel(_model, vals[0]); SetModel(_fastModel, vals[1]); SetModel(_deepModel, vals[2]);
+                ShowModels(Providers.Find(Providers.Anthropic), standard, fast, deep);
                 _modelStatus.Text = list.Count + (list.Count == 1 ? " model" : " models") + " available to this key";
             };
             w.RunWorkerAsync();
@@ -567,10 +576,11 @@ namespace FlareAI.Flare.UI
 
         private void RefreshKeyStatus()
         {
-            var mine = AiChoices.Of(_settings) == Choice;
-            if (mine && _settings.HasStoredKey) _keyStatus.Text = "A key is stored (protected). Leave the box blank to keep it.";
+            var def = Providers.Find(_shownProvider);
+            if (_draft.HasStoredKey) _keyStatus.Text = "A key is stored (protected). Leave the box blank to keep it.";
+            else if (def != null && def.KeyOptional) _keyStatus.Text = "No key yet. Leave the box blank if your server doesn't need one.";
             else _keyStatus.Text = "No key yet.";
-            _clearKey.Enabled = _settings.HasStoredKey;
+            _clearKey.Enabled = _draft.HasStoredKey;
         }
 
         private void OnSave()
@@ -585,22 +595,29 @@ namespace FlareAI.Flare.UI
             string cleanUrl = _baseUrl.Text.Trim(), urlError;
             if (choice != AiChoice.None)
             {
-                var typedUrl = cleanUrl;
-                if (!Gateway && typedUrl.Length == 0) typedUrl = PluginSettings.DefaultAnthropicBaseUrl;
-                if ((typedUrl.Length > 0 || !Gateway) && !LlmErrors.TryNormalizeBaseUrl(typedUrl, out cleanUrl, out urlError))
+                if (!CleanUrl(_shownProvider, cleanUrl, out cleanUrl, out urlError))
                 {
                     Notify.Warn(this, urlError, "Settings");
                     _tabs.SelectedIndex = 0; _baseUrl.Focus(); return;
                 }
                 _baseUrl.Text = cleanUrl;
+                var def = Providers.Find(_shownProvider);
+                if (choice == AiChoice.OwnKey && def != null && def.DefaultModel(Routing.Standard) == null && ModelCombo.Value(_model).Length == 0)
+                {
+                    Notify.Warn(this, "Enter a standard model name.", "Settings");
+                    _tabs.SelectedIndex = 0; _model.Focus(); return;
+                }
             }
-            AiChoices.Apply(_settings, choice);   // No AI also removes the stored key
-            if (choice != AiChoice.None) _settings.BaseUrl = cleanUrl;
-            if (choice != AiChoice.Gateway)   // the gateway's fixed models would overwrite the direct-key choices
+            foreach (var id in _removedKeys) { _settings.SelectProvider(id); _settings.SetApiKey(null); }
+            AiChoices.Apply(_settings, choice, _shownProvider);   // No AI also removes the stored keys
+            if (choice != AiChoice.None)
             {
-                _settings.Model = GetModel(_model);
-                _settings.FastModel = GetModel(_fastModel);
-                _settings.DeepModel = GetModel(_deepModel);
+                _settings.BaseUrl = cleanUrl;
+                if (choice == AiChoice.OwnKey)   // the gateway's models are fixed
+                {
+                    KeepModels(_settings);
+                    if (_settings.Provider == LlmProvider.AnthropicDirect && _settings.Model == null) _settings.Model = PluginSettings.DefaultModel;
+                }
             }
             _settings.TimeoutSeconds = timeout;
             _settings.WriteDiagnostics = _diag.Checked;

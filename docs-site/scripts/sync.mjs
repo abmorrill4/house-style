@@ -335,6 +335,7 @@ const DEVELOPERS = [
   ['docs/flare-api-notes.md', 'developers/flare-api-notes', 2, 'Flare API notes'],
   ['docs/dev/repo-map.md', 'developers/repo-map', 4, 'Repo map'],
   ['docs/dev/coding-standards.md', 'developers/coding-standards', 5, 'Coding standards'],
+  ['docs/dev/ai-providers.md', 'developers/ai-providers', 6, 'AI providers'],
 ];
 
 function section(md, headingRe) {

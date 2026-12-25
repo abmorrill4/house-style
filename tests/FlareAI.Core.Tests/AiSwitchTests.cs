@@ -63,7 +63,7 @@ namespace FlareAI.Core.Tests
             s.AiOff = true;
             Assert.True(AiSwitch.TryTurnOn(s));
             Assert.False(s.AiOff);
-            Assert.Equal(AiChoice.AnthropicKey, AiChoices.Of(s));
+            Assert.Equal(AiChoice.OwnKey, AiChoices.Of(s));
         }
 
         [Fact]

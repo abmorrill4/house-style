@@ -44,23 +44,47 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
+        /// <summary>A provider without PDF input was asked to read one.</summary>
+        public static LlmException NoPdf(string provider)
+        {
+            return new LlmException(provider + " can't read PDF files in House Style. Save the file as a Word or text file, or choose another AI provider in Settings.", 0, null, LlmFailure.Contract);
+        }
+
+        /// <summary>
+        /// Cleans a typed or configured API address. Unlike <see cref="TryNormalizeBaseUrl"/> it keeps the path
+        /// ("/v1"), adding <paramref name="defaultPath"/> when there is none. http becomes https except on this computer.
+        /// </summary>
+        public static bool TryNormalizeApiUrl(string input, string defaultPath, out string url, out string error)
+        {
+            var typed = (input ?? "").Trim().TrimEnd('/');
+            if (typed.Length == 0) { url = null; error = "Enter the server address in the Base URL box."; return false; }
+            if (typed.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase)) typed = typed.Substring(0, typed.Length - "/chat/completions".Length);
+            if (!TryNormalizeBaseUrl(typed, out url, out error)) return false;
+            var asked = new Uri(typed.IndexOf("://", StringComparison.Ordinal) < 0 ? "https://" + typed : typed).AbsolutePath.TrimEnd('/');
+            var path = asked.Length > 0 ? asked : defaultPath ?? "";
+            url = new Uri(url).GetLeftPart(UriPartial.Authority) + path;
+            return true;
+        }
+
         /// <summary>An HTTP error from the provider, as a typed exception with a plain-language message.</summary>
-        public static LlmException FromHttp(int status, string detail, bool gateway, string key)
+        public static LlmException FromHttp(int status, string detail, bool gateway, string key, string provider = null)
         {
             var d = (detail ?? "").ToLowerInvariant();   // classify on the raw text; only the shown text is scrubbed
             detail = Scrub(detail, key);
-            var who = gateway ? "The gateway" : "Anthropic";
+            var who = gateway ? "The gateway" : provider ?? "Anthropic";
             var keyName = gateway ? "gateway key" : "API key";
-            if (status == 401)
+            if (status == 401 || d.Contains("api_key_invalid") || d.Contains("api key not valid"))
                 return new LlmException(who + " rejected the key: check the " + keyName + " in Settings was pasted in full.", status, null, LlmFailure.Auth);
+            if (status == 404 && !gateway && provider != null)
+                return new LlmException(who + " can't find that model or address. Check the model names and the Base URL in Settings.", status, null, LlmFailure.ModelDenied);
             if (d.Contains("no keys found") || d.Contains("not allowed") || d.Contains("not permitted") || (status == 403 && !d.Contains("budget")))
                 return new LlmException(gateway
                     ? "The gateway doesn't allow this model for your key. Ask your admin to add the Claude models (Haiku, Sonnet, Opus 5.5) to the virtual key's allow-list."
-                    : "Your Anthropic key isn't allowed to use this model. Pick another model in Settings or check the key's permissions.", status, null, LlmFailure.ModelDenied);
+                    : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions.", status, null, LlmFailure.ModelDenied);
             if (status == 402 || status == 429 || d.Contains("budget") || d.Contains("rate limit") || d.Contains("quota") || d.Contains("credit balance"))
                 return new LlmException(gateway
                     ? "The gateway says this key's budget or rate limit is used up. Wait a while, or ask your admin to raise the limit."
-                    : "Anthropic says the rate limit or credit is used up. Wait a moment, or check billing for this key.", status, null, LlmFailure.Budget);
+                    : who + " says the rate limit or credit is used up. Wait a moment, or check billing for this key.", status, null, LlmFailure.Budget);
             if (status == 404 && gateway)
                 return new LlmException("Nothing answered at that gateway address. Check the Base URL in Settings.", status);
             return new LlmException("HTTP " + status + ": " + Shorten(detail), status);
@@ -73,9 +97,9 @@ namespace FlareAI.Core.Llm
         }
 
         /// <summary>A failure with no HTTP response: DNS, connection, TLS, timeout.</summary>
-        public static LlmException FromNetwork(WebException ex, bool gateway, string baseUrl)
+        public static LlmException FromNetwork(WebException ex, bool gateway, string baseUrl, string provider = null)
         {
-            var where = gateway ? "the gateway" : "Anthropic";
+            var where = gateway ? "the gateway" : provider ?? "Anthropic";
             string why;
             switch (ex.Status)
             {
@@ -90,16 +114,16 @@ namespace FlareAI.Core.Llm
         }
 
         /// <summary>A 200 answer whose body isn't the JSON the provider promised (a proxy's HTML page, a garbled reply).</summary>
-        public static LlmException FromMalformed(JsonException ex, bool gateway)
+        public static LlmException FromMalformed(JsonException ex, bool gateway, string provider = null)
         {
-            var who = gateway ? "The gateway" : "Anthropic";
+            var who = gateway ? "The gateway" : provider ?? "Anthropic";
             return new LlmException(who + " sent back an answer that couldn't be read" + (gateway ? " (a proxy or firewall may be in the way; check the Base URL in Settings)" : "") + ". Try again.", 0, ex, LlmFailure.Contract);
         }
 
         /// <summary>The connection dropped while the answer was still arriving.</summary>
-        public static LlmException FromDropped(IOException ex, bool gateway, string baseUrl)
+        public static LlmException FromDropped(IOException ex, bool gateway, string baseUrl, string provider = null)
         {
-            var where = gateway ? "the gateway" : "Anthropic";
+            var where = gateway ? "the gateway" : provider ?? "Anthropic";
             return new LlmException("The connection to " + where + (string.IsNullOrEmpty(baseUrl) ? "" : " at " + baseUrl) + " dropped before the answer finished. Check your network or VPN and try again.", 0, ex, LlmFailure.Network);
         }
 

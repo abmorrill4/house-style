@@ -30,6 +30,8 @@ namespace FlareAI.Core.Actions
         public string ReplyJson { get; set; }
         /// <summary>What this turn cost, in dollars (estimated).</summary>
         public double Usd { get; set; }
+        /// <summary>The reply's tokens when its model has no known price (else 0).</summary>
+        public long Tokens { get; set; }
         public bool Applied { get; set; }
         /// <summary>True once an Apply of this reply changed the topic.</summary>
         public string Note { get; set; }
@@ -78,6 +80,7 @@ namespace FlareAI.Core.Actions
         }
 
         public double TotalUsd { get { return Turns.Sum(t => t.Usd); } }
+        public long TotalTokens { get { return Turns.Sum(t => t.Tokens); } }
 
         public const int MaxMessages = 20, MaxWords = 1500;
     }
@@ -118,7 +121,9 @@ namespace FlareAI.Core.Actions
             var json = resp.Json ?? new JObject();
             var turn = new ConversationTurn
             {
-                Message = message.Trim(), UserText = user, ReplyJson = resp.Text, BaseText = fingerprint, Usd = Math.Max(0, usdAfter - usdBefore)
+                Message = message.Trim(), UserText = user, ReplyJson = resp.Text, BaseText = fingerprint, Usd = Math.Max(0, usdAfter - usdBefore),
+                Tokens = Providers.Price(resp.Provider, Routing.For("converse").Model) != null ? 0
+                       : resp.InputTokens + resp.CacheReadTokens + resp.CacheWriteTokens + resp.OutputTokens
             };
             var known = _style == null ? null : _style.RuleIdsFor(_project, scope);
             var ids = new List<string>();
