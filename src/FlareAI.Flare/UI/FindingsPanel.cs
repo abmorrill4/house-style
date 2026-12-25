@@ -1640,10 +1640,10 @@ namespace FlareAI.Flare.UI
             if (f == null) return;
             var rule = _runner.RuleFor(f.RuleId);
             var name = rule != null && !string.IsNullOrEmpty(rule.Display) ? rule.Display : f.Rule;
-            string sentence = null;
-            try { if (f.Block != null) sentence = FlareAI.Core.Feedback.ReportBuilder.SentenceAround(FlareAI.Core.Style.TextLines.InnerTextOf(f.Block), f.Excerpt); }
+            var flagged = new FlareAI.Core.Feedback.FlaggedIn { Words = f.Excerpt };
+            try { flagged = FlareAI.Core.Feedback.ReportBuilder.Flagged(f, _runner.VariableValue); }
             catch (Exception ex) { Diagnostics.Log("false positive sentence", ex); }
-            using (var form = new FalsePositiveForm(f.RuleId, name, f.Excerpt, sentence, FeedbackService.Context()))
+            using (var form = new FalsePositiveForm(f.RuleId, name, flagged.Words, flagged.Sentence, FeedbackService.Context()))
                 if (form.ShowDialog(this) == DialogResult.OK) _status.Text = FalsePositiveForm.Sent;
         }
 

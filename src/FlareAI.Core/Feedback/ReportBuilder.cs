@@ -4,7 +4,10 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
+using FlareAI.Core.Actions;
 using FlareAI.Core.Settings;
+using FlareAI.Core.Style;
 using Newtonsoft.Json;
 
 namespace FlareAI.Core.Feedback
@@ -36,6 +39,14 @@ namespace FlareAI.Core.Feedback
         }
     }
 
+    /// <summary>An issue as a false positive report names it (<see cref="ReportBuilder.Flagged"/>).</summary>
+    public sealed class FlaggedIn
+    {
+        public string Words { get; set; }
+        /// <summary>Sent only when the writer ticks the box.</summary>
+        public string Sentence { get; set; }
+    }
+
     /// <summary>
     /// Builds the reports House Style sends (issue #124), exactly as the service accepts them: known fields only, every
     /// text cut to the service's limits, control characters removed. Nothing secret goes in: settings are copied field by
@@ -48,7 +59,7 @@ namespace FlareAI.Core.Feedback
         private static readonly JsonSerializerSettings Json = new JsonSerializerSettings
         {
             NullValueHandling = NullValueHandling.Ignore,
-            Formatting = Formatting.Indented,
+            Formatting = Newtonsoft.Json.Formatting.Indented,
             StringEscapeHandling = StringEscapeHandling.Default
         };
 
@@ -425,61 +436,94 @@ namespace FlareAI.Core.Feedback
         }
 
         /// <summary>
-        /// The words either side of flagged text that is only spaces, so a false positive report about spacing says where it
-        /// is: up to three words each way with the spaces between them. Null when the spaces aren't in the text.
+        /// What a false positive report says about an issue: the flagged words, and the sentence that holds them for the
+        /// writer to include. Both are found from the issue's own place in the topic. An issue about spaces is described
+        /// ("(two spaces)") with no text from the topic, because its flagged text is blank or the letter after the spaces.
+        /// The sentence is null when the issue's text is gone.
         /// </summary>
-        public static string WordsAround(string text, string spaces)
+        public static FlaggedIn Flagged(StyleFinding f, Func<string, string> variableValue)
         {
-            var at = SpacesAt(text, spaces);
-            if (at < 0) return null;
-            var before = Regex.Match(text.Substring(0, at), @"(?:\S+\s+){0,3}$").Value;
-            var after = Regex.Match(text.Substring(at + spaces.Length), @"^\s*(?:\S+(?:\s+|$)){0,3}").Value;
-            return Cut((before + spaces + after).Trim(), FeedbackLimits.FlaggedText);
+            var excerpt = f.Excerpt ?? "";
+            var spacing = excerpt.Trim().Length == 0 || (f.Suggestion ?? "").StartsWith(Composition.ExtraSpace, StringComparison.Ordinal);
+            var found = new FlaggedIn { Words = spacing ? "(spaces)" : f.Excerpt };
+            XmlText run; int start;
+            if (f.Block == null || !FindingLocator.TryLocate(f.Block.OwnerDocument, f, out run, out start)) return found;
+
+            var paragraph = ParagraphOf(run);
+            var before = new StringBuilder();
+            TextBefore(paragraph, run, before);
+            var text = TextLines.InnerTextOf(paragraph);
+            var at = before.Length + start;
+            if (spacing) while (at > 0 && char.IsWhiteSpace(text[at - 1])) at--;   // the spaces end the sentence before them
+            found.Sentence = SentenceAt(text, at);
+            if (spacing) found.Words = Spacing(TextRuns.BlockOf(run), run, start, variableValue) ?? found.Words;
+            return found;
         }
 
-        /// <summary>Where flagged spaces are in a line: after the end of a sentence, else after a word.</summary>
-        private static int SpacesAt(string text, string spaces)
+        /// <summary>The spaces at this place and what sits between them: "(two spaces)", "(two spaces, image, space)".</summary>
+        private static string Spacing(XmlNode block, XmlText run, int start, Func<string, string> variableValue)
         {
-            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(spaces)) return -1;
-            var run = Regex.Escape(spaces) + @"(?=\S)";
-            var m = Regex.Match(text, "(?<=[.!?\"\u201D\u2019)][ \u00A0])" + run);
-            if (!m.Success) m = Regex.Match(text, @"(?<=\S[ \u00A0])" + run);
-            return m.Success ? m.Index : -1;
-        }
-
-        /// <summary>The sentence of <paramref name="text"/> that holds <paramref name="excerpt"/> (for a false positive's opt-in context).
-        /// For flagged spaces, the sentences on each side of them, with the spaces kept.</summary>
-        public static string SentenceAround(string text, string excerpt)
-        {
-            if (string.IsNullOrEmpty(text)) return null;
-            if (!string.IsNullOrEmpty(excerpt) && excerpt.Trim().Length == 0)
+            foreach (var line in TextLines.Of(new List<XmlNode> { block }, variableValue))
             {
-                var lines = Regex.Replace(text, @"\s*[\r\n\t]\s*", " ").Trim();
-                var spot = SpacesAt(lines, excerpt);
-                if (spot < 0) return Cut(lines, FeedbackLimits.FpContext);
-                var from = spot;
-                while (from > 0 && char.IsWhiteSpace(lines[from - 1])) from--;
-                if (from > 0) from--;   // the punctuation that ends the sentence before
-                while (from > 0 && !IsSentenceEnd(lines, from - 1)) from--;
-                var to = spot + excerpt.Length;
-                while (to < lines.Length && !IsSentenceEnd(lines, to - 1)) to++;
-                return Cut(lines.Substring(from, to - from).Trim(), FeedbackLimits.FpContext);
+                var segment = line.Segments.Find(s => s.Run == run);
+                if (segment == null) continue;
+                var text = line.Text;
+                int from = segment.Offset + start, to = from;
+                while (from > 0 && IsSpace(text[from - 1])) from--;
+                while (to < text.Length && IsSpace(text[to])) to++;
+                if (to == from) return null;
+                var parts = new List<string>();
+                var last = from;
+                foreach (var s in line.Segments)
+                {
+                    if (s.Dropped == null || s.Offset <= from || s.Offset >= to) continue;
+                    if (s.Offset > last) parts.Add(Spaces(s.Offset - last));
+                    parts.Add(s.Dropped);
+                    last = s.Offset;
+                }
+                parts.Add(Spaces(to - last));
+                return "(" + string.Join(", ", parts.ToArray()) + ")";
             }
-            text = Regex.Replace(text, @"\s+", " ").Trim();
-            var at = string.IsNullOrEmpty(excerpt) ? -1 : text.IndexOf(Regex.Replace(excerpt, @"\s+", " ").Trim(), StringComparison.Ordinal);
-            if (at < 0) return Cut(text, FeedbackLimits.FpContext);
-            var start = at;
-            while (start > 0 && !IsSentenceEnd(text, start - 1)) start--;
-            var end = at + excerpt.Length;
-            while (end < text.Length && !IsSentenceEnd(text, end - 1)) end++;
-            var s = text.Substring(start, Math.Min(text.Length, end) - start).Trim();
-            return Cut(s, FeedbackLimits.FpContext);
+            return null;
         }
 
-        private static bool IsSentenceEnd(string t, int i)
+        private static bool IsSpace(char c) { return c == ' ' || c == '\u00A0' || c == '\t'; }
+
+        private static string Spaces(int n) { return n == 1 ? "space" : n == 2 ? "two spaces" : n + " spaces"; }
+
+        /// <summary>The paragraph, list item, cell or heading that holds the node.</summary>
+        private static XmlNode ParagraphOf(XmlNode n)
         {
-            var c = t[i];
-            return (c == '.' || c == '!' || c == '?') && (i + 1 >= t.Length || t[i + 1] == ' ');
+            var at = n.ParentNode;
+            while (at.ParentNode != null && at.ParentNode.LocalName != "body" && !Paragraphs.IsMatch(at.LocalName)) at = at.ParentNode;
+            return at;
+        }
+
+        private static readonly Regex Paragraphs = new Regex(@"^(?:p|li|h[1-6]|td|th|dt|dd|caption|figcaption|blockquote|div)$", RegexOptions.Compiled);
+
+        /// <summary>Adds the text of <paramref name="n"/> up to <paramref name="stop"/>, as InnerTextOf reads it.</summary>
+        private static bool TextBefore(XmlNode n, XmlNode stop, StringBuilder sb)
+        {
+            if (n == stop) return true;
+            if (!n.HasChildNodes) { sb.Append(TextLines.InnerTextOf(n)); return false; }
+            foreach (XmlNode c in n.ChildNodes)
+                if (TextBefore(c, stop, sb)) return true;
+            return false;
+        }
+
+        private static readonly Regex SentenceBreak = new Regex("[.!?][\"'\u201D\u2019)]*\\s+", RegexOptions.Compiled);
+
+        /// <summary>The sentence that holds the character at <paramref name="at"/>. Spaces after a sentence belong to it.</summary>
+        private static string SentenceAt(string text, int at)
+        {
+            int from = 0, to = text.Length;
+            foreach (Match m in SentenceBreak.Matches(text))
+            {
+                var next = m.Index + m.Length;
+                if (next <= at) from = next;
+                else { to = next; break; }
+            }
+            return Cut(Regex.Replace(text.Substring(from, to - from), @"\s+", " ").Trim(), FeedbackLimits.FpContext);
         }
 
         /// <summary>The plugin's own version, for tests and tools: the informational version without "+commit".</summary>

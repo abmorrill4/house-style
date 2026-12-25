@@ -28,8 +28,7 @@ namespace FlareAI.Flare.UI
         public FalsePositiveForm(string ruleId, string ruleName, string flaggedText, string sentence, ReportContext ctx, float scale = 0)
             : base(Notify.Caption("Report False Positive"), scale)
         {
-            _ctx = ctx; _ruleId = ruleId; _ruleName = string.IsNullOrEmpty(ruleName) ? ruleId : ruleName; _sentence = sentence;
-            _flagged = string.IsNullOrWhiteSpace(flaggedText) ? ReportBuilder.WordsAround(sentence, flaggedText) ?? "" : flaggedText;
+            _ctx = ctx; _ruleId = ruleId; _ruleName = string.IsNullOrEmpty(ruleName) ? ruleId : ruleName; _flagged = flaggedText ?? ""; _sentence = sentence;
 
             TextRow(_ruleName, true, 2);
             TextRow("“" + Short(_flagged, 200) + "”", false, 10);

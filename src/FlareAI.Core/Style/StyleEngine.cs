@@ -825,7 +825,16 @@ namespace FlareAI.Core.Style
             {
                 if (!_removed.Any(r => r >= m.Index && r <= m.Index + m.Length)) return true;
                 var at = m.Index - _removed.Count(r => r < m.Index);
-                try { var again = pattern.Match(_text, at); return again.Success && again.Index == at; }
+                try
+                {
+                    var again = pattern.Match(_text, at);
+                    if (again.Success && again.Index == at) return true;
+                    // A match that starts on the space read away starts on the one before it (" \u2014" after an image).
+                    if (!_removed.Contains(m.Index)) return false;
+                    var end = m.Index + m.Length - _removed.Count(r => r < m.Index + m.Length);
+                    again = pattern.Match(_text, at - 1);
+                    return again.Success && again.Index == at - 1 && again.Index + again.Length == end;
+                }
                 catch (TimeoutException) { return false; }
             }
 
@@ -885,6 +894,9 @@ namespace FlareAI.Core.Style
             return ruleId != null && _owners.TryGetValue(ruleId, out n) ? n : int.MaxValue;
         }
 
+        /// <summary>The message of an issue that removes spaces, whose flagged text can also hold the letter after them.</summary>
+        internal const string ExtraSpace = "Delete the extra space.";
+
         private static LintHit Hit(LintRule r, string use, string text, int start, int end, string severity)
         {
             var match = Words(text, start, end);
@@ -918,7 +930,7 @@ namespace FlareAI.Core.Style
                     end++;
                 }
                 else replacement = "";
-                message = match.Trim().Length == 0 ? "Delete the extra space." : "Delete '" + match.Trim() + "'.";
+                message = match.Trim().Length == 0 ? ExtraSpace : "Delete '" + match.Trim() + "'.";
                 match = Words(text, start, end);
             }
             else message = "Avoid '" + match + "'.";

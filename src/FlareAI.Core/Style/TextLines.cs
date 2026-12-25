@@ -17,8 +17,11 @@ namespace FlareAI.Core.Style
         public int Offset { get; set; }
         /// <summary>The inline markup this piece sits in (UI label, link text, emphasis, code placeholder).</summary>
         public TextContext Context { get; set; }
-        /// <summary>True where the line leaves something out (an image, an index keyword, a comment), so the text on each side only looks adjacent.</summary>
-        public bool Dropped { get; set; }
+        /// <summary>
+        /// Where the line leaves something out, so the text on each side only looks adjacent: what it is ("image",
+        /// "keyword", "comment"), in words a report can send. Null everywhere else.
+        /// </summary>
+        public string Dropped { get; set; }
     }
 
     /// <summary>What the linter sees as one paragraph: a p, li, heading, table cell, … with inline markup flattened.</summary>
@@ -36,7 +39,7 @@ namespace FlareAI.Core.Style
             var l = new LintLine { Text = Text, Known = true, Context =Context | (IsHeading ? TextContext.Heading : TextContext.None) };
             foreach (var s in Segments)
             {
-                if (s.Dropped) l.Gaps.Add(s.Offset);
+                if (s.Dropped != null) l.Gaps.Add(s.Offset);
                 var inline = s.Context & TextContext.Inline;
                 if (inline == TextContext.None || s.Text.Length == 0) continue;
                 var last = l.Spans.Count == 0 ? null : l.Spans[l.Spans.Count - 1];
@@ -120,7 +123,7 @@ namespace FlareAI.Core.Style
                 string value = null;
                 try { value = variableValue == null ? null : variableValue(name); } catch (Exception) { }
                 if (line == null) { line = NewLine(n.ParentNode, false); lines.Add(line); }
-                Add(line, new Segment { Variable = name, Text = value ?? "", Context = InlineOf(n.ParentNode), Dropped = string.IsNullOrEmpty(value) });
+                Add(line, new Segment { Variable = name, Text = value ?? "", Context = InlineOf(n.ParentNode), Dropped = string.IsNullOrEmpty(value) ? "variable" : null });
                 return;
             }
 
@@ -149,12 +152,28 @@ namespace FlareAI.Core.Style
                 }
             }
             // An image, a named anchor or an empty span puts nothing in the line.
-            if (!startsLine && line != null && Inline(n) && !line.Segments.Skip(had).Any(s => s.Text.Length > 0)) Drop(line, n);
+            if (!startsLine && line != null && Inline(n) && !line.Segments.Skip(had).Any(s => s.Text.Length > 0 || s.Dropped != null)) Drop(line, n);
         }
 
         private static void Drop(TextLine line, XmlNode at)
         {
-            if (line != null) Add(line, new Segment { Text = "", Context = InlineOf(at.ParentNode), Dropped = true });
+            if (line != null) Add(line, new Segment { Text = "", Context = InlineOf(at.ParentNode), Dropped = KindOf(at) });
+        }
+
+        /// <summary>A fixed set of names, so a report never carries a name taken from the topic.</summary>
+        private static string KindOf(XmlNode n)
+        {
+            if (n.NodeType == XmlNodeType.Comment) return "comment";
+            switch (n.LocalName)
+            {
+                case "img": return "image";
+                case "a": return "anchor";
+                case "span": return "empty span";
+                case "keyword": case "concept": return "keyword";
+                case "annotation": return "comment";
+                case "snippetText": case "snippetBlock": return "snippet";
+                default: return "element";
+            }
         }
 
         private static bool IsBreak(string name) { return name == "br" || name == "hr"; }

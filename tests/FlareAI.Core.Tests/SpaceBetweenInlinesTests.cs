@@ -5,6 +5,7 @@ using System.Linq;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
+using FlareAI.Core.Feedback;
 using FlareAI.Core.Style;
 using Xunit;
 
@@ -202,6 +203,70 @@ namespace FlareAI.Core.Tests
 
             Assert.Equal("utilize", finding.Excerpt);
             Assert.Equal(" You can ", finding.Before);
+        }
+
+        [Theory]
+        [InlineData("<p>large <img src=\"a.png\" /> \u2014very</p>", "google:dashes/3")]
+        [InlineData("<p>large\u2014 <img src=\"a.png\" /> very</p>", "google:dashes/3")]
+        [InlineData("<p>large <img src=\"a.png\" /> \u2014 <!-- c --> very</p>", "google:dashes/3")]
+        [InlineData("<p>Usage reached 65 <img src=\"a.png\" /> % of the quota.</p>", "google:units-of-measure/6")]
+        [InlineData("<p>The plan costs $ <MadCap:keyword term=\"a\" /> 10 per month.</p>", "google:units-of-measure/7")]
+        public void OtherRules_StillMatchAcrossSomethingLeftOut(string body, string rule)
+        {
+            Assert.Contains(Runner().Lint(Blocks(Doc(body))), f => f.RuleId == rule);
+        }
+
+        private FlaggedIn Report(string body)
+        {
+            var finding = Assert.Single(Runner().Lint(Blocks(Doc(body))), f => f.RuleId == "google:periods/22");
+            return ReportBuilder.Flagged(finding, null);
+        }
+
+        [Theory]
+        [InlineData("<p>The pump runs. Open the valve.  Then stop.</p>", "(two spaces)", "Open the valve.")]
+        [InlineData("<p>Save it. <img src=\"a.png\" alt=\"A\" /> Now go on.  <b>Then</b> stop here.</p>", "(two spaces)", "Now go on.")]
+        [InlineData("<p>Read this.   Then stop.</p>", "(3 spaces)", "Read this.")]
+        [InlineData("<p>Read this.  <img src=\"a.png\" alt=\"A\" /> Then stop.</p>", "(two spaces, image, space)", "Read this.")]
+        [InlineData("<p>Read this. <a name=\"secret\"></a><!-- secret -->  Then stop.</p>", "(space, anchor, comment, two spaces)", "Read this.")]
+        [InlineData("<ul><li>First item.</li><li>Second one.  Then stop.</li></ul>", "(two spaces)", "Second one.")]
+        public void AReportAboutSpaces_DescribesThem_AndHoldsTheirSentence(string body, string words, string sentence)
+        {
+            var report = Report(body);
+
+            Assert.Equal(words, report.Words);
+            Assert.Equal(sentence, report.Sentence);
+        }
+
+        [Fact]
+        public void AReportAboutWords_SendsThemAndTheSentenceTheyAreIn()
+        {
+            var finding = Runner().Lint(Blocks(Doc("<p>We utilize it. Then you utilize <b>it</b> again. Stop.</p>"))).Where(f => f.Excerpt == "utilize").Last();
+
+            var report = ReportBuilder.Flagged(finding, null);
+
+            Assert.Equal("utilize", report.Words);
+            Assert.Equal("Then you utilize it again.", report.Sentence);
+        }
+
+        [Fact]
+        public void ARuleThatFlagsOneSpace_ReportsOneSentence()
+        {
+            var blocks = Blocks(Doc("<p>Read this first. Open the pump. Then stop.</p>"));
+            var finding = new StyleFinding { Source = "lint", Excerpt = " ", Before = "Read this first. Open", Block = blocks[0] };
+
+            var report = ReportBuilder.Flagged(finding, null);
+
+            Assert.Equal("(space)", report.Words);
+            Assert.Equal("Open the pump.", report.Sentence);
+        }
+
+        [Fact]
+        public void AnIssueWhoseTextIsGone_SendsNoSentence()
+        {
+            var report = ReportBuilder.Flagged(new StyleFinding { Source = "lint", Excerpt = " ", Block = null }, null);
+
+            Assert.Equal("(spaces)", report.Words);
+            Assert.Null(report.Sentence);
         }
 
         [Fact]
