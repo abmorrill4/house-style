@@ -72,12 +72,13 @@ function Get-FlareWindow([string]$Name) {
 <#
 .SYNOPSIS Starts Flare on a fresh copy of a fixture project, with the plugin isolated in its own settings folder.
 .PARAMETER Fixture  A Flare project folder (copied; the original is never touched).
+.PARAMETER Folder   The name of the copy's folder, for a test that needs spaces or non-ASCII letters in the project path.
 .PARAMETER Ai       Turn AI review on (needs ANTHROPIC_API_KEY, from the environment or the repo's .env, or HOUSESTYLE_TEST_BIFROST_KEY and HOUSESTYLE_TEST_BIFROST_URL for the gateway).
 .PARAMETER Force    Close a Flare that is already running (its unsaved work is lost).
 .PARAMETER Settings More plugin settings for this run (for example StyleLayers, to point at a team guide).
 #>
 function Start-FlareE2E {
-    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{})
+    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project")
     # A run with only the Bifrost key (a factory branch on the Flare VM) sends every AI test through the gateway.
     $Bifrost = $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
     if ($Bifrost) {
@@ -101,8 +102,8 @@ function Start-FlareE2E {
     $hook = Join-Path $dir "hook"
     $appdata = Join-Path $hook "appdata"
     New-Item -ItemType Directory -Force $appdata | Out-Null
-    Copy-Item $Fixture (Join-Path $dir "project") -Recurse
-    $flprj = Get-ChildItem (Join-Path $dir "project") -Filter *.flprj | Select-Object -First 1
+    Copy-Item $Fixture (Join-Path $dir $Folder) -Recurse
+    $flprj = Get-ChildItem (Join-Path $dir $Folder) -Filter *.flprj | Select-Object -First 1
 
     # The AI key the run needs. It goes into the settings file below, protected the way Settings protects it:
     # the plugin reads no key from anywhere else.
@@ -147,7 +148,7 @@ function Start-FlareE2E {
     finally {
         Remove-Item Env:HOUSESTYLE_E2E_DIR
     }
-    $script:Run = [pscustomobject]@{ Ai = [bool]$Ai; Dir = $dir; Hook = $hook; AppData = $appdata; Project = (Join-Path $dir "project"); Process = $proc; Next = 1 }
+    $script:Run = [pscustomobject]@{ Ai = [bool]$Ai; Dir = $dir; Hook = $hook; AppData = $appdata; Project = (Join-Path $dir $Folder); Process = $proc; Next = 1 }
 
     # Trial copies show the licensing wizard at every start: continue in trial mode.
     $readyFile = Join-Path $hook "ready.json"

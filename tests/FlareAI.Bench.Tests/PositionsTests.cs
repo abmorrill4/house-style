@@ -81,6 +81,19 @@ namespace FlareAI.Bench.Tests
         }
 
         [Fact]
+        public void StructureFindingsArePlacedWithoutWhatWasDeleted()
+        {
+            var t = new Topic("<MadCap:changeData><MadCap:RemoveChange MadCap:id=\"7\" /></MadCap:changeData>"
+                + "<table><tr MadCap:changes=\"7\"><th>Name</th></tr><tr><td>Rent</td></tr></table>"
+                + "<p>See <a href=\"x.htm\"><MadCap:change MadCap:changes=\"7\">the old </MadCap:change>here</a> now.</p>");
+
+            var found = Structure(t);
+
+            Assert.Equal(new[] { "Structure.TableHeader", "Structure.LinkText" }, found.Select(x => x.Finding.Rule).ToArray());
+            Assert.All(found, x => Assert.NotNull(x.At));
+        }
+
+        [Fact]
         public void NestedListItemIsItsOwnBlock()
         {
             var t = new Topic("<ol>\n  <li>Open the page.\n    <ul>\n      <li>Utilize the filter.</li>\n    </ul>\n  </li>\n</ol>");

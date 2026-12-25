@@ -26,6 +26,8 @@ namespace B3.AppKit
         public int Modified { get { throw null; } set { } }
         public bool Open(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.IPaneDock PaneDock { get { throw null; } set { } }
+        public global::B3.CoreKit.IUrl ProjectRootUrl { get { throw null; } }
+        public global::B3.CoreKit.IUrl ProjectSourceUrl { get { throw null; } }
         public virtual global::System.IO.MemoryStream SaveToMemory(global::B3.CoreKit.IUrl @url) { throw null; }
         public global::B3.AppKit.Editor SplitViewEditor { get { throw null; } set { } }
         protected Editor() { }
