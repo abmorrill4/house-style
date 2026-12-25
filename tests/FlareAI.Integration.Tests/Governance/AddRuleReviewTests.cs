@@ -73,6 +73,23 @@ namespace FlareAI.Integration.Tests.Governance
         }
 
         [Fact]
+        public void AnOwnerReadsEachFactOnce_RuleFirstAndReasonLast()
+        {
+            var r = new GuideRequest
+            {
+                Kind = RequestKinds.AddRule, Reason = "Plain words.",
+                Candidate = new RuleCandidate { Title = "t", Form = RuleForms.Word, Avoid = "utilize", Use = "use", Why = "Plain words.", Bad = "Utilize it.", Good = "Use it." }
+            };
+
+            var lines = GuideRequests.RuleDetails(r);
+
+            Assert.Single(lines, l => l.Contains("Plain words."));
+            Assert.Equal("Reason: Plain words.", lines.Last());
+            r.Reason = "Testers keep asking.";
+            Assert.Equal("Why they ask: Testers keep asking.", GuideRequests.RuleDetails(r).Last());
+        }
+
+        [Fact]
         public void AnOwnerSeesWhatApprovingWrites()
         {
             var r = new GuideRequest

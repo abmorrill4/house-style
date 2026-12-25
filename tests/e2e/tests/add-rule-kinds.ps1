@@ -109,6 +109,9 @@ Preview "Finds 1 *" | Out-Null
 $found = (Send-E2E dialogBounds "Preview" -Extra @{ title = "Add Rule" }).value
 $ok = (Send-E2E dialogBounds "Add Rule" -Extra @{ title = "Add Rule" }).value
 Assert-E2E (($found.y + $found.height) -le $ok.y) "the preview is fully visible (preview ends at $($found.y + $found.height), buttons start at $($ok.y))"
+$top = (Send-E2E dialogBounds "What the rule does" -Extra @{ title = "Add Rule" }).value
+Assert-E2E (($ok.y + $ok.height - $top.y) -le 600) "the window stays compact with the tag list open ($($ok.y + $ok.height - $top.y) px from the first field to the buttons)"
+Assert-E2E ($found.height -ge 40) "the preview keeps a few lines with the tag list open ($($found.height) px)"
 Add-It "kind-5-tagged"
 Write-Host "   guide topic: $((Get-Content $rules -Raw) -replace '\s+', ' ')"
 

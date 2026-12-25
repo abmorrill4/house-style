@@ -21,7 +21,9 @@ namespace FlareAI.Flare.UI
         private readonly bool _complete;
         private readonly string[] _forms;
         private readonly ComboBox _kind, _level;
-        private readonly TableLayoutPanel _grid;
+        private readonly TableLayoutPanel _grid, _seen;
+        private readonly Panel _fields;
+        private readonly FlowLayoutPanel _bar;
         private readonly TextBox _words, _term, _others, _pattern, _use, _patternUse, _text, _why, _bad, _good, _found;
         private readonly List<Control[]> _wordRows = new List<Control[]>(), _termRows = new List<Control[]>(), _patternRows = new List<Control[]>(), _textRows = new List<Control[]>();
         private readonly RadioButton _everywhere, _tagged;
@@ -48,10 +50,11 @@ namespace FlareAI.Flare.UI
             AutoScaleMode = AutoScaleMode.Font;
             var scale = DeviceDpi / 96f;
             var area = Screen.PrimaryScreen.WorkingArea;
-            ClientSize = new Size(Math.Min((int)(520 * scale), area.Width - 40), Math.Min((int)(820 * scale), area.Height - 60));
-            MinimumSize = new Size((int)(400 * scale), (int)(360 * scale));
+            ClientSize = new Size(Math.Min((int)(540 * scale), area.Width - 40), Math.Min((int)(608 * scale), area.Height - 60));
+            MinimumSize = new Size((int)(440 * scale), (int)(420 * scale));
 
-            _grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(10, 8, 10, 0), AutoScroll = true };
+            // As tall as its fields. It scrolls only when the window is too short for them.
+            _grid = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 6, 10, 0) };
             _grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             if (notice != null) Add(new Label { Text = notice, AutoSize = true, Margin = new Padding(3, 0, 3, 8) });
 
@@ -73,8 +76,8 @@ namespace FlareAI.Flare.UI
             if (_level.SelectedIndex < 0) _level.SelectedIndex = 1;
             Labelled("Level", _level, null);
             _why = Box(draft.Why, true); Labelled("Reason", _why, null);
-            _bad = Box(draft.Bad, true); Labelled("Bad example", _bad, null);
-            _good = Box(draft.Good, true); Labelled("Good example", _good, null);
+            _bad = Box(draft.Bad, true); _good = Box(draft.Good, true);
+            SideBySide("Bad example", _bad, "Good example", _good);
 
             var all = conditionTags.Concat(draft.Topics).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var where = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Margin = new Padding(0) };
@@ -82,7 +85,8 @@ namespace FlareAI.Flare.UI
             _tagged = new RadioButton { Text = "Topics with these condition tags", AutoSize = true, Enabled = all.Count > 0 };
             where.Controls.Add(_everywhere); where.Controls.Add(_tagged);
             Labelled("Where it applies", where, all.Count > 0 ? null : "Open a topic in a project with condition tags to limit a rule to them.");
-            _tags = new CheckedListBox { Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false, Height = (int)(80 * scale), Visible = false };
+            _tags = new CheckedListBox { Anchor = AnchorStyles.Left | AnchorStyles.Right, CheckOnClick = true, IntegralHeight = false, Visible = false };
+            _tags.Height = Math.Min(Math.Max(all.Count, 2), 4) * (_tags.Font.Height + (int)(3 * scale)) + (int)(8 * scale);   // whole rows, so no scroll bar for two tags
             foreach (var t in all) _tags.Items.Add(t, draft.Topics.Contains(t, StringComparer.OrdinalIgnoreCase));
             A11y.Name(_tags, "Condition tags");
             Add(_tags);
@@ -90,27 +94,29 @@ namespace FlareAI.Flare.UI
             _everywhere.Checked = !_tagged.Checked;
             _tags.Visible = _tagged.Checked;
 
-            Add(new Panel { Size = Size.Empty, Margin = new Padding(0) });   // the last row takes the spare height, so no field stretches
-            _found = Box("", true);
-            _found.ReadOnly = true; _found.BackColor = SystemColors.Window; _found.Height = (int)(96 * scale); _found.WordWrap = true;
+            _found = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, BackColor = SystemColors.Window };
             A11y.Name(_found, "Preview");
             _stop = new Button { Text = "Stop", AutoSize = true, Visible = false };
-            // The preview stays in view below the fields, which scroll when the window is too short for them.
-            var seen = new TableLayoutPanel { Dock = DockStyle.Bottom, ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 0, 10, 0) };
-            seen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            seen.Controls.Add(new Label { Text = "Preview", AutoSize = true, Margin = new Padding(3, 4, 3, 0) });
-            seen.Controls.Add(_found);
-            seen.Controls.Add(_stop);
+            // The preview takes the height the fields leave.
+            _seen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(10, 0, 10, 0) };
+            _seen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            _seen.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _seen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            _seen.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _seen.Controls.Add(new Label { Text = "Preview", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
+            _seen.Controls.Add(_found);
+            _seen.Controls.Add(_stop);
+            _fields = new Panel { Dock = DockStyle.Top };
+            _fields.Controls.Add(_grid);
 
-            var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
+            var bar = _bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(7, 4, 7, 6) };
             var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
             _ok = new Button { Text = ok, AutoSize = true };
             _ok.Click += (s, e) => Save();
             bar.Controls.AddRange(new Control[] { cancel, _ok });
             _ok.TabIndex = 0; cancel.TabIndex = 1;
-            Controls.Add(_grid); Controls.Add(seen); Controls.Add(bar);
-            _grid.TabIndex = 0; seen.TabIndex = 1; bar.TabIndex = 2;
-            _grid.BringToFront();
+            Controls.Add(_seen); Controls.Add(_fields); Controls.Add(bar);
+            _fields.TabIndex = 0; _seen.TabIndex = 1; bar.TabIndex = 2;
             AcceptButton = _ok; CancelButton = cancel;
             A11y.Name(bar, "Dialog buttons");
             A11y.Apply(this);
@@ -118,18 +124,53 @@ namespace FlareAI.Flare.UI
             _kind.SelectedIndexChanged += (s, e) => { Carry(); ShowKind(); Changed(); };
             foreach (var box in new[] { _words, _use, _term, _others, _pattern, _patternUse, _text, _bad, _good }) box.TextChanged += (s, e) => Changed();
             _tagged.CheckedChanged += (s, e) => { _tags.Visible = _tagged.Checked; Changed(); };
+            _grid.SizeChanged += (s, e) => Fit();
+            ClientSizeChanged += (s, e) => Fit();
+            _found.TextChanged += (s, e) => ScrollPreview();
+            _found.SizeChanged += (s, e) => ScrollPreview();
             _tags.ItemCheck += (s, e) => { if (IsHandleCreated) BeginInvoke((Action)Changed); };
             _typing.Tick += (s, e) => { _typing.Stop(); Look(); };
             _stop.Click += (s, e) => { _typing.Stop(); _run++; _stop.Visible = false; _found.Text = "Stopped."; };
             // Adding starts at what the rule does; editing starts at the rule's own words.
             Shown += (s, e) =>
             {
+                foreach (var box in new[] { _text, _why, _bad, _good }) Grow(box);
+                Fit();
                 Look();
                 if (_complete && _kind.Enabled) _kind.Focus();
                 else (Form_ == RuleForms.Term ? _term : Form_ == RuleForms.Pattern ? _pattern : Form_ == RuleForms.Guideline ? _text : _words).Focus();
             };
             FormClosed += (s, e) => { _run++; _typing.Dispose(); };
             ShowKind();
+        }
+
+        /// <summary>Gives the fields their own height, up to what leaves the preview a few lines.</summary>
+        private void Fit()
+        {
+            if (_fields == null || _grid == null) return;
+            var room = ClientSize.Height - _bar.Height - (int)(80 * DeviceDpi / 96f);
+            var scrolls = _grid.Height > room;
+            _fields.AutoScroll = scrolls;
+            _fields.Height = scrolls ? Math.Max(0, room) : _grid.Height;
+        }
+
+        /// <summary>A scroll bar only when the preview has more than it shows.</summary>
+        private void ScrollPreview()
+        {
+            if (!_found.IsHandleCreated) return;
+            var lines = _found.GetLineFromCharIndex(_found.TextLength) + 1;
+            var bars = lines * _found.Font.Height > _found.ClientSize.Height ? ScrollBars.Vertical : ScrollBars.None;
+            if (_found.ScrollBars != bars) _found.ScrollBars = bars;
+        }
+
+        /// <summary>One line, taller only as the text wraps, up to four; a scroll bar past that.</summary>
+        private static void Grow(TextBox box)
+        {
+            var lines = box.IsHandleCreated ? box.GetLineFromCharIndex(box.TextLength) + 1 : 1;
+            var bars = lines > 4 ? ScrollBars.Vertical : ScrollBars.None;
+            if (box.ScrollBars != bars) box.ScrollBars = bars;
+            var height = box.PreferredHeight + (Math.Min(lines, 4) - 1) * box.Font.Height;
+            if (box.Height != height) box.Height = height;
         }
 
         private string Form_ { get { return _forms[Math.Max(0, _kind.SelectedIndex)]; } }
@@ -251,23 +292,45 @@ namespace FlareAI.Flare.UI
         /// <summary>A label above its control, with an optional hint under it. Returns what it added.</summary>
         private Control[] Labelled(string label, Control box, string hint)
         {
-            var added = new List<Control> { new Label { Text = label, AutoSize = true, Margin = new Padding(3, 4, 3, 0) } };
+            var added = new List<Control> { Caption(label) };
             added.Add(box);
-            if (hint != null) added.Add(new Label { Text = hint, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 0, 3, 2) });
+            if (hint != null) added.Add(new Label { Text = hint, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 0, 3, 0) });
             A11y.Name(box, label, hint);
             foreach (var c in added) Add(c);
             return added.ToArray();
         }
 
-        private TextBox Box(string value, bool multiline)
+        private static Label Caption(string text) { return new Label { Text = text, AutoSize = true, Margin = new Padding(3, 7, 3, 0) }; }
+
+        /// <summary>Two fields in one row, each under its label.</summary>
+        private void SideBySide(string left, Control leftBox, string right, Control rightBox)
         {
-            // Enter saves (AcceptsReturn stays off), so a multiline box is for wrapping only.
-            return new TextBox { Text = value ?? "", Dock = DockStyle.Fill, Multiline = multiline, Height = multiline ? (int)(46 * DeviceDpi / 96f) : 23, ScrollBars = multiline ? ScrollBars.Vertical : ScrollBars.None };
+            var pair = new TableLayoutPanel { Anchor = AnchorStyles.Left | AnchorStyles.Right, ColumnCount = 2, RowCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0) };
+            pair.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            pair.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            pair.Controls.Add(Caption(left), 0, 0); pair.Controls.Add(Caption(right), 1, 0);
+            leftBox.Anchor = rightBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            pair.Controls.Add(leftBox, 0, 1); pair.Controls.Add(rightBox, 1, 1);
+            A11y.Name(leftBox, left); A11y.Name(rightBox, right);
+            Add(pair);
+        }
+
+        /// <param name="wraps">A sentence: the box starts at one line and grows as it wraps. Enter still saves.</param>
+        private TextBox Box(string value, bool wraps)
+        {
+            var box = new TextBox { Text = value ?? "", Anchor = AnchorStyles.Left | AnchorStyles.Right, Multiline = wraps };
+            if (wraps)
+            {
+                box.Height = box.PreferredHeight;
+                box.TextChanged += (s, e) => Grow(box);
+                box.SizeChanged += (s, e) => Grow(box);
+            }
+            return box;
         }
 
         private static ComboBox Combo(params string[] items)
         {
-            var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+            var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left | AnchorStyles.Right };
             box.Items.AddRange(items);
             return box;
         }

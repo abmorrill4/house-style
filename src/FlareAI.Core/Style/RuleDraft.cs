@@ -273,10 +273,10 @@ namespace FlareAI.Core.Style
                     break;
             }
             lines.Add("Level: " + Severity.Label(d.Level));
-            lines.Add("Reason written with the rule: " + (d.Why.Length == 0 ? "(none)" : d.Why));
             lines.Add("Bad example: " + (d.Bad.Length == 0 ? "(none)" : d.Bad));
             lines.Add("Good example: " + (d.Good.Length == 0 ? "(none)" : d.Good));
             lines.Add("Where it applies: " + (d.Topics.Count == 0 ? "All topics" : "Topics tagged " + string.Join(", ", d.Topics.ToArray())));
+            lines.Add("Reason: " + (d.Why.Length == 0 ? "(none)" : d.Why));
             return lines;
         }
 

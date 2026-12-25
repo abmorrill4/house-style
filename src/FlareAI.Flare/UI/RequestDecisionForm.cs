@@ -35,6 +35,13 @@ namespace FlareAI.Flare.UI
             }
         }
 
+        /// <summary>How many lines the text takes at this width, counting wrapped ones.</summary>
+        private static int Lines(string text, Font font, int width)
+        {
+            var size = TextRenderer.MeasureText(text, font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+            return Math.Max(1, (size.Height + font.Height - 1) / font.Height);
+        }
+
         /// <param name="details">What the request says, with its evidence, one line each.</param>
         public RequestDecisionForm(GuideRequest r, Func<IList<string>> details)
         {
@@ -45,14 +52,19 @@ namespace FlareAI.Flare.UI
             AutoScaleMode = AutoScaleMode.Font;
             const int W = 556;
             var y = 12;
-            var title = new Label { Text = r.Title, Left = 12, Top = y, Width = W, Height = 34, AutoEllipsis = true, Font = new Font(Font, FontStyle.Bold) };
-            Controls.Add(title); y += 38;
-            var info = new TextBox { Left = 12, Top = y, Width = W, Height = 130, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
+            var bold = new Font(Font, FontStyle.Bold);
+            var titleHeight = Math.Min(2, Lines(r.Title, bold, W)) * bold.Height + 2;
+            var title = new Label { Text = r.Title, Left = 12, Top = y, Width = W, Height = titleHeight, AutoEllipsis = true, Font = bold };
+            Controls.Add(title); y += titleHeight + 6;
+            var info = new TextBox { Left = 12, Top = y, Width = W, Multiline = true, ReadOnly = true };
             var restore = GuideRequests.HoldRule(r);
             FormClosed += (s, e) => { if (Decision != RequestStatus.Approved || DialogResult != DialogResult.OK) restore(); };
             Action show = () => info.Text = string.Join(Environment.NewLine, new List<string>(details()).ToArray());
             show();
-            if (r.Kind == RequestKinds.AddRule) info.Height = 200;
+            // As tall as what it says, with a scroll bar only past what fits a small screen.
+            var needed = (info.GetLineFromCharIndex(info.TextLength) + 1) * Font.Height + 6;   // counts wrapped lines, as the box draws them
+            info.Height = Math.Max(60, Math.Min(needed, 260));
+            if (needed > info.Height) info.ScrollBars = ScrollBars.Vertical;
             Controls.Add(info); y += info.Height + 8;
             if (r.Kind == RequestKinds.TurnOff || r.Kind == RequestKinds.Severity || r.Kind == RequestKinds.ProjectException)
             {
@@ -67,7 +79,7 @@ namespace FlareAI.Flare.UI
             if (r.Kind == RequestKinds.Wording)
             {
                 Controls.Add(new Label { Text = "New wording (edit before approving, if you like):", Left = 12, Top = y, Width = W });
-                _wording = new TextBox { Left = 12, Top = y + 20, Width = W, Height = 48, Multiline = true, ScrollBars = ScrollBars.Vertical, Text = r.Wording ?? "" };
+                _wording = new TextBox { Left = 12, Top = y + 20, Width = W, Height = 48, Multiline = true, Text = r.Wording ?? "" };
                 Controls.Add(_wording); y += 74;
                 A11y.Name(_wording, "New wording");
             }
@@ -79,7 +91,7 @@ namespace FlareAI.Flare.UI
                 A11y.Name(edit, "Edit the rule", "Change the rule's text, Avoid, Use, level or reason before approving.");
             }
             Controls.Add(new Label { Text = "Note to the writer (optional, but it helps them most when you decline):", Left = 12, Top = y, Width = W });
-            _note = new TextBox { Left = 12, Top = y + 20, Width = W, Height = 48, Multiline = true, ScrollBars = ScrollBars.Vertical };
+            _note = new TextBox { Left = 12, Top = y + 20, Width = W, Height = 48, Multiline = true };
             Controls.Add(_note); y += 76;
             var approve = new Button { Text = "Approve", Left = 12 + W - 75 * 3 - 12, Top = y, Width = 75 };
             var decline = new Button { Text = "Decline", Left = 12 + W - 75 * 2 - 6, Top = y, Width = 75 };
@@ -89,6 +101,8 @@ namespace FlareAI.Flare.UI
             Controls.Add(approve); Controls.Add(decline); Controls.Add(cancel);
             ClientSize = new Size(W + 24, y + 40);
             CancelButton = cancel;
+            // Opens with nothing selected, ready for the note.
+            Shown += (s, e) => { info.Select(0, 0); _note.Focus(); };
             A11y.Name(info, "The request", "What was asked, why, and the evidence.");
             A11y.Name(_note, "Note to the writer", "Optional. The writer sees it with your answer the next time they lint.");
             A11y.Name(approve, "Approve", r.Kind == RequestKinds.ProjectException

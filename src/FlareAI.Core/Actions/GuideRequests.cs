@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Style;
 using Newtonsoft.Json;
@@ -240,6 +241,10 @@ namespace FlareAI.Core.Actions
             var problem = draft.Problem(false);
             var lines = new List<string> { problem == null ? "Approving adds this rule." : "This rule can't be added. " + problem };
             lines.AddRange(draft.Describe());
+            // The request's own reason is normally the rule's, already listed; it is shown again only when it says more.
+            var asked = Regex.Replace(r.Reason ?? "", @"\s+", " ").Trim();
+            if (asked.Length > 0 && !string.Equals(asked, Regex.Replace(draft.Why ?? "", @"\s+", " ").Trim(), StringComparison.OrdinalIgnoreCase))
+                lines.Add("Why they ask: " + asked);
             return lines;
         }
 

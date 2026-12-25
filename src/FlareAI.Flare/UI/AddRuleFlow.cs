@@ -24,6 +24,8 @@ namespace FlareAI.Flare.UI
         public static Func<bool> ProjectLayer;
 
         private const string Title = "Add Rule";
+        /// <summary>The window and its messages when the writer can only ask for the rule.</summary>
+        private const string RequestTitle = "Request a Rule";
 
         /// <summary>Add Rule, starting from <paramref name="start"/>. True when the rule was added or sent.</summary>
         public static bool Add(IWin32Window owner, RuleDraft start = null)
@@ -34,7 +36,7 @@ namespace FlareAI.Flare.UI
                 if (team == null || team.GuideRoot == null) { Notify.Info(owner, "No style guide is set up. Choose one in Settings.", Title); return false; }
                 var asking = RuleChanges.NeedsRequest(team);
                 var notice = !asking ? null : "This goes to the style guide owners (" + team.OwnerNames + "). You see their answer the next time you lint.";
-                using (var form = new AddRuleForm(Title, asking ? "Send Request" : Title, notice, start ?? new RuleDraft(), RuleForms.All, true,
+                using (var form = new AddRuleForm(asking ? RequestTitle : Title, asking ? "Send Request" : Title, notice, start ?? new RuleDraft(), RuleForms.All, true,
                                                   RulePreview.ConditionTags(Topic()), Preview(null), d => Save(owner, team, d)))
                     return form.ShowDialog(owner) == DialogResult.OK;
             }
@@ -104,7 +106,7 @@ namespace FlareAI.Flare.UI
                 {
                     Diagnostics.Log("Add Rule: sent " + result.Request.Id);
                     Notify.Info(owner, result.Problem == null ? "Your rule was sent to the style guide owners (" + team.OwnerNames + ")."
-                                       : "Your rule is kept and sent later, because " + result.Problem + ".", Title);
+                                       : "Your rule is kept and sent later, because " + result.Problem + ".", RequestTitle);
                 }
                 else
                 {
@@ -118,7 +120,8 @@ namespace FlareAI.Flare.UI
             catch (Exception ex)
             {
                 Diagnostics.Log("Add Rule: save", ex);
-                Notify.Failed(owner, "save the rule", ex, Title);
+                var asking = RuleChanges.NeedsRequest(team);
+                Notify.Failed(owner, asking ? "send your request" : "save the rule", ex, asking ? RequestTitle : Title);
                 return false;
             }
         }
