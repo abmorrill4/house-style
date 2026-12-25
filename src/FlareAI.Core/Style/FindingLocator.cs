@@ -127,7 +127,11 @@ namespace FlareAI.Core.Style
             foreach (var img in ImagesOf(doc))
             {
                 if (img.GetAttribute("src") != f.ImageSrc) continue;
-                if (seen++ == f.ImageIndex) { image = img; return true; }
+                if (seen++ != f.ImageIndex) continue;
+                // Deleted images keep their place in the count, but one deleted since the check is gone.
+                if (TrackedChanges.IsGone(img, TrackedChanges.RemoveIds(doc))) return false;
+                image = img;
+                return true;
             }
             return false;
         }

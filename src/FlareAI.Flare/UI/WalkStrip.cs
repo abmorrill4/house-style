@@ -22,6 +22,14 @@ namespace FlareAI.Flare.UI
         private readonly ToolTip _tips = new ToolTip();
         private bool _reasonOpen, _exampleOpen, _isFinished, _laying;
         private string _reasonText = "", _exampleText = "";
+        private int _maxHeight;
+
+        /// <summary>The tallest the strip gets (0 = no limit). A rule that needs more scrolls, so the list under it keeps rows.</summary>
+        public int MaxHeight
+        {
+            get { return _maxHeight; }
+            set { if (_maxHeight == value) return; _maxHeight = value; Relayout(); }
+        }
 
         public event EventHandler ChangeAllClicked;
         public event EventHandler AllRulesClicked;
@@ -173,38 +181,52 @@ namespace FlareAI.Flare.UI
         private void Relayout()
         {
             if (_laying || _title == null) return;
-            var width = ClientSize.Width - Padding.Horizontal;
+            // The whole strip, not ClientSize: that already leaves out a scroll bar that is showing.
+            var width = Width - Padding.Horizontal;
             if (width <= 0) return;
             _laying = true;
             SuspendLayout();
             try
             {
-                var top = Padding.Top;
-                top = PlaceLine(_title, top, width);
-                if (!_isFinished)
-                {
-                    top = PlaceLine(_severity, top, width);
-                    top = PlaceLine(_counter, top, width) + S(2);
-                }
-                else _severity.Visible = _counter.Visible = false;
-                if (_isFinished)
-                {
-                    _reason.Visible = _example.Visible = _reasonMore.Visible = _exampleMore.Visible = false;
-                    top = PlaceLine(_finished, top, width) + S(2);
-                    _tip.Visible = false;
-                }
-                else
-                {
-                    _finished.Visible = false;
-                    top = Place(_reason, _reasonMore, _reasonText, _reasonOpen, top, width);
-                    top = Place(_example, _exampleMore, _exampleText, _exampleOpen, top, width);
-                }
-                top = PlaceButtons(top, width);
-                if (!_isFinished) { top = PlaceLine(_tip, top, width); }
-                var height = top + Padding.Bottom;
-                if (Height != height) Height = height;
+                var height = Arrange(width);
+                var scrolls = MaxHeight > 0 && height > MaxHeight;
+                // Beside a scroll bar there is less room, so it is placed again.
+                if (scrolls) height = Arrange(Math.Max(20, width - SystemInformation.VerticalScrollBarWidth));
+                AutoScroll = scrolls;
+                AutoScrollMinSize = scrolls ? new Size(0, height) : Size.Empty;
+                var shown = scrolls ? MaxHeight : height;
+                if (Height != shown) Height = shown;
             }
             finally { ResumeLayout(false); _laying = false; }
+        }
+
+        /// <summary>Places the parts top to bottom at <paramref name="width"/> and returns the height they take.</summary>
+        private int Arrange(int width)
+        {
+            var top = Padding.Top + (AutoScroll ? AutoScrollPosition.Y : 0);
+            var start = top - Padding.Top;
+            top = PlaceLine(_title, top, width);
+            if (!_isFinished)
+            {
+                top = PlaceLine(_severity, top, width);
+                top = PlaceLine(_counter, top, width) + S(2);
+            }
+            else _severity.Visible = _counter.Visible = false;
+            if (_isFinished)
+            {
+                _reason.Visible = _example.Visible = _reasonMore.Visible = _exampleMore.Visible = false;
+                top = PlaceLine(_finished, top, width) + S(2);
+                _tip.Visible = false;
+            }
+            else
+            {
+                _finished.Visible = false;
+                top = Place(_reason, _reasonMore, _reasonText, _reasonOpen, top, width);
+                top = Place(_example, _exampleMore, _exampleText, _exampleOpen, top, width);
+            }
+            top = PlaceButtons(top, width);
+            if (!_isFinished) { top = PlaceLine(_tip, top, width); }
+            return top + Padding.Bottom - start;
         }
 
         /// <summary>Buttons flow left to right and wrap below when the strip is narrow.</summary>

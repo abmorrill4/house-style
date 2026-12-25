@@ -94,6 +94,7 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public ConversationTurn Converse(IDocumentAdapter doc, Conversation conv, string message)
         {
+            TextViews.RequireWritable(doc);   // a reply can propose a change, and the text sent would be out of date
             if (string.IsNullOrWhiteSpace(message)) throw new InvalidOperationException("Type your question or what to change.");
             if (conv.Turns.Count * 2 >= Conversation.MaxMessages)
                 throw new InvalidOperationException("This conversation is too long to continue. Start a new one.");
@@ -208,6 +209,7 @@ namespace FlareAI.Core.Actions
         public string ApplyTurn(IDocumentAdapter doc, Conversation conv, ConversationTurn turn, string operationName)
         {
             if (turn == null || !turn.IsChange) throw new InvalidOperationException("This reply is an answer, so there is nothing to apply.");
+            TextViews.RequireWritable(doc);
             if (!conv.StillInTopic(doc.Document)) throw new InvalidOperationException("This text is no longer in the topic.");
             var proposal = turn.Proposal;
             if (Conversation.Fingerprint(conv.Blocks) == turn.BaseText)

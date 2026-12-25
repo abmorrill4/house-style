@@ -27,7 +27,7 @@ namespace FlareAI.Flare
     {
         private readonly Func<IEditorContext> _editors;
         private readonly Func<FlareDocumentAdapter> _active;
-        private readonly Func<FlareDocumentAdapter, ActionRunner> _lintRunner;
+        private readonly Func<IDocumentAdapter, ActionRunner> _lintRunner;
         private readonly Action _lintTopic, _rewrite, _ask, _lintProject;
         private readonly Action<CommandInfo> _rewritePreset;
         private readonly Func<Form> _owner;
@@ -44,13 +44,13 @@ namespace FlareAI.Flare
             public IDocument Doc;             // the wrapper we subscribed to
         }
 
-        public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<FlareDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
+        public EditorIntegration(Func<IEditorContext> editors, Func<FlareDocumentAdapter> active, Func<IDocumentAdapter, ActionRunner> lintRunner, Func<Form> owner,
                                  Action lintTopic, Action rewrite, Action ask, Action lintProject, Action<CommandInfo> rewritePreset = null)
         {
             _editors = editors; _active = active; _lintRunner = lintRunner; _owner = owner; _rewritePreset = rewritePreset;
             _lintTopic = lintTopic; _rewrite = rewrite; _ask = ask; _lintProject = lintProject;
             FindingsPanel.Changed += panel => { var d = DocFor(panel.TopicPath); if (d != null) UpdateMarkers(d); };
-            try { Directory.CreateDirectory(MarkerDir); foreach (var f in Directory.GetFiles(MarkerDir, "*.css")) File.Delete(f); } catch (Exception) { }
+            RemoveLeftoverStylesheets(MarkerDir, ThisProcess, IsRunning);
         }
 
         /// <summary>Hooks every open document (call on activation and whenever the active document changes).</summary>
@@ -220,7 +220,12 @@ namespace FlareAI.Flare
                 var saved = SafePath(doc);
                 var report = PanelHost.ProjectPanel;
                 if (report != null && saved != null && report.Covers(saved))
-                    try { report.RecheckSaved(saved, new FlareDocumentAdapter(doc).Document); }   // the saved document's own DOM; nothing read from disk
+                    try
+                    {
+                        // The saved document's own DOM; nothing read from disk. Saved from the Text Editor, that DOM is old.
+                        var written = new FlareDocumentAdapter(doc);
+                        if (written.TextView == FlareAI.Core.Editing.TextView.None) report.RecheckSaved(saved, written.Document);
+                    }
                     catch (Exception ex) { Diagnostics.Log("recheck saved: " + saved + " " + ex.GetType().Name); }
                 var settings = PluginSettings.Load();
                 if (!settings.CheckOnSave) return;
@@ -271,16 +276,62 @@ namespace FlareAI.Flare
                 // Flare caches a stylesheet by path: write each version under a new name, then swap.
                 var previous = state.Css;
                 state.Css = null;
+                // The last version is still linked. If its file was cleared away, Flare opens its Messages pane to report it
+                // missing when it loads the next one, so put an empty one back until it is unlinked below.
+                if (previous != null && !File.Exists(previous)) WriteStylesheet(previous, "");
                 if (css != null)
                 {
-                    state.Css = Path.Combine(MarkerDir, "m" + doc.GetHashCode().ToString("x") + "-" + (++state.Version) + ".css");
-                    File.WriteAllText(state.Css, css);
+                    state.Css = Path.Combine(MarkerDir, StylesheetName(ThisProcess, doc.GetHashCode().ToString("x"), ++state.Version));
+                    WriteStylesheet(state.Css, css);
                     doc.ApplyStylesheet(state.Css);
                 }
                 if (previous != null) { try { doc.RemoveStylesheet(previous); } catch (Exception) { } try { File.Delete(previous); } catch (Exception) { } }
                 if (css != null || previous != null) doc.UpdateView();
             }
             catch (Exception ex) { Diagnostics.Log("markers", ex); ErrorReporter.Background(_owner(), "House Style couldn't mark the paragraphs that have issues.", ex); }
+        }
+
+        private static readonly int ThisProcess = System.Diagnostics.Process.GetCurrentProcess().Id;
+
+        internal static string StylesheetName(int process, string document, int version) { return "p" + process + "-m" + document + "-" + version + ".css"; }
+
+        internal static bool IsRunning(int process)
+        {
+            try { using (var p = System.Diagnostics.Process.GetProcessById(process)) return true; }
+            catch (ArgumentException) { return false; }
+            catch (Exception) { return true; }   // it can't be told: keep the file
+        }
+
+        /// <summary>
+        /// Removes what earlier sessions left, and nothing another Flare window is using: a file is named for the process that
+        /// wrote it and goes when that process has ended (or has this one's number, which has written none yet). A file from a
+        /// version that didn't name the process goes once it is a day old.
+        /// </summary>
+        internal static void RemoveLeftoverStylesheets(string dir, int ownProcess, Func<int, bool> running)
+        {
+            string[] files;
+            try { files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.css") : new string[0]; } catch (Exception) { return; }
+            foreach (var file in files)
+                try
+                {
+                    var name = Path.GetFileName(file);
+                    var dash = name.IndexOf('-');
+                    int process;
+                    var leftover = name.StartsWith("p", StringComparison.Ordinal) && dash > 1 && int.TryParse(name.Substring(1, dash - 1), out process)
+                        ? process == ownProcess || !running(process)
+                        : File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-1);
+                    if (leftover) File.Delete(file);
+                }
+                catch (Exception) { }
+        }
+
+        /// <summary>
+        /// The folder is made again for every write: it is in %TEMP%, where it can be cleared away while Flare is running.
+        /// </summary>
+        internal static void WriteStylesheet(string path, string css)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, css);
         }
 
         private IDocument DocFor(string path)
@@ -292,18 +343,20 @@ namespace FlareAI.Flare
         // ---- report before build -------------------------------------------------------------------------------
 
         /// <summary>When a build starts: check the project in the background and offer the report. The build isn't held up.</summary>
-        public void OnCompileStart(string anyProjectPath)
+        public void OnCompileStart(Func<IDocumentAdapter> openProject)
         {
             try
             {
                 // Flare raises CompileStart from its build, which may not be the UI thread: the pane, the toast and the timer below are.
                 var form = _owner();
-                if (form != null && form.IsHandleCreated && form.InvokeRequired) { form.BeginInvoke((Action)(() => OnCompileStart(anyProjectPath))); return; }
-                if (!PluginSettings.Load().ReportBeforeBuild || string.IsNullOrEmpty(anyProjectPath)) return;
+                if (form != null && form.IsHandleCreated && form.InvokeRequired) { form.BeginInvoke((Action)(() => OnCompileStart(openProject))); return; }
+                if (!PluginSettings.Load().ReportBeforeBuild) return;
+                var project = openProject();
+                if (project == null) return;
+                var anyProjectPath = project.SourcePath;
                 var files = ActionRunner.ProjectFiles(anyProjectPath);
                 if (files.Count == 0) return;
-                var active = _active();
-                var runner = active == null ? null : _lintRunner(active);
+                var runner = _lintRunner(project);
                 if (runner == null) return;
                 var owner = _owner();
                 var open = PanelHost.ProjectPanel;

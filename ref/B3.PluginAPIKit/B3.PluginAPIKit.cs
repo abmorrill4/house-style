@@ -3,6 +3,12 @@
 #pragma warning disable
 namespace B3.PluginAPIKit
 {
+    public enum EditorView : int
+    {
+        Xml = 0,
+        Text = 1,
+        None = 2,
+    }
     public partial interface ICompilerContext
     {
         event global::System.EventHandler CompileComplete;
@@ -23,6 +29,7 @@ namespace B3.PluginAPIKit
         void Close();
         event global::System.Windows.Forms.FormClosingEventHandler Closing;
         event global::System.EventHandler ContentChanged;
+        global::B3.PluginAPIKit.EditorView CurrentEditorView { get; }
         void EndOperation();
         int GetCursorPosition();
         string GetSourceUrl();

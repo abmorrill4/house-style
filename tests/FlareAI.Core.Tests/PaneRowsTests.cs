@@ -261,5 +261,13 @@ namespace FlareAI.Core.Tests
             Assert.Equal(6 * fh + PaneRows.S(4, scale), PaneRows.LabelHeight(6 * fh, fh, 2, 0, scale));      // long: all of it
             Assert.Equal(PaneRows.S(100, scale), PaneRows.LabelHeight(20 * fh, fh, 2, PaneRows.S(100, scale), scale));   // capped
         }
+
+        [Fact]
+        public void ADraggedDrawer_StillLeavesTheListItsFloor()
+        {
+            Assert.Equal(400 - 6 - 100, PaneRows.DrawerHeight(true, 300, 400, 6, 30, 40, 0, 0, 100));
+            Assert.Equal(120, PaneRows.DrawerHeight(true, 120, 400, 6, 30, 40, 0, 0, 100));
+            Assert.Equal(30, PaneRows.DrawerHeight(true, 300, 100, 6, 30, 40, 0, 0, 100));
+        }
     }
 }

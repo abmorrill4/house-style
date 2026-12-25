@@ -129,6 +129,24 @@ namespace FlareAI.TestKit.Workspace
 
         public IList<FlareSimDocument> OpenDocuments { get { lock (_open) return _open.ToArray(); } }
 
+        /// <summary>What the plugin reads from the open documents for a project check: each one's XML as it is now.</summary>
+        public IOpenTopics OpenTopics { get { return new OpenReader(this); } }
+
+        private sealed class OpenReader : IOpenTopics
+        {
+            private readonly FakeWorkspace _ws;
+            public OpenReader(FakeWorkspace ws) { _ws = ws; }
+
+            public IDictionary<string, string> Read(IList<string> paths)
+            {
+                var wanted = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
+                var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var d in _ws.OpenDocuments)
+                    if (wanted.Contains(d.SourcePath)) copies[d.SourcePath] = d.TypedText ?? d.Document.OuterXml;
+                return copies;
+            }
+        }
+
         /// <summary>Paths the plugin opened through <see cref="OpenForPlugin"/>, in order.</summary>
         public IList<string> OpenedByPlugin { get { lock (_open) return _openedByPlugin.ToArray(); } }
 

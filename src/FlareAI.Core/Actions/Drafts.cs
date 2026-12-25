@@ -75,6 +75,7 @@ namespace FlareAI.Core.Actions
         public DraftProposal Draft(IDocumentAdapter doc, XmlNode anchor, string instruction)
         {
             if (doc == null || anchor == null) throw new InvalidOperationException(DraftAnchor.NoPlace);
+            TextViews.RequireWritable(doc);
             var body = BlockSelector.FindBody(doc.Document);
             if (body == null || DraftAnchor.InsertIndex(body, anchor) < 0) throw new InvalidOperationException(DraftAnchor.NoPlace);
             if (string.IsNullOrEmpty((instruction ?? "").Trim())) throw new InvalidOperationException("Type what the new text should say.");
@@ -136,6 +137,7 @@ namespace FlareAI.Core.Actions
         public string ApplyInsert(IDocumentAdapter doc, DraftProposal proposal, string operationName)
         {
             if (proposal == null || !proposal.Validation.IsValid) throw new InvalidOperationException("Cannot insert: the draft failed its checks.");
+            TextViews.RequireWritable(doc);
             var body = BlockSelector.FindBody(doc.Document);
             var index = DraftAnchor.InsertIndex(body, proposal.Anchor);
             if (index < 0) throw new InvalidOperationException("The paragraph the new text follows is no longer in the topic. Click in the topic and try again.");
