@@ -1,0 +1,26 @@
+W|f1|"must", not "shall", in user-facing text.|The clinician [[shall]] confirm the rate. ; You [[shall]] not reuse sets.|The clinician must confirm the rate. ; The shallow tray holds sets.|must
+G|f2|Use contraindication, warning, caution and note with their ISO meanings; don't interchange.
+G|f3|A warning concerns harm to a person and a caution damage to the device.
+W|f4|patient, not "subject" or "case".|Check the [[subject]] before starting. ; The [[case]] is connected to the pump.|Check the patient before starting. ; In that case, stop the pump.|patient
+G|f5|Use "clinician" not "user" in IFU text; "user interface" is permitted.|The user interface shows the rate.
+W|f6|infusion set, not "IV line" or "tubing set".|Prime the [[IV line]]. ; Replace the [[tubing set]].|Prime the infusion set. ; The line voltage is stable.|infusion set
+W|f7|occlusion, not "blockage".|A [[blockage]] alarm sounds. ; Clear the [[blockage]].|An occlusion alarm sounds. ; The road is blocked.|occlusion
+G|f8|Use "press" for hard keys and "touch" for the touchscreen.
+W|f9|Do not use "click" or "tap".|[[Click]] Start. ; [[Tap]] the rate field.|Touch Start. ; The tapered connector fits.
+W|f10|battery charger, not "power brick".|Connect the [[power brick]]. ; The [[power brick]] gets warm.|Connect the battery charger. ; The power cord is short.|battery charger
+W|f11|Do not use "safe" or "harmless".|This mode is [[safe]]. ; The alarm is [[harmless]].|Read the safety summary. ; The mode limits the rate.
+W|f12|Do not use "always works", "fail-proof" or "error-free".|The pump is [[fail-proof]]. ; Delivery is [[error-free]].|The pump has two sensors. ; The alarm always sounds.
+P|f13|No trailing zero after a decimal point.|Give [[5.0]] mg. ; Set [[12.0]] mL.|Give 5 mg. ; Set 5.05 mL. ; Version 2.0.1 is installed.
+P|f14|Leading zero before a decimal point.|Give [[.5]] mL. ; Add [[.25]] mg.|Give 0.5 mL. ; See section 4.2.
+T|f15|mL, not "ml" or "cc".|Draw 5 [[ml]]. ; Inject 3 [[cc]].|Draw 5 mL. ; Send a copy to the HTML file.
+W|f16|mcg, not "µg" or "ug".|Give 50 [[µg]]. ; Give 20 [[ug]].|Give 50 mcg. ; Unplug the pump.|mcg
+W|f17|Write "units" in full, never "U" or "IU".|Infuse 10 [[IU]]. ; Set 5 [[U]] per hour.|Infuse 10 units. ; Connect the USB cable.|units
+P|f18|Space between number and unit.|Set [[5mg]] as the dose. ; Draw [[10mL]].|Set 5 mg as the dose. ; The model is MX3.
+W|f19|mL/h, not mL/hr or ml per hour.|The rate is 20 [[mL/hr]]. ; Set 5 [[ml per hour]].|The rate is 20 mL/h. ; Charge for 1 hr.|mL/h
+T|f20|Meridian MX3 Pump exact.|Turn on the [[Meridian Mx3 pump]]. ; The [[meridian MX3 Pump]] beeps.|Turn on the Meridian MX3 Pump. ; The pump beeps.
+T|f21|GuardRate exact.|Open [[Guardrate]]. ; The [[Guard Rate]] library is loaded.|Open GuardRate. ; Guard the rate setting.
+T|f22|DockSure exact.|Seat it in [[Docksure]]. ; The [[Dock Sure]] light is on.|Seat it in DockSure. ; Dock the pump.
+G|f23|No articles or plurals on product names in headings.
+G|f24|One action per step, with its result where relevant.
+G|f25|Avoid "if necessary"; state the condition.
+G|f26|Avoid abbreviations not in the glossary.

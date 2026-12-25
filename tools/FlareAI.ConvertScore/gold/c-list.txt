@@ -1,0 +1,30 @@
+T|c1|BrightLine exact spelling.|Restart your [[Brightline]] router. ; Visit a [[Bright Line]] dealer.|Restart your BrightLine router. ; Go to https://brightline.example/setup now.
+T|c2|BrightLine Hub exact spelling.|Open the [[BrightLine hub]] app. ; Pair the [[Brightline Hub]].|Open the BrightLine Hub app. ; The BrightLine Hub has two ports.
+T|c3|MeshLink exact spelling.|Turn on [[Meshlink]]. ; Add a [[Mesh Link]] node.|Turn on MeshLink. ; The mesh links itself automatically.
+W|c4|firmware, never "firm ware".|Update the [[firm ware]]. ; The [[firm ware]] is old.|Update the firmware. ; The firm warehouses spares.|firmware
+T|c5|Ethernet exact spelling.|Plug in the [[ethernet]] cable. ; Use an [[ETHERNET]] port.|Plug in the Ethernet cable. ; The file is /etc/ethernet.conf.
+T|c6|IPv6 exact spelling.|Enable [[IPV6]]. ; The [[Ipv6]] address is shown.|Enable IPv6. ; The log is named ipv6.log.
+T|c7|QoS exact spelling.|Set up [[QOS]] rules. ; Open [[Qos]] settings.|Set up QoS rules. ; Qosmic is not supported.
+T|c8|LAN exact spelling.|Connect to your [[Lan]]. ; The [[lan]] port is yellow.|Connect to your LAN. ; The plan is shown.
+T|c9|USB-C exact spelling.|Use the [[USB C]] port. ; A [[usb-c]] cable is included.|Use the USB-C port. ; The USB cable is short.
+W|c10|Banned: "as you know".|[[As you know]], the hub has two ports. ; The light, [[as you know]], is green.|The hub has two ports. ; Save the settings as you go.
+W|c11|Banned: "needless to say".|[[Needless to say]], save first. ; This is, [[needless to say]], required.|Save first. ; There is no need to restart.
+W|c12|in the event that -> if|Call support [[in the event that]] it fails. ; [[In the event that]] it blinks, wait.|Call support if it fails. ; The event log shows that time.|if
+W|c13|at this point in time -> now|[[At this point in time]] the hub restarts. ; It is ready [[at this point in time]].|Now the hub restarts. ; Note the point at which time stops.|now
+W|c14|due to the fact that -> because|It blinks [[due to the fact that]] it updates. ; [[Due to the fact that]] it is new, wait.|It blinks because it updates. ; The delay is due to the update.|because
+W|c15|delete "it should be noted that"|[[It should be noted that]] the hub is warm. ; [[It should be noted that]] ports differ.|The hub is warm. ; The port should be noted in the log.
+W|c16|Banned: "very".|The signal is [[very]] strong. ; It is [[very]] important.|The signal is strong. ; Every port is labeled.
+W|c17|Banned: "basically".|[[Basically]], it is a switch. ; The hub [[basically]] routes traffic.|It is a switch. ; The basic setup takes a minute.
+W|c18|reboot -> restart|[[Reboot]] the hub. ; The hub will [[reboot]].|Restart the hub. ; Rebooted units are logged elsewhere.|restart
+W|c19|kill -> stop|[[Kill]] the upload. ; You can [[kill]] the session.|Stop the upload. ; The skill level is high.|stop
+W|c20|dummy -> placeholder|Enter a [[dummy]] password. ; Use [[dummy]] data.|Enter a placeholder password. ; The dummyload tool is separate.|placeholder
+W|c21|Banned: "and/or".|Use Wi-Fi [[and/or]] Ethernet. ; Save [[and/or]] close.|Use Wi-Fi, Ethernet, or both. ; Android or iOS is needed.
+G|c22|Consider listing items instead of using "etc.".
+P|c23|No double spaces.|Select[[  ]]Save. ; The hub[[  ]]restarts.|Select Save. ; The hub restarts.
+P|c24|Version numbers as vN.N: never "version 2.4", "V2.4" or "ver. 2.4".|Install [[version 2.4]]. ; Get [[V3.1]] today. ; See [[ver. 1.0]].|Install v2.4. ; Check the version number.
+G|c25|IP addresses in code font.
+P|c26|Speeds as number, space, unit (100 Mbps).|The port runs at [[100Mbps]]. ; Expect [[1Gbps]].|The port runs at 100 Mbps. ; Mbps is a unit of speed.
+P|c27|No space before a percent sign.|Battery is at [[50 %]]. ; Load reached [[90 %]].|Battery is at 50%. ; The % key is above 5.
+P|c28|Times use 24-hour HH:MM, never "5pm".|The backup runs at [[5pm]]. ; Restart at [[11 AM]] daily.|The backup runs at 17:00. ; The amp draws 2 A.
+P|c29|No "!!" ever.|Setup is complete[[!!]] ; Warning[[!!]] Unplug it.|Setup is complete. ; Press ! to open the menu.
+P|c30|Ports written "port 8080", not ":8080".|Connect to the hub on [[:8080]]. ; It listens on [[:443]].|Connect to the hub on port 8080. ; The backup runs at 17:00. ; The ratio is 16:9.

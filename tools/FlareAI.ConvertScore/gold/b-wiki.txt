@@ -1,0 +1,41 @@
+G|b1|Be friendly.
+G|b2|Write as if helping a colleague.
+G|b3|Use "you", not "the user", unless you mean someone else such as an admin's users.|An admin can reset the users they manage.
+G|b4|Write short sentences.
+W|b5|click on -> click|[[Click on]] Save. ; Then [[click on]] the job.|Click Save. ; Click Online help.|click
+W|b6|tap on -> tap|[[Tap on]] Done. ; [[Tap on]] the work order.|Tap Done. ; Tap One-time code.|tap
+W|b7|Do not use "log in" as a verb; say sign in.|[[Log in]] to the portal. ; You need to [[log in]] again.|Sign in to the portal. ; Open the audit log in the sidebar.
+W|b8|The noun for the page is "sign-in page" (not "login page").|Go to the [[login page]]. ; The [[login page]] shows your company logo.|Go to the sign-in page. ; The login.aspx file is in /portal.|sign-in page
+W|b9|e-mail -> email|Send an [[e-mail]]. ; Check your [[e-mail]].|Send an email. ; The setting is named mailer.|email
+W|b10|web site -> website|Visit our [[web site]]. ; The [[web site]] lists prices.|Visit our website. ; Spider web sites are not covered.|website
+W|b11|utilise / utilize -> use|You can [[utilize]] templates. ; We [[utilise]] GPS data.|You can use templates. ; Utilization is 80 percent.|use
+G|b12|Avoid "leverage" except in finance content.|The loan's leverage ratio is shown in the finance report.
+W|b13|Never say "simple", "easy", "just" or "obviously".|This is a [[simple]] setup. ; It's [[easy]] to add a job. ; [[Just]] tap Done. ; [[Obviously]] you need a signal.|This setup takes three steps. ; Adjust the schedule. ; Simplify the form.
+G|b14|Avoid "please" in instructions; it is fine in apologies such as outage notices.|We're sorry for the outage. Please bear with us.
+G|b15|Don't use "once" when you mean "after".|You can redeem the code once per account.
+T|b16|FieldOps: capital F and O, no space.|Open [[Field Ops]] on your phone. ; [[Fieldops]] syncs jobs. ; The [[field-ops]] team uses it.|Open FieldOps on your phone. ; The file is at /apps/fieldops/config.
+T|b17|The mobile app is "FieldOps Go".|Install [[FieldOps GO]]. ; Open [[Fieldops Go]].|Install FieldOps Go. ; Open FieldOps Go.
+T|b18|Dispatch Board is capitalised.|Open the [[dispatch board]]. ; The [[Dispatch board]] shows jobs.|Open the Dispatch Board. ; The dispatcher assigns jobs.
+T|b19|"work order" is always lowercase.|Create a [[Work Order]]. ; Close the [[Work Order]].|Create a work order. ; Work orders are listed by date.
+T|b20|API, not Api.|Call the [[Api]]. ; The [[Api]] key expires.|Call the API. ; The endpoint is /api/v2.
+T|b21|iOS, not IOS or Ios.|Install it on [[IOS]]. ; [[Ios]] devices are supported.|Install it on iOS. ; The kiosk runs Linux.
+T|b22|Wi-Fi, not wifi or WiFi.|Connect to [[wifi]]. ; Turn on [[WiFi]].|Connect to Wi-Fi. ; The log is in wifi.log.
+G|b23|Put UI elements in bold.
+G|b24|Don't put quotation marks around button names.
+G|b25|Use "select" rather than "click" because of the mobile app; buttons are the exception and are clicked.|Click the Save button.
+G|b26|Checkboxes are selected or cleared, never checked, unchecked or ticked.|Check the battery level before you leave.
+T|b27|"checkbox" is one word.|Select the [[check box]]. ; Clear the [[check-box]].|Select the checkbox. ; Check boxes of parts on arrival.
+G|b28|Hyphenate "drop-down" when it is an adjective.
+G|b29|Use the Oxford comma, except on marketing pages.
+P|b30|No exclamation marks in docs.|Your job is saved[[!]] ; Done[[!]] The order is closed.|Your job is saved. ; The filter uses != for "not equal".
+G|b31|Spell out numbers one to nine, but use numerals for steps, versions and measurements.
+P|b32|Put a space between a number and its unit.|The file is [[5GB]]. ; The cable is [[3m]] long.|The file is 5 GB. ; The 3D view opens.
+P|b33|Don't start a sentence with "There is" or "There are".|[[There is]] a new job. ; [[There are]] two ways to add a part.|A new job is waiting. ; You can see whether there is a conflict.
+G|b34|Use sentence case for headings.
+G|b35|Avoid jargon.
+G|b36|Avoid the future tense.
+W|b37|whitelist -> allow list|Add the device to the [[whitelist]]. ; Edit the [[whitelist]].|Add the device to the allow list. ; The list is white.|allow list
+W|b38|blacklist -> block list|Add the number to the [[blacklist]]. ; Edit the [[blacklist]].|Add the number to the block list. ; The black header is fixed.|block list
+W|b39|master/slave -> primary/replica|Set up [[master/slave]] replication. ; The [[slave]] server is read-only.|Set up primary/replica replication. ; Open the master record.
+W|b40|sanity check -> quick check|Run a [[sanity check]] first. ; A [[sanity check]] takes a minute.|Run a quick check first. ; Check the sanitary fittings.|quick check
+W|b41|Use "they", not "he/she" or "he or she".|Ask the admin whether [[he/she]] approves. ; The tech signs when [[he or she]] arrives.|Ask the admin whether they approve. ; The tech signs when they arrive.|they
