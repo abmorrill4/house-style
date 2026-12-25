@@ -323,6 +323,17 @@ namespace FlareAI.Core.Tests
             Assert.All(r.Rules, c => Assert.Null(c.Doubt));
         }
 
+        [Theory]
+        [InlineData("Omit the Oxford comma on marketing pages.")]
+        [InlineData("Do not use the Oxford comma in UI text.")]
+        [InlineData("Omit the Oxford comma except in legal notices.")]
+        public void ARuleForOnePlace_DoesNotDisagreeWithTheGeneralRule(string exception)
+        {
+            var r = Csv("Guideline,,,Use the Oxford comma.,,,\"One, two, and three.\",\"One, two and three.\",",
+                        "Guideline,,," + exception + ",,,\"One, two and three.\",\"One, two, and three.\",");
+            Assert.All(r.Rules, c => Assert.Null(c.Doubt));
+        }
+
         [Fact]
         public void ThePrompt_NamesEveryColumn_AndTheDocsPageShowsIt()
         {

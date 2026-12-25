@@ -118,6 +118,8 @@ namespace FlareAI.Core.Style
                 var bothWays = Entries(a.Avoid).Contains((b.Use ?? "").Trim()) && Entries(b.Avoid).Contains((a.Use ?? "").Trim());
                 return !SameUse(a.Use, b.Use) && (bothWays || Entries(a.Avoid).Overlaps(Entries(b.Avoid)));
             }
+            // A rule for one place or case is an exception to the general rule, not the opposite of it.
+            if (Limited(a.Text) != Limited(b.Text)) return false;
             bool na, nb;
             var sa = Subject(a.Text, out na); var sb = Subject(b.Text, out nb);
             // One's good example is the other's bad one, about the same thing ("Title Case" and "sentence case").
@@ -125,6 +127,12 @@ namespace FlareAI.Core.Style
             if (na == nb) return false;
             var small = sa.Count <= sb.Count ? sa : sb;
             return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa);
+        }
+
+        private static bool Limited(string guideline)
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(guideline ?? "", @"\b(in(?! full\b)|on|for|when|where|except|unless|only)\b",
+                                                               System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         }
 
         /// <summary>The same sentence, capitals included, since capitals can be what a rule is about.</summary>

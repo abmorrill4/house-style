@@ -44,12 +44,19 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
-        public void OppositeGuidelines_AreBothKeptAndReported()
+        public void AGeneralGuidelineAndItsException_AreBothKeptWithNoWarning()
         {
             var r = Reply("trial-disagreements.md");
             var pair = r.Rules.Where(c => c.Form == "guideline").ToList();
             Assert.Equal(2, pair.Count);
-            Assert.All(pair, c => Assert.Contains("disagrees", c.Doubt));
+            Assert.All(pair, c => Assert.Null(c.Doubt));
+        }
+
+        [Fact]
+        public void OppositeGuidelines_AreBothKeptAndReported()
+        {
+            var r = Csv("Guideline,,,Use the Oxford comma.,", "Guideline,,,Never use the Oxford comma.,");
+            Assert.All(r.Rules, c => Assert.Contains("disagrees", c.Doubt));
             Assert.Contains(r.Notes, n => n.Contains("disagree. Both are in the list"));
         }
 
