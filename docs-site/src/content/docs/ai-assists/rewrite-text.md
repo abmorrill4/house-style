@@ -23,7 +23,9 @@ The result window shows removed words struck through and added words underlined.
 
 ## When the structure must change
 
-Some edits need a new structure, such as splitting one step into two or turning a paragraph into a list. When the AI says the instruction needs that, the result window offers **Restructure Instead…**. House Style checks the new structure before it applies anything. If the result would drop or change a variable, cross-reference, snippet or condition, House Style refuses it and nothing changes.
+Some edits need a new structure, such as splitting one step into two or turning a paragraph into a list. To ask for one, select **House Style > Ask AI**, choose **Make a change**, and describe the new structure. When the AI says the change needs it, the result window offers **Restructure Instead…**. Restructuring isn't on the **Rewrite** menu.
+
+House Style checks the new structure before it applies anything. Links, images, variables, cross-references, snippets, styles and conditions must come back as they were. If they don't, the AI gets one more try. If they still don't, House Style refuses the result and nothing changes.
 
 House Style can reword a paragraph that has pending tracked changes, but it can't restructure it. Accept or reject those changes first.
 

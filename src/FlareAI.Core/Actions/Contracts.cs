@@ -141,6 +141,13 @@ namespace FlareAI.Core.Actions
         public const string RewriteFields = "Answer in \"changes\", \"needs_restructure\" and \"note\". Leave \"findings\" empty and \"revised\" empty.";
         public const string RestructureFields = "Answer in \"revised\": the whole revised fragment as XHTML (no <revised> wrapper needed). Leave \"findings\" and \"changes\" empty, \"needs_restructure\" false, and \"note\" empty.";
 
+        /// <summary>What a restructure must hand back untouched. The validator refuses an answer that doesn't.</summary>
+        public const string RestructureKeeps = "Return links, cross-references, images, variables, snippets, and any span with a class, style or condition " +
+            "exactly as given, character for character, including a link's own words. You may move them. Never reword, shorten, copy or remove them.\n" +
+            "A paragraph or list item with its own class or condition can be split. Give every piece the same class and condition, and keep its words " +
+            "and punctuation as they are, in the same order. Any other block with a class or condition, and any block with a style, stays as it is. " +
+            "You may reword all other text.";
+
         /// <summary>Insert at the cursor: the new blocks go in "revised", what the topic doesn't say in "note".</summary>
         public const string ComposeFields = "Answer in \"revised\" (the new blocks only, as XHTML) and \"note\". Leave \"findings\" and \"changes\" empty and \"needs_restructure\" false.";
 

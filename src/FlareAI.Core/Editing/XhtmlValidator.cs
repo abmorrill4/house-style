@@ -12,7 +12,11 @@ namespace FlareAI.Core.Editing
         public bool IsValid { get { return Errors.Count == 0; } }
         public List<string> Errors { get; private set; }
         public List<string> Warnings { get; private set; }
-        public ValidationResult() { Errors = new List<string>(); Warnings = new List<string>(); }
+        /// <summary>What happened, in the writer's words, when the refusal is about links, settings, embedded items or comments.</summary>
+        public string Refusal { get; set; }
+        /// <summary>What to tell the model when it is asked again: which protected element or text to return exactly.</summary>
+        public List<string> Corrections { get; private set; }
+        public ValidationResult() { Errors = new List<string>(); Warnings = new List<string>(); Corrections = new List<string>(); }
         public override string ToString() { return string.Join("\n", Errors.ToArray()); }
     }
 
@@ -31,35 +35,35 @@ namespace FlareAI.Core.Editing
             "article","aside","nav","header","footer","details","summary","object","param","video","audio","source","iframe","tt"
         };
 
+        /// <summary>Elements that load outside content.</summary>
+        private static readonly HashSet<string> Embedded = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "object","param","video","audio","source","iframe"
+        };
+
+        /// <summary>
+        /// Layout and label attributes, which a suggestion may set freely. Everything else (links, ids, styles, handlers) belongs
+        /// to the element that has it in the original. <c>class</c> and conditions have their own rule, see <see cref="MatchMarks"/>.
+        /// </summary>
+        private static readonly HashSet<string> Addable = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "colspan","rowspan","span","scope","start","type","title","alt","lang","dir"
+        };
+
         public static ValidationResult Validate(IList<XmlNode> original, IList<XmlNode> proposed)
         {
             var r = new ValidationResult();
             if (proposed == null || proposed.Count == 0) { r.Errors.Add("Model returned no blocks."); return r; }
 
-            // 1. element vocabulary / namespaces
+            // 1. element vocabulary / namespaces, namespace declarations, comments and other nodes
             foreach (var p in proposed) CheckVocabulary(p, r);
+            CheckDeclarations(original, proposed, r);
+            CheckOtherNodes(original, proposed, r);
 
-            // 2. Flare structure preserved: every MadCap element and every ref-bearing attribute in the
-            //    original must still exist with identical attributes in the proposal.
-            var before = Inventory(original);
-            var after = Inventory(proposed);
-            foreach (var kv in before)
-            {
-                int have;
-                after.TryGetValue(kv.Key, out have);
-                if (have < kv.Value) r.Errors.Add("Dropped or altered: " + kv.Key + " (had " + kv.Value + ", now " + have + ")");
-            }
-            foreach (var kv in after)
-            {
-                int had;
-                before.TryGetValue(kv.Key, out had);
-                if (had == 0 && kv.Key.StartsWith("MadCap:", StringComparison.Ordinal))
-                    r.Errors.Add("Introduced a MadCap element that was not in the original: " + kv.Key);
-            }
-
-            // 2b. every condition still marks the text it marked: it may move to another tag (p → li, li → tr), never to
-            //     other text (a print-only item must not become a different item).
-            CheckConditionPlacement(original, proposed, r);
+            // 2. every element that carries more than layout corresponds to exactly one element of the original, and back;
+            //    a class or condition marks the text it marked
+            MatchElements(original, proposed, r);
+            MatchMarks(original, proposed, r);
 
             // 3. sanity: wildly different size suggests the model answered in prose instead of editing
             var lenBefore = TextLength(original);
@@ -72,6 +76,25 @@ namespace FlareAI.Core.Editing
             return r;
         }
 
+        /// <summary>
+        /// The elements a suggestion has to return as they are, for the request to list: every one that carries more than layout,
+        /// a class or a condition. One inside another that is listed isn't listed again.
+        /// </summary>
+        public static IList<XmlNode> Protected(IList<XmlNode> blocks)
+        {
+            var result = new List<XmlNode>();
+            foreach (var e in Elements(blocks))
+            {
+                var marked = e.Attributes.Cast<XmlAttribute>().Any(a => IsClass(a) || IsCondition(a));
+                // Blocks are not listed: a paragraph with a class can still be split, which the request says in words.
+                if (Blocks.Contains(e.LocalName) || (!marked && !IsItem(e) && Kept(e).Count == 0)) continue;
+                var listed = false;
+                for (var p = e.ParentNode; p != null && !listed; p = p.ParentNode) listed = result.Contains(p);
+                if (!listed) result.Add(e);
+            }
+            return result;
+        }
+
         private static void CheckVocabulary(XmlNode n, ValidationResult r)
         {
             if (n.NodeType == XmlNodeType.Element)
@@ -79,7 +102,7 @@ namespace FlareAI.Core.Editing
                 var ns = n.NamespaceURI ?? "";
                 if (ns == BlockSelector.MadCapNs)
                 {
-                    // fine — MadCap elements pass vocabulary; inventory check guards their identity
+                    // fine — MadCap elements pass vocabulary; MatchElements guards their identity
                 }
                 else if (ns.Length == 0)
                 {
@@ -94,132 +117,314 @@ namespace FlareAI.Core.Editing
             }
         }
 
-        /// <summary>
-        /// Key = element identity we care about preserving. MadCap elements are keyed with all attributes;
-        /// plain elements are keyed only when they carry a reference (href/src/name) that must not drift.
-        /// </summary>
-        private static Dictionary<string, int> Inventory(IList<XmlNode> nodes)
+        private const string LinkThing = "a link";
+        private const string EmbeddedThing = "an image, video or other embedded item";
+        private const string SettingThing = "formatting or other settings";
+        private const string MarkThing = "a style class or condition";
+        private const string CommentThing = "a hidden comment or code";
+
+        /// <summary>Elements whose edges separate words, so line breaks between them in the answer don't matter.</summary>
+        private static readonly HashSet<string> Blocks = new HashSet<string>(StringComparer.Ordinal)
         {
-            var d = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var n in nodes) Walk(n, d);
-            return d;
+            "p","h1","h2","h3","h4","h5","h6","ul","ol","li","dl","dt","dd","table","thead","tbody","tfoot","tr","th","td",
+            "caption","div","blockquote","pre","section","article","aside","nav","header","footer","figure","figcaption","br"
+        };
+
+        /// <summary>The elements a class or condition may move between, with its text unchanged.</summary>
+        private static readonly HashSet<string> Movable = new HashSet<string>(StringComparer.Ordinal) { "p","li","ul","ol","tr","td" };
+
+        private static void Refuse(ValidationResult r, string thing, bool moved, string error)
+        {
+            r.Errors.Add(error);
+            if (thing == null || r.Refusal != null) return;
+            r.Refusal = "House Style didn't use this suggestion because it " +
+                        (moved ? "moved or copied " + thing + ", or changed its text." : "added, changed or removed " + thing + ".");
         }
 
-        private static void Walk(XmlNode n, Dictionary<string, int> d)
+        private static IEnumerable<XmlElement> Elements(IEnumerable<XmlNode> nodes)
         {
-            if (n.NodeType != XmlNodeType.Element) return;
-            string key = null;
-            if (n.NamespaceURI == BlockSelector.MadCapNs)
+            foreach (var n in nodes)
             {
-                key = "MadCap:" + n.LocalName + AttrSignature(n, null);
+                var e = n as XmlElement;
+                if (e == null) continue;
+                yield return e;
+                foreach (var c in Elements(e.ChildNodes.Cast<XmlNode>())) yield return c;
             }
-            else if (n.Attributes != null)
+        }
+
+        private static bool IsDeclaration(XmlAttribute a) { return a.Prefix == "xmlns" || a.Name == "xmlns"; }
+        private static bool IsClass(XmlAttribute a) { return a.NamespaceURI.Length == 0 && a.LocalName == "class"; }
+        private static bool IsCondition(XmlAttribute a) { return a.NamespaceURI == BlockSelector.MadCapNs && a.LocalName == "conditions"; }
+
+        /// <summary>A suggestion declares no namespace the original didn't.</summary>
+        private static void CheckDeclarations(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var had = new HashSet<string>(StringComparer.Ordinal) { Enc("xmlns:MadCap") + Enc(BlockSelector.MadCapNs) };
+            foreach (var e in Elements(original))
+                foreach (XmlAttribute a in e.Attributes)
+                    if (IsDeclaration(a)) had.Add(Enc(a.Name) + Enc(a.Value));
+            foreach (var e in Elements(proposed))
+                foreach (XmlAttribute a in e.Attributes)
+                    if (IsDeclaration(a) && !had.Contains(Enc(a.Name) + Enc(a.Value)))
+                        Refuse(r, SettingThing, false, "Introduced an attribute the original did not have: " + a.Name + " on <" + e.Name + ">");
+        }
+
+        /// <summary>Comments, processing instructions, CDATA and the like are the original's, each in the same place, all of them.</summary>
+        private static void CheckOtherNodes(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var had = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var n in OtherNodes(original)) Count(had, Place(n));
+            foreach (var n in OtherNodes(proposed))
             {
-                var sig = AttrSignature(n, new[] { "href", "src", "name", "id" });
-                if (sig.Length > 0) key = n.LocalName + sig;
-                // Conditions must survive, but may move to a different tag (p → ul restructure).
-                var cond = AttrSignature(n, new[] { "MadCap:conditions" });
-                if (cond.Length > 0) Count(d, "@" + cond);
+                var key = Place(n);
+                int left;
+                if (had.TryGetValue(key, out left) && left > 0) had[key] = left - 1;
+                else Refuse(r, CommentThing, false, "Introduced or altered a " + n.NodeType + " node.");
             }
-            if (key != null) Count(d, key);
-            foreach (XmlNode c2 in n.ChildNodes) Walk(c2, d);
+            if (had.Values.Any(left => left > 0)) Refuse(r, CommentThing, false, "Dropped or altered a comment or other hidden node.");
+        }
+
+        private static IEnumerable<XmlNode> OtherNodes(IEnumerable<XmlNode> nodes)
+        {
+            foreach (var n in nodes)
+            {
+                if (n.NodeType == XmlNodeType.Element)
+                    foreach (var c in OtherNodes(n.ChildNodes.Cast<XmlNode>())) yield return c;
+                else if (!IsText(n))
+                    yield return n;
+            }
+        }
+
+        private static bool IsText(XmlNode n)
+        {
+            return n.NodeType == XmlNodeType.Text || n.NodeType == XmlNodeType.Whitespace || n.NodeType == XmlNodeType.SignificantWhitespace;
+        }
+
+        private static string Place(XmlNode n)
+        {
+            var parent = n.ParentNode as XmlElement;
+            return Enc(n.NodeType.ToString()) + Enc(n.OuterXml) + (parent == null ? "" : Enc(parent.Name) + Content(parent, false));
+        }
+
+        /// <summary>Length first, so no value can pass for two, or for part of the next.</summary>
+        private static string Enc(string s) { return s.Length + ":" + s; }
+
+        /// <summary>MadCap elements, images and embedded content: what they are is part of the content around them.</summary>
+        private static bool IsItem(XmlElement e)
+        {
+            return e.NamespaceURI == BlockSelector.MadCapNs || e.LocalName == "img" || Embedded.Contains(e.LocalName);
+        }
+
+        /// <summary>
+        /// The parsed values an element must keep. MadCap and embedded elements keep every attribute. Other elements keep all but
+        /// the Addable ones, class and condition (see <see cref="MatchMarks"/>) and the numbering of a split list.
+        /// </summary>
+        private static List<XmlAttribute> Kept(XmlElement e)
+        {
+            var whole = e.NamespaceURI == BlockSelector.MadCapNs || Embedded.Contains(e.LocalName);
+            var result = new List<XmlAttribute>();
+            foreach (XmlAttribute a in e.Attributes)
+            {
+                if (IsDeclaration(a)) continue;
+                if (!whole)
+                {
+                    if (IsClass(a) || IsCondition(a) || (a.NamespaceURI.Length == 0 && Addable.Contains(a.LocalName))) continue;
+                    if (a.NamespaceURI == BlockSelector.MadCapNs && a.LocalName == "continue" && (e.LocalName == "ol" || e.LocalName == "ul") &&
+                        (a.Value == "true" || a.Value == "false")) continue;
+                }
+                result.Add(a);
+            }
+            return result.OrderBy(a => a.NamespaceURI, StringComparer.Ordinal).ThenBy(a => a.LocalName, StringComparer.Ordinal).ToList();
+        }
+
+        private static string Key(XmlElement e)
+        {
+            return Enc(e.NamespaceURI) + Enc(e.LocalName) + string.Concat(Kept(e).Select(a => Enc(a.NamespaceURI) + Enc(a.LocalName) + Enc(a.Value)).ToArray());
+        }
+
+        private static string Label(XmlElement e)
+        {
+            var parts = Kept(e).Select(a => (a.NamespaceURI == BlockSelector.MadCapNs ? "MadCap:" + a.LocalName : a.Name) + "=\"" + a.Value + "\"").ToArray();
+            return (e.NamespaceURI == BlockSelector.MadCapNs ? "MadCap:" : "") + e.LocalName + (parts.Length == 0 ? "" : "[" + string.Join(" ", parts) + "]");
+        }
+
+        /// <summary>
+        /// What an element holds, whitespace collapsed: its text and the items in it. With <paramref name="everyElement"/>
+        /// (links), the other child elements too.
+        /// </summary>
+        private static string Content(XmlElement e, bool everyElement)
+        {
+            var sb = new StringBuilder();
+            AppendContent(e, everyElement, sb);
+            return Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
+        }
+
+        private static void AppendContent(XmlElement parent, bool everyElement, StringBuilder sb)
+        {
+            foreach (XmlNode c in parent.ChildNodes)
+            {
+                if (IsText(c) || c.NodeType == XmlNodeType.CDATA) { sb.Append(c.Value); continue; }
+                var e = c as XmlElement;
+                if (e == null) continue;
+                var block = Blocks.Contains(e.LocalName);
+                var named = IsItem(e) || everyElement;
+                if (block) sb.Append(' ');
+                if (named) sb.Append('\u0001').Append(IsItem(e) ? Key(e) : Enc(e.Name));
+                AppendContent(e, everyElement, sb);
+                if (named) sb.Append('\u0002');
+                if (block) sb.Append(' ');
+            }
+        }
+
+        /// <summary>The text a writer sees, for messages.</summary>
+        private static string VisibleText(XmlElement e)
+        {
+            return Regex.Replace(e.InnerText, @"\s+", " ").Trim();
+        }
+
+        /// <summary>An element that carries more than layout.</summary>
+        private sealed class Carrier
+        {
+            public string Key, Label, Content, Thing, Text, Xml;
+            public bool Link, Used;
+        }
+
+        private static List<Carrier> Carriers(IList<XmlNode> nodes)
+        {
+            var result = new List<Carrier>();
+            foreach (var e in Elements(nodes))
+            {
+                if (!IsItem(e) && Kept(e).Count == 0) continue;
+                var madCap = e.NamespaceURI == BlockSelector.MadCapNs;
+                var link = madCap ? e.LocalName == "xref" : e.LocalName == "a";
+                result.Add(new Carrier
+                {
+                    Key = Key(e), Label = Label(e), Content = Content(e, link), Link = link, Text = VisibleText(e),
+                    Xml = XhtmlFragment.Serialize(new XmlNode[] { e }).Trim(),
+                    Thing = link ? LinkThing : !madCap && IsItem(e) ? EmbeddedThing : madCap ? null : SettingThing
+                });
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Pairs the carriers one to one, so none can be added, copied or removed: same name, same values and the same content.
+        /// </summary>
+        private static void MatchElements(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var had = Carriers(original);
+            var have = Carriers(proposed);
+            foreach (var now in have)
+            {
+                var was = had.FirstOrDefault(c => !c.Used && c.Key == now.Key && c.Content == now.Content);
+                if (was != null) was.Used = now.Used = true;
+            }
+            foreach (var c in have.Where(c => !c.Used))
+                Refuse(r, c.Thing, had.Any(o => o.Key == c.Key),
+                       (c.Label.StartsWith("MadCap:", StringComparison.Ordinal) ? "Introduced a MadCap element" : "Introduced an element") +
+                       " that was not in the original, or copied, moved or rewrote one: " + c.Label);
+            foreach (var c in had.Where(c => !c.Used))
+            {
+                Refuse(r, c.Thing, false, "Dropped or altered: " + c.Label);
+                var reworded = c.Link && have.Any(o => !o.Used && o.Key == c.Key && o.Text != c.Text);
+                r.Corrections.Add(reworded ? "The link text '" + c.Text + "' was changed. Return it exactly."
+                                           : "This was changed or removed. Return it exactly: " + c.Xml);
+            }
+            // Something extra, with every original accounted for, is a copy or an addition.
+            if (r.Corrections.Count == 0)
+                foreach (var c in have.Where(c => !c.Used)) r.Corrections.Add("Don't add or copy this: " + c.Xml);
+        }
+
+        /// <summary>One class name or condition on one element.</summary>
+        private sealed class Mark
+        {
+            public string Id, Attribute, Element, Content, Text;
+            public bool IsCondition, Used;
+            public bool Splittable { get { return Element == "p" || Element == "li"; } }
+            public bool Piece { get { return Splittable || Element == "ul" || Element == "ol"; } }
+        }
+
+        private static List<Mark> Marks(IList<XmlNode> nodes)
+        {
+            var result = new List<Mark>();
+            foreach (var e in Elements(nodes))
+                foreach (XmlAttribute a in e.Attributes)
+                {
+                    var condition = IsCondition(a);
+                    if (!condition && !IsClass(a)) continue;
+                    var values = condition ? new[] { a.Value } : a.Value.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+                    foreach (var value in values.Where(v => v.Trim().Length > 0))
+                        result.Add(new Mark
+                        {
+                            Id = (condition ? "c" : "s") + value, IsCondition = condition,
+                            Attribute = (condition ? "MadCap:conditions" : "class") + "=\"" + value + "\"",
+                            Element = e.LocalName, Text = VisibleText(e),
+                            Content = IsItem(e) ? Key(e) + Content(e, false) : Content(e, false)
+                        });
+                }
+            return result;
+        }
+
+        /// <summary>
+        /// A class or condition marks the same text as before: never more, less or other text. The one allowance is a paragraph or
+        /// list item split into several paragraphs, list items or lists, where every piece carries it and the pieces together hold the original's text.
+        /// </summary>
+        private static void MatchMarks(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var had = Marks(original);
+            var have = Marks(proposed);
+            foreach (var sameElement in new[] { true, false })
+                foreach (var was in had.Where(m => !m.Used))
+                {
+                    var now = have.FirstOrDefault(m => !m.Used && m.Id == was.Id && m.Content == was.Content &&
+                        (m.Element == was.Element || (!sameElement && Movable.Contains(m.Element) && Movable.Contains(was.Element))));
+                    if (now != null) was.Used = now.Used = true;
+                }
+            foreach (var was in had.Where(m => !m.Used && m.Splittable))
+                MatchPieces(was, have.Where(m => !m.Used && m.Id == was.Id && m.Piece).ToList());
+
+            foreach (var id in had.Concat(have).Where(m => !m.Used).Select(m => m.Id).Distinct().ToList())
+            {
+                var was = had.FirstOrDefault(m => !m.Used && m.Id == id);
+                var now = have.FirstOrDefault(m => !m.Used && m.Id == id);
+                var moved = now != null && had.Any(m => m.Id == id);
+                var error = was != null && now != null && was.IsCondition
+                    ? "Moved a condition: " + was.Attribute + " marked \"" + Clip(was.Text) + "\", but in the suggestion it marks \"" + Clip(now.Text) +
+                      "\". A condition decides which output shows the text, so this would change what readers see. Ask again, or make this change yourself."
+                    : was != null ? "Dropped or altered: " + was.Attribute : "Introduced or copied: " + now.Attribute;
+                Refuse(r, MarkThing, moved, error);
+                r.Corrections.Add(was == null ? "Don't add or copy " + now.Attribute + "."
+                                  : was.Splittable ? "Keep " + was.Attribute + " on every piece of the text '" + was.Text + "', and keep its words and punctuation exactly as they are."
+                                  : "The text marked " + was.Attribute + " was changed: '" + was.Text + "'. Return it exactly, with that mark.");
+            }
+        }
+
+        private static void MatchPieces(Mark was, List<Mark> pieces)
+        {
+            var whole = was.Content;
+            for (var start = 0; start < pieces.Count; start++)
+            {
+                int at = 0, next = start;
+                while (next < pieces.Count && at < whole.Length)
+                {
+                    if (whole[at] == ' ') at++;
+                    // A new piece starts between words, never inside one.
+                    else if (next > start && !char.IsPunctuation(whole[at - 1])) break;
+                    var piece = pieces[next].Content;
+                    if (piece.Length == 0 || string.CompareOrdinal(whole, at, piece, 0, piece.Length) != 0 || at + piece.Length > whole.Length) break;
+                    at += piece.Length;
+                    next++;
+                }
+                if (at != whole.Length || next == start) continue;
+                was.Used = true;
+                for (var i = start; i < next; i++) pieces[i].Used = true;
+                return;
+            }
         }
 
         private static void Count(Dictionary<string, int> d, string key)
         {
             int c; d.TryGetValue(key, out c); d[key] = c + 1;
-        }
-
-        private static string AttrSignature(XmlNode n, string[] only)
-        {
-            if (n.Attributes == null || n.Attributes.Count == 0) return "";
-            var parts = new List<string>();
-            foreach (XmlAttribute a in n.Attributes)
-            {
-                if (a.Name.StartsWith("xmlns", StringComparison.Ordinal)) continue;
-                if (only != null && Array.IndexOf(only, a.Name) < 0) continue;
-                parts.Add(a.Name + "=\"" + a.Value + "\"");
-            }
-            parts.Sort(StringComparer.Ordinal);
-            return parts.Count == 0 ? "" : "[" + string.Join(" ", parts.ToArray()) + "]";
-        }
-
-        private static readonly Regex Word = new Regex(@"[\p{L}\p{N}']{2,}", RegexOptions.Compiled);
-
-        /// <summary>
-        /// Refuses a proposal in which a condition now marks other text than before. Per condition value, compares the words
-        /// only it marked (and only the unmarked text had) before and after: rewording is fine, but when at least half of the
-        /// marked words are now unmarked, or half of the words it marks now come from unmarked text, the condition has moved.
-        /// </summary>
-        private static void CheckConditionPlacement(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
-        {
-            var before = ConditionTexts(original);
-            var after = ConditionTexts(proposed);
-            foreach (var cond in before.Keys)
-            {
-                if (cond.Length == 0) continue;
-                Words now;
-                if (!after.TryGetValue(cond, out now) || now.In.Count == 0) continue;   // dropped altogether: the inventory reports it
-                var was = before[cond];
-                var markedOnly = new HashSet<string>(was.In.Where(w => !was.Out.Contains(w)));
-                var unmarkedOnly = new HashSet<string>(was.Out.Where(w => !was.In.Contains(w)));
-                var leaked = markedOnly.Count(w => now.Out.Contains(w) && !now.In.Contains(w));
-                var captured = unmarkedOnly.Count(w => now.In.Contains(w) && !now.Out.Contains(w));
-                var moved = (markedOnly.Count > 0 && leaked > 0 && leaked * 2 >= markedOnly.Count)
-                            || (captured > 0 && captured * 2 >= now.In.Count);
-                if (!moved) continue;
-                r.Errors.Add("Moved a condition: MadCap:conditions=\"" + cond + "\" marked \"" + Clip(was.Text) + "\", but in the suggestion it marks \"" +
-                             Clip(now.Text) + "\". A condition decides which output shows the text, so this would change what readers see. " +
-                             "Ask again, or make this change yourself.");
-            }
-        }
-
-        private sealed class Words
-        {
-            public readonly HashSet<string> In = new HashSet<string>(StringComparer.Ordinal);
-            public readonly HashSet<string> Out = new HashSet<string>(StringComparer.Ordinal);
-            public string Text = "";
-        }
-
-        /// <summary>Per condition value: the words inside elements carrying it, the words outside them, and the marked text.</summary>
-        private static Dictionary<string, Words> ConditionTexts(IList<XmlNode> nodes)
-        {
-            var runs = new List<KeyValuePair<string, HashSet<string>>>();
-            foreach (var n in nodes) CollectRuns(n, new HashSet<string>(StringComparer.Ordinal), runs);
-            var all = new HashSet<string>(runs.SelectMany(x => x.Value), StringComparer.Ordinal);
-            var d = new Dictionary<string, Words>(StringComparer.Ordinal);
-            foreach (var cond in all)
-            {
-                var w = new Words();
-                var text = new StringBuilder();
-                foreach (var run in runs)
-                {
-                    var inside = run.Value.Contains(cond);
-                    foreach (Match m in Word.Matches(run.Key)) (inside ? w.In : w.Out).Add(m.Value.ToLowerInvariant());
-                    if (inside) text.Append(run.Key);
-                }
-                w.Text = Regex.Replace(text.ToString(), @"\s+", " ").Trim();
-                d[cond] = w;
-            }
-            return d;
-        }
-
-        private static void CollectRuns(XmlNode n, HashSet<string> conds, List<KeyValuePair<string, HashSet<string>>> runs)
-        {
-            if (n.NodeType == XmlNodeType.Text || n.NodeType == XmlNodeType.CDATA || n.NodeType == XmlNodeType.SignificantWhitespace || n.NodeType == XmlNodeType.Whitespace)
-            {
-                runs.Add(new KeyValuePair<string, HashSet<string>>(n.Value ?? "", conds));
-                return;
-            }
-            if (n.NodeType != XmlNodeType.Element) return;
-            var here = conds;
-            var attr = n.Attributes == null ? null : n.Attributes["conditions", BlockSelector.MadCapNs];
-            if (attr != null && attr.Value.Trim().Length > 0)
-            {
-                here = new HashSet<string>(conds, StringComparer.Ordinal);
-                here.Add(attr.Value);
-            }
-            foreach (XmlNode c in n.ChildNodes) CollectRuns(c, here, runs);
         }
 
         private static string Clip(string s)
