@@ -17,7 +17,13 @@ $marker = "$docs\.housestyle-docs"
 $dummyKey = "sk-ant-docs-not-a-real-key"
 # Flare signs tracked changes with this name and these initials, and they show on screen.
 $reviewKey = "HKCU:\Software\MadCap Software\Shared\Review"
-$reviewWas = Get-ItemProperty $reviewKey -ErrorAction SilentlyContinue
+$captureName, $captureInitials = "Writer", "WR"
+$reviewNow = Get-ItemProperty $reviewKey -ErrorAction SilentlyContinue
+# A run that was killed leaves the capture's own values behind. They aren't the originals, so restoring removes them.
+$nameWas = "$($reviewNow.UserName)"
+if ($nameWas -ceq $captureName) { $nameWas = "" }
+$initialsWas = "$($reviewNow.Initials)"
+if ($initialsWas -ceq $captureInitials) { $initialsWas = "" }
 
 # Only while Flare is closed: it reads them as it starts and writes them as it closes.
 function Set-ReviewUser([string]$Name, [string]$Initials) {
@@ -87,7 +93,7 @@ function Start-Setup($Setup) {
         $request = Get-Content "$media\seed\request.json" -Raw
         Set-Content "$docs\Team Feedback\requests\$(($request | ConvertFrom-Json).Id).json" $request -Encoding UTF8
     }
-    Set-ReviewUser "Writer" "WR"
+    Set-ReviewUser $captureName $captureInitials
     $script:Run = Start-FlareE2E -Fixture $fixture -Folder "DigitalBanking" -RunDir $docs -Force -Settings $settings -HideFirstTimeNotes
     Start-Sleep 3
     Close-EmptyPane
@@ -169,9 +175,11 @@ try {
 }
 finally {
     try { Set-TrackChanges $false } catch { }
-    Stop-FlareE2E
-    Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
-    Set-ReviewUser "$($reviewWas.UserName)" "$($reviewWas.Initials)"
+    # A Flare that won't stop must not skip the rest.
+    try { Stop-FlareE2E } catch { Write-Host "($($_.Exception.Message))" }
+    try { Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30 }
+    catch { Write-Host "($($_.Exception.Message))" }
+    Set-ReviewUser $nameWas $initialsWas
     if ("ReplayGateway" -as [type]) { [ReplayGateway]::Stop() }
     try { Remove-Docs } catch { Write-Host "($($_.Exception.Message))" }
     Restore-Screen
