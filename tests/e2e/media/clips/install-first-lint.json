@@ -16,5 +16,13 @@
     { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "Select Change. House Style makes a tracked change that you can undo." },
     { "do": "pause", "seconds": 2 }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.4, "text": "Run House Style Setup, then start Flare again." },
+    { "cue": 2, "after": 0.3, "text": "House Style has its own tab on the ribbon." },
+    { "cue": 3, "after": 0.2, "text": "Open a topic, and then select Lint Topic." },
+    { "cue": 4, "after": 0.1, "text": "The House Style Issues pane lists two issues." },
+    { "cue": 5, "after": 0.2, "text": "Select an issue to see the words around it." },
+    { "cue": 6, "after": 0.1, "text": "Select Change. The product name becomes a variable, as a tracked change." }
+  ],
   "depends": ["src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/UI/FindingsPanel.cs"]
 }

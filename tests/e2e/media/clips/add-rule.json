@@ -22,5 +22,14 @@
     { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Add Rule" } }, "caption": "Select Add Rule to save it." },
     { "do": "pause", "seconds": 2 }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.4, "text": "On the House Style tab, select Add Rule." },
+    { "cue": 2, "after": 0.4, "text": "Type the words to avoid and what to use instead." },
+    { "cue": 3, "after": 0.6, "text": "Give a reason, so writers know why." },
+    { "cue": 3, "after": 5.9, "text": "Then add a bad example and a good one." },
+    { "cue": 4, "after": 0, "text": "Preview shows what the rule finds in your open project." },
+    { "cue": 5, "after": 0, "text": "Select Add Rule to save it." },
+    { "cue": 5, "after": 2.7, "text": "It applies the next time you lint." }
+  ],
   "depends": ["src/FlareAI.Flare/UI/AddRuleForm.cs", "src/FlareAI.Flare/UI/AddRuleFlow.cs"]
 }

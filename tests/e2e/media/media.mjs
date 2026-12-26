@@ -127,7 +127,17 @@ export function validate(media, repo = REPO) {
     depends(where, clip);
     if (!clip.title || !clip.summary) problems.push(`${where}: needs a title and a summary`);
     checkSteps(where, [...(clip.prepare || []), ...(clip.steps || [])], problems, text);
-    if (!clip.steps?.some((s) => s.caption)) problems.push(`${where}: has no captions`);
+    const captions = clip.steps?.filter((s) => s.caption).length ?? 0;
+    if (!captions) problems.push(`${where}: has no captions`);
+    if (!clip.narration?.length) problems.push(`${where}: has no narration`);
+    for (const [i, line] of (clip.narration || []).entries()) {
+      const at = `${where} narration ${i + 1}`;
+      const before = clip.narration[i - 1];
+      if (!Number.isInteger(line.cue) || line.cue < 1 || line.cue > captions) problems.push(`${at}: "cue" is the number of a captioned step, 1 to ${captions}`);
+      if (!(line.after >= 0)) problems.push(`${at}: "after" is seconds, 0 or more`);
+      if (before && (line.cue < before.cue || (line.cue === before.cue && line.after <= before.after))) problems.push(`${at}: lines are in the order they're spoken`);
+      if (!line.text || /[;:]|->|→/.test(line.text)) problems.push(`${at}: needs text without a colon, semicolon or arrow`);
+    }
     for (const s of clip.steps || []) {
       if (s.caption && /[;:]|->|→/.test(s.caption)) problems.push(`${where}: caption "${s.caption}" has a colon, semicolon or arrow`);
       // A key box is on these windows, so they're never on camera.
@@ -192,7 +202,8 @@ export function fingerprint(item, repo = REPO, media = null) {
     files[f] = sha(text);
     if (f.endsWith('.cs')) strings[f] = sha(uiStrings(text).join('\n'));
   }
-  const { depends, ...definition } = item;
+  // Narration is voiced over a finished take, so changing it doesn't make the take stale.
+  const { depends, narration, ...definition } = item;
   const setup = item.setup && media ? media.setups[item.setup] : null;
   return { definition: sha(JSON.stringify([definition, setup])), files, strings };
 }
@@ -277,9 +288,16 @@ export function vtt(list) {
   return 'WEBVTT\n\n' + list.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
 }
 
-export const duration = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+/** The release a take belongs to: the latest tag, or the one after it when the plugin has changed since. */
+export function releaseVersion(repo = REPO) {
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+  const tag = git('describe', '--tags', '--abbrev=0', '--match', 'v*');
+  const [major, minor, patch] = tag.slice(1).split('.').map(Number);
+  const changed = git('diff', '--name-only', tag, 'HEAD', '--', 'src', 'styleguide');
+  return `${major}.${minor}.${changed ? patch + 1 : patch}`;
+}
 
-/** An upload folder for the YouTube publisher (video.mp4, meta.json, captions.vtt, thumbnail.png), the site's poster and its videos.json entry. */
+/** The silent take as an MP4, with its poster, a thumbnail and the captions to review it by. The narrator takes it from here. */
 export function finishClip(media, name, captureDir, outDir, repo = REPO) {
   const clip = findClip(media, name);
   const events = fs.readFileSync(path.join(captureDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^﻿/, '')));
@@ -294,17 +312,8 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
   ffmpeg(['-ss', at, '-i', video, '-frames:v', '1', '-update', '1', path.join(dir, 'thumbnail.png')]);
   ffmpeg(['-ss', at, '-i', video, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '85', path.join(dir, `${clip.name}.webp`)]);
   fs.writeFileSync(path.join(dir, 'captions.vtt'), vtt(list));
-  const version = fileText(repo, 'src/FlareAI.Flare/whats-new.md').match(/\b\d+\.\d+\.\d+\b/)?.[0] ?? '';
-  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({
-    title: `${clip.title} | House Style`, categoryId: '28', language: 'en', license: 'youtube', captionName: 'English', containsSyntheticMedia: false,
-    description: `${clip.summary}\n\nDocs: ${clip.docs}\nRecorded with House Style ${version} and Flare 2026.`,
-  }, null, 1) + '\n');
-  fs.writeFileSync(path.join(dir, 'videos-entry.json'), JSON.stringify({
-    slug: clip.name, youtubeId: '', title: clip.title, duration: duration(length), summary: clip.summary, version, flare: '2026',
-    poster: `${clip.name}.webp`, silent: true, transcript: list.map((c) => c.text),
-  }, null, 2) + '\n');
   const manifest = readManifest(repo);
-  manifest.clips[clip.name] = { commit: commit(repo), date: today(), seconds: Math.round(length), ...fingerprint(clip, repo, media) };
+  manifest.clips[clip.name] = { commit: commit(repo), date: today(), version: releaseVersion(repo), seconds: Math.round(length), ...fingerprint(clip, repo, media) };
   writeManifest(manifest, repo);
   return dir;
 }
