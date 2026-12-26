@@ -59,12 +59,14 @@ A rules file is an Excel workbook (.xlsx), a CSV file or a Markdown table with t
 
 Each rule keeps its level, reason and examples. When a word you don't want is part of the words you do want, it becomes a Term rule, so text that already reads right isn't flagged.
 
+A word you write with a capital is flagged only with that capital, so type ordinary words in small letters. A one-word name with a capital inside it, such as *GitHub*, is also flagged in its other capitals. List every other wrong spelling in **Don't write**.
+
 ## Rows that are skipped
 
-After the file loads, House Style lists the rows you should check, with the row or line number.
+After the file loads, House Style lists the rows you should check, with the row or line number. Every row of your file is either in the list of rules or named there with why it wasn't imported.
 
 - A row is left out when your own rules already cover it, or when Google's rules or the starter rules give the same replacement for the same words.
-- A row that gives a different replacement from Google's or the starter rules' stays in the list, already checked, with their suggestion under **Evidence**. Your rule is used instead.
+- A row that gives a different replacement from Google's or the starter rules' stays in the list, unchecked, with their suggestion under **Evidence**. If you add it, your rule is used instead.
 - Two rows that disagree both stay in the list, unchecked. Check the one you want.
 - A Word or Term row that is only symbols, such as *&*, stays unchecked, because it's flagged even inside other text.
 - When a file ends partway through a row, that row is left out and the rows before it load.

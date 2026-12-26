@@ -114,9 +114,9 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Theory]
-        [InlineData("GitHub", "Github", "Use a GITHUB token and a git hub runner from Git Hub.", new[] { "GITHUB", "git hub", "Git Hub" })]
-        [InlineData("Tidewell Pay", "Tidewell pay", "TidewellPay and tidewell pay take cards.", new[] { "TidewellPay", "tidewell pay" })]
-        [InlineData("Wi-Fi", "wifi", "Join the WiFi or the Wi Fi.", new[] { "WiFi", "Wi Fi" })]
+        [InlineData("GitHub", "Git Hub", "Use a GITHUB token, github and a runner from Git Hub.", new[] { "GITHUB", "github", "Git Hub" })]
+        [InlineData("Tidewell Pay", "Tidewell pay", "Tidewell pay and tidewell pay take cards.", new[] { "Tidewell pay" })]
+        [InlineData("Wi-Fi", "wifi", "Join the WiFi or the Wi Fi.", new[] { "WiFi" })]
         public void ATermsUsualOtherSpellings_AreFlaggedToo(string term, string listed, string text, string[] wrong)
         {
             var r = Csv("Term," + listed + "," + term + ",,");
@@ -165,38 +165,13 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
-        public void AWordWrittenWithASentenceCapital_IsFlaggedMidSentenceToo()
-        {
-            var r = RulesFile.TryReadText("Type,Don't write,Write instead,Good example\n" +
-                                          "Word,Navigate to,Go to,Go to Reports.\n" +
-                                          "Word,Frobnicate,(delete),We fix it.\n" +
-                                          "Word,Widget App,app,Open the app.\n" +
-                                          "Word,Sprocket tool,Acme,We use Acme daily.\n");
-            Assert.Equal(new[] { "navigate to", "frobnicate", "Widget App", "sprocket tool" }, r.Rules.Select(c => c.Avoid).ToArray());
-            Assert.Equal(new[] { "go to", "(delete)", "app", "Acme" }, r.Rules.Select(c => c.Use).ToArray());
-            using (var ws = FakeWorkspace.Empty())
-                Assert.Equal("go to", Lint(Guide(ws, r.Rules), "Then navigate to Reports.").Single(h => h.Match == "navigate to").Replacement);
-        }
-
-        [Theory]
-        [InlineData("Your one-click link expires.", false)]
-        [InlineData("Then click it.", true)]
-        [InlineData("A click-through rate.", true)]
-        public void ASwappedWord_IsNotFlaggedAsTheEndOfACompound(string text, bool flagged)
-        {
-            var r = Csv("Word,Click,Select,,");
-            using (var ws = FakeWorkspace.Empty())
-                Assert.Equal(flagged, Lint(Guide(ws, r.Rules), text).Any(h => h.Match.ToLowerInvariant().StartsWith("click")));
-        }
-
-        [Fact]
-        public void AName_IsFlaggedInAnyOtherCapitals_ButAnAcronymIsNot()
+        public void ACoinedName_IsFlaggedInItsOtherCapitals_ButAnAcronymIsNot()
         {
             var r = Csv("Term,Postgres QL,PostgreSQL,,", "Term,Rest API,REST,,");
             using (var ws = FakeWorkspace.Empty())
             {
                 var style = Guide(ws, r.Rules);
-                Assert.Equal("PostgreSQL", Lint(style, "Use PostGreSql now.").Single(h => h.Match == "PostGreSql").Replacement);
+                Assert.Equal("PostgreSQL", Lint(style, "Use postgresql now.").Single(h => h.Match == "postgresql").Replacement);
                 Assert.DoesNotContain(Lint(style, "Use PostgreSQL and take a rest."), h => h.Match == "PostgreSQL" || h.Match == "rest");
                 Assert.DoesNotContain(Lint(style, "See postgresql.conf."), h => h.Match == "postgresql");
             }
@@ -253,7 +228,7 @@ namespace FlareAI.Integration.Tests.Guide
         {
             var r = Reply("trial-luna-pipes.md");
             Assert.Equal(new[] { @"\b(?:IOS|Ios)\b", @"\b\d+(?:GB|MB)\b", @"^(?:There is|There are)\b" }, r.Rules.Select(c => c.Avoid).ToArray());
-            Assert.Equal(3, r.Notes.Count(n => n.Contains("unescaped |")));
+            Assert.Equal(3, r.Notes.Count(n => n.Contains("a | that wasn't written as")));
 
             var word = RulesFile.TryReadText("| Type | Don't write | Write instead | Level |\n|---|---|---|---|\n| Word | a|b | c | Warning |\n");
             Assert.Empty(word.Rules);

@@ -112,23 +112,57 @@ namespace FlareAI.Core.Style
         /// </summary>
         public static bool Contradicts(RuleCandidate a, RuleCandidate b)
         {
-            if (a == null || b == null || a.IsRow != b.IsRow) return false;
+            return a != null && b != null && Contradicts(Compare(a), Compare(b));
+        }
+
+        /// <summary>A rule worked out once, so a long list can be compared pair by pair.</summary>
+        internal sealed class Compared
+        {
+            public RuleCandidate Rule;
+            public HashSet<string> Words, Subject;
+            public string Use;
+            public bool Limited, Negative;
+        }
+
+        internal static Compared Compare(RuleCandidate c)
+        {
+            var x = new Compared { Rule = c, Use = (c.Use ?? "").Trim() };
+            if (c.IsRow) x.Words = Entries(c.Avoid);
+            else { x.Limited = Limited(c.Text); x.Subject = Subject(c.Text, out x.Negative); }
+            return x;
+        }
+
+        internal static bool Contradicts(Compared x, Compared y)
+        {
+            RuleCandidate a = x.Rule, b = y.Rule;
+            if (a.IsRow != b.IsRow) return false;
             if (a.IsRow)
             {
                 if ((a.Form == "pattern") != (b.Form == "pattern")) return false;
                 if (a.Form == "pattern") return a.Avoid == b.Avoid && !SameUse(a.Use, b.Use);
-                var bothWays = Entries(a.Avoid).Contains((b.Use ?? "").Trim()) && Entries(b.Avoid).Contains((a.Use ?? "").Trim());
-                return !SameUse(a.Use, b.Use) && (bothWays || Entries(a.Avoid).Overlaps(Entries(b.Avoid)));
+                if (SameUse(x.Use, y.Use)) return false;
+                return x.Words.Overlaps(y.Words) || x.Words.Contains(y.Use) && y.Words.Contains(x.Use);
             }
             // A rule for one place or case is an exception to the general rule, not the opposite of it.
-            if (Limited(a.Text) != Limited(b.Text)) return false;
-            bool na, nb;
-            var sa = Subject(a.Text, out na); var sb = Subject(b.Text, out nb);
+            if (x.Limited != y.Limited) return false;
+            HashSet<string> sa = x.Subject, sb = y.Subject;
             // One's good example is the other's bad one, about the same thing ("Title Case" and "sentence case").
             if ((SameExample(a.Good, b.Bad) || SameExample(b.Good, a.Bad)) && sa.Overlaps(sb)) return true;
-            if (na == nb) return false;
+            if (x.Negative == y.Negative) return false;
             var small = sa.Count <= sb.Count ? sa : sb;
-            return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa);
+            // "Use contractions" and "Avoid contractions" are about one thing and nothing else.
+            return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa) || sa.Count == 1 && sa.SetEquals(sb);
+        }
+
+        /// <summary>The same for two rules of a rules file exactly when <see cref="SameRule"/> is true of them.</summary>
+        internal static string Identity(RuleCandidate c)
+        {
+            var use = (c.Use ?? "").Trim();
+            if (GuideLayer.IsDelete(use)) use = "(delete)";
+            else if (GuideLayer.IsFlagOnly(use)) use = "(flag)";
+            if (c.Form == "pattern") return "p\n" + c.Avoid + "\n" + use;
+            if (c.IsRow) return "r\n" + string.Join(",", Entries(c.Avoid).Select(w => w.ToUpperInvariant()).OrderBy(w => w, StringComparer.Ordinal).ToArray()) + "\n" + use;
+            return "g\n" + Exact(c.Text);
         }
 
         private static bool Limited(string guideline)

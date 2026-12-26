@@ -773,16 +773,12 @@ namespace FlareAI.Core.Style
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
                             if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
                             if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
-                            // "one-click" is its own word, not the "click" a row swaps.
-                            if (r.Action == "replace" && EndsACompound(text, m)) continue;
                             // The "!" in "!=" is an operator, not punctuation.
                             if (StartsAnOperator(text, m)) continue;
                             // "Ledger" inside the term "Northwind Ledger" already reads right.
-                            if (r.Action == "replace" && AlreadyRight(text, m, (swap.Key.Options & RegexOptions.IgnoreCase) != 0, terms)) continue;
+                            if (r.Action == "replace" && AlreadyRight(text, m, terms)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
-                            // An address or file name is typed as it really is, so its spelling isn't corrected.
-                            if (IsRespelling(hit) && (InUrlOrPath(text, m.Index) || InDottedName(text, m.Index, m.Index + m.Length))) continue;
                             hit.Index = i;
                             if (r.UsesRoles && RoleNames.Count > 0) hit.Message = ((hit.Message ?? "") + " " + GuideLayer.RoleNote(RoleNames)).Trim();
                             hits.Add(hit);
@@ -917,27 +913,23 @@ namespace FlareAI.Core.Style
         private readonly Dictionary<string, Regex> _rights = new Dictionary<string, Regex>(StringComparer.Ordinal);
 
         /// <summary>
-        /// True when the match is part of a longer text that already reads as one of <paramref name="rights"/>, the terms
-        /// as they should be written.
+        /// True when the match is part of a longer text that already reads as one of <paramref name="rights"/>, the terms,
+        /// exactly as they should be written. A term written small may start a sentence with a capital.
         /// </summary>
-        private bool AlreadyRight(string text, Match m, bool anyCase, IEnumerable<string> rights)
+        private bool AlreadyRight(string text, Match m, IEnumerable<string> rights)
         {
             foreach (var right in rights)
             {
                 if (right == null || right.Length <= m.Length || GuideLayer.IsDelete(right) || GuideLayer.IsFlagOnly(right) ||
                     right.IndexOf(m.Value, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 Regex found;
-                var key = (anyCase ? "i" : "c") + right;
                 lock (_rights)
-                    if (!_rights.TryGetValue(key, out found))
+                    if (!_rights.TryGetValue(right, out found))
                     {
                         var words = right.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         var pattern = string.Join(@"\s+", words.Select(Regex.Escape).ToArray());
-                        // A right form written small may start a sentence with a capital.
-                        if (!anyCase && char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
-                        found = new Regex(GuideLayer.Bounded(pattern, right),
-                                          RegexOptions.CultureInvariant | (anyCase ? RegexOptions.IgnoreCase : RegexOptions.None));
-                        _rights[key] = found;
+                        if (char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
+                        _rights[right] = found = new Regex(GuideLayer.Bounded(pattern, right), RegexOptions.CultureInvariant);
                     }
                 // It has to reach past the match, or it is the same words.
                 for (var at = found.Match(text); at.Success; at = at.NextMatch())
@@ -950,32 +942,6 @@ namespace FlareAI.Core.Style
         {
             var end = m.Index + m.Length;
             return m.Length == 1 && char.IsPunctuation(m.Value[0]) && end < text.Length && text[end] == '=';
-        }
-
-        /// <summary>True for a single word that is the last part of a hyphenated one.</summary>
-        private static bool EndsACompound(string text, Match m)
-        {
-            var end = m.Index + m.Length;
-            return m.Index > 1 && text[m.Index - 1] == '-' && char.IsLetterOrDigit(text[m.Index - 2]) && m.Value.All(char.IsLetter) &&
-                   (end >= text.Length || text[end] != '-');
-        }
-
-        /// <summary>True when the fix changes only capitals, spaces or hyphens.</summary>
-        private static bool IsRespelling(LintHit hit)
-        {
-            return !string.IsNullOrEmpty(hit.Replacement) && string.Equals(Letters(hit.Match), Letters(hit.Replacement), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string Letters(string s) { return s.Replace(" ", "").Replace("-", ""); }
-
-        /// <summary>
-        /// True when the text is part of a name written with dots, such as "example.com", "setup.log" or ".config". A dot
-        /// that ends a sentence has a space or a capital after it.
-        /// </summary>
-        private static bool InDottedName(string text, int start, int end)
-        {
-            if (start > 0 && text[start - 1] == '.') return true;
-            return end + 1 < text.Length && text[end] == '.' && (char.IsLower(text[end + 1]) || char.IsDigit(text[end + 1]));
         }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>

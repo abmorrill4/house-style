@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,18 +9,83 @@ using System.Xml.Linq;
 
 namespace FlareAI.Core.Style
 {
-    /// <summary>The rules a rules file holds, and what the writer should know about the rows that didn't make it.</summary>
+    /// <summary>
+    /// The rules a rules file holds. Every row of the file is one of <see cref="Rules"/> or one of
+    /// <see cref="NotImported"/>, so the two add up to <see cref="Rows"/>.
+    /// </summary>
     public sealed class RulesFileResult
     {
+        private const int MaxNotes = 200;
+
         public List<RuleCandidate> Rules { get; private set; } = new List<RuleCandidate>();
         /// <summary>One plain sentence per row (or column, or cap) that was skipped or needs a look.</summary>
         public List<string> Notes { get; private set; } = new List<string>();
+        public int Rows { get; private set; }
+        /// <summary>Where each row that isn't a rule is in the file, and why.</summary>
+        public List<KeyValuePair<string, string>> NotImported { get; private set; } = new List<KeyValuePair<string, string>>();
+
         private readonly Dictionary<RuleCandidate, string> _where = new Dictionary<RuleCandidate, string>();
+        // Why each rule is doubted apart from the other rules, and the notes about rules that disagree.
+        private readonly Dictionary<RuleCandidate, string> _own = new Dictionary<RuleCandidate, string>();
+        private readonly List<string> _disagreements = new List<string>();
 
         /// <summary>"Row 5" (spreadsheets and CSV) or "Line 12" (Markdown): where the rule came from in the file.</summary>
         public string Where(RuleCandidate c) { string w; return _where.TryGetValue(c, out w) ? w : ""; }
 
-        internal void Add(RuleCandidate c, string where) { _where[c] = where; Rules.Add(c); }
+        internal void Add(RuleCandidate c, string where) { Rows++; _where[c] = where; _own[c] = c.Doubt; Rules.Add(c); }
+
+        /// <summary>A row that isn't a rule. <paramref name="listed"/> false when one note speaks for several such rows.</summary>
+        internal void Skip(string where, string why, bool listed = true)
+        {
+            Rows++;
+            NotImported.Add(new KeyValuePair<string, string>(where, why));
+            if (listed) Notes.Add(where + " was skipped. " + why);
+        }
+
+        /// <summary>Takes rules out after reading, each with why, and drops what was said about their disagreements.</summary>
+        public void Leave(IEnumerable<KeyValuePair<RuleCandidate, string>> rules)
+        {
+            var gone = new HashSet<RuleCandidate>();
+            foreach (var kv in rules)
+            {
+                if (!_where.ContainsKey(kv.Key) || !gone.Add(kv.Key)) continue;
+                NotImported.Add(new KeyValuePair<string, string>(Where(kv.Key), kv.Value));
+                Notes.Add(Where(kv.Key) + " was skipped. " + kv.Value);
+            }
+            if (gone.Count == 0) return;
+            Rules.RemoveAll(gone.Contains);
+            Disagreements();
+        }
+
+        /// <summary>Doubts each rule that says the opposite of another, naming the first one.</summary>
+        internal void Disagreements()
+        {
+            foreach (var n in _disagreements) Notes.Remove(n);
+            _disagreements.Clear();
+            var compared = Rules.Select(RuleCandidate.Compare).ToList();
+            var first = new int[compared.Count];
+            var count = new int[compared.Count];
+            for (var i = 0; i < compared.Count; i++)
+                for (var j = i + 1; j < compared.Count; j++)
+                {
+                    if (!RuleCandidate.Contradicts(compared[i], compared[j])) continue;
+                    if (count[i]++ == 0) first[i] = j;
+                    if (count[j]++ == 0) first[j] = i;
+                    if (_disagreements.Count < MaxNotes)
+                        _disagreements.Add(Where(Rules[i]) + " and " + Lower(Where(Rules[j])) + " disagree. Both are in the list, so select the one you want.");
+                }
+            for (var i = 0; i < Rules.Count; i++)
+            {
+                Rules[i].Doubt = _own[Rules[i]];
+                if (count[i] == 0) continue;
+                RulesFile.Doubts(Rules[i], Where(Rules[first[i]]) + " disagrees with this rule. Select only one.");
+                if (count[i] == 2) RulesFile.Doubts(Rules[i], "So does 1 other row.");
+                if (count[i] > 2) RulesFile.Doubts(Rules[i], "So do " + (count[i] - 1) + " other rows.");
+            }
+            Notes.AddRange(_disagreements);
+        }
+
+        internal static string Lower(string where) { return where.Length == 0 ? "an earlier row" : char.ToLowerInvariant(where[0]) + where.Substring(1); }
     }
 
     /// <summary>
@@ -39,6 +104,7 @@ namespace FlareAI.Core.Style
         public const int MaxPatternChars = 300;
         private const int MaxColumns = 40;
         private const int MaxNotes = 200;
+        private const string EndsPartway = "The file ends partway through a row.";
 
         /// <summary>The source-sentence value of the template's example rows, which are skipped.</summary>
         public const string ExampleMarker = "Template example";
@@ -67,11 +133,10 @@ namespace FlareAI.Core.Style
 
         private static string Key(string heading) { return Regex.Replace((heading ?? "").ToLowerInvariant(), "[^a-z]", ""); }
 
-        private static string PartWay(string where) { return where + " was skipped. The file ends partway through a row."; }
+        private sealed class Row { public string Broken; public string Where; public List<string> Cells = new List<string>(); public HashSet<int> Formulas = new HashSet<int>(); }
 
-        private sealed class Row { public bool Open; public string Where; public List<string> Cells = new List<string>(); public HashSet<int> Formulas = new HashSet<int>(); }
-
-        private sealed class Table { public List<Row> Rows = new List<Row>(); public bool Capped; }
+        // Extra is where each row past the limit is.
+        private sealed class Table { public List<Row> Rows = new List<Row>(); public List<string> Extra = new List<string>(); }
 
         private sealed class Header
         {
@@ -205,14 +270,16 @@ namespace FlareAI.Core.Style
                             if (header == null && seen >= 5) break;   // not a rules sheet (the instructions sheet)
                             continue;
                         }
-                        table.Rows.Add(r);
-                        if (table.Rows.Count > MaxRules) { table.Capped = true; break; }
+                        if (table.Rows.Count < MaxRules) table.Rows.Add(r);
+                        else table.Extra.Add(r.Where);
                     }
                     if (header == null) continue;
                     found = true;
                     Read(table, header, result);
                 }
-                return found ? result : null;
+                if (!found) return null;
+                result.Disagreements();
+                return result;
             }
             catch (InvalidDataException ex)
             {
@@ -252,7 +319,16 @@ namespace FlareAI.Core.Style
 
         // ---- Markdown ---------------------------------------------------------------------------------------
 
-        private static readonly Regex Separator = new Regex(@"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$", RegexOptions.Compiled);
+        private static readonly Regex SeparatorCell = new Regex(@"^:?-+:?$", RegexOptions.Compiled);
+
+        /// <summary>True for the line under a table's headings. Read cell by cell, so a long line costs no more than its length.</summary>
+        private static bool IsSeparatorLine(string line)
+        {
+            var t = line.Trim();
+            if (t.StartsWith("|")) t = t.Substring(1);
+            if (t.EndsWith("|")) t = t.Substring(0, t.Length - 1);
+            return t.Length > 0 && t.Split('|').All(c => SeparatorCell.IsMatch(c.Trim()));
+        }
 
         private static RulesFileResult FromMarkdown(string text)
         {
@@ -261,10 +337,14 @@ namespace FlareAI.Core.Style
             var found = false;
             var hasType = false;
             var outside = 0;
+            var stray = new List<int>();
+            var last = lines.Length - 1;
+            while (last > 0 && lines[last].Trim().Length == 0) last--;
+            Func<int, bool> heads = n => n + 1 < lines.Length && lines[n].IndexOf('|') >= 0 && IsSeparatorLine(lines[n + 1]);
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
-                if (line.IndexOf('|') >= 0 && i + 1 < lines.Length && lines[i + 1].IndexOf('-') >= 0 && Separator.IsMatch(lines[i + 1]))
+                if (heads(i))
                 {
                     var header = ReadHeader(SplitRow(line), 1);
                     if (header != null)
@@ -272,34 +352,45 @@ namespace FlareAI.Core.Style
                         found = true;
                         hasType |= header.Columns.ContainsKey(Field.Type);
                         var table = new Table();
-                        var last = lines.Length - 1;
-                        while (last > 0 && lines[last].Trim().Length == 0) last--;
                         var width = SplitRow(line).Count;
                         var closed = line.TrimEnd().EndsWith("|");
-                        for (i += 2; i < lines.Length && lines[i].IndexOf('|') >= 0; i++)
+                        var end = i + 1;
+                        for (var j = i + 2; j < lines.Length; j++)
                         {
-                            if (table.Rows.Count >= MaxRules) { table.Capped = true; continue; }
-                            var row = new Row { Where = "Line " + (i + 1), Cells = SplitRow(lines[i]) };
-                            if (i == last && (closed && !lines[i].TrimEnd().EndsWith("|") || row.Cells.Count < width))
+                            if (lines[j].Trim().Length == 0)
                             {
-                                result.Notes.Add(PartWay(row.Where));
-                                continue;
+                                // A blank line doesn't end the table when the rows carry on after it.
+                                var next = j + 1;
+                                while (next < lines.Length && lines[next].Trim().Length == 0) next++;
+                                if (next >= lines.Length || lines[next].IndexOf('|') < 0 || heads(next) ||
+                                    !lines[next].TrimStart().StartsWith("|") && SplitRow(lines[next]).Count != width) break;
+                                j = next;
                             }
-                            if (row.Cells.Any(c => c.Trim().Length > 0)) table.Rows.Add(row);
+                            if (lines[j].IndexOf('|') < 0 || heads(j) && ReadHeader(SplitRow(lines[j]), 1) != null) break;
+                            end = j;
+                            var row = new Row { Where = "Line " + (j + 1), Cells = SplitRow(lines[j]) };
+                            if (j == last && (closed && !lines[j].TrimEnd().EndsWith("|") || row.Cells.Count < width)) row.Broken = EndsPartway;
+                            else if (row.Cells.All(c => c.Trim().Length == 0)) continue;
+                            if (table.Rows.Count < MaxRules) table.Rows.Add(row);
+                            else table.Extra.Add(row.Where);
                         }
-                        i--;
+                        i = end;
                         Read(table, header, result);
                         continue;
                     }
                 }
                 var t = line.Trim();
                 if (t.Length > 0 && !t.StartsWith("#") && !t.StartsWith("```")) outside++;
+                // A line written like a row that no table holds.
+                if (t.StartsWith("|") && !IsSeparatorLine(t) && !heads(i) && SplitRow(t).Any(c => c.Length > 0)) stray.Add(i);
             }
             if (!found) return null;
             // A table with a rule type is the template's. Without one, a long document that happens to hold a word list is
             // still a document, and goes the usual way so none of its other rules are lost.
             if (!hasType && outside > 3) return null;
-            if (outside > 0) result.Notes.Add("Only the table was read. Lines outside it were left out.");
+            foreach (var i in stray) result.Skip("Line " + (i + 1), "It isn't part of a table that has a heading row.");
+            if (outside > stray.Count) result.Notes.Add("Only the table was read. Lines outside it were left out.");
+            result.Disagreements();
             return result;
         }
 
@@ -321,72 +412,136 @@ namespace FlareAI.Core.Style
 
         // ---- CSV --------------------------------------------------------------------------------------------
 
+        // \z keeps a reply cut off inside its code block, whose closing fence never came.
+        private static readonly Regex Fence = new Regex(@"^[ \t]*```[a-zA-Z]*[ \t]*\r?\n(.*?)(^[ \t]*```[ \t]*\r?$|\z)",
+            RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.Multiline);
+
         private static RulesFileResult FromCsv(string text)
         {
-            var fence = Regex.Match(text, @"^[ \t]*```[a-zA-Z]*[ \t]*\r?\n(.*?)(^[ \t]*```|\z)", RegexOptions.Singleline | RegexOptions.Multiline);
-            if (fence.Success) text = fence.Groups[1].Value;
-            var unclosed = fence.Success && fence.Groups[2].Length == 0;
-            text = text.TrimStart('﻿', '\r', '\n', ' ', '\t');
-            var end = text.IndexOf('\n');
-            var first = end < 0 ? text : text.Substring(0, end);
-            if (first.Length > 4000) return null;
-            foreach (var delimiter in new[] { ',', ';', '\t' })
+            // An AI's reply may hold its table in one code block or several, with its own words around them.
+            var fences = Fence.Matches(text).Cast<Match>().ToList();
+            var blocks = fences.Count > 0 ? fences.Select(f => f.Groups[1].Value).ToList() : new List<string> { text };
+            var unclosed = fences.Count > 0 && fences[fences.Count - 1].Groups[2].Length == 0 && !text.EndsWith("\n");
+            RulesFileResult result = null;
+            Header header = null;
+            var number = 0;
+            for (var b = 0; b < blocks.Count; b++)
             {
-                if (first.IndexOf(delimiter) < 0) continue;
-                var records = Records(text, delimiter).GetEnumerator();
-                if (!records.MoveNext()) return null;
-                var header = ReadHeader(records.Current.Cells, 1);
-                if (header == null) continue;
-                header.Delimiter = delimiter.ToString();
-                var table = new Table();
-                var result = new RulesFileResult();
-                var width = records.Current.Cells.Count;
-                while (records.MoveNext())
-                {
-                    if (records.Current.Cells.All(c => c.Trim().Length == 0)) continue;
-                    if (records.Current.Open || unclosed && !text.EndsWith("\n") && records.Current.Cells.Count < width)
+                var block = blocks[b].TrimStart('\uFEFF', '\r', '\n', ' ', '\t');
+                var end = block.IndexOf('\n');
+                var first = end < 0 ? block : block.Substring(0, end);
+                Header own = null;
+                var rows = new List<Row>();
+                if (first.Length <= 4000)
+                    foreach (var delimiter in header == null ? new[] { ',', ';', '\t' } : new[] { header.Delimiter[0] })
                     {
-                        result.Notes.Add(PartWay(records.Current.Where));
-                        continue;
+                        if (first.IndexOf(delimiter) < 0) continue;
+                        using (var records = Records(block, delimiter, number).GetEnumerator())
+                        {
+                            if (!records.MoveNext()) break;
+                            own = ReadHeader(records.Current.Cells, 1);
+                            if (own == null) continue;
+                            own.Delimiter = delimiter.ToString();
+                            number++;
+                            while (records.MoveNext()) rows.Add(records.Current);
+                        }
+                        break;
                     }
-                    if (table.Rows.Count >= MaxRules) { table.Capped = true; break; }
-                    table.Rows.Add(records.Current);
+                if (own != null) header = own;
+                // A later block without headings carries on the table.
+                else if (header != null && first.IndexOf(header.Delimiter[0]) >= 0) rows = Records(block, header.Delimiter[0], number).ToList();
+                else continue;
+                if (result == null) result = new RulesFileResult();
+                number += rows.Count;
+                var table = new Table();
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    if (row.Broken == null && row.Cells.All(c => c.Trim().Length == 0)) continue;
+                    if (unclosed && b == blocks.Count - 1 && i == rows.Count - 1 && row.Cells.Count < header.Width) row.Broken = EndsPartway;
+                    if (table.Rows.Count < MaxRules) table.Rows.Add(row);
+                    else table.Extra.Add(row.Where);
                 }
                 Read(table, header, result);
-                return result;
             }
-            return null;
+            if (result == null) return null;
+            if (fences.Count > 0)
+            {
+                // Rows the reply left outside its code blocks.
+                var at = 0;
+                var rest = new StringBuilder();
+                foreach (var f in fences) { rest.Append(text, at, f.Index - at).Append('\n', f.Value.Count(c => c == '\n')); at = f.Index + f.Length; }
+                rest.Append(text.Substring(at));
+                var lines = rest.ToString().Split('\n');
+                for (var i = 0; i < lines.Length; i++)
+                    if (StartsARow(lines[i], 0, header.Delimiter[0])) result.Skip("Line " + (i + 1), "It's outside the code block.");
+            }
+            result.Disagreements();
+            return result;
         }
 
-        /// <summary>CSV records (quotes may hold the delimiter, line breaks and doubled quotes), numbered as a spreadsheet numbers them.</summary>
-        private static IEnumerable<Row> Records(string text, char delimiter)
+        /// <summary>True when the text at <paramref name="at"/> begins with a rule type and the delimiter.</summary>
+        private static bool StartsARow(string text, int at, char delimiter)
         {
-            var row = new Row { Where = "Row 1" };
-            var cell = new StringBuilder();
-            var quoted = false;
-            var n = 1;
-            Action end = () => { if (row.Cells.Count < MaxColumns) row.Cells.Add(Cut(cell.ToString())); cell.Length = 0; };
-            for (var i = 0; i < text.Length; i++)
+            while (at < text.Length && (text[at] == ' ' || text[at] == '\t') && text[at] != delimiter) at++;
+            foreach (var type in new[] { "Word", "Term", "Guideline", "Pattern" })
+                if (at + type.Length < text.Length && text[at + type.Length] == delimiter &&
+                    string.Compare(text, at, type, 0, type.Length, StringComparison.OrdinalIgnoreCase) == 0) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// CSV records (quotes may hold the delimiter, line breaks and doubled quotes), numbered after
+        /// <paramref name="before"/> as a spreadsheet numbers them. A quotation mark that isn't closed costs its own line.
+        /// </summary>
+        private static IEnumerable<Row> Records(string text, char delimiter, int before)
+        {
+            var n = before;
+            var i = 0;
+            while (i < text.Length)
             {
-                var c = text[i];
-                if (quoted)
+                var row = new Row { Where = "Row " + (++n) };
+                var cell = new StringBuilder();
+                var quoted = false;
+                var broken = false;
+                var opened = 0;
+                Action end = () => { if (row.Cells.Count < MaxColumns) row.Cells.Add(Cut(cell.ToString())); cell.Length = 0; };
+                for (; i < text.Length; i++)
                 {
-                    if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { if (cell.Length <= MaxTextChars * 2) cell.Append('"'); i++; }
-                    else if (c == '"') quoted = false;
+                    var c = text[i];
+                    if (quoted)
+                    {
+                        if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { if (cell.Length <= MaxTextChars * 2) cell.Append('"'); i++; }
+                        else if (c == '"')
+                        {
+                            quoted = false;
+                            var next = i + 1;
+                            while (next < text.Length && text[next] == ' ' && delimiter != ' ') next++;
+                            if (next < text.Length && text[next] != delimiter && text[next] != '\r' && text[next] != '\n') { broken = true; break; }
+                        }
+                        // A line that starts like a row means the quotation mark above was never meant to reach it.
+                        else if (c == '\n' && StartsARow(text, i + 1, delimiter)) { broken = true; break; }
+                        else if (cell.Length <= MaxTextChars * 2) cell.Append(c);
+                    }
+                    else if (c == '"' && cell.Length == 0) { quoted = true; opened = i; }
+                    else if (c == delimiter) end();
+                    else if (c == '\n' || c == '\r') break;
                     else if (cell.Length <= MaxTextChars * 2) cell.Append(c);
                 }
-                else if (c == '"' && cell.Length == 0) quoted = true;
-                else if (c == delimiter) end();
-                else if (c == '\n' || c == '\r')
+                if (broken || quoted && i >= text.Length)
                 {
-                    if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
-                    end();
-                    yield return row;
-                    row = new Row { Where = "Row " + (++n) };
+                    var next = text.IndexOf('\n', opened);
+                    row.Broken = next < 0 ? EndsPartway : "It has a quotation mark that isn't closed.";
+                    i = next < 0 ? text.Length : next + 1;
                 }
-                else if (cell.Length <= MaxTextChars * 2) cell.Append(c);
+                else if (i < text.Length)
+                {
+                    if (text[i] == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
+                    i++;
+                }
+                end();
+                yield return row;
             }
-            if (cell.Length > 0 || row.Cells.Count > 0) { row.Open = quoted; end(); yield return row; }
         }
 
         /// <summary>A cell kept only as long as it takes to see that it is too long.</summary>
@@ -396,45 +551,52 @@ namespace FlareAI.Core.Style
 
         private static void Read(Table table, Header header, RulesFileResult result)
         {
-            foreach (var u in header.Unknown) result.Notes.Add("The column \"" + u + "\" isn't one House Style knows, so it wasn't read.");
-            foreach (var u in header.Repeated) result.Notes.Add("The column \"" + u + "\" repeats an earlier column, so it wasn't read.");
-            var skipped = 0;
+            // A reply in several tables repeats its headings, so say each thing about them once.
+            foreach (var u in header.Unknown) Once(result, "The column \"" + u + "\" isn't one House Style knows, so it wasn't read.");
+            foreach (var u in header.Repeated) Once(result, "The column \"" + u + "\" repeats an earlier column, so it wasn't read.");
+            var seen = new Dictionary<string, RuleCandidate>(StringComparer.Ordinal);
+            foreach (var r in result.Rules) seen[RuleCandidate.Identity(r)] = r;
             var examples = 0;
-            foreach (var row in table.Rows.Take(MaxRules))
+            var extra = table.Extra.ToList();
+            foreach (var row in table.Rows)
             {
-                if (result.Rules.Count >= MaxRules) { table.Capped = true; break; }
+                if (result.Rules.Count >= MaxRules) { extra.Add(row.Where); continue; }
+                if (row.Broken != null) { result.Skip(row.Where, row.Broken); continue; }
                 Func<Field, string> cell = f => { int i; return header.Columns.TryGetValue(f, out i) && i < row.Cells.Count ? row.Cells[i] : ""; };
-                if (string.Equals(Plain(cell(Field.Quote)).Trim(), ExampleMarker, StringComparison.OrdinalIgnoreCase)) { examples++; continue; }
+                if (string.Equals(Plain(cell(Field.Quote)).Trim(), ExampleMarker, StringComparison.OrdinalIgnoreCase))
+                {
+                    examples++;
+                    result.Skip(row.Where, "It's a template example.", false);
+                    continue;
+                }
                 string problem = null;
                 var notes = new List<string>();
                 // Only a spreadsheet may hold more cells than its header. In text, a delimiter split one of them.
                 var fits = header.Delimiter == null || row.Cells.Skip(header.Width).All(x => x.Trim().Length == 0) || Rejoin(header, row, notes);
-                if (!fits) problem = "It has more cells than the header. Write a | inside a cell as \\|.";
+                if (!fits) problem = "It has more cells than the header. " +
+                    (header.Delimiter == "|" ? "Write a | inside a cell as \\|." : "Put quotation marks around a cell that holds a " + Named(header.Delimiter) + ".");
                 var c = fits ? Candidate(header, row, cell, notes, out problem) : null;
                 // Whatever the rule writer would refuse is left out here, with its reason.
                 if (c != null) problem = RuleDraft.FromCandidate(c).Problem(false);
-                if (problem != null) c = null;
-                if (c == null)
-                {
-                    if (problem != null) { skipped++; if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + " was skipped. " + problem); }
-                    continue;
-                }
-                var same = result.Rules.FirstOrDefault(r => RuleCandidate.SameRule(r, c));
-                if (same != null) { if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + " was skipped. It repeats " + Lower(result.Where(same)) + "."); skipped++; continue; }
+                if (c == null || problem != null) { result.Skip(row.Where, problem ?? "It has no rule in it."); continue; }
+                RuleCandidate same;
+                var identity = RuleCandidate.Identity(c);
+                if (seen.TryGetValue(identity, out same)) { result.Skip(row.Where, "It repeats " + RulesFileResult.Lower(result.Where(same)) + "."); continue; }
+                seen[identity] = c;
                 c.Id = "file:" + (result.Rules.Count + 1);
-                foreach (var other in result.Rules.Where(r => RuleCandidate.Contradicts(r, c)).ToList())
-                {
-                    Doubts(other, row.Where + " disagrees with this rule. Select only one.");
-                    Doubts(c, result.Where(other) + " disagrees with this rule. Select only one.");
-                    if (result.Notes.Count < MaxNotes) result.Notes.Add(result.Where(other) + " and " + Lower(row.Where) + " disagree. Both are in the list, so select the one you want.");
-                }
                 result.Add(c, row.Where);
                 foreach (var note in notes) if (result.Notes.Count < MaxNotes) result.Notes.Add(row.Where + ". " + note);
             }
             if (examples > 0) result.Notes.Add(Plural.Of(examples, "template example row") + (examples == 1 ? " was" : " were") + " skipped.");
-            if (result.Notes.Count >= MaxNotes && skipped > MaxNotes) result.Notes.Add("Only the first " + MaxNotes + " problems are listed. " + skipped + " rows were skipped in all.");
-            if (table.Capped) result.Notes.Add("Only the first " + MaxRules + " rules were read. Split the file to add the rest.");
+            foreach (var where in extra) result.Skip(where, "Only the first " + MaxRules + " rules are read.", false);
+            if (extra.Count > 0)
+                result.Notes.Add("Only the first " + MaxRules + " rules were read, so " + Plural.Of(extra.Count, "row") + " from " +
+                                 RulesFileResult.Lower(extra[0]) + " on weren't. Split the file to add them.");
         }
+
+        private static void Once(RulesFileResult result, string note) { if (!result.Notes.Contains(note)) result.Notes.Add(note); }
+
+        private static string Named(string delimiter) { return delimiter == "," ? "comma" : delimiter == ";" ? "semicolon" : "tab"; }
 
         /// <summary>
         /// A regular expression often holds the delimiter ("a|b" in a Markdown table, "{2,}" in CSV). Joins the extra cells
@@ -456,7 +618,8 @@ namespace FlareAI.Core.Style
                 if (severity != Severity.Error && severity != Severity.Warning && severity != Severity.Tip) return false;
             }
             row.Cells = cells;
-            notes.Add("The pattern had an unescaped " + header.Delimiter + ", so it was joined back together.");
+            notes.Add("The pattern held " + (header.Delimiter == "|" ? "a | that wasn't written as \\|" : "a " + Named(header.Delimiter) + " with no quotation marks around it") +
+                      ", so it was joined back together.");
             return true;
         }
 
@@ -465,8 +628,6 @@ namespace FlareAI.Core.Style
         {
             c.Doubt = c.Doubt == null ? why : c.Doubt + " " + why;
         }
-
-        private static string Lower(string where) { return where.Length == 0 ? "an earlier row" : char.ToLowerInvariant(where[0]) + where.Substring(1); }
 
         private static string Short(string s) { s = Regex.Replace(s ?? "", @"[\x00-\x1f]+", " "); return s.Length > 40 ? s.Substring(0, 40) + "…" : s; }
 
@@ -579,11 +740,14 @@ namespace FlareAI.Core.Style
             if (guideline.Length > 0) notes.Add("Only a guideline uses the Guideline column, so it was left out.");
             // Only a term rule passes over text that already reads right, so "Ledger" for "Northwind Ledger" is one.
             if (form == "word" && !GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && write.Length <= MaxWordChars &&
-                write.IndexOfAny(new[] { ',', ';' }) < 0 && SplitWords(avoid).Any(w => IsPartOf(Unquote(w), write)))
+                write.IndexOfAny(new[] { ',', ';' }) < 0 && SplitWords(avoid).Any(w => GuideLayer.IsPartOf(Unquote(w), write)))
             {
                 form = c.Form = "term";
                 notes.Add("Don't write is part of Write instead, so it's a Term rule and text that already reads right isn't flagged.");
             }
+            // A term rule flags another word in any capitals. One written with a capital is a name, matched as written.
+            else if (form == "term" && SplitWords(avoid).Any(w => w.Any(char.IsUpper) && !Respells(Unquote(w), write) && !SharesAWord(Unquote(w), write)))
+                form = c.Form = "word";
             if (write.Length > MaxWordsChars) { problem = "Write instead is longer than " + MaxWordsChars + " characters."; return null; }
             c.Use = write;
             c.Example = bad;
@@ -642,24 +806,17 @@ namespace FlareAI.Core.Style
                 if (words.RemoveAll(w => SentenceStartOf(w, write)) > 0)
                     notes.Add("\"" + UpperFirst(write) + "\" was left out, because sentences start with a capital.");
                 words.RemoveAll(w => w == write);
-                // A name's other capitals and spacings are wrong too, listed or not. For an ordinary word, the spellings
-                // given are the rule, and with none it's the word in other capitals.
-                var usual = NameVariants(write);
-                if (usual.Count > 0) words = words.Union(usual, StringComparer.Ordinal).Take(MaxWords).ToList();
-                else if (words.Count == 0) words = RuleDraft.CapitalVariants(write);
+                // A coined name is wrong in other capitals too, listed or not. So is a term written all small.
+                words = words.Union(NameVariants(write), StringComparer.Ordinal).Take(MaxWords).ToList();
+                if (words.Count == 0 && !write.Any(char.IsUpper)) words = RuleDraft.CapitalVariants(write);
                 if (words.Count == 0) { problem = "Add the other ways people write the term to Don't write."; return null; }
                 c.Title = "Write \"" + write + "\" one way";
             }
             else
             {
-                // A capital that only starts the cell would make the row match in that exact case, so a word in the
-                // middle of a sentence would be missed.
-                if (words.Any(StartsAsASentence))
-                {
-                    words = words.Select(w => StartsAsASentence(w) ? LowerFirst(w) : w).Distinct(StringComparer.Ordinal).ToList();
-                    // The replacement starts the same way, unless the row shows it's a name by its capital mid-sentence.
-                    if (StartsAsASentence(write) && !CapitalMidSentence(write, good, quote)) write = c.Use = LowerFirst(write);
-                }
+                // A word written with a capital is matched as written, which a writer may not mean.
+                var capital = words.FirstOrDefault(StartsAsASentence);
+                if (capital != null) notes.Add("\"" + capital + "\" is flagged only with that capital. Type it in small letters to flag it anywhere.");
                 if (words.Count == 0) { problem = "It has no word in Don't write. For symbols or spacing, use a Pattern row."; return null; }
                 if (!GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && words.Any(w => string.Equals(w, write, StringComparison.OrdinalIgnoreCase)))
                 {
@@ -722,13 +879,6 @@ namespace FlareAI.Core.Style
             return b.ToString();
         }
 
-        /// <summary>True when <paramref name="word"/> is whole words inside the longer <paramref name="text"/>.</summary>
-        private static bool IsPartOf(string word, string text)
-        {
-            return word.Length > 0 && word.Length < text.Length &&
-                   Regex.IsMatch(text, @"(?<!\w)" + Regex.Escape(word) + @"(?!\w)", RegexOptions.IgnoreCase);
-        }
-
         private static List<string> SplitWords(string words)
         {
             return Regex.Split(words ?? "", @"[,;]").Select(w => w.Trim()).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
@@ -740,45 +890,30 @@ namespace FlareAI.Core.Style
             return s.Length > 1 && char.IsUpper(s[0]) && char.IsLower(s[1]) && !s.Skip(1).Any(char.IsUpper);
         }
 
-        private static string LowerFirst(string s) { return char.ToLowerInvariant(s[0]) + s.Substring(1); }
-
-        private static bool CapitalMidSentence(string word, params string[] texts)
-        {
-            return texts.Any(t => t != null && Regex.IsMatch(t, @"[\p{Ll},] " + Regex.Escape(word) + @"(?!\w)"));
-        }
-
         private static string UpperFirst(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
 
+        private static bool SharesAWord(string a, string b)
+        {
+            var words = new HashSet<string>(a.Split(new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+            return words.Overlaps(b.Split(new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        /// <summary>True when the two differ only in capitals, spaces or hyphens.</summary>
+        private static bool Respells(string a, string b)
+        {
+            return string.Equals(a.Replace(" ", "").Replace("-", ""), b.Replace(" ", "").Replace("-", ""), StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>
-        /// The ways a name is usually misspelled: other capitals, and its parts run together, spaced or hyphenated
-        /// ("Git Hub" for "GitHub", "TidewellPay" for "Tidewell Pay"). A name has a capital after its first letter, so
-        /// "Ethernet" or "sign-in" has none: their other forms can be ordinary words.
+        /// The other capitals of a coined name such as "GitHub": one word with a capital or a digit inside it. A name made
+        /// of ordinary words ("Sign In", "Windows") gets none, because its other forms are ordinary prose.
         /// </summary>
         public static List<string> NameVariants(string term)
         {
             term = (term ?? "").Trim();
-            if (!term.Skip(1).Any(char.IsUpper)) return new List<string>();
-            var spacings = new List<string>();
-            var parts = term.Split(new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length > 1)
-            {
-                spacings.Add(string.Join("", parts));
-                if (term.IndexOf('-') >= 0) spacings.Add(string.Join(" ", parts));
-            }
-            else
-            {
-                // Split where a capital follows a small letter, when both sides are words ("Mac OS", not "i OS").
-                var split = Regex.Split(term, @"(?<=\p{Ll})(?=\p{Lu})");
-                if (split.Length > 1 && split.All(p => p.Length > 1)) spacings.Add(string.Join(" ", split));
-            }
-            var forms = RuleDraft.CapitalVariants(term);
-            foreach (var s in spacings)
-            {
-                forms.Add(s);
-                forms.Add(s.ToLowerInvariant());
-                forms.Add(Regex.Replace(s, @"\b\p{Ll}", m => m.Value.ToUpperInvariant()));
-            }
-            return forms.Distinct(StringComparer.Ordinal).Where(f => f != term && !SentenceStartOf(f, term)).ToList();
+            if (!Regex.IsMatch(term, @"^[\p{L}\d]+$") || !term.Any(char.IsLower) || !term.Skip(1).Any(c => char.IsUpper(c) || char.IsDigit(c)))
+                return new List<string>();
+            return RuleDraft.CapitalVariants(term).Where(f => !SentenceStartOf(f, term)).ToList();
         }
 
         private static bool Matches(string pattern, string text)
@@ -800,16 +935,16 @@ namespace FlareAI.Core.Style
             var patterns = new HashSet<string>(style.Compose(project).Layers.SelectMany(l => l.Rules).Where(r => r.IsPattern).SelectMany(r => r.Avoid), StringComparer.Ordinal);
             var guidelines = new HashSet<string>(style.Rules(project).Where(r => !r.IsLint).Select(r => RuleCandidate.Exact(r.Text)), StringComparer.Ordinal);
 
-            foreach (var c in result.Rules.ToList())
+            var known = new List<KeyValuePair<RuleCandidate, string>>();
+            foreach (var c in result.Rules)
             {
                 string why = null;
                 if (!c.IsRow) { if (guidelines.Contains(RuleCandidate.Exact(c.Text))) why = "The guide already has this guideline."; }
                 else if (c.Form == "pattern") { if (patterns.Contains(c.Avoid)) why = "The guide already has this pattern."; }
                 else covered.TryGetValue(c, out why);
-                if (why == null) continue;
-                result.Rules.Remove(c);
-                result.Notes.Add(result.Where(c) + " was skipped. " + why);
+                if (why != null) known.Add(new KeyValuePair<RuleCandidate, string>(c, why));
             }
+            result.Leave(known);
         }
 
         /// <summary>

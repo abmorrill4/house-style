@@ -501,20 +501,20 @@ namespace FlareAI.Core.Style
         {
             var rule = new LintRule { Severity = severity, Why = why, Action = "replace", IsTerm = true };
             foreach (var a in avoid)
-                rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
-                    RegexOptions.CultureInvariant | (string.Equals(a, use, StringComparison.OrdinalIgnoreCase) ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
-            // A guide rarely lists every miscapitalized form of a name. It has a capital after its first letter and a small
-            // letter, so an acronym such as "REST" is left alone: in other capitals it's another word.
-            if (use.Skip(1).Any(char.IsUpper) && use.Any(char.IsLower))
             {
-                // The name as written isn't wrong, and neither is it with the capital a sentence starts with.
-                var right = Phrase(use);
-                if (char.IsLetter(use[0]))
-                    right = "[" + char.ToUpperInvariant(use[0]) + use[0] + "]" + right.Substring(1);
-                rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(@"(?<!\w)(?!" + right + @"(?!\w))(?i:" + Phrase(use) + @")(?!\w)",
-                    RegexOptions.CultureInvariant), use));
+                // A capitalized part of the term ("Ledger" of "Northwind Ledger") is a short name, not the ordinary word.
+                var exact = string.Equals(a, use, StringComparison.OrdinalIgnoreCase) || a.Any(char.IsUpper) && IsPartOf(a, use);
+                rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
+                    RegexOptions.CultureInvariant | (exact ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
             }
             return rule;
+        }
+
+        /// <summary>True when <paramref name="word"/> is whole words inside the longer <paramref name="text"/>.</summary>
+        internal static bool IsPartOf(string word, string text)
+        {
+            return word.Length > 0 && word.Length < text.Length &&
+                   Regex.IsMatch(text, @"(?<!\w)" + Regex.Escape(word) + @"(?!\w)", RegexOptions.IgnoreCase);
         }
 
         /// <summary>Whitespace in a phrase matches any run of whitespace.</summary>

@@ -58,6 +58,8 @@ namespace FlareAI.Core.Style
         public string Good { get; set; } = "";
         /// <summary>Topic condition tags ("Set.Tag"); empty means all topics.</summary>
         public List<string> Topics { get; set; } = new List<string>();
+        /// <summary>A Term rule writes only the spellings in <see cref="Words"/>, with no capitals added.</summary>
+        public bool ListedOnly { get; set; }
 
         public bool IsRow { get { return Form != RuleForms.Guideline; } }
 
@@ -120,6 +122,7 @@ namespace FlareAI.Core.Style
             if (Form != RuleForms.Term) return words;
             var term = Clean(Use);
             words.RemoveAll(w => w == term);
+            if (ListedOnly) return words;
             words.AddRange(CapitalVariants(term).Where(v => !words.Contains(v)));
             return words;
         }
@@ -337,7 +340,9 @@ namespace FlareAI.Core.Style
                 d.Bad = c.Example ?? "";
                 if (form == RuleForms.Pattern) d.Pattern = c.Avoid ?? "";
                 else d.Words = c.Avoid ?? "";
-                if (form == RuleForms.Term) d.Words = string.Join(", ", Split(d.Words).Except(CapitalVariants(d.Use)).ToArray());
+                // A rules file says which spellings are wrong. Nothing is added to a name it lists.
+                d.ListedOnly = c.Kind == "file";
+                if (form == RuleForms.Term && !d.ListedOnly) d.Words = string.Join(", ", Split(d.Words).Except(CapitalVariants(d.Use)).ToArray());
             }
             return d.Normalize();
         }

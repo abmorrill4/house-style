@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -32,62 +33,33 @@ namespace FlareAI.Flare.UI
         }
 
         /// <summary>
-        /// Puts the rules of any rules files (and a pasted table) straight into the list, with no AI, and returns the other
-        /// sources for Extract rules.
+        /// Puts the rules of any rules files (and a pasted table) straight into the list, with no AI, then hands the other
+        /// sources to <paramref name="rest"/> for Extract rules.
         /// </summary>
-        private List<NoteSource> LoadRulesFiles(List<NoteSource> sources)
+        private void LoadRulesFiles(List<NoteSource> sources, Action<List<NoteSource>> rest)
         {
-            var rest = new List<NoteSource>();
-            var notes = new List<string>();
-            int loaded = 0, files = 0;
-            Cursor = Cursors.WaitCursor;
-            try
+            var listed = _list.Items.Cast<ListViewItem>().Select(i => (RuleCandidate)i.Tag).ToList();
+            Busy(true, "Reading your files…");
+            var worker = new BackgroundWorker();
+            worker.DoWork += (s, e) => e.Result = RulesFileLoad.Run(sources, listed, _style, _project);
+            worker.RunWorkerCompleted += (s, e) =>
             {
-                foreach (var source in sources)
+                if (IsDisposed) return;
+                Busy(false, null);
+                if (e.Error != null) { Diagnostics.Log("Import rules: rules file", e.Error); ErrorReporter.Background(this, "House Style couldn't read the rules file.", e.Error); _head.Text = "Couldn't read the rules file: " + e.Error.Message; return; }
+                var load = (RulesFileLoad)e.Result;
+                if (load.Files > 0)
                 {
-                    var file = source.Rules ?? (source.Pdf == null ? RulesFile.TryReadText(source.Text) : null);
-                    if (file == null) { rest.Add(source); continue; }
-                    files++;
-                    try { RulesFile.LeaveOutKnown(file, _style, _project); }
-                    catch (Exception ex)
-                    {
-                        // The rules still load. The writer is told they weren't compared with the guide.
-                        Diagnostics.Log("Import rules: compare rules file with the guide", ex);
-                        file.Notes.Add("House Style couldn't compare these rules with your guide. " + ex.Message);
-                    }
-                    var have = _list.Items.Cast<ListViewItem>().Select(i => (RuleCandidate)i.Tag).ToList();
-                    var fresh = new List<RuleCandidate>();
-                    foreach (var c in file.Rules)
-                    {
-                        c.Source = source.Name;
-                        if (have.Any(h => RuleCandidate.SameRule(h, c))) file.Notes.Add(file.Where(c) + " was skipped. It's already in the list.");
-                        else
-                        {
-                            // Another file, or your notes, can say the opposite. Neither stays checked.
-                            foreach (ListViewItem item in _list.Items)
-                            {
-                                var other = (RuleCandidate)item.Tag;
-                                if (!RuleCandidate.Contradicts(other, c)) continue;
-                                RulesFile.Doubts(other, "A rule from " + source.Name + " disagrees with this one. Select only one.");
-                                RulesFile.Doubts(c, "A rule already in the list disagrees with this one. Select only one.");
-                                item.Checked = false;
-                                item.SubItems[2].Text = Evidence(other);
-                                file.Notes.Add(file.Where(c) + " disagrees with a rule already in the list. Both are there, so select the one you want.");
-                            }
-                            fresh.Add(c);
-                            have.Add(c);
-                        }
-                    }
-                    Add(fresh, "file");
-                    loaded += fresh.Count;
-                    notes.AddRange(file.Notes.Select(n => source.Name + ". " + n));
+                    foreach (ListViewItem item in _list.Items)
+                        if (load.Disputed.Contains((RuleCandidate)item.Tag)) { item.Checked = false; item.SubItems[2].Text = Evidence((RuleCandidate)item.Tag); }
+                    Add(load.Rules, "file");
+                    _head.Text = Plural.Of(load.Rules.Count, "rule") + " loaded from your file. Select the ones to keep." +
+                                 (load.NotImported == 0 ? "" : " " + Plural.Of(load.NotImported, "row") + (load.NotImported == 1 ? " wasn't" : " weren't") + " imported.");
+                    if (load.Notes.Count > 0) ShowRowNotes(load.Notes);
                 }
-            }
-            finally { Cursor = Cursors.Default; }
-            if (files == 0) return rest;
-            _head.Text = Plural.Of(loaded, "rule") + " loaded from your file. Select the ones to keep.";
-            if (notes.Count > 0) ShowRowNotes(notes);
-            return rest;
+                if (load.Rest.Count > 0) rest(load.Rest);
+            };
+            worker.RunWorkerAsync();
         }
 
         private void ShowRowNotes(List<string> notes)

@@ -11,6 +11,9 @@ linter reads each gold rule's sentences.
 | `gold/` | One line per rule: `kind\|id\|rule\|flagged sentences\|correct sentences\|replacement`. `[[..]]` marks the wrong text. Kinds are W word, T term, P pattern, G guideline. |
 | `split.json` | 8 development guides and 4 held-out guides. Don't open a held-out guide, gold list or reply while changing the prompt or importer. |
 | `cache/` | The model replies and judge answers, so a score reruns offline with no key. |
+| `gold/must-not.txt` | Sentences no imported rule may flag, checked against every guide. |
+| `gold-changes.log` | Every change to the guides, gold lists and test sentences, with why. Add a line for each. |
+| `regress.py`, `regress/`, `team-guide/` | Lints the corpus with main's engine and this branch's, with the starter rules and a sample team guide, and prints every difference. |
 | `kit.py`, `Program.cs` | The runner, and the scorer on `FlareAI.Core`. |
 
 A rule is usable when the imported rule flags every wrong sentence with the right replacement and flags none of the
@@ -67,6 +70,26 @@ After the second climb, three runs: luna 79.7 on development and 82.6 held-out, 
 Imports were then moved onto Add Rule's rule writer. On the same replies: luna 79.7 (13.0 misfires) and 83.0 held-out,
 Sonnet 85.2 and 86.8. The effort table below was measured before the move.
 
+## Stricter score
+A review found imported rules flagging ordinary prose and lower-casing product names, which the rounds above couldn't
+see. Their scores ignored capitals in replacements and had few sentences that must stay unflagged. The score now matches a
+replacement exactly and adds `gold/must-not.txt` to every guide. Same replies, three runs, usable % (misfiring rules):
+
+| | luna development | luna held-out | Sonnet development | Sonnet held-out |
+|---|---|---|---|---|
+| Before the fixes | 79.7 (13.0) | 84.0 (4.3) | 84.7 (12.0) | 87.5 (2.3) |
+| After | 71.2 (12.7) | 80.2 (5.3) | 80.6 (14.0) | 84.4 (3.3) |
+
+The fall is the price of generating no spellings for names made of ordinary words, and of matching a capitalised word as
+written. The rounds that did otherwise were reverted: sentence capitals and the compound guard (round 5), names in any
+capitals (round 7), and the guard on capital and spacing fixes inside addresses (round 3).
+
+## Existing guides
+`python regress.py` must show only removed false flags for an engine change to be kept. With the sample team guide, the
+differences from main are a term no longer flagged inside itself ("Online Banking"), a capitalised short name no longer
+flagging the ordinary word ("portal"), "!=" no longer flagged, and a team row now beating an unchanged starter row
+("whitelist" suggests the team's word). The last is what "Your rule will be used instead" means in Import Rules.
+
 ## Reasoning effort, gpt-6-luna
 `--effort` sets it. One run each on the development guides, against three runs at the default.
 
@@ -80,6 +103,9 @@ Nearly all of the max reply is reasoning. With an output limit of 32,000 it used
 of the 8 guides. `CONVERT_CAP` raises the limit the kit asks for. No reply was cut off at the default.
 
 ## How far to trust these numbers
+- The same agent wrote all 12 guides and gold lists, then changed the prompt, importer and engine. The held-out set was
+  first committed on 2026-12-25 (4109a6b) in one commit with the rest, so git history can't show it stayed unread. Its
+  changes since are in `gold-changes.log`.
 - Claude wrote the guides, the gold lists and the test sentences. No writer's real style guide is in the set, and a
   change can fit the habits of whoever wrote both sides.
 - 47 of the 272 development rules (13 of 96 held-out) are already flagged by the starter rules before any import. They

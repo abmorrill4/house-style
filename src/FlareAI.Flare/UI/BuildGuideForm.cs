@@ -136,8 +136,11 @@ namespace FlareAI.Flare.UI
         {
             var sources = NotesDialog.Ask(this);
             if (sources == null || sources.Count == 0) return;
-            sources = LoadRulesFiles(sources);
-            if (sources.Count == 0) return;
+            LoadRulesFiles(sources, ExtractFrom);
+        }
+
+        private void ExtractFrom(List<NoteSource> sources)
+        {
             var runner = _runner();
             if (runner == null) return;
             Busy(true, "Reading your notes…");
@@ -175,7 +178,7 @@ namespace FlareAI.Flare.UI
         {
             foreach (var c in found)
             {
-                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group], Checked = c.GuideNote != null && c.Doubt == null };
+                var item = new ListViewItem(new[] { c.Title, Becomes(c), Evidence(c), From(c) }) { Tag = c, Group = _list.Groups[group] };
                 _list.Items.Add(item);
             }
             if (_list.SelectedItems.Count == 0 && _list.Items.Count > 0) _list.Items[0].Selected = true;
@@ -365,13 +368,15 @@ namespace FlareAI.Flare.UI
                 var removeFile = new Button { Text = "Remove", AutoSize = true, Dock = DockStyle.Right, Enabled = false };
                 var addedPanel = new Panel { Dock = DockStyle.Bottom, Height = 90, Visible = false };
                 addedPanel.Controls.Add(added); addedPanel.Controls.Add(removeFile);
+                var reading = false;
+                Action<string[]> addFiles = null;
                 Action refresh = () =>
                 {
                     added.Items.Clear();
                     foreach (var f in files) added.Items.Add(f.Name);
                     addedPanel.Visible = files.Count > 0;
                     removeFile.Enabled = added.SelectedIndex >= 0;
-                    ok.Enabled = box.Text.Trim().Length > 0 || files.Count > 0;
+                    ok.Enabled = !reading && (box.Text.Trim().Length > 0 || files.Count > 0);
                 };
                 Action removeSelected = () =>
                 {
@@ -392,24 +397,35 @@ namespace FlareAI.Flare.UI
                     using (var dlg = new OpenFileDialog { Multiselect = true, Filter = "Documents|*.docx;*.xlsx;*.csv;*.pptx;*.odt;*.rtf;*.txt;*.md;*.htm;*.html;*.pdf|All files|*.*" })
                     {
                         if (dlg.ShowDialog(form) != DialogResult.OK) return;
-                        var problems = new System.Collections.Generic.List<string>();
-                        foreach (var file in dlg.FileNames)
+                        addFiles(dlg.FileNames);
+                    }
+                };
+                // A large file takes a while to read, so the window stays usable meanwhile.
+                addFiles = names =>
+                {
+                    var read = new List<NoteSource>();
+                    var problems = new System.Collections.Generic.List<string>();
+                    var worker = new BackgroundWorker();
+                    reading = true; load.Enabled = false; refresh();
+                    worker.DoWork += (s, e) =>
+                    {
+                        foreach (var file in names)
                         {
                             try
                             {
                                 var rules = RulesFile.TryRead(file);
                                 if (rules != null)
                                 {
-                                    files.Add(new NoteSource { Name = Path.GetFileName(file), Rules = rules });
+                                    read.Add(new NoteSource { Name = Path.GetFileName(file), Rules = rules });
                                     continue;
                                 }
                                 var pdf = NoteText.ReadPdf(file);
                                 if (pdf != null)
                                 {
-                                    files.Add(new NoteSource { Name = Path.GetFileName(file), Pdf = pdf });
+                                    read.Add(new NoteSource { Name = Path.GetFileName(file), Pdf = pdf });
                                     continue;
                                 }
-                                files.Add(new NoteSource { Name = Path.GetFileName(file), Text = NoteText.ReadFile(file) });
+                                read.Add(new NoteSource { Name = Path.GetFileName(file), Text = NoteText.ReadFile(file) });
                             }
                             catch (Exception ex)
                             {
@@ -417,9 +433,17 @@ namespace FlareAI.Flare.UI
                                 problems.Add(Path.GetFileName(file) + ": " + LoadProblem(ex));
                             }
                         }
+                    };
+                    worker.RunWorkerCompleted += (s, e) =>
+                    {
+                        if (form.IsDisposed) return;
+                        reading = false; load.Enabled = true;
+                        files.AddRange(read);
                         refresh();
+                        if (e.Error != null) { Diagnostics.Log("Build guide: load notes file", e.Error); problems.Add(LoadProblem(e.Error)); }
                         if (problems.Count > 0) Notify.Warn(form, string.Join(Environment.NewLine + Environment.NewLine, problems.ToArray()), "Notes");
-                    }
+                    };
+                    worker.RunWorkerAsync();
                 };
                 bar.Controls.AddRange(new Control[] { cancel, ok, load, hint });
                 A11y.Name(box, "Notes", "Paste or type notes about how the team writes, or load a file. Control+Enter extracts rules.");

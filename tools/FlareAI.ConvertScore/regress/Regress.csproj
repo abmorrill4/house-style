@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Lints the corpus with one copy of FlareAI.Core. regress.py builds it once against main's and once against this one. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <CoreProject Condition="'$(CoreProject)' == ''">..\..\..\src\FlareAI.Core\FlareAI.Core.csproj</CoreProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(CoreProject)" />
+  </ItemGroup>
+
+</Project>
