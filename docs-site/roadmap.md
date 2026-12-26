@@ -5,15 +5,14 @@ Now is being built, Next is planned to start after that, and Later is being cons
 ## Now
 
 ### Team style guide
-- Import rules from a table. You can fill in the table yourself or have your own AI app fill it in from your existing guide. <!-- note: rules-file-import -->
+- Add rules to your style guide from an AI app such as Claude Desktop.
+- Get the latest team style guide from inside House Style.
 
 ## Next
 
 ### Team style guide
 - Describe a rule in a sentence and have House Style write the rule for you to check.
 - Filter issues by style guide, and see how many issues each rule finds.
-- Get the latest team style guide from inside House Style.
-- Add rules to your style guide from an AI app such as Claude Desktop.
 
 ### Fixes
 - Ask AI says how much of the topic it reads. ([#543](https://github.com/abmorrill4/house-style/issues/543)) <!-- issue: 543 -->
