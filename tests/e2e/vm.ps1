@@ -8,14 +8,14 @@
   vm.ps1 ui     tree|find|click|type|key [-Name x] [-Type t] [-Id a] [-Text s] [-Keys k] [-At x,y] [-InWindow title] [-Depth n] [-Index n] [-Mouse]
   vm.ps1 install
   vm.ps1 open   (-Topic rel | -Project folder|flprj)
-  vm.ps1 test   (-Test a,b | -All) [-NoAi] [-FailFast] [-Out folder]
+  vm.ps1 test   (-Test a,b | -All) [-NoAi] [-Out folder]
   vm.ps1 stop
   vm.ps1 checkpoint [-WhatIf]
   vm.ps1 reset  [-WhatIf]
   vm.ps1 health [-Install | -Uninstall]
 
   The VM is HSFACTORY. -VM HSFACTORY is accepted on every verb.
-  test runs the tests in the order -Test names them. -FailFast stops after the first test that does not pass.
+  test runs the tests in the order -Test names them. A test failure does not stop the run. A VM or install failure does.
 
   A caller without Hyper-V access (not elevated and not in Hyper-V Administrators) runs itself elevated (no prompt on
   this PC) and relays stdout, stderr and the exit code. Exit codes: 0 ok; run returns the guest command's code (124 timed out); test returns the number of
@@ -28,7 +28,7 @@ param(
     [string]$Command, [string]$File, [int]$TimeoutSec = 120,
     [string]$Out, [switch]$Json,
     [string]$Name, [string]$Type, [string]$Id, [string]$Text, [string]$Keys, [string]$At, [switch]$Window, [string]$InWindow, [int]$Depth = 8, [int]$Index = -1, [switch]$Mouse,
-    [string[]]$Test, [switch]$All, [switch]$NoAi, [switch]$FailFast,
+    [string[]]$Test, [switch]$All, [switch]$NoAi,
     [switch]$WhatIf, [switch]$Install, [switch]$Uninstall,
     [string]$Relay   # internal: the folder an elevated run reads its arguments from and writes its output to
 )
@@ -54,7 +54,7 @@ if ($Relay) {
 $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = $Topic; Command = $Command; File = $File; TimeoutSec = $TimeoutSec
     Out = $Out; Json = [bool]$Json; Name = $Name; Type = $Type; Id = $Id; Text = $Text; Keys = $Keys; At = $At; Window = [bool]$Window; InWindow = $InWindow; Depth = $Depth
     Index = $Index; Mouse = [bool]$Mouse; Test = @($Test | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); All = [bool]$All
-    NoAi = [bool]$NoAi; FailFast = [bool]$FailFast; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall }
+    NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall }
 
 $problem = Test-VmArgs $cli
 if ($problem) { [Console]::Error.WriteLine("vm: $problem"); if ($Relay) { Set-Content (Join-Path $Relay "exit.txt") 201 }; exit 201 }

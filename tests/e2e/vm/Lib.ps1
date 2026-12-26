@@ -6,7 +6,6 @@ function Test-VmArgs($Cli) {
     if (-not $verb) { return "no verb. Verbs: $($script:Verbs -join ', ') (Get-Help tests\e2e\vm.ps1)" }
     if ($script:Verbs -notcontains $verb) { return "unknown verb '$verb'. Verbs: $($script:Verbs -join ', ')" }
     if ($Cli.VM -and $Cli.VM -ne $script:VmName) { return "unknown VM '$($Cli.VM)'. The VM is $script:VmName" }
-    if ($Cli.FailFast -and $verb -ne "test") { return "-FailFast only works with test" }
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }

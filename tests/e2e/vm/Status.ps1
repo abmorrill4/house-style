@@ -2,7 +2,7 @@
 
 function Get-VmStatus([string]$Vm) {
     $r = [ordered]@{ vm = $Vm; running = $false; heartbeat = $null; lock = "free"; session = $null; user = $null; flare = $null; plugin = $null
-        licence = $null; windows = @(); windowsDaysLeft = $null; passwordExpires = $null; freeGB = $null; checkpoints = @(); thumbnail = $null; faults = @() }
+        licence = $null; flareVersion = $null; windows = @(); windowsDaysLeft = $null; passwordExpires = $null; freeGB = $null; checkpoints = @(); thumbnail = $null; faults = @() }
     try {
         $v = Get-VM -Name $Vm
         $r.running = $v.State -eq "Running"
@@ -35,6 +35,7 @@ function Get-VmStatus([string]$Vm) {
                 User = [string]$(if ($explorer) { "factory, session $($explorer.SessionId)" })
                 Locked = [bool](Get-Process LogonUI -ErrorAction SilentlyContinue | Where-Object SessionId -gt 0)
                 FlareInstalled = [bool]$flare
+                FlareVersion = [string]$(if ($flare) { [Diagnostics.FileVersionInfo]::GetVersionInfo("$flare\Flare.exe").FileVersion })
                 Flare = @(Get-Process Flare -ErrorAction SilentlyContinue).Count
                 Plugin = [string]$(if (Test-Path $dll) { [Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion })
                 Licence = [string]$(if ($lic) { "licence file from $($lic.LastWriteTime.ToString('yyyy-MM-dd'))" })
@@ -45,7 +46,7 @@ function Get-VmStatus([string]$Vm) {
                 Leftovers = @(Get-ScheduledTask -TaskName 'hsvm-*' -ErrorAction SilentlyContinue).Count -gt 0 -or (Test-Path "$root\tree")
             }
         }
-        $r.user = $g.User; $r.plugin = $g.Plugin; $r.licence = $g.Licence; $windows = Get-WindowsExpiry $g.GraceMinutes $g.LicenceStatus
+        $r.user = $g.User; $r.flareVersion = $g.FlareVersion; $r.plugin = $g.Plugin; $r.licence = $g.Licence; $windows = Get-WindowsExpiry $g.GraceMinutes $g.LicenceStatus
         $r.windowsDaysLeft = $windows.DaysLeft; $r.passwordExpires = $g.Password; $r.freeGB = $g.FreeGB
         $r.flare = if ($g.Flare) { "running" } else { "not running" }
         if (-not $g.User) { $r.faults += "nobody is signed in to the desktop" }
@@ -79,7 +80,7 @@ function Invoke-Status($Cli) {
         Say "$($r.vm): $(if ($r.faults.Count) { 'FAULT' } else { 'healthy' })"
         Say "  running $($r.running), heartbeat $($r.heartbeat), signed in: $($r.user)"
         Say "  use: $($r.lock)$(if ($r.session) { ", $($r.session)" })"
-        Say "  Flare $($r.flare), plugin $(if ($r.plugin) { $r.plugin } else { 'not installed' }), $($r.licence)"
+        Say "  Flare $($r.flareVersion) $($r.flare), plugin $(if ($r.plugin) { $r.plugin } else { 'not installed' }), $($r.licence)"
         if ($r.windows.Count) { Say "  Flare windows: $($r.windows -join ' | ')" }
         Say "  Windows evaluation days left $($r.windowsDaysLeft), password expires $(if ($r.passwordExpires) { $r.passwordExpires } else { 'never' }), free $($r.freeGB) GB"
         Say "  checkpoints: $($r.checkpoints -join ', ')"

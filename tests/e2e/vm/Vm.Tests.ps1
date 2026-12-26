@@ -5,7 +5,7 @@ $entry = Join-Path $here "..\vm.ps1"
 
 function New-Cli([hashtable]$Set) {
     $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
-        Text = ""; Keys = ""; At = ""; Test = @(); All = $false; FailFast = $false; WhatIf = $false; Install = $false; Uninstall = $false }
+        Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false }
     foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
     $c
 }
@@ -93,10 +93,32 @@ Describe "What is shipped to the guest" {
     }
 }
 
-Describe "-FailFast" {
-    It "is for test only" {
-        Test-VmArgs (New-Cli @{ Verb = "stop"; FailFast = $true }) | Should Match "-FailFast only works with test"
-        Test-VmArgs (New-Cli @{ Verb = "test"; All = $true; FailFast = $true }) | Should BeNullOrEmpty
+Describe "Every verb without -VM" {
+    InModuleScope Vm {
+        $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
+            open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health" }
+        foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
+        It "has a case here for each verb" {
+            (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
+        }
+        It "goes to HSFACTORY" {
+            foreach ($v in $verbs.Keys) { "$v $(Invoke-VmVerb @{ Verb = $v; VM = '' })" | Should Be "$v HSFACTORY" }
+        }
+    }
+}
+
+Describe "status without -VM" {
+    InModuleScope Vm {
+        $script:LockDir = Join-Path $TestDrive "locks"
+        $script:said = @()
+        function Get-VM { param($Name) if ($Name -ne "HSFACTORY") { throw "no VM '$Name'" }; [pscustomobject]@{ State = "Off"; Heartbeat = "" } }
+        function Get-VMSnapshot { }
+        Mock Say { $script:said += $Text }
+        It "asks Hyper-V for HSFACTORY" {
+            $null = Invoke-VmVerb @{ Verb = "status"; VM = ""; Json = $false }
+            ($script:said -join "`n") | Should Match "HSFACTORY: not running"
+            ($script:said -join "`n") | Should Not Match "no such VM"
+        }
     }
 }
 
@@ -356,24 +378,35 @@ Describe "A test run" {
         Mock Invoke-GuestStep { "" }
         Mock Get-GuestCall { $Params["test"] }
         Mock Invoke-GuestJob { $script:ran += $Code; [pscustomobject]@{ Out = ""; Err = ""; Code = 1 } }
-        # "b" fails, the rest pass.
-        Mock Read-TestRow { [pscustomobject]@{ test = $Test; passed = $Test -ne "b"; kind = $(if ($Test -eq "b") { "test" }); seconds = 1; error = "boom" } }
-        function Run($failFast, $tests) {
-            $script:ran = @(); $script:said = @()
-            Invoke-Test @{ VM = "HSFACTORY"; All = $false; Test = $tests; NoAi = $false; FailFast = $failFast; Out = (Join-Path $TestDrive "out") }
+        # "b" fails as $script:kind, the rest pass.
+        Mock Read-TestRow {
+            $row = [pscustomobject]@{ test = $Test; passed = $Test -ne "b"; kind = $(if ($Test -eq "b") { $script:kind }); seconds = 1; error = "boom" }
+            if ($Test -eq "b" -and $script:retried) { $row | Add-Member firstTry ([pscustomobject]@{ kind = "vm" }) }
+            $row
+        }
+        function Run($tests, $kind = "test", $retried = $false) {
+            $script:ran = @(); $script:said = @(); $script:kind = $kind; $script:retried = $retried
+            Invoke-Test @{ VM = "HSFACTORY"; All = $false; Test = $tests; NoAi = $false; Out = (Join-Path $TestDrive "out") }
         }
 
-        It "runs every test in the order asked for, and counts the failures" {
-            Run $false @("c", "b", "a") | Should Be 1
+        It "runs every test in the order asked for, past a test failure" {
+            Run @("c", "b", "a") | Should Be 1
             ($script:ran -join ",") | Should Be "c,b,a"
+            ($script:said -join "`n") | Should Match ([regex]::Escape((Join-Path $TestDrive "out\b")))
             Get-VmLock "HSFACTORY" | Should BeNullOrEmpty
         }
-        It "with -FailFast stops after the first failure, names its folder, and records the rest as not run" {
-            Run $true @("b", "a", "c") | Should Be 200
+        It "stops at once on a VM failure and records the rest as not run" {
+            Run @("b", "a", "c") "vm" | Should Be 200
             ($script:ran -join ",") | Should Be "b"
-            ($script:said -join "`n") | Should Match ([regex]::Escape((Join-Path $TestDrive "out\b")))
             $rows = Get-Content (Join-Path $TestDrive "out\results.json") -Raw | ConvertFrom-Json
-            (($rows | ForEach-Object { $_.kind }) -join ",") | Should Be "test,not-run,not-run"
+            (($rows | ForEach-Object { $_.kind }) -join ",") | Should Be "vm,not-run,not-run"
+        }
+        It "points at the retry's screenshot when a retry failed" {
+            Mock Invoke-Command { $true }
+            function Invoke-Command { $true }
+            function Copy-Item { param($Path, $Destination, $FromSession, [switch]$Recurse, [switch]$Force) Set-Content (Join-Path $Destination "b.png") ""; Set-Content (Join-Path $Destination "b-retry.png") "" }
+            $null = Run @("b") "test" $true
+            ($script:said -join "`n") | Should Match "b-retry\.png"
         }
     }
 }

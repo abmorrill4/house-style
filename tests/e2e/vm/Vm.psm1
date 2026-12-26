@@ -24,6 +24,7 @@ function Unusable([string]$Text) { throw (New-Object InvalidOperationException $
 . (Join-Path $PSScriptRoot "Health.ps1")
 
 function Invoke-VmVerb($Cli) {
+    if (-not $Cli.VM) { $Cli.VM = $script:VmName }   # the one place -VM is defaulted
     switch ($Cli.Verb) {
         "status" { Invoke-Status $Cli }
         "start" { Invoke-Start $Cli }

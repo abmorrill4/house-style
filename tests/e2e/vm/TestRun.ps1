@@ -96,9 +96,11 @@ function Invoke-Test($Cli) {
             ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
             Say ("  {0,-4} {1,-30} {2,4}s{3}" -f $(if ($row.passed) { "PASS" } else { "FAIL" }), $t, $row.seconds, $(if ($row.passed) { "" } else { "  ($($row.kind)) $($row.error)" }))
             if (-not $row.passed) {
-                $shot = Join-Path $local "$t.png"
+                # A retry saves its own screenshot: that one shows how the test ended.
+                $shot = Join-Path $local "$t$(if ($row.PSObject.Properties['firstTry']) { '-retry' }).png"
                 Say "       $(if (Test-Path -LiteralPath $shot) { $shot } else { $local })"
-                if ($Cli.FailFast) { $why = "not run: -FailFast stopped after $t"; break }
+                # Each test gets its own Flare and project, so only a VM that can't run Flare stops the rest.
+                if ($row.kind -eq "vm") { $why = "not run: stopped after a VM failure in $t"; break }
             }
         }
     }

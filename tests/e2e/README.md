@@ -55,8 +55,9 @@ and passes back output and the exit code. The credential and lock files are in `
 | Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
 | Save or restore the clean checkpoint | `checkpoint`, `reset` (`-WhatIf` to preview) |
 
-`test` runs tests in the order `-Test` names them. `-FailFast` stops after the first one that does not pass. A failed
-test's line is followed by its screenshot, or its results folder when there is none.
+`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since each test gets its own
+Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
+retried), or its results folder when there is none.
 
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
 Version** in it on the VM, then run `checkpoint` again.
@@ -94,21 +95,25 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
 |---|---|
 | What is waiting to be released, and whether anything blocks it (no VM, a few seconds) | `scripts\release.ps1 -Status` |
 | Release | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`) |
-| After a failed check of the same commit, run only the tests that have not passed | `scripts\release.ps1 -Rerun` |
+| Run only the tests with no recent pass on this commit | `scripts\release.ps1 -Rerun` |
 
 1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
    `git pull`.
 2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout in the background. It takes the whole
    live suite (about 40 minutes) plus the release run (about 10 minutes).
-3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, or a commit whose CI failed. It prints
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, or a commit whose CI has not passed. It prints
    what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
    only if every test ran and passed. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
    records that.
-4. Tests that failed last time run first, then tests changed since the last release, then the rest. The run stops at
-   the first failure and names the screenshot. After a fix, run it again. `-Rerun` is for a failure that needs no new
-   commit. A test that failed on a commit and passed later is reported as flaky.
-5. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
-6. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
+4. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
+   not stop the others, so one run names every broken test. A VM or install failure stops it.
+5. A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A test that
+   passed only on its rerun is reported as flaky with both screenshots and the command to file it, here and in
+   `-Status`.
+6. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
+   setting. When every test did, none is run.
+7. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+8. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
    neither.
 
 ## Health check
