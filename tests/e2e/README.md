@@ -79,6 +79,8 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
+The docs' screenshots and clips are taken with `docs-shots` and `docs-video` ([media/README.md](media/README.md)).
+
 ## Release
 
 Only when the owner asks.
@@ -172,6 +174,7 @@ once. The rest run on Flare's UI thread and answer when they return.
     Fails "No heading {arg}" and lists the headings.
   - `toast`: the showing notice, or with `arg` = `action` its action link ("Show Issues"). Fails "No notice is showing".
     No issues pane is needed. `Send-E2E bounds action -Extra @{ kind = "toast" }`
+  - `pane`: the whole issues pane, without Flare's title bar above it. No `arg`.
   Unknown kinds fail and list the valid ones.
 - **`dialogBounds`** (`title`, `arg`) returns the rectangle of the control in an open dialog whose accessible name is
   `arg`, or else of the button whose text starts with `arg`, the same way. Read only. Fails "No control or button {arg}"
