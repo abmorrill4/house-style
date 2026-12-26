@@ -1,2 +1,2 @@
 Kind: Improved
-- Restructure keeps your topic's links, images, embedded items and styles where they are. A suggestion that adds, copies, moves or removes one can't be applied, and House Style tells you which.
+- Restructure won't apply a suggestion that changes your links, images, embedded items, styles, conditions, classes or hidden comments, or the text inside them. You can still split a paragraph that has a class or condition if its words stay the same.

@@ -89,7 +89,7 @@ namespace FlareAI.Core.Tests
         {
             var doc = new FakeDocumentAdapter("sample-topic.htm");
             doc.SelectXPath("//body/p[2]/text()");
-            var runner = new ActionRunner(new FakeLlmClient(r => "<revised><p MadCap:conditions=\"Default.Print\">Only in print:</p><ul MadCap:conditions=\"Default.Print\"><li>output.</li></ul></revised>"), new PromptBuilder(null), 1024);
+            var runner = new ActionRunner(new FakeLlmClient(r => "<revised><p MadCap:conditions=\"Default.Print\">This paragraph is only</p><ul MadCap:conditions=\"Default.Print\"><li>in print output.</li></ul></revised>"), new PromptBuilder(null), 1024);
             var proposal = runner.Restructure(doc, runner.PickBlocks(doc), null);
             Assert.Null(proposal.WordPlan);
             var me = Thread.CurrentThread.ManagedThreadId;

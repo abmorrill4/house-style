@@ -99,7 +99,7 @@ namespace FlareAI.Core.Tests
             var doc = Doc();
             doc.SelectXPath("//body/p[2]/text()");
             var blocks = BlockSelector.SelectBlocks(doc.Document, doc.SelectionNodes);
-            var proposed = XhtmlFragment.ParseInto("<ul MadCap:conditions=\"Default.Print\"><li>Only in print output.</li></ul>", doc.Document);
+            var proposed = XhtmlFragment.ParseInto("<ul MadCap:conditions=\"Default.Print\"><li>This paragraph is only in print output.</li></ul>", doc.Document);
             var r = XhtmlValidator.Validate(blocks, proposed);
             Assert.True(r.IsValid, r.ToString());
             Assert.Equal("ul", proposed.First().LocalName);
@@ -144,7 +144,7 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData(Rich, Rich)]
-        [InlineData(Rich, "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>.</p><p><iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>")]
+        [InlineData("<p class=\"tip\">Open the app. Choose Settings.</p>", "<ul><li class=\"tip\">Open the app.</li><li class=\"tip\">Choose Settings.</li></ul>")]
         [InlineData(Plain, "<ol start=\"2\" type=\"a\"><li>Open the guide.</li><li>Follow the steps.</li></ol>")]
         [InlineData(Plain, "<table><colgroup><col span=\"2\" /></colgroup><tbody><tr><th scope=\"row\" colspan=\"2\" rowspan=\"1\">Open the guide</th><td>Follow the steps.</td></tr></tbody></table>")]
         public void Restructure_KeepsWhatTheTopicHad_AndAddsLayoutAttributes(string original, string proposed)
@@ -178,6 +178,22 @@ namespace FlareAI.Core.Tests
         [InlineData("<p class=\"note\">Open the guide.</p><ul><li>Follow the steps.</li></ul>", "<p class=\"note\">Open the guide.</p><ul><li class=\"note\">Follow the steps.</li></ul>")]
         [InlineData(Plain, "<p xmlns:x=\"javascript:go()\">Open the guide and follow the steps.</p>")]
         [InlineData(Plain, "<p MadCap:continue=\"true\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p><span style=\"display:none\">Internal pricing notes stay here.</span> Never share your password.</p>", "<p><span style=\"display:none\">Internal pricing notes stay here. Never share your password.</span></p>")]
+        [InlineData("<p><span style=\"display:none\">Internal pricing notes stay here.</span> Never share your password.</p>", "<p>Internal pricing notes stay here. <span style=\"display:none\">Never share your password.</span></p>")]
+        [InlineData("<p MadCap:conditions=\"D.Print\">Open the guide.</p><p>Follow the steps.</p>", "<p MadCap:conditions=\"D.Print\">Open the guide.</p><p MadCap:conditions=\"D.Print\">Follow the steps.</p>")]
+        [InlineData("<p class=\"PrintOnly\">Open the guide.</p><p>Follow the steps.</p>", "<p class=\"PrintOnly\">Open the guide.</p><p class=\"PrintOnly\">Follow the steps.</p>")]
+        [InlineData("<p class=\"PrintOnly\">Open the guide.</p><p class=\"ScreenOnly\">Follow the steps.</p>", "<p class=\"ScreenOnly\">Open the guide.</p><p class=\"PrintOnly\">Follow the steps.</p>")]
+        [InlineData("<p class=\"internal\">Open the guide.</p>", "<p>Open the guide.</p>")]
+        [InlineData("<p class=\"tip\">Open the app. Choose Settings.</p>", "<ul><li class=\"tip\">Open the app.</li><li>Choose Settings.</li></ul>")]
+        [InlineData("<p class=\"tip\">Open the app. Choose Settings.</p>", "<ul><li class=\"tip\">Open the app.</li></ul>")]
+        [InlineData("<p class=\"tip\">Open the app. Choose Settings.</p><p class=\"note\">Save.</p>", "<ul><li class=\"tip\">Open the app.</li><li class=\"tip note\">Choose Settings.</li></ul><p class=\"note\">Save.</p>")]
+        // a link keeps its content, child elements included
+        [InlineData("<p><a href=\"save\"><img src=\"save.png\"/></a> <a href=\"del\"><img src=\"trash.png\"/></a></p>", "<p><a href=\"save\"><img src=\"trash.png\"/></a> <a href=\"del\"><img src=\"save.png\"/></a></p>")]
+        // comments stay
+        [InlineData("<p>Open the guide<!-- a --> and follow the steps.</p>", "<p>Open the guide and follow the steps.</p>")]
+        // values are compared as values, and embedded parts stay with their owner
+        [InlineData("<p><a href=\"x\" id=\"y\">Open</a></p>", "<p><a href='x\" id=\"y'>Open</a></p>")]
+        [InlineData("<p><object data=\"a\"><param name=\"n\" value=\"1\"/></object><object data=\"b\"></object></p>", "<p><object data=\"a\"></object><object data=\"b\"><param name=\"n\" value=\"1\"/></object></p>")]
         [InlineData("<p>Open the guide.</p>", "<table style=\"width: 100%\"><tbody><tr><td>Open the guide.</td></tr></tbody></table>")]
         public void Restructure_RefusesAnythingNotTiedToItsOriginal(string original, string proposed)
         {
@@ -191,6 +207,7 @@ namespace FlareAI.Core.Tests
         [InlineData("<p class=\"note\">Open the guide. Follow the steps.</p>", "<p class=\"note\">Open the guide.</p><p class=\"note\">Follow the steps.</p>")]
         [InlineData("<p>Open the guide<!-- a --> and follow the steps.</p>", "<p>Open the guide<!-- a --> and follow the steps.</p>")]
         [InlineData("<p>Open the guide.</p>", "<p xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\">Open the guide.</p>")]
+        [InlineData("<p class=\"tip\" MadCap:conditions=\"D.Print\">Open the app. Choose Settings.</p>", "<ul><li class=\"tip\" MadCap:conditions=\"D.Print\">Open the app.</li><li class=\"tip\" MadCap:conditions=\"D.Print\">Choose Settings.</li></ul>")]
         public void Restructure_AcceptsReorderingThatKeepsEachElement(string original, string proposed)
         {
             var r = Check(original, proposed);
@@ -210,7 +227,9 @@ namespace FlareAI.Core.Tests
         [InlineData(Plain, "<p>Open <a href=\"x.htm\">the guide</a> and follow the steps.</p>", "it added, changed or removed a link")]
         [InlineData(Plain, "<p style=\"color: red\">Open the guide and follow the steps.</p>", "it added, changed or removed formatting or other settings")]
         [InlineData(Plain, "<p>Open the guide and follow the steps.<video></video></p>", "it added, changed or removed an image, video or other embedded item")]
-        [InlineData(Plain, "<p>Open the guide and follow the steps.<!-- x --></p>", "it added or changed a hidden comment or code")]
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<!-- x --></p>", "it added, changed or removed a hidden comment or code")]
+        [InlineData("<p><a href=\"a.htm\">Delete account</a></p>", "<p><a href=\"a.htm\">Delete account</a> <a href=\"a.htm\">Delete account</a></p>", "it moved or copied a link, or changed its text")]
+        [InlineData("<p class=\"note\">Open.</p><p>Save.</p>", "<p>Open.</p><p class=\"note\">Save.</p>", "it moved or copied a style class or condition, or changed its text")]
         public void Refusal_SaysWhatHappened(string original, string proposed, string because)
         {
             Assert.Equal("House Style didn't use this suggestion because " + because + ".", Check(original, proposed).Refusal);
@@ -226,7 +245,7 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData("<table><tbody><tr><td>Alpha step</td></tr><tr MadCap:conditions=\"Default.Print\"><td>Beta step</td></tr><tr><td>Gamma step</td></tr></tbody></table>", true)]
-        [InlineData("<ol><li>Alpha step</li><li MadCap:conditions=\"Default.Print\">Run the beta step</li><li>Gamma step</li></ol>", true)]
+        [InlineData("<ol><li>Alpha step</li><li MadCap:conditions=\"Default.Print\">Run the beta step</li><li>Gamma step</li></ol>", false)]
         [InlineData("<table><tbody><tr><td>Alpha step</td></tr><tr><td>Beta step</td></tr><tr MadCap:conditions=\"Default.Print\"><td>Gamma step</td></tr></tbody></table>", false)]
         [InlineData("<ul><li MadCap:conditions=\"Default.Print\">Alpha step</li><li>Beta step</li><li>Gamma step</li></ul>", false)]
         [InlineData("<ul MadCap:conditions=\"Default.Print\"><li>Alpha step</li><li>Beta step</li><li>Gamma step</li></ul>", false)]
