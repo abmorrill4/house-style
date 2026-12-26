@@ -14,8 +14,8 @@ namespace FlareAI.Flare
     /// <summary>
     /// The one place command text lives. The ribbon, the Tool Strip menu and toolbar, the editor's right-click menu,
     /// Settings and the Help menu are all built from this table, so a command cannot be named differently in two places.
-    /// Adding a command here (and a handler in Plugin.cs) is all it takes. The ribbon shows the commands for the writer's
-    /// role (<see cref="Ribbon"/>); the rest are reached from Settings or the Help menu. The AI toggle is on the ribbon
+    /// Adding a command here (and a handler in Plugin.cs) is all it takes. The ribbon shows the commands that fit
+    /// the writer's guide (<see cref="Ribbon"/>); the rest are reached from Settings or the Help menu. The AI toggle is on the ribbon
     /// only, because a Tool Strip menu item cannot change its label.
     /// </summary>
     internal static class Commands
@@ -137,7 +137,7 @@ namespace FlareAI.Flare
             Id = "validate", Label = "Test Rules", KeyTip = "T", Icon = "validate", Group = GroupGuide,
             Tooltip = "Check that each rule catches its own examples."
         };
-        // The team's own guide: one split button on every role's ribbon.
+        // The team's own guide: one split button on everyone's ribbon.
         public static readonly CommandInfo GuideSettings = new CommandInfo
         {
             Id = "guidesettings", Label = "Style Guide Settings", KeyTip = "Q", Icon = "rules", Group = GroupGuide,

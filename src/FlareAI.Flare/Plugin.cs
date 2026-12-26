@@ -245,7 +245,9 @@ namespace FlareAI.Flare
         {
             if (!TeamGuide) return true;
             var team = Team.Current;
-            return team != null && team.IsOwner;
+            // A guide folder that can't be reached now (share or VPN offline) can't say who its owners are.
+            try { return team != null && team.GuideRoot != null && Directory.Exists(team.GuideRoot) && team.IsOwner; }
+            catch (Exception) { return false; }
         }
 
         /// <summary>
@@ -840,7 +842,7 @@ namespace FlareAI.Flare
         }
 
         /// <summary>
-        /// The four setup steps; finishing or closing saves the settings, then the team and guide are reloaded. The first
+        /// The three setup steps; finishing or closing saves the settings, then the team and guide are reloaded. The first
         /// time setup is finished, the guided first lint follows.
         /// </summary>
         private void RunSetup()

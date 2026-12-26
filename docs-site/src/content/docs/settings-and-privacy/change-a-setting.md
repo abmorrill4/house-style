@@ -18,7 +18,7 @@ Select **House Style > Settings**. To go through setup again, select **Run setup
 | Linting | Linting while you type, when you save, and when a build starts, and the markers in the editor. See [Work in the editor](/docs/check-your-writing/work-in-the-editor/). |
 | Advanced | Timeout, the diagnostics log, **Log in more detail (for support)**, **Send error reports automatically**, Markdown export after each HTML build, automatic updates, and the **Export for LLMs…**, **Diagnostics…**, **[Send Diagnostics…](/docs/troubleshooting/send-diagnostics/)**, **Clear Saved AI Reviews**, **Start the Tour Again** and **Report a Problem…** buttons. |
 
-::next-release[You can start a team guide on the Style guide tab and delete saved AI reviews on the Advanced tab.]{version="0.3.23"}
+::next-release[The Style guide tab no longer asks how you will use House Style.]{version="0.3.24"}
 
 You set your AI key in Settings and nowhere else. House Style stores it encrypted for your Windows account and never shows it again. The box stays empty and says a key is stored. Leave it empty to keep the key, or select **Remove the stored key**. A key set outside Settings, such as in a Windows variable, is not used.
 
