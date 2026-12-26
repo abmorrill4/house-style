@@ -113,6 +113,8 @@ namespace FlareAI.Core.Tests
             return XhtmlValidator.Validate(blocks, XhtmlFragment.ParseInto(proposed, doc));
         }
 
+        private const string Mark = "it moved or copied a style class or condition, or changed its text";
+        private const string Settings = "it moved or copied formatting or other settings, or changed its text";
         private const string Plain = "<p>Open the guide and follow the steps.</p>";
         private const string Rich = "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>";
 
@@ -233,6 +235,39 @@ namespace FlareAI.Core.Tests
         public void Refusal_SaysWhatHappened(string original, string proposed, string because)
         {
             Assert.Equal("House Style didn't use this suggestion because " + because + ".", Check(original, proposed).Refusal);
+        }
+
+        [Theory]
+        // a piece inside another piece does not count twice
+        [InlineData("<p class=\"N\">Press OK. Press OK.</p>", "<ul class=\"N\"><li class=\"N\">Press OK.</li></ul>", Mark)]
+        [InlineData("<p MadCap:conditions=\"D.Print\">Press OK. Press OK.</p>", "<ul MadCap:conditions=\"D.Print\"><li MadCap:conditions=\"D.Print\">Press OK.</li></ul>", Mark)]
+        [InlineData("<li class=\"N\">Save.</li><p class=\"N\">Open. Save.</p>", "<p class=\"N\">Open.</p><ul class=\"N\"><li class=\"N\">Save.</li></ul>", Mark)]
+        // a split falls between words
+        [InlineData("<p class=\"N\">Version 3.5 is out.</p>", "<p class=\"N\">Version 3.</p><p class=\"N\">5 is out.</p>", Mark)]
+        [InlineData("<p class=\"N\">Open setup.exe now.</p>", "<p class=\"N\">Open setup.</p><p class=\"N\">exe now.</p>", Mark)]
+        [InlineData("<p class=\"N\">Leave 10&#160;mm.</p>", "<p class=\"N\">Leave 10</p><p class=\"N\">mm.</p>", Mark)]
+        // every piece keeps the condition
+        [InlineData("<p MadCap:conditions=\"D.Print\">Open the guide. Follow the steps.</p>", "<p MadCap:conditions=\"D.Print\">Open the guide.</p><p>Follow the steps.</p>", Mark)]
+        // an id or a style stays on one element
+        [InlineData("<p id=\"a\">Open the guide. Follow the steps.</p>", "<p id=\"a\">Open the guide.</p><p id=\"a\">Follow the steps.</p>", Settings)]
+        [InlineData("<p id=\"a\">Open the guide. Follow the steps.</p>", "<p id=\"a\">Open the guide.</p><p>Follow the steps.</p>", Settings)]
+        [InlineData("<p style=\"color: red\">Open the guide. Follow the steps.</p>", "<p style=\"color: red\">Open the guide.</p><p style=\"color: red\">Follow the steps.</p>", Settings)]
+        [InlineData("<p style=\"color: red\">Open the guide. Follow the steps.</p>", "<p style=\"color: red\">Open the guide.</p><p>Follow the steps.</p>", Settings)]
+        public void Restructure_RefusesASplitThatBreaksTheTopic(string original, string proposed, string because)
+        {
+            var r = Check(original, proposed);
+            Assert.False(r.IsValid);
+            Assert.Equal("House Style didn't use this suggestion because " + because + ".", r.Refusal);
+        }
+
+        [Theory]
+        [InlineData("<p class=\"N\">Press OK. Press OK.</p>", "<ul><li class=\"N\">Press OK.</li><li class=\"N\">Press OK.</li></ul>")]
+        [InlineData("<p class=\"N\">打开应用。选择设置。</p>", "<p class=\"N\">打开应用。</p><p class=\"N\">选择设置。</p>")]
+        [InlineData("<p class=\"N\">Press OK.&#160; Then save.</p>", "<p class=\"N\">Press OK.</p><p class=\"N\">Then save.</p>")]
+        public void Restructure_AcceptsASplitThatKeepsTheText(string original, string proposed)
+        {
+            var r = Check(original, proposed);
+            Assert.True(r.IsValid, r.ToString());
         }
 
         private static ValidationResult ListTo(string proposedXml)
