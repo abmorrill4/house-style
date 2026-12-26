@@ -2,7 +2,7 @@
 
 `Run-FlareE2E.ps1` starts Flare on a fresh copy of `corpus\DigitalBanking` for each test in `tests\`, drives
 it, and writes `results.json` (plus Flare's state and a screenshot for each failure). The exit code is the number of
-failures. It runs on the test VMs, through `vm.ps1` (below), never on the PC's own desktop.
+failures. It runs on the test VM, through `vm.ps1` (below), never on the PC's own desktop.
 
 Before each test starts Flare, `Test-E2E.ps1` checks it in seconds:
 - it parses
@@ -33,30 +33,34 @@ Flare started. The pane size is empty when the test never opened the House Style
 
 The summary line counts both kinds.
 
-## The Flare VMs (`vm.ps1`)
+## The Flare VM (`vm.ps1`)
 
-One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VMs `HSFACTORY` and
-`HSFACTORY2`. `HSFACTORY` runs Flare 2026 and `HSFACTORY2` is moving to Flare 2026 r2. Flare on the VMs is activated
-to 2027-12-07. The Windows evaluation on them ends 2027-03-23 and has one reset left.
+One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VM `HSFACTORY`, which
+runs Flare 2026. Flare on the VM is activated to 2027-12-07. The Windows evaluation on it ends 2027-03-23 and has one
+reset left.
 
 Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.
 
 | Do this | Command |
 |---|---|
-| Check both VMs (exit 1 names each fault) | `status` (`-Json`) |
-| Build, install and leave Flare open | `start` (`-VM`, `-Project`, `-Topic`) |
-| Rebuild from the tree and restart Flare | `install -VM x` |
-| Open a topic or another project | `open -VM x -Topic Content\billpay\faq.htm` or `-Project folder` |
-| Run PowerShell on the VM's desktop | `run -VM x -Command "(Get-E2EState).pane.panel.status"` or `-File`, `-TimeoutSec` |
-| Screenshot | `shot -VM x` (`-Window`, `-Out`) |
-| Read and drive Flare's UI | `ui -VM x tree\|find\|click\|type\|key` with `-Name`, `-Type`, `-Id`, `-InWindow` |
-| End the session and clean the VM | `stop -VM x` |
-| Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (both VMs, about 10 minutes, so run it in the background) |
-| Save or restore the clean checkpoint | `checkpoint -VM x`, `reset -VM x` (`-WhatIf` to preview) |
+| Check the VM (exit 1 names each fault) | `status` (`-Json`) |
+| Build, install and leave Flare open | `start` (`-Project`, `-Topic`) |
+| Rebuild from the tree and restart Flare | `install` |
+| Open a topic or another project | `open -Topic Content\billpay\faq.htm` or `-Project folder` |
+| Run PowerShell on the VM's desktop | `run -Command "(Get-E2EState).pane.panel.status"` or `-File`, `-TimeoutSec` |
+| Screenshot | `shot` (`-Window`, `-Out`) |
+| Read and drive Flare's UI | `ui tree\|find\|click\|type\|key` with `-Name`, `-Type`, `-Id`, `-InWindow` |
+| End the session and clean the VM | `stop` |
+| Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
+| Save or restore the clean checkpoint | `checkpoint`, `reset` (`-WhatIf` to preview) |
+
+`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since each test gets its own
+Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
+retried), or its results folder when there is none.
 
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
-Version** in it on each VM, then run `checkpoint` again.
+Version** in it on the VM, then run `checkpoint` again.
 
 Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
@@ -85,23 +89,38 @@ This needs the gateway key (1 to 3 above). Never point it at a server the key wa
 
 ## Release
 
-Only when the owner asks.
+Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
+
+| Do this | Command |
+|---|---|
+| What is waiting to be released, and whether anything blocks it (no VM, a few seconds) | `scripts\release.ps1 -Status` |
+| Release | `scripts\release.ps1` (`-Version x.y.z`, `-DryRun`, `-CheckOnly`, `-NoAi`) |
+| Run only the tests with no recent pass on this commit | `scripts\release.ps1 -Rerun` |
 
 1. Merge what should ship, then update the main checkout: `git -C E:\HouseStyle\repos\house-style switch main` and
    `git pull`.
-2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout (`-Version x.y.z` to pick the version,
-   `-DryRun` to publish nothing, `-CheckOnly` to stop before `release.yml`). It takes as long as the whole live suite
-   plus the release run, so run it in the background.
-3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, shows what would ship, runs
-   `vm.ps1 status` and `vm.ps1 test -All`, and only if every test ran and passed starts `release.yml` and watches it.
-   The `ai-*` tests need a key (see "The AI key"); `-NoAi` leaves them out and records that.
-4. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout in the background. It takes the whole
+   live suite (about 40 minutes) plus the release run (about 10 minutes).
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, or a commit whose CI has not passed. It prints
+   what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
+   only if every test ran and passed. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
+   records that.
+4. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
+   not stop the others, so one run names every broken test. A VM or install failure stops it.
+5. A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A test that
+   passed only on its rerun is reported as flaky with both screenshots and the command to file it, here and in
+   `-Status`.
+6. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
+   setting. When every test did, none is run.
+7. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+8. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
+   neither.
 
 ## Health check
 
 The scheduled task `HouseStyleVmHealth` runs `vm.ps1 health` daily at 9:00 as the owner. It sends the owner a Den Den
-notice when a VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
-changes and weekly while it lasts, and updates and closes it when it clears. While a session or a run holds a VM, only
+notice when the VM has a fault or the Windows evaluation or Flare subscription ends within 30 days, updates it when that
+changes and weekly while it lasts, and updates and closes it when it clears. While a session or a run holds the VM, only
 the faults that outlast it are reported (no such VM, Windows expiry, guest password, disk space).
 
 1. Register or update the task from the main checkout: `powershell.exe -NoProfile -File tests\e2e\vm.ps1 health -Install`

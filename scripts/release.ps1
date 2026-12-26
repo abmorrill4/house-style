@@ -1,13 +1,23 @@
 <#
-.SYNOPSIS  Release House Style, after proving the commit in real Flare on the test VMs. Run only when the owner asks.
+.SYNOPSIS  Release House Style, after proving the commit in real Flare on the test VM. Run only when the owner asks.
 .DESCRIPTION
-  release.ps1 [-Version x.y.z] [-DryRun] [-NoAi] [-CheckOnly]
+  release.ps1 [-Version x.y.z] [-DryRun] [-NoAi] [-CheckOnly] [-Rerun]
+  release.ps1 -Status
 
-  Stops at the first thing that fails: the checkout is main, clean and equal to origin/main; the VMs are healthy
-  (tests\e2e\vm.ps1 status); every live test ran and passed (vm.ps1 test -All). Then it starts release.yml and watches
-  it. It never prompts.
+  Refuses unless: the checkout is main, clean and equal to origin/main; CI finished and passed on the commit and no
+  release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed (vm.ps1 test).
+  Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
 
+  Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
+  does not stop the others. A VM or install failure does.
+
+  A test gets one rerun per commit. A second failure blocks the release until there is a new commit. A test that failed
+  and then passed on the same commit is reported as flaky, with both screenshots and the command to file it.
+
+  -Status     only prints what is waiting to be released and what blocks it. No VM. Exit 1 when something blocks.
   -CheckOnly  everything except starting release.yml.
+  -Rerun      runs only the tests that have no recent pass on this commit. A pass counts when it is under 24 hours old
+              and has the same commit, plugin build, Flare version and AI setting. When every test has one, none is run.
   -DryRun     passed to release.yml: a draft release that is deleted again, nothing published.
   -NoAi       leaves the ai-* tests out. The output and release-check.json say so.
 
@@ -21,11 +31,17 @@ param(
     [switch]$DryRun,
     [switch]$NoAi,
     [switch]$CheckOnly,
-    [string]$ResultsRoot = "E:\HouseStyle\e2e\vm\release"   # the tests point this elsewhere
+    [switch]$Rerun,
+    [switch]$Status,
+    [string]$ResultsRoot = "E:\HouseStyle\e2e\vm\release",   # the tests point these three elsewhere
+    [string]$LockDir = "G:\HouseStyle\vm\locks",
+    [string]$ReportsScript
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
 $vm = Join-Path $repo "tests\e2e\vm.ps1"
+$slug = "abmorrill4/house-style"
+if (-not $ReportsScript) { $ReportsScript = Join-Path (Split-Path $repo) "house-style-factory\scripts\reports.ps1" }
 
 function Stop-Release([string]$Why) { Write-Host "release: STOPPED, nothing was released. $Why"; exit 1 }
 
@@ -37,79 +53,285 @@ function Invoke-Git {
     $out
 }
 
-function Assert-Checkout([string]$Commit) {
+# A gh call for its JSON, from inside the repo: the parsed items, or $null when gh failed.
+function Read-Gh {
+    $ErrorActionPreference = "Continue"
+    Push-Location $repo
+    try {
+        $json = gh @args | Out-String
+        if ($LASTEXITCODE) { return $null }
+        $parsed = ConvertFrom-Json $json
+        , @($parsed | ForEach-Object { $_ })
+    }
+    finally { Pop-Location }
+}
+
+# What is wrong with this checkout, or nothing.
+function Get-CheckoutFault([string]$Commit) {
     $branch = "$(Invoke-Git rev-parse --abbrev-ref HEAD)"
-    if ($branch -ne "main") { Stop-Release "The checkout is on '$branch', not main." }
-    if (@(Invoke-Git status --porcelain).Count) { Stop-Release "The checkout has uncommitted or untracked files." }
+    if ($branch -ne "main") { return "The checkout is on '$branch', not main." }
+    if (@(Invoke-Git status --porcelain).Count) { return "The checkout has uncommitted or untracked files." }
     $null = Invoke-Git fetch --quiet --tags origin main
     $head = "$(Invoke-Git rev-parse HEAD)"
     $remote = "$(Invoke-Git rev-parse origin/main)"
-    if ($head -ne $remote) { Stop-Release "HEAD ($head) is not origin/main ($remote). Pull or push first." }
-    if ($Commit -and $head -ne $Commit) { Stop-Release "main moved from $Commit to $head during the check. Run it again." }
-    $head
+    if ($head -ne $remote) { return "HEAD ($head) is not origin/main ($remote). Pull or push first." }
+    if ($Commit -and $head -ne $Commit) { return "main moved from $Commit to $head during the check. Run it again." }
 }
 
-if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { Stop-Release "-Version must be x.y.z." }
-$commit = Assert-Checkout
+# Reasons GitHub gives not to release $Commit.
+function Get-GitHubBlockers([string]$Commit) {
+    $ci = Read-Gh run list --workflow build.yml --branch main --commit $Commit --limit 1 --json "status,conclusion,url"
+    if ($null -eq $ci) { "Couldn't read CI for this commit (gh run list failed)." }
+    elseif (-not $ci.Count) { "CI has not run on this commit yet." }
+    elseif ($ci[0].status -ne "completed") { "CI is still running on this commit: $($ci[0].url)" }
+    elseif ($ci[0].conclusion -ne "success") { "CI $($ci[0].conclusion) on this commit: $($ci[0].url)" }
+    $runs = Read-Gh run list --workflow release.yml --limit 5 --json "status,url"
+    if ($null -eq $runs) { "Couldn't read the release runs (gh run list failed)." }
+    foreach ($r in @($runs)) { if ($r -and $r.status -and $r.status -ne "completed") { "A release run is already going: $($r.url)" } }
+}
 
-# ---- what would ship
+# The advisories not yet published, or $null when they couldn't be read.
+function Get-DraftAdvisories {
+    $all = Read-Gh api "repos/$slug/security-advisories?per_page=100"
+    if ($null -eq $all) { return $null }
+    , @($all | Where-Object { $_.state -eq "draft" -or $_.state -eq "triage" })
+}
+
+function Format-Advisory($a) { "  $($a.ghsa_id) ($($a.severity)) $($a.summary)  https://github.com/$slug/security/advisories/$($a.ghsa_id)" }
+
+# What would ship from $Commit: the version, the notes writers would see, and the advisories to publish with it.
+function Show-Summary([string]$Commit) {
+    Show-Flaky
+    $merged = @(Invoke-Git log --first-parent "--format=%h" "$tag..$Commit").Count
+    Write-Host "release: $next from $Commit. $merged commits on main since $tag."
+    if (-not $merged) { return }
+    Write-Host "release: notes writers would see:"
+    foreach ($line in (& (Join-Path $PSScriptRoot "release\Build-WhatsNew.ps1") -Version $next -NotesOnly -Repo $repo -Head $Commit) -split "`n") {
+        if ($line -match '^## Install or update') { break }
+        if ($line.Trim()) { Write-Host "  $line" }
+    }
+    $shipping = @(Invoke-Git diff --name-only $tag $Commit '--' src styleguide | Where-Object { $_ -notlike "*.md" })
+    $notes = @(Invoke-Git diff --name-only --diff-filter=A $tag $Commit '--' changes | Where-Object { $_ -like "changes/*.md" -and $_ -ne "changes/README.md" })
+    if ($shipping.Count -and -not $notes.Count -and -not (Test-Path (Join-Path $repo "docs\release-notes\$next.md"))) {
+        Write-Host "release: WARNING: $($shipping.Count) files under src/ or styleguide/ changed since $tag, but there are no changes/ notes."
+    }
+    $drafts = Get-DraftAdvisories
+    if ($null -eq $drafts) { Write-Host "release: couldn't read the security advisories." }
+    elseif ($drafts.Count) {
+        Write-Host "release: $($drafts.Count) draft security advisories. Publish the ones this release fixes, after it:"
+        foreach ($a in $drafts) { Write-Host (Format-Advisory $a) }
+    }
+}
+
+# Earlier release checks, oldest first (the folder names are times), each with its folder and test rows. The rows come
+# from the results.json the run wrote test by test, so a run that was killed still counts.
+function Read-Checks {
+    foreach ($f in @(Get-ChildItem $ResultsRoot -Recurse -Filter release-check.json -ErrorAction SilentlyContinue | Sort-Object FullName)) {
+        try { $c = Get-Content $f.FullName -Raw | ConvertFrom-Json } catch { Write-Host "release: can't read $($f.FullName), ignoring it."; continue }
+        $rows = @()
+        $results = Join-Path $f.DirectoryName "results.json"
+        if (Test-Path $results) {
+            try { $parsed = Get-Content $results -Raw | ConvertFrom-Json; $rows = @($parsed | ForEach-Object { $_ } | Where-Object { $_ }) }
+            catch { Write-Host "release: can't read $results." }
+        }
+        $c | Add-Member folder $f.DirectoryName -Force
+        $c | Add-Member rows $rows -Force -PassThru
+    }
+}
+
+function Get-Shot([string]$Folder, [string]$Test, [string]$Suffix) {
+    $png = Join-Path $Folder "$Test\$Test$Suffix.png"
+    if (Test-Path $png) { $png } else { Join-Path $Folder $Test }
+}
+
+# For each test that has failed on this commit: how many tries failed, their screenshots, and where it passed after.
+# A retry inside a run (row.firstTry) is a try like any other.
+function Get-History($Checks) {
+    $h = @{}
+    foreach ($c in $Checks) {
+        foreach ($r in $c.rows) {
+            if ($r.kind -eq "not-run" -or -not $r.test) { continue }
+            $retried = [bool]$r.firstTry
+            $shots = @()
+            if ($retried) { $shots += Get-Shot $c.folder $r.test "" }
+            if ($r.passed -ne $true) { $shots += Get-Shot $c.folder $r.test $(if ($retried) { "-retry" } else { "" }) }
+            if (-not $h[$r.test]) { $h[$r.test] = [pscustomobject]@{ fails = 0; failed = @(); passed = $null } }
+            $h[$r.test].fails += $shots.Count
+            $h[$r.test].failed += $shots
+            if ($r.passed -eq $true -and $h[$r.test].fails) { $h[$r.test].passed = Get-Shot $c.folder $r.test $(if ($retried) { "-retry" } else { "" }) }
+        }
+    }
+    $h
+}
+
+function Get-Blocked($History) { @($History.Keys | Where-Object { $History[$_].fails -ge 2 } | Sort-Object) }
+function Format-Blocked([string]$Test) { "$Test failed twice on this commit, so it is not run again until there is a new commit." }
+
+function Write-IssueCommand([string]$Test) {
+    Write-Host "           gh issue create -R $slug --title `"Flaky or failing live test: $Test`" --label bug --label area:e2e --label from:owner --body `"$Test failed on commit $($commit.Substring(0, 7)) during a release check.`""
+}
+
+# The tests of this commit that passed only after failing, and those that are blocked.
+function Show-Flaky {
+    $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
+    foreach ($t in @($history.Keys | Sort-Object)) {
+        $x = $history[$t]
+        if ($x.fails -lt 2 -and -not $x.passed) { continue }
+        Write-Host "release: $(if ($x.fails -ge 2) { "BLOCKED TEST: $t failed $($x.fails) times" } else { "FLAKY: $t passed only on its rerun" })"
+        foreach ($s in $x.failed) { Write-Host "           failed: $s" }
+        if ($x.passed) { Write-Host "           passed: $($x.passed)" }
+        Write-IssueCommand $t
+    }
+}
+
+# The plugin build the VM gets from a clean checkout of $commit (vm.ps1 builds it into the DLL).
+function Get-Build { "$(Invoke-Git rev-parse --short HEAD)" }
+
+if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { Stop-Release "-Version must be x.y.z." }
+if ($Status) { $null = Invoke-Git fetch --quiet --tags origin main }
+else { $fault = Get-CheckoutFault; if ($fault) { Stop-Release $fault } }
+$commit = "$(Invoke-Git rev-parse origin/main)"
+
 $tag = @(Invoke-Git tag -l "v*" --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })[0]
 if (-not $tag) { Stop-Release "No v* tag to compare with." }
 $next = $Version
 if (-not $next) { $p = $tag.Substring(1).Split('.'); $next = "$($p[0]).$($p[1]).$([int]$p[2] + 1)" }
-Write-Host "release: $next from $commit. Commits since ${tag}:"
-Invoke-Git log --first-parent "--format=  %h %s" "$tag..HEAD" | ForEach-Object { Write-Host $_ }
-Write-Host "release: notes writers would see:"
-& (Join-Path $PSScriptRoot "release\Build-WhatsNew.ps1") -Version $next -NotesOnly -Repo $repo | ForEach-Object { Write-Host $_ }
-$shipping = @(Invoke-Git diff --name-only $tag HEAD '--' src styleguide | Where-Object { $_ -notlike "*.md" })
-$notes = @(Invoke-Git diff --name-only --diff-filter=A $tag HEAD '--' changes | Where-Object { $_ -like "changes/*.md" -and $_ -ne "changes/README.md" })
-if ($shipping.Count -and -not $notes.Count -and -not (Test-Path (Join-Path $repo "docs\release-notes\$next.md"))) {
-    Write-Host "release: WARNING: $($shipping.Count) files under src/ or styleguide/ changed since $tag, but there are no changes/ notes."
+
+Show-Summary $commit
+$checks = @(Read-Checks)
+$mine = @($checks | Where-Object { $_.commit -eq $commit })
+
+if ($Status) {
+    $blockers = @(Get-CheckoutFault) + @(Get-GitHubBlockers $commit)
+    $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
+    $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
+    Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
+    if ($lock -and $lock.Alive) { $blockers += "The test VM is in use." }
+    $blockers += @(Get-Blocked (Get-History $mine) | ForEach-Object { Format-Blocked $_ })
+    if ($mine.Count) {
+        $last = $mine[-1]
+        Write-Host "release: last check of this commit, $($last.checked): $(if ($last.passed) { 'passed' } else { "failed $(@($last.failed) -join ', ')" })"
+    }
+    else { Write-Host "release: this commit has not been checked in Flare." }
+    $blockers = @($blockers | Where-Object { $_ })
+    if (-not $blockers.Count) { Write-Host "release: nothing blocks it."; exit 0 }
+    foreach ($b in $blockers) { Write-Host "release: BLOCKED: $b" }
+    exit 1
 }
 
-# ---- the VMs and the live tests
+foreach ($b in @(Get-GitHubBlockers $commit)) { Stop-Release $b }
+$history = Get-History $mine
+$blocked = @(Get-Blocked $history)
+if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") }
+if ($Rerun -and -not $mine.Count) { Stop-Release "-Rerun needs an earlier check of commit $commit. Run it without -Rerun." }
+
+# ---- the VM
 function Invoke-Vm {
     $ErrorActionPreference = "Continue"
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File $vm @args | ForEach-Object { Write-Host $_ }
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File $vm @args
 }
 
-Invoke-Vm status
-if ($LASTEXITCODE) { Stop-Release "The test VMs are not healthy (vm.ps1 status, exit $LASTEXITCODE). Fix the faults above first." }
-
-$out = Join-Path $ResultsRoot (Get-Date -Format "yyyyMMdd-HHmmss")
-New-Item -ItemType Directory -Force $out | Out-Null
-$testArgs = @("test", "-All", "-Out", $out)
-if ($NoAi) { $testArgs += "-NoAi"; Write-Host "release: -NoAi, the ai-* tests are NOT being run." }
-Invoke-Vm @testArgs
+# Reading the status changes nothing on the VM. It gives the Flare version a pass has to match.
+$said = Invoke-Vm status -Json | Out-String
 $code = $LASTEXITCODE
-
-$results = Join-Path $out "results.json"
-$rows = @()
-if (Test-Path $results) {
-    try { $parsed = Get-Content $results -Raw | ConvertFrom-Json; $rows = @($parsed | ForEach-Object { $_ } | Where-Object { $_ }) }
-    catch { Write-Host "release: results.json can't be read: $($_.Exception.Message)" }
+$state = try { $said | ConvertFrom-Json | ForEach-Object { $_ } | Select-Object -First 1 } catch { $null }
+if ($code -or -not $state) {
+    foreach ($f in @($state.faults)) { if ($f) { Write-Host "release: $f" } }
+    if (-not $state) { Write-Host $said }
+    Stop-Release "The test VM is not healthy (vm.ps1 status, exit $code). Fix the faults above first."
 }
-# Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
+$flare = "$($state.flareVersion)"
+if (-not $flare) { Stop-Release "vm.ps1 status gave no Flare version." }
+
+# ---- which tests, in what order
 $expected = @(Get-ChildItem (Join-Path $repo "tests\e2e\tests") -Filter *.ps1 | ForEach-Object BaseName)
 if ($NoAi) { $expected = @($expected | Where-Object { $_ -notlike "ai-*" }) }
-$names = @($rows | ForEach-Object { $_.test })
+$build = Get-Build
+$ai = -not $NoAi
+
+# -Rerun keeps a pass only when everything it was proved with is the same, and it is under a day old.
+$carried = @{}
+if ($Rerun) {
+    foreach ($c in $mine) {
+        $at = [datetime]::MinValue
+        $null = [datetime]::TryParseExact("$($c.checked)", "yyyy-MM-dd HH:mm:ss", [Globalization.CultureInfo]::InvariantCulture, "None", [ref]$at)
+        if ($c.build -eq $build -and $c.flare -eq $flare -and $c.ai -eq $ai -and ((Get-Date) - $at).TotalHours -lt 24) {
+            foreach ($t in @($c.passedTests)) { if ($t) { $carried[$t] = $true } }
+        }
+        foreach ($r in $c.rows) { if ($r.passed -ne $true -and $r.kind -ne "not-run") { $carried.Remove("$($r.test)") } }
+    }
+}
+
+$lastFailed = @(if ($checks.Count) { $checks[-1].rows | Where-Object { $_.passed -ne $true -and $_.kind -ne "not-run" } | ForEach-Object { $_.test } })
+$changed = @(Invoke-Git diff --name-only $tag $commit '--' tests/e2e/tests | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) })
+$order = @(@($lastFailed) + @($changed) + @($expected) | Where-Object { $_ -and $expected -contains $_ -and -not $carried[$_] } | Select-Object -Unique)
+
+# ---- the live tests
+$out = Join-Path $ResultsRoot (Get-Date -Format "yyyyMMdd-HHmmss-fff")
+New-Item -ItemType Directory -Force $out | Out-Null
+$record = [ordered]@{ commit = $commit; checked = (Get-Date -Format "yyyy-MM-dd HH:mm:ss"); build = $null; flare = $flare; ai = $ai; passed = $false; passedTests = @() }
+function Save-Record { ConvertTo-Json -InputObject $record -Depth 4 | Set-Content (Join-Path $out "release-check.json") -Encoding UTF8 }
+Save-Record   # before the tests, so that a killed run's failures are counted
+
+$code = 0
+$rows = @()
+if ($order.Count) {
+    if ($NoAi) { Write-Host "release: -NoAi, the ai-* tests are NOT being run." }
+    if ($Rerun -and $carried.Count) { Write-Host "release: -Rerun, $($order.Count) tests to run. $($carried.Count) have a recent pass on this commit." }
+    elseif ($Rerun) { Write-Host "release: -Rerun, no pass under 24 hours old with this build, Flare and AI setting. Every test runs." }
+    Invoke-Vm test -Test ($order -join ",") -Out $out | ForEach-Object { Write-Host $_ }
+    $code = $LASTEXITCODE
+    $results = Join-Path $out "results.json"
+    if (Test-Path $results) {
+        try { $parsed = Get-Content $results -Raw | ConvertFrom-Json; $rows = @($parsed | ForEach-Object { $_ } | Where-Object { $_ }) }
+        catch { Write-Host "release: results.json can't be read: $($_.Exception.Message)" }
+    }
+}
+else { Write-Host "release: -Rerun, every test passed on this commit in the last 24 hours with the same build, Flare and AI setting. No test is run. The VM was only asked for its status." }
+
+# Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
+$names = @($rows | ForEach-Object { $_.test }) + @($carried.Keys)
 $missing = @($expected | Where-Object { $names -notcontains $_ })
 $bad = @($rows | Where-Object { $_.passed -ne $true })
+$failed = @($bad | Where-Object { $_.kind -ne "not-run" })
+$notRun = @($bad | Where-Object { $_.kind -eq "not-run" })
 $passed = $code -eq 0 -and $expected.Count -gt 0 -and -not $missing.Count -and -not $bad.Count
-ConvertTo-Json -InputObject ([ordered]@{
-        commit = $commit; checked = (Get-Date -Format "yyyy-MM-dd HH:mm:ss"); passed = $passed; exit = $code
-        tests = $rows.Count; failed = @($bad | ForEach-Object { $_.test }); missing = $missing; noAi = [bool]$NoAi
-    }) | Set-Content (Join-Path $out "release-check.json") -Encoding UTF8
+
+# A pass counts only if the checkout is still what was checked.
+$fault = Get-CheckoutFault $commit
+if (-not $fault) {
+    # The plugin version names the build that was installed: 0.1.0+<build>.
+    $builds = @($rows | Where-Object { $_.passed -eq $true -and $_.version } | ForEach-Object { "$($_.version)".Split('+')[-1] } | Sort-Object -Unique)
+    $record.build = if ($rows.Count) { $builds -join "," } else { $build }
+    $record.passed = $passed
+    $record.passedTests = @($rows | Where-Object { $_.passed -eq $true } | ForEach-Object { $_.test })
+    # A run that only reused passes adds none of its own: it must not make them look newer.
+    Save-Record
+}
 
 if (-not $passed) {
-    foreach ($r in $bad) { Write-Host "release: $($r.test) ($($r.kind)): $($r.error)"; Write-Host "           $(Join-Path $out $r.test)" }
+    $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
+    foreach ($r in $failed) {
+        $shot = Get-Shot $out $r.test $(if ($r.firstTry) { "-retry" } else { "" })
+        Write-Host "release: $($r.test) ($($r.kind)): $($r.error)"
+        Write-Host "           $shot"
+    }
+    if ($notRun.Count) { Write-Host "release: $($notRun.Count) tests did not run: $(@($notRun | ForEach-Object { $_.test }) -join ', ')" }
     foreach ($m in $missing) { Write-Host "release: $m has no result" }
-    $why = switch ($code) { 0 { if ($missing.Count) { "Tests have no result" } else { "The live tests failed" } } 200 { "Tests did not run" } 201 { "vm.ps1 refused to run the tests (see above)" } default { "The live tests failed" } }
+    Show-Flaky
+    $twice = @(Get-Blocked $history)
+    $why = if ($code -eq 201) { "vm.ps1 refused to run the tests (see above)" }
+    elseif ($twice.Count) { "The live tests failed. $($twice -join ', ') failed twice and needs a new commit" }
+    elseif ($failed.Count) { "The live tests failed. Each gets one rerun on this commit: -Rerun" }
+    elseif ($code -eq 200 -or $notRun.Count) { "Tests did not run" }
+    elseif ($code -eq 0 -and $missing.Count) { "Tests have no result" }
+    else { "The live tests failed" }
     Stop-Release "$why (exit $code). Results: $out"
 }
-$null = Assert-Checkout $commit
+if ($fault) { Stop-Release $fault }
 $withoutAi = if ($NoAi) { " WITHOUT the ai-* tests" }
-Write-Host "release: the release check passed for commit $commit$withoutAi ($($rows.Count) tests). $out\release-check.json"
+Write-Host "release: the release check passed for commit $commit$withoutAi ($($expected.Count) tests). $out\release-check.json"
+Show-Flaky
 if ($CheckOnly) { Write-Host "release: -CheckOnly, release.yml was not started."; exit 0 }
 
 # ---- release.yml
@@ -166,4 +388,28 @@ $view = @("release", "view")
 if ($Version) { $view += "v$Version" }
 $release = gh @view --json "tagName,url" | Out-String | ConvertFrom-Json
 Write-Host "release: released $($release.tagName) from commit ${commit}: $($release.url)"
+
+# ---- left to do by hand. Listed only: nothing here publishes an advisory or closes a report.
+Write-Host "release: left to do:"
+$drafts = Get-DraftAdvisories
+if ($null -eq $drafts) { Write-Host "  Couldn't read the security advisories. Check https://github.com/$slug/security/advisories" }
+elseif ($drafts.Count) {
+    Write-Host "  Publish the advisories this release fixes:"
+    foreach ($a in $drafts) { Write-Host (Format-Advisory $a) }
+}
+else { Write-Host "  No draft advisories." }
+if (Test-Path $ReportsScript) {
+    $said = @(pwsh -NoProfile -File $ReportsScript -WhatIf)
+    if ($LASTEXITCODE) { Write-Host "  Couldn't list the tester reports: pwsh $ReportsScript -WhatIf" }
+    else {
+        $closable = @($said | Where-Object { $_ -match 'would close' })
+        if (-not $closable.Count) { Write-Host "  No tester reports to close." }
+        else {
+            Write-Host "  Close these with: gh issue close N -R $slug-reports --comment `"Fixed in House Style $($release.tagName.TrimStart('v')).`""
+            foreach ($line in $closable) { Write-Host "  $line" }
+        }
+    }
+}
+else { Write-Host "  List the tester reports to close: pwsh repos\house-style-factory\scripts\reports.ps1 -WhatIf" }
+Show-Flaky
 exit 0
