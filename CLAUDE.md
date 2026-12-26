@@ -13,9 +13,10 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Build, the narrowest tests, then everything, on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
 | 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
-| 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 6. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 7. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
+| 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
+| 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
+| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
@@ -117,6 +118,9 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages, the roadmap or the home site. Names in bold or
     quotes are skipped. `docs-site/lint-guide` adds rules for these pages only, such as no colon joining clauses.
   - `check-next-release.mjs` only warns.
+  - `tests/e2e/media/media.mjs stale` fails when a screenshot or clip is out of date. Run `vm.ps1 docs-update`. When
+    only a source file changed and you compared the take with the product, `media.mjs accept <name>` keeps it
+    (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so stale media on `main` does too.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
   page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from

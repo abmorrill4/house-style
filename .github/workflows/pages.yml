@@ -49,9 +49,6 @@ jobs:
         with:
           node-version: '24.14.0'
 
-      - name: List the screenshots and clips that need retaking
-        run: node tests/e2e/media/media.mjs stale   # warnings only
-
       - name: Install the docs dependencies
         working-directory: docs-site
         run: npm ci --ignore-scripts

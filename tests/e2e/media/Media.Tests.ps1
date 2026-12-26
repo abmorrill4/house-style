@@ -55,6 +55,19 @@ Describe "vm.ps1 docs verbs" {
     It "keeps -DryRun to the docs verbs" {
         (Invoke-Vm "status -DryRun").Code | Should Be 201
     }
+    It "keeps -NoPublish to docs-update" {
+        (Invoke-Vm "docs-shots -NoPublish -DryRun").Code | Should Be 201
+    }
+    It "lists what docs-update would do without a VM" {
+        $r = Invoke-Vm "docs-update -DryRun"
+        $r.Code | Should Be 0
+        $r.Text | Should Match "current|would retake"
+    }
+    It "names a shot or clip that -Only doesn't know" {
+        $r = Invoke-Vm "docs-update -Only nope -DryRun"
+        $r.Code | Should Be 200
+        $r.Text | Should Match "no such shot or clip: nope"
+    }
 }
 
 Describe "crop rectangles from the harness" {

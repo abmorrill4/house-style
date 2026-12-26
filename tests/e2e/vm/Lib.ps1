@@ -9,8 +9,9 @@ function Test-VmArgs($Cli) {
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
-    if (($Cli.Record -or $Cli.DryRun) -and "docs-shots", "docs-video" -notcontains $verb) { return "-Record and -DryRun only work with docs-shots and docs-video" }
-    if ($Cli.Only -and $verb -ne "docs-shots") { return "-Only only works with docs-shots" }
+    if (($Cli.Record -or $Cli.DryRun) -and "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with docs-shots, docs-video and docs-update" }
+    if ($Cli.Only -and "docs-shots", "docs-update" -notcontains $verb) { return "-Only only works with docs-shots and docs-update" }
+    if ($Cli.NoPublish -and $verb -ne "docs-update") { return "-NoPublish only works with docs-update" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
     switch ($verb) {
         "run" {

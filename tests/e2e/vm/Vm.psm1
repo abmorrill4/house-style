@@ -9,7 +9,7 @@ $script:OutRoot = "E:\HouseStyle\e2e\vm"      # screenshots and test results
 $script:VmName = "HSFACTORY"
 $script:Guest = "C:\hsvm"
 $script:Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health", "docs-shots", "docs-video"
+$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health", "docs-shots", "docs-video", "docs-update"
 
 function Say([string]$Text) { [Console]::Out.WriteLine($Text) }
 function Note([string]$Text) { [Console]::Error.WriteLine($Text) }
@@ -41,6 +41,7 @@ function Invoke-VmVerb($Cli) {
         "health" { Invoke-Health $Cli }
         "docs-shots" { Invoke-DocsMedia $Cli "shots" }
         "docs-video" { Invoke-DocsMedia $Cli "clip" }
+        "docs-update" { Invoke-DocsUpdate $Cli }
     }
 }
 

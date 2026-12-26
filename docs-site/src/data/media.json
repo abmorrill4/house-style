@@ -383,13 +383,13 @@
       }
     },
     "install-first-lint": {
-      "commit": "ec8fa6c",
+      "commit": "daa89da",
       "date": "2026-12-26",
-      "version": "0.3.23",
+      "version": "0.3.24",
       "seconds": 36,
       "definition": "037416c07f9a1cf3",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
+        "src/FlareAI.Flare/Commands.cs": "f1ec42c38861b626",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
       },
       "strings": {
@@ -428,13 +428,13 @@
       }
     },
     "rewrite-ask-ai": {
-      "commit": "ec8fa6c",
+      "commit": "daa89da",
       "date": "2026-12-26",
-      "version": "0.3.23",
+      "version": "0.3.24",
       "seconds": 40,
       "definition": "bcc632cb0de7936a",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
+        "src/FlareAI.Flare/Commands.cs": "f1ec42c38861b626",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
         "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
       },

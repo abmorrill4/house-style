@@ -1,58 +1,97 @@
 # Docs screenshots and videos
 
-Scripts drive real Flare on a test VM and produce the images and clips the docs use. Run everything from the repo
-root on the owner's PC. It needs `node` and `ffmpeg` on PATH.
+Scripts drive real Flare on the test VM and produce the images and clips the docs use. Run everything from the repo
+root on the owner's PC.
 
-## Retake screenshots
-1. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 status`
-2. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-shots -DryRun`
-3. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-shots`, or `-Only ribbon,rules` for some of them.
-4. Look at every changed image in `docs-site\src\assets\screenshots`.
-5. Commit the images and `docs-site\src\data\media.json`.
+It needs `node`, `ffmpeg`, `python`, `ssh` and `sh` on PATH, and the `house-style-video` repo beside this one, in
+`<project>\repos\house-style-video`.
 
-A shot that fails leaves `<name>-failed.png` in the run's `raw` folder, which the run prints.
+## Update the docs media
+Do this whenever a change alters what the docs show. The pull request check fails until you do.
 
-## Make a clip
-Narration, upload and linking use `narrate/narrate.py` in the `house-style-video` repo. Run those commands from Git
-Bash in that repo's folder. `<clip.json>` is the full path of `tests/e2e/media/clips/<name>.json` here, and `<take>` is
-the take folder that step 1 prints on its last line. Put both paths in quotes.
+1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
+2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update`
 
-1. Record. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name lint-project-pane`
-2. Watch `<take>\house-style-<name>\video.mp4`. It has no sound.
-3. Write the lines in the clip's `narration` list. A retake keeps them. A new clip needs them written.
+   It retakes every stale screenshot and clip. For each clip it then voices the narration, uploads the video, links
+   it on the docs site and makes it Public. Only new or changed lines are voiced, because voicing costs money.
+3. Look at each screenshot it lists.
+4. Look at each `check.png` it lists. Each row is one narration line, at its start and two seconds later. The line
+   must still match what happens. If it doesn't, fix it in `clips\<name>.json` and do every step of "Narrate by hand"
+   with the same take folder (the part of the `check.png` path before `house-style-<name>`). There is no need to
+   record again. The corrected take uploads as a new video.
+5. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
+   request.
+
+The replaced video stays on YouTube. The publisher has no way to make it Private, and the live site plays it until
+your pull request merges.
+
+Options
+- `-Only install-first-lint,ribbon` does only those, if they are stale. A screenshot that continues from another
+  one also retakes that one.
+- `-NoPublish` leaves new uploads Private. Publish later with `narrate.py publish` (see "Narrate by hand"), before
+  you merge.
+- `-Record` is for AI answers, below.
+
+### When something fails
+- A clip that fails stays stale. Fix the cause and run the command again.
+- "line 2 ends at ..." means two narration lines overlap. Shorten a line or move it in the clip's `narration`.
+- A shot that fails leaves `<name>-failed.png` in the `raw` folder the run prints.
+- If the YouTube login fails, see "Narrate a docs clip" in the `house-style-video` README.
+
+## Nothing shown differs
+A clip or screenshot is stale when its script, a source file in its `depends` list or the text on screen in one of
+them has changed. A source file can change with nothing visible changing.
+
+1. `node tests/e2e/media/media.mjs stale` lists what is stale and why.
+2. Open the current screenshot, or watch the current video, beside the running product (`vm.ps1 start`).
+3. Only when everything it shows is the same, run `node tests/e2e/media/media.mjs accept <name>...` and commit
+   `media.json`. A name that is both a screenshot and a clip accepts both, so compare both.
+
+`accept` takes only an item whose source files changed. One whose script or text on screen changed has to be retaken.
+Don't use it to get past the check without looking. When anything differs, run `docs-update`.
+
+## Retake one thing
+- Screenshots, stale or not. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-shots -Only ribbon,rules`. A
+  screenshot that continues from another one also retakes that one.
+- A clip that isn't stale. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name <name>`, then every
+  step of "Narrate by hand". The retake alone marks the clip current while the site still has the old video.
+
+## Narrate a new clip
+1. Add `clips\<name>.json` (see "Add or change a shot or clip").
+2. Write its lines in the `narration` list. A retake keeps them.
    - `cue` is the number of a captioned step, and `after` is how many seconds past it the line starts. Start a line
-     just before its action. The step times are in `<take>\raw\events.jsonl`.
+     just before its action.
    - `text` is the caption and the transcript. Add `say` when the voice needs another spelling, such as
      `Press Control Z` for `Press Ctrl+Z`.
    - Write in the second person with Flare's words. Say only what the picture shows. No colons, semicolons or arrows.
-4. Voice, mix and check. `python narrate/narrate.py make <clip.json> <take>`
-   - Only new or changed lines are voiced. Voicing costs money.
-   - If a line runs into the next one, shorten it or move it, and run the command again.
-5. In `<take>\house-style-<name>\narrated`, look at `check.png` (each row is one line, at its start and two seconds
-   later) and listen to `video.mp4`.
-6. Upload as Private. `python narrate/narrate.py upload <clip.json> <take>`. If the login fails, see "Narrate a docs
-   clip" in that repo's README.
-7. Link. `python narrate/narrate.py link <clip.json> <take>`. It writes the entry in `docs-site\src\data\videos.json`
-   and copies the poster.
-8. For a new clip, add `<Video slug="<name>" />` to its page. A page with a video is an `.mdx` file that imports
-   `Video.astro`. See `check-your-writing\lint-a-topic.mdx`.
-9. Commit `videos.json`, the poster, `media.json` and the page in a pull request.
-10. Publish. Watch each video on YouTube, then `python narrate/narrate.py publish <clip.json> <take>`. Merge the pull
-    request after that, because a Private video doesn't play on the site.
+3. Record. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name <name>`. It prints the take folder.
+   The step times are in `<take>\raw\events.jsonl`.
+4. Follow "Narrate by hand".
+5. Add `<Video slug="<name>" />` to its page. A page with a video is an `.mdx` file that imports `Video.astro`. See
+   `check-your-writing\lint-a-topic.mdx`.
+6. Commit the clip's json, `media.json`, `videos.json`, the poster and the page in your pull request.
+
+## Narrate by hand
+Run these from Git Bash in the `house-style-video` folder. `<clip.json>` is the full path of
+`tests/e2e/media/clips/<name>.json` here, and `<take>` is the take folder. Put both paths in quotes.
+
+1. `python narrate/narrate.py make <clip.json> <take>` voices, mixes and checks. If a line runs into the next one,
+   shorten it or move it, and run it again.
+   After any run of `make` that changes a line, do steps 2 to 5 again.
+2. Look at `check.png` and listen to `video.mp4` in `<take>\house-style-<name>\narrated`.
+3. `python narrate/narrate.py upload <clip.json> <take>` uploads it as Private, as a new video. `link` and
+   `publish` stop if the take was narrated again since its upload.
+4. `python narrate/narrate.py link <clip.json> <take>` writes the entry in `videos.json` and copies the poster.
+5. `python narrate/narrate.py publish <clip.json> <take>` makes it Public. A Private video doesn't play on the site.
 
 ## AI answers
 Shots and clips that use AI replay the answers saved in `ai-recordings`.
-1. Add `-Record` the first time, and after a prompt or the sample topic changes.
+1. Add `-Record` to `docs-update`, `docs-shots` or `docs-video` the first time, and after a prompt or the sample
+   topic changes.
 2. `-Record` uses the gateway key kept on this PC (see "The AI key" in `tests\e2e\README.md`).
 3. Read the new files in `ai-recordings`, then commit them.
 
-## Find what is stale
-`node tests/e2e/media/media.mjs stale`
-
-A shot or clip is stale when its script, a source file in its `depends` list or the text on screen in one of them has
-changed. The docs build prints the list as warnings.
-
-## Change or add a shot or clip
+## Add or change a shot or clip
 1. Shots are in `shots.json`, clips in `clips\<name>.json`, and what each starts with is in `setups.json`.
 2. List in `depends` the source files that draw what is shown.
 3. Captions and narration have no colons, semicolons or arrows.
@@ -65,5 +104,5 @@ Steps: `open`, `click`, `hover`, `type`, `keys`, `select`, `command`, `hook`, `w
 
 ## What every capture has in common
 1366x768 at 100%, Flare's default theme, the `DigitalBanking` sample copied to `C:\Docs\DigitalBanking`, the team
-guide at `C:\Docs\Team Style Guide` and the same seeded request. `vm\guest\media.ps1` sets this up and removes it. It also signs tracked changes as `Writer` (initials `WR`) while
-it captures.
+guide at `C:\Docs\Team Style Guide` and the same seeded request. `vm\guest\media.ps1` sets this up and removes it. It
+also signs tracked changes as `Writer` (initials `WR`) while it captures.
