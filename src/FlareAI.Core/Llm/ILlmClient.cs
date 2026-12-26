@@ -60,6 +60,8 @@ namespace FlareAI.Core.Llm
     {
         public string Text { get; set; }
         public string Model { get; set; }
+        /// <summary>The provider that answered, for pricing (providers.json); null for Anthropic and the gateway.</summary>
+        public string Provider { get; set; }
         public string StopReason { get; set; }
         public int InputTokens { get; set; }
         public int OutputTokens { get; set; }
@@ -89,7 +91,7 @@ namespace FlareAI.Core.Llm
     public interface ILlmClient
     {
         LlmResponse Complete(LlmRequest request);
-        /// <summary>The route ("anthropic" or "gateway"), a line break, then the body <see cref="Complete"/> would send.</summary>
+        /// <summary>The route (a provider id or "gateway"), a line break, then the body <see cref="Complete"/> would send.</summary>
         string Wire(LlmRequest request);
     }
 
@@ -97,13 +99,13 @@ namespace FlareAI.Core.Llm
     public sealed class UnavailableClient : ILlmClient
     {
         private readonly string _reason;
-        private readonly Settings.LlmProvider _provider;
-        public UnavailableClient(string reason, Settings.LlmProvider provider = Settings.LlmProvider.AnthropicDirect) { _reason = reason; _provider = provider; }
+        private readonly Settings.PluginSettings _settings;
+        public UnavailableClient(string reason, Settings.PluginSettings settings = null) { _reason = reason; _settings = settings; }
         public LlmResponse Complete(LlmRequest request) { throw new LlmException(_reason, 0, null, LlmFailure.Auth); }
         /// <summary>As the configured route would send it, so saved reviews are found without a key.</summary>
         public string Wire(LlmRequest request)
         {
-            return _provider == Settings.LlmProvider.Bifrost ? "gateway\n" + BifrostClient.BuildBody(null, request) : "anthropic\n" + AnthropicClient.BuildBody(null, request);
+            return LlmClientFactory.Wire(_settings, request);
         }
     }
 }

@@ -24,6 +24,18 @@ namespace FlareAI.Core.Llm
         private readonly string _apiKey;
         private readonly string _model;
         private readonly int _timeoutMs;
+        private readonly string _route = Providers.Anthropic;
+        private readonly string _who;
+        private readonly string _wireRoute = Providers.Anthropic;
+
+        /// <summary>The same Messages API served by another provider (Amazon Bedrock).</summary>
+        public AnthropicClient(string baseUrl, string apiKey, string model, int timeoutSeconds, ProviderDef provider)
+            : this(baseUrl, apiKey, model, timeoutSeconds)
+        {
+            _route = provider.Id;
+            _who = provider.Name;
+            _wireRoute = provider.Route(baseUrl);
+        }
 
         public AnthropicClient(string baseUrl, string apiKey, string model, int timeoutSeconds)
         {
@@ -133,7 +145,7 @@ namespace FlareAI.Core.Llm
             return parts;
         }
 
-        public string Wire(LlmRequest request) { return "anthropic\n" + BuildBody(_model, request); }
+        public string Wire(LlmRequest request) { return _wireRoute + "\n" + BuildBody(_model, request); }
 
         public LlmResponse Complete(LlmRequest request)
         {
@@ -164,17 +176,18 @@ namespace FlareAI.Core.Llm
                     resp = Parse(ReadAll(r));
                 }
             }
-            catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, false); }
-            catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, false, _baseUrl); }
+            catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, false, _who); }
+            catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, false, _baseUrl, _who); }
             catch (WebException wex)
             {
                 var r = wex.Response as HttpWebResponse;
-                if (r == null) throw LlmErrors.FromNetwork(wex, false, _baseUrl);
+                if (r == null) throw LlmErrors.FromNetwork(wex, false, _baseUrl, _who);
                 var text = ReadAll(r);
                 var detail = text;
                 try { detail = JObject.Parse(text)["error"]["message"].ToString(); } catch (Exception) { }
-                throw LlmErrors.FromHttp((int)r.StatusCode, detail, false, _apiKey);
+                throw LlmErrors.FromHttp((int)r.StatusCode, detail, false, _apiKey, _who, r.Headers["Retry-After"]);
             }
+            if (_route != Providers.Anthropic) resp.Provider = _route;
             return Check(resp, request);
         }
 
