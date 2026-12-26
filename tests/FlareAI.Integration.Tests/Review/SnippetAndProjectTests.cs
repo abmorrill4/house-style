@@ -223,12 +223,8 @@ namespace FlareAI.Integration.Tests.Review
                     fx.Session.GoTo(f, true);
 
                     Assert.Same(run, fx.Doc.SelectedRun);
-                    int s, l;
-                    TextRuns.UniqueSpan(run.Value, start, f.Excerpt.Length, out s, out l);
-                    Assert.Equal(s, fx.Doc.SelectionStart);                        // the right occurrence, not the first "utilize" of the run
-                    Assert.Equal(l, fx.Doc.SelectionLength);
-                    Assert.Equal(run.Value.Substring(s, l), fx.Doc.SelectionText);
-                    Assert.Contains(f.Excerpt, fx.Doc.SelectionText);
+                    Assert.Equal(start, fx.Doc.SelectionStart);                    // the right occurrence, not the first "utilize" of the run
+                    Assert.Equal(f.Excerpt, fx.Doc.SelectionText);
                 }
                 Assert.Empty(fx.Doc.UntrackedWrites);
             }

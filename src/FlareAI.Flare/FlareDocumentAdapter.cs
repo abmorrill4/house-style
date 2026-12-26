@@ -227,45 +227,34 @@ namespace FlareAI.Flare
             try
             {
                 if (run.ParentNode == null || start < 0 || start + length > run.Value.Length) return false;
-                int us, ul;
-                TextRuns.UniqueSpan(run.Value, start, length, out us, out ul);
-                start = us; length = ul;
+                var occurrence = TextSearch.Occurrence(run.Value, ref start, ref length);
                 var target = run.Value.Substring(start, length);
-                // Put the caret in the run's element first, then search. We don't rely on whether Flare's
-                // Select(string) searches from the caret or from the top: we repeat until the selection is
-                // the right occurrence (inside this run), or give up.
+                // Put the caret at the start of the run's own element, then search until the selection is the wanted match
+                // inside this run. Select(element) selects the whole element and Select(string) goes on from the end of a
+                // selection, so the selection is collapsed first. If that misses, TextSearch starts again from the top (#550).
                 _doc.Select(run.ParentNode);
-                for (var attempt = 0; attempt < 25; attempt++)
+                _doc.Selection.SetSelectionLength(0);
+                var found = TextSearch.Select(() =>
                 {
                     _doc.Select(target);
                     var sel = _doc.Selection;
-                    if (sel == null || sel.GetText() != target) return false;
+                    if (sel == null || sel.GetText() != target) return SearchHit.Nothing;
                     var nodes = sel.GetXmlNodeList();
-                    if (nodes != null && nodes.Contains(run))
-                    {
-                        PluginSelection.Remember(SourcePath, target);
-                        return true;
-                    }
-                }
-                return false;
+                    return nodes != null && nodes.Contains(run) ? SearchHit.InRun : SearchHit.Elsewhere;
+                }, () =>
+                {
+                    _doc.Selection.SetSelectionLength(0);
+                    _doc.SetCursorPosition(0);
+                }, () => _doc.GetCursorPosition(), occurrence);
+                if (found) PluginSelection.Remember(SourcePath, target);
+                else Diagnostics.Log("SelectText: Flare's search didn't reach the text");
+                return found;
             }
             catch (Exception ex)
             {
                 Diagnostics.Log("SelectText", ex);
                 return false;
             }
-        }
-
-        /// <summary>
-        /// <see cref="SelectText"/>, and once more from the top of the topic when it fails: the search goes on from the selection, so text
-        /// that is already selected (a second Go To to the same image) is passed over and not found.
-        /// </summary>
-        private bool SelectAnchor(XmlText run, int start, int length)
-        {
-            if (SelectText(run, start, length)) return true;
-            _doc.Selection.SetSelectionLength(0);
-            _doc.SetCursorPosition(0);
-            return SelectText(run, start, length);
         }
 
         /// <summary>
@@ -293,19 +282,19 @@ namespace FlareAI.Flare
                     // An image alone in its paragraph doesn't move the caret: start from the text before it.
                     int ps, pl;
                     TextRuns.UniqueSpan(previous.Value, Math.Max(0, previous.Value.Length - 40), Math.Min(previous.Value.Length, 40), out ps, out pl);
-                    SelectAnchor(previous, ps, pl);
+                    SelectText(previous, ps, pl);
                 }
                 int at;   // where the image is, in Flare's text positions
                 if (next != null)
                 {
                     TextRuns.UniqueSpan(next.Value, 0, Math.Min(next.Value.Length, 40), out s, out l);
-                    if (!SelectAnchor(next, s, l)) return false;
+                    if (!SelectText(next, s, l)) return false;
                     at = _doc.GetCursorPosition() - s;
                 }
                 else
                 {
                     TextRuns.UniqueSpan(previous.Value, Math.Max(0, previous.Value.Length - 40), Math.Min(previous.Value.Length, 40), out s, out l);
-                    if (!SelectAnchor(previous, s, l)) return false;
+                    if (!SelectText(previous, s, l)) return false;
                     at = _doc.GetCursorPosition() - s + previous.Value.Length;
                 }
                 // Flare reports no image for a selection when nothing is before it, or nothing after it (an image first or last in the
@@ -323,7 +312,7 @@ namespace FlareAI.Flare
                     _doc.Select(node.ParentNode);
                     if (next != null) TextRuns.UniqueSpan(next.Value, 0, Math.Min(next.Value.Length, 40), out bs, out bl);
                     else TextRuns.UniqueSpan(previous.Value, Math.Max(0, previous.Value.Length - 40), Math.Min(previous.Value.Length, 40), out bs, out bl);
-                    return SelectAnchor(run, bs, bl);
+                    return SelectText(run, bs, bl);
                 }) != ImageSelection.Result.None;
             }
             catch (Exception ex)
@@ -369,13 +358,11 @@ namespace FlareAI.Flare
         public bool ReplaceSpan(XmlText run, int start, int length, string replacement)
         {
             if (TextView != TextView.None) return false;
-            // Select(string) cannot target an offset, so widen the span until it is unique in its text node
-            // and re-type the extra characters unchanged ("you" in "your … you" → "you " / "members ").
-            int s, l;
-            TextRuns.UniqueSpan(run.Value, start, length, out s, out l);
+            // SelectText widens a span only when its matches overlap; the extra characters are re-typed unchanged.
             var text = run.Value;
+            int s = start, l = length;
+            TextSearch.Occurrence(text, ref s, ref l);
             replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
-            start = s; length = l;
             if (!SelectText(run, start, length)) return false;
             var sel = _doc.Selection;
             var wasTracking = sel.TrackChange;

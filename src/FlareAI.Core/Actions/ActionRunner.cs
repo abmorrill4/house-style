@@ -357,6 +357,7 @@ namespace FlareAI.Core.Actions
                 {
                     f.DocumentPath = path;
                     f.Block = null; // located again in the snippet as Flare opens it
+                    if (f.Place != null) f.Place.Detach();
                     findings.Add(f);
                 }
                 LintSnippetsOf(inner, path, seen, findings, depth + 1);
@@ -532,7 +533,7 @@ namespace FlareAI.Core.Actions
                     var blocks = new List<XmlNode>();
                     foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
-                    foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; findings.Add(s); }
+                    foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
                 catch (Exception ex) { Diagnostics.Log("project lint: " + Diagnostics.Path(path), ex); }
                 if (progress != null && (done % 25 == 0 || done == paths.Count)) progress(done, paths.Count);
@@ -548,6 +549,7 @@ namespace FlareAI.Core.Actions
                     if (f == null) continue;
                     f.DocumentPath = owners[from + h.Index];
                     f.Block = null;
+                    if (f.Place != null) f.Place.Detach();
                     findings.Add(f);
                 }
             }
@@ -812,6 +814,7 @@ namespace FlareAI.Core.Actions
                 var anchor = FindingLocator.ForSpan(run, at, f.Excerpt.Length, f.Replacement, TextRuns.BlockOf(run));
                 f.Before = anchor.Before;
                 f.Block = anchor.Block;
+                f.Place = anchor.Place;
                 PreferOwnLayer(f, unit.Allowed);
                 if (!Duplicates(f, lint ?? new List<StyleFinding>())) kept.Add(f);
                 else Diagnostics.Log("AI finding dropped: it repeats a lint row");   // no document text: diag.log goes with reports
@@ -1012,7 +1015,7 @@ namespace FlareAI.Core.Actions
             var refinedFinding = new StyleFinding
             {
                 Source = "ai", Layer = "ai", Rule = f.Rule, RuleId = f.RuleId, RuleLayer = f.RuleLayer, RuleSection = f.RuleSection, Link = f.Link,
-                Severity = f.Severity, Excerpt = f.Excerpt, Before = f.Before, Block = f.Block, DocumentPath = f.DocumentPath, RunId = f.RunId,
+                Severity = f.Severity, Excerpt = f.Excerpt, Before = f.Before, Block = f.Block, Place = f.Place, DocumentPath = f.DocumentPath, RunId = f.RunId,
                 Replacement = replacement, Suggestion = string.IsNullOrEmpty(why) ? f.Suggestion : why, Section = f.Section, Order = f.Order
             };
             // The new reason may be about a different rule than the one the card still shows.
@@ -1335,6 +1338,14 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The block that currently holds the finding's text (blocks are replaced by edits), or null.</summary>
+        public XmlNode LocateElement(IDocumentAdapter doc, StyleFinding f)
+        {
+            // The issue's own list item, paragraph or cell, which a rewrite of that issue changes; null when it is gone.
+            XmlText run; int start;
+            if (f.ImageSrc == null && FindingLocator.TryLocate(doc.Document, f, out run, out start)) return IssuePlace.ElementOf(run);
+            return LocateBlock(doc, f);
+        }
+
         public XmlNode LocateBlock(IDocumentAdapter doc, StyleFinding f)
         {
             return FindingLocator.LocateBlock(doc.Document, f);
@@ -1615,9 +1626,9 @@ namespace FlareAI.Core.Actions
         public string Apply(IDocumentAdapter doc, RewriteProposal proposal, string operationName)
         {
             if (proposal == null || !proposal.Validation.IsValid)
-                throw new InvalidOperationException("Cannot apply: the suggestion failed validation.");
+                throw new ChangeNotMadeException("Cannot apply: the suggestion failed validation.");
             TextViews.RequireWritable(doc);
-            if (proposal.ApplyBlocked != null) throw new InvalidOperationException(proposal.ApplyBlocked);
+            if (proposal.ApplyBlocked != null) throw new ChangeNotMadeException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;
             if (plan != null)
@@ -1628,17 +1639,17 @@ namespace FlareAI.Core.Actions
                 if (locatable)
                 {
                     var n = ApplyFixes(doc, plan, operationName);
-                    if (n < plan.Count) Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
-                    return n == plan.Count
-                        ? "Applied as " + Plural.Of(n, "word-level tracked change") + "."
-                        : "Applied " + n + " of " + plan.Count + " word-level changes — review them, or Ctrl+Z to undo all.";
+                    if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+                    Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
+                    if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
+                    return "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
                 }
                 Diagnostics.Log(operationName + ": word plan not locatable, falling back to block replacement");
             }
             if (TrackedChanges.HasPending(proposal.OriginalBlocks))
-                throw new InvalidOperationException("The paragraph has pending tracked changes and this edit cannot be applied word by word. Accept or reject them (Review tab) first.");
+                throw new ChangeNotMadeException("The paragraph has pending tracked changes and this edit cannot be applied word by word. Accept or reject them (Review tab) first.");
             var refusal = NodeWrites.Refusal(proposal.OriginalBlocks, proposal.ProposedBlocks);
-            if (refusal != null) throw new InvalidOperationException(refusal);   // never the Redo crash path (variables)
+            if (refusal != null) throw new ChangeNotMadeException(refusal);   // never the Redo crash path (variables)
             WriteTracked(doc.SourcePath, () => doc.ReplaceBlocks(operationName, proposal.OriginalBlocks, proposal.ProposedBlocks));
             Diagnostics.Log("Applied " + operationName + ": " + proposal.OriginalBlocks.Count + " → " + proposal.ProposedBlocks.Count + " blocks");
             return "Applied as a paragraph-level tracked change (the edit restructures the text).";

@@ -499,7 +499,7 @@ namespace FlareAI.Flare
         }
 
         /// <summary>
-        /// Filters and columns whose text is cut off in the pane and our dialogs, as "name: text". A check that needs no
+        /// Filters, columns and dialog instructions whose text is cut off in the pane and our dialogs, as "name: text". A check that needs no
         /// screenshot and holds at every display scaling. The first column of a list (the rule, the issue) may end in "…".
         /// </summary>
         private static List<string> Clipped(Control pane)
@@ -514,6 +514,10 @@ namespace FlareAI.Flare
                     for (var i = 1; i < list.Columns.Count; i++)
                         if (UI.Fit.ColumnWidth(list, i) - UI.PaneRows.S(6, list.DeviceDpi / 96f) > list.Columns[i].Width) cut.Add((list.AccessibleName ?? "list") + " column: " + list.Columns[i].Text);
             }
+            foreach (var root in roots)
+                cut.AddRange(All(root).OfType<Label>().Where(l => l.Visible && l.AccessibleName == "Instructions" &&
+                    TextRenderer.MeasureText(l.Text, l.Font, new System.Drawing.Size(l.Width - l.Padding.Horizontal, 0), TextFormatFlags.WordBreak).Height > l.Height - l.Padding.Vertical)
+                    .Select(l => l.AccessibleName + ": " + l.Text));
             return cut;
         }
 

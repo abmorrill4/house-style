@@ -47,7 +47,7 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal("answer", first.Kind);
                 Assert.False(first.IsChange);
                 Assert.Equal(before, fx.Doc.Xml);
-                Assert.Throws<System.InvalidOperationException>(() => fx.Runner.ApplyTurn(fx.Doc, conv, first, "House Style: Ask AI"));
+                Assert.ThrowsAny<System.InvalidOperationException>(() => fx.Runner.ApplyTurn(fx.Doc, conv, first, "House Style: Ask AI"));
 
                 var second = fx.Runner.Converse(fx.Doc, conv, "Does it say it twice?");
                 Assert.Equal(2, conv.Turns.Count);
@@ -105,7 +105,7 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Contains("beta", fx.Doc.Xml);
                 // Reply two's tracked changes are still pending: real Flare garbles word-level changes placed over them, so it is refused.
                 var before = fx.Doc.Xml;
-                var refused = Assert.Throws<System.InvalidOperationException>(() => fx.Runner.ApplyTurn(fx.Doc, conv, one, "House Style: Ask AI"));
+                var refused = Assert.ThrowsAny<System.InvalidOperationException>(() => fx.Runner.ApplyTurn(fx.Doc, conv, one, "House Style: Ask AI"));
                 Assert.Contains("tracked changes", refused.Message);
                 Assert.Equal(before, fx.Doc.Xml);
                 fx.Doc.AcceptAll();                                       // the writer accepts them in the Review tab
@@ -130,7 +130,7 @@ namespace FlareAI.Integration.Tests.Review
                 var para = FirstParagraph(fx);
                 var conv = new Conversation(new List<XmlNode> { para });
                 para.ParentNode.RemoveChild(para);
-                var ex = Assert.Throws<System.InvalidOperationException>(() => fx.Runner.Converse(fx.Doc, conv, "Hello?"));
+                var ex = Assert.ThrowsAny<System.InvalidOperationException>(() => fx.Runner.Converse(fx.Doc, conv, "Hello?"));
                 Assert.Contains("no longer in the topic", ex.Message);
                 Assert.Empty(ai.Requests);
             }

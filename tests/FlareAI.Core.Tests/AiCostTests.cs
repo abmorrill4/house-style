@@ -557,7 +557,7 @@ namespace FlareAI.Core.Tests
             var proposal = runner.Rewrite(doc, new List<System.Xml.XmlNode> { p }, "Split this into two paragraphs", false);
             Assert.NotNull(proposal.ApplyBlocked);
             Assert.Contains("Each transfer shows its date", proposal.ApplyBlocked);
-            Assert.Throws<InvalidOperationException>(() => runner.Apply(doc, proposal, "x"));
+            Assert.ThrowsAny<InvalidOperationException>(() => runner.Apply(doc, proposal, "x"));
             Assert.Contains("Each transfer shows", p.InnerText);                 // nothing was lost
         }
 

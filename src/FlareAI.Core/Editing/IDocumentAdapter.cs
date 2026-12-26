@@ -31,7 +31,7 @@ namespace FlareAI.Core.Editing
         public static void RequireWritable(IDocumentAdapter doc)
         {
             var view = doc.TextView;
-            if (view != TextView.None) throw new System.InvalidOperationException(Refusal(view));
+            if (view != TextView.None) throw new ChangeNotMadeException(Refusal(view));
         }
     }
 

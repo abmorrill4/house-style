@@ -206,10 +206,23 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   undo **and redo** cleanly. It leaves `<SelectionMarker/>` (and Start/End) elements in the DOM — remove them
   untracked after each edit or they are saved into the topic and misplace the next replacement.
 - `Select(string)` selects the first match; checking `Selection.GetXmlNodeList()` contains the intended text node
-  only pins the node, not the offset. Widen the span until it is unique in its text node (`TextRuns.UniqueSpan`)
-  and re-type the extra characters, or "you" will hit the "you" inside "your". Every edit splits text nodes: re-locate (text + context) before each edit, right-most first.
+  only pins the node, not the offset. Search on until the wanted match inside the node (`TextSearch.Occurrence` counts the
+  earlier ones), or "you" will hit the "you" inside "your". Every edit splits text nodes: re-locate before each edit, right-most
+  first. An issue's place is its element and the offset in that element's text as it was when found (`IssuePlace`, which leaves out
+  changes tracked since), because identical list items and sentences have the same text and context.
 - One `StartOperation/EndOperation` around many edits = one Ctrl+Z. Flare assigns one Add/Remove change id
   pair per operation.
+
+## Selecting an element, then searching (#550, verified Flare 22, tested live 2026-12-25)
+- `Select(XmlNode)` on a `p` (also in a table cell or drop-down body) or an `li` (also nested) selects the element's whole text,
+  replacing any selection. `GetCursorPosition()` then returns the element's start.
+- A following `Select(string)` searches from the end of that selection, so it passes over every match inside the element and lands on
+  the next one further down. It doesn't wrap, and leaves the selection as it was when there is none. `SelectText` therefore
+  collapses the selection (`SetSelectionLength(0)`) before it searches, and searches again from the top of the topic if that
+  misses (`TextSearch`).
+- `tests/e2e/tests/ai-rewrite-selected-text.ps1` covers a paragraph, a numbered step, a nested step and a table cell.
+  `twin-change.ps1` covers identical steps, paragraphs and sentences, and `ai-twin-rewrite.ps1` a rewrite of the second of two
+  identical steps.
 
 ## Inserting new blocks (verified Flare 22, tested live 2026-11-05, tests/e2e/tests/insert-spike.ps1)
 - `IDocument.InsertDocumentNode(body, node, index, true)` for new `p` and `ul` blocks, inside one `StartOperation`/`EndOperation`,

@@ -1064,7 +1064,8 @@ namespace FlareAI.Core.Actions
                 return AcceptOutcome.WentTo;
             }
             if (!ConfirmSnippet(f)) return AcceptOutcome.Declined;
-            if (Apply(new List<StyleFinding> { f }, "House Style: " + f.Rule) > 0)
+            var written = ApplyBatch(new List<StyleFinding> { f }, "House Style: " + f.Rule, null);
+            if (written.FixesApplied > 0)
             {
                 RecordFeedback(f, _doc.SourcePath, "accepted", null);
                 Next();
@@ -1076,6 +1077,9 @@ namespace FlareAI.Core.Actions
                 Next();
                 return AcceptOutcome.None;
             }
+            // A topic's issue that is still there but wasn't written: Flare's search didn't reach it. After an error, and for a
+            // snippet, the batch's status already gives the reason.
+            if (!f.IsStale && f.DocumentPath == null && written.Failed.Count == 0)Status = "Flare couldn't select that text, so nothing was changed. Make this change in the topic yourself.";
             return AcceptOutcome.NotApplied;
         }
 
@@ -1774,10 +1778,17 @@ namespace FlareAI.Core.Actions
             related = null;
             if (f.DocumentPath != null) { Status = "Open the snippet and use Rewrite there."; return null; }
             if (_doc.TextView != TextView.None) { Status = TextViews.Refusal(_doc.TextView); return null; }
-            var block = _runner.LocateBlock(_doc, f);
+            var block = _runner.LocateElement(_doc, f);
             if (block == null) { Status = "That text is no longer in the topic. Click Lint Again."; return null; }
-            related = _findings.FindAll(x => !x.IsFixed && x.DocumentPath == null && _runner.LocateBlock(_doc, x) == block);
+            related = _findings.FindAll(x => !x.IsFixed && x.DocumentPath == null && Within(_runner.LocateElement(_doc, x), block));
             return block;
+        }
+
+        private static bool Within(XmlNode node, XmlNode block)
+        {
+            for (; node != null; node = node.ParentNode)
+                if (node == block) return true;
+            return false;
         }
 
         /// <summary>The rewrite was applied: the suggestions it resolved are done.</summary>
@@ -2071,7 +2082,7 @@ namespace FlareAI.Core.Actions
             return new StyleFinding
             {
                 Source = f.Source, Rule = f.Rule, Severity = f.Severity, Excerpt = f.Excerpt, Suggestion = f.Suggestion, Replacement = f.Replacement,
-                Before = f.Before, Block = f.Block, Layer = f.Layer, Link = f.Link, RuleId = f.RuleId, RuleLayer = f.RuleLayer, RuleSection = f.RuleSection, RuleText = f.RuleText, AlsoRules = f.AlsoRules,
+                Before = f.Before, Block = f.Block, Place = f.Place, Layer = f.Layer, Link = f.Link, RuleId = f.RuleId, RuleLayer = f.RuleLayer, RuleSection = f.RuleSection, RuleText = f.RuleText, AlsoRules = f.AlsoRules,
                 DocumentPath = f.DocumentPath, Variable = f.Variable, Section = f.Section, Order = f.Order
             };
         }
