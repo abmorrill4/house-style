@@ -7,7 +7,19 @@ const REPO = /^https:\/\/github\.com\/abmorrill4\/house-style\/(?:blob|tree|edit
 const DEAD = /^https?:\/\/abmorrill4\.github\.io\//;
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-const unescape = (s) => s.replace(/&#x26;|&#38;|&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
+const ENTITIES = { '&amp;': '&', '&#38;': '&', '&#x26;': '&', '&#39;': "'", '&#x27;': "'", '&quot;': '"' };
+/** One pass, so that "&amp;quot;" stays "&quot;". */
+const unescape = (s) => s.replace(/&(?:amp|quot|#38|#x26|#39|#x27);/g, (e) => ENTITIES[e]);
+
+/** Scripts and styles hold text that only looks like links. Repeated until none is left. */
+function withoutCode(html) {
+  let previous;
+  do {
+    previous = html;
+    html = html.replace(/<(script|style)\b[\s\S]*?<\/\1[^>]*>/gi, '');
+  } while (html !== previous);
+  return html;
+}
 
 /** dist is the built docs (served at /docs/), site the rest of gethousestyle.com. */
 export function checkLinks({ dist, site, root }) {
@@ -32,8 +44,7 @@ export function checkLinks({ dist, site, root }) {
   for (const file of html) {
     const rel = path.relative(dist, file).replace(/\\/g, '/');
     const url = new URL(`/docs/${rel.replace(/index\.html$/, '')}`, ORIGIN);
-    // Scripts and styles hold text that only looks like links.
-    const body = fs.readFileSync(file, 'utf8').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+    const body = withoutCode(fs.readFileSync(file, 'utf8'));
     for (const m of body.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
       const link = unescape(m[1]);
       if (/^(mailto:|data:|tel:)/i.test(link)) continue;
