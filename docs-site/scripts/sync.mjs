@@ -13,7 +13,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { newestTag } from './lib/releases.mjs';
-import { fillPage, finishedSection, hiddenTexts, recentReleases, releasedSection, stale, unreleased } from './lib/roadmap.mjs';
+import { fillPage, finishedSection, hiddenTexts, recentReleases, releasedSection, planned, stale, unreleased } from './lib/roadmap.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '..');
@@ -344,7 +344,23 @@ async function buildReleaseNotes() {
 // ---------------------------------------------------------------------------------------------------------------------
 // Roadmap
 // ---------------------------------------------------------------------------------------------------------------------
-function buildRoadmap(versions) {
+async function closedIssues(numbers) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'house-style-docs' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const closed = new Set();
+  for (const n of numbers) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/issues/${n}`, { headers });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      if ((await res.json()).state === 'closed') closed.add(n);
+    } catch (err) {
+      console.warn(`roadmap: can't tell whether issue #${n} is closed: ${err.message}`);
+    }
+  }
+  return closed;
+}
+
+async function buildRoadmap(versions) {
   const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8' }).split('\n').filter(Boolean);
   const isNote = (f) => f.endsWith('.md') && f !== 'changes/README.md';
   const noteText = (f) => read(path.join(ROOT, f));
@@ -358,11 +374,11 @@ function buildRoadmap(versions) {
   const recent = recentReleases(releases, hiddenTexts(all.map(noteText)));
   const template = read(path.join(SITE, 'roadmap.md'));
 
-  const { errors, warnings } = stale(template, recent, finished);
-  for (const [level, list] of [['warning', warnings], ['error', errors]]) {
-    for (const m of list) console.log(process.env.GITHUB_ACTIONS ? `::${level} file=docs-site/roadmap.md,title=Stale roadmap::${m}` : `roadmap ${level}: ${m}`);
-  }
-  if (errors.length) throw new Error('docs-site/roadmap.md lists released work under Now or Next. Remove those lines.');
+  const issues = planned(template).flatMap((p) => p.keys.filter((k) => k.type === 'issue').map((k) => k.id));
+  const names = new Set(all.map((f) => path.basename(f, '.md')));
+  const errors = stale(template, recent, names, await closedIssues(issues));
+  for (const m of errors) console.log(process.env.GITHUB_ACTIONS ? `::error file=docs-site/roadmap.md,title=Stale roadmap::${m}` : `roadmap error: ${m}`);
+  if (errors.length) throw new Error('docs-site/roadmap.md lists finished work under Now or Next. Remove those lines.');
 
   write(
     path.join(DOCS, 'roadmap.md'),
@@ -504,5 +520,5 @@ function buildDev() {
 
 copyAssets();
 buildRules();
-buildRoadmap(await buildReleaseNotes());
+await buildRoadmap(await buildReleaseNotes());
 buildDev();

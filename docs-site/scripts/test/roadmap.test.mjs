@@ -24,13 +24,15 @@ test('a hidden note and a security bullet are left out of both sections', () => 
   assert.deepEqual(recent.map((r) => r.version), ['0.9.0']);
 });
 
-test('finished changes are grouped, and a note can choose its group', () => {
+test('finished lists only new features, grouped, and a note can choose its group', () => {
   const items = unreleased([
-    '- Use your own API key from OpenAI.',
-    '- New Style Guide creates a style guide.',
-    '- Linting, with or without AI, skips quotes.',
-    '- Paragraph markers come back.',
-    '- Something else.\n<!-- roadmap: AI -->',
+    'Kind: New\n- Use your own API key from OpenAI.',
+    'Kind: New\n- New Style Guide creates a style guide.',
+    'Kind: New\n- Lint Folders lints folders.',
+    'Kind: New\n- Paragraph markers come back.',
+    'Kind: New\n- Something else.\n<!-- roadmap: AI -->',
+    'Kind: Fixed\n- A fix.',
+    '- An improvement.',
   ]);
   assert.deepEqual(items.map((i) => i.group), ['AI', 'Team style guide', 'Lint', 'Flare', 'AI']);
   assert.equal(groupOf('Disable Rule offers more rules.'), 'Lint');
@@ -38,22 +40,24 @@ test('finished changes are grouped, and a note can choose its group', () => {
   assert.equal(finishedSection([]), '');
 });
 
-const page = '<!-- recently-released -->\n\n<!-- finished -->\n\n## Now\n\n- Create a style guide and share it with your team.\n\n## Next\n\n- Fix the pane. ([#5](https://github.com/x/y/issues/5))\n\n## Later\n\n- Old thing.\n';
+const page = '<!-- finished -->\n\n<!-- recently-released -->\n\n## Now\n\n- Import rules. <!-- note: rules-file-import -->\n\n## Next\n\n- Fix the pane. ([#5](https://github.com/x/y/issues/5)) <!-- issue: 5 -->\n- No key here.\n\n## Later\n\n- Old thing.\n';
 
-test('a Now or Next item with the words of a released change fails', () => {
-  const { errors, warnings } = stale(page, recentReleases([release('1.0.0', '- Fix the pane.\n- Old thing.')]));
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /^Next: "Fix the pane\." is in version 1\.0\.0/);
-  assert.deepEqual(warnings, []);
+test('a line with the words of a released change fails', () => {
+  const errors = stale(page, recentReleases([release('1.0.0', '- No key here.\n- Old thing.')]));
+  assert.deepEqual(errors, ['Next: "No key here." is in version 1.0.0.']);
 });
 
-test('a near match only warns', () => {
-  const { errors, warnings } = stale(page, [], unreleased(['- You can create your style guide and share it with a team.']));
-  assert.deepEqual(errors, []);
-  assert.equal(warnings.length, 1);
+test('a line fails when its note exists or its issue is closed, whatever the words', () => {
+  assert.deepEqual(stale(page, []), []);
+  assert.deepEqual(stale(page, [], new Set(['rules-file-import']), new Set(['5'])), [
+    'Now: "Import rules." is in changes/rules-file-import.md.',
+    'Next: "Fix the pane." is issue #5, which is closed.',
+  ]);
 });
 
 test('the page needs both marks', () => {
-  assert.match(fillPage(page, 'R', 'F'), /^R\n\nF\n/);
+  const out = fillPage(page, 'R', 'F');
+  assert.match(out, /^F\n\nR\n/);
+  assert.doesNotMatch(out, /<!--/);
   assert.throws(() => fillPage('no marks', '', ''), /recently-released/);
 });

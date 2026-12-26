@@ -63,9 +63,9 @@ export function unreleased(notes) {
     if (HIDE.test(note)) return [];
     const pick = PICK.exec(note)?.[1];
     return bullets(note)
-      .filter((b) => shown(b, new Set()))
+      .filter((b) => b.kind === 'New' && shown(b, new Set()))
       .map((b) => ({ ...b, group: GROUPS.find((g) => g.toLowerCase() === pick?.toLowerCase()) ?? groupOf(b.text) }));
-  }).sort(order);
+  });
 }
 
 const safe = (s) => s.replace(/<(?!https?:\/\/)/g, '&lt;');
@@ -79,6 +79,7 @@ export function releasedSection(recent) {
     if (r.date) out.push(`*${date(r.date)}*`, '');
     out.push(...r.notable.map((b) => `- ${safe(b.text)}`), '');
   }
+  out.push('[See the release notes for every change.](/docs/release-notes/)', '');
   return out.join('\n').trim();
 }
 
@@ -99,37 +100,38 @@ export function fillPage(template, released, finished) {
   return template
     .replace('<!-- recently-released -->', () => released)
     .replace('<!-- finished -->', () => finished)
+    .replace(KEY, '')
     .replace(/\n{3,}/g, '\n\n');
 }
 
-/** The bullets under "## Now" and "## Next". */
-export function planned(template) {
-  return [...template.replace(/\r\n/g, '\n').matchAll(/^## (Now|Next)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].flatMap((m) =>
-    bullets(m[2]).map((b) => ({ section: m[1], text: b.text.replace(/\s*\(\[#\d+\]\([^)]*\)\)/g, '') })));
-}
-
-const SMALL = new Set('a an and are be can for from have has how in is it its of on one or so that the their them this to when with you your yourself'.split(' '));
-const words = (s) => new Set(clean(s).split(' ').filter((w) => !SMALL.has(w)));
+const KEY = /[ \t]*<!--\s*(note|issue):\s*([\w.-]+)\s*-->/g;
 
 /**
- * Now and Next items that are already done. The same words as a released bullet is an error. Most of the same words as a
- * released or finished bullet is only a warning, because it can't tell for certain.
+ * The bullets under "## Now" and "## Next". A line may end with a hidden key, <!-- note: name --> for changes/name.md or
+ * <!-- issue: 12 -->, that says which work it stands for.
  */
-export function stale(template, recent, finished = []) {
-  const released = recent.flatMap((r) => r.all.map((b) => ({ text: b.text, where: `version ${r.version}` })));
-  const done = [...released, ...finished.map((b) => ({ text: b.text, where: 'Finished, not yet released' }))];
-  const errors = [];
-  const warnings = [];
-  for (const p of planned(template)) {
+export function planned(template) {
+  return [...template.replace(/\r\n/g, '\n').matchAll(/^## (Now|Next)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].flatMap((m) =>
+    bullets(m[2]).map((b) => ({
+      section: m[1],
+      text: b.text.replace(KEY, '').replace(/\s*\(\[#\d+\]\([^)]*\)\)/g, '').trim(),
+      keys: [...b.text.matchAll(KEY)].map((k) => ({ type: k[1], id: k[2].replace(/\.md$/, '') })),
+    })));
+}
+
+/**
+ * Why Now and Next lines are done. A line is done when a release has the same words, when the changes/ note it names
+ * exists, or when the issue it names is closed. notes: names in changes/ without ".md". closed: issue numbers as text.
+ */
+export function stale(template, recent, notes = new Set(), closed = new Set()) {
+  const released = recent.flatMap((r) => r.all.map((b) => ({ text: b.text, version: r.version })));
+  return planned(template).flatMap((p) => {
     const same = released.find((d) => clean(d.text) === clean(p.text));
-    if (same) { errors.push(`${p.section}: "${p.text}" is in ${same.where}.`); continue; }
-    const mine = words(p.text);
-    const like = done.find((d) => {
-      const theirs = words(d.text);
-      const both = [...mine].filter((w) => theirs.has(w)).length;
-      return both >= 3 && both / mine.size >= 0.6;
-    });
-    if (like) warnings.push(`${p.section}: "${p.text}" may be done. ${like.where} has "${like.text}"`);
-  }
-  return { errors, warnings };
+    const why = [
+      ...(same ? [`is in version ${same.version}`] : []),
+      ...p.keys.filter((k) => k.type === 'note' && notes.has(k.id)).map((k) => `is in changes/${k.id}.md`),
+      ...p.keys.filter((k) => k.type === 'issue' && closed.has(k.id)).map((k) => `is issue #${k.id}, which is closed`),
+    ];
+    return why.map((w) => `${p.section}: "${p.text}" ${w}.`);
+  });
 }
