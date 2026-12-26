@@ -15,7 +15,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
 | 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
 | 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. If a clip was retaken, then make the videos it replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
 | 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run

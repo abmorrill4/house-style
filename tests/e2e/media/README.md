@@ -21,9 +21,9 @@ Do this whenever a change alters what the docs show. The pull request check fail
    record again. The corrected take uploads as a new video.
 5. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
    request.
-6. After your pull request merges, run `python narrate/narrate.py retire <this repo's folder>` from the
-   `house-style-video` repo. It makes each replaced video Private. A video that `main` still links is left alone, so
-   the live site keeps playing it until then.
+6. After your pull request merges, run `python narrate/narrate.py retire "<full path of this repo>"` from Git Bash
+   in the `house-style-video` repo. It makes each replaced video Private. A video that `main` still links is left
+   alone, so the live site keeps playing it until then. Do this after "Retake one thing" too.
 
 Options
 - `-Only install-first-lint,ribbon` does only those, if they are stale. A screenshot that continues from another
