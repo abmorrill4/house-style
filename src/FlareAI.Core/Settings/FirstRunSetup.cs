@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using FlareAI.Core.Llm;
 
 namespace FlareAI.Core.Settings
@@ -241,7 +242,7 @@ namespace FlareAI.Core.Settings
                 var label = AiChoices.Label(ai) + (def == null ? "" : " (" + def.Name + ")");
                 aiLine = "AI: " + label + (hasKey || (def != null && def.KeyOptional) ? "." : ". No key yet: add it in Settings when you have one.");
             }
-            var guide = (s.StyleLayers ?? "").Trim().Length == 0 ? "Rules: Google's guide plus your own changes." : "Rules: your team's guide in " + s.StyleLayers.Trim().Replace("\r", "").Replace("\n", ", ") + ".";
+            var guide = (s.StyleLayers ?? "").Trim().Length == 0 ? "Rules: Google's guide plus your own changes." : "Rules: your team's guide " + string.Join(", ", s.StyleLayers.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => Style.GuideSettings.DisplayName(l.Trim())).ToArray()) + ".";
             var summary = Roles.Summary(s.Role ?? UserRole.Writer) + "\n" + aiLine + "\n" + guide;
             if (!HasTeamGuide(s.StyleLayers)) return summary;
             var feedback = (s.FeedbackFolder ?? "").Trim();

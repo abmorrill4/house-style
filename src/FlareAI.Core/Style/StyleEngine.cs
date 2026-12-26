@@ -176,6 +176,35 @@ namespace FlareAI.Core.Style
         /// <summary>The notice for a team guide with no rules House Style can read; " The folder is {folder}." follows it.</summary>
         public const string EmptyNotice = "Your team's style guide has no rules yet, so House Style linted with Google's guide.";
 
+        /// <summary><see cref="EmptyNotice"/> for a guide that also turns Google's rules off.</summary>
+        public const string EmptyNoGoogleNotice = "Your team's style guide has no rules yet and Google's rules are disabled in it, so House Style linted without Google's rules.";
+
+        /// <summary>By path when the plugin said where the writer's own guide is (a shared guide could carry its marker).</summary>
+        private bool IsOwnGuide(string g)
+        {
+            if (_bundled != null && SamePath(g, _bundled)) return false;
+            return string.IsNullOrEmpty(PersonalGuide) ? GuideSeed.IsPersonal(g) : SamePath(g, PersonalGuide);
+        }
+
+        /// <summary>
+        /// Whether Google's rules apply, and the configured team guide that says they don't. A team guide decides for its
+        /// team; the writer's own guide decides only when no team guide is configured.
+        /// </summary>
+        private KeyValuePair<string, bool> GoogleChoice(List<string> guides, Dictionary<string, string> originals)
+        {
+            var team = (_roots() ?? new string[0]).Any(g => !string.IsNullOrEmpty(g) && !(_bundled != null && SamePath(g, _bundled)) && !IsOwnGuide(g));
+            var choice = new KeyValuePair<string, bool>(null, true);
+            foreach (var g in guides)
+            {
+                if (_bundled != null && SamePath(g, _bundled)) continue;
+                if (IsOwnGuide(g) == team) continue;
+                var says = GuideSettings.Read(g).UseGoogle;
+                string original;
+                if (says.HasValue) choice = new KeyValuePair<string, bool>(originals.TryGetValue(g, out original) ? original : g, says.Value);
+            }
+            return choice;
+        }
+
         /// <summary>
         /// The writer's own guide (%APPDATA%\FlareAI\StyleGuide, set by the plugin): never reported as an empty team guide.
         /// Decided by path, not by the marker file inside the folder, because a shared guide could carry the marker.
@@ -216,6 +245,8 @@ namespace FlareAI.Core.Style
             if (unreadable.Count > 0) parts.Add(UnreadableNotice + " " + string.Join(" ", unreadable.ToArray()));
             var notice = parts.Count == 0 ? null : string.Join(" ", parts.ToArray());
             var key = (root ?? "") + "|" + string.Join("|", guides.ToArray()) + "|" + notice;
+            var choice = GoogleChoice(guides, originals);
+            var useGoogle = choice.Value;
             // Any change to a guide or project file (a rule turned off, a row added) changes the stamp: the next use reloads.
             var defaults = Defaults(guides);
             var stamp = Stamp(guides.Concat(new[] { GoogleRoot(guides), defaults, root }).Where(p => p != null));
@@ -224,24 +255,51 @@ namespace FlareAI.Core.Style
                 KeyValuePair<string, Composition> c;
                 if (_cache.TryGetValue(key, out c) && c.Key == stamp) return c.Value;
             }
-            var layers = new List<GuideLayer> { GuideLayer.Load(GoogleRoot(guides), "google", "Google"), StructureCheck.Layer() };
-            if (defaults != null) layers.Add(GuideLayer.LoadOverrides(defaults, DefaultsLayer));
-            for (var i = 0; i < guides.Count; i++) layers.Add(LoadTeam(guides[i], NameOfCopy(guides[i], originals), Shadowed(guides[i], guides.Skip(i + 1))));
-            if (root != null) layers.Add(GuideLayer.Load(root, "project"));
+            var layers = new List<GuideLayer>();
+            if (useGoogle)
+            {
+                var google = GuideLayer.Load(GoogleRoot(guides), "google", "Google");
+                google.IsGoogle = true;
+                layers.Add(google);
+            }
+            layers.Add(StructureCheck.Layer());
+            if (useGoogle && defaults != null) layers.Add(GuideLayer.LoadOverrides(defaults, DefaultsLayer));
+            // Google, the team's guide, this project's rules, then the writer's own changes.
+            var own = new List<GuideLayer>();
+            for (var i = 0; i < guides.Count; i++)
+            {
+                var g = guides[i];
+                var bundled = _bundled != null && SamePath(g, _bundled);
+                // The writer's edited topics stand in for the bundled topics of the same name, never for a team's topics.
+                var layer = LoadTeam(g, NameOfCopy(g, originals), bundled ? Shadowed(g, guides.Skip(i + 1)) : null);
+                if (IsOwnGuide(g)) { layer.DisplayName = GuideSettings.PersonalName; own.Add(layer); continue; }
+                string original;
+                if (!bundled) layer.DisplayName = GuideSettings.DisplayName(g, originals.TryGetValue(g, out original) ? original : null);
+                layers.Add(layer);
+            }
+            if (root != null)
+            {
+                var docs = GuideLayer.Load(root, "project");
+                docs.IsProject = true;
+                layers.Add(docs);
+            }
+            layers.AddRange(own);
             // The count comes from the layers just loaded: no extra read, and no folder check on the lint path.
             foreach (var g in read)
             {
                 var layer = layers.FirstOrDefault(x => !x.OverridesOnly && x.Path != null && x.Name != "google" && SamePath(x.Path, g));
                 if (layer == null) continue;
-                states.Add(new GuideInUseInfo { Name = GuideInUse.NameOf(g), Folder = g, Rules = layer.Items.Count, State = IsEmpty(g, layers) ? GuideState.Empty : GuideState.InUse });
+                states.Add(new GuideInUseInfo { Name = layer.DisplayName ?? GuideInUse.NameOf(g), Folder = g, Rules = layer.Items.Count, State = IsEmpty(g, layers) ? GuideState.Empty : GuideState.InUse });
             }
             foreach (var s in states.Where(x => x.State == GuideState.Offline))
             {
                 var copyPath = originals.Where(kv => SamePath(kv.Value, s.Folder)).Select(kv => kv.Key).FirstOrDefault();
                 var layer = copyPath == null ? null : layers.FirstOrDefault(x => !x.OverridesOnly && x.Path != null && SamePath(x.Path, copyPath));
-                if (layer != null) s.Rules = layer.Items.Count;
+                if (layer != null) { s.Rules = layer.Items.Count; s.Name = layer.DisplayName ?? s.Name; }
             }
-            var comp = new Composition(layers, notice != null ? (Func<string, bool>)null : k => { lock (_gate) return _logged.Add(k); }) { ProjectRoot = root, Notice = notice ?? EmptyGuideNotice(guides, layers), TeamGuides = states };
+            if (!useGoogle)
+                foreach (var s in states.Where(x => choice.Key != null && SamePath(x.Folder, choice.Key))) s.GoogleOff = true;
+            var comp = new Composition(layers, notice != null ? (Func<string, bool>)null : k => { lock (_gate) return _logged.Add(k); }) { ProjectRoot = root, Notice = notice ?? EmptyGuideNotice(guides, layers, useGoogle), TeamGuides = states, GoogleOff = !useGoogle };
             if (!string.IsNullOrEmpty(_bundled) && Directory.Exists(Path.Combine(_bundled, @"Content\Resources\StyleGuide\Company")))
                 comp.MarkStarterRows(GuideLayer.Load(_bundled, "company", "Company").Rules);
             lock (_gate) _cache[key] = new KeyValuePair<string, Composition>(stamp, comp);
@@ -268,7 +326,7 @@ namespace FlareAI.Core.Style
         /// <see cref="EmptyNotice"/> and the folder, for a configured team guide (not the bundled guide, not the writer's own)
         /// that loaded with no rules: no rule bullets, lint rows, override rows, glossary terms or variables. Else null.
         /// </summary>
-        private string EmptyGuideNotice(List<string> guides, List<GuideLayer> layers)
+        private string EmptyGuideNotice(List<string> guides, List<GuideLayer> layers, bool useGoogle)
         {
             foreach (var g in guides)
             {
@@ -276,7 +334,7 @@ namespace FlareAI.Core.Style
                 if (!string.IsNullOrEmpty(PersonalGuide) && SamePath(g, PersonalGuide)) continue;
                 if (GuideCopy.IsCopy(g)) continue;   // a copy never stands for an empty guide: the unreachable notice says it
                 if (!IsEmpty(g, layers)) continue;
-                return EmptyNotice + " The folder is " + g + ".";
+                return (useGoogle ? EmptyNotice : EmptyNoGoogleNotice) + " The folder is " + g + ".";
             }
             return null;
         }
@@ -295,13 +353,21 @@ namespace FlareAI.Core.Style
 
         /// <summary>
         /// Where a rule comes from, in the writer's words, for the composition a lint used: <see cref="StarterRules"/> for a
-        /// company rule written in the bundled guide's Company folder, else <see cref="Actions.ReviewSession.SourceName"/> of
-        /// the layer (Google, Our rules, This project, AI). An id that doesn't resolve (generated rules, AI judgment) gets the
+        /// company rule written in the bundled guide's Company folder, a guide's own name (or "My style guide") for its rules,
+        /// else <see cref="Actions.ReviewSession.SourceName"/> of the layer (Google, This project, AI). An id that doesn't resolve (generated rules, AI judgment) gets the
         /// layer's name. Never throws: a label never fails a lint.
         /// </summary>
         public string SourceName(Composition comp, string layer, string ruleId)
         {
             var plain = Actions.ReviewSession.SourceName(layer);
+            if (comp != null)
+            {
+                // The writer's own guide and a team guide can share a layer name: the rule's id says which one it is.
+                var named = comp.Layers.Where(l => !l.OverridesOnly && string.Equals(l.Name, layer, StringComparison.OrdinalIgnoreCase)).ToList();
+                var from = named.LastOrDefault(l => ruleId != null && l.Items.Any(r => string.Equals(r.Id, ruleId, StringComparison.OrdinalIgnoreCase)))
+                           ?? named.LastOrDefault(l => l.DisplayName != null && l.DisplayName != GuideSettings.PersonalName) ?? named.LastOrDefault();
+                if (from != null && from.DisplayName != null) return from.DisplayName;
+            }
             // Only the company layer: Google's rules also sit under the bundled guide when a team guide has no Google folder.
             if (comp == null || string.IsNullOrEmpty(ruleId) || string.IsNullOrEmpty(_bundled) || !string.Equals(layer, "company", StringComparison.OrdinalIgnoreCase)) return plain;
             try
@@ -406,6 +472,14 @@ namespace FlareAI.Core.Style
                         n += fi.Length + f.Length;
                         latest = Math.Max(latest, fi.LastWriteTimeUtc.Ticks);
                     }
+                }
+                // The guide's own settings and name.
+                foreach (var file in new[] { GuideSettings.FileRelative, @"FlareAI\layer.txt" })
+                {
+                    var fi = new FileInfo(Path.Combine(r, file));
+                    if (!fi.Exists) continue;
+                    n += fi.Length + file.Length;
+                    latest = Math.Max(latest, fi.LastWriteTimeUtc.Ticks);
                 }
             }
             return n + ":" + latest;
@@ -602,7 +676,7 @@ namespace FlareAI.Core.Style
             KnownNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var g in Items) if (g.Id != null) KnownNames.Add(g.Id);
             foreach (var r in Rules) foreach (var n in new[] { r.Id, r.Name, r.LocalName }) if (n != null) KnownNames.Add(n);
-            OurProducts = new HashSet<string>(layers.Skip(1).SelectMany(l => l.ProductTags), StringComparer.OrdinalIgnoreCase);
+            OurProducts = new HashSet<string>(layers.Where((l, i) => i > 0 || !l.IsGoogle).SelectMany(l => l.ProductTags), StringComparer.OrdinalIgnoreCase);
 
             // Second pass: only a row that names a rule counts. Later layers win; a built-in check's legacy name is stored as its id.
             var written = 0;
@@ -627,6 +701,10 @@ namespace FlareAI.Core.Style
                 }
                 if (more > 0) Diagnostics.Log("and " + more + " more in " + guide);
             }
+            // An exception made for this project is narrower than the writer's change for every project, so it stands.
+            foreach (var l in layers.Where(x => x.IsProject))
+                foreach (var o in l.IniOverrides)
+                    if (OverrideIds.IsKnown(this, o.Key)) _overrides[StructureCheck.IdOf(OverrideIds.Canonical(o.Key))] = o.Value;
         }
 
         /// <summary>The guide's folder name (never its full path), else the layer's name.</summary>
@@ -641,6 +719,8 @@ namespace FlareAI.Core.Style
         public string Guide(Func<GuideRule, bool> include = null, bool packsOnly = false)
         {
             var parts = new List<string>();
+            // Without it the AI would take Google's style as given.
+            if (GoogleOff && !packsOnly) parts.Add("This team doesn't use the Google developer documentation style guide. Apply only the rules listed here.");
             for (var i = 0; i < Layers.Count; i++)
             {
                 var g = Layers[i].Guide(include, RoleNames).Trim();
@@ -667,6 +747,9 @@ namespace FlareAI.Core.Style
 
         /// <summary>The open Flare project when it is the last of <see cref="Layers"/> (its own rules and exceptions), else null.</summary>
         public string ProjectRoot { get; internal set; }
+
+        /// <summary>The guide in use turns Google's rules off.</summary>
+        public bool GoogleOff { get; internal set; }
 
         /// <summary>Why this composition isn't the configured guide (a team guide couldn't be read), or null. See <see cref="StyleEngine.Notice"/>.</summary>
         public string Notice { get; internal set; }
@@ -740,7 +823,8 @@ namespace FlareAI.Core.Style
         public List<LintHit> Lint(IList<LintLine> lines, bool all = false)
         {
             var rank = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            for (var i = 0; i < Layers.Count; i++) rank[Layers[i].Name] = i;
+            // By rule name, which is unique: the writer's own guide and a team guide can share a layer name.
+            for (var i = 0; i < Layers.Count; i++) foreach (var r in Layers[i].Rules) rank[r.Name] = i;
             var hits = new List<LintHit>();
             var order = new Dictionary<LintHit, int>();
             var active = Rules.Select((r, n) => new { r, n }).Where(x => ForOurProducts(x.r.Products))
@@ -797,7 +881,7 @@ namespace FlareAI.Core.Style
             var kept = new List<LintHit>();
             var byKey = new Dictionary<string, LintHit>();
             foreach (var h in hits.OrderBy(h => h.Index).ThenBy(h => h.Start).ThenBy(h => h.Length)
-                         .ThenBy(h => -(rank.ContainsKey(h.Layer) ? rank[h.Layer] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => IsStarter(h.RuleId)).ThenBy(h => h.Replacement == null)
+                         .ThenBy(h => -(rank.ContainsKey(h.Rule) ? rank[h.Rule] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => IsStarter(h.RuleId)).ThenBy(h => h.Replacement == null)
                          .ThenBy(h => Rank.ContainsKey(h.Severity) ? Rank[h.Severity] : 3)
                          .ThenBy(h => OwnerRank(h.RuleId)).ThenBy(h => order[h]))
             {
@@ -1172,7 +1256,9 @@ namespace FlareAI.Core.Style
             foreach (var l in Layers.Where(x => !x.OverridesOnly))   // the shipped defaults aren't the guide owner's to fix
                 foreach (var o in l.Overrides)
                 {
-                    if (!OverrideIds.IsKnown(this, o.Key))
+                    // Settings for Google's rules are simply unused while the guide turns them off.
+                    var googles = o.Key.StartsWith("google:", StringComparison.OrdinalIgnoreCase) || o.Key.StartsWith("Google.", StringComparison.OrdinalIgnoreCase);
+                    if (!OverrideIds.IsKnown(this, o.Key) && !(GoogleOff && googles))
                         report.Issues.Add(new GuideIssue { Level = "error", Layer = l.Name, File = "", Location = "override " + o.Key, Message = "No rule '" + o.Key + "': use a rule's reference from the guide, for example google:numbers/3." });
                 }
             // Rules without a permanent key: their ids would shift when rules are added or moved.

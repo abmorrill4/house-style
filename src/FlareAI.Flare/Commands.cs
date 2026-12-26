@@ -137,6 +137,25 @@ namespace FlareAI.Flare
             Id = "validate", Label = "Test Rules", KeyTip = "T", Icon = "validate", Group = GroupGuide,
             Tooltip = "Check that each rule catches its own examples."
         };
+        // The team's own guide: one split button on every role's ribbon.
+        public static readonly CommandInfo GuideSettings = new CommandInfo
+        {
+            Id = "guidesettings", Label = "Style Guide Settings", KeyTip = "Q", Icon = "rules", Group = GroupGuide,
+            Tooltip = "Change the name of your style guide, its owners, and whether Google's rules are used."
+        };
+        public static readonly CommandInfo NewGuide = new CommandInfo
+        {
+            Id = "newguide", Label = "New Style Guide", KeyTip = "1", Icon = "build", Group = GroupGuide,
+            Tooltip = "Start an empty style guide for your team."
+        };
+        public static readonly CommandInfo ShareGuide = new CommandInfo
+        {
+            Id = "shareguide", Label = "Share with My Team", KeyTip = "2", Icon = "assist", Group = GroupGuide,
+            Tooltip = "Copy your style guide to a folder your team can open."
+        };
+        /// <summary>The items of Style Guide Settings' menu.</summary>
+        public static readonly IList<CommandInfo> GuideMenu = new List<CommandInfo> { NewGuide, ShareGuide };
+
         // Not on the ribbon: Settings (Advanced tab) and the Help menu open these.
         public static readonly CommandInfo ExportLlm = new CommandInfo
         {
@@ -178,6 +197,7 @@ namespace FlareAI.Flare
             LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule,
             Rewrite, Ask, AiToggle, TopicMetadata, Introduction,
             RuleDecisions, ImportRules, TestRules,
+            GuideSettings, NewGuide, ShareGuide,
             Settings, Help,
             ExportLlm, Diagnostics, WhatsNew, Tour, ReportProblem, MyRequests
         };
@@ -200,13 +220,14 @@ namespace FlareAI.Flare
         /// <summary>The ribbon's split buttons and their menu items. The button runs its own command.</summary>
         public static readonly IDictionary<CommandInfo, IList<CommandInfo>> SplitMenus = new Dictionary<CommandInfo, IList<CommandInfo>>
         {
-            { LintTopic, LintMenu }, { LintProject, ProjectMenu }, { Rewrite, RewriteMenu }, { Help, HelpMenu }
+            { LintTopic, LintMenu }, { LintProject, ProjectMenu }, { Rewrite, RewriteMenu }, { Help, HelpMenu }, { GuideSettings, GuideMenu }
         };
 
         /// <summary>
         /// The ribbon for a role, in order; groups appear in the order of their first command. A writer gets Lint Topic,
         /// Lint Project, Rules, Rewrite, Ask AI, the AI On or AI Off toggle, Topic Metadata, Settings and Help, plus My Requests when a team guide is set;
-        /// an owner also gets the Style Guide group (whose Rule Decisions has the requests).
+        /// an owner also gets Rule Decisions (which has the requests), Import Rules and Test Rules. Every role gets the
+        /// Style Guide group with Style Guide Settings, whose menu has New Style Guide and Share with My Team.
         /// </summary>
         /// <param name="teamGuide">A team style guide is configured: writers send it requests, so they get My Requests.</param>
         public static IList<CommandInfo> Ribbon(UserRole role, bool teamGuide = false)
@@ -215,6 +236,7 @@ namespace FlareAI.Flare
             if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
             list.AddRange(new[] { Rewrite, Ask, AiToggle, TopicMetadata, Introduction });
             if (role == UserRole.Owner) list.AddRange(OwnerOnly);
+            list.Add(GuideSettings);
             list.Add(Settings);
             list.Add(Help);
             return list;
@@ -229,7 +251,8 @@ namespace FlareAI.Flare
             var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule };
             if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
             list.AddRange(new CommandInfo[] { Rewrite, Ask, TopicMetadata, Introduction, null });
-            if (role == UserRole.Owner) { list.AddRange(OwnerOnly); list.Add(null); }
+            if (role == UserRole.Owner) list.AddRange(OwnerOnly);
+            list.Add(GuideSettings); list.AddRange(GuideMenu); list.Add(null);
             list.Add(Settings); list.Add(Help); list.Add(WhatsNew); list.Add(Tour); list.Add(ReportProblem);
             return list;
         }

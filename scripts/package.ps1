@@ -24,6 +24,8 @@ if (Test-Path "src\FlareAI.Flare\Icons") { Copy-Item "src\FlareAI.Flare\Icons" -
 Copy-Item "src\FlareAI.Flare\Samples" -Destination $stage -Recurse
 # The rules template and conversion prompt Import Rules hands out.
 Copy-Item "src\FlareAI.Flare\Templates" -Destination $stage -Recurse
+# The empty style guide that New Style Guide copies.
+Copy-Item "src\FlareAI.Flare\GuideTemplate" -Destination $stage -Recurse
 # Zip root = Install.ps1, README-INSTALL.md, FlareAI\ (no wrapper folder)
 Copy-Item "docs\README-INSTALL.md" -Destination "$repo\dist\stage\README-INSTALL.md"
 Copy-Item "scripts\release\Install.ps1" -Destination "$repo\dist\stage"

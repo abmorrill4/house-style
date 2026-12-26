@@ -364,7 +364,7 @@ namespace FlareAI.Core.Tests
             GoOffline(team);
             var hits = Lint(e, "We frobnicate it.");
             var hit = hits.First(x => x.Match == "frobnicate");
-            Assert.Equal("Our rules", e.SourceName(e.Compose(null), hit.Layer, hit.RuleId));
+            Assert.Equal("Team", e.SourceName(e.Compose(null), hit.Layer, hit.RuleId));
             var notice = e.Notice(null);
             Assert.Equal(string.Format(StyleEngine.CopyNotice, team, StyleEngine.CopyDate(_copies.Find(team).CopiedUtc, DateTime.Now)), notice);
             Assert.DoesNotContain(StyleEngine.UnreadableNotice, notice);

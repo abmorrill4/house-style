@@ -144,7 +144,7 @@ namespace FlareAI.Core.Style
         {
             if (o == null) return null;
             if (!o.IsDefault) GuideCopy.RefuseWrite(o.File);   // a row read from a saved copy of a team guide (#246)
-            if (team != null) team.EnsureOwner();
+            if (team != null && (o.IsDefault || !team.IsOwnFile(o.File))) team.EnsureOwner();
             if (o.IsDefault)
             {
                 if (team == null) throw new InvalidOperationException("No style guide is set up to record the change. Choose one in Settings.");

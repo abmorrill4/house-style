@@ -87,8 +87,9 @@ namespace FlareAI.Flare.UI
             {
                 var roots = _guideRoots == null ? new List<string>() : new List<string>(_guideRoots());
                 _guideEntries.Clear();
-                var inGuides = RuleOverrides.InEffect(roots, _isDefault, root => _team != null && _team.IsPersonal ? "My style guide" : "Team style guide (" + Path.GetFileName(root.TrimEnd('\\')) + ")");
-                foreach (var o in inGuides) _guideEntries.Add(o);   // guide rows and bundled defaults: owners decide on a read-only guide
+                var inGuides = RuleOverrides.InEffect(roots, _isDefault, root => _team != null && (_team.IsPersonal || _team.IsOwnFile(root)) ? GuideSettings.PersonalName : GuideSettings.DisplayName(root));
+                // Guide rows and bundled defaults: owners decide on a read-only guide. The writer's own changes are theirs.
+                foreach (var o in inGuides) if (o.IsDefault || _team == null || !_team.IsOwnFile(o.File)) _guideEntries.Add(o);
                 entries.AddRange(inGuides);
                 var project = StyleEngine.FlareProjectRoot(_openProject);
                 if (project != null && !roots.Any(r => string.Equals(Path.GetFullPath(r).TrimEnd('\\'), project.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
