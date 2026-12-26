@@ -25,9 +25,9 @@ Choose the folder that holds the guide's `.flprj` file.
 
 ## "The team style guide ... has changed"
 
-::next-release[this notice and the check for updates below]{version="0.3.23"}
-
 A newer version is on your team's Git server. Pull it to get the latest rules, and then lint again.
+
+::next-release[House Style tells you when your team guide in Git has changed.]{version="0.3.23"}
 
 ## "Couldn't check ... for updates"
 

@@ -5,6 +5,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { nextReleasePlugin } from './scripts/next-release.mjs';
+import { tableRolesPlugin } from './scripts/table-roles.mjs';
 import { latestRelease } from './scripts/lib/releases.mjs';
 
 // Decides which "Coming in the next release" notes are still true.
@@ -15,7 +16,7 @@ export default defineConfig({
   base: '/docs',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  markdown: { processor: satteri({ features: { directive: true }, mdastPlugins: [nextReleasePlugin(latest)] }) },
+  markdown: { processor: satteri({ features: { directive: true }, mdastPlugins: [nextReleasePlugin(latest)], hastPlugins: [tableRolesPlugin] }) },
   integrations: [
     // The contributor area is noindex, so it stays out of the sitemap too.
     sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/docs/dev/') }),

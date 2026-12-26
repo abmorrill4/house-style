@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { key, literalsOnLine, matcher, pageLabels, readAllowlist } from '../lib/labels.mjs';
+import { key, literalsInData, literalsOnLine, matcher, pageLabels, readAllowlist } from '../lib/labels.mjs';
 import { removedLabels } from '../lib/removed.mjs';
 
 const keys = (md) => pageLabels(md).map((l) => l.key);
@@ -44,11 +44,17 @@ test('an allowlist line needs a reason', () => {
   assert.throws(() => readAllowlist(file), /reason is missing/);
 });
 
-const diff = (...lines) => ['--- a/src/FlareAI.Flare/A.cs', '+++ b/src/FlareAI.Flare/A.cs', '@@ -1 +1 @@', ...lines].join('\n');
-
-test('a reworded string is reported, a moved one and an internal word are not', () => {
+test('a string is reported only when the source has it nowhere any more', () => {
   const labels = new Set(['Edit Rule', 'File']);
-  assert.deepEqual(removedLabels(diff('-  b.Text = "Edit &Rule…";', '+  b.Text = "Change Rule…";'), labels), ['Edit Rule']);
-  assert.deepEqual(removedLabels(diff('-  b.Text = "Edit Rule";', '+      b.Text = "Edit Rule";'), labels), []);
-  assert.deepEqual(removedLabels(diff('-  Attr("file");'), labels), []);
+  assert.deepEqual(removedLabels(['Edit Rule…'], ['Change Rule…'], labels), ['Edit Rule']);
+  assert.deepEqual(removedLabels(['Edit Rule', 'Edit Rule'], ['Edit Rule'], labels), []);
+  assert.deepEqual(removedLabels(['file'], [], labels), []);
+});
+
+test('names in shipped data files count as product text', () => {
+  const json = '\uFEFF{"providers":[{"name":"Azure OpenAI","port":1},{"name":"Custom (OpenAI-compatible)"}]}';
+  const found = matcher(literalsInData('src/FlareAI.Core/providers.json', json));
+  assert.ok(found(key('Azure OpenAI')));
+  assert.ok(found(key('Custom (OpenAI-compatible)')));
+  assert.deepEqual(literalsInData('a.htm', '<h1>Send money</h1>', true), ['Send money']);
 });

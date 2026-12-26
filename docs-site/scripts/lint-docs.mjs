@@ -66,7 +66,8 @@ function blocks(file) {
       .replace(/\s+/g, ' ')
       .trim();
   for (; i < lines.length; i++) {
-    const raw = lines[i];
+    // The sentence of a next-release note is text a reader sees.
+    const raw = lines[i].replace(/^::next-release(?:\[([^\]]*)\])?\{.*$/, '$1');
     if (/^\s*```/.test(raw)) { flush(); fenced = !fenced; continue; }
     if (fenced || /^import |^::|^\s*$|^\|[\s:|-]+\|$/.test(raw)) { flush(); continue; }
     const h = /^(#{1,6})\s+(.*)$/.exec(raw);

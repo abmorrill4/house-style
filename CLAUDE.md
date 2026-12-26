@@ -117,8 +117,8 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages. Names in bold or quotes are skipped.
   - `check-next-release.mjs` only warns.
 - **Features not released yet.** On the page, under the heading, add
-  `::next-release[Add Rule and Request a Rule]{version="0.3.23"}` (the next version after the latest tag). It says
-  "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
+  `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
+  page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
   `main`, so write it in the same pull request as the feature.
 - **If a deploy of `main` fails,** nothing tells anyone but GitHub's own email. See `gh run list -w pages`.
 

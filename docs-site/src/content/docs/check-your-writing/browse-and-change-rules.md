@@ -27,8 +27,6 @@ Select a rule to see its wording, the words it flags and their replacement, its 
 
 ## Change a rule
 
-::next-release[Add Rule]{version="0.3.23"}
-
 - **Add Rule…**: adds a rule of your own. See [Add a rule](/docs/team-style-guide/add-a-rule/).
 - **Edit Rule…**: changes the rule's wording, its words or its examples in your style guide. Use Change Level for its level. Rules from Google and the rules that ship with House Style can't be edited. Disable them instead.
 - **Delete Rule…**: removes the rule from your style guide. To stop it for a while and keep it, disable it instead.
@@ -36,6 +34,8 @@ Select a rule to see its wording, the words it flags and their replacement, its 
 - **Change Level…**: makes the rule an error, a warning or a suggestion.
 - **Enable Rule**: undoes a change. If other rules were disabled with it, you can enable them too.
 - **Use the Default**: returns the rule to the way House Style ships it.
+
+::next-release[You can add a rule of your own from the Rules window.]{version="0.3.23"}
 
 Changes apply from your next lint. Disable Rule, Change Level and Enable Rule ask for a reason, so others know why.
 

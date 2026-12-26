@@ -5,9 +5,10 @@ import path from 'node:path';
 
 /** Where writer-visible text comes from: the plugin, the updater, the installer and the Confluence publisher. */
 export const SOURCES = ['src/FlareAI.Flare', 'src/FlareAI.Core', 'tools/FlareAI.Updater', 'scripts/release/Install.ps1', 'scripts/publish-guide-to-confluence.ps1', 'installer'];
+// Data shipped with the product (JSON, and the practice project's topics) holds names writers see too.
 /** The guide's topic titles are names writers see too. */
 export const TITLE_DIR = 'styleguide/Content';
-export const isSource = (file) => /\.(cs|ps1|iss)$/.test(file) && SOURCES.some((s) => file === s || file.startsWith(s + '/')) && !SKIP_FILES.includes(path.posix.basename(file));
+export const isSource = (file) => /\.(cs|ps1|iss|json|htm)$/.test(file) && SOURCES.some((s) => file === s || file.startsWith(s + '/')) && !SKIP_FILES.includes(path.posix.basename(file));
 export const USER_PAGES = ['index.mdx', 'get-started', 'check-your-writing', 'ai-assists', 'team-style-guide', 'settings-and-privacy', 'troubleshooting'];
 /** Files whose strings are not shown to writers. */
 export const SKIP_FILES = ['E2EHook.cs'];
@@ -44,6 +45,38 @@ export function literalsOnLine(line, file = '', keepCase = false) {
     .map((v) => normalize(script ? v.replace(/\$\([^)]*\)|\$\w+/g, 'n') : v, keepCase));
 }
 
+/** The names in a data file: every string value of a JSON file, and the title of a topic. */
+export function literalsInData(file, text, keepCase = false) {
+  const values = [];
+  if (file.endsWith('.json')) {
+    const visit = (v) => {
+      if (typeof v === 'string') values.push(v);
+      else if (v && typeof v === 'object') Object.values(v).forEach(visit);
+    };
+    visit(JSON.parse(text.replace(/^\uFEFF/, '')));
+  } else {
+    values.push(...[...text.matchAll(/<h1[^>]*>([^<]*)<\/h1>/g)].map((m) => m[1]));
+  }
+  return values.filter(Boolean).map((v) => normalize(v, keepCase));
+}
+
+const isData = (file) => /\.(json|htm)$/.test(file);
+
+/** The same strings as sourceLiterals, read from a commit. `git` runs git in the repository and returns its output. */
+export function literalsAt(git, rev, keepCase = false) {
+  const code = git('grep', '--no-color', '-e', '"', '-e', "'", rev, '--', ...SOURCES)
+    .split(/\r?\n/)
+    .flatMap((l) => {
+      const m = /^[^:]+:([^:]+):(.*)$/.exec(l);
+      return m && isSource(m[1]) && !isData(m[1]) ? literalsOnLine(m[2], m[1], keepCase) : [];
+    });
+  const data = git('ls-tree', '-r', '--name-only', rev, '--', ...SOURCES)
+    .split(/\r?\n/)
+    .filter((f) => isData(f) && isSource(f))
+    .flatMap((f) => literalsInData(f, git('show', `${rev}:${f}`), keepCase));
+  return [...code, ...data];
+}
+
 const walk = (p) =>
   fs.statSync(p).isDirectory()
     ? fs.readdirSync(p).filter((n) => n !== 'bin' && n !== 'obj').flatMap((n) => walk(path.join(p, n)))
@@ -55,7 +88,7 @@ export function sourceLiterals(root) {
     .filter((p) => fs.existsSync(p))
     .flatMap(walk)
     .filter((f) => isSource(path.relative(root, f).replace(/\\/g, '/')))
-    .flatMap((f) => read(f).split(/\r?\n/).flatMap((line) => {
+    .flatMap((f) => isData(f) ? literalsInData(f, read(f)) : read(f).split(/\r?\n/).flatMap((line) => {
       // A message built from parts ("The guide " + name + " has changed") is also kept whole, with "n" for each gap.
       const parts = literalsOnLine(line, f);
       return parts.length > 1 ? [...parts, parts.join(' n ')] : parts;

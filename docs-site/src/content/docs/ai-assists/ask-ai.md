@@ -5,8 +5,6 @@ sidebar:
   order: 2
 ---
 
-::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
-
 Select the text you want to talk about, and then select **House Style > Ask AI**. With nothing selected, your question or instruction applies only to the paragraph or other block your cursor is in. In a list or table, that is the item or row. To include the whole topic, select all of it.
 
 Choose one of these, type your question or instruction, and then select **Run**.
@@ -19,6 +17,8 @@ Choose one of these, type your question or instruction, and then select **Run**.
 | **Have a conversation** | Lets you ask, refine and then apply. See [Ask AI as a conversation](/docs/ai-assists/ask-ai-conversation/). |
 
 Making a change, inserting text and having a conversation need the XML Editor. If the topic is open in the Text Editor, switch to the XML Editor first. If it's open in the Internal Text Editor, close it there and open it in the XML Editor. You can also ask a question from the Text Editor, but not from the Internal Text Editor.
+
+::next-release[You can ask about a topic that's open in the Text Editor, and House Style reads what you typed there.]{version="0.3.23"}
 
 ## Ask a question
 

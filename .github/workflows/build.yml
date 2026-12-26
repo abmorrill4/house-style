@@ -153,6 +153,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE: HEAD^1   # the checkout is the merge of the pull request into its base
+          PR_NUMBER: ${{ github.event.pull_request.number }}   # labels are read now, so docs-ok counts on a re-run
+          GITHUB_TOKEN: ${{ github.token }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node docs-site/scripts/check-label-changes.mjs
 

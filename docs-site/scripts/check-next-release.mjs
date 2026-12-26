@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { literalsOnLine, matcher, pageLabels, SOURCES, userPages } from './lib/labels.mjs';
+import { literalsAt, matcher, pageLabels, userPages } from './lib/labels.mjs';
 import { newestTag } from './lib/releases.mjs';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,13 +28,7 @@ const notes = git('diff', '--name-only', '--diff-filter=A', tag, 'HEAD', '--', '
   .filter((f) => f.endsWith('.md') && f !== 'changes/README.md');
 
 // The names on user pages that the released source does not have.
-const before = git('grep', '--no-color', '-e', '"', '-e', "'", tag, '--', ...SOURCES)
-  .split('\n')
-  .flatMap((l) => {
-    const m = /^[^:]+:([^:]+):(.*)$/.exec(l);
-    return m ? literalsOnLine(m[2], m[1]) : [];
-  });
-const existed = matcher(before);
+const existed = matcher(literalsAt(git, tag));
 
 const pages = userPages(path.join(SITE, 'src', 'content', 'docs')).map((file) => {
   const text = fs.readFileSync(file, 'utf8');

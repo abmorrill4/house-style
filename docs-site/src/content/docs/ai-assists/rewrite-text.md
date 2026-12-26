@@ -5,11 +5,11 @@ sidebar:
   order: 1
 ---
 
-::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
-
 Select the paragraphs to rewrite, and then select **House Style > Rewrite**. To give an instruction, such as shorten to two sentences, use [Ask AI](/docs/ai-assists/ask-ai/) instead.
 
 Rewrite needs the XML Editor. If the topic is open in the Text Editor, switch to the XML Editor first. If it's open in the Internal Text Editor, close it there and open it in the XML Editor.
+
+::next-release[Rewrite asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
 
 The arrow next to **Rewrite**, and the right-click **Rewrite** item, list **Simplify** and **Shorten**. Each one runs without an instruction. A team can change their wording in the `FlareAI/prompts` folder of the team style guide, in `preset-simplify.md` and `preset-shorten.md`.
 

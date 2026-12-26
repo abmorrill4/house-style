@@ -9,14 +9,14 @@ Besides the **House Style** tab and the issues pane, House Style works where you
 
 ## Right-click menu
 
-::next-release[Add Rule from Selection]{version="0.3.23"}
-
 Right-click in a topic to find these items. They work on the text you right-clicked.
 
 - **House Style: Lint Topic** lints the topic.
 - **House Style: Rewrite** opens a menu with **Rewrite Selection**, **Simplify** and **Shorten**. See [Rewrite text](/docs/ai-assists/rewrite-text/).
 - **House Style: Ask AI** opens [Ask AI](/docs/ai-assists/ask-ai/).
 - **House Style: Add Rule from Selection** starts a new rule from the selected text. See [Add a rule](/docs/team-style-guide/add-a-rule/).
+
+::next-release[You can start a new rule from text you select.]{version="0.3.23"}
 
 ## Turn AI on or off
 

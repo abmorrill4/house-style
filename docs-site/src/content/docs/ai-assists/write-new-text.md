@@ -5,13 +5,13 @@ sidebar:
   order: 3
 ---
 
-::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
-
 Use **Insert at the cursor** when you want new text, not a change to text you already have.
 
 ## Write it
 
 Writing new text needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
+
+::next-release[Writing new text asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
 
 1. Click in a paragraph or heading. Select no text. **Insert at the cursor** is turned off while text is selected.
 2. Select **House Style > Ask AI**, and then choose **Insert at the cursor**.

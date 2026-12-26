@@ -5,8 +5,6 @@ sidebar:
   order: 4
 ---
 
-::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
-
 A conversation lets you ask about your text, change your mind, and apply the reply you like.
 
 ## Start a conversation
@@ -17,6 +15,8 @@ A conversation lets you ask about your text, change your mind, and apply the rep
 
 
 A conversation needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
+
+::next-release[A conversation asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
 
 1. Select the text you want to talk about.
 2. Select **House Style > Ask AI**, and then choose **Have a conversation**.

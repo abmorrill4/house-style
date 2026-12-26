@@ -21,9 +21,9 @@ To change a rule's wording, select **House Style > My Requests**, select the rul
 
 ## Ask for a new rule
 
-::next-release[Add Rule and Request a Rule]{version="0.3.23"}
-
 Select **House Style > Add Rule** and fill in the window. When your guide has owners, the window is titled **Request a Rule** and the button reads **Send Request**. The owners get your rule and your **Reason**, and the rule is added when one of them approves it.
+
+::next-release[You can ask your owners for a new rule with Add Rule.]{version="0.3.23"}
 
 ## See the answer
 
