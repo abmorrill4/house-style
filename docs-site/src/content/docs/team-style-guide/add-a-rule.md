@@ -33,6 +33,8 @@ Use any of these.
 
 ## Check the preview
 
+![The Add Rule window filled in to use you instead of the user, with the preview listing the topics the rule finds.](../../../assets/screenshots/add-rule.png)
+
 The **Preview** box shows these before you save.
 
 - How many issues the rule finds in your open project, and the first few of them.
