@@ -97,7 +97,8 @@ Describe "What is shipped to the guest" {
 Describe "Every verb without -VM" {
     InModuleScope Vm {
         $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
-            open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health" }
+            open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health"
+            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia" }
         foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
         It "has a case here for each verb" {
             (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
