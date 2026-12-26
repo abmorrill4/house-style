@@ -188,10 +188,10 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
-        public void AWordThatIsPartOfItsReplacement_IsATerm_SoTheReplacementPasses()
+        public void ACapitalisedPartOfItsReplacement_StaysAWordRow_AndTheReplacementPasses()
         {
             var r = Csv("Word,Ledger,Northwind Ledger,,");
-            Assert.Equal("term", r.Rules.Single().Form);
+            Assert.Equal("word", r.Rules.Single().Form);
             using (var ws = FakeWorkspace.Empty())
             {
                 var style = Guide(ws, r.Rules);

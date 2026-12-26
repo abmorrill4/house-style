@@ -775,8 +775,11 @@ namespace FlareAI.Core.Style
                             if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             // The "!" in "!=" is an operator, not punctuation.
                             if (StartsAnOperator(text, m)) continue;
-                            // "Ledger" inside the term "Northwind Ledger" already reads right.
-                            if (r.Action == "replace" && AlreadyRight(text, m, terms)) continue;
+                            // Text inside a term written correctly gets no flag from a word row, and a name's part ("Ledger") inside its
+                            // own replacement "Northwind Ledger" already reads right.
+                            var row = !r.IsPattern && r.Avoid.Count > 0;
+                            if ((row || r.Action == "replace") && AlreadyRight(text, m, terms, row && !r.IsTerm)) continue;
+                            if (row && r.Action == "replace" && m.Value.Any(char.IsUpper) && AlreadyRight(text, m, new[] { swap.Value }, false)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -913,14 +916,15 @@ namespace FlareAI.Core.Style
         private readonly Dictionary<string, Regex> _rights = new Dictionary<string, Regex>(StringComparer.Ordinal);
 
         /// <summary>
-        /// True when the match is part of a longer text that already reads as one of <paramref name="rights"/>, the terms,
-        /// exactly as they should be written. A term written small may start a sentence with a capital.
+        /// True when the match is inside text that already reads as one of <paramref name="rights"/>, written exactly as
+        /// it should be. One written small may start a sentence with a capital. <paramref name="whole"/> false asks for
+        /// text that reaches past the match.
         /// </summary>
-        private bool AlreadyRight(string text, Match m, IEnumerable<string> rights)
+        private bool AlreadyRight(string text, Match m, IEnumerable<string> rights, bool whole)
         {
             foreach (var right in rights)
             {
-                if (right == null || right.Length <= m.Length || GuideLayer.IsDelete(right) || GuideLayer.IsFlagOnly(right) ||
+                if (right == null || right.Length < m.Length + (whole ? 0 : 1) || GuideLayer.IsDelete(right) || GuideLayer.IsFlagOnly(right) ||
                     right.IndexOf(m.Value, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 Regex found;
                 lock (_rights)
@@ -928,12 +932,11 @@ namespace FlareAI.Core.Style
                     {
                         var words = right.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         var pattern = string.Join(@"\s+", words.Select(Regex.Escape).ToArray());
-                        if (char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
+                        if (!right.Any(char.IsUpper) && char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
                         _rights[right] = found = new Regex(GuideLayer.Bounded(pattern, right), RegexOptions.CultureInvariant);
                     }
-                // It has to reach past the match, or it is the same words.
                 for (var at = found.Match(text); at.Success; at = at.NextMatch())
-                    if (at.Length > m.Length && at.Index <= m.Index && m.Index + m.Length <= at.Index + at.Length) return true;
+                    if ((whole || at.Length > m.Length) && at.Index <= m.Index && m.Index + m.Length <= at.Index + at.Length) return true;
             }
             return false;
         }

@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+::next-release[Import Rules loads a rules file without AI.]{version="0.3.23"}
+
 This topic is for style guide owners. Select **House Style > Import Rules** to find rules in what your team already writes, or in a document such as an old style guide. You select the ones to keep, and House Style adds them to your guide.
 
 Writers who aren't owners can open the same window from **My Requests**. For them, the checked rules go to the owners as requests, one per rule, and House Style asks for a reason.

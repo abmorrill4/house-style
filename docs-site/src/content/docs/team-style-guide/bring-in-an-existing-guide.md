@@ -59,7 +59,7 @@ A rules file is an Excel workbook (.xlsx), a CSV file or a Markdown table with t
 | Guideline | Gives advice that takes judgment, with examples. | AI review |
 | Pattern | Finds text that follows a pattern. | Lint |
 
-Each rule keeps its level, reason and examples. When a word you don't want is part of the words you do want, it becomes a Term rule, so text that already reads right isn't flagged.
+Each rule keeps its level, reason and examples. Text that already reads as the words you want isn't flagged, even when a word you don't want is part of them.
 
 A word you write with a capital is flagged only with that capital, so type ordinary words in small letters. A one-word name with a capital inside it, such as *GitHub*, is also flagged in its other capitals. List every other wrong spelling in **Don't write**.
 

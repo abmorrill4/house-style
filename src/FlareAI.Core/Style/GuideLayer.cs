@@ -502,8 +502,7 @@ namespace FlareAI.Core.Style
             var rule = new LintRule { Severity = severity, Why = why, Action = "replace", IsTerm = true };
             foreach (var a in avoid)
             {
-                // A capitalized part of the term ("Ledger" of "Northwind Ledger") is a short name, not the ordinary word.
-                var exact = string.Equals(a, use, StringComparison.OrdinalIgnoreCase) || a.Any(char.IsUpper) && IsPartOf(a, use);
+                var exact = string.Equals(a, use, StringComparison.OrdinalIgnoreCase);
                 rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
                     RegexOptions.CultureInvariant | (exact ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
             }

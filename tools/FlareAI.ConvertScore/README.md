@@ -86,8 +86,8 @@ capitals (round 7), and the guard on capital and spacing fixes inside addresses 
 
 ## Existing guides
 `python regress.py` must show only removed false flags for an engine change to be kept. With the sample team guide, the
-differences from main are a term no longer flagged inside itself ("Online Banking"), a capitalised short name no longer
-flagging the ordinary word ("portal"), "!=" no longer flagged, and a team row now beating an unchanged starter row
+differences from main are a term no longer flagged inside itself ("Online Banking"), "!=" no longer flagged, and a team
+row now beating an unchanged starter row
 ("whitelist" suggests the team's word). The last is what "Your rule will be used instead" means in Import Rules.
 
 ## Reasoning effort, gpt-6-luna

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,6 +23,12 @@ namespace FlareAI.Core.Style
         public int Rows { get; private set; }
         /// <summary>Where each row that isn't a rule is in the file, and why.</summary>
         public List<KeyValuePair<string, string>> NotImported { get; private set; } = new List<KeyValuePair<string, string>>();
+        // For a text file, every line that isn't blank is in one of these (numbered from 1).
+        /// <summary>Headings and layout.</summary>
+        public List<int> HeaderLines { get; private set; } = new List<int>();
+        public List<int> RowLines { get; private set; } = new List<int>();
+        /// <summary>Lines that aren't part of the rules table, named in a note.</summary>
+        public List<int> LinesNotRead { get; private set; } = new List<int>();
 
         private readonly Dictionary<RuleCandidate, string> _where = new Dictionary<RuleCandidate, string>();
         // Why each rule is doubted apart from the other rules, and the notes about rules that disagree.
@@ -133,7 +139,7 @@ namespace FlareAI.Core.Style
 
         private static string Key(string heading) { return Regex.Replace((heading ?? "").ToLowerInvariant(), "[^a-z]", ""); }
 
-        private sealed class Row { public string Broken; public string Where; public List<string> Cells = new List<string>(); public HashSet<int> Formulas = new HashSet<int>(); }
+        private sealed class Row { public string Broken; public string Where; public int Line, Lines; public List<string> Cells = new List<string>(); public HashSet<int> Formulas = new HashSet<int>(); }
 
         // Extra is where each row past the limit is.
         private sealed class Table { public List<Row> Rows = new List<Row>(); public List<string> Extra = new List<string>(); }
@@ -337,7 +343,8 @@ namespace FlareAI.Core.Style
             var found = false;
             var hasType = false;
             var outside = 0;
-            var stray = new List<int>();
+            var header0 = new HashSet<int>();
+            var rowLines = new HashSet<int>();
             var last = lines.Length - 1;
             while (last > 0 && lines[last].Trim().Length == 0) last--;
             Func<int, bool> heads = n => n + 1 < lines.Length && lines[n].IndexOf('|') >= 0 && IsSeparatorLine(lines[n + 1]);
@@ -355,6 +362,8 @@ namespace FlareAI.Core.Style
                         var width = SplitRow(line).Count;
                         var closed = line.TrimEnd().EndsWith("|");
                         var end = i + 1;
+                        header0.Add(i);
+                        header0.Add(i + 1);
                         for (var j = i + 2; j < lines.Length; j++)
                         {
                             if (lines[j].Trim().Length == 0)
@@ -368,6 +377,7 @@ namespace FlareAI.Core.Style
                             }
                             if (lines[j].IndexOf('|') < 0 || heads(j) && ReadHeader(SplitRow(lines[j]), 1) != null) break;
                             end = j;
+                            rowLines.Add(j);
                             var row = new Row { Where = "Line " + (j + 1), Cells = SplitRow(lines[j]) };
                             if (j == last && (closed && !lines[j].TrimEnd().EndsWith("|") || row.Cells.Count < width)) row.Broken = EndsPartway;
                             else if (row.Cells.All(c => c.Trim().Length == 0)) continue;
@@ -381,15 +391,12 @@ namespace FlareAI.Core.Style
                 }
                 var t = line.Trim();
                 if (t.Length > 0 && !t.StartsWith("#") && !t.StartsWith("```")) outside++;
-                // A line written like a row that no table holds.
-                if (t.StartsWith("|") && !IsSeparatorLine(t) && !heads(i) && SplitRow(t).Any(c => c.Length > 0)) stray.Add(i);
             }
             if (!found) return null;
             // A table with a rule type is the template's. Without one, a long document that happens to hold a word list is
             // still a document, and goes the usual way so none of its other rules are lost.
             if (!hasType && outside > 3) return null;
-            foreach (var i in stray) result.Skip("Line " + (i + 1), "It isn't part of a table that has a heading row.");
-            if (outside > stray.Count) result.Notes.Add("Only the table was read. Lines outside it were left out.");
+            Account(result, lines, header0, rowLines, i => "It isn't part of a table that has a heading row.");
             result.Disagreements();
             return result;
         }
@@ -418,22 +425,37 @@ namespace FlareAI.Core.Style
 
         private static RulesFileResult FromCsv(string text)
         {
+            text = text.Replace("\r\n", "\n").Replace('\r', '\n');
             // An AI's reply may hold its table in one code block or several, with its own words around them.
             var fences = Fence.Matches(text).Cast<Match>().ToList();
-            var blocks = fences.Count > 0 ? fences.Select(f => f.Groups[1].Value).ToList() : new List<string> { text };
+            var blocks = fences.Count > 0 ? fences.Select(f => f.Groups[1]).Select(g => new { g.Index, g.Value }).ToList()
+                                          : new[] { new { Index = 0, Value = text } }.ToList();
             var unclosed = fences.Count > 0 && fences[fences.Count - 1].Groups[2].Length == 0 && !text.EndsWith("\n");
+            var lines = text.Split('\n');
             RulesFileResult result = null;
             Header header = null;
             var number = 0;
+            var headerLines = new HashSet<int>();
+            var rowLines = new HashSet<int>();
+            var unread = new List<KeyValuePair<int, int>>();   // lines of blocks that match no heading row
             for (var b = 0; b < blocks.Count; b++)
             {
-                var block = blocks[b].TrimStart('\uFEFF', '\r', '\n', ' ', '\t');
+                var block = blocks[b].Value.TrimStart('\uFEFF', '\n', ' ', '\t');
+                var start = blocks[b].Index + blocks[b].Value.Length - block.Length;
+                var top = text.Take(start).Count(c => c == '\n');
+                // Headings ("# Part 2") may come before the table.
+                while (IsHeading(block, 0, header == null ? '\0' : header.Delimiter[0]))
+                {
+                    var next = block.IndexOf('\n');
+                    block = next < 0 ? "" : block.Substring(next + 1);
+                    headerLines.Add(top++);
+                }
                 var end = block.IndexOf('\n');
                 var first = end < 0 ? block : block.Substring(0, end);
                 Header own = null;
                 var rows = new List<Row>();
                 if (first.Length <= 4000)
-                    foreach (var delimiter in header == null ? new[] { ',', ';', '\t' } : new[] { header.Delimiter[0] })
+                    foreach (var delimiter in new[] { ',', ';', '\t' })
                     {
                         if (first.IndexOf(delimiter) < 0) continue;
                         using (var records = Records(block, delimiter, number).GetEnumerator())
@@ -442,6 +464,7 @@ namespace FlareAI.Core.Style
                             own = ReadHeader(records.Current.Cells, 1);
                             if (own == null) continue;
                             own.Delimiter = delimiter.ToString();
+                            for (var l = 0; l < records.Current.Lines; l++) headerLines.Add(top + records.Current.Line + l);
                             number++;
                             while (records.MoveNext()) rows.Add(records.Current);
                         }
@@ -450,14 +473,22 @@ namespace FlareAI.Core.Style
                 if (own != null) header = own;
                 // A later block without headings carries on the table.
                 else if (header != null && first.IndexOf(header.Delimiter[0]) >= 0) rows = Records(block, header.Delimiter[0], number).ToList();
-                else continue;
+                else
+                {
+                    var count = block.TrimEnd().Split('\n').Length;
+                    unread.Add(new KeyValuePair<int, int>(top, top + count));
+                    continue;
+                }
                 if (result == null) result = new RulesFileResult();
                 number += rows.Count;
                 var table = new Table();
                 for (var i = 0; i < rows.Count; i++)
                 {
                     var row = rows[i];
-                    if (row.Broken == null && row.Cells.All(c => c.Trim().Length == 0)) continue;
+                    var blank = row.Broken == null && row.Cells.All(c => c.Trim().Length == 0);
+                    for (var l = 0; l < row.Lines; l++) (blank ? headerLines : rowLines).Add(top + row.Line + l);
+                    row.Where = row.Where ?? "";
+                    if (blank) continue;
                     if (unclosed && b == blocks.Count - 1 && i == rows.Count - 1 && row.Cells.Count < header.Width) row.Broken = EndsPartway;
                     if (table.Rows.Count < MaxRules) table.Rows.Add(row);
                     else table.Extra.Add(row.Where);
@@ -465,19 +496,54 @@ namespace FlareAI.Core.Style
                 Read(table, header, result);
             }
             if (result == null) return null;
-            if (fences.Count > 0)
-            {
-                // Rows the reply left outside its code blocks.
-                var at = 0;
-                var rest = new StringBuilder();
-                foreach (var f in fences) { rest.Append(text, at, f.Index - at).Append('\n', f.Value.Count(c => c == '\n')); at = f.Index + f.Length; }
-                rest.Append(text.Substring(at));
-                var lines = rest.ToString().Split('\n');
-                for (var i = 0; i < lines.Length; i++)
-                    if (StartsARow(lines[i], 0, header.Delimiter[0])) result.Skip("Line " + (i + 1), "It's outside the code block.");
-            }
+            Account(result, lines, headerLines, rowLines,
+                    i => unread.Any(u => i >= u.Key && i < u.Value) ? "It doesn't match a heading row."
+                       : fences.Count > 0 ? "It's outside the code block." : "It isn't part of the table.",
+                    i => unread.Any(u => i >= u.Key && i < u.Value));
             result.Disagreements();
             return result;
+        }
+
+        private static readonly Regex LikeARow = new Regex(@"\||^\s*(Word|Term|Guideline|Pattern)\s*[,;\t]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        /// <summary>A line such as "# Part 2". One that holds the delimiter is read as a row, so it is never lost unsaid.</summary>
+        private static bool IsHeading(string text, int at, char delimiter)
+        {
+            if (at + 1 >= text.Length || text[at] != '#' || text[at + 1] != ' ' && text[at + 1] != '#') return false;
+            var end = text.IndexOf('\n', at);
+            return delimiter == '\0' || text.IndexOf(delimiter, at, (end < 0 ? text.Length : end) - at) < 0;
+        }
+
+        /// <summary>
+        /// Tells the writer about every line that neither reader took: one written like a row is listed as not imported,
+        /// and the rest are named in one note.
+        /// </summary>
+        private static void Account(RulesFileResult result, string[] lines, HashSet<int> header, HashSet<int> rows,
+                                    Func<int, string> why, Func<int, bool> inBlock = null)
+        {
+            var left = new List<int>();
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var t = lines[i].Trim().TrimStart('\uFEFF');
+                if (t.Length == 0) continue;
+                if (rows.Contains(i)) result.RowLines.Add(i + 1);
+                else if (header.Contains(i) || t.StartsWith("```") || IsSeparatorLine(t) || IsHeading(t, 0, '\0') && t.IndexOf('|') < 0 &&
+                         !LikeARow.IsMatch(t)) result.HeaderLines.Add(i + 1);
+                // The headings of a table House Style doesn't read aren't a row of it.
+                else if (!(i + 1 < lines.Length && IsSeparatorLine(lines[i + 1])) && (LikeARow.IsMatch(t) || inBlock != null && inBlock(i)))
+                {
+                    result.RowLines.Add(i + 1);
+                    result.Skip("Line " + (i + 1), why(i));
+                }
+                else left.Add(i + 1);
+            }
+            result.LinesNotRead.AddRange(left);
+            if (left.Count == 0) return;
+            const int Named = 10;
+            var numbers = left.Take(Named).Select(n => n.ToString()).ToList();
+            if (left.Count > Named) numbers.Add((left.Count - Named) + " more");
+            var named = numbers.Count == 1 ? numbers[0] : string.Join(", ", numbers.Take(numbers.Count - 1).ToArray()) + " and " + numbers[numbers.Count - 1];
+            result.Notes.Add("Only the table was read. " + (left.Count == 1 ? "Line " : "Lines ") + named + (left.Count == 1 ? " was" : " were") + " left out.");
         }
 
         /// <summary>True when the text at <paramref name="at"/> begins with a rule type and the delimiter.</summary>
@@ -498,9 +564,20 @@ namespace FlareAI.Core.Style
         {
             var n = before;
             var i = 0;
+            var line = 0;
+            var counted = 0;
+            Func<int, int> lineOf = at => { for (; counted < at; counted++) if (text[counted] == '\n') line++; return line; };
             while (i < text.Length)
             {
-                var row = new Row { Where = "Row " + (++n) };
+                // Account lists these as headings.
+                if (IsHeading(text, i, delimiter))
+                {
+                    var skip = text.IndexOf('\n', i);
+                    i = skip < 0 ? text.Length : skip + 1;
+                    continue;
+                }
+                var start = i;
+                var row = new Row { Where = "Row " + (++n), Line = lineOf(i) };
                 var cell = new StringBuilder();
                 var quoted = false;
                 var broken = false;
@@ -540,6 +617,7 @@ namespace FlareAI.Core.Style
                     i++;
                 }
                 end();
+                row.Lines = lineOf(Math.Max(start, i - 1)) - row.Line + 1;
                 yield return row;
             }
         }
@@ -738,15 +816,18 @@ namespace FlareAI.Core.Style
             }
 
             if (guideline.Length > 0) notes.Add("Only a guideline uses the Guideline column, so it was left out.");
-            // Only a term rule passes over text that already reads right, so "Ledger" for "Northwind Ledger" is one.
+            // A part of the replacement written small is a term. One written with a capital ("Ledger" for "Northwind Ledger")
+            // is a short name, and only a word row matches it as written.
             if (form == "word" && !GuideLayer.IsDelete(write) && !GuideLayer.IsFlagOnly(write) && write.Length <= MaxWordChars &&
-                write.IndexOfAny(new[] { ',', ';' }) < 0 && SplitWords(avoid).Any(w => GuideLayer.IsPartOf(Unquote(w), write)))
+                write.IndexOfAny(new[] { ',', ';' }) < 0 && !avoid.Any(char.IsUpper) &&
+                SplitWords(avoid).Any(w => GuideLayer.IsPartOf(Unquote(w), write)))
             {
                 form = c.Form = "term";
                 notes.Add("Don't write is part of Write instead, so it's a Term rule and text that already reads right isn't flagged.");
             }
             // A term rule flags another word in any capitals. One written with a capital is a name, matched as written.
-            else if (form == "term" && SplitWords(avoid).Any(w => w.Any(char.IsUpper) && !Respells(Unquote(w), write) && !SharesAWord(Unquote(w), write)))
+            else if (form == "term" && SplitWords(avoid).Any(w => w.Any(char.IsUpper) && !Respells(Unquote(w), write) &&
+                     (GuideLayer.IsPartOf(Unquote(w), write) || !SharesAWord(Unquote(w), write))))
                 form = c.Form = "word";
             if (write.Length > MaxWordsChars) { problem = "Write instead is longer than " + MaxWordsChars + " characters."; return null; }
             c.Use = write;
@@ -977,7 +1058,7 @@ namespace FlareAI.Core.Style
                 Func<int, string> use = i => (each.Length == avoid.Count ? each[i] : c.Use ?? "").Trim();
                 // The words Google or the starter rules flag with another suggestion than the row's.
                 var differs = Enumerable.Range(0, avoid.Count)
-                    .Where(i => flagged.ContainsKey(avoid[i]) && given(flagged[avoid[i]]) &&!GuideLayer.IsFlagOnly(use(i)) && !SameSuggestion(use(i), flagged[avoid[i]].Replacement)).ToList();
+                    .Where(i => flagged.ContainsKey(avoid[i]) && given(flagged[avoid[i]]) && !GuideLayer.IsFlagOnly(use(i)) && !SameSuggestion(use(i), flagged[avoid[i]].Replacement)).ToList();
                 if (differs.Count == 0 && avoid.Count > 0 && avoid.All(flagged.ContainsKey))
                 {
                     var word = avoid.FirstOrDefault(w => !given(flagged[w])) ?? avoid[0];

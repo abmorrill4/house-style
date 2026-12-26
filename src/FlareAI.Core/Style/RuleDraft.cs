@@ -89,7 +89,7 @@ namespace FlareAI.Core.Style
             if (d.Why.Length > MaxTextChars) d.Why = d.Why.Substring(0, MaxTextChars).TrimEnd();
             d.Bad = CleanExample(d.Bad);
             d.Good = CleanExample(d.Good);
-            d.Level =Severity.Normalize(string.IsNullOrEmpty(d.Level) ? Severity.Warning : d.Level);
+            d.Level = Severity.Normalize(string.IsNullOrEmpty(d.Level) ? Severity.Warning : d.Level);
             d.Topics = (d.Topics ?? new List<string>()).Select(Clean).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             return d;
         }

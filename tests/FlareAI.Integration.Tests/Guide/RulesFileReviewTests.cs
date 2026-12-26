@@ -210,6 +210,100 @@ namespace FlareAI.Integration.Tests.Guide
             Assert.True(read > 20);
         }
 
+        /// <summary>Every line that isn't blank is a heading row, a row, or listed as not read.</summary>
+        private static void EveryLine(string text, RulesFileResult r)
+        {
+            var lines = text.Replace("\r\n", "\n").Split('\n');
+            var written = Enumerable.Range(1, lines.Length).Where(n => lines[n - 1].Trim().Length > 0).ToList();
+            var told = r.HeaderLines.Concat(r.RowLines).Concat(r.LinesNotRead).ToList();
+            Assert.Equal(told.Count, told.Distinct().Count());
+            Assert.Equal(written, told.Where(n => lines[n - 1].Trim().Length > 0).OrderBy(n => n).ToList());
+            Assert.Equal(r.Rows, r.Rules.Count + r.NotImported.Count);
+        }
+
+        [Theory]
+        // A second code block with its own headings and another delimiter.
+        [InlineData("```\nType,Don't write,Write instead\nWord,aaa,b\n```\n```\nType;Don't write;Write instead\nWord;ccc;d\n```\n", 2, 2)]
+        // The same without its headings. The row can't be read, and says so.
+        [InlineData("```\nType,Don't write,Write instead\nWord,aaa,b\n```\n```\nWord;ccc;d\n```\n", 1, 2)]
+        // A heading inside a block.
+        [InlineData("```\nType,Don't write,Write instead\nWord,aaa,b\n```\n```\n# Part 2\nWord,ccc,d\n```\n", 2, 2)]
+        [InlineData("```\n# My rules\nType,Don't write,Write instead\nWord,aaa,b\n# Part 2\nWord,ccc,d\n```\n", 2, 2)]
+        [InlineData("Here you are.\n\n```csv\nType,Don't write,Write instead\nWord,aaa,b\n```\n\nThat's all, thanks.\n", 1, 1)]
+        // Tables without edge pipes.
+        [InlineData("Type | Don't write | Write instead\n--- | --- | ---\nWord | aaa | b\n\nWord | eee\n", 1, 2)]
+        [InlineData("Type | Don't write | Write instead\n--- | --- | ---\nWord | aaa | b\nAnd then\nWord | eee | f\n", 1, 2)]
+        [InlineData("| Type | Don't write | Write instead |\n|---|---|---|\n| Word | aaa | b |\n\n## More\n\nType;Don't write;Write instead\nWord;ccc;d\n", 1, 2)]
+        public void EveryLineOfAFile_IsAccountedFor(string text, int rules, int rows)
+        {
+            var r = RulesFile.TryReadText(text);
+            Assert.Equal(rules, r.Rules.Count);
+            Assert.Equal(rows, r.Rows);
+            EveryLine(text, r);
+        }
+
+        [Fact]
+        public void EverySavedReply_AccountsForEveryLine()
+        {
+            var files = Directory.GetFiles(Path.Combine(Repo.Root, @"tests\fixtures\rules-files"))
+                .Concat(new[] { "luna", "sonnet" }.SelectMany(m => Directory.GetFiles(Path.Combine(Repo.Root, @"tools\FlareAI.ConvertScore\cache", m), "*.md")));
+            foreach (var f in files)
+            {
+                var text = File.ReadAllText(f).TrimStart('\uFEFF');
+                var r = RulesFile.TryReadText(text);
+                if (r != null) EveryLine(text, r);
+            }
+        }
+
+        // ---- text inside a team term ----------------------------------------------------------------------------
+
+        private static StyleEngine Existing(FakeWorkspace ws, params RuleCandidate[] rules)
+        {
+            var guide = Files.TeamGuide(ws.Root);
+            int added;
+            GuideBuilder.AddToGuide(Team.Load(guide, null, Lead), rules, out added);
+            return new StyleEngine(new[] { guide }, Repo.StyleGuide);
+        }
+
+        private static RuleCandidate Row(string form, string avoid, string use)
+        {
+            return new RuleCandidate { Kind = "notes", Form = form, Avoid = avoid, Use = use, Severity = "warning", Title = avoid };
+        }
+
+        [Fact]
+        public void APartOfATerm_IsStillFlaggedOnItsOwn()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Existing(ws, Row("term", "PowerPoint", "Microsoft PowerPoint"));
+                Assert.Contains(Lint(style, "Open powerpoint now."), h => h.Match == "powerpoint");
+                Assert.DoesNotContain(Lint(style, "Open Microsoft PowerPoint now."), h => h.Layer == "company");
+            }
+        }
+
+        [Fact]
+        public void AWordRow_StillFlagsAWrongCapitalOfATerm()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Existing(ws, Row("word", "IOS", "Apple software"), Row("term", "i OS", "iOS"));
+                Assert.Contains(Lint(style, "Update IOS now."), h => h.Match == "IOS");
+            }
+        }
+
+        [Theory]
+        [InlineData("control panel", "Settings")]
+        [InlineData("panel", "(delete)")]
+        [InlineData("control", "")]
+        public void TextInsideATeamTerm_GetsNoFlagFromAWordRow(string avoid, string use)
+        {
+            using (var ws = FakeWorkspace.Empty())
+            {
+                var style = Existing(ws, Row("word", avoid, use), Row("term", "Northwind console", "Northwind Control Panel"));
+                Assert.DoesNotContain(Lint(style, "Open the Northwind Control Panel."), h => h.Layer == "company");
+            }
+        }
+
         // ---- messages and disagreements ------------------------------------------------------------------------
 
         [Theory]
