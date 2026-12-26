@@ -31,13 +31,31 @@ namespace FlareAI.Core.Editing
             "article","aside","nav","header","footer","details","summary","object","param","video","audio","source","iframe","tt"
         };
 
+        /// <summary>Elements that load outside content. A suggestion may carry the original ones over, unchanged, and add none.</summary>
+        private static readonly HashSet<string> Embedded = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "object","param","video","audio","source","iframe"
+        };
+
+        /// <summary>
+        /// The only attributes (with any value) a suggestion may add: layout for lists and tables, and plain text labels. Every
+        /// other attribute, links and addresses included, must appear in the original with the same value.
+        /// </summary>
+        private static readonly HashSet<string> Addable = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "class","colspan","rowspan","span","scope","start","type","title","alt","lang","dir"
+        };
+
         public static ValidationResult Validate(IList<XmlNode> original, IList<XmlNode> proposed)
         {
             var r = new ValidationResult();
             if (proposed == null || proposed.Count == 0) { r.Errors.Add("Model returned no blocks."); return r; }
 
-            // 1. element vocabulary / namespaces
+            // 1. element vocabulary / namespaces, and attributes: nothing new beyond Addable
             foreach (var p in proposed) CheckVocabulary(p, r);
+            var known = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var o in original) CollectAttributes(o, known);
+            foreach (var p in proposed) CheckAttributes(p, known, r);
 
             // 2. Flare structure preserved: every MadCap element and every ref-bearing attribute in the
             //    original must still exist with identical attributes in the proposal.
@@ -55,6 +73,8 @@ namespace FlareAI.Core.Editing
                 before.TryGetValue(kv.Key, out had);
                 if (had == 0 && kv.Key.StartsWith("MadCap:", StringComparison.Ordinal))
                     r.Errors.Add("Introduced a MadCap element that was not in the original: " + kv.Key);
+                else if (had == 0 && Embedded.Contains(kv.Key.Split('[')[0]))
+                    r.Errors.Add("Introduced embedded content that was not in the original: " + kv.Key);
             }
 
             // 2b. every condition still marks the text it marked: it may move to another tag (p → li, li → tr), never to
@@ -94,9 +114,36 @@ namespace FlareAI.Core.Editing
             }
         }
 
+        private static void CollectAttributes(XmlNode n, HashSet<string> into)
+        {
+            if (n.NodeType != XmlNodeType.Element) return;
+            foreach (XmlAttribute a in n.Attributes) into.Add(AttributeKey(a));
+            foreach (XmlNode c in n.ChildNodes) CollectAttributes(c, into);
+        }
+
+        private static void CheckAttributes(XmlNode n, HashSet<string> known, ValidationResult r)
+        {
+            if (n.NodeType != XmlNodeType.Element) return;
+            foreach (XmlAttribute a in n.Attributes)
+            {
+                if (a.Prefix == "xmlns" || a.Name == "xmlns") continue;
+                if (a.NamespaceURI.Length == 0 && Addable.Contains(a.LocalName)) continue;
+                if (!known.Contains(AttributeKey(a)))
+                    r.Errors.Add("Added or changed an attribute the original did not have: " + a.Name + " on <" + n.Name + ">");
+            }
+            foreach (XmlNode c in n.ChildNodes) CheckAttributes(c, known, r);
+        }
+
+        /// <summary>By namespace, not prefix: the answer's prefix is the model's choice.</summary>
+        private static string AttributeKey(XmlAttribute a)
+        {
+            return a.NamespaceURI + "|" + a.LocalName + "=" + a.Value;
+        }
+
         /// <summary>
         /// Key = element identity we care about preserving. MadCap elements are keyed with all attributes;
-        /// plain elements are keyed only when they carry a reference (href/src/name) that must not drift.
+        /// embedded content is keyed the same way; other elements are keyed only when they carry a reference (href/src/name)
+        /// that must not drift.
         /// </summary>
         private static Dictionary<string, int> Inventory(IList<XmlNode> nodes)
         {
@@ -112,6 +159,10 @@ namespace FlareAI.Core.Editing
             if (n.NamespaceURI == BlockSelector.MadCapNs)
             {
                 key = "MadCap:" + n.LocalName + AttrSignature(n, null);
+            }
+            else if (Embedded.Contains(n.LocalName))
+            {
+                key = n.LocalName + AttrSignature(n, null);
             }
             else if (n.Attributes != null)
             {

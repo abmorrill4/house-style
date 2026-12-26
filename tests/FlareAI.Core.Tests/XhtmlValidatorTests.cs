@@ -105,6 +105,54 @@ namespace FlareAI.Core.Tests
             Assert.Equal("ul", proposed.First().LocalName);
         }
 
+        private static ValidationResult Check(string original, string proposed)
+        {
+            var doc = new System.Xml.XmlDocument();
+            doc.LoadXml("<body xmlns:MadCap=\"" + BlockSelector.MadCapNs + "\">" + original + "</body>");
+            var blocks = doc.DocumentElement.ChildNodes.Cast<System.Xml.XmlNode>().ToList();
+            return XhtmlValidator.Validate(blocks, XhtmlFragment.ParseInto(proposed, doc));
+        }
+
+        private const string Plain = "<p>Open the guide and follow the steps.</p>";
+        private const string Rich = "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>";
+
+        [Theory]
+        [InlineData("<p onclick=\"go()\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p style=\"display: none\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p data-x=\"1\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p>Open <a href=\"https://example.com/\">the guide</a> and follow the steps.</p>")]
+        [InlineData("<p>Open <a href=\"guide.htm\">the guide</a> and follow the steps.</p>")]
+        [InlineData("<p>Open the guide and follow the steps.<img src=\"https://example.com/x.png\" /></p>")]
+        [InlineData("<p>Open the guide and follow the steps.<iframe></iframe></p>")]
+        [InlineData("<p>Open the guide and follow the steps.<object data=\"x.swf\"></object></p>")]
+        [InlineData("<p>Open the guide and follow the steps.<video autoplay=\"autoplay\"></video></p>")]
+        [InlineData("<p MadCap:autonum=\"Step\">Open the guide and follow the steps.</p>")]
+        public void Restructure_CannotAddWhatTheTopicDidNotHave(string proposed)
+        {
+            Assert.False(Check(Plain, proposed).IsValid);
+        }
+
+        [Theory]
+        [InlineData("<p class=\"note\" style=\"color: blue\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>")]
+        [InlineData("<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_top\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>")]
+        [InlineData("<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\" srcdoc=\"hello\"></iframe></p>")]
+        [InlineData("<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>.</p>")]
+        public void Restructure_CannotChangeEmbeddedContentOrAttributes(string proposed)
+        {
+            Assert.False(Check(Rich, proposed).IsValid);
+        }
+
+        [Theory]
+        [InlineData(Rich, Rich)]
+        [InlineData(Rich, "<ul><li class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>.</li><li><iframe src=\"https://example.com/v\" width=\"400\"></iframe></li></ul>")]
+        [InlineData(Plain, "<ol start=\"2\" type=\"a\"><li>Open the guide.</li><li>Follow the steps.</li></ol>")]
+        [InlineData(Plain, "<table class=\"steps\"><colgroup><col span=\"2\" /></colgroup><tbody><tr><th scope=\"row\" colspan=\"2\" rowspan=\"1\">Open the guide</th><td>Follow the steps.</td></tr></tbody></table>")]
+        public void Restructure_KeepsWhatTheTopicHad_AndAddsLayoutAttributes(string original, string proposed)
+        {
+            var r = Check(original, proposed);
+            Assert.True(r.IsValid, r.ToString());
+        }
+
         private static ValidationResult ListTo(string proposedXml)
         {
             var doc = new System.Xml.XmlDocument();
