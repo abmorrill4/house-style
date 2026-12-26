@@ -106,7 +106,7 @@
         { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } } },
         { "do": "pause", "seconds": 3 }
       ],
-      "crop": { "region": [0, 150, 1366, 368] },
+      "crop": { "region": [0, 150, 1366, 383] },
       "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/FlareDocumentAdapter.cs"]
     },
     {

@@ -278,4 +278,3 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   Review tab of File > Options). On first start Flare takes the Windows user name and its first two letters.
 - They are the `UserName` and `Initials` values of `HKCU\Software\MadCap Software\Shared\Review`. Set them while Flare is
   closed. `tests/e2e/vm/guest/media.ps1` does this for the docs captures and puts the old values back.
-

@@ -3,7 +3,7 @@
   "Writer": "sam.rivera@example.com",
   "Created": "2026-03-16T14:00:00Z",
   "Kind": "add-rule",
-  "Reason": "Our help speaks to the reader directly.",
-  "Candidate": { "Title": "Use you instead of the user", "Avoid": "the user", "Use": "you", "Why": "Our help speaks to the reader directly." },
-  "Evidence": ["If the user deletes the payee, it can't be restored."]
+  "Reason": "Writers scan steps for what to do.",
+  "Candidate": { "Form": "guideline", "Title": "Start each step with the action", "Text": "Start each step with the action.", "Why": "Writers scan steps for what to do.", "Bad": "You should select Save.", "Good": "Select Save." },
+  "Evidence": ["You should select Save."]
 }
