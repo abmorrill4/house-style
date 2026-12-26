@@ -24,7 +24,11 @@ function Protect-Key([string]$Key) {
 function Remove-Docs {
     if (-not (Test-Path $docs)) { return }
     if (-not (Test-Path $marker)) { throw "$docs exists and isn't this tool's. Remove it first." }
-    Remove-Item $docs -Recurse -Force
+    # Flare's helpers can hold a project database for a moment after it closes.
+    foreach ($try in 1..30) {
+        try { Remove-Item $docs -Recurse -Force; return }
+        catch { if ($try -eq 30) { throw }; Start-Sleep 1 }
+    }
 }
 
 # A fresh C:\Docs and Flare on it, set up as the shot's setup says.
@@ -42,7 +46,9 @@ function Start-Setup($Setup) {
 
     $has = { param($n) [bool]$Setup.PSObject.Properties[$n] }
     $settings = @{ AutoUpdate = $false; Role = 0; AiOff = $true }
-    if ($Setup.ai -ne "off") { $settings.AiOff = $false; $settings.ProtectedApiKey = Protect-Key $dummyKey }
+    if ($Setup.ai -ne "off") { $settings.AiOff = $false }
+    # "nokey" is for the Settings window, which would try a made-up key and show that it was rejected.
+    if ($Setup.ai -in "key", "replay") { $settings.ProtectedApiKey = Protect-Key $dummyKey }
     if ($Setup.ai -eq "replay") {
         if (-not ("ReplayGateway" -as [type])) { Add-Type -Path "$media\ReplayGateway.cs" }
         $mode = "replay"; $upstream = ""
@@ -71,6 +77,7 @@ function Start-Setup($Setup) {
     }
     $script:Run = Start-FlareE2E -Fixture $fixture -Folder "DigitalBanking" -RunDir $docs -Force -Settings $settings
     Start-Sleep 3
+    Close-EmptyPane
 }
 
 function Assert-NoMisses {
@@ -98,7 +105,7 @@ try {
                 elseif (-not $alive) { throw "the shot it continues failed" }
                 foreach ($step in $shot.steps) { Invoke-Step $step }
                 # Off to a corner, so no tooltip or highlight shows, unless a menu is what the shot is of.
-                if (-not $shot.crop.PSObject.Properties["menus"]) { Move-Pointer ($plan.screen[0] - 2) ($plan.screen[1] - 2) }
+                if (-not $shot.crop.PSObject.Properties["menus"]) { Move-Pointer ($plan.screen[0] - 2) 400 }
                 Start-Sleep 1
                 Assert-NoMisses
                 $rects = Get-CropRects $shot.crop

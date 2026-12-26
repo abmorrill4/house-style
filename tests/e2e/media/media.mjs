@@ -247,7 +247,9 @@ export function finishShots(media, captureDir, repo = REPO) {
     const meta = path.join(captureDir, `${shot.name}.json`);
     if (!fs.existsSync(raw) || !fs.existsSync(meta)) continue;
     const { rects, screen } = readJson(meta);
-    const [x, y, w, h] = cropRect(rects, shot.margin ?? media.margin, screen);
+    // A window, dialog or pane is cut at its own edge; anything smaller gets the list's margin around it.
+    const whole = ['window', 'dialog', 'pane', 'editor'].some((k) => shot.crop?.[k]);
+    const [x, y, w, h] = cropRect(rects, shot.margin ?? (whole ? 0 : media.margin), screen);
     const out = path.join(repo, shot.asset);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     ffmpeg(['-i', raw, '-vf', `crop=${w}:${h}:${x}:${y}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-compression_level', '9', '-pred', 'mixed', '-update', '1', out]);

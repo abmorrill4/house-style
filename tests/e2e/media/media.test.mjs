@@ -83,7 +83,7 @@ test('a capture is cropped, filed and recorded, and then not stale', { skip: noF
   fs.mkdirSync(capture);
   execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=1366x768', '-frames:v', '1', path.join(capture, 'one.png')]);
   fs.writeFileSync(path.join(capture, 'one.json'), '﻿' + JSON.stringify({ rects: [[100, 100, 200, 50]], screen: [1366, 768] }));
-  const item = { name: 'one', asset: 'docs-site/src/assets/screenshots/one.png', setup: 's', depends: ['src/A.cs'] };
+  const item = { name: 'one', asset: 'docs-site/src/assets/screenshots/one.png', setup: 's', crop: { ribbon: [] }, depends: ['src/A.cs'] };
   const small = { margin: 8, shots: [item], clips: [], setups: { s: {} } };
   assert.deepEqual(finishShots(small, capture, dir), ['one']);
   const png = fs.readFileSync(path.join(dir, item.asset));

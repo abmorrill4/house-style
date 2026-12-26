@@ -15,7 +15,6 @@ public static class HsWin {
     public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput; public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName; public short dmLogPixels;
     public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight; }
-  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint uCallbackMessage, uEdge; public RECT rc; public IntPtr lParam; }
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -27,7 +26,6 @@ public static class HsWin {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool EnumDisplaySettings(string d, int m, ref DEVMODE dm);
   [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "ChangeDisplaySettingsW")] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int f);
   [DllImport("user32.dll", EntryPoint = "ChangeDisplaySettingsW")] public static extern int RestoreDisplaySettings(IntPtr dm, int f);
-  [DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint msg, ref APPBARDATA d);
   // The visible top-level window of these processes whose title contains the text.
   public static IntPtr Find(int[] pids, string title) {
     IntPtr found = IntPtr.Zero;
@@ -46,7 +44,7 @@ public static class HsWin {
 
 # ---- the screen
 
-# The screen at the list's size for this session only, and the taskbar hidden. Restore-Screen puts both back.
+# The screen at the list's size for this session only. Restore-Screen puts it back.
 function Set-Screen([int]$Width, [int]$Height) {
     $dpi = try { [int](Get-ItemProperty "HKCU:\Control Panel\Desktop\WindowMetrics" -Name AppliedDPI -ErrorAction Stop).AppliedDPI } catch { 96 }
     if ($dpi -ne 96) { throw "The VM's display scale is $dpi DPI, not 100%." }
@@ -56,20 +54,25 @@ function Set-Screen([int]$Width, [int]$Height) {
     $dm.dmPelsWidth = $Width; $dm.dmPelsHeight = $Height; $dm.dmFields = 0x80000 -bor 0x100000
     $r = [HsWin]::ChangeDisplaySettings([ref]$dm, 0)
     if ($r -ne 0) { throw "The VM's display didn't take ${Width}x$Height (code $r)." }
-    Set-TaskbarHidden $true
     Start-Sleep 2
 }
 
-function Set-TaskbarHidden([bool]$Hidden) {
-    $d = New-Object HsWin+APPBARDATA
-    $d.cbSize = [Runtime.InteropServices.Marshal]::SizeOf($d)
-    $d.lParam = [IntPtr]$(if ($Hidden) { 1 } else { 2 })   # ABS_AUTOHIDE, ABS_ALWAYSONTOP
-    [void][HsWin]::SHAppBarMessage(10, [ref]$d)            # ABM_SETSTATE
+function Restore-Screen {
+    [void][HsWin]::RestoreDisplaySettings([IntPtr]::Zero, 0)
 }
 
-function Restore-Screen {
-    Set-TaskbarHidden $false
-    [void][HsWin]::RestoreDisplaySettings([IntPtr]::Zero, 0)
+# The VM's saved layout docks an empty pane on the right. It's gray where an open document is white: click its X.
+function Close-EmptyPane {
+    $w = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
+    $bmp = New-Object System.Drawing.Bitmap 1, 1
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($w - 100, 400, 0, 0, $bmp.Size)
+    $c = $bmp.GetPixel(0, 0)
+    $g.Dispose(); $bmp.Dispose()
+    if ($c.R -eq $c.G -and $c.G -eq $c.B -and $c.R -gt 200 -and $c.R -lt 250) {
+        Invoke-PointerClick @(($w - 24), 156, 10, 10)
+        Start-Sleep 1
+    }
 }
 
 function Save-Screen([string]$Path) {
@@ -107,13 +110,15 @@ function Get-UiaRect([string]$Name, [string[]]$Types, [string]$Window = "") {
         $hit = Wait-Until {
             $found = $null
             $desktop = $script:Auto.GetDesktop()
-            foreach ($p in @(Get-Process Flare -ErrorAction SilentlyContinue)) {
-                $tops = @($desktop.FindAllChildren($script:Cf.ByProcessId($p.Id)))
-                if ($window) {
-                    $owned = @($tops | ForEach-Object { $_.FindAllChildren($script:Cf.ByControlType($script:CT::Window)) })
-                    $tops = @(@($tops) + $owned | Where-Object { $_.Name -like "*$window*" })
+            if ($window) {
+                # By its handle: a window owned by a dialog is too deep in the tree to look for by name.
+                $h = [HsWin]::Find([int[]]@(Get-Process Flare | ForEach-Object Id), $window)
+                if ($h -ne [IntPtr]::Zero) { $found = $script:Auto.FromHandle($h).FindFirstDescendant($cond) }
+            }
+            else {
+                foreach ($p in @(Get-Process Flare -ErrorAction SilentlyContinue)) {
+                    foreach ($top in @($desktop.FindAllChildren($script:Cf.ByProcessId($p.Id)))) { if (-not $found) { $found = $top.FindFirstDescendant($cond) } }
                 }
-                foreach ($top in $tops) { if (-not $found) { $found = $top.FindFirstDescendant($cond) } }
             }
             if ($found -and $found.BoundingRectangle.Width -gt 0) { $found }
         } 15 "$name$(if ($window) { " in $window" })"
@@ -175,7 +180,14 @@ function Get-CropRects($Crop) {
             "window" { $rects.Add([HsWin]::Bounds((Find-Window " - MadCap Flare"))) }
             "dialog" { $rects.Add([HsWin]::Bounds((Wait-Window $p.Value))) }
             "ribbon" { foreach ($label in $p.Value) { $rects.Add((Get-RibbonRect $label)) } }
-            "ribbonStrip" { foreach ($r in Get-RibbonStripRects) { $rects.Add($r) } }
+            "ribbonStrip" {
+                $strip = @(Get-RibbonStripRects)
+                foreach ($r in $strip) { $rects.Add($r) }
+                # A little air right of the last tab, which would otherwise touch the edge.
+                $right = ($strip | ForEach-Object { $_[0] + $_[2] } | Measure-Object -Maximum).Maximum
+                $top = ($strip | ForEach-Object { $_[1] } | Measure-Object -Minimum).Minimum
+                $rects.Add(@([int]$right, [int]$top, 8, 1))
+            }
             "pane" { foreach ($r in Get-PaneRects) { $rects.Add($r) } }
             "menus" { foreach ($name in $p.Value) { $rects.Add((Get-UiaRect $name "MenuItem", "Button")) } }
             "editor" {
@@ -260,4 +272,4 @@ function Invoke-Step($Step) {
     }
 }
 
-Export-ModuleMember -Function Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step
+Export-ModuleMember -Function Close-EmptyPane, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step
