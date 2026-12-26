@@ -15,5 +15,13 @@
     { "do": "click", "on": { "pane": { "kind": "button", "text": "By file" } }, "caption": "By file lists the same issues under each file." },
     { "do": "pause", "seconds": 2 }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.4, "text": "Select Lint Project to check every topic and snippet." },
+    { "cue": 1, "after": 5.0, "text": "The House Style Issues pane lists what it found." },
+    { "cue": 2, "after": 0.3, "text": "The top line counts the issues and the files they're in." },
+    { "cue": 3, "after": 0.2, "text": "By rule shows one row for each rule." },
+    { "cue": 4, "after": 0, "text": "The card shows where the rule comes from." },
+    { "cue": 5, "after": 0.1, "text": "Select By file to list the issues under each file." }
+  ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/PaneRows.cs"]
 }

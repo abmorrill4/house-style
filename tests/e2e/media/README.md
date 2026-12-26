@@ -12,17 +12,33 @@ root on the owner's PC. It needs `node` and `ffmpeg` on PATH.
 
 A shot that fails leaves `<name>-failed.png` in the run's `raw` folder, which the run prints.
 
-## Record a clip
-1. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name lint-project-pane`
-2. Watch `house-style-<name>\video.mp4` in the folder the run prints, with `captions.vtt`.
+## Make a clip
+Narration, upload and linking use `narrate/narrate.py` in the `house-style-video` repo. Run those commands from Git
+Bash in that repo's folder. `<clip.json>` is the full path of `tests/e2e/media/clips/<name>.json` here, and `<take>` is
+the take folder that step 1 prints on its last line. Put both paths in quotes.
 
-## Publish a clip
-1. Copy the `house-style-<name>` folder to the publishing server and run `yt-publish` on it. It uploads as Private.
-2. Make the video public on YouTube.
-3. Copy `<name>.webp` to `docs-site\src\assets\videos`.
-4. Add `videos-entry.json` to `docs-site\src\data\videos.json`, with the YouTube id filled in.
-5. Keep `"silent": true` in the entry. The clips have captions and no sound.
-6. Commit the poster, `videos.json` and `media.json`.
+1. Record. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name lint-project-pane`
+2. Watch `<take>\house-style-<name>\video.mp4`. It has no sound.
+3. Write the lines in the clip's `narration` list. A retake keeps them. A new clip needs them written.
+   - `cue` is the number of a captioned step, and `after` is how many seconds past it the line starts. Start a line
+     just before its action. The step times are in `<take>\raw\events.jsonl`.
+   - `text` is the caption and the transcript. Add `say` when the voice needs another spelling, such as
+     `Press Control Z` for `Press Ctrl+Z`.
+   - Write in the second person with Flare's words. Say only what the picture shows. No colons, semicolons or arrows.
+4. Voice, mix and check. `python narrate/narrate.py make <clip.json> <take>`
+   - Only new or changed lines are voiced. Voicing costs money.
+   - If a line runs into the next one, shorten it or move it, and run the command again.
+5. In `<take>\house-style-<name>\narrated`, look at `check.png` (each row is one line, at its start and two seconds
+   later) and listen to `video.mp4`.
+6. Upload as Private. `python narrate/narrate.py upload <clip.json> <take>`. If the login fails, see "Narrate a docs
+   clip" in that repo's README.
+7. Link. `python narrate/narrate.py link <clip.json> <take>`. It writes the entry in `docs-site\src\data\videos.json`
+   and copies the poster.
+8. For a new clip, add `<Video slug="<name>" />` to its page. A page with a video is an `.mdx` file that imports
+   `Video.astro`. See `check-your-writing\lint-a-topic.mdx`.
+9. Commit `videos.json`, the poster, `media.json` and the page in a pull request.
+10. Publish. Watch each video on YouTube, then `python narrate/narrate.py publish <clip.json> <take>`. Merge the pull
+    request after that, because a Private video doesn't play on the site.
 
 ## AI answers
 Shots and clips that use AI replay the answers saved in `ai-recordings`.
@@ -39,7 +55,7 @@ changed. The docs build prints the list as warnings.
 ## Change or add a shot or clip
 1. Shots are in `shots.json`, clips in `clips\<name>.json`, and what each starts with is in `setups.json`.
 2. List in `depends` the source files that draw what is shown.
-3. Captions have no colons, semicolons or arrows.
+3. Captions and narration have no colons, semicolons or arrows.
 4. Keep Settings and Setup out of clips. They have a key box.
 5. `node tests/e2e/media/media.mjs validate` and `node --test tests/e2e/media/media.test.mjs`
 

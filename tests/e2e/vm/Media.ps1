@@ -80,6 +80,6 @@ function Invoke-DocsMedia($Cli, [string]$Mode) {
     if ($Mode -eq "shots") {
         if (Test-Path (Join-Path $raw "*.json")) { Say ((Invoke-Media @("finish-shots", $raw)) -join "`n") }
     }
-    elseif ($job.Code -eq 0) { Say "ready to publish: $((Invoke-Media @('finish-clip', $raw, '--name', $Cli.Name, '--out', $work)) -join '')" }
+    elseif ($job.Code -eq 0) { $null = Invoke-Media @('finish-clip', $raw, '--name', $Cli.Name, '--out', $work); Say "take folder, ready to narrate: $work" }
     $job.Code
 }

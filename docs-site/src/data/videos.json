@@ -83,5 +83,116 @@
       "To steer the AI, select Rewrite and say what to keep or change. The AI rewrites the suggestion, and you decide again.",
       "The pane shows what the AI cost this session. AI On, on the House Style tab, turns AI off for all linting. You linted with the AI review and acted on its suggestions. Next, lint a whole project."
     ]
+  },
+  {
+    "slug": "change-ignore",
+    "youtubeId": "NXfNhOf7vps",
+    "title": "Ignore, Change and Change All",
+    "duration": "0:33",
+    "summary": "Ignore an issue with a reason, make one change, and make every suggested change.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "change-ignore.webp",
+    "transcript": [
+      "Select an issue to see its change.",
+      "To keep your wording, select Ignore, then a reason.",
+      "Select Change. House Style makes a tracked change and selects the next issue.",
+      "Change All Issues makes every suggested change in the topic.",
+      "Check the count, and then select OK.",
+      "Press Ctrl+Z to undo them."
+    ]
+  },
+  {
+    "slug": "install-first-lint",
+    "youtubeId": "YD0yrWl84jc",
+    "title": "Install House Style and lint your first topic",
+    "duration": "0:37",
+    "summary": "Find the House Style tab after you install, lint a topic, and change your first issue.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "install-first-lint.webp",
+    "transcript": [
+      "Run House Style Setup, then start Flare again.",
+      "House Style has its own tab on the ribbon.",
+      "Open a topic, and then select Lint Topic.",
+      "The House Style Issues pane lists two issues.",
+      "Select an issue to see the words around it.",
+      "Select Change. The product name becomes a variable, as a tracked change."
+    ]
+  },
+  {
+    "slug": "rewrite-ask-ai",
+    "youtubeId": "8LUbdoJh_og",
+    "title": "Rewrite text and ask the AI",
+    "duration": "0:41",
+    "summary": "Shorten a sentence with Rewrite, then ask the AI about your text.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "rewrite-ask-ai.webp",
+    "transcript": [
+      "Select the text you want to rewrite.",
+      "Select the arrow on Rewrite, then Shorten.",
+      "Removed words are struck through.",
+      "Select Change to make it as a tracked change.",
+      "Select another sentence, then Ask AI to ask about it.",
+      "Choose Ask a question, type your question, and select Run.",
+      "The answer doesn't change your topic."
+    ]
+  },
+  {
+    "slug": "lint-topic-ai-review",
+    "youtubeId": "8DF2OIHnFEo",
+    "title": "Lint a topic with the AI review",
+    "duration": "0:49",
+    "summary": "Add the AI review to Lint Topic, then check its suggestions.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "lint-topic-ai-review.webp",
+    "transcript": [
+      "Select the arrow on Lint Topic, then Rules and AI Review.",
+      "Rule issues appear at once, and the AI review takes a few seconds more.",
+      "An issue from the AI review is marked AI.",
+      "For a rewrite, select Change to see it first.",
+      "Removed words are struck through, and new words are underlined.",
+      "Select Change to take it, or Cancel to keep your wording.",
+      "The issue stays in the list, and your topic is unchanged."
+    ]
+  },
+  {
+    "slug": "add-rule",
+    "youtubeId": "SLCepIUGvWA",
+    "title": "Add a rule",
+    "duration": "0:33",
+    "summary": "Add a word rule to your style guide and see what it finds before you save it.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "add-rule.webp",
+    "transcript": [
+      "On the House Style tab, select Add Rule.",
+      "Type the words to avoid and what to use instead.",
+      "Give a reason, so writers know why.",
+      "Then add a bad example and a good one.",
+      "Preview shows what the rule finds in your open project.",
+      "Select Add Rule to save it.",
+      "It applies the next time you lint."
+    ]
+  },
+  {
+    "slug": "lint-project-pane",
+    "youtubeId": "oAQQSbwUVAE",
+    "title": "Lint a project and work through the issues",
+    "duration": "0:32",
+    "summary": "Lint every topic and snippet, then work one rule at a time in the House Style Issues pane.",
+    "version": "0.3.23",
+    "flare": "2026",
+    "poster": "lint-project-pane.webp",
+    "transcript": [
+      "Select Lint Project to check every topic and snippet.",
+      "The House Style Issues pane lists what it found.",
+      "The top line counts the issues and the files they're in.",
+      "By rule shows one row for each rule.",
+      "The card shows where the rule comes from.",
+      "Select By file to list the issues under each file."
+    ]
   }
 ]

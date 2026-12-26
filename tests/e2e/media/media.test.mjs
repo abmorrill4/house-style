@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { REPO, cropRect, cues, duration, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
+import { REPO, cropRect, cues, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
 
 const media = loadMedia();
 const has = (tool, args) => { try { execFileSync(tool, args, { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -19,6 +19,14 @@ test('validate catches a wrong label, a missing file and a key box on camera', (
   bad.clips = [{ ...findClip(bad, 'add-rule'), steps: [{ do: 'command', id: 'settings', caption: 'Open this: now' }] }];
   const all = validate(bad).join('\n');
   for (const expected of ['unknown setup', 'asset is a .png', 'no file src/Gone.cs', 'Lint Topics Now', 'never recorded', 'colon']) assert.match(all, new RegExp(expected));
+});
+
+test('narration is checked, and changing it leaves the take current', () => {
+  const clip = findClip(media, 'add-rule');
+  const bad = { ...media, shots: [], clips: [{ ...clip, narration: [{ cue: 99, after: 0, text: 'Now: this' }] }] };
+  const all = validate(bad).join('\n');
+  for (const expected of ['captioned step', 'without a colon']) assert.match(all, new RegExp(expected));
+  assert.deepEqual(fingerprint(clip, REPO, media), fingerprint({ ...clip, narration: [] }, REPO, media));
 });
 
 test('a selected shot brings the one it continues, in list order', () => {
@@ -47,7 +55,6 @@ test('UI strings are the literals, not the comments', () => {
 test('captions run from their step to the next', () => {
   const list = cues([{ t: 1, type: 'caption', text: 'A' }, { t: 3.5, type: 'poster' }, { t: 4.25, type: 'caption', text: 'B' }, { t: 3661.5, type: 'end' }]);
   assert.equal(vtt(list), 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:04.250\nA\n\n2\n00:00:04.250 --> 01:01:01.500\nB\n');
-  assert.equal(duration(65.4), '1:05');
 });
 
 // A small repo of its own, so files can be changed.
@@ -58,6 +65,7 @@ function scratch() {
   put('src/FlareAI.Flare/whats-new.md', '## 1.2.3\n');
   execFileSync('git', ['init', '-q', dir]);
   execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'x']);
+  execFileSync('git', ['-C', dir, 'tag', 'v1.2.3']);
   return { dir, put };
 }
 
@@ -92,7 +100,7 @@ test('a capture is cropped, filed and recorded, and then not stale', { skip: noF
   assert.deepEqual(staleReport(small, readManifest(dir), dir), []);
 });
 
-test('a take becomes an upload folder, a site entry and captions', { skip: noFfmpeg }, () => {
+test('a take becomes a video, a poster and captions', { skip: noFfmpeg }, () => {
   const { dir } = scratch();
   const capture = path.join(dir, 'capture');
   fs.mkdirSync(capture);
@@ -100,10 +108,9 @@ test('a take becomes an upload folder, a site entry and captions', { skip: noFfm
   fs.writeFileSync(path.join(capture, 'events.jsonl'), [{ t: 0.5, type: 'caption', text: 'Select Lint Topic.' }, { t: 1, type: 'poster' }, { t: 3, type: 'end' }].map((e) => JSON.stringify(e)).join('\n'));
   const clip = { name: 'c', title: 'T', summary: 'S.', docs: 'https://example.com', setup: 's', depends: ['src/A.cs'] };
   const out = finishClip({ shots: [], clips: [clip], setups: { s: {} } }, 'c', capture, dir, dir);
-  for (const f of ['video.mp4', 'meta.json', 'captions.vtt', 'thumbnail.png', 'c.webp', 'videos-entry.json']) assert.ok(fs.statSync(path.join(out, f)).size > 0, f);
-  const entry = JSON.parse(fs.readFileSync(path.join(out, 'videos-entry.json'), 'utf8'));
-  assert.deepEqual([entry.duration, entry.youtubeId, entry.version, entry.transcript], ['0:03', '', '1.2.3', ['Select Lint Topic.']]);
-  assert.ok(readManifest(dir).clips.c.seconds === 3);
+  for (const f of ['video.mp4', 'captions.vtt', 'thumbnail.png', 'c.webp']) assert.ok(fs.statSync(path.join(out, f)).size > 0, f);
+  const { seconds, version } = readManifest(dir).clips.c;
+  assert.deepEqual([seconds, version], [3, '1.2.3']);
 });
 
 test('the seed PDF and request are there', () => {
