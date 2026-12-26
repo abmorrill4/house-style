@@ -357,6 +357,7 @@ namespace FlareAI.Core.Actions
                 {
                     f.DocumentPath = path;
                     f.Block = null; // located again in the snippet as Flare opens it
+                    if (f.Place != null) f.Place.Detach();
                     findings.Add(f);
                 }
                 LintSnippetsOf(inner, path, seen, findings, depth + 1);
@@ -532,7 +533,7 @@ namespace FlareAI.Core.Actions
                     var blocks = new List<XmlNode>();
                     foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
-                    foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; findings.Add(s); }
+                    foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
                 catch (Exception ex) { Diagnostics.Log("project lint: " + Diagnostics.Path(path), ex); }
                 if (progress != null && (done % 25 == 0 || done == paths.Count)) progress(done, paths.Count);
@@ -548,6 +549,7 @@ namespace FlareAI.Core.Actions
                     if (f == null) continue;
                     f.DocumentPath = owners[from + h.Index];
                     f.Block = null;
+                    if (f.Place != null) f.Place.Detach();
                     findings.Add(f);
                 }
             }
@@ -812,6 +814,7 @@ namespace FlareAI.Core.Actions
                 var anchor = FindingLocator.ForSpan(run, at, f.Excerpt.Length, f.Replacement, TextRuns.BlockOf(run));
                 f.Before = anchor.Before;
                 f.Block = anchor.Block;
+                f.Place = anchor.Place;
                 PreferOwnLayer(f, unit.Allowed);
                 if (!Duplicates(f, lint ?? new List<StyleFinding>())) kept.Add(f);
                 else Diagnostics.Log("AI finding dropped: it repeats a lint row");   // no document text: diag.log goes with reports
@@ -1012,7 +1015,7 @@ namespace FlareAI.Core.Actions
             var refinedFinding = new StyleFinding
             {
                 Source = "ai", Layer = "ai", Rule = f.Rule, RuleId = f.RuleId, RuleLayer = f.RuleLayer, RuleSection = f.RuleSection, Link = f.Link,
-                Severity = f.Severity, Excerpt = f.Excerpt, Before = f.Before, Block = f.Block, DocumentPath = f.DocumentPath, RunId = f.RunId,
+                Severity = f.Severity, Excerpt = f.Excerpt, Before = f.Before, Block = f.Block, Place = f.Place, DocumentPath = f.DocumentPath, RunId = f.RunId,
                 Replacement = replacement, Suggestion = string.IsNullOrEmpty(why) ? f.Suggestion : why, Section = f.Section, Order = f.Order
             };
             // The new reason may be about a different rule than the one the card still shows.
@@ -1335,6 +1338,14 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The block that currently holds the finding's text (blocks are replaced by edits), or null.</summary>
+        public XmlNode LocateElement(IDocumentAdapter doc, StyleFinding f)
+        {
+            // The issue's own list item, paragraph or cell, which a rewrite of that issue changes; null when it is gone.
+            XmlText run; int start;
+            if (f.ImageSrc == null && FindingLocator.TryLocate(doc.Document, f, out run, out start)) return IssuePlace.ElementOf(run);
+            return LocateBlock(doc, f);
+        }
+
         public XmlNode LocateBlock(IDocumentAdapter doc, StyleFinding f)
         {
             return FindingLocator.LocateBlock(doc.Document, f);

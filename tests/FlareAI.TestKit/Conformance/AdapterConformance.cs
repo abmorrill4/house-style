@@ -169,7 +169,7 @@ namespace FlareAI.TestKit.Conformance
                 Run = open =>
                 {
                     var doc = (FlareSimDocument)open(Topic);
-                    doc.WidenSpans = false;   // raw Select(string), without the adapter's widening
+                    doc.CountsMatches = false;   // raw Select(string), without the adapter's counting
                     var run = Run(doc, 0);
                     var second = run.Value.LastIndexOf("you", StringComparison.Ordinal);
                     Check.That(doc.SelectText(run, second, 3), "selected");
@@ -180,15 +180,16 @@ namespace FlareAI.TestKit.Conformance
             },
             new ConformanceCase
             {
-                Name = "SelectText_WidenedSpan_HitsTheIntendedWord", Kind = ConformanceKind.Flare,
-                Behaviour = "Widening the span until it is unique in its text node (TextRuns.UniqueSpan) and re-typing the extra lands the edit on the right word.",
+                Name = "SelectText_LaterMatch_HitsTheIntendedWord", Kind = ConformanceKind.Flare,
+                Behaviour = "Searching on to the wanted match in the text node (TextSearch.Occurrence) selects just that word and lands the edit on it.",
                 Run = open =>
                 {
                     var doc = open(Topic);
                     var run = Run(doc, 0);
                     var second = run.Value.LastIndexOf("you", StringComparison.Ordinal);
                     Check.That(doc.SelectText(run, second, 3), "selected");
-                    Check.That(doc.SelectionText.Contains("you") && run.Value.IndexOf(doc.SelectionText, StringComparison.Ordinal) == run.Value.LastIndexOf(doc.SelectionText, StringComparison.Ordinal), "selection is unique in the run");
+                    Check.Equal("you", doc.SelectionText, "just the word is selected");
+                    Check.Equal(second, doc is FlareSimDocument ? ((FlareSimDocument)doc).SelectionStart : second, "the second one");
                     doc.Edit("fix", () => doc.ReplaceSpan(run, second, 3, "we"));
                     Check.Equal("Check your settings before we start.", Accepted(doc, 0), "accepted text");
                 }

@@ -72,8 +72,8 @@ namespace FlareAI.Core.Actions
         [Newtonsoft.Json.JsonIgnore] public bool IsExempt { get; set; }
         /// <summary>The row's state the other tab last saw (see ReviewSession.Peer).</summary>
         [Newtonsoft.Json.JsonIgnore] public int SyncedState { get; set; }
-        /// <summary>For a rewrite's word edit: which of several identical places in the block it is (0 is the first).</summary>
-        [Newtonsoft.Json.JsonIgnore] public int Nth { get; set; }
+        /// <summary>Where the excerpt is, so that of identical steps or sentences the issue's own one is changed.</summary>
+        [Newtonsoft.Json.JsonIgnore] public FlareAI.Core.Style.IssuePlace Place { get; set; }
         /// <summary>How often the excerpt was in its paragraph at the last check; -1 when not recorded.</summary>
         [Newtonsoft.Json.JsonIgnore] public int Seen { get; set; } = -1;
         /// <summary>How often the excerpt was in the file's body at the last check; -1 when not recorded.</summary>

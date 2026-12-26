@@ -22,7 +22,7 @@ namespace FlareAI.TestKit.Editor
     /// <see cref="XmlText"/> keeps the text before the span (and leaves the tree when that is empty).</item>
     /// <item><see cref="SelectText"/> searches like <c>Select(string)</c>, on from the current selection, so text that is already
     /// selected is passed over (<see cref="TextSearch"/> starts again from the top, as the adapter does); with
-    /// <see cref="WidenSpans"/> (the adapter's behaviour) the span is widened until unique first.</item>
+    /// <see cref="CountsMatches"/> (the adapter's behaviour) it goes on to the wanted match inside the run.</item>
     /// <item><see cref="ReplaceBlocks"/> is tracked and copies the new node's content and attributes into the old element
     /// (references survive; the new node is never attached); a text-node target throws.</item>
     /// <item><see cref="Undo"/>, <see cref="Redo"/>, <see cref="AcceptAll"/>, <see cref="RejectAll"/>; Redo of a node
@@ -53,7 +53,7 @@ namespace FlareAI.TestKit.Editor
             SourcePath = sourcePath;
             _clock = clock ?? new FakeClock();
             Variables = new Dictionary<string, string>(StringComparer.Ordinal);
-            WidenSpans = true;
+            CountsMatches = true;
             UserName = "FlareSim";
             Initials = "FS";
             SelectionNodes = new List<XmlNode>();
@@ -125,13 +125,12 @@ namespace FlareAI.TestKit.Editor
             if (run == null || !Usable(run, start, length)) return false;
             replacement = replacement ?? "";
             var text = run.Value;
-            if (WidenSpans)
+            if (CountsMatches)
             {
-                // What FlareDocumentAdapter does: Select(string) can't target an offset, so widen until unique and re-type the extra.
-                int s, l;
-                TextRuns.UniqueSpan(text, start, length, out s, out l);
+                // What FlareDocumentAdapter does: a span widened because its matches overlap has the extra re-typed.
+                int s = start, l = length;
+                TextSearch.Occurrence(text, ref s, ref l);
                 replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
-                start = s; length = l;
             }
             if (!SelectText(run, start, length)) return false;
             ReplaceSelection(replacement);
@@ -161,12 +160,7 @@ namespace FlareAI.TestKit.Editor
         public bool SelectText(XmlText run, int start, int length)
         {
             if (CantSelect || run == null || !Usable(run, start, length)) return false;
-            if (WidenSpans)
-            {
-                int s, l;
-                TextRuns.UniqueSpan(run.Value, start, length, out s, out l);
-                start = s; length = l;
-            }
+            var occurrence = CountsMatches ? TextSearch.Occurrence(run.Value, ref start, ref length) : 0;
             var target = run.Value.Substring(start, length);
             if (target.Length == 0) return false;
             var texts = new List<XmlText>();
@@ -178,13 +172,14 @@ namespace FlareAI.TestKit.Editor
                 offsets.Add(total);
                 total += t.Value.Length;
             }
-            var selected = SelectedRun == null ? -1 : texts.IndexOf(SelectedRun);
-            var position = selected < 0 ? 0 : offsets[selected] + SelectionStart;
-            var from = selected < 0 ? 0 : position + SelectionLength;
-            // Select(element) puts the caret at the element's start. Not for a list item that already holds the selection (#550).
-            if (selected < 0 || run.ParentNode.LocalName != "li" || !IsInside(SelectedRun, run.ParentNode))
-                for (var i = 0; i < texts.Count; i++)
-                    if (IsInside(texts[i], run.ParentNode)) { position = from = offsets[i]; break; }
+            // Select(element) selects the whole element, so a search then goes on after it (SelectElement). The adapter
+            // collapses that selection first, which leaves the caret at the element's start.
+            var position = 0;
+            for (var i = 0; i < texts.Count; i++)
+                if (IsInside(texts[i], run.ParentNode)) { position = offsets[i]; break; }
+            var from = position;
+            SelectedRun = null;
+            SelectionStart = 0; SelectionLength = 0; SelectionText = "";
 
             // Select(string): the next match after the selection, without wrapping.
             Func<SearchHit> searchOn = () =>
@@ -205,7 +200,7 @@ namespace FlareAI.TestKit.Editor
                 }
                 return SearchHit.Nothing;
             };
-            return TextSearch.Select(searchOn, () => { position = from = 0; }, () => position);
+            return TextSearch.Select(searchOn, () => { position = from = 0; }, () => position, occurrence);
         }
 
         private static IEnumerable<XmlText> TextNodes(XmlNode node)
@@ -275,8 +270,8 @@ namespace FlareAI.TestKit.Editor
 
         // ---- editor controls (IConformanceDocument) -------------------------------------------
 
-        /// <summary>Widen spans until unique before selecting, as FlareDocumentAdapter does. False = raw Select(string).</summary>
-        public bool WidenSpans { get; set; }
+        /// <summary>Go on to the wanted match inside the run, as FlareDocumentAdapter does. False = raw Select(string).</summary>
+        public bool CountsMatches { get; set; }
 
         /// <summary>Flare's search finds nothing, so no text can be selected or replaced.</summary>
         public bool CantSelect { get; set; }
