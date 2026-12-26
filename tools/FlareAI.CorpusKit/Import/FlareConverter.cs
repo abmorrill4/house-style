@@ -304,15 +304,31 @@ namespace FlareAI.CorpusKit
         private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { ".png", ".jpg", ".jpeg", ".gif", ".svg", ".bmp", ".webp", ".ico", ".tif", ".tiff" };
 
+        /// <summary>True when a folder or file between <paramref name="root"/> and <paramref name="full"/> is a junction or a link.</summary>
+        internal static bool IsLinked(string root, string full)
+        {
+            var path = root.TrimEnd(Path.DirectorySeparatorChar);
+            foreach (var segment in full.Substring(path.Length).Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                path += Path.DirectorySeparatorChar + segment;
+                try { if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return true; }
+                catch (FileNotFoundException) { return false; }
+                catch (DirectoryNotFoundException) { return false; }
+            }
+            return false;
+        }
+
         /// <summary>The full path of a relative image reference; null unless it names an image file inside the source folder.</summary>
         private static string ImagePath(string src, ConvertContext cx)
         {
             var rel = Uri.UnescapeDataString(src).Replace('/', Path.DirectorySeparatorChar);
             // Checked before the file system is touched: a rooted or network path is never looked up.
-            if (rel.IndexOf(':') >= 0 || rel.StartsWith("\\", StringComparison.Ordinal)) return null;
+            if (rel.IndexOf(':') >= 0 || rel.StartsWith("\\", StringComparison.Ordinal) ||
+                rel.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || rel.IndexOfAny(new[] { '*', '?' }) >= 0) return null;
             var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(cx.SourceFull) ?? ".", rel));
             var root = cx.SourceRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase) && ImageExtensions.Contains(Path.GetExtension(full)) ? full : null;
+            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase) && ImageExtensions.Contains(Path.GetExtension(full)) &&
+                   !IsLinked(cx.SourceRoot, full) ? full : null;
         }
 
         // ---- admonitions ---------------------------------------------------------------------------------------
