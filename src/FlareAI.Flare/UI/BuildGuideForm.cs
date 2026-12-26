@@ -97,7 +97,7 @@ namespace FlareAI.Flare.UI
             CancelButton = close;
             A11y.Name(_list, "Suggested rules", "Tick the rules to add to the guide. Columns: suggested rule, becomes, evidence, source.");
             A11y.Name(_detail, "Details for the selected rule");
-            A11y.Name(_edit, "Edit rule", "Change the selected rule's text, Avoid, Use, severity or reason before adding it. Shortcut F2.");
+            A11y.Name(_edit, "Edit rule", "Change the selected rule's text, Avoid, Use, level or reason before adding it. Shortcut F2.");
             A11y.Name(_remove, "Remove rule", "Drop the selected rule from this list. Shortcut Delete.");
             A11y.Name(_prefer, "Preferred form", "Pick which form the guide should prefer where the team was split.");
             A11y.Name(detail, "Rule details"); A11y.Name(bar, "Dialog buttons");
@@ -240,8 +240,7 @@ namespace FlareAI.Flare.UI
         {
             var c = Current();
             if (c == null) return;
-            using (var dlg = new CandidateEditDialog(c))
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            if (!AddRuleFlow.Review(this, c)) return;
             foreach (ListViewItem item in _list.Items)
                 if (item.Tag == c) { item.SubItems[0].Text = c.Title; item.SubItems[1].Text = Becomes(c); }
             ShowDetail();

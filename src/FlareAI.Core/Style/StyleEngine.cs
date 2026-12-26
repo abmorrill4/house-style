@@ -472,7 +472,7 @@ namespace FlareAI.Core.Style
             var always = scope.Always;
             Func<GuideRule, bool> applies = r => r.Applies.Count == 0 || r.Applies.Any(scope.Content.Contains) || r.Applies.Any(always.Contains);
             // Web-markup rules (hand-written HTML: entities, attributes, elements) only when the scope asks for them: Flare writes the markup.
-            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) &&
+            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) && LintScope.InTopics(r.Topics, scope.Tags) &&
                                                   (!r.Applies.Contains(ContentTags.WebMarkup) || scope.Content.Contains(ContentTags.WebMarkup));
             // Always-on: untagged rules plus the packs nearly every section needs; one block, cached for an hour.
             core = r => eligible(r) && r.Triggers.Count == 0 && (r.Applies.Count == 0 || r.Applies.Any(always.Contains));
@@ -754,9 +754,11 @@ namespace FlareAI.Core.Style
                             if (m.Length == 0) continue;
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
+                            if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
-                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
+                            if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
+                            if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -868,6 +870,24 @@ namespace FlareAI.Core.Style
                 if (i > 0 && EndsAClause.IndexOf(text[i - 1]) >= 0) return false;
             }
             return false;
+        }
+
+        /// <summary>True when the words at [start, end) are part of a host name, file name, email address, slash path or hyphenated identifier.</summary>
+        private static bool InAddress(string text, int start, int end)
+        {
+            Func<char, bool> joins = c => c == '.' || c == '@';
+            if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
+            if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
+            var from = start;
+            while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            var to = end;
+            while (to < text.Length && !char.IsWhiteSpace(text[to])) to++;
+            var before = start >= 2 && (text[start - 1] == '-' || text[start - 1] == '/') && char.IsLetterOrDigit(text[start - 2]);
+            var after = end + 1 < text.Length && (text[end] == '-' || text[end] == '/') && char.IsLetterOrDigit(text[end + 1]);
+            // "src/github" and "github-actions" are identifiers: all lower case. "A Github-hosted runner" is prose.
+            if ((before || after) && !text.Substring(from, to - from).Any(char.IsUpper)) return true;
+            if (start == 0 || text[start - 1] != '/') return false;
+            return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }

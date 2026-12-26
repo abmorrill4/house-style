@@ -100,10 +100,11 @@ namespace FlareAI.Mcp
                 case "lint":
                     var texts = (a["texts"] ?? new JArray()).Select(t => (string)t).ToList();
                     var heads = (a["headings"] ?? new JArray()).Select(t => (int)t).ToList();
-                    return new JObject { ["findings"] = JArray.FromObject(e.Lint(texts, heads, project).Select(h => new { index = h.Index, start = h.Start, length = h.Length, match = h.Match, replacement = h.Replacement, rule = h.Rule, rule_id = h.RuleId, layer = h.Layer, variable = h.Variable, severity = h.Severity, message = h.Message, link = h.Link })) };
+                    var tagged = Tagged(e, project);
+                    return new JObject { ["findings"] = JArray.FromObject(e.Lint(texts, heads, project).Select(h => new { only_in_topics_tagged = h.RuleId != null && tagged.TryGetValue(h.RuleId, out var tags) ? tags : null, index = h.Index, start = h.Start, length = h.Length, match = h.Match, replacement = h.Replacement, rule = h.Rule, rule_id = h.RuleId, layer = h.Layer, variable = h.Variable, severity = h.Severity, message = h.Message, link = h.Link })) };
                 case "style_lookup":
                     var query = ((string)a["query"] ?? "").Trim();
-                    var rules = e.Rules(project).Select(r => new JObject { ["id"] = r.Id, ["layer"] = r.Layer, ["section"] = r.Section, ["text"] = r.Text, ["link"] = r.Link, ["applies"] = new JArray(r.Applies), ["products"] = new JArray(r.Products) }).ToList();
+                    var rules = e.Rules(project).Select(r => new JObject { ["id"] = r.Id, ["layer"] = r.Layer, ["section"] = r.Section, ["text"] = r.MarkedText, ["link"] = r.Link, ["applies"] = new JArray(r.Applies), ["products"] = new JArray(r.Products) }).ToList();
                     if (query.Length == 0) return new JObject { ["guide"] = e.Guide(project), ["rules"] = new JArray(rules) };
                     var words = System.Text.RegularExpressions.Regex.Matches(query.ToLowerInvariant(), @"\w+").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Where(w => w.Length > 2).ToList();
                     return new JObject { ["rules"] = new JArray(rules.Where(r => words.Any(w => ((string)r["section"] + " " + (string)r["text"]).ToLowerInvariant().Contains(w)))) };
@@ -119,7 +120,8 @@ namespace FlareAI.Mcp
                         ["summary"] = new JObject { ["layers"] = new JArray(rep.Layers), ["table_rules"] = rep.TableRules, ["tested_by_example"] = rep.TestedByExample, ["prose_rules"] = rep.ProseRules, ["prose_rules_with_examples"] = rep.ProseRulesWithExamples, ["errors"] = rep.Errors, ["warnings"] = rep.Warnings }
                     };
                 case "guide_examples":
-                    return new JObject { ["examples"] = JArray.FromObject(e.Examples(project).Select(x => new { id = x.Id, text = x.Text, bad = x.Bad, good = x.Good })) };
+                    var only = Tagged(e, project);
+                    return new JObject { ["examples"] = JArray.FromObject(e.Examples(project).Select(x => new { id = x.Id, text = x.Id != null && only.TryGetValue(x.Id, out var tags) ? x.Text + "  (only in topics tagged " + string.Join(", ", tags) + ")" : x.Text, bad = x.Bad, good = x.Good })) };
                 case "mine_style":
                     int files;
                     var mined = e.Mine(project, out files);
@@ -128,13 +130,18 @@ namespace FlareAI.Mcp
             }
         }
 
+        private static Dictionary<string, List<string>> Tagged(StyleEngine e, string project)
+        {
+            return e.Rules(project).Where(r => r.Id != null && r.Topics.Count > 0).GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First().Topics);
+        }
+
         private static JArray Tools()
         {
             JObject Schema(JObject props, params string[] required) { return new JObject { ["type"] = "object", ["properties"] = props, ["required"] = new JArray(required.Cast<object>().ToArray()) }; }
             var project = new JObject { ["type"] = "string", ["description"] = "Any path inside a MadCap Flare project: adds its variables, glossary and StyleGuide folder as the last layer." };
             Func<string, string, JObject, JObject> tool = (n, d, s) => new JObject { ["name"] = n, ["description"] = d, ["inputSchema"] = s };
             return new JArray(
-                tool("lint", "Lint plain-text runs (one per paragraph; never include markup). `headings` = indices of heading runs. Findings: run index, span, matched text, rule, rule_id (citable), layer, link, an exact `replacement` when the fix is mechanical (null otherwise), and `variable` when the text is a typed copy of a project variable.",
+                tool("lint", "Lint plain-text runs (one per paragraph; never include markup). `headings` = indices of heading runs. Findings: run index, span, matched text, rule, rule_id (citable), layer, link, an exact `replacement` when the fix is mechanical (null otherwise), and `variable` when the text is a typed copy of a project variable. Runs carry no condition tags, so a rule limited to tagged topics is applied to every run. Such a finding names the tags in only_in_topics_tagged, and style_lookup and guide_examples mark the rule 'only in topics tagged'.",
                      Schema(new JObject { ["texts"] = new JObject { ["type"] = "array", ["items"] = new JObject { ["type"] = "string" } }, ["headings"] = new JObject { ["type"] = "array", ["items"] = new JObject { ["type"] = "integer" } }, ["project"] = project }, "texts")),
                 tool("style_lookup", "The layered guide when `query` is empty (every citable rule: id, layer, section, text, link, applies, products); otherwise the rules matching the keywords.",
                      Schema(new JObject { ["query"] = new JObject { ["type"] = "string" }, ["project"] = project })),

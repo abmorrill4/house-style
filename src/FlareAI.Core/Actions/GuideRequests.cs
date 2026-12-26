@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Style;
 using Newtonsoft.Json;
@@ -99,7 +100,8 @@ namespace FlareAI.Core.Actions
         {
             {
                 var named = nameOf == null ? null : nameOf(this);
-                var what = Kind == RequestKinds.AddRule && Candidate != null ? Candidate.Title : !string.IsNullOrEmpty(named) ? named : (Rule ?? RuleId ?? "");
+                // A rule request is named by the rule it would write, never by the title sent with it.
+                var what = Kind == RequestKinds.AddRule && Candidate != null ? ReviewSession.Shorten(RuleDraft.FromCandidate(Candidate).Title, 120) : !string.IsNullOrEmpty(named) ? named : (Rule ?? RuleId ?? "");
                 var to = Kind == RequestKinds.Severity || Kind == RequestKinds.ProjectException ? " (to " + FlareAI.Core.Severity.Label(Setting ?? "off") + ")"
                        : Kind == RequestKinds.Wording ? ": \"" + ReviewSession.Shorten(Wording, 60) + "\"" : "";
                 return RequestKinds.Label(Kind) + ": " + what + to + (Kind == RequestKinds.ProjectException && !string.IsNullOrEmpty(Project) ? " in " + Project : "");
@@ -231,6 +233,44 @@ namespace FlareAI.Core.Actions
         /// Every request the team can see: the files in the requests folder, older "propose-ignore" feedback lines (read as
         /// turn-off requests, nothing lost), and this writer's unsent ones. Each carries its decision, if any. Newest first.
         /// </summary>
+        /// <summary>What approving a rule request writes, one line each, as the owner reads it.</summary>
+        public static IList<string> RuleDetails(GuideRequest r)
+        {
+            if (r.Candidate == null) return new List<string> { "This request has no rule to add." };
+            var draft = RuleDraft.FromCandidate(r.Candidate);
+            var problem = draft.Problem(false);
+            var lines = new List<string> { problem == null ? "Approving adds this rule." : "This rule can't be added. " + problem };
+            lines.AddRange(draft.Describe());
+            // The request's own reason is normally the rule's, already listed; it is shown again only when it says more.
+            var asked = Regex.Replace(r.Reason ?? "", @"\s+", " ").Trim();
+            if (asked.Length > 0 && !string.Equals(asked, Regex.Replace(draft.Why ?? "", @"\s+", " ").Trim(), StringComparison.OrdinalIgnoreCase))
+                lines.Add("Why they ask: " + asked);
+            return lines;
+        }
+
+        /// <summary>
+        /// Lets a decision window edit a copy of the request's rule. Running the returned action puts the request's own rule
+        /// back, so edits the owner didn't approve are never written.
+        /// </summary>
+        public static Action HoldRule(GuideRequest r)
+        {
+            var own = r.Candidate;
+            if (own == null) return () => { };
+            r.Candidate = JsonConvert.DeserializeObject<RuleCandidate>(JsonConvert.SerializeObject(own), new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace });
+            return () => r.Candidate = own;
+        }
+
+        /// <summary>True when showing the request would run a pattern check, which can take seconds.</summary>
+        public static bool NeedsCheck(GuideRequest r)
+        {
+            if (r.Kind != RequestKinds.AddRule || r.Candidate == null) return false;
+            var d = RuleDraft.FromCandidate(r.Candidate).Normalize();
+            return d.Form == RuleForms.Pattern && !RuleDraft.IsChecked(d.Pattern);
+        }
+
+        /// <summary>Runs that check; call it off the UI thread.</summary>
+        public static void Check(GuideRequest r) { RuleDetails(r); }
+
         public static List<GuideRequest> Load(Team team)
         {
             var list = new List<GuideRequest>();
@@ -466,7 +506,11 @@ namespace FlareAI.Core.Actions
                     team.EnsureOwner();
                     var candidate = d.Candidate ?? r.Candidate;
                     if (candidate == null) throw new InvalidOperationException("This request has no rule to add.");
-                    GuideBuilder.Write(Path.Combine(GuideOverrides.StyleFolder(team.WritableGuide()), "From-our-content.htm"), new List<RuleCandidate> { candidate }, "From our content");
+                    // The request came through a shared folder: every field is checked by the writer before anything is written.
+                    var draft = RuleDraft.FromCandidate(candidate);
+                    var wrong = draft.Problem(false);
+                    if (wrong != null) throw new InvalidOperationException("This request's rule can't be added. " + wrong);
+                    GuideLayer.AddRuleTo(RuleSaver.TopicOf(team), draft);
                     break;
                 case RequestKinds.ProjectException:
                     break;

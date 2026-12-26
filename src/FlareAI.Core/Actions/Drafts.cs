@@ -94,11 +94,12 @@ namespace FlareAI.Core.Actions
             if (!proposal.Validation.IsValid || _style == null) { proposal.Notes = notes; return proposal; }
 
             // Self-check, as Rewrite does: lint the draft and give the model one chance to fix what it left in.
-            var left = Significant(SafeLint(proposal.ProposedBlocks, notes));
+            var at = new[] { anchor.ParentNode };
+            var left = Significant(SafeLint(proposal.ProposedBlocks, notes, at));
             if (left.Count > 0)
             {
                 var again = DraftOnce(doc, anchor, _prompts.BuildCompose(instruction + "\nAlso fix these, which your first version left in:\n" + Summarize(left), title, headings, sectionText, after), scope, known, notes);
-                var leftAfter = again.Validation.IsValid ? Significant(SafeLint(again.ProposedBlocks, notes)) : left;
+                var leftAfter = again.Validation.IsValid ? Significant(SafeLint(again.ProposedBlocks, notes, at)) : left;
                 if (again.Validation.IsValid && leftAfter.Count < left.Count) { proposal = again; left = leftAfter; }
             }
             proposal.RemainingLint = left;

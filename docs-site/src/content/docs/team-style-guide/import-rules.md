@@ -2,7 +2,7 @@
 title: Import rules
 description: Build rules from what your team already writes, or from notes, old style guides and PDFs.
 sidebar:
-  order: 3
+  order: 5
 ---
 
 This topic is for style guide owners. Select **House Style > Import Rules** to find rules in what your team already writes, or in a document such as an old style guide. You select the ones to keep, and House Style adds them to your guide.

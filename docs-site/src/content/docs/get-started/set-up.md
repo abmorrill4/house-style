@@ -19,7 +19,7 @@ Your key is encrypted for your Windows account and never written to a log.
 
 ## Practice your first lint
 
-After setup, House Style offers a short practice: five steps in the issues pane that show you how to lint a topic, change an issue, undo it, disable a rule, and accept your tracked changes on Flare's **Review** tab. Choose **Practice on a sample project**, **Use the topic I have open**, or **Skip**. A strip at the top of the pane shows each step. Select **Skip Tour** to stop at any time.
+After setup, House Style offers a short practice. Five steps in the issues pane show you how to lint a topic, change an issue, undo it, disable a rule, and accept your tracked changes on Flare's **Review** tab. Choose **Practice on a sample project**, **Use the topic I have open**, or **Skip**. A strip at the top of the pane shows each step. Select **Skip Tour** to stop at any time.
 
 To practice again later, select **House Style > Help > Start the Tour Again**, or **Start the Tour Again** in **Settings > Advanced**.
 
@@ -31,9 +31,11 @@ The **House Style** tab has these groups.
 
 | Group | Buttons |
 |---|---|
-| Lint | **Lint Topic**, **Lint Project**, **Reopen Issues**, **Rules**. With a team style guide, writers also get **My Requests**. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/). |
+| Lint | **Lint Topic**, **Lint Project**, **Reopen Issues**, **Rules**, **Add Rule**. With a team style guide, writers also get **My Requests**. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/). |
 | AI | **Rewrite**, **Ask AI**, **AI On** or **AI Off**, **Topic Metadata**, **Write an Introduction** |
 | Style Guide | **Rule Decisions**, **Import Rules** and **Test Rules**. Style guide owners see this group. |
 | Options | **Settings** and **Help** |
 
 Select **Help** to open this guide. Its menu has **What's New**, **Start the Tour Again** and **Report a Problem…**. See [Troubleshoot](/docs/troubleshooting/).
+
+::next-release[The ribbon gets an Add Rule button.]{version="0.3.23"}

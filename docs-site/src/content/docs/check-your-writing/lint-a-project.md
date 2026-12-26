@@ -5,11 +5,13 @@ sidebar:
   order: 2
 ---
 
-Open any topic in the project, and then select **House Style > Lint Project**. House Style lints every topic and snippet against the style rules. It uses no AI and costs nothing.
+::next-release[Lint Project runs with no topic open and checks the changes you haven't saved.]{version="0.3.23"}
+
+With the project open in Flare, select **House Style > Lint Project**. You don't need to open a topic first. House Style lints every topic and snippet against the style rules. It uses no AI and costs nothing.
 
 A topic you have open in Flare is checked as it is on your screen, including changes you haven't saved.
 
-While a topic is open in the Text Editor or the Internal Text Editor, House Style lists its issues but doesn't change it or select its text. Switch to the XML Editor, or close the Internal Text Editor and open the topic in the XML Editor. If unfinished markup keeps House Style from reading your changes, it lints the saved file and tells you which one.
+While a topic is open in the Text Editor or the Internal Text Editor, House Style lists its issues but **Change**, **Change All** and **Go To** don't work on it. Switch to the XML Editor, or close the Internal Text Editor and open the topic in the XML Editor. If unfinished markup keeps House Style from reading your changes, it lints the saved file and tells you which one.
 
 The top of the pane sums up the result, for example: *117 issues in 42 files. 63 can be changed automatically across 9 rules.*
 
@@ -25,7 +27,7 @@ The pane lists one row per rule, the most frequent first. Each row says how many
 
 - **Change All…**: makes the rule's Auto-fix changes in every file. You see the files and counts first. Nothing changes until you confirm.
 - **Review One by One**: lists only that rule's issues. Select **All Rules**, or press Esc, to go back.
-- **Disable Rule…**: turns the rule off or changes its level. If you can't change your team's guide, this is **Request Rule Change…**.
+- **Disable Rule…**: disables the rule or changes its level. If you can't change your team's guide, this is **Request Rule Change…**.
 - **Skip**: hides the rule until the next lint. **Show Skipped Rules** brings skipped rules back.
 
 To list issues file by file instead, select **By file**. **By rule** goes back. The pane remembers your choice.
@@ -34,7 +36,7 @@ To list issues file by file instead, select **By file**. **By rule** goes back. 
 
 - **Go To** opens the file and selects the text.
 - **Open File** opens the topic or snippet without selecting anything.
-- Right-click an issue for **Go To**, **Open File**, **Copy File Path** and **Report False Positive…**.
+- Right-click an issue for **Go To**, **Open File**, **Copy File Path**, **Mark as Fixed**, **Add to Style Guide**, **Report False Positive…** and **Exempt This Text…**. It also excludes files and folders. See [Leave files out](#leave-files-out). An issue you marked or exempted also offers **Reopen Issue** or **Remove Exemption**.
 
 ## Leave files out
 
