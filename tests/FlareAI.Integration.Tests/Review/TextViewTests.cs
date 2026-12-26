@@ -167,7 +167,7 @@ namespace FlareAI.Integration.Tests.Review
                     () => fx.Runner.Converse(fx.Doc, new Conversation(blocks), "Shorten it.")
                 };
 
-                foreach (var write in writes) Assert.Equal(message, Assert.Throws<InvalidOperationException>(write).Message);
+                foreach (var write in writes) Assert.Equal(message, Assert.ThrowsAny<InvalidOperationException>(write).Message);
 
                 Assert.Equal(before, fx.Doc.Xml);
                 Assert.Equal(0, fx.Doc.UndoCount);

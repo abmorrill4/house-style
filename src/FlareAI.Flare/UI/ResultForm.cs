@@ -204,9 +204,9 @@ namespace FlareAI.Flare.UI
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (InvalidOperationException ex)
+            catch (ChangeNotMadeException ex)
             {
-                // A change House Style refuses or Flare can't make: the message says why, so show it.
+                // Our own sentence saying why. Any other error gets the standard message, with the detail in the log.
                 Diagnostics.Log("Apply", ex);
                 Notify.PlainError(this, "House Style couldn't make the change.", ex.Message, ex, _title);
             }

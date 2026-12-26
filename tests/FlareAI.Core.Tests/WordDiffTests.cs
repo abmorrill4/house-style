@@ -89,7 +89,7 @@ namespace FlareAI.Core.Tests
             var proposal = runner.Restructure(doc, runner.PickBlocks(doc), null);
             Assert.True(proposal.Validation.IsValid);
             Assert.Contains("turns a paragraph into a bulleted list", proposal.ApplyBlocked);
-            Assert.Throws<System.InvalidOperationException>(() => runner.Apply(doc, proposal, "x"));
+            Assert.ThrowsAny<System.InvalidOperationException>(() => runner.Apply(doc, proposal, "x"));
             Assert.Empty(doc.Replacements);
         }
 

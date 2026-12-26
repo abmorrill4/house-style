@@ -1064,7 +1064,8 @@ namespace FlareAI.Core.Actions
                 return AcceptOutcome.WentTo;
             }
             if (!ConfirmSnippet(f)) return AcceptOutcome.Declined;
-            if (Apply(new List<StyleFinding> { f }, "House Style: " + f.Rule) > 0)
+            var written = ApplyBatch(new List<StyleFinding> { f }, "House Style: " + f.Rule, null);
+            if (written.FixesApplied > 0)
             {
                 RecordFeedback(f, _doc.SourcePath, "accepted", null);
                 Next();
@@ -1076,8 +1077,9 @@ namespace FlareAI.Core.Actions
                 Next();
                 return AcceptOutcome.None;
             }
-            // A topic's issue that is still there but wasn't written: Flare's search didn't reach it. A snippet's reason is in the batch's status.
-            if (!f.IsStale && f.DocumentPath == null) Status = "Flare couldn't select that text, so nothing was changed. Make this change in the topic yourself.";
+            // A topic's issue that is still there but wasn't written: Flare's search didn't reach it. After an error, and for a
+            // snippet, the batch's status already gives the reason.
+            if (!f.IsStale && f.DocumentPath == null && written.Failed.Count == 0)Status = "Flare couldn't select that text, so nothing was changed. Make this change in the topic yourself.";
             return AcceptOutcome.NotApplied;
         }
 

@@ -1615,9 +1615,9 @@ namespace FlareAI.Core.Actions
         public string Apply(IDocumentAdapter doc, RewriteProposal proposal, string operationName)
         {
             if (proposal == null || !proposal.Validation.IsValid)
-                throw new InvalidOperationException("Cannot apply: the suggestion failed validation.");
+                throw new ChangeNotMadeException("Cannot apply: the suggestion failed validation.");
             TextViews.RequireWritable(doc);
-            if (proposal.ApplyBlocked != null) throw new InvalidOperationException(proposal.ApplyBlocked);
+            if (proposal.ApplyBlocked != null) throw new ChangeNotMadeException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;
             if (plan != null)
@@ -1630,15 +1630,15 @@ namespace FlareAI.Core.Actions
                     var n = ApplyFixes(doc, plan, operationName);
                     if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
                     Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
-                    if (n == 0) throw new InvalidOperationException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
+                    if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
                     return "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
                 }
                 Diagnostics.Log(operationName + ": word plan not locatable, falling back to block replacement");
             }
             if (TrackedChanges.HasPending(proposal.OriginalBlocks))
-                throw new InvalidOperationException("The paragraph has pending tracked changes and this edit cannot be applied word by word. Accept or reject them (Review tab) first.");
+                throw new ChangeNotMadeException("The paragraph has pending tracked changes and this edit cannot be applied word by word. Accept or reject them (Review tab) first.");
             var refusal = NodeWrites.Refusal(proposal.OriginalBlocks, proposal.ProposedBlocks);
-            if (refusal != null) throw new InvalidOperationException(refusal);   // never the Redo crash path (variables)
+            if (refusal != null) throw new ChangeNotMadeException(refusal);   // never the Redo crash path (variables)
             WriteTracked(doc.SourcePath, () => doc.ReplaceBlocks(operationName, proposal.OriginalBlocks, proposal.ProposedBlocks));
             Diagnostics.Log("Applied " + operationName + ": " + proposal.OriginalBlocks.Count + " → " + proposal.ProposedBlocks.Count + " blocks");
             return "Applied as a paragraph-level tracked change (the edit restructures the text).";

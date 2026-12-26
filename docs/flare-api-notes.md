@@ -211,9 +211,10 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - One `StartOperation/EndOperation` around many edits = one Ctrl+Z. Flare assigns one Add/Remove change id
   pair per operation.
 
-## Selecting text that is already selected (#550, fixed 2026-12-25, live check pending)
+## Selecting text that is already selected (#550, found in code 2026-12-25, to be confirmed in Flare)
 - A change failed with "Applied 0 of 1" on a numbered step whose sentence was already selected (selecting its issue in the pane
-  selects it): `Select(li)` and then `Select(word)` searched on from the selection and passed the word over. `SelectText` now
+  selects it). The likely cause is that `Select(li)` leaves that selection where it is, so `Select(word)` searches on from it
+  and passes the word over. Unconfirmed in real Flare: how `Select(li)` behaves, and whether `p` or cells differ. `SelectText` now
   searches once more from the top of the topic (`TextSearch`), as `SelectNode` already had to for images (below).
   `tests/e2e/tests/rewrite-selected-text.ps1` covers a paragraph, a numbered step, a nested step and a table cell.
 

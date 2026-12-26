@@ -38,12 +38,35 @@ namespace FlareAI.Core.Style
         /// <summary>A replacement for an exact span of a run (used for word-level rewrites).</summary>
         public static StyleFinding ForSpan(XmlText run, int start, int length, string replacement, XmlNode liveBlock)
         {
-            return new StyleFinding
+            var f = new StyleFinding
             {
                 Source = "rewrite", Rule = "rewrite", Severity = "suggestion", Layer = "ai",
                 Excerpt = run.Value.Substring(start, length), Replacement = replacement,
                 Before = Tail(run.Value.Substring(0, start)), Block = liveBlock
             };
+            f.Nth = EarlierMatches(f, run, start);
+            return f;
+        }
+
+        /// <summary>How many places in the block, before this one, have the same text after the same context (identical list items).</summary>
+        private static int EarlierMatches(StyleFinding f, XmlText run, int start)
+        {
+            var n = 0;
+            if (f.Block == null || f.Excerpt.Length == 0) return n;
+            // Counted where the run is: its block in the topic, or that block's copy (the same runs) that a rewrite was compared on.
+            XmlNode root = run;
+            while (root.ParentNode is XmlElement && root.ParentNode.LocalName != "body") root = root.ParentNode;
+            foreach (var r in TextRuns.Of(new List<XmlNode> { root }))
+            {
+                for (var i = r.Value.IndexOf(f.Excerpt, StringComparison.Ordinal); i >= 0;
+                     i = r.Value.IndexOf(f.Excerpt, i + 1, StringComparison.Ordinal))
+                {
+                    if (r == run && i >= start) return n;
+                    if (Tail(r.Value.Substring(0, i)) == f.Before) n++;
+                }
+                if (r == run) break;
+            }
+            return n;
         }
 
         /// <summary>Anchors a model finding to the runs it quotes. False when the excerpt is not verbatim in one run.</summary>
@@ -76,7 +99,8 @@ namespace FlareAI.Core.Style
         {
             run = null; start = -1; exactContext = false;
             var blocks = new List<XmlNode>();
-            if (f.Block != null && TextRuns.BlockOf(f.Block) == f.Block) blocks.Add(f.Block); // still attached
+            var skip = 0;   // Nth counts within the finding's own block
+            if (f.Block != null && TextRuns.BlockOf(f.Block) == f.Block) { blocks.Add(f.Block); skip = f.Nth; } // still attached
             else
             {
                 var body = BlockSelector.FindBody(doc);
@@ -94,7 +118,7 @@ namespace FlareAI.Core.Style
                 for (var i = r.Value.IndexOf(f.Excerpt, StringComparison.Ordinal); i >= 0;
                      i = r.Value.IndexOf(f.Excerpt, i + 1, StringComparison.Ordinal))
                 {
-                    if (Tail(r.Value.Substring(0, i)) == (f.Before ?? "")) { run = r; start = i; exactContext = true; return true; }
+                    if (Tail(r.Value.Substring(0, i)) == (f.Before ?? "") && skip-- <= 0) { run = r; start = i; exactContext = true; return true; }
                     occurrences++;
                     if (fallback == null) { fallback = r; fallbackAt = i; }
                 }

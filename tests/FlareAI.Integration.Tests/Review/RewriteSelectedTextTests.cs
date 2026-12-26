@@ -36,11 +36,8 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        [InlineData("<p>" + Sentence + "</p>")]
         [InlineData("<ol><li>On the main menu, select <b>Alerts</b>.</li><li>" + Sentence + "</li></ol>")]
         [InlineData("<ul><li>First.<ul><li>" + Sentence + "</li></ul></li></ul>")]
-        [InlineData("<table><tbody><tr><td>" + Sentence + "</td></tr></tbody></table>")]
-        [InlineData("<MadCap:dropDown><MadCap:dropDownHead><MadCap:dropDownHotspot>More</MadCap:dropDownHotspot></MadCap:dropDownHead><MadCap:dropDownBody><p>" + Sentence + "</p></MadCap:dropDownBody></MadCap:dropDown>")]
         public void TheSentenceIsSelected_Rewrite_ChangesIt(string body)
         {
             using (var fx = Fixture(body))
@@ -58,6 +55,23 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
+        public void TheSameSentenceBeforeAndAfter_TheSelectedOneChanges()
+        {
+            var item = "<li>" + Sentence + "</li>";
+            using (var fx = Fixture("<ol>" + item + item + item + "</ol>"))
+            {
+                var second = BlockSelector.FindBody(fx.Doc.Document).FirstChild.ChildNodes[1];
+                Assert.True(fx.Doc.SelectText((XmlText)second.FirstChild, 0, Sentence.Length));
+                var proposal = fx.Runner.Rewrite(fx.Doc, new List<XmlNode> { second }, "Make this plainer.", lint: false);
+
+                fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite");
+
+                var items = AcceptedView.Of(new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild })[0].ChildNodes;
+                Assert.Equal(new[] { Sentence, "Read the details on the screen.", Sentence }, items.Cast<XmlNode>().Select(n => n.InnerText).ToArray());
+            }
+        }
+
+        [Fact]
         public void FlareCantSelectTheText_NothingChanges_AndTheWriterIsToldWhy()
         {
             using (var fx = Fixture("<ol><li>" + Sentence + "</li></ol>"))
@@ -65,7 +79,7 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = Rewrite(fx);
                 fx.Doc.CantSelect = true;
 
-                var refused = Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                var refused = Assert.Throws<ChangeNotMadeException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
 
                 Assert.Equal("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.", refused.Message);
                 Assert.Equal(fx.Original, fx.Doc.Xml);

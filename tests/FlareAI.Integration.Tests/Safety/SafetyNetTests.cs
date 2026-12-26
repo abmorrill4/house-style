@@ -92,7 +92,7 @@ namespace FlareAI.Integration.Tests.Safety
                 Assert.False(proposal.Validation.IsValid);
                 Assert.Contains(proposal.Validation.Errors, e => e.Contains(expectedError));
                 // …Apply refuses, and the topic is exactly as it was.
-                Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
                 Assert.Equal(0, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
@@ -151,7 +151,7 @@ namespace FlareAI.Integration.Tests.Safety
                 // …but Flare can't turn a list into a table as a tracked change (#111): a clear refusal, never a broken topic.
                 Assert.Equal("House Style can't apply this edit: it turns a bulleted list into a table, and Flare can't make that change as a tracked change. " +
                              "Make this change yourself, or ask for an edit that keeps a bulleted list.", proposal.ApplyBlocked);
-                Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
                 Assert.Equal(0, fx.Doc.UndoCount);
             }
@@ -175,7 +175,7 @@ namespace FlareAI.Integration.Tests.Safety
                 if (!keepsElement)
                 {
                     Assert.Contains("Flare can't make that change as a tracked change", proposal.ApplyBlocked);
-                    Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                    Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                     Assert.Equal(fx.Original, fx.Doc.Xml);
                     return;
                 }
@@ -199,7 +199,7 @@ namespace FlareAI.Integration.Tests.Safety
 
                 Assert.False(proposal.Validation.IsValid);
                 Assert.Contains(proposal.Validation.Errors, e => e.Contains("Moved a condition") && e.Contains("\"Beta step\"") && e.Contains("\"Gamma step\""));
-                Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
             }
         }
@@ -237,14 +237,14 @@ namespace FlareAI.Integration.Tests.Safety
                 Assert.Contains("variable (General.ProductName)", proposal.ApplyBlocked);
                 Assert.Contains("wording-only edit", proposal.ApplyBlocked);
 
-                var refused = Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                var refused = Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(proposal.ApplyBlocked, refused.Message);
                 Assert.Equal(fx.Original, fx.Doc.Xml);
                 Assert.Equal(0, fx.Doc.UndoCount);
 
                 // Even a proposal that skipped the check (the word plan could not be located) never reaches the node write.
                 proposal.ApplyBlocked = null;
-                Assert.Throws<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
+                Assert.ThrowsAny<InvalidOperationException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(0, fx.Doc.UndoCount);
             }
         }
