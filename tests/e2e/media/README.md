@@ -21,9 +21,9 @@ Do this whenever a change alters what the docs show. The pull request check fail
    record again. The corrected take uploads as a new video.
 5. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
    request.
-
-The replaced video stays on YouTube. The publisher has no way to make it Private, and the live site plays it until
-your pull request merges.
+6. After your pull request merges, run `python narrate/narrate.py retire <this repo's folder>` from the
+   `house-style-video` repo. It makes each replaced video Private. A video that `main` still links is left alone, so
+   the live site keeps playing it until then.
 
 Options
 - `-Only install-first-lint,ribbon` does only those, if they are stale. A screenshot that continues from another
