@@ -2006,13 +2006,13 @@ namespace FlareAI.Core.Actions
 
         // ---- helpers ----------------------------------------------------------------------------
 
-        /// <summary>Where a rule comes from, in the writer's words: Google, Our rules, This project, AI.</summary>
+        /// <summary>Where a rule comes from when its guide isn't known: Google, Style guide, This project, AI.</summary>
         public static string SourceName(string layer)
         {
             switch ((layer ?? "").ToLowerInvariant())
             {
                 case "google": return "Google";
-                case "company": return "Our rules";
+                case "company": return "Style guide";
                 case "project": return "This project";
                 case "ai": return "AI";
                 case "structure": return "Built-in checks";

@@ -32,7 +32,7 @@ Assert-E2E ($null -ne (Box $d "Team feedback folder")) "the guide step asks for 
 Send-E2E dialogType $guide -Extra @{ title = "Setup"; name = "Team style guide folder" } | Out-Null
 Send-E2E dialogType $feedback -Extra @{ title = "Setup"; name = "Team feedback folder" } | Out-Null
 Send-E2E dialogClick "Next" -Extra @{ title = "Setup" } | Out-Null   # starts the guide folder check
-Wait-Until { Has (Dialog "Setup") "StyleGuide (" } 30 "the guide folder check" | Out-Null
+Wait-Until { Has (Dialog "Setup") "rules). You can use it" } 30 "the guide folder check" | Out-Null
 Send-E2E dialogClick "Next" -Extra @{ title = "Setup" } | Out-Null
 $summary = Wait-Until { $x = Dialog "Setup"; if (Has $x "Requests: sent to your style guide owners through") { $x } } 15 "the last step's requests line"
 Assert-E2E (Has $summary $feedback) "the last step names the feedback folder (text: $(@($summary.text) -join ' | '))"

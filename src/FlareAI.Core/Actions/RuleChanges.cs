@@ -168,7 +168,8 @@ namespace FlareAI.Core.Actions
             if (o == null) throw new InvalidOperationException("Nothing changed this rule, so there is nothing to undo.");
             if (!rule.ChangeIsProject && IsFromCopy(rule)) throw new InvalidOperationException(CopyRefusal);   // #246, before any write or request
             var result = new RuleChangeResult();
-            if (!rule.ChangeIsProject && NeedsRequest(team))
+            var own = !rule.ChangeIsProject && team != null && !o.IsDefault && team.IsOwnFile(o.File);   // theirs: no owner to ask
+            if (!rule.ChangeIsProject && !own && NeedsRequest(team))
             {
                 if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("The owners need a reason to decide.");
                 var r = TurnOnRequest(team, o, reason);
@@ -177,7 +178,7 @@ namespace FlareAI.Core.Actions
                 result.Problem = Send(team, r);
                 return result;
             }
-            result.File = RuleOverrides.TurnBackOn(o, rule.ChangeIsProject ? null : team);   // a project's own exception: no owner needed
+            result.File = RuleOverrides.TurnBackOn(o, rule.ChangeIsProject || own ? null : team);   // a project's own exception: no owner needed
             result.Changed.Add(rule.Key);
             return result;
         }
@@ -261,6 +262,7 @@ namespace FlareAI.Core.Actions
         public static bool WillRequest(Team team, CatalogRule rule, bool restore)
         {
             if (restore && rule != null && rule.ChangeIsProject) return false;
+            if (restore && team != null && rule != null && rule.Change != null && !rule.Change.IsDefault && team.IsOwnFile(rule.Change.File)) return false;
             return NeedsRequest(team);
         }
 

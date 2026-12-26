@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,6 +32,7 @@ namespace FlareAI.Core.Actions
         public GuideCheckProblem Problem { get; private set; }
 
         private string _git, _branch, _remote;
+        private bool _noCommits;
 
         private const int SmallFile = 4096;
         private const int ConfigLimit = 256 * 1024;
@@ -39,7 +41,10 @@ namespace FlareAI.Core.Actions
 
         private static readonly Regex CommitId = new Regex("^(?:[0-9a-f]{40}|[0-9a-f]{64})$");
 
-        /// <summary>Null when the folder (and every folder above it) isn't a git checkout.</summary>
+        /// <summary>
+        /// Null when the folder (and every folder above it) isn't a git checkout, or its branch has no commit yet (a new
+        /// clone of an empty repository), so there is nothing to compare with the server.
+        /// </summary>
         public static GuideClone Read(string guideRoot)
         {
             if (string.IsNullOrEmpty(guideRoot)) return null;
@@ -65,7 +70,7 @@ namespace FlareAI.Core.Actions
                 Diagnostics.Log("guide clone", ex);
                 clone.Problem = GuideCheckProblem.Unreadable;
             }
-            return clone;
+            return clone._noCommits ? null : clone;
         }
 
         private GuideCheckProblem ReadState()
@@ -78,7 +83,11 @@ namespace FlareAI.Core.Actions
             if (!IsBranchRef(branchRef)) return GuideCheckProblem.Unreadable;
 
             Head = ReadRef(branchRef);
-            if (Head == null) return GuideCheckProblem.Unreadable;
+            if (Head == null)
+            {
+                _noCommits = !HasRef(branchRef);
+                return GuideCheckProblem.Unreadable;
+            }
 
             var config = ReadText("config", ConfigLimit);
             if (config == null) return GuideCheckProblem.Unreadable;
@@ -114,6 +123,13 @@ namespace FlareAI.Core.Actions
                 return CommitId.IsMatch(id) ? id : null;
             }
             return null;
+        }
+
+        private bool HasRef(string name)
+        {
+            if (ReadText(name.Replace('/', Path.DirectorySeparatorChar), SmallFile) != null) return true;
+            var packed = ReadText("packed-refs", PackedRefsLimit);
+            return packed != null && packed.Split('\n').Any(l => l.TrimEnd().EndsWith(" " + name, StringComparison.Ordinal));
         }
 
         /// <summary>A branch ref that passes git's rules for ref names (and can be a Windows file name).</summary>

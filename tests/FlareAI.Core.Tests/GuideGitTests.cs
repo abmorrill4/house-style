@@ -96,6 +96,17 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void ACloneWithNoCommitYet_HasNothingToCheck()
+        {
+            Put(".git/HEAD", "ref: refs/heads/main\n");
+            Put(".git/config", Config("https://example.com/g.git"));
+            Assert.Null(GuideUpdateCheck.Run(_root, Never));
+
+            Put(".git/refs/heads/main", "not a commit");
+            Assert.Equal(GuideCheckProblem.Unreadable, GuideUpdateCheck.Run(_root, Never).Problem);
+        }
+
+        [Fact]
         public void StatesThatCannotBeChecked_SayWhy_AndRunNothing()
         {
             Clone();

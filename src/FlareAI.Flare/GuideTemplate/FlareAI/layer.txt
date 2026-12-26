@@ -1,0 +1,2 @@
+# The prefix of every rule id in this guide. Keep it as it is, because team feedback is keyed on it.
+company

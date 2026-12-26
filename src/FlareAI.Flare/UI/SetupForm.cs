@@ -58,8 +58,10 @@ namespace FlareAI.Flare.UI
         private readonly Label _summary;
         private readonly Func<int, int> _s;
 
-        public SetupForm()
+        /// <param name="pluginDir">The plugin folder, or null for the folder House Style runs from.</param>
+        public SetupForm(string pluginDir = null)
         {
+            pluginDir = pluginDir ?? System.IO.Path.GetDirectoryName(typeof(SetupForm).Assembly.Location);
             _settings = PluginSettings.Load();
             _answers = SetupAnswers.From(_settings);
 
@@ -81,7 +83,7 @@ namespace FlareAI.Flare.UI
             var role = _roleLayout = new StackLayout(_steps[(int)SetupStep.Role], scale);
             role.Heading(Roles.Question);
             _roleChoices = role.Choices(Roles.Question, Roles.Answers, role.S(8));
-            role.Note("Style guide owners also get the Style Guide group on the ribbon. You can change this in Settings.", true);
+            role.Note("Style guide owners also get tools on the ribbon to review requests and test rules. You can change this in Settings.", true);
 
             // ---- 2. AI ---------------------------------------------------------------------------------------------
             var ai = _aiLayout = new StackLayout(_steps[(int)SetupStep.Ai], scale);
@@ -138,6 +140,18 @@ namespace FlareAI.Flare.UI
             _folderStatus = g.Status(1);
             _folderStatus.TextChanged += (s, e) => { _guideLayout.FitHeight(_folderStatus); FitToStep(); };
             g.Note("Ask your style guide owner where the team's guide is. It's a Flare project folder, often on OneDrive, SharePoint, Google Drive or a network drive.");
+            var newGuide = g.Add(new Button { Text = Commands.NewGuide.Label + "…", AutoSize = true, MinimumSize = new Size(0, g.S(26)), Left = g.FieldLeft, Top = g.Y });
+            newGuide.Click += (s, e) =>
+            {
+                using (var f = new NewGuideForm(pluginDir, false))
+                {
+                    if (f.ShowDialog(this) != DialogResult.OK) return;
+                    _folder.Text = f.Folder;
+                }
+                _checkedFolder = null;
+                CheckFolder();
+            };
+            g.Y += Math.Max(g.S(26), newGuide.PreferredSize.Height) + g.S(8);
             // The team feedback folder, asked for only with the team's guide and only when none is set yet.
             _feedbackBlock = g.Begin();
             _feedback = g.Row("Team feedback folder", new TextBox(), g.FieldWidth - g.S(92));

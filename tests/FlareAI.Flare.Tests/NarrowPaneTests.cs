@@ -189,7 +189,7 @@ namespace FlareAI.Flare.Tests
                 Assert.Equal("Open", rows[2].Status);
                 Assert.DoesNotContain("✓", rows[0].Issue + rows[1].Issue + rows[2].Issue);
                 Assert.DoesNotContain("⚠", rows[0].Issue + rows[1].Issue + rows[2].Issue);
-                Assert.All(rows, r => Assert.StartsWith("Our rules", r.Source));
+                Assert.All(rows, r => Assert.StartsWith("Style guide", r.Source));
             });
         }
 
