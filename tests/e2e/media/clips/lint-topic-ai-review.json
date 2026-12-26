@@ -16,14 +16,14 @@
     { "do": "widenPane", "width": 420 },
     { "do": "hook", "verb": "paneDrawer", "extra": { "height": 230 } },
     { "do": "pause", "seconds": 2 },
-    { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 }, "caption": "AI issues say AI where the rule's source goes." },
+    { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 2 }, "caption": "AI issues say AI where the rule's source goes." },
     { "do": "pause", "seconds": 4 },
-    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "When an issue needs a rewrite, check it before you change it." },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "When an issue needs a rewrite, select Change to see it first." },
     { "do": "waitDialog", "title": "Rewrite Paragraph" },
     { "do": "waitBox", "title": "Rewrite Paragraph", "box": "Change", "like": "*" },
-    { "do": "pause", "seconds": 4 },
-    { "do": "click", "on": { "dialog": { "title": "Rewrite Paragraph", "name": "Change" } } },
-    { "do": "pause", "seconds": 2 }
+    { "do": "pause", "seconds": 4, "caption": "Removed words are struck through, and new words are underlined." },
+    { "do": "click", "on": { "dialog": { "title": "Rewrite Paragraph", "name": "Cancel" } }, "caption": "Select Change to take it, or Cancel to keep your wording." },
+    { "do": "pause", "seconds": 3 }
   ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/ResultForm.cs"]
 }

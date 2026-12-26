@@ -1,7 +1,7 @@
 {
   "setup": "writer",
-  "title": "Change, Change All and Ignore",
-  "summary": "Make one change, make every change of the same kind, and ignore an issue with a reason.",
+  "title": "Ignore, Change and Change All",
+  "summary": "Ignore an issue with a reason, make one change, and make every suggested change.",
   "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-topic/",
   "prepare": [
     { "do": "open", "topic": "Content\\billpay\\schedule-a-payment.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } },
@@ -12,15 +12,17 @@
   ],
   "steps": [
     { "do": "click", "on": { "pane": { "kind": "row", "text": "utilize" } }, "caption": "Select an issue to see the change it suggests.", "poster": true },
-    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "Change makes it as a tracked change and goes to the next issue." },
-    { "do": "pause", "seconds": 2 },
-    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change All" } }, "caption": "When an issue repeats, Change All changes every one in the topic." },
-    { "do": "pause", "seconds": 2 },
-    { "do": "keys", "keys": "^z", "caption": "Press Ctrl+Z to undo." },
-    { "do": "pause", "seconds": 2 },
     { "do": "click", "on": { "pane": { "kind": "button", "text": "Ignore" } }, "caption": "To keep your wording, select Ignore and choose why." },
     { "do": "click", "on": { "pane": { "kind": "menuItem", "text": "It's correct" } } },
-    { "do": "pause", "seconds": 2 }
+    { "do": "pause", "seconds": 2 },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "Change makes it as a tracked change and goes to the next issue." },
+    { "do": "pause", "seconds": 2 },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change All Issues" } }, "caption": "Change All Issues makes every suggested change in the topic." },
+    { "do": "pause", "seconds": 1, "caption": "Check the count, and then select OK." },
+    { "do": "click", "on": { "uia": { "window": "Change All Issues", "name": "OK" } } },
+    { "do": "pause", "seconds": 2 },
+    { "do": "keys", "keys": "^z", "caption": "Press Ctrl+Z to undo." },
+    { "do": "pause", "seconds": 3 }
   ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs"]
 }

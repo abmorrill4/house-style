@@ -142,7 +142,7 @@ function Start-FlareE2E {
     if ($protectedKey) { $base.ProtectedApiKey = $protectedKey }
     foreach ($k in $Settings.Keys) { $base[$k] = $Settings[$k] }   # -Settings wins, so a run can turn AI or linting as you type back on
     $base | ConvertTo-Json | Set-Content (Join-Path $appdata "settings.json")
-    @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true } | ConvertTo-Json | Set-Content (Join-Path $appdata "onboarding.json")
+    @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true; NotesShown = @(0, 1) } | ConvertTo-Json | Set-Content (Join-Path $appdata "onboarding.json")
     # Flare loads a plugin only when it is turned on for this user.
     $key = "HKCU:\Software\MadCap Software\Flare\Plugins\House Style"
     New-Item $key -Force | Out-Null

@@ -353,5 +353,90 @@
       }
     }
   },
-  "clips": {}
+  "clips": {
+    "add-rule": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 33,
+      "definition": "777a63c4b9ae1aa9",
+      "files": {
+        "src/FlareAI.Flare/UI/AddRuleFlow.cs": "723263f34df6923d",
+        "src/FlareAI.Flare/UI/AddRuleForm.cs": "8a0cf86ac3d2dbd9"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/AddRuleFlow.cs": "6f50c3a94ca6d523",
+        "src/FlareAI.Flare/UI/AddRuleForm.cs": "0bd00f37c68182b0"
+      }
+    },
+    "change-ignore": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 32,
+      "definition": "043d9c0a15dd81d1",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+      }
+    },
+    "install-first-lint": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 36,
+      "definition": "037416c07f9a1cf3",
+      "files": {
+        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+      },
+      "strings": {
+        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+      }
+    },
+    "lint-project-pane": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 33,
+      "definition": "f985ddf32ebf4a5d",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "cb7ae4806b38b0ea"
+      }
+    },
+    "lint-topic-ai-review": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 41,
+      "definition": "ff9e6410cc6d5973",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "611af6f0ddbeca83"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c8c5c8bb3a054b55"
+      }
+    },
+    "rewrite-ask-ai": {
+      "commit": "f12e99d",
+      "date": "2026-12-26",
+      "seconds": 40,
+      "definition": "bcc632cb0de7936a",
+      "files": {
+        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
+        "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "611af6f0ddbeca83"
+      },
+      "strings": {
+        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
+        "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c8c5c8bb3a054b55"
+      }
+    }
+  }
 }

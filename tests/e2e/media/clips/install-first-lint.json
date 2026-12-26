@@ -5,7 +5,7 @@
   "docs": "https://gethousestyle.com/docs/get-started/quick-start/",
   "prepare": [ { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } } ],
   "steps": [
-    { "do": "pause", "seconds": 1, "caption": "Close Flare and run HouseStyle-Setup.exe. Then start Flare again.", "poster": true },
+    { "do": "pause", "seconds": 1, "caption": "After you run HouseStyle-Setup.exe, start Flare again.", "poster": true },
     { "do": "click", "on": { "tab": "House Style" }, "caption": "House Style adds its own tab to the ribbon." },
     { "do": "click", "on": { "ribbon": "Lint Topic" }, "caption": "Open a topic and select Lint Topic." },
     { "do": "waitPane" },
