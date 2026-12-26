@@ -20,6 +20,8 @@ if (!poster) throw new Error(`Video.astro: poster ${video.poster} for "${slug}" 
 
 const [min, sec] = video.duration.split(':');
 const isoDuration = `PT${Number(min)}M${Number(sec)}S`;
+// A video without a voice says so: the others are narrated with a synthetic one.
+const silent = 'silent' in video && video.silent === true;
 const watchUrl = `https://www.youtube.com/watch?v=${video.youtubeId}`;
 const titleId = `video-${slug}-title`;
 ---
@@ -39,10 +41,10 @@ const titleId = `video-${slug}-title`;
     <span class="hs-video-summary">{video.summary}</span>
   </figcaption>
   <p class="hs-video-notes">
-    Narrated with a synthetic voice. Recorded with House Style {video.version} and Flare {video.flare}.
+    {silent ? 'This video has no sound, and its captions say each step.' : 'Narrated with a synthetic voice.'} Recorded with House Style {video.version} and Flare {video.flare}.
   </p>
   <p class="hs-video-notes">
-    The narration describes everything on screen, so the video has no separate audio description. Menu names are shown in English.
+    {silent ? 'The transcript below is the same text as the captions.' : 'The narration describes everything on screen, so the video has no separate audio description.'} Menu names are shown in English.
   </p>
   <details class="hs-video-transcript">
     <summary>Transcript</summary>

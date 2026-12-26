@@ -23,6 +23,8 @@ If the project has no folders with topics or snippets in them, House Style tells
 
 ## Work one rule at a time
 
+![The House Style Issues pane after Lint Project, grouped by rule, with one rule selected and Fix All above the list.](../../../assets/screenshots/lint-project-by-rule.png)
+
 The pane lists one row per rule, the most frequent first. Each row says how many issues the rule has, in how many files, and their type: **Auto-fix** when every one has an exact fix, **Needs you** when none does, or how many are Auto-fix. Select a rule to see why it matters, examples, and the files it's in. Then choose:
 
 - **Change All…**: makes the rule's Auto-fix changes in every file. You see the files and counts first. Nothing changes until you confirm.

@@ -12,7 +12,13 @@ The first time you start Flare with House Style, a four-step setup opens. Use **
     - **No AI (rules only)**: linting still works, at no cost.
     - **My own API key**: choose your **Provider** and paste its key. You can also change the three models. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
     - **My company's AI service (gateway)**: enter the **Base URL** and **Gateway key** that your admin gave you.
+
+    ![Step 2 of setup, with My own API key chosen and the Provider list, the Base URL, the key box and the three models.](../../../assets/screenshots/setup-ai.png)
+
 3. **Whose rules?** Choose **Google's guide plus my own changes**, or **My team's shared style guide folder**. For a team guide, select **Browse…** and choose the folder. Your style guide owner tells you where it is. If your team doesn't have one yet, select **New Style Guide…**. This step also has a **Team feedback folder** field with its own **Browse…** button. If you chose to set up the guide for your team, the step asks where your team's style guide is, and the team folder is already chosen.
+
+    ![Step 3 of setup, with My team's shared style guide folder chosen, New Style Guide and the team feedback folder.](../../../assets/screenshots/setup-guide.png)
+
 4. **You're ready.** Select **Finish**.
 
 Your key is encrypted for your Windows account and never written to a log.
@@ -28,6 +34,8 @@ For your first week, the empty issues pane also shows a short **Getting started*
 ## The ribbon
 
 The **House Style** tab has these groups.
+
+![The House Style tab as a writer sees it, with Lint Topic, Lint Project, Rules, Add Rule, the AI buttons, Style Guide Settings and Settings.](../../../assets/screenshots/ribbon.png)
 
 | Group | Buttons |
 |---|---|

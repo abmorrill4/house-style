@@ -173,13 +173,14 @@ namespace FlareAI.Flare
         }
 
         /// <summary>The kinds <see cref="Bounds"/> accepts.</summary>
-        internal static readonly string[] BoundsKinds = { "button", "row", "box", "summary", "cardHead", "menuItem", "group", "toast" };
+        internal static readonly string[] BoundsKinds = { "button", "row", "box", "summary", "cardHead", "menuItem", "group", "toast", "pane" };
 
         /// <summary>
         /// Where a pane control is on the screen, in pixels: kind "button" (a visible, enabled button whose text starts with
         /// <paramref name="text"/>), "row" (the issue row whose text contains it), "box" (a control by accessible name),
         /// "menuItem" (the open drop-down menu's item whose text starts with it), "group" (the section heading whose text
-        /// contains it) or "toast" (the showing notice, or its action link when the text is "action"). Changes nothing.
+        /// contains it), "toast" (the showing notice, or its action link when the text is "action") or "pane" (the whole pane).
+        /// Changes nothing.
         /// </summary>
         internal static object Bounds(FindingsPanel pane, string kind, string text)
         {
@@ -200,6 +201,9 @@ namespace FlareAI.Flare
                     if (c == null) throw new InvalidOperationException("No control named " + text +
                         Valid(All(pane).Where(x => x.Visible && !string.IsNullOrEmpty(x.AccessibleName)).Select(x => x.AccessibleName)));
                     r = c.RectangleToScreen(c.ClientRectangle);
+                    break;
+                case "pane":
+                    r = pane.RectangleToScreen(pane.ClientRectangle);
                     break;
                 case "summary":
                     r = pane.E2ESummaryRect();
