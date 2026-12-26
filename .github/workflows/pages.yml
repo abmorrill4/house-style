@@ -22,6 +22,7 @@ on:
       - 'CLAUDE.md'
       - 'src/FlareAI.Flare/whats-new.md'
       - 'tools/FlareAI.Mcp/**'
+      - 'tests/e2e/media/**'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:   # the same list as above
@@ -34,6 +35,7 @@ on:
       - 'CLAUDE.md'
       - 'src/FlareAI.Flare/whats-new.md'
       - 'tools/FlareAI.Mcp/**'
+      - 'tests/e2e/media/**'
       - '.github/workflows/pages.yml'
   schedule:
     - cron: '37 9 * * *'
@@ -58,6 +60,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.0'
+
+      - name: List the screenshots and clips that need retaking
+        run: node tests/e2e/media/media.mjs stale   # warnings only
 
       - name: Install the docs dependencies
         working-directory: docs-site
