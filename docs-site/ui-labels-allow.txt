@@ -1,0 +1,15 @@
+# Names on the user pages that are not in the product's source. One per line, "name | reason".
+# scripts/check-labels.mjs reads this and says when a line is no longer needed.
+Interface | Flare's View > Interface command
+HouseStyle-Setup.exe | the installer's file name, built by installer/HouseStyle.iss
+Command Prompt | Windows
+Unblock | Windows file Properties
+Personal Access Tokens | Confluence
+Page Information | Confluence
+TOCs | Flare's Project Organizer folder
+keep the word account | an example of what a writer types
+Places to fill in. | heading of a list item that describes a check in the Write New Text window
+Words that aren't in your topic. | heading of a list item that describes a check in the Write New Text window
+3 writers | example of a count, built from parts
+Can't reach Anthropic | the message is built from parts in Llm/LlmErrors.cs
+Can't reach the gateway | the message is built from parts in Llm/LlmErrors.cs

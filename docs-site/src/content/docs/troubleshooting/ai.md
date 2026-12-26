@@ -31,7 +31,7 @@ The message ends with the reason.
 - **Its name wasn't found.** Check the spelling of the **Base URL**.
 - **It didn't answer in time.** Check your network or VPN. You can raise **Timeout (s)** on the **Advanced** tab.
 - **The connection was refused.** Check the address and port, and your network or VPN.
-- **The secure connection failed.** Ask your admin whether your computer trusts the gateway's certificate.
+- **The secure (TLS) connection failed.** Ask your admin whether your computer trusts the gateway's certificate.
 
 ## "Nothing answered at that gateway address"
 
