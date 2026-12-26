@@ -23,7 +23,9 @@
     { "do": "waitBox", "title": "Rewrite Paragraph", "box": "Change", "like": "*" },
     { "do": "pause", "seconds": 4, "caption": "Removed words are struck through, and new words are underlined." },
     { "do": "click", "on": { "dialog": { "title": "Rewrite Paragraph", "name": "Cancel" } }, "caption": "Select Change to take it, or Cancel to keep your wording." },
-    { "do": "pause", "seconds": 3 }
+    { "do": "pause", "seconds": 1 },
+    { "do": "pause", "seconds": 1, "caption": "The House Style Issues pane lists the rule issues and the AI issues." },
+    { "do": "pause", "seconds": 4 }
   ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/ResultForm.cs"]
 }

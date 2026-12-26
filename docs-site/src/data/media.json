@@ -34,6 +34,40 @@
         "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231"
       }
     },
+    "ask-ai-conversation": {
+      "asset": "docs-site/src/assets/screenshots/ask-ai-conversation.png",
+      "commit": "ec8fa6c",
+      "date": "2026-12-26",
+      "size": [
+        886,
+        633
+      ],
+      "definition": "487498658b77049e",
+      "files": {
+        "src/FlareAI.Flare/UI/ConversationForm.cs": "c0c85128e04cf206"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/ConversationForm.cs": "feb842e99562b0e2"
+      }
+    },
+    "ask-ai-result": {
+      "asset": "docs-site/src/assets/screenshots/ask-ai-result.png",
+      "commit": "ec8fa6c",
+      "date": "2026-12-26",
+      "size": [
+        826,
+        313
+      ],
+      "definition": "adfbb7be17882c67",
+      "files": {
+        "src/FlareAI.Flare/UI/DiffView.cs": "d1cc7f157d554e67",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
+      }
+    },
     "context-menu-rewrite": {
       "asset": "docs-site/src/assets/screenshots/context-menu-rewrite.png",
       "commit": "ccde58b",
@@ -168,6 +202,22 @@
         "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5"
       }
     },
+    "rule-decisions": {
+      "asset": "docs-site/src/assets/screenshots/rule-decisions.png",
+      "commit": "ec8fa6c",
+      "date": "2026-12-26",
+      "size": [
+        986,
+        663
+      ],
+      "definition": "0c8c76b5aa32f046",
+      "files": {
+        "src/FlareAI.Flare/UI/TuneGuideForm.cs": "d194b366fa9a85dc"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/TuneGuideForm.cs": "26f6065b1c0f52b3"
+      }
+    },
     "rules": {
       "asset": "docs-site/src/assets/screenshots/rules.png",
       "commit": "4662d28",
@@ -268,9 +318,27 @@
         "src/FlareAI.Flare/UI/SetupForm.cs": "c89c5104214bc56b"
       }
     },
+    "use-variable-after": {
+      "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
+      "commit": "ec8fa6c",
+      "date": "2026-12-26",
+      "size": [
+        1366,
+        368
+      ],
+      "definition": "04d0a0671bea31cf",
+      "files": {
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "0bbda03591a777a2",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
+      },
+      "strings": {
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "ae0ab80a0f1f0caf",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
+      }
+    },
     "use-variable-before": {
       "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
-      "commit": "ccde58b",
+      "commit": "ec8fa6c",
       "date": "2026-12-26",
       "size": [
         1366,
@@ -278,10 +346,10 @@
       ],
       "definition": "054b91adefa844d9",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     }
   },
@@ -301,29 +369,29 @@
       }
     },
     "change-ignore": {
-      "commit": "f12e99d",
+      "commit": "ec8fa6c",
       "date": "2026-12-26",
       "seconds": 32,
       "definition": "043d9c0a15dd81d1",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "install-first-lint": {
-      "commit": "f12e99d",
+      "commit": "ec8fa6c",
       "date": "2026-12-26",
       "seconds": 36,
       "definition": "037416c07f9a1cf3",
       "files": {
         "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "lint-project-pane": {
@@ -341,33 +409,33 @@
       }
     },
     "lint-topic-ai-review": {
-      "commit": "f12e99d",
+      "commit": "ec8fa6c",
       "date": "2026-12-26",
-      "seconds": 41,
-      "definition": "ff9e6410cc6d5973",
+      "seconds": 48,
+      "definition": "44207ce0b768339a",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "611af6f0ddbeca83"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "c8c5c8bb3a054b55"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
       }
     },
     "rewrite-ask-ai": {
-      "commit": "f12e99d",
+      "commit": "ec8fa6c",
       "date": "2026-12-26",
       "seconds": 40,
       "definition": "bcc632cb0de7936a",
       "files": {
         "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "611af6f0ddbeca83"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
         "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "c8c5c8bb3a054b55"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
       }
     }
   }

@@ -54,6 +54,8 @@ To change one of House Style's default changes to Google's rules, add a row for 
 
 Select **House Style > Rule Decisions**. Open requests are listed under **Requests to the style guide owners**, with the writer's reason and example text.
 
+![The Rule Decisions window with one open request to add a rule, and the request's details below the list.](../../../assets/screenshots/rule-decisions.png)
+
 - Select **Approve or decline…**. You can adjust the change before you approve it, and add a note.
 - An approved change is written to the guide. Writers get it on their next lint.
 - An approved project exception is written into that writer's project by their copy of House Style.

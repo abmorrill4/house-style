@@ -49,4 +49,5 @@ Steps: `open`, `click`, `hover`, `type`, `keys`, `select`, `command`, `hook`, `w
 
 ## What every capture has in common
 1366x768 at 100%, Flare's default theme, the `DigitalBanking` sample copied to `C:\Docs\DigitalBanking`, the team
-guide at `C:\Docs\Team Style Guide` and the same seeded request. `vm\guest\media.ps1` sets this up and removes it.
+guide at `C:\Docs\Team Style Guide` and the same seeded request. `vm\guest\media.ps1` sets this up and removes it. It also signs tracked changes as `Writer` (initials `WR`) while
+it captures.

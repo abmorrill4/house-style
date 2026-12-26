@@ -15,6 +15,17 @@ $recordings = "$media\ai-recordings"
 $docs = "C:\Docs"   # short and clean: this path can show on screen
 $marker = "$docs\.housestyle-docs"
 $dummyKey = "sk-ant-docs-not-a-real-key"
+# Flare signs tracked changes with this name and these initials, and they show on screen.
+$reviewKey = "HKCU:\Software\MadCap Software\Shared\Review"
+$reviewWas = Get-ItemProperty $reviewKey -ErrorAction SilentlyContinue
+
+# Only while Flare is closed: it reads them as it starts and writes them as it closes.
+function Set-ReviewUser([string]$Name, [string]$Initials) {
+    if (-not (Test-Path $reviewKey)) { New-Item $reviewKey -Force | Out-Null }
+    foreach ($v in @{ UserName = $Name; Initials = $Initials }.GetEnumerator()) {
+        if ($v.Value) { Set-ItemProperty $reviewKey $v.Key $v.Value } else { Remove-ItemProperty $reviewKey $v.Key -ErrorAction SilentlyContinue }
+    }
+}
 
 function Protect-Key([string]$Key) {
     Add-Type -AssemblyName System.Security
@@ -76,6 +87,7 @@ function Start-Setup($Setup) {
         $request = Get-Content "$media\seed\request.json" -Raw
         Set-Content "$docs\Team Feedback\requests\$(($request | ConvertFrom-Json).Id).json" $request -Encoding UTF8
     }
+    Set-ReviewUser "Writer" "WR"
     $script:Run = Start-FlareE2E -Fixture $fixture -Folder "DigitalBanking" -RunDir $docs -Force -Settings $settings -HideFirstTimeNotes
     Start-Sleep 3
     Close-EmptyPane
@@ -158,6 +170,8 @@ try {
 finally {
     try { Set-TrackChanges $false } catch { }
     Stop-FlareE2E
+    Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
+    Set-ReviewUser "$($reviewWas.UserName)" "$($reviewWas.Initials)"
     if ("ReplayGateway" -as [type]) { [ReplayGateway]::Stop() }
     try { Remove-Docs } catch { Write-Host "($($_.Exception.Message))" }
     Restore-Screen
