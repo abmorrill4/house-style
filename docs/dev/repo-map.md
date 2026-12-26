@@ -36,7 +36,7 @@ folders whole, and never read `corpus/` wholesale (it is generated test data).
 | Writer flows over the fake editor | `tests/FlareAI.Integration.Tests/<Area>/` over `tests/FlareAI.TestKit` (`Editor/FlareSimDocument`, `Llm/ScriptedLlmClient`, `Workspace/FakeWorkspace`) |
 | One fixture per lint rule | `tests/FlareAI.RuleFixtures.Tests`, data in `tests/fixtures/rules` |
 | Real WinForms, hidden | `tests/FlareAI.Flare.Tests` |
-| Real Flare on the test VMs | `tests/e2e` (`vm.ps1`, `tests/*.ps1`) |
+| Real Flare on the test VM | `tests/e2e` (`vm.ps1`, `tests/*.ps1`) |
 | Scripts (Pester 3) | `tests/release`, `tests/e2e`, `tests/publish-guide` |
 | Feedback Worker (vitest) | `tools/feedback-worker/test` |
 
