@@ -32,6 +32,7 @@ namespace FlareAI.CorpusKit
     {
         public string SourceRel;                       // source file relative to the source root
         public string SourceFull;
+        public string SourceRoot;                      // full path of the source folder; nothing outside it is copied
         public string TopicRel;                        // Content/section/slug.htm
         public Dictionary<string, string> LinkMap;     // lower-cased source rel path -> topic rel path
         public Dictionary<string, string> ImageMap;    // source full path -> project rel path (shared across topics)
@@ -270,7 +271,12 @@ namespace FlareAI.CorpusKit
                 cx.Warnings.Add(cx.SourceRel + ": external image '" + src + "' is not downloaded; dropped");
                 return null;
             }
-            var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(cx.SourceFull) ?? ".", Uri.UnescapeDataString(src).Replace('/', Path.DirectorySeparatorChar)));
+            var full = ImagePath(src, cx);
+            if (full == null)
+            {
+                cx.Warnings.Add(cx.SourceRel + ": image '" + src + "' is not a relative path to an image in the source folder; dropped");
+                return null;
+            }
             if (!File.Exists(full))
             {
                 cx.Warnings.Add(cx.SourceRel + ": image '" + src + "' not found; dropped");
@@ -293,6 +299,36 @@ namespace FlareAI.CorpusKit
             if (alt != null && alt.Trim().Length > 0 && !drop) img.SetAttributeValue("alt", alt);
             else cx.AltDropped.Add(cx.TopicRel + "|" + dst);
             return img;
+        }
+
+        private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { ".png", ".jpg", ".jpeg", ".gif", ".svg", ".bmp", ".webp", ".ico", ".tif", ".tiff" };
+
+        /// <summary>True when a folder or file between <paramref name="root"/> and <paramref name="full"/> is a junction or a link.</summary>
+        internal static bool IsLinked(string root, string full)
+        {
+            var path = root.TrimEnd(Path.DirectorySeparatorChar);
+            foreach (var segment in full.Substring(path.Length).Split(new[] { Path.DirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                path += Path.DirectorySeparatorChar + segment;
+                try { if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return true; }
+                catch (FileNotFoundException) { return false; }
+                catch (DirectoryNotFoundException) { return false; }
+            }
+            return false;
+        }
+
+        /// <summary>The full path of a relative image reference; null unless it names an image file inside the source folder.</summary>
+        private static string ImagePath(string src, ConvertContext cx)
+        {
+            var rel = Uri.UnescapeDataString(src).Replace('/', Path.DirectorySeparatorChar);
+            // Checked before the file system is touched: a rooted or network path is never looked up.
+            if (rel.IndexOf(':') >= 0 || rel.StartsWith("\\", StringComparison.Ordinal) ||
+                rel.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || rel.IndexOfAny(new[] { '*', '?' }) >= 0) return null;
+            var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(cx.SourceFull) ?? ".", rel));
+            var root = cx.SourceRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase) && ImageExtensions.Contains(Path.GetExtension(full)) &&
+                   !IsLinked(cx.SourceRoot, full) ? full : null;
         }
 
         // ---- admonitions ---------------------------------------------------------------------------------------
