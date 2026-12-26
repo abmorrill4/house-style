@@ -1,0 +1,2 @@
+- Setup no longer asks how you will use House Style.
+- Rule Decisions, Import Rules and Test Rules now show for the owners your style guide lists, or for everyone when it lists none.

@@ -40,6 +40,8 @@ Select **House Style > Style Guide Settings**.
 
 Anyone can open the window. Only the owners can save it when the guide has owners.
 
+The owners get **Rule Decisions**, **Import Rules** and **Test Rules** on the ribbon. When the guide has no owners, everyone on the team gets them. The ribbon changes the next time you start Flare.
+
 ## Give the team access
 
 1. Set the folder's permissions. Owners can edit, and everyone else can only read. If anyone on the team can change the guide, everyone needs to edit.
@@ -93,7 +95,7 @@ House Style checks the server for a newer version of the guide when Flare starts
 
 The check needs Git on your computer and a clone whose address starts with `https`. For a private repository it uses the sign-in Git has already saved, and it never opens a sign-in window. The check doesn't use Windows sign-in, so it can't check a server that accepts only Windows sign-in. When it can't check, the line about your team guide in the pane says why. For example, it says **you aren't signed in to Git** until you pull the guide once and sign in.
 
-::next-release[You can create and share a team guide in House Style, and it tells you when one in Git has changed.]{version="0.3.23"}
+::next-release[Rule Decisions, Import Rules and Test Rules show for the owners your guide lists.]{version="0.3.24"}
 
 ## Limits
 

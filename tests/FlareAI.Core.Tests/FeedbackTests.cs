@@ -228,7 +228,7 @@ namespace FlareAI.Core.Tests
             Assert.Equal(new[]
             {
                 "ai_off", "auto_update", "check_on_save", "custom_address", "deep_model", "fast_model", "live_check", "llm_export_after_build",
-                "max_output", "model", "parallelism", "project_view_by_file", "provider", "report_before_build", "role",
+                "max_output", "model", "parallelism", "project_view_by_file", "provider", "report_before_build",
                 "send_error_reports_automatically", "show_markers", "team_feedback_folder_set", "team_guide_count", "timeout_seconds",
                 "use_project_guide", "write_diagnostics"
             }, settings.Keys.ToArray());
@@ -244,7 +244,7 @@ namespace FlareAI.Core.Tests
             // Every PluginSettings property is either sent (renamed) or deliberately left out: a new one is a decision.
             var reviewed = new[] { "Provider", "AiOff", "BaseUrl", "Model", "MaxTokens", "TimeoutSeconds", "ProtectedApiKey", "WriteDiagnostics", "DebugLogging", "StyleLayers",
                                    "UseProjectLayer", "LlmExportAfterBuild", "ShowMarkers", "LiveCheck", "CheckOnSave", "ReportBeforeBuild", "FastModel", "DeepModel",
-                                   "Parallelism", "ProjectViewByFile", "PaneWidthTipDismissed", "LintChecks", "AutoUpdate", "Role", "FeedbackFolder", "ClientId", "FeedbackUrl",
+                                   "Parallelism", "ProjectViewByFile", "PaneWidthTipDismissed", "LintChecks", "AutoUpdate", "FeedbackFolder", "ClientId", "FeedbackUrl",
                                    "SendErrorReportsAutomatically", "ReportEmail", "EffectiveFeedbackUrl", "HasStoredKey",
                                    "ProviderId", "Saved", "CurrentProvider" };
             var props = typeof(PluginSettings).GetProperties().Where(p => p.DeclaringType == typeof(PluginSettings) && !p.GetGetMethod().IsStatic).Select(p => p.Name).ToList();

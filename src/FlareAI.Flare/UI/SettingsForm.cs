@@ -45,23 +45,18 @@ namespace FlareAI.Flare.UI
         /// <summary>True when the writer chose "Start the Tour Again": Settings closed without saving and the tour should start.</summary>
         public bool TourRequested { get; private set; }
 
-        private readonly RadioButton[] _roles;
-        private readonly UserRole _startRole;
-
         private const string GatewayHint = "The address your admin gave you, e.g. https://gateway.example.com";
 
         /// <param name="pluginDir">The plugin folder (the folder House Style runs from), or null.</param>
         /// <param name="whyUpdatesOff">Why automatic updates are off now (<c>UpdateFlow.WhyOff</c>), null when they are on.</param>
-        /// <param name="role">The role the ribbon was built for (the one in effect until Flare restarts).</param>
         /// <param name="exportLlm">Export for LLMs, from the Advanced tab (null hides the button).</param>
         /// <param name="diagnostics">Diagnostics, from the Advanced tab (null hides the button).</param>
         /// <param name="reportProblem">Report a Problem, from the Advanced tab (null hides the button).</param>
-        public SettingsForm(string pluginDir = null, Func<string> whyUpdatesOff = null, UserRole role = UserRole.Writer,
+        public SettingsForm(string pluginDir = null, Func<string> whyUpdatesOff = null,
                             Action<IWin32Window> exportLlm = null, Action<IWin32Window> diagnostics = null, Action<IWin32Window> reportProblem = null)
         {
             _settings = PluginSettings.Load();
             _draft = _settings.Clone();
-            _startRole = _settings.Role ?? role;
             _pluginDir = pluginDir;
             _whyUpdatesOff = whyUpdatesOff;
 
@@ -140,11 +135,6 @@ namespace FlareAI.Flare.UI
 
             // ---- Style guide --------------------------------------------------------------------------------------
             var g = _guide = new StackLayout(guidePage, scale);
-            g.Heading(Roles.Question);
-            _roles = g.Choices(Roles.Question, Roles.Answers, g.S(8));
-            _roles[(int)_startRole].Checked = true;
-            g.Note("A change to the ribbon applies the next time you start Flare.", true);
-            g.Gap(4);
             _layers = g.Row("Team style guide", new ListBox { Height = g.S(64), IntegralHeight = false, HorizontalScrollbar = true }, g.FieldWidth - g.S(92));
             foreach (var line in (_settings.StyleLayers ?? "").Split(new[] { '\r', '\n', ';' }, StringSplitOptions.RemoveEmptyEntries))
                 if (line.Trim().Length > 0) _layers.Items.Add(line.Trim());
@@ -180,6 +170,7 @@ namespace FlareAI.Flare.UI
             _guideStatus = g.Status(1);   // grows with its text (FitHeight): no gap under a one-line status
             g.Note("Leave the list empty to use Google's developer documentation style guide plus your own changes. " +
                    "A team guide is a Flare project folder your style guide owner shares (on OneDrive, SharePoint, Google Drive or a network drive). If you add more than one, the later one wins.");
+            g.Note("A change to the ribbon applies the next time you start Flare.");
             _projectLayer = g.Check("Also use this project's variables, glossary and StyleGuide folder", _settings.UseProjectLayer);
             g.Note("House Style also lints with the open project's variables, glossary terms and any rules in its Resources\\StyleGuide folder.");
             // The team feedback folder sits with the team's guide: where decisions and requests to its owners go.
@@ -289,7 +280,6 @@ namespace FlareAI.Flare.UI
             A11y.Name(_layers, "Team style guide folders", "Folders of your team's style guide. None uses Google's guide plus your own changes.");
             A11y.Name(_timeout, "Timeout in seconds");
             A11y.Name(_runSetup, "Run setup again", "Closes Settings without saving and starts setup.");
-            A11y.Name(_roles[0].Parent, Roles.Question);
 
             var choice = AiChoices.Of(_settings);
             _choices[Array.IndexOf(AiChoices.All, choice)].Checked = true;   // runs OnChoiceChanged
@@ -688,7 +678,6 @@ namespace FlareAI.Flare.UI
             _settings.LiveCheck = _live.Checked;
             _settings.CheckOnSave = _onSave.Checked;
             _settings.ReportBeforeBuild = _beforeBuild.Checked;
-            _settings.Role = (UserRole)Array.FindIndex(_roles, r => r.Checked);
             _settings.AutoUpdate = _autoUpdate.Checked;
             if (choice != AiChoice.None && _key.Text.Trim().Length > 0) _settings.SetApiKey(_key.Text.Trim());
             try

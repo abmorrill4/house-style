@@ -556,7 +556,7 @@
 </section>
 
 <!-- ===================================================================================================== CLOSING -->
-<!-- Setup's first question as agreed in issue #123. -->
+<!-- Setup's first question. -->
 <section class="closing" aria-labelledby="closing-title">
   <div class="wrap">
     <div class="closing-text">
@@ -568,9 +568,10 @@
       <div class="dialog-body">
         <span class="progress">Step 1 of 3</span>
         <fieldset class="choice">
-          <legend class="q">How will you use House Style?</legend>
-          <label><input type="radio" name="use" value="own" checked><span><b>To check my own writing</b><span>Start with Google's rules. AI is optional.</span></span></label>
-          <label><input type="radio" name="use" value="team"><span><b>To set up the style guide for my team</b><span>Keep your team's rules in a shared folder, with owners.</span></span></label>
+          <legend class="q">How will you use AI?</legend>
+          <label><input type="radio" name="use" value="none" checked><span><b>No AI (rules only)</b><span>Linting works without AI and costs nothing.</span></span></label>
+          <label><input type="radio" name="use" value="key"><span><b>My own API key</b><span>You pay the provider you choose.</span></span></label>
+          <label><input type="radio" name="use" value="gateway"><span><b>My company's AI service (gateway)</b><span>Use the address and key your admin gave you.</span></span></label>
         </fieldset>
       </div>
       <div class="dialog-foot">

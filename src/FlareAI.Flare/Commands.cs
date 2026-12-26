@@ -14,8 +14,8 @@ namespace FlareAI.Flare
     /// <summary>
     /// The one place command text lives. The ribbon, the Tool Strip menu and toolbar, the editor's right-click menu,
     /// Settings and the Help menu are all built from this table, so a command cannot be named differently in two places.
-    /// Adding a command here (and a handler in Plugin.cs) is all it takes. The ribbon shows the commands for the writer's
-    /// role (<see cref="Ribbon"/>); the rest are reached from Settings or the Help menu. The AI toggle is on the ribbon
+    /// Adding a command here (and a handler in Plugin.cs) is all it takes. The ribbon shows the commands that fit
+    /// the writer's guide (<see cref="Ribbon"/>); the rest are reached from Settings or the Help menu. The AI toggle is on the ribbon
     /// only, because a Tool Strip menu item cannot change its label.
     /// </summary>
     internal static class Commands
@@ -137,7 +137,7 @@ namespace FlareAI.Flare
             Id = "validate", Label = "Test Rules", KeyTip = "T", Icon = "validate", Group = GroupGuide,
             Tooltip = "Check that each rule catches its own examples."
         };
-        // The team's own guide: one split button on every role's ribbon.
+        // The team's own guide: one split button on everyone's ribbon.
         public static readonly CommandInfo GuideSettings = new CommandInfo
         {
             Id = "guidesettings", Label = "Style Guide Settings", KeyTip = "Q", Icon = "rules", Group = GroupGuide,
@@ -202,7 +202,7 @@ namespace FlareAI.Flare
             ExportLlm, Diagnostics, WhatsNew, Tour, ReportProblem, MyRequests
         };
 
-        /// <summary>The style guide owner's group, added to the ribbon for the Owner role.</summary>
+        /// <summary>The style guide owner's tools, shown to anyone who can change the guide.</summary>
         public static readonly IList<CommandInfo> OwnerOnly = new List<CommandInfo> { RuleDecisions, ImportRules, TestRules };
 
         /// <summary>The items of the Help menu (Help itself opens the user guide). Report a Problem is also in Settings.</summary>
@@ -224,18 +224,20 @@ namespace FlareAI.Flare
         };
 
         /// <summary>
-        /// The ribbon for a role, in order; groups appear in the order of their first command. A writer gets Lint Topic,
-        /// Lint Project, Rules, Rewrite, Ask AI, the AI On or AI Off toggle, Topic Metadata, Settings and Help, plus My Requests when a team guide is set;
-        /// an owner also gets Rule Decisions (which has the requests), Import Rules and Test Rules. Every role gets the
-        /// Style Guide group with Style Guide Settings, whose menu has New Style Guide and Share with My Team.
+        /// The ribbon, in order; groups appear in the order of their first command. Everyone gets Lint Topic, Lint Project,
+        /// Rules, Rewrite, Ask AI, the AI On or AI Off toggle, Topic Metadata, Settings, Help and the Style Guide group with
+        /// Style Guide Settings, whose menu has New Style Guide and Share with My Team. Someone who can change the guide also
+        /// gets Rule Decisions (which has the requests), Import Rules and Test Rules. Anyone else on a team guide gets
+        /// My Requests.
         /// </summary>
-        /// <param name="teamGuide">A team style guide is configured: writers send it requests, so they get My Requests.</param>
-        public static IList<CommandInfo> Ribbon(UserRole role, bool teamGuide = false)
+        /// <param name="canChangeGuide">The guide is the writer's own, or the team guide lists no owners or lists them.</param>
+        /// <param name="teamGuide">A team style guide is configured.</param>
+        public static IList<CommandInfo> Ribbon(bool canChangeGuide, bool teamGuide = false)
         {
             var list = new List<CommandInfo> { LintTopic, LintProject, ShowIssues, Rules, AddRule };
-            if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
+            if (!canChangeGuide && teamGuide) list.Add(MyRequests);
             list.AddRange(new[] { Rewrite, Ask, AiToggle, TopicMetadata, Introduction });
-            if (role == UserRole.Owner) list.AddRange(OwnerOnly);
+            if (canChangeGuide) list.AddRange(OwnerOnly);
             list.Add(GuideSettings);
             list.Add(Settings);
             list.Add(Help);
@@ -245,13 +247,13 @@ namespace FlareAI.Flare
         /// <summary>The commands that need an open topic and a selection or paragraph, offered on right-click.</summary>
         public static readonly IList<CommandInfo> Context = new List<CommandInfo> { LintTopic, Rewrite, Ask };
 
-        /// <summary>The Tool Strip menu for a role, in order; null is a separator.</summary>
-        public static IList<CommandInfo> Menu(UserRole role, bool teamGuide = false)
+        /// <summary>The Tool Strip menu, in order; null is a separator. The parameters are those of <see cref="Ribbon"/>.</summary>
+        public static IList<CommandInfo> Menu(bool canChangeGuide, bool teamGuide = false)
         {
             var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule };
-            if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
+            if (!canChangeGuide && teamGuide) list.Add(MyRequests);
             list.AddRange(new CommandInfo[] { Rewrite, Ask, TopicMetadata, Introduction, null });
-            if (role == UserRole.Owner) list.AddRange(OwnerOnly);
+            if (canChangeGuide) list.AddRange(OwnerOnly);
             list.Add(GuideSettings); list.AddRange(GuideMenu); list.Add(null);
             list.Add(Settings); list.Add(Help); list.Add(WhatsNew); list.Add(Tour); list.Add(ReportProblem);
             return list;

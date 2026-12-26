@@ -22,16 +22,14 @@ If House Style isn't on the ribbon, see the [install page](https://gethousestyle
 
 ## Set up
 
-New writers see a four-step setup when Flare starts. You already have settings, so open it yourself:
+New writers see a three-step setup when Flare starts. You already have settings, so open it yourself:
 **House Style > Settings > Run setup again**.
 
-1. **How will you use House Style?** Choose **To check my own writing**, or **To set up the style guide for my team**
-   if you own the style guide. Your answer decides the ribbon after you restart Flare.
-2. **How will you use AI?** For your company's gateway, choose **My company's AI service (gateway)**. Enter the
+1. **How will you use AI?** For your company's gateway, choose **My company's AI service (gateway)**. Enter the
    **Base URL** and **Gateway key**, and select **Test connection**.
-3. **Whose rules?** Choose **My team's shared style guide folder** and browse to the folder your style guide owner
+2. **Whose rules?** Choose **My team's shared style guide folder** and browse to the folder your style guide owner
    gave you. Or keep **Google's guide plus my own changes**.
-4. Select **Finish**. Then try the short practice, or select **Help > Start the Tour Again** later.
+3. Select **Finish**. Then try the short practice, or select **Help > Start the Tour Again** later.
 
 ## Try these
 
@@ -50,8 +48,8 @@ New writers see a four-step setup when Flare starts. You already have settings, 
 ## Changing the team's style guide
 
 Your team's guide has **owners**, listed in the guide's `FlareAI/owners.txt`. Only owners change the team's rules.
-The guide folder is read-only for everyone else. Anyone listed in `owners.txt` gets the **Style Guide** group on the
-ribbon.
+The guide folder is read-only for everyone else. Anyone listed in `owners.txt` gets **Rule Decisions**, **Import
+Rules** and **Test Rules** on the ribbon. A change to the owners shows on the ribbon the next time you start Flare.
 
 **If you're a writer:**
 
@@ -82,7 +80,7 @@ Confluence: *Publish the style guide to Confluence*.
 
 ## Known issues
 
-- A change to **How will you use House Style?** in Settings changes the ribbon the next time you start Flare.
+- A change to the team guide or its owners changes the ribbon the next time you start Flare.
 - House Style won't restructure a paragraph that contains a variable (split it, make it a list), because Flare crashes
   if that change is redone (Ctrl+Y). You see why, and nothing changes. Wording-only edits work. To fix a "use the
   variable" issue, select **Go To**, then use **Insert > Variable**.

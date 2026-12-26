@@ -170,7 +170,6 @@ namespace FlareAI.Core.Feedback
             d["report_before_build"] = s.ReportBeforeBuild;
             d["project_view_by_file"] = s.ProjectViewByFile;
             d["auto_update"] = s.AutoUpdate;
-            d["role"] = s.Role.HasValue ? s.Role.Value.ToString() : null;
             d["send_error_reports_automatically"] = s.SendErrorReportsAutomatically;
             return d;
         }
