@@ -203,8 +203,9 @@ $mine = @($checks | Where-Object { $_.commit -eq $commit })
 
 if ($Status) {
     $blockers = @(Get-CheckoutFault) + @(Get-GitHubBlockers $commit)
-    Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking
+    $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
+    Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
     if ($lock -and $lock.Alive) { $blockers += "The test VM is in use." }
     $blockers += @(Get-Blocked (Get-History $mine) | ForEach-Object { Format-Blocked $_ })
     if ($mine.Count) {
