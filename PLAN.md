@@ -335,7 +335,7 @@ See `docs\bifrost-migration.md`.
 | Validator property tests | Feed every fixture through Rewrite with a mock LLM that returns the input unchanged → must be a no-op; mock that drops a `MadCap:snippetText` → must be rejected | `dotnet test` |
 | Prompt snapshot | Prompt builder output for each action is snapshotted; diffs are reviewed | `dotnet test` |
 | API smoke | `scripts\smoke-api.ps1` (real call, tiny prompt) | Windows, `.env` key |
-| Flare integration | `tests/e2e`, run with `tests\e2e\vm.ps1` (see `tests/e2e/README.md`) | Hyper-V test VMs with Flare |
+| Flare integration | `tests/e2e`, run with `tests\e2e\vm.ps1` (see `tests/e2e/README.md`) | Hyper-V test VM with Flare |
 | Tester trial | One writer, one week, real project | Their machine |
 
 ## 4. Repo layout

@@ -15,8 +15,8 @@ Describe "vm.ps1 arguments" {
         Test-VmArgs (New-Cli @{}) | Should Match "Verbs: status"
         Test-VmArgs (New-Cli @{ Verb = "strat" }) | Should Match "unknown verb"
     }
-    It "wants a VM it knows" {
-        Test-VmArgs (New-Cli @{ Verb = "stop" }) | Should Match "needs -VM"
+    It "needs no -VM, and knows only the one" {
+        Test-VmArgs (New-Cli @{ Verb = "stop" }) | Should BeNullOrEmpty
         Test-VmArgs (New-Cli @{ Verb = "stop"; VM = "HSX" }) | Should Match "unknown VM"
         Test-VmArgs (New-Cli @{ Verb = "reset"; VM = "HSFACTORY" }) | Should BeNullOrEmpty
     }
@@ -33,9 +33,9 @@ Describe "vm.ps1 arguments" {
         Test-VmArgs (New-Cli @{ Verb = "ui"; VM = "HSFACTORY"; Action = "click"; At = "10,4" }) | Should BeNullOrEmpty
     }
     It "exits 201 with the problem on stderr, before elevating" {
-        $out = cmd /c "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$entry`" stop 2>&1"
+        $out = cmd /c "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$entry`" stop -VM HSX 2>&1"
         $LASTEXITCODE | Should Be 201
-        "$out" | Should Match "stop needs -VM"
+        "$out" | Should Match "unknown VM"
     }
 }
 
@@ -90,6 +90,35 @@ Describe "What is shipped to the guest" {
         $d = Get-ManifestDelta @{ a = "1"; b = "2"; c = "3" } @{ a = "1"; b = "9"; d = "4" }
         (($d.Changed | Sort-Object) -join ",") | Should Be "b,d"
         ($d.Removed -join ",") | Should Be "c"
+    }
+}
+
+Describe "Every verb without -VM" {
+    InModuleScope Vm {
+        $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
+            open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health" }
+        foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
+        It "has a case here for each verb" {
+            (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
+        }
+        It "goes to HSFACTORY" {
+            foreach ($v in $verbs.Keys) { "$v $(Invoke-VmVerb @{ Verb = $v; VM = '' })" | Should Be "$v HSFACTORY" }
+        }
+    }
+}
+
+Describe "status without -VM" {
+    InModuleScope Vm {
+        $script:LockDir = Join-Path $TestDrive "locks"
+        $script:said = @()
+        function Get-VM { param($Name) if ($Name -ne "HSFACTORY") { throw "no VM '$Name'" }; [pscustomobject]@{ State = "Off"; Heartbeat = "" } }
+        function Get-VMSnapshot { }
+        Mock Say { $script:said += $Text }
+        It "asks Hyper-V for HSFACTORY" {
+            $null = Invoke-VmVerb @{ Verb = "status"; VM = ""; Json = $false }
+            ($script:said -join "`n") | Should Match "HSFACTORY: not running"
+            ($script:said -join "`n") | Should Not Match "no such VM"
+        }
     }
 }
 
@@ -211,17 +240,16 @@ Describe "A test's row" {
                 $f = Join-Path $TestDrive "r.json"
                 Remove-Item $f -ErrorAction SilentlyContinue
                 if ($null -ne $content) { Set-Content $f $content }
-                $row = Read-TestRow $f "toast" "HSFACTORY" "exit 1"
+                $row = Read-TestRow $f "toast" "exit 1"
                 $row.test | Should Be "toast"
                 $row.passed | Should Be $false
-                $row.vm | Should Be "HSFACTORY"
                 (Get-TestOutcome @($row)).Code | Should Be 200
             }
         }
         It "is the guest's own when it can be read" {
             $f = Join-Path $TestDrive "ok.json"
             Set-Content $f '[{"test":"toast","passed":true,"kind":null}]'
-            (Read-TestRow $f "toast" "HSFACTORY" "").passed | Should Be $true
+            (Read-TestRow $f "toast" "").passed | Should Be $true
         }
         It "exists exactly once for every requested test" {
             $rows = @(Complete-TestRows @([pscustomobject]@{ test = "a"; passed = $true; kind = $null }) @("a", "b") "gone")
@@ -327,6 +355,58 @@ Describe "Where the AI key comes from" {
             foreach ($n in $names) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
             $script:VmDir = $oldDir
             $script:Repo = $oldRepo
+        }
+    }
+}
+
+# vm.ps1 test with stand-ins for everything that would touch the VM. Functions come before cmdlets of the same name.
+Describe "A test run" {
+    InModuleScope Vm {
+        $script:LockDir = Join-Path $TestDrive "locks"
+        $script:Repo = Join-Path $TestDrive "repo"
+        New-Item -ItemType Directory -Force (Join-Path $script:Repo "tests\e2e\tests") | Out-Null
+        foreach ($n in "a", "b", "c") { Set-Content (Join-Path $script:Repo "tests\e2e\tests\$n.ps1") "" }
+        function Invoke-Command { $false }
+        function Remove-PSSession { }
+        Mock Say { $script:said += $Text }
+        Mock Note { }
+        Mock Get-TreeManifest { @{ x = "1" } }
+        Mock Get-BuildId { "abc" }
+        Mock Wait-Guest { "session" }
+        Mock Clear-Guest { }
+        Mock Send-Files { }
+        Mock Invoke-GuestStep { "" }
+        Mock Get-GuestCall { $Params["test"] }
+        Mock Invoke-GuestJob { $script:ran += $Code; [pscustomobject]@{ Out = ""; Err = ""; Code = 1 } }
+        # "b" fails as $script:kind, the rest pass.
+        Mock Read-TestRow {
+            $row = [pscustomobject]@{ test = $Test; passed = $Test -ne "b"; kind = $(if ($Test -eq "b") { $script:kind }); seconds = 1; error = "boom" }
+            if ($Test -eq "b" -and $script:retried) { $row | Add-Member firstTry ([pscustomobject]@{ kind = "vm" }) }
+            $row
+        }
+        function Run($tests, $kind = "test", $retried = $false) {
+            $script:ran = @(); $script:said = @(); $script:kind = $kind; $script:retried = $retried
+            Invoke-Test @{ VM = "HSFACTORY"; All = $false; Test = $tests; NoAi = $false; Out = (Join-Path $TestDrive "out") }
+        }
+
+        It "runs every test in the order asked for, past a test failure" {
+            Run @("c", "b", "a") | Should Be 1
+            ($script:ran -join ",") | Should Be "c,b,a"
+            ($script:said -join "`n") | Should Match ([regex]::Escape((Join-Path $TestDrive "out\b")))
+            Get-VmLock "HSFACTORY" | Should BeNullOrEmpty
+        }
+        It "stops at once on a VM failure and records the rest as not run" {
+            Run @("b", "a", "c") "vm" | Should Be 200
+            ($script:ran -join ",") | Should Be "b"
+            $rows = Get-Content (Join-Path $TestDrive "out\results.json") -Raw | ConvertFrom-Json
+            (($rows | ForEach-Object { $_.kind }) -join ",") | Should Be "vm,not-run,not-run"
+        }
+        It "points at the retry's screenshot when a retry failed" {
+            Mock Invoke-Command { $true }
+            function Invoke-Command { $true }
+            function Copy-Item { param($Path, $Destination, $FromSession, [switch]$Recurse, [switch]$Force) Set-Content (Join-Path $Destination "b.png") ""; Set-Content (Join-Path $Destination "b-retry.png") "" }
+            $null = Run @("b") "test" $true
+            ($script:said -join "`n") | Should Match "b-retry\.png"
         }
     }
 }

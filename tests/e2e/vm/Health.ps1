@@ -1,4 +1,4 @@
-# health: whether the VMs are usable, plus the expiry dates, and a Den Den notice to the owner when the answer changes.
+# health: whether the VM is usable, plus the expiry dates, and a Den Den notice to the owner when the answer changes.
 #
 # Files in G:\HouseStyle\vm:
 #   health.json         what the guests can't say: { "flareSubscriptionEnds": "yyyy-MM-dd" }. Edit it after a renewal.
@@ -24,24 +24,23 @@ function Invoke-DenDen([string]$Method, [string]$Path, $Body, [hashtable]$Header
 # The faults that are true whatever a session or a run is doing on the VM.
 $script:LastingFault = '^(no such VM|Windows evaluation|the guest password expires|only [\d.]+ GB free)'
 
-# Everything wrong right now, one line each. While a session or a run holds a VM, the rest of what its status says is
+# Everything wrong right now, one line each. While a session or a run holds the VM, the rest of what its status says is
 # that work in progress (Flare closed, being reinstalled, rebooting), so what was last reported for it stands.
 function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
     $faults = @()
-    foreach ($vm in $script:VmNames) {
-        try {
-            $status = Get-VmStatus $vm
-            $mine = @($status.faults)
-            if ($status.lock -and $status.lock -ne "free") {
-                $before = @($Known | Where-Object { $_ -and $_.StartsWith("${vm}: ") } | ForEach-Object { $_.Substring($vm.Length + 2) })
-                # With the guest unread (rebooting, off), the lasting faults can't be seen either, so those stand too.
-                if ($null -ne $status.freeGB) { $before = @($before | Where-Object { $_ -notmatch $script:LastingFault }) }
-                $mine = @(@($mine | Where-Object { $_ -match $script:LastingFault }) + $before | Select-Object -Unique)
-            }
-            $faults += @($mine | ForEach-Object { "${vm}: $_" })
+    $vm = $script:VmName
+    try {
+        $status = Get-VmStatus $vm
+        $mine = @($status.faults)
+        if ($status.lock -and $status.lock -ne "free") {
+            $before = @($Known | Where-Object { $_ -and $_.StartsWith("${vm}: ") } | ForEach-Object { $_.Substring($vm.Length + 2) })
+            # With the guest unread (rebooting, off), the lasting faults can't be seen either, so those stand too.
+            if ($null -ne $status.freeGB) { $before = @($before | Where-Object { $_ -notmatch $script:LastingFault }) }
+            $mine = @(@($mine | Where-Object { $_ -match $script:LastingFault }) + $before | Select-Object -Unique)
         }
-        catch { $faults += "${vm}: the status check itself failed: $($_.Exception.Message)" }
+        $faults += @($mine | ForEach-Object { "${vm}: $_" })
     }
+    catch { $faults += "${vm}: the status check itself failed: $($_.Exception.Message)" }
     $config = Join-Path $script:VmDir "health.json"
     try {
         $ends = [datetime]::ParseExact((Get-Content $config -Raw -ErrorAction Stop | ConvertFrom-Json).flareSubscriptionEnds, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
@@ -53,8 +52,8 @@ function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
     @($faults)
 }
 
-# A fault without its counts and dates, so "ends in 29 days" is the same fault tomorrow. HSFACTORY2 keeps its 2.
-function Get-FaultKeys([string[]]$Faults) { @($Faults | ForEach-Object { $_ -replace '(?<![A-Za-z\d])\d+([.\-]\d+)*', '#' } | Sort-Object -Unique) }
+# A fault without its counts and dates, so "ends in 29 days" is the same fault tomorrow.
+function Get-FaultKeys([string[]]$Faults) { @($Faults | ForEach-Object { $_ -replace '\d+([.\-]\d+)*', '#' } | Sort-Object -Unique) }
 
 # What there is to tell: new, changed, reminder, cleared, or nothing.
 function Get-HealthNews([string[]]$Keys, $State, [datetime]$Now) {
@@ -111,10 +110,10 @@ function Update-Notice($Notice, [string]$Title, [string]$Text) {
 # telling failed, so nothing is recorded as told.
 function Send-HealthNews([string]$News, [string[]]$Faults, $State) {
     $title = switch ($News) {
-        "cleared" { "House Style test VMs: all clear" }
+        "cleared" { "House Style test VM: all clear" }
         default {
             $more = if ($Faults.Count -gt 1) { " (and $($Faults.Count - 1) more)" }
-            "$(@{ new = 'House Style test VMs'; changed = 'House Style test VMs, changed'; reminder = 'House Style test VMs, still' }[$News]): $($Faults[0])$more"
+            "$(@{ new = 'House Style test VM'; changed = 'House Style test VM, changed'; reminder = 'House Style test VM, still' }[$News]): $($Faults[0])$more"
         }
     }
     if ($title.Length -gt 200) { $title = $title.Substring(0, 197) + "..." }
@@ -188,7 +187,7 @@ function Install-HealthTask {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
     $null = Register-ScheduledTask -TaskName $script:HealthTask -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force `
-        -Description "House Style test VMs: daily health check, tells the owner through Den Den (tests\e2e\vm.ps1 health)"
+        -Description "House Style test VM: daily health check, tells the owner through Den Den (tests\e2e\vm.ps1 health)"
     Say "registered $script:HealthTask, daily at 9:00, running $entry"
 }
 

@@ -31,8 +31,8 @@ function Assert-Mine([string]$Vm, $State) {
 
 function Get-MySession([string]$Vm) {
     $state = Get-State $Vm
-    if (-not $state) { Unusable "no session on $Vm (start one: vm.ps1 start -VM $Vm)" }
-    if (-not (Test-SessionLive $Vm $state)) { Unusable "the session on $Vm is stale, its host process is gone (clean it: vm.ps1 stop -VM $Vm)" }
+    if (-not $state) { Unusable "no session on $Vm (start one: vm.ps1 start)" }
+    if (-not (Test-SessionLive $Vm $state)) { Unusable "the session on $Vm is stale, its host process is gone (clean it: vm.ps1 stop)" }
     Assert-Mine $Vm $state
     $state
 }
@@ -57,16 +57,12 @@ function Invoke-Restart($Session, [string]$Fixture, [string]$Topic, [switch]$Ins
 }
 
 function Invoke-Start($Cli) {
-    $names = @(if ($Cli.VM) { $Cli.VM } else { $script:VmNames })
-    $holder = $null; $vm = $null
-    foreach ($n in $names) {
-        $lock = Get-VmLock $n
-        if ($lock -and $lock.Alive) { continue }
-        $holder = Start-Holder $n
-        if (Lock-Vm $n $holder.Id) { $vm = $n; break }
-        Stop-Process -Id $holder.Id -Force
-    }
-    if (-not $vm) { Unusable "$($names -join ' and ') in use (vm.ps1 status shows by whom)" }
+    $vm = $Cli.VM
+    $busy = "$vm is in use (vm.ps1 status shows by whom)"
+    $lock = Get-VmLock $vm
+    if ($lock -and $lock.Alive) { Unusable $busy }
+    $holder = Start-Holder $vm
+    if (-not (Lock-Vm $vm $holder.Id)) { Stop-Process -Id $holder.Id -Force; Unusable $busy }
     Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
     $s = $null; $ok = $false
     $total = [Diagnostics.Stopwatch]::StartNew()
@@ -92,7 +88,7 @@ function Invoke-Start($Cli) {
         $ok = $true
         Say "plugin: $($run.version)"
         Say "project: $($run.project)"
-        Say ("session up on {0} in {1:N1}s. Stop it with: vm.ps1 stop -VM {0}" -f $vm, $total.Elapsed.TotalSeconds)
+        Say ("session up on {0} in {1:N1}s. Stop it with: vm.ps1 stop" -f $vm, $total.Elapsed.TotalSeconds)
         0
     }
     finally {
@@ -301,7 +297,7 @@ function Invoke-Reset($Cli) {
     try {
         Repair-Checkpoints $vm
         $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
-        if (-not $snapshot.Count) { Unusable "$vm has no checkpoint 'clean' (take one: vm.ps1 checkpoint -VM $vm)" }
+        if (-not $snapshot.Count) { Unusable "$vm has no checkpoint 'clean' (take one: vm.ps1 checkpoint)" }
         $t = [Diagnostics.Stopwatch]::StartNew()
         Restore-VMSnapshot -VMSnapshot $snapshot[0] -Confirm:$false
         $s = Wait-Guest $vm 8
