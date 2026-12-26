@@ -126,13 +126,17 @@ function Invoke-Narrate([string]$Script, [string]$Step, [string]$Name, [string]$
     $env:PYTHONUTF8 = "1"
     # narrate.py is written for Git Bash (sh, ssh, sed). An elevated run has a plain Windows PATH, without them.
     $gitRoot = Split-Path (Split-Path (Split-Path "$(git --exec-path)".Trim()))
-    $env:PATH = "$gitRoot\usr\bin;$env:PATH"
-    & python $Script $Step $clip $Take 2>&1 | ForEach-Object { Say "  $_" }
-    if ($LASTEXITCODE) { throw "narrate.py $Step failed (exit $LASTEXITCODE)" }
+    $path = $env:PATH
+    try {
+        $env:PATH = "$gitRoot\usr\bin;$path"
+        & python $Script $Step $clip $Take 2>&1 | ForEach-Object { Say "  $_" }
+        if ($LASTEXITCODE) { throw "narrate.py $Step failed (exit $LASTEXITCODE)" }
+    }
+    finally { $env:PATH = $path }
 }
 
-# Narrates one good take and puts it on the site. On a failure the clip's files go back as they were, so it stays stale
-# and the next run does it again. Returns what to tell at the end.
+# Narrates one good take and puts it on the site. Unless every step works (a failure or Ctrl+C), the clip's files go
+# back as they were, so it stays stale and the next run does it again. Returns what to tell at the end.
 function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     $name = $Take.Name
     $data = Join-Path $script:Repo "docs-site\src\data"
@@ -142,19 +146,27 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     foreach ($f in $files) { if (Test-Path $f) { $before[$f] = [IO.File]::ReadAllBytes($f) } }
     $old = (Get-Content $listing -Raw -Encoding UTF8 | ConvertFrom-Json) | Where-Object slug -eq $name | ForEach-Object youtubeId
     $narrated = Join-Path $Take.Work "house-style-$name\narrated"
+    $done = $false
+    $why = ""
     try {
         Complete-Clip $Take
         $steps = "make", "upload", "link"
         if (-not $NoPublish) { $steps += "publish" }
         foreach ($step in $steps) { Say "${name}: $step"; Invoke-Narrate $Narrate $step $name $Take.Work }
+        $done = $true
     }
-    catch {
-        foreach ($f in $files) {
-            if ($before.ContainsKey($f)) { [IO.File]::WriteAllBytes($f, $before[$f]) } else { Remove-Item $f -ErrorAction SilentlyContinue }
+    catch { $why = $_.Exception.Message }
+    finally {
+        if (-not $done) {
+            foreach ($f in $files) {
+                if ($before.ContainsKey($f)) { [IO.File]::WriteAllBytes($f, $before[$f]) } else { Remove-Item $f -ErrorAction SilentlyContinue }
+            }
         }
+    }
+    if (-not $done) {
         $id = Join-Path $narrated "video-id"
         $left = if (Test-Path $id) { " The upload $((Get-Content $id -Raw).Trim()) is on YouTube and not used." } else { "" }
-        return [pscustomobject]@{ Ok = $false; Lines = @("FAILED $name. $($_.Exception.Message).$left Take folder $($Take.Work)") }
+        return [pscustomobject]@{ Ok = $false; Lines = @("FAILED $name. $why.$left Take folder $($Take.Work)") }
     }
     $new = (Get-Content (Join-Path $narrated "video-id") -Raw).Trim()
     $lines = @("$name is now video $new ($(if ($NoPublish) { 'Private' } else { 'Public' }))")

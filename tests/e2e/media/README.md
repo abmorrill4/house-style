@@ -16,8 +16,9 @@ Do this whenever a change alters what the docs show. The pull request check fail
    it on the docs site and makes it Public. Only new or changed lines are voiced, because voicing costs money.
 3. Look at each screenshot it lists.
 4. Look at each `check.png` it lists. Each row is one narration line, at its start and two seconds later. The line
-   must still match what happens. If it doesn't, fix it in `clips\<name>.json` and follow "Narrate by hand" with the
-   same take folder (the part of the `check.png` path before `house-style-<name>`). There is no need to record again.
+   must still match what happens. If it doesn't, fix it in `clips\<name>.json` and do every step of "Narrate by hand"
+   with the same take folder (the part of the `check.png` path before `house-style-<name>`). There is no need to
+   record again. The corrected take uploads as a new video.
 5. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
    request.
 
@@ -25,7 +26,8 @@ The replaced video stays on YouTube. The publisher has no way to make it Private
 your pull request merges.
 
 Options
-- `-Only install-first-lint,ribbon` does only those, if they are stale.
+- `-Only install-first-lint,ribbon` does only those, if they are stale. A screenshot that continues from another
+  one also retakes that one.
 - `-NoPublish` leaves new uploads Private. Publish later with `narrate.py publish` (see "Narrate by hand"), before
   you merge.
 - `-Record` is for AI answers, below.
@@ -45,10 +47,12 @@ them has changed. A source file can change with nothing visible changing.
 3. Only when everything it shows is the same, run `node tests/e2e/media/media.mjs accept <name>...` and commit
    `media.json`. A name that is both a screenshot and a clip accepts both, so compare both.
 
+`accept` takes only an item whose source files changed. One whose script or text on screen changed has to be retaken.
 Don't use it to get past the check without looking. When anything differs, run `docs-update`.
 
 ## Retake one thing
-- Screenshots, stale or not. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-shots -Only ribbon,rules`
+- Screenshots, stale or not. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-shots -Only ribbon,rules`. A
+  screenshot that continues from another one also retakes that one.
 - A clip that isn't stale. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name <name>`, then every
   step of "Narrate by hand". The retake alone marks the clip current while the site still has the old video.
 
@@ -65,6 +69,7 @@ Don't use it to get past the check without looking. When anything differs, run `
 4. Follow "Narrate by hand".
 5. Add `<Video slug="<name>" />` to its page. A page with a video is an `.mdx` file that imports `Video.astro`. See
    `check-your-writing\lint-a-topic.mdx`.
+6. Commit the clip's json, `media.json`, `videos.json`, the poster and the page in your pull request.
 
 ## Narrate by hand
 Run these from Git Bash in the `house-style-video` folder. `<clip.json>` is the full path of
@@ -72,8 +77,10 @@ Run these from Git Bash in the `house-style-video` folder. `<clip.json>` is the 
 
 1. `python narrate/narrate.py make <clip.json> <take>` voices, mixes and checks. If a line runs into the next one,
    shorten it or move it, and run it again.
+   After any run of `make` that changes a line, do steps 2 to 5 again.
 2. Look at `check.png` and listen to `video.mp4` in `<take>\house-style-<name>\narrated`.
-3. `python narrate/narrate.py upload <clip.json> <take>` uploads it as Private.
+3. `python narrate/narrate.py upload <clip.json> <take>` uploads it as Private, as a new video. `link` and
+   `publish` stop if the take was narrated again since its upload.
 4. `python narrate/narrate.py link <clip.json> <take>` writes the entry in `videos.json` and copies the poster.
 5. `python narrate/narrate.py publish <clip.json> <take>` makes it Public. A Private video doesn't play on the site.
 

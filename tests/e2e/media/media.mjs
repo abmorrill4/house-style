@@ -253,6 +253,16 @@ export function selectStale(media, manifest, only, repo = REPO) {
   return staleReport(media, manifest, repo).filter((s) => !only?.length || only.includes(s.name));
 }
 
+// A source file that changed with the same text on screen and the same script may show nothing new. Anything else does.
+const plainChange = (item, reasons) => reasons.every((r) => item.depends.some((f) => r === `${f} changed`));
+
+/** The stale names accept takes: every stale shot and clip of that name has only plain file changes. */
+export function acceptable(media, stale) {
+  const item = (s) => (s.kind === 'shot' ? media.shots : media.clips).find((i) => i.name === s.name);
+  const retake = new Set(stale.filter((s) => !plainChange(item(s), s.reasons)).map((s) => s.name));
+  return [...new Set(stale.map((s) => s.name))].filter((n) => !retake.has(n));
+}
+
 /** Records the current fingerprint of each named shot and clip, for a take that still matches the product. */
 export function accept(media, names, repo = REPO) {
   if (!names.length) throw new Error('accept needs the names of the shots or clips');
@@ -266,9 +276,11 @@ export function accept(media, names, repo = REPO) {
     for (const { kind, item, recorded, records } of found) {
       if (!recorded) throw new Error(`${kind} ${name} has never been taken, so there is nothing to keep`);
       const now = fingerprint(item, repo, media);
-      if (!staleReasons(recorded, now, item).length) continue;
+      const reasons = staleReasons(recorded, now, item);
+      if (!reasons.length) continue;
+      if (!plainChange(item, reasons)) throw new Error(`${kind} ${name} has to be retaken, because ${reasons.join(', ')}`);
       records[name] = { ...recorded, ...now };
-      done.push(`${kind} ${name}`);
+      done.push(`${kind} ${name} (${reasons.join(', ')})`);
     }
   }
   writeManifest(manifest, repo);
@@ -360,12 +372,14 @@ function report(media, only) {
   }
   console.log(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking.`);
   if (!stale.length) return 0;
-  const names = [...new Set(stale.map((s) => s.name))].join(' ');
+  const names = acceptable(media, stale).join(' ');
   const help = [
     'On the PC with the test VM, run this and commit what it changes.',
     '  powershell.exe -NoProfile -File tests\\e2e\\vm.ps1 docs-update',
-    "If you compared the current takes with the running product and nothing they show differs, run this instead and commit media.json.",
-    `  node tests/e2e/media/media.mjs accept ${names}`,
+    ...(names ? [
+      `If you compared the current ${names} with the running product and nothing shown differs, run this instead and commit media.json.`,
+      `  node tests/e2e/media/media.mjs accept ${names}`,
+    ] : []),
   ];
   console.log(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
   return 1;

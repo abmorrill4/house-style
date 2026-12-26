@@ -118,9 +118,9 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages, the roadmap or the home site. Names in bold or
     quotes are skipped. `docs-site/lint-guide` adds rules for these pages only, such as no colon joining clauses.
   - `check-next-release.mjs` only warns.
-  - `tests/e2e/media/media.mjs stale`: fails when a screenshot or clip is out of date. Run `vm.ps1 docs-update`, or
-    `media.mjs accept <name>` after you compared it with the product and nothing shown differs
-    (`tests/e2e/media/README.md`).
+  - `tests/e2e/media/media.mjs stale` fails when a screenshot or clip is out of date. Run `vm.ps1 docs-update`. When
+    only a source file changed and you compared the take with the product, `media.mjs accept <name>` keeps it
+    (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so stale media on `main` does too.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
   page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
