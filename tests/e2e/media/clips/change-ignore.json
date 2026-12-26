@@ -24,5 +24,13 @@
     { "do": "keys", "keys": "^z", "caption": "Press Ctrl+Z to undo." },
     { "do": "pause", "seconds": 3 }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.4, "text": "Select an issue to see its change." },
+    { "cue": 2, "after": 0.1, "text": "To keep your wording, select Ignore, then a reason." },
+    { "cue": 3, "after": 0.1, "text": "Select Change. House Style makes a tracked change and selects the next issue." },
+    { "cue": 4, "after": 0.1, "text": "Change All Issues makes every suggested change in the topic." },
+    { "cue": 5, "after": 0.1, "text": "Check the count, and then select OK." },
+    { "cue": 6, "after": 0.3, "text": "Press Ctrl+Z to undo them.", "say": "Press Control Z to undo them." }
+  ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs"]
 }

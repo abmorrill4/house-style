@@ -25,5 +25,14 @@
     { "do": "waitBox", "title": "Answer", "box": "Close", "like": "*" },
     { "do": "pause", "seconds": 5, "caption": "The answer doesn't change your topic." }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.4, "text": "Select the text you want to rewrite." },
+    { "cue": 2, "after": 0.4, "text": "Select the arrow on Rewrite, then Shorten." },
+    { "cue": 3, "after": 0, "text": "Removed words are struck through." },
+    { "cue": 4, "after": 0, "text": "Select Change to make it as a tracked change." },
+    { "cue": 5, "after": 0, "text": "Select another sentence, then Ask AI to ask about it." },
+    { "cue": 5, "after": 4.6, "text": "Choose Ask a question, type your question, and select Run." },
+    { "cue": 6, "after": 3.4, "text": "The answer doesn't change your topic." }
+  ],
   "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/AskForm.cs", "src/FlareAI.Flare/Commands.cs"]
 }

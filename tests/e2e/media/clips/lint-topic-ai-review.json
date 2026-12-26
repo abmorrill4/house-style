@@ -27,5 +27,14 @@
     { "do": "pause", "seconds": 1, "caption": "The House Style Issues pane lists the rule issues and the AI issues." },
     { "do": "pause", "seconds": 4 }
   ],
+  "narration": [
+    { "cue": 1, "after": 0.5, "text": "Select the arrow on Lint Topic, then Rules and AI Review." },
+    { "cue": 2, "after": 0.1, "text": "Rule issues appear at once, and the AI review takes a few seconds more." },
+    { "cue": 3, "after": 0.1, "text": "An issue from the AI review is marked AI." },
+    { "cue": 4, "after": 0.1, "text": "For a rewrite, select Change to see it first." },
+    { "cue": 5, "after": 0.1, "text": "Removed words are struck through, and new words are underlined." },
+    { "cue": 6, "after": 0, "text": "Select Change to take it, or Cancel to keep your wording." },
+    { "cue": 7, "after": 0, "text": "The issue stays in the list, and your topic is unchanged." }
+  ],
   "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/ResultForm.cs"]
 }

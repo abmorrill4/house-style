@@ -357,6 +357,7 @@
     "add-rule": {
       "commit": "e1d2ce3",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 32,
       "definition": "777a63c4b9ae1aa9",
       "files": {
@@ -371,6 +372,7 @@
     "change-ignore": {
       "commit": "ec8fa6c",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 32,
       "definition": "043d9c0a15dd81d1",
       "files": {
@@ -383,6 +385,7 @@
     "install-first-lint": {
       "commit": "ec8fa6c",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 36,
       "definition": "037416c07f9a1cf3",
       "files": {
@@ -397,6 +400,7 @@
     "lint-project-pane": {
       "commit": "e1d2ce3",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 31,
       "definition": "f985ddf32ebf4a5d",
       "files": {
@@ -411,6 +415,7 @@
     "lint-topic-ai-review": {
       "commit": "ec8fa6c",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 48,
       "definition": "44207ce0b768339a",
       "files": {
@@ -425,6 +430,7 @@
     "rewrite-ask-ai": {
       "commit": "ec8fa6c",
       "date": "2026-12-26",
+      "version": "0.3.23",
       "seconds": 40,
       "definition": "bcc632cb0de7936a",
       "files": {
