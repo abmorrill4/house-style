@@ -7,8 +7,6 @@ Unblock | Windows file Properties
 Personal Access Tokens | Confluence
 Page Information | Confluence
 keep the word account | an example of what a writer types
-Places to fill in. | heading of a list item that describes a check in the Write New Text window
-Words that aren't in your topic. | heading of a list item that describes a check in the Write New Text window
 3 writers | example of a count, built from parts
 Can't reach Anthropic | the message is built from parts in Llm/LlmErrors.cs
 Can't reach the gateway | the message is built from parts in Llm/LlmErrors.cs

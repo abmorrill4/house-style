@@ -22,9 +22,9 @@ With **My own API key**, choose your provider on the AI tab of Settings or in se
 | Azure OpenAI | Your deployment names | Your deployment names | Your deployment names | No |
 | Custom (OpenAI-compatible) | Your model names | Your model names | Your model names | No |
 
-- **Azure OpenAI**: enter your resource address as the **Base URL**, and your deployment name as the standard model.
-- **Amazon Bedrock**: use an Amazon Bedrock API key, and change the region in the **Base URL** if yours isn't us-east-1. Bedrock runs the Claude models.
-- **Custom (OpenAI-compatible)**: use this for OpenRouter, Ollama, LM Studio and other servers that accept OpenAI-style requests. Enter the address and a model name. A server on your computer usually needs no key. The address must use https unless the server is on your computer. Not every model can give House Style the answer format it needs. If a feature reports an unexpected format, try another model.
+- For **Azure OpenAI**, enter your resource address as the **Base URL**, and your deployment name as the standard model.
+- For **Amazon Bedrock**, use an Amazon Bedrock API key, and change the region in the **Base URL** if yours isn't us-east-1. Bedrock runs the Claude models.
+- **Custom (OpenAI-compatible)** is for OpenRouter, Ollama, LM Studio and other servers that accept OpenAI-style requests. Enter the address and a model name. A server on your computer usually needs no key. The address must use https unless the server is on your computer. Not every model can give House Style the answer format it needs. If a feature reports an unexpected format, try another model.
 
 ## Which model does what
 

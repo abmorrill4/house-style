@@ -31,9 +31,9 @@ The new text follows your style guide. House Style checks it against the rules b
 
 The window lists what needs your eye.
 
-- **Places to fill in.** Each **Add details here.** is a place where the AI had no fact to use.
-- **Words that aren't in your topic.** House Style lists numbers and names in the new text that aren't in the topic or your instruction. This is a warning, not proof that they are wrong, so check each one.
-- **Style issues.** The number of issues that will still show in House Style Issues after you insert.
+- Each **Add details here.** marks a place to fill in, where the AI had no fact to use.
+- House Style lists numbers and names in the new text that aren't in your topic or your instruction. This is a warning, not proof that they are wrong, so check each one.
+- The window also says how many style issues will still show in House Style Issues after you insert.
 
 ## What goes in
 

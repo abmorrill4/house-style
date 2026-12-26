@@ -10,5 +10,21 @@
             <tr><td>google:procedures/42</td><td>off</td><td>The pages list keyboard shortcuts on purpose, as extra information after the steps that use the mouse.</td></tr>
             <tr><td>google:ui-elements/68</td><td>off</td><td>The pages write shortcuts as they are printed on the key and shown in Flare, such as Ctrl+Z.</td></tr>
         </table>
+        <h2>Copy that sounds generated</h2>
+        <p>A bold phrase that ends in a full stop and starts a paragraph is checked by the script itself, because the engine reads text without bold.</p>
+        <table>
+            <tr><th>Pattern</th><th>Use</th><th>Severity</th><th>Why</th><th>Example</th></tr>
+            <tr id="rule-colon"><td>[\w\)\]'’”…▾]+(?&lt;!\bOptional):(?=\s+\S)(?!\s+(?:[^\s,.:;]+\s){0,5}[^\s,.:;]+,\s[^.:;]*?\b(?:and|or)\s)</td><td></td><td>warning</td><td>Write two sentences, or join the words without a colon.</td><td>Free: no AI is used.</td></tr>
+            <tr id="rule-arrow"><td>[→⇒➜➔]|(?&lt;![-!&lt;])-&gt;|=&gt;</td><td></td><td>warning</td><td>Write out the steps or words instead of an arrow.</td><td>Open Settings → Advanced.</td></tr>
+            <tr id="rule-semicolon"><td>[\w\)'’”]+;(?=\s)</td><td></td><td>warning</td><td>Write two sentences instead of using a semicolon.</td><td>The pane opens; select an issue.</td></tr>
+            <tr id="rule-em-dash"><td>\S\s*—(?=\s*\S)|[A-Za-z]\s–(?=\s[A-Za-z])</td><td></td><td>warning</td><td>Write two sentences, or use a comma, instead of a dash.</td><td>Select a topic—then lint it.</td></tr>
+            <tr id="rule-tagline"><td>(?i)\b(you decide|every change is (an? )?(\w+ )?tracked|we believe|our mission|designed to|(?&lt;!being )built for|peace of mind|seamless(ly)?|effortless(ly)?|powerful(ly)?|simply)\b</td><td></td><td>warning</td><td>Say what happens for the writer, without a slogan.</td><td>A powerful checker.</td></tr>
+            <tr id="rule-just"><td>(?i)\bjust\b(?! (the|this|that|these|those|one|a|an|your|its|like|as|before|after|now)\b)</td><td></td><td>warning</td><td>Delete 'just'.</td><td>You can just lint the topic.</td></tr>
+            <tr id="rule-internals"><td>(?i)\b(under the hood|under the covers|behind the scenes|internally)\b</td><td></td><td>warning</td><td>Say what the writer sees, not how it works inside.</td><td>House Style checks this behind the scenes.</td></tr>
+            <tr id="rule-accept-reject"><td>(?i)\b(accept|reject)(s|ed|ing)? ((a|an|the|this|that|each|every|all|your) )?(style )?(issues?|warnings?|errors?|suggestions?)\b</td><td></td><td>warning</td><td>Use Change, Change All or Ignore for an issue.</td><td>Accept the issue.</td></tr>
+            <tr id="rule-disable-rule"><td>(?i)\bturn(s|ed|ing)?\b( (a|the|this|that))? rules? off\b|\bturn(s|ed|ing)? off( (a|the|this|that))? rules?\b|\b(switch(es|ed)?|turn(s|ed)?) off (the |this |that )?(Google |team )?rules?\b</td><td></td><td>warning</td><td>Say that you disable a rule.</td><td>You can turn off a rule.</td></tr>
+            <tr id="rule-issues"><td>(?i)\b(findings?|violations?|(style|lint) problems?)\b</td><td></td><td>warning</td><td>Call them issues.</td><td>Lint Topic shows its findings.</td></tr>
+            <tr id="rule-levels"><td>(?i)\b(info|information|informational|critical|hint|minor|major|fatal|blocker)[ -](level|severity|issues?)\b|\b(level|severity) of (info|information|critical|hint)\b</td><td></td><td>warning</td><td>The levels are Error, Warning and Suggestion.</td><td>It is a critical issue.</td></tr>
+        </table>
     </body>
 </html>
