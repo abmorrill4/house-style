@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
+
 Select the text you want to talk about, and then select **House Style > Ask AI**. With nothing selected, your question or instruction applies only to the paragraph or other block your cursor is in. In a list or table, that is the item or row. To include the whole topic, select all of it.
 
 Choose one of these, type your question or instruction, and then select **Run**.

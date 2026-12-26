@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
+
 A conversation lets you ask about your text, change your mind, and apply the reply you like.
 
 ## Start a conversation

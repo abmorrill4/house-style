@@ -54,6 +54,8 @@ Without a team feedback folder, decisions stay on each writer's computer, and wr
 
 ## Keep the guide in source control instead
 
+::next-release[the notice that a guide kept in a private Git repository has changed, and the reason when it can't check]{version="0.3.23"}
+
 If your team uses Git, keep the guide in a repository. Give each writer their own clone, and have them choose it in Settings, instead of several people working in one shared Git folder. That keeps everyone's copy independent. Protect the main branch so only owners can merge.
 
 House Style checks the server for a newer version of the guide when Flare starts, when you change **Settings** and when you lint. When the guide has changed, the pane says so after you lint. Pull to get the latest rules.

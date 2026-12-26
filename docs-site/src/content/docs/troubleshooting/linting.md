@@ -21,6 +21,8 @@ Select **House Style > Reopen Issues**. It brings back your last results without
 
 ## Buttons or issues are hidden in a short pane
 
+::next-release[a list that keeps three issues in view in a short pane]{version="0.3.23"}
+
 Drag the pane taller, or scroll. In a short pane, the buttons and filters scroll to make room for the list.
 
 ## A disabled rule still shows
@@ -28,6 +30,8 @@ Drag the pane taller, or scroll. In a short pane, the buttons and filters scroll
 Changes to rules apply from your next lint, so lint again. If you sent a request to disable the rule, it stays on until an owner approves it. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/).
 
 ## "Open a project first"
+
+::next-release[linting with no topic open]{version="0.3.23"}
 
 Open the Flare project, and then select **Lint Project** again.
 
@@ -37,9 +41,13 @@ Open a topic in the XML Editor, and then try again.
 
 ## "Switch to the XML Editor"
 
+::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
+
 **Change**, **Change All**, **Go To**, **Rewrite**, **Ask AI** changes, **Topic Metadata** and **Write an Introduction** don't work on a topic that's open as text. Switch from the Text Editor to the XML Editor. If the message says to close the file in the Internal Text Editor, close it there and open it in the XML Editor.
 
 ## "Couldn't read your unsaved changes"
+
+::next-release[linting your unsaved changes]{version="0.3.23"}
 
 House Style linted the saved file instead. This can happen when the markup in the Text Editor is unfinished. Finish the markup, or save the file, and lint again.
 

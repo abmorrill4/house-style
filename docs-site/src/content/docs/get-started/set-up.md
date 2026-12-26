@@ -27,6 +27,8 @@ For your first week, the empty issues pane also shows a short **Getting started*
 
 ## The ribbon
 
+::next-release[the Add Rule button]{version="0.3.23"}
+
 The **House Style** tab has these groups.
 
 | Group | Buttons |

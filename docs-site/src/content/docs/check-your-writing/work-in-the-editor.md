@@ -9,6 +9,8 @@ Besides the **House Style** tab and the issues pane, House Style works where you
 
 ## Right-click menu
 
+::next-release[Add Rule from Selection]{version="0.3.23"}
+
 Right-click in a topic to find these items. They work on the text you right-clicked.
 
 - **House Style: Lint Topic** lints the topic.

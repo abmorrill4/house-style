@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+::next-release[Add Rule and Request a Rule]{version="0.3.23"}
+
 Every writer can add a rule, without opening the style guide's topics. If only owners can change your guide, your rule goes to them as a request.
 
 ## Open Add Rule

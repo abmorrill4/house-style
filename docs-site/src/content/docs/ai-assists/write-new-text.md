@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
+
 Use **Insert at the cursor** when you want new text, not a change to text you already have.
 
 ## Write it

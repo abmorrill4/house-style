@@ -11,6 +11,8 @@ To set up a guide for a team, see [Set up a team style guide](/docs/team-style-g
 
 ## Write rules
 
+::next-release[Add Rule]{version="0.3.23"}
+
 The quickest way is **House Style > Add Rule**. See [Add a rule](/docs/team-style-guide/add-a-rule/). To change a rule, select it in **Rules** and then select **Edit Rule…**.
 
 You can also write rules in the guide's topics. The **About this style guide** topic in the Company folder explains the format. In short:
@@ -26,6 +28,8 @@ Select **Disable Rule…** in the issues pane, or use **Rules**. Choose the team
 House Style ships with some Google rules disabled or changed for help topics, such as curly quotation marks and "this page". Each one is labeled **Default** in **Rules**, with its reason. You can enable any of them again.
 
 ## Say where a rule applies
+
+::next-release[the Add Rule window]{version="0.3.23"}
 
 A rule applies to every topic unless you tag it with Flare condition tags:
 

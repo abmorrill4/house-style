@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+::next-release[the request to switch to the XML Editor when your topic is open as text]{version="0.3.23"}
+
 Select **House Style > Write an Introduction** to have the AI write a short introduction for a topic or a section.
 
 ## Where it goes

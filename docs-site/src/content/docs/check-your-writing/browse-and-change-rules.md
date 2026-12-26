@@ -27,6 +27,8 @@ Select a rule to see its wording, the words it flags and their replacement, its 
 
 ## Change a rule
 
+::next-release[Add Rule]{version="0.3.23"}
+
 - **Add Rule…**: adds a rule of your own. See [Add a rule](/docs/team-style-guide/add-a-rule/).
 - **Edit Rule…**: changes the rule's wording, its words or its examples in your style guide. Use Change Level for its level. Rules from Google and the rules that ship with House Style can't be edited. Disable them instead.
 - **Delete Rule…**: removes the rule from your style guide. To stop it for a while and keep it, disable it instead.

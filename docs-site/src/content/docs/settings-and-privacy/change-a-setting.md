@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+::next-release[Clear Saved AI Reviews]{version="0.3.23"}
+
 Select **House Style > Settings**. To go through setup again, select **Run setup again…**.
 
 ![The AI tab of Settings, with the three ways to use AI, an empty API key box and a note that a key is stored.](../../../assets/screenshots/settings-ai.png)
