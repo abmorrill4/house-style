@@ -37,6 +37,9 @@ if (Test-Path "$repo\src\FlareAI.Flare\Icons") { Copy-Item "$repo\src\FlareAI.Fl
 # The practice project for the guided first lint.
 Remove-Item "$target\Samples" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item "$repo\src\FlareAI.Flare\Samples" -Destination "$target\Samples" -Recurse -Force
+# The empty style guide that New Style Guide copies.
+Remove-Item "$target\GuideTemplate" -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item "$repo\src\FlareAI.Flare\GuideTemplate" -Destination "$target\GuideTemplate" -Recurse -Force
 
 # Mark of the Web: Windows silently blocks .NET assemblies that came from a downloaded zip, and Flare then just
 # doesn't list the plugin. Clear it on everything we installed.

@@ -273,8 +273,8 @@ namespace FlareAI.Flare
                     if (c == Commands.AiToggle) _aiButton = button as System.Windows.Controls.Button;
                     else if (c == Commands.Ask) _askButton = button as System.Windows.Controls.Button;
                     else if (c == Commands.Rewrite) _rewriteButton = button as System.Windows.Controls.Button;
-                    // No split button: Lint Topic's checks and Lint Folders become buttons of their own, so they stay on the ribbon.
-                    if ((c == Commands.LintTopic || c == Commands.LintProject) && items != null)
+                    // No split button: these menus' items become buttons of their own, so they stay on the ribbon.
+                    if ((c == Commands.LintTopic || c == Commands.LintProject || c == Commands.GuideSettings) && items != null)
                         foreach (var m in items)
                         {
                             var b = group.AddRibbonButton(Button(m));
@@ -394,6 +394,9 @@ namespace FlareAI.Flare
             if (c == Commands.Help) return OpenUserGuide;
             if (c == Commands.Tour) return StartTour;
             if (c == Commands.ReportProblem) return () => OnReportProblem(Owner);
+            if (c == Commands.GuideSettings) return OnGuideSettings;
+            if (c == Commands.NewGuide) return () => OnNewGuide(false);
+            if (c == Commands.ShareGuide) return () => OnNewGuide(true);
             throw new ArgumentException("No handler for command " + c.Id);
         }
 
@@ -760,6 +763,39 @@ namespace FlareAI.Flare
             if (tour) StartTour();
         }
 
+        /// <summary>New Style Guide, or Share with My Team: makes the guide and uses it as the team guide.</summary>
+        private void OnNewGuide(bool share)
+        {
+            var settings = PluginSettings.Load();
+            var team = settings.HasTeamGuide(PluginDirectory) ? GuideSettings.DisplayName(settings.GuideRoot(PluginDirectory)) : null;
+            var command = share ? Commands.ShareGuide : Commands.NewGuide;
+            if (share && team != null)
+            {
+                Notify.Info(Owner, "You already use the team style guide " + team + ". To share your own style guide, first remove the team folder in Settings.", command.Label);
+                return;
+            }
+            string folder, name;
+            using (var f = new NewGuideForm(PluginDirectory, share, team))
+            {
+                if (f.ShowDialog(Owner) != DialogResult.OK) return;
+                folder = f.Folder; name = f.GuideName;
+            }
+            settings = PluginSettings.Load();
+            settings.StyleLayers = folder;
+            settings.Save();
+            RefreshTeam();
+            Notify.Info(Owner, share ? "Your team can now use " + name + ". Ask them to choose " + folder + " in House Style Settings."
+                                     : "House Style now uses " + name + ". It applies the next time you lint.", command.Label);
+        }
+
+        private void OnGuideSettings()
+        {
+            if (Team.Current == null) RefreshTeam();
+            if (Team.Current == null || Team.Current.GuideRoot == null) return;
+            using (var f = new GuideSettingsForm(Team.Current))
+                if (f.ShowDialog(Owner) == DialogResult.OK) RefreshTeam();
+        }
+
         private bool _setupOffered;
 
         /// <summary>
@@ -808,7 +844,7 @@ namespace FlareAI.Flare
         private void RunSetup()
         {
             bool completed;
-            using (var f = new SetupForm()) { f.ShowDialog(Owner); completed = f.Completed; }
+            using (var f = new SetupForm(PluginDirectory)) { f.ShowDialog(Owner); completed = f.Completed; }
             Diagnostics.Enabled = PluginSettings.Load().WriteDiagnostics;
             ReapplyLogLevel();
             AiChanged();

@@ -34,7 +34,7 @@ namespace FlareAI.Core.Tests
                 File.Copy(f, to);
             }
 
-            _team = Path.Combine(_temp, "TeamGuide");
+            _team = Path.Combine(_temp, "team");
             Write(Path.Combine(_team, "TeamGuide.flprj"), "<CatapultProject />");
             Write(Path.Combine(_team, @"FlareAI\layer.txt"), "team\n");
             Write(Path.Combine(_team, @"Content\Resources\StyleGuide\Team-words.htm"), Topic("Team words",
@@ -90,11 +90,11 @@ namespace FlareAI.Core.Tests
             Assert.Equal(ids.Count + generated.Count, cat.Rules.Count);
             foreach (var id in ids) Assert.NotNull(cat.Find(id));
             foreach (var l in comp.Rules) Assert.True(cat.Find(l.Id ?? l.Name) != null, (l.Id ?? l.Name) + " is missing");
-            Assert.Equal(new[] { "Google", "Built-in checks", "Starter rules", "Team style guide (TeamGuide)", "My style guide", "Project Docs" }, cat.Sources.ToArray());
+            Assert.Equal(new[] { "Google", "Built-in checks", "Starter rules", "team", "Project Docs", "My style guide" }, cat.Sources.ToArray());
             foreach (var s in cat.Sources) Assert.Contains(cat.Rules, r => r.Source == s);
 
             var k1 = cat.Find(Team1);
-            Assert.Equal("Team style guide (TeamGuide)", k1.Source);
+            Assert.Equal("team", k1.Source);
             Assert.Equal("Team words", k1.Page);
             Assert.Equal("Words", k1.Section);
             Assert.Equal("Click on Save.", k1.Bad);
@@ -167,7 +167,7 @@ namespace FlareAI.Core.Tests
 
             var team = cat.Find(Please);
             Assert.Equal(RuleState.Off, team.State);
-            Assert.Equal("Team style guide (TeamGuide)", team.Change.Scope);
+            Assert.Equal("team", team.Change.Scope);
             Assert.Equal("lead@example.com", team.Change.By);
 
             var project = cat.Find(Kick);
@@ -239,7 +239,7 @@ namespace FlareAI.Core.Tests
             Assert.Contains(PleaseKindly, cat.Find(Kindly).Overlaps);
             Assert.DoesNotContain(Please, cat.Find(Kindly).Overlaps);   // "kindly" and "please" never flag the same words
             Assert.Empty(cat.Find(Kick).Overlaps);
-            Assert.Equal(new[] { Kindly }, cat.OverlapsOf(pk).Where(r => r.Source.StartsWith("Team")).Select(r => r.Key).ToArray());
+            Assert.Equal(new[] { Kindly }, cat.OverlapsOf(pk).Where(r => r.Source == "team").Select(r => r.Key).ToArray());
         }
 
         [Fact]
@@ -281,7 +281,7 @@ namespace FlareAI.Core.Tests
         public void Filters_BySource_State_Fix_AndContent_Combine()
         {
             var cat = Catalog();
-            const string team = "Team style guide (TeamGuide)";
+            const string team = "team";
 
             var project = cat.Search(new CatalogFilter { Source = "Project Docs" });
             Assert.True(project.Count >= 2 && project.All(r => r.Source == "Project Docs"));

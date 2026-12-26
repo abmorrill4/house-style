@@ -11,7 +11,7 @@ namespace FlareAI.Core.Tests
 {
     /// <summary>
     /// Where a rule comes from (#235): the starter rules that come with House Style are labeled Starter rules, a team's
-    /// guide and the writer's own changes are Our rules, and a team guide that is missing or has no rules is named.
+    /// guide and the writer's own changes are named for their guide, and a team guide that is missing or has no rules is named.
     /// </summary>
     public class GuideSourceTests : IDisposable
     {
@@ -74,7 +74,7 @@ namespace FlareAI.Core.Tests
         private static IList<LintHit> Lint(StyleEngine e, params string[] lines) { return e.Lint(lines, null, null); }
 
         [Fact]
-        public void SourceName_IsStarterRules_ForABundledRule_AndOurRules_ForAPersonalRuleWithTheSameLayerName()
+        public void SourceName_IsStarterRules_ForABundledRule_AndMyStyleGuide_ForAPersonalRuleWithTheSameLayerName()
         {
             var mine = OwnGuide("Mine", marker: true);
             var e = new StyleEngine(new[] { Bundled, mine }, Bundled) { PersonalGuide = mine };
@@ -84,18 +84,18 @@ namespace FlareAI.Core.Tests
             Assert.Equal("company", starter.Layer);
             Assert.Equal("company", own.Layer);
             Assert.Equal(StyleEngine.StarterRules, Label(e, starter));
-            Assert.Equal("Our rules", Label(e, own));
+            Assert.Equal("My style guide", Label(e, own));
         }
 
         [Fact]
-        public void SourceName_IsOurRules_ForATeamGuideCopiedFromTheStarter()
+        public void SourceName_IsTheGuidesName_ForATeamGuideCopiedFromTheStarter()
         {
             var team = StarterCopy("Team");
             var e = new StyleEngine(new[] { team }, Bundled) { Fallback = () => new[] { Bundled } };
             var hits = Lint(e, "We utilize it.");
             var h = hits.First(x => x.Match == "utilize");
             Assert.Equal("company", h.Layer);
-            Assert.Equal("Our rules", Label(e, h));
+            Assert.Equal("Team", Label(e, h));
             Assert.DoesNotContain(hits, x => Label(e, x) == StyleEngine.StarterRules);
             Assert.Null(e.Notice(null));
         }
@@ -105,11 +105,11 @@ namespace FlareAI.Core.Tests
         {
             var e = new StyleEngine(new[] { Bundled }, Bundled);
             var comp = e.Compose(null);
-            Assert.Equal("Our rules", e.SourceName(comp, "company", null));
-            Assert.Equal("Our rules", e.SourceName(comp, "company", "company:no-such/1"));
+            Assert.Equal("Style guide", e.SourceName(comp, "company", null));
+            Assert.Equal("Style guide", e.SourceName(comp, "company", "company:no-such/1"));
             Assert.Equal("This project", e.SourceName(comp, "project", null));
             Assert.Equal("AI", e.SourceName(comp, "ai", null));
-            Assert.Equal("Our rules", e.SourceName(null, "company", "company:terminology/1"));
+            Assert.Equal("Style guide", e.SourceName(null, "company", "company:terminology/1"));
         }
 
         [Fact]
@@ -152,7 +152,7 @@ namespace FlareAI.Core.Tests
             Directory.CreateDirectory(Path.GetDirectoryName(missing));
             Directory.Move(StarterCopy("Moved"), missing);
             Assert.Null(e.Notice(null));
-            Assert.Equal("Our rules", Label(e, Lint(e, "We utilize it.").First(x => x.Match == "utilize")));
+            Assert.Equal("TeamGuide", Label(e, Lint(e, "We utilize it.").First(x => x.Match == "utilize")));
         }
 
         [Fact]

@@ -7,7 +7,7 @@ sidebar:
 
 This topic is for style guide owners. The style guide is a Flare project. Your team's rules are in `Content/Resources/StyleGuide/Company`. Google's rules come with House Style. Don't copy or edit them: change them from your Company folder.
 
-To set up a guide for a team, see [Set up a team style guide](/docs/team-style-guide/set-up-a-team-style-guide/).
+To create a guide or change its name and owners, see [Set up a team style guide](/docs/team-style-guide/set-up-a-team-style-guide/).
 
 ## Write rules
 

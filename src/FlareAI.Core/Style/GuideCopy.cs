@@ -300,7 +300,7 @@ namespace FlareAI.Core.Style
         /// <summary>
         /// The files a copy holds, relative to the guide root, as <see cref="GuideLayer.Load"/> reads them: for a Flare
         /// project its .flprj, StyleGuide folder (not Google), variable sets, glossaries, condition tag sets and
-        /// FlareAI\layer.txt; for a plain folder the folder itself (not Google, and of FlareAI only layer.txt). Links are
+        /// FlareAI\layer.txt and guide.txt; for a plain folder the folder itself (not Google, and of FlareAI only those). Links are
         /// skipped at every level, before they are opened. Null when the guide is over the limits.
         /// </summary>
         private static List<Entry> Walk(string guideRoot)
@@ -326,12 +326,12 @@ namespace FlareAI.Core.Style
             }
             else if (!Descend(root, "", "Google", "FlareAI", files, limits)) return null;
 
-            var layer = System.IO.Path.Combine(root, @"FlareAI\layer.txt");
             if (IsPlainFolder(root, "FlareAI"))
-            {
-                var e = Stat(layer);
-                if (e != null && !e.IsDirectory && !e.IsLink && !Add(files, limits, @"FlareAI\layer.txt", e)) return null;
-            }
+                foreach (var rel in new[] { @"FlareAI\layer.txt", GuideSettings.FileRelative })
+                {
+                    var e = Stat(System.IO.Path.Combine(root, rel));
+                    if (e != null && !e.IsDirectory && !e.IsLink && !Add(files, limits, rel, e)) return null;
+                }
             return files;
         }
 

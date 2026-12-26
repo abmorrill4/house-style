@@ -164,6 +164,19 @@ namespace FlareAI.Flare.UI
             };
             _removeGuide.Click += (s, e) => { if (_layers.SelectedIndex >= 0) { _layers.Items.RemoveAt(_layers.SelectedIndex); CheckGuides(); CheckFeedback(); } };
             g.Y = Math.Max(g.Y, _removeGuide.Bottom + g.S(6));
+            var newGuide = g.Add(new Button { Text = Commands.NewGuide.Label + "…", AutoSize = true, MinimumSize = new Size(0, g.S(26)), Left = g.FieldLeft, Top = g.Y });
+            newGuide.Click += (s, e) =>
+            {
+                var dir = _pluginDir ?? System.IO.Path.GetDirectoryName(typeof(SettingsForm).Assembly.Location);
+                using (var f = new NewGuideForm(dir, false))
+                {
+                    if (f.ShowDialog(this) != DialogResult.OK) return;
+                    _layers.Items.Clear();   // the new guide is the team's guide from now on
+                    _layers.Items.Add(f.Folder);
+                }
+                CheckGuides(); CheckFeedback();
+            };
+            g.Y += Math.Max(g.S(26), newGuide.PreferredSize.Height) + g.S(6);
             _guideStatus = g.Status(1);   // grows with its text (FitHeight): no gap under a one-line status
             g.Note("Leave the list empty to use Google's developer documentation style guide plus your own changes. " +
                    "A team guide is a Flare project folder your style guide owner shares (on OneDrive, SharePoint, Google Drive or a network drive). If you add more than one, the later one wins.");

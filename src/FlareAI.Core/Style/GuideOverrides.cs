@@ -25,7 +25,24 @@ namespace FlareAI.Core.Style
             if (team == null) throw new ArgumentNullException("team");
             RefuseUnreachable(team);
             team.EnsureOwner();
-            return Set(team.WritableGuide(), ruleId, setting, reason, team.Writer, DateTime.Now);
+            var file = Set(team.WritableGuide(), ruleId, setting, reason, team.Writer, DateTime.Now);
+            if (!team.IsPersonal) RemoveOwn(team, ruleId);
+            return file;
+        }
+
+        /// <summary>
+        /// The writer's own change applies after the team's, so an older one for this rule would hide what they just chose
+        /// for the team: it is removed.
+        /// </summary>
+        private static void RemoveOwn(Team team, string ruleId)
+        {
+            var mine = team.PersonalGuide ?? FlareAI.Core.Settings.PluginSettings.UserGuidePath;
+            try
+            {
+                foreach (var o in Read(mine))
+                    if (string.Equals(o.RuleId, ruleId, StringComparison.OrdinalIgnoreCase)) Remove(o.File, o.RuleId);
+            }
+            catch (Exception ex) { Diagnostics.Log("your own change to " + ruleId, ex); }
         }
 
         /// <summary>
@@ -64,6 +81,38 @@ namespace FlareAI.Core.Style
             var path = personal ? Path.Combine(folder, GuideSeed.PersonalTopic) : Path.Combine(Path.Combine(folder, "Company"), DefaultTopic);
             CreateTopic(path, personal);
             return Set(guideRoot, ruleId, setting, reason, by, when);
+        }
+
+        /// <summary>
+        /// Writes a change made elsewhere, with who made it and when, into the topic <see cref="Set(string,string,string,string,string,DateTime?)"/>
+        /// writes to, so a later change replaces it.
+        /// </summary>
+        internal static void Carry(string guideRoot, RuleOverride change)
+        {
+            var folder = StyleFolder(guideRoot);
+            var topic = Topics(folder).FirstOrDefault(f => ReadTopic(f).Count > 0 || HasOverrideTable(f));
+            if (topic == null)
+            {
+                topic = Path.Combine(Path.Combine(folder, "Company"), DefaultTopic);
+                CreateTopic(topic, false);
+            }
+            Put(topic, change.RuleId, change.Setting, change.Note, change.By, change.Date);
+        }
+
+        internal static List<RuleOverride> ReadTopic(string file)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true };
+            try { FlareAI.Core.Editing.SafeXml.Load(doc, file); }
+            catch (Exception ex) when (ex is XmlException || ex is IOException) { return new List<RuleOverride>(); }
+            return Read(file, doc);
+        }
+
+        private static bool HasOverrideTable(string file)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true };
+            try { FlareAI.Core.Editing.SafeXml.Load(doc, file); }
+            catch (Exception ex) when (ex is XmlException || ex is IOException) { return false; }
+            return doc.SelectNodes("//*[local-name()='table']").Cast<XmlElement>().Any(IsOverrideTable);
         }
 
         /// <summary>

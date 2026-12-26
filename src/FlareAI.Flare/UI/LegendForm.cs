@@ -10,6 +10,16 @@ namespace FlareAI.Flare.UI
     /// </summary>
     internal sealed class LegendForm : Form
     {
+        private const string TeamEntry = "Team style guide";
+
+        /// <summary>The team guide's name where <see cref="TeamEntry"/> stands, when a team guide is in use.</summary>
+        private static string Label(string entry)
+        {
+            if (entry != TeamEntry) return entry;
+            var team = FlareAI.Core.Actions.Team.Current;
+            return team == null || team.IsPersonal || team.GuideRoot == null ? entry : FlareAI.Core.Style.GuideSettings.DisplayName(team.GuideRoot).Replace("&", "&&");
+        }
+
         /// <summary>Label, then meaning; a null label starts a new heading (the meaning is the heading).</summary>
         internal static readonly string[][] Entries =
         {
@@ -19,7 +29,8 @@ namespace FlareAI.Flare.UI
             new[] { A11y.SeverityLabel("suggestion"), A11y.SeverityHelp("suggestion") },
             new[] { null, "Where a rule comes from" },
             new[] { "Google", "Google's developer documentation style guide." },
-            new[] { "Our rules", "Your team's style guide, or your own changes if you don't have a team guide." },
+            new[] { TeamEntry, "Your team's style guide, shown by its name." },
+            new[] { "My style guide", "Your own rules and changes." },
             new[] { "Starter rules", "Rules that come with House Style, used when you don't have a team style guide or can't reach it." },
             new[] { "This project", "The open project's variables, glossary and rules." },
             new[] { "AI", "The AI's judgment, not a rule in the guide." },
@@ -44,7 +55,7 @@ namespace FlareAI.Flare.UI
             foreach (var e in Entries)
             {
                 if (e[0] == null) { if (l.Y > l.S(12)) l.Gap(6); l.Heading(e[1]); continue; }
-                l.Row(e[0], new Label { Text = e[1], AutoSize = true, MaximumSize = new Size(l.FieldWidth, 0) });
+                l.Row(Label(e[0]), new Label { Text = e[1], AutoSize = true, MaximumSize = new Size(l.FieldWidth, 0) });
             }
             page.Size = new Size(l.Width, l.Y + l.S(4));
             var close = new Button { Text = "Close", AutoSize = true, MinimumSize = new Size(l.S(80), l.S(26)), DialogResult = DialogResult.Cancel };
