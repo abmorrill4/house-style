@@ -12,11 +12,15 @@
     "predev": "node scripts/sync.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/sync.mjs",
-    "build": "astro build && node scripts/llms.mjs",
+    "build": "astro build && node scripts/llms.mjs && node scripts/check-links.mjs",
     "preview": "astro preview",
-    "lint:docs": "node scripts/lint-docs.mjs"
+    "lint:docs": "node scripts/lint-docs.mjs",
+    "test": "node --test \"scripts/test/*.test.mjs\"",
+    "check": "node scripts/check-labels.mjs && node scripts/check-next-release.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.6",
+    "@astrojs/sitemap": "3.7.4",
     "@astrojs/starlight": "0.43.3",
     "astro": "7.5.1",
     "starlight-links-validator": "0.27.2"

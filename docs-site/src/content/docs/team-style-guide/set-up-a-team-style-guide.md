@@ -2,7 +2,7 @@
 title: Set up a team style guide
 description: Create or share the team's guide, choose who can change it, set up the feedback folder, and decide requests.
 sidebar:
-  order: 1
+  order: 3
 ---
 
 This topic is for style guide owners. A team shares one style guide, a Flare project in a shared folder. When the guide has owners, they change it and other writers send requests.
@@ -90,6 +90,8 @@ If your team uses Git, keep the guide in a repository. Give each writer their ow
 House Style checks the server for a newer version of the guide when Flare starts, when you change **Settings** and when you lint. When the guide has changed, the pane says so after you lint. Pull to get the latest rules.
 
 The check needs Git on your computer and a clone whose address starts with `https`. For a private repository it uses the sign-in Git has already saved, and it never opens a sign-in window. The check doesn't use Windows sign-in, so it can't check a server that accepts only Windows sign-in. When it can't check, the line about your team guide in the pane says why. For example, it says **you aren't signed in to Git** until you pull the guide once and sign in.
+
+::next-release[House Style tells you when a team guide kept in Git has changed.]{version="0.3.23"}
 
 ## Limits
 

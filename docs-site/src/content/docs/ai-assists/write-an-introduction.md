@@ -2,12 +2,16 @@
 title: Write an introduction
 description: Have the AI draft two or three sentences under a heading, and check them before they go in.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 Select **House Style > Write an Introduction** to have the AI write a short introduction for a topic or a section.
 
 ## Where it goes
+
+Write an Introduction needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
+
+::next-release[Write an Introduction asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
 
 Click in the topic first. House Style writes under the heading above your cursor. If your cursor is above every heading, it uses the topic's first heading. If the topic has no heading, House Style asks you to add one first.
 

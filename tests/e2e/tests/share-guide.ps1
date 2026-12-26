@@ -205,6 +205,7 @@ Send-E2E dialogClick "Use Google's rules too" -Extra @{ title = "Style Guide Set
 Close-Dialog "Style Guide Settings" "Save"
 $p = Lint-Topic
 Assert-E2E ($p.guideLine -notlike "*Google's rules are disabled*") "the notice is gone with Google's rules on (pane: $($p.guideLine))"
+Assert-E2E ($p.guideLine -notlike "*Couldn't check*") "a clone with no commit yet brings no update notice (pane: $($p.guideLine))"
 Assert-E2E (@($p.rows).Count -ge $without) "turning Google's rules on doesn't find less ($(@($p.rows).Count) against $without)"
 Write-Host "   rows with Google on: $(Rows-Text $p)"
 

@@ -1,6 +1,9 @@
 // Lints the user guide pages with House Style itself: the style engine of the plugin, run through tools/FlareAI.Mcp,
-// against the bundled style guide. It reports findings and never fails the build (the exit code is 0 unless the checker
-// can't run). Windows only, because the checker is a .NET Framework program.
+// against the bundled style guide. Any finding fails the check (exit code 1; 2 when the checker can't run). Windows only,
+// because the checker is a .NET Framework program.
+//
+// Text in bold or in quotes is a name or message from the product, which check-labels.mjs holds to the source. A finding
+// inside one (Copy File Path, or an installer message) is skipped, because the page has to say it that way.
 //
 //   dotnet build tools/FlareAI.Mcp -c Release
 //   node scripts/lint-docs.mjs [--exe <FlareAI.Mcp.exe>] [--json <file>] [files...]
@@ -63,14 +66,15 @@ function blocks(file) {
       .replace(/\s+/g, ' ')
       .trim();
   for (; i < lines.length; i++) {
-    const raw = lines[i];
+    // The sentence of a next-release note is text a reader sees.
+    const raw = lines[i].replace(/^::next-release(?:\[([^\]]*)\])?\{.*$/, '$1');
     if (/^\s*```/.test(raw)) { flush(); fenced = !fenced; continue; }
-    if (fenced || /^import |^:::|^\s*$|^\|[\s:|-]+\|$/.test(raw)) { flush(); continue; }
+    if (fenced || /^import |^::|^\s*$|^\|[\s:|-]+\|$/.test(raw)) { flush(); continue; }
     const h = /^(#{1,6})\s+(.*)$/.exec(raw);
-    if (h) { flush(); out.push({ line: i + 1, text: clean(h[2]), heading: true }); continue; }
+    if (h) { flush(); out.push({ line: i + 1, text: h[2], heading: true }); continue; }
     if (raw.startsWith('|')) {
       flush();
-      for (const c of raw.split('|').slice(1, -1)) out.push({ line: i + 1, text: clean(c) });
+      for (const c of raw.split('|').slice(1, -1)) out.push({ line: i + 1, text: c });
       continue;
     }
     const li = /^\s*(?:[-*]|\d+\.)\s+(.*)$/.exec(raw);
@@ -80,7 +84,7 @@ function blocks(file) {
   }
   flush();
   return out
-    .map((b) => ({ ...b, text: clean(b.text) }))
+    .map((b) => ({ ...b, outside: clean(b.text.replace(/\*\*.+?\*\*|"[^"]{3,200}"|\u201c[^\u201d]{3,200}\u201d/g, ' ')), text: clean(b.text) }))
     .filter((b) => b.text.split(' ').length >= 3);
 }
 
@@ -126,6 +130,7 @@ for (const file of files) {
   });
   for (const f of res.structuredContent.findings) {
     const b = bs[f.index];
+    if (b.outside !== undefined && b.text.includes(f.match) && !b.outside.includes(f.match)) continue;
     findings.push({ file: path.relative(ROOT, file).replace(/\\/g, '/'), line: b.line, severity: f.severity, match: f.match, replacement: f.replacement, rule: f.rule_id, message: f.message });
   }
 }
@@ -137,4 +142,6 @@ for (const f of findings) {
   if (process.env.GITHUB_ACTIONS) console.log(`::${level} file=${f.file},line=${f.line},title=House Style ${f.rule}::${f.message.replace(/[\r\n]+/g, ' ')}`);
 }
 console.log(`\n${findings.length} findings in ${files.length} pages.`);
+if (findings.length) console.log('Reword the sentence. For a name or message from the product, put it in bold or quotes.');
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(findings, null, 1));
+if (findings.length) process.exit(1);

@@ -5,11 +5,18 @@ sidebar:
   order: 3
 ---
 
-Besides the **House Style** tab and the issues pane, the plugin works where you type. None of these features ever stops you from typing, saving, or building, and each one is on until you turn it off in **House Style > Settings**.
+Besides the **House Style** tab and the issues pane, House Style works where you type. Nothing here ever stops you from typing, saving or building. The right-click menu is always there. You can switch linting as you type, on save and on build, and the markers, off on the **Linting** tab of **House Style > Settings**.
 
 ## Right-click menu
 
-Right-click in a topic to find **House Style: Lint Topic**, **House Style: Rewrite**, and **House Style: Ask AI**. They do the same as the buttons on the **House Style** tab, for the text you right-clicked.
+Right-click in a topic to find these items. They work on the text you right-clicked.
+
+- **House Style: Lint Topic** lints the topic.
+- **House Style: Rewrite** opens a menu with **Rewrite Selection**, **Simplify** and **Shorten**. See [Rewrite text](/docs/ai-assists/rewrite-text/).
+- **House Style: Ask AI** opens [Ask AI](/docs/ai-assists/ask-ai/).
+- **House Style: Add Rule from Selection** starts a new rule from the selected text. See [Add a rule](/docs/team-style-guide/add-a-rule/).
+
+::next-release[You can start a new rule from text you select.]{version="0.3.23"}
 
 ## Turn AI on or off
 
@@ -21,7 +28,7 @@ A paragraph with open issues gets a colored bar in the margin and a light tint: 
 
 ## Linting as you type
 
-About a second after you stop typing, the plugin lints the topic again and updates the markers and the issues pane. This check uses no AI and costs nothing. The AI review still runs only when you ask for it.
+About a second after you stop typing, House Style lints the topic again and updates the markers and the issues pane. This check uses no AI and costs nothing. The AI review still runs only when you ask for it.
 
 ## Linting on save
 
@@ -29,4 +36,4 @@ When you save a topic that has style issues, a short notice shows how many, with
 
 ## Reports when you build
 
-When a build starts, the plugin lints every topic and snippet in the project and shows a notice with the number of style issues and a **Show Issues** link, which opens Lint Project. With no issues, the notice says so and has no link. The build isn't delayed.
+When a build starts, House Style lints every topic and snippet in the project and shows a notice with the number of style issues and a **Show Issues** link, which opens Lint Project. With no issues, the notice says so and has no link. The build isn't delayed.

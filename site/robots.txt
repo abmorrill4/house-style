@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gethousestyle.com/sitemap.xml
+Sitemap: https://gethousestyle.com/docs/sitemap-index.xml
