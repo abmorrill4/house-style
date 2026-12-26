@@ -13,7 +13,7 @@ Download [HouseStyle-Setup.exe](https://github.com/abmorrill4/house-style/releas
 
 ## 2. Go through setup
 
-Start Flare. The **House Style** tab is on the ribbon, and a four-step setup opens. You can choose **No AI (style rules only)** and add a key later. Linting works without one, at no cost. See [Set up House Style](/docs/get-started/set-up/).
+Start Flare. The **House Style** tab is on the ribbon, and a four-step setup opens. You can choose **No AI (rules only)** and add a key later. Linting works without one, at no cost. See [Set up House Style](/docs/get-started/set-up/).
 
 ## 3. Lint a topic
 
@@ -39,5 +39,5 @@ Select **House Style > Lint Project**. It lints every topic and snippet and sums
 ## What next
 
 - [Lint a topic](/docs/check-your-writing/lint-a-topic/) explains every button in the issues pane.
-- [Rewrite text](/docs/ai-assists/rewrite-text/) and [Ask AI as a conversation](/docs/ai-assists/ask-ai-conversation/) use your AI key.
+- [Rewrite text](/docs/ai-assists/rewrite-text/) and [Ask AI](/docs/ai-assists/ask-ai/) use your AI key.
 - Style guide owners start with [Set up a team style guide](/docs/team-style-guide/set-up-a-team-style-guide/).

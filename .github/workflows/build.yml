@@ -112,6 +112,87 @@ jobs:
           name: HouseStyle-0.0.0-ci
           path: dist/stage/
 
+  docs:
+    # The documentation site (docs-site) builds, and the user pages still match the product. It runs on every pull request
+    # rather than on chosen paths, because a change in src/ can break a page too, it takes about a minute beside the
+    # longer test shards, and a required check must not depend on a job that was skipped.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # the pull request's labels as they are now, for docs-ok
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # release tags, each page's last-updated date, and the comparisons with the base branch
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+
+      - name: Install the docs dependencies
+        working-directory: docs-site
+        run: npm ci --ignore-scripts
+
+      - name: Test the docs scripts
+        working-directory: docs-site
+        run: npm test
+
+      - name: Build the docs and check the links
+        working-directory: docs-site
+        env:
+          # The job's own read-only token, only so the GitHub API lets the build read the releases list.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
+
+      - name: Redirects for the old guide
+        run: node docs-site/scripts/guide-redirects.mjs "$RUNNER_TEMP/guide"
+
+      - name: UI names on the user pages
+        run: node docs-site/scripts/check-labels.mjs
+
+      - name: Pages that name a changed string
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: HEAD^1   # the checkout is the merge of the pull request into its base
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        # The labels are read now, so that docs-ok counts when the job is run again. A re-run keeps the old event data.
+        run: |
+          if now=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq '[.[].name] | join(",")'); then
+            PR_LABELS="$now"
+            echo "Labels now: $PR_LABELS"
+          else
+            echo "Using the labels the run started with."
+          fi
+          node docs-site/scripts/check-label-changes.mjs
+
+      - name: Screenshots and clips to retake (warning only)
+        run: node tests/e2e/media/media.mjs stale
+
+      - name: Features that aren't released yet (warning only)
+        run: node docs-site/scripts/check-next-release.mjs
+
+  docs-copy:
+    # The user guide pages, checked by House Style's own style engine. Any finding fails.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.0'
+      - name: Build the checker
+        run: dotnet build tools/FlareAI.Mcp -c Release
+      - name: Check the user guide pages
+        run: node docs-site/scripts/lint-docs.mjs
+
   scripts:
     runs-on: windows-latest
     steps:
@@ -129,14 +210,14 @@ jobs:
   build:
     # The required check. It passes only when every job above passed.
     if: always()
-    needs: [test, package, scripts]
+    needs: [test, package, scripts, docs, docs-copy]
     runs-on: ubuntu-latest
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          [ "$RESULTS" = "success success success" ]
+          [ "$RESULTS" = "success success success success success" ]
 
   feedback-worker:
     # The Cloudflare Worker that receives in-app reports (#124). Tests only; the owner deploys it by hand (see its README).

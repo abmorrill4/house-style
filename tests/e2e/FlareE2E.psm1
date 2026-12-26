@@ -86,7 +86,12 @@ function Start-FlareE2E {
     if ($Bifrost) {
         if (-not $env:HOUSESTYLE_TEST_BIFROST_URL -or -not $env:HOUSESTYLE_TEST_BIFROST_KEY) { throw "-Bifrost needs HOUSESTYLE_TEST_BIFROST_URL and HOUSESTYLE_TEST_BIFROST_KEY." }
         $Ai = $true
-        $Settings = @{ Provider = 1; BaseUrl = $env:HOUSESTYLE_TEST_BIFROST_URL } + $Settings   # LlmProvider.Bifrost
+        # A test that names its own provider (Provider = 2 with ProviderId and a gateway BaseUrl) gets the gateway key there.
+        $Settings = $Settings.Clone()
+        if (-not $Settings.ContainsKey('Provider')) {
+            $Settings.Provider = 1   # LlmProvider.Bifrost
+            if (-not $Settings.ContainsKey('BaseUrl')) { $Settings.BaseUrl = $env:HOUSESTYLE_TEST_BIFROST_URL }
+        }
     }
     $script:Run = $null
     $running = Get-Process Flare -ErrorAction SilentlyContinue

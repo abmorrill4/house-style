@@ -101,14 +101,26 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
 The writers' user guide is Markdown in `docs-site/src/content/docs/<section>/` (Get started, Check your writing, AI assists,
 Team style guide, Settings and privacy, Troubleshoot). `pages.yml` builds it into `site/docs/` and writes a redirect for
 each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
-- **Run it.** `cd docs-site; npm ci; npm run dev`. `npm run build` also fails on a broken internal link. Node is pinned in the workflows.
+- **Run it.** `cd docs-site; npm ci; npm run dev`. `npm run build` also fails on a broken link or anchor, generated pages
+  included (`scripts/check-links.mjs`, no requests to other sites). `npm test` tests the scripts. Node is pinned in the workflows.
 - **Add a page.** Add a `.md` file in a section folder with `title`, `description` and `sidebar.order`. User pages follow
   "Writing copy" below and contain no repo paths, test talk or developer terms. Check a feature page against the source before you write it.
 - **Generated, never edit.** `docs-site/scripts/sync.mjs` builds `reference/` (every rule, from `styleguide/`), `release-notes.md`
   (GitHub releases, `docs/release-notes`, `whats-new.md`) and `dev/quality` and `dev/developers` (copied from `docs/testing`,
   `PLAN.md`, `docs/flare-api-notes.md`, `docs/dev` and `CLAUDE.md`). Change the source file. The contributor area `/docs/dev/`
   is kept out of the navigation, the search and llms.txt, and is linked only from the footer.
-- **Check the copy.** On a pull request, `pages.yml` builds the site and runs House Style's own checker on the user pages (`docs-site/scripts/lint-docs.mjs`), as a non-blocking job.
+- **Pull request checks** (`build.yml` jobs `docs` and `docs-copy`, both part of the required `build` check):
+  - `check-labels.mjs`: every bold or quoted name on a user page is in the product's source. Fix the page. For a name
+    that belongs to Flare, Windows or another product, add `name | reason` to `docs-site/ui-labels-allow.txt`.
+  - `check-label-changes.mjs`: a change that removes or rewords a string a user page names also edits that page, or the
+    pull request gets the `docs-ok` label.
+  - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages. Names in bold or quotes are skipped.
+  - `check-next-release.mjs` only warns.
+- **Features not released yet.** On the page, under the heading, add
+  `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
+  page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
+  `main`, so write it in the same pull request as the feature.
+- **If a deploy of `main` fails,** nothing tells anyone but GitHub's own email. See `gh run list -w pages`.
 
 ## Build and test
 ```powershell

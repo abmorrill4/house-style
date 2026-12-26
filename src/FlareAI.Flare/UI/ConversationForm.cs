@@ -134,6 +134,7 @@ namespace FlareAI.Flare.UI
 
         internal static string Cost(ConversationTurn turn, Conversation conv)
         {
+            if (turn.Tokens > 0) return "This reply used " + AiCost.Tokens(turn.Tokens) + ". Conversation total " + AiCost.Tokens(conv.TotalTokens) + ".";
             if (turn.Usd <= 0) return "";
             return "This reply cost about " + Money(turn.Usd) + ". Conversation total " + Money(conv.TotalUsd) + ".";
         }

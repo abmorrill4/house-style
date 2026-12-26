@@ -11,7 +11,7 @@ This topic is for style guide owners. A PowerShell script publishes your team's 
 
 1. Download `publish-guide-to-confluence.ps1` from the `scripts` folder of the House Style repository on GitHub. Right-click it, select **Properties**, select **Unblock**, and then select **OK**.
 2. In Confluence, create a personal access token: select your profile picture, and then **Settings > Personal Access Tokens**. The token's user must be able to view the parent page and add and edit pages in the space.
-3. Create an empty parent page for the guide. Note its page ID: it's the number in the page's address, or in **Page Information**.
+3. Create an empty parent page for the guide. Note its page ID, which is the number in the page's address, or in **Page Information**.
 4. Open Windows PowerShell in the folder that has the script, and set the connection. Don't save the token in a shared file.
 
 ```

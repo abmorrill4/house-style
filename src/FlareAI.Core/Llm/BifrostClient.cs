@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Net;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -35,8 +33,7 @@ namespace FlareAI.Core.Llm
             _virtualKey = virtualKey;
             _model = model;
             _timeoutMs = Math.Max(10, timeoutSeconds) * 1000;
-            try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch (Exception) { }
-            AnthropicClient.AllowParallelCalls();
+            LlmHttp.Prepare();
         }
 
         public static string BuildBody(string model, LlmRequest req)
@@ -82,73 +79,12 @@ namespace FlareAI.Core.Llm
         public LlmResponse Complete(LlmRequest request)
         {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
-            var http = (HttpWebRequest)WebRequest.Create(_baseUrl + "/v1/chat/completions");
-            http.Method = "POST";
-            http.ContentType = "application/json";
-            http.Timeout = _timeoutMs;
-            http.ReadWriteTimeout = _timeoutMs;
-            http.AllowAutoRedirect = false;
-            http.UserAgent = "FlareAI/0.1 (MadCap Flare plugin)";
-            FlareAI.Core.Update.LoopbackProxy.Apply(http);
-            http.Headers["x-bf-vk"] = _virtualKey;
-            http.ContentLength = payload.Length;
-
-            LlmResponse result;
-            try
-            {
-                using (var s = http.GetRequestStream()) s.Write(payload, 0, payload.Length);
-                using (var resp = (HttpWebResponse)http.GetResponse())
-                {
-                    if ((int)resp.StatusCode >= 300 && (int)resp.StatusCode < 400) throw LlmErrors.FromRedirect((int)resp.StatusCode);
-                    result = Parse(ReadAll(resp));
-                }
-            }
-            catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, true); }
-            catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, true, _baseUrl); }
-            catch (WebException wex)
-            {
-                var resp = wex.Response as HttpWebResponse;
-                if (resp == null) throw LlmErrors.FromNetwork(wex, true, _baseUrl);
-                var text = ReadAll(resp);
-                var detail = text;
-                try { detail = JObject.Parse(text)["error"]["message"].ToString(); } catch (Exception) { }
-                throw LlmErrors.FromHttp((int)resp.StatusCode, detail, true, _virtualKey);
-            }
-            // OpenAI finish reasons: "length" = cut off, "content_filter" = refused.
-            if (result.StopReason == "length") result.StopReason = "max_tokens";
-            if (result.StopReason == "content_filter") result.StopReason = "refusal";
+            var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, _timeoutMs, _baseUrl, _virtualKey, true, null,
+                                      http => http.Headers["x-bf-vk"] = _virtualKey,
+                                      json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); });
             return AnthropicClient.Check(result, request);
         }
 
-        public static LlmResponse Parse(string json)
-        {
-            var o = JObject.Parse(json);
-            var choice = o["choices"][0];
-            var msg = choice["message"];
-            var usage = o["usage"] as JObject;
-            var details = usage != null ? usage["prompt_tokens_details"] as JObject : null;
-            var read = details != null ? (int?)details["cached_read_tokens"] ?? (int?)details["cached_tokens"] ?? 0 : 0;
-            var write = details != null ? (int?)details["cached_write_tokens"] ?? (int?)details["cache_write_tokens"] ?? 0 : 0;
-            var byTtl = details != null ? details["cached_write_token_details"] as JObject : null;
-            return new LlmResponse
-            {
-                Text = (string)msg["content"] ?? "",
-                Model = (string)o["model"],
-                StopReason = (string)choice["finish_reason"],
-                // prompt_tokens includes the cache reads and writes; InputTokens is the uncached part, as the direct client reports it.
-                InputTokens = usage != null ? Math.Max(0, ((int?)usage["prompt_tokens"] ?? 0) - read - write) : 0,
-                OutputTokens = usage != null ? (int?)usage["completion_tokens"] ?? 0 : 0,
-                CacheReadTokens = read,
-                CacheWriteTokens = write,
-                CacheWrite1hTokens = byTtl != null ? (int?)byTtl["cached_write_tokens_1h"] ?? 0 : 0
-            };
-        }
-
-        private static string ReadAll(HttpWebResponse resp)
-        {
-            using (var s = resp.GetResponseStream())
-            using (var r = new StreamReader(s, Encoding.UTF8))
-                return r.ReadToEnd();
-        }
+        public static LlmResponse Parse(string json) { return OpenAiClient.Parse(json); }
     }
 }

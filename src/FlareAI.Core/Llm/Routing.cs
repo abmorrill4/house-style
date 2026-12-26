@@ -102,7 +102,8 @@ namespace FlareAI.Core.Llm
         public static bool IsModelName(string m) { return !string.IsNullOrEmpty(m) && m.Length <= 100 && System.Text.RegularExpressions.Regex.IsMatch(m, @"^[A-Za-z0-9][A-Za-z0-9._:\-]*$"); }
 
         /// <summary>Applies the team's FlareAI\models.json from the style guide, if present (team settings win).</summary>
-        public Routing WithTeamFile(string guideRoot)
+        /// <param name="models">False keeps the writer's models: a team file names Claude models, which another provider doesn't have.</param>
+        public Routing WithTeamFile(string guideRoot, bool models = true)
         {
             if (string.IsNullOrEmpty(guideRoot)) return this;
             var path = Path.Combine(guideRoot, Path.Combine("FlareAI", "models.json"));
@@ -114,7 +115,7 @@ namespace FlareAI.Core.Llm
                 {
                     Route r;
                     if (!_tiers.TryGetValue(t.Name, out r)) continue;
-                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
+                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
                     if (t.Value["effort"] != null) { var e = (string)t.Value["effort"]; if (Efforts.Contains(e)) r.Effort = e; else Diagnostics.Log("models.json: ignored effort for tier " + t.Name); }
                 }
                 foreach (var t in (o["tasks"] as JObject ?? new JObject()).Properties())
@@ -143,33 +144,27 @@ namespace FlareAI.Core.Llm
 
     /// <summary>
     /// Token use and estimated cost per task and model, for this session (Diagnostics) and for the stress harness.
-    /// Prices are list prices per million tokens (input, output, cache read); cache writes are billed at 1.25× input (5-minute) or 2× (1-hour).
+    /// Prices are the list prices in providers.json (input, output, cache read); cache writes are billed at 1.25× input (5-minute) or 2× (1-hour).
     /// </summary>
     public static class Usage
     {
-        private static readonly Dictionary<string, double[]> Prices = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "claude-haiku-5-5", new[] { 0.10, 0.50, 0.01 } },
-            { "claude-sonnet-5-5", new[] { 2.00, 10.00, 0.20 } },
-            { "claude-opus-5-5", new[] { 4.00, 20.00, 0.20 } },
-        };
-
-        public sealed class Line { public string Task; public string Model; public int Calls; public long Input, Output, CacheRead, CacheWrite; public double Usd; public double Seconds; }
+        public sealed class Line { public string Task; public string Model; public int Calls; public long Input, Output, CacheRead, CacheWrite; public double Usd; public double Seconds; public bool Priced; }
 
         private static readonly Dictionary<string, Line> Lines = new Dictionary<string, Line>();
         private static readonly object Gate = new object();
 
         public static void Record(string task, string model, LlmResponse r, double seconds)
         {
-            double[] p;
-            if (model == null || !Prices.TryGetValue(model, out p)) p = new[] { 0.0, 0.0, 0.0 };
+            var p = Providers.Price(r.Provider, model);
+            var priced = p != null;
+            if (!priced) p = new[] { 0.0, 0.0, 0.0 };
             var write1h = Math.Min(r.CacheWrite1hTokens, r.CacheWriteTokens);
             var usd = (r.InputTokens * p[0] + (r.CacheWriteTokens - write1h) * p[0] * 1.25 + write1h * p[0] * 2 + r.CacheReadTokens * p[2] + r.OutputTokens * p[1]) / 1e6;
             lock (Gate)
             {
                 Line l;
-                var key = (task ?? "?") + "|" + model;
-                if (!Lines.TryGetValue(key, out l)) Lines[key] = l = new Line { Task = task, Model = model };
+                var key = (task ?? "?") + "|" + model + "|" + r.Provider;
+                if (!Lines.TryGetValue(key, out l)) Lines[key] = l = new Line { Task = task, Model = model, Priced = priced };
                 l.Calls++; l.Input += r.InputTokens; l.Output += r.OutputTokens; l.CacheRead += r.CacheReadTokens; l.CacheWrite += r.CacheWriteTokens;
                 l.Usd += usd; l.Seconds += seconds;
             }
@@ -180,6 +175,13 @@ namespace FlareAI.Core.Llm
         {
             calls = 0; usd = 0;
             lock (Gate) foreach (var l in Lines.Values) { calls += l.Calls; usd += l.Usd; }
+        }
+
+        /// <summary>Every token this session, when any call used a model with no known price (else 0: the cost says it).</summary>
+        public static long UnpricedTokens()
+        {
+            lock (Gate)
+                return Lines.Values.All(l => l.Priced) ? 0 : Lines.Values.Sum(l => l.Input + l.Output + l.CacheRead + l.CacheWrite);
         }
 
         public static List<Line> Snapshot() { lock (Gate) return new List<Line>(Lines.Values); }
