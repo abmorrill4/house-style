@@ -22,6 +22,7 @@ if ($env:HS_FAKE_ROWS) {
 }
 if ($env:HS_FAKE_DIRTY) { Set-Content (Join-Path (Split-Path (Split-Path $PSScriptRoot)) "dirty.txt") "x" }
 $repo = Split-Path (Split-Path $PSScriptRoot)
+if ($env:HS_FAKE_NOFETCH) { git -C $repo remote set-url origin (Join-Path $repo "no-such-origin") }
 if ($env:HS_FAKE_COMMIT) { git -C $repo commit -q --allow-empty -m "Local" }
 if ($env:HS_FAKE_MOVE) {
     $origin = "$(git -C $repo remote get-url origin)"
@@ -109,7 +110,7 @@ Describe 'release.ps1' {
         $global:hsCi = "success"
         $global:hsBusy = "completed"
         $global:hsCiState = "completed"
-        $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""; $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_COMMIT = ""
+        $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""; $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_COMMIT = ""; $env:HS_FAKE_NOFETCH = ""
         $script:locks = Join-Path $made.Root 'locks'
         $env:HS_FAKE_STATUS = 0; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Remove-Item $env:HS_FAKE_LOG -ErrorAction SilentlyContinue
@@ -326,6 +327,20 @@ Describe 'release.ps1' {
         PassCheck
         $null = Run @{ Rerun = $true; CheckOnly = $true }
         (VmLog)[1] | Should Be 'test ai-fix,toast'
+    }
+    It 'does not pass a first run on tests that ran another plugin build' {
+        $env:HS_FAKE_ROWS = Rows (Row "toast" $true) (Row "ai-fix" $true "" "fffffff")
+        Run | Should Be 1
+        $build = git -C $global:hsRepo rev-parse --short HEAD
+        $script:output | Should Match "The release needs plugin build $build, but the tests ran build fffffff \(exit 0\)"
+        $global:hsDispatched | Should BeNullOrEmpty
+        (Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json).passed | Should Be $false
+    }
+    It 'names the failed tests before it says the fetch failed' {
+        $env:HS_FAKE_NOFETCH = "1"; $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
+        Run | Should Be 1
+        $script:output | Should Match '(?s)toast \(test\): boom.*git fetch .*failed'
+        $global:hsDispatched | Should BeNullOrEmpty
     }
     It 'does not reuse a pass older than 24 hours' {
         PassCheck

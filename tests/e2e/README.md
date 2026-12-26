@@ -106,7 +106,7 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
 3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, or `changes/` notes that
    break the copy rules. It prints
    what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
-   only if every test ran and passed. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
+   only if every test ran and passed on the plugin build made from that commit. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
    records that.
 4. Tests that failed last time run first, then tests changed since the last release, then the rest. A test failure does
    not stop the others, so one run names every broken test. A VM or install failure stops it.
