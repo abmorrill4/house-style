@@ -5,7 +5,8 @@ $entry = Join-Path $here "..\vm.ps1"
 
 function New-Cli([hashtable]$Set) {
     $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
-        Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false }
+        Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false
+        Only = @(); Record = $false; DryRun = $false }
     foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
     $c
 }

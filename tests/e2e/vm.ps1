@@ -13,6 +13,8 @@
   vm.ps1 checkpoint -VM name [-WhatIf]
   vm.ps1 reset  -VM name [-WhatIf]
   vm.ps1 health [-Install | -Uninstall]
+  vm.ps1 docs-shots [-Only a,b] [-VM name] [-Record] [-DryRun]
+  vm.ps1 docs-video -Name clip [-VM name] [-Record] [-DryRun]
 
   A caller without Hyper-V access (not elevated and not in Hyper-V Administrators) runs itself elevated (no prompt on
   this PC) and relays stdout, stderr and the exit code. Exit codes: 0 ok; run returns the guest command's code (124 timed out); test returns the number of
@@ -27,6 +29,7 @@ param(
     [string]$Name, [string]$Type, [string]$Id, [string]$Text, [string]$Keys, [string]$At, [switch]$Window, [string]$InWindow, [int]$Depth = 8, [int]$Index = -1, [switch]$Mouse,
     [string[]]$Test, [switch]$All, [switch]$NoAi, [int]$VMs,
     [switch]$WhatIf, [switch]$Install, [switch]$Uninstall,
+    [string[]]$Only, [switch]$Record, [switch]$DryRun,
     [string]$Relay   # internal: the folder an elevated run reads its arguments from and writes its output to
 )
 $ErrorActionPreference = "Stop"
@@ -51,12 +54,13 @@ if ($Relay) {
 $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = $Topic; Command = $Command; File = $File; TimeoutSec = $TimeoutSec
     Out = $Out; Json = [bool]$Json; Name = $Name; Type = $Type; Id = $Id; Text = $Text; Keys = $Keys; At = $At; Window = [bool]$Window; InWindow = $InWindow; Depth = $Depth
     Index = $Index; Mouse = [bool]$Mouse; Test = @($Test | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); All = [bool]$All
-    NoAi = [bool]$NoAi; VMs = $VMs; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall }
+    NoAi = [bool]$NoAi; VMs = $VMs; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
+    Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); Record = [bool]$Record; DryRun = [bool]$DryRun }
 
 $problem = Test-VmArgs $cli
 if ($problem) { [Console]::Error.WriteLine("vm: $problem"); if ($Relay) { Set-Content (Join-Path $Relay "exit.txt") 201 }; exit 201 }
 
-if (-not $Relay -and -not (Test-HyperVAccess)) {
+if (-not $Relay -and -not $cli.DryRun -and -not (Test-HyperVAccess)) {
     $dir = Join-Path ([IO.Path]::GetTempPath()) ("hsvm-" + [guid]::NewGuid().ToString("n"))
     New-Item -ItemType Directory -Force $dir | Out-Null
     # Paths are resolved here, against the caller's folder.

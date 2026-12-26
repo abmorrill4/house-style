@@ -10,6 +10,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
+    if (($Cli.Record -or $Cli.DryRun) -and "docs-shots", "docs-video" -notcontains $verb) { return "-Record and -DryRun only work with docs-shots and docs-video" }
+    if ($Cli.Only -and $verb -ne "docs-shots") { return "-Only only works with docs-shots" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
     switch ($verb) {
         "run" {
@@ -27,6 +29,7 @@ function Test-VmArgs($Cli) {
             if ($Cli.Action -eq "key" -and -not $Cli.Keys) { return "ui key needs -Keys (SendKeys syntax, such as {ESC} or ^s)" }
         }
         "test" { if (-not $Cli.Test.Count -eq -not $Cli.All) { return "test needs -Test names or -All (one of them)" } }
+        "docs-video" { if (-not $Cli.Name) { return "docs-video needs -Name, a clip in tests\e2e\media\clips" } }
     }
     if ($Cli.Project -and -not (Test-Path -LiteralPath $Cli.Project)) { return "no project $($Cli.Project)" }
     $null
