@@ -1,0 +1,135 @@
+// The two sections of the roadmap page that nobody edits: "Recently released" (from the release notes) and
+// "Finished, not yet released" (from the notes in changes/ added since the newest release). Everything else on the page
+// is in docs-site/roadmap.md. sync.mjs puts them together.
+
+/** A note with this line never shows on the roadmap, released or not. */
+export const HIDE = /^<!--\s*roadmap:\s*hide\s*-->\s*$/im;
+const PICK = /^<!--\s*roadmap:\s*(Team style guide|Lint|AI|Flare)\s*-->\s*$/im;
+// A backstop for a security note nobody marked.
+const SECURITY = /\b(security|vulnerabilit|exploit|CVE-\d)/i;
+
+export const GROUPS = ['Team style guide', 'Lint', 'AI', 'Flare'];
+const KINDS = ['New', 'Improved', 'Fixed'];
+const RELEASES = 3;
+const NOTABLE = 3;
+
+const clean = (s) =>
+  s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** The "- " bullets of Markdown, wrapped lines joined, each with the New, Improved or Fixed heading or line above it. */
+export function bullets(md) {
+  const out = [];
+  let kind = 'Improved';
+  let open = null;
+  for (const line of md.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n')) {
+    const k = /^(?:Kind:|#{1,6})\s*(New|Improved|Fixed)\s*$/.exec(line);
+    const b = /^\s*- (.*)$/.exec(line);
+    if (k) { kind = k[1]; open = null; }
+    else if (b) { open = { kind, text: b[1].trim() }; out.push(open); }
+    else if (open && /^ {2}\S/.test(line)) open.text += ` ${line.trim()}`;
+    else { open = null; if (/^#{1,6} /.test(line)) kind = 'Improved'; }
+  }
+  return out;
+}
+
+export function groupOf(text) {
+  if (/^Lint(ing)?\b/.test(text)) return 'Lint';
+  if (/\bAI\b|API key|\bprovider|OpenAI|\bRewrite\b/.test(text)) return 'AI';
+  if (/style guide|\badd a rule\b|\bAdd Rule\b|Rules window/i.test(text)) return 'Team style guide';
+  if (/\bFlare\b|XML Editor|Text Editor|paragraph marker/i.test(text)) return 'Flare';
+  return 'Lint';
+}
+
+const order = (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
+
+/** The text of every bullet in a hidden note, to leave the same bullet out of a release's notes. */
+export const hiddenTexts = (notes) =>
+  new Set(notes.filter((n) => HIDE.test(n)).flatMap((n) => bullets(n).map((b) => clean(b.text))));
+
+const shown = (b, hidden) => !SECURITY.test(b.text) && !hidden.has(clean(b.text));
+
+/** The newest releases that have something to show. releases: [{ version, date, body }], newest first. */
+export function recentReleases(releases, hidden = new Set()) {
+  return releases
+    .map((r) => ({ ...r, all: bullets(r.body).filter((b) => shown(b, hidden)).sort(order) }))
+    .filter((r) => r.all.length)
+    .slice(0, RELEASES)
+    .map((r) => ({ version: r.version, date: r.date, all: r.all, notable: r.all.slice(0, NOTABLE) }));
+}
+
+/** notes: the text of each unreleased note, oldest first. */
+export function unreleased(notes) {
+  return notes.flatMap((note) => {
+    if (HIDE.test(note)) return [];
+    const pick = PICK.exec(note)?.[1];
+    return bullets(note)
+      .filter((b) => shown(b, new Set()))
+      .map((b) => ({ ...b, group: GROUPS.find((g) => g.toLowerCase() === pick?.toLowerCase()) ?? groupOf(b.text) }));
+  }).sort(order);
+}
+
+const safe = (s) => s.replace(/<(?!https?:\/\/)/g, '&lt;');
+const date = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function releasedSection(recent) {
+  if (!recent.length) return '';
+  const out = ['## Recently released', ''];
+  for (const r of recent) {
+    out.push(`### Version ${r.version}`, '');
+    if (r.date) out.push(`*${date(r.date)}*`, '');
+    out.push(...r.notable.map((b) => `- ${safe(b.text)}`), '');
+  }
+  return out.join('\n').trim();
+}
+
+export function finishedSection(items) {
+  if (!items.length) return '';
+  const out = ['## Finished, not yet released', '', 'These changes are finished.', ''];
+  for (const g of GROUPS) {
+    const mine = items.filter((i) => i.group === g);
+    if (mine.length) out.push(`### ${g}`, '', ...mine.map((i) => `- ${safe(i.text)}`), '');
+  }
+  return out.join('\n').trim();
+}
+
+export function fillPage(template, released, finished) {
+  for (const mark of ['<!-- recently-released -->', '<!-- finished -->']) {
+    if (!template.includes(mark)) throw new Error(`docs-site/roadmap.md has no "${mark}" line.`);
+  }
+  return template
+    .replace('<!-- recently-released -->', () => released)
+    .replace('<!-- finished -->', () => finished)
+    .replace(/\n{3,}/g, '\n\n');
+}
+
+/** The bullets under "## Now" and "## Next". */
+export function planned(template) {
+  return [...template.replace(/\r\n/g, '\n').matchAll(/^## (Now|Next)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].flatMap((m) =>
+    bullets(m[2]).map((b) => ({ section: m[1], text: b.text.replace(/\s*\(\[#\d+\]\([^)]*\)\)/g, '') })));
+}
+
+const SMALL = new Set('a an and are be can for from have has how in is it its of on one or so that the their them this to when with you your yourself'.split(' '));
+const words = (s) => new Set(clean(s).split(' ').filter((w) => !SMALL.has(w)));
+
+/**
+ * Now and Next items that are already done. The same words as a released bullet is an error. Most of the same words as a
+ * released or finished bullet is only a warning, because it can't tell for certain.
+ */
+export function stale(template, recent, finished = []) {
+  const released = recent.flatMap((r) => r.all.map((b) => ({ text: b.text, where: `version ${r.version}` })));
+  const done = [...released, ...finished.map((b) => ({ text: b.text, where: 'Finished, not yet released' }))];
+  const errors = [];
+  const warnings = [];
+  for (const p of planned(template)) {
+    const same = released.find((d) => clean(d.text) === clean(p.text));
+    if (same) { errors.push(`${p.section}: "${p.text}" is in ${same.where}.`); continue; }
+    const mine = words(p.text);
+    const like = done.find((d) => {
+      const theirs = words(d.text);
+      const both = [...mine].filter((w) => theirs.has(w)).length;
+      return both >= 3 && both / mine.size >= 0.6;
+    });
+    if (like) warnings.push(`${p.section}: "${p.text}" may be done. ${like.where} has "${like.text}"`);
+  }
+  return { errors, warnings };
+}

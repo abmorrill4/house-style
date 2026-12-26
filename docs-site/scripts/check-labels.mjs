@@ -19,7 +19,7 @@ const allow = readAllowlist(path.join(SITE, 'ui-labels-allow.txt'));
 const used = new Set();
 let checked = 0;
 let bad = 0;
-for (const file of userPages(DOCS)) {
+for (const file of [path.join(SITE, 'roadmap.md'), ...userPages(DOCS)]) {
   const rel = path.relative(ROOT, file).replace(/\\/g, '/');
   for (const l of pageLabels(fs.readFileSync(file, 'utf8'))) {
     checked++;

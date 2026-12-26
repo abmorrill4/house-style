@@ -2,6 +2,7 @@
 //   - brand assets and the font, from site/
 //   - the rule reference, from the bundled style guide in styleguide/
 //   - the release notes, from the GitHub releases (when reachable), docs/release-notes and src/FlareAI.Flare/whats-new.md
+//   - the roadmap, from roadmap.md, those release notes and the unreleased notes in changes/
 //   - the contributor area (/docs/dev/): docs/testing, PLAN.md, docs/flare-api-notes.md, docs/dev and CLAUDE.md
 // Runs before `npm run dev` and `npm run build`. Everything it writes is git-ignored (see docs-site/.gitignore).
 //
@@ -9,7 +10,10 @@
 //                        never silently gets shorter). GITHUB_TOKEN, when set, only raises the API rate limit.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { newestTag } from './lib/releases.mjs';
+import { fillPage, finishedSection, hiddenTexts, recentReleases, releasedSection, stale, unreleased } from './lib/roadmap.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '..');
@@ -334,6 +338,38 @@ async function buildReleaseNotes() {
   }
   write(path.join(DOCS, 'release-notes.md'), out.join('\n'));
   console.log(`release notes: ${versions.size} versions`);
+  return versions;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Roadmap
+// ---------------------------------------------------------------------------------------------------------------------
+function buildRoadmap(versions) {
+  const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const isNote = (f) => f.endsWith('.md') && f !== 'changes/README.md';
+  const noteText = (f) => read(path.join(ROOT, f));
+  const all = fs.readdirSync(path.join(ROOT, 'changes')).map((f) => `changes/${f}`).filter(isNote);
+  const tag = newestTag(ROOT);
+  // Added since the newest release, oldest first, and still there.
+  const added = tag ? git('log', '--reverse', '--diff-filter=A', '--name-only', '--format=', `v${tag}..HEAD`, '--', 'changes') : [];
+  if (!tag) console.warn('roadmap: this checkout has no release tags, so it lists no finished changes.');
+  const finished = unreleased([...new Set(added)].filter((f) => all.includes(f)).map(noteText));
+  const releases = [...versions.keys()].sort(verCmp).map((v) => ({ version: v, ...versions.get(v) }));
+  const recent = recentReleases(releases, hiddenTexts(all.map(noteText)));
+  const template = read(path.join(SITE, 'roadmap.md'));
+
+  const { errors, warnings } = stale(template, recent, finished);
+  for (const [level, list] of [['warning', warnings], ['error', errors]]) {
+    for (const m of list) console.log(process.env.GITHUB_ACTIONS ? `::${level} file=docs-site/roadmap.md,title=Stale roadmap::${m}` : `roadmap ${level}: ${m}`);
+  }
+  if (errors.length) throw new Error('docs-site/roadmap.md lists released work under Now or Next. Remove those lines.');
+
+  write(
+    path.join(DOCS, 'roadmap.md'),
+    frontmatter({ title: 'Roadmap', description: 'What is being built for House Style and what is planned.', editUrl: `${GH}/edit/main/docs-site/roadmap.md` }) +
+      fillPage(template, releasedSection(recent), finishedSection(finished)),
+  );
+  console.log(`roadmap: ${recent.length} releases, ${finished.length} finished changes`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -468,5 +504,5 @@ function buildDev() {
 
 copyAssets();
 buildRules();
-await buildReleaseNotes();
+buildRoadmap(await buildReleaseNotes());
 buildDev();
