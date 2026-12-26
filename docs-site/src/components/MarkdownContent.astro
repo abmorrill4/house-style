@@ -1,0 +1,17 @@
+---
+// Marks the generated pages: search ranks them below the task pages, and custom.css stacks the rule tables on a
+// narrow screen.
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { searchWeight } from '../search-weight';
+
+const { id } = Astro.locals.starlightRoute;
+const weight = searchWeight(id);
+---
+
+{weight ? (
+  <div class:list={{ 'hs-rules': id.startsWith('reference/rules') }} data-pagefind-weight={weight}>
+    <Default {...Astro.props}><slot /></Default>
+  </div>
+) : (
+  <Default {...Astro.props}><slot /></Default>
+)}
