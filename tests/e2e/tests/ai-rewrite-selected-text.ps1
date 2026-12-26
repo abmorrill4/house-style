@@ -49,7 +49,7 @@ try {
     Send-E2E dialogType "Replace the word Check with Confirm. Change nothing else." -Extra @{ title = "Ask AI"; name = "Instruction" } | Out-Null
     Send-E2E dialogClick "Run" -Extra @{ title = "Ask AI" } -NoWait
     Wait-Until { $d = (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Change" -and $_.enabled } }; $d } 180 "the result window's Change" | Out-Null
-    Save-E2EScreenshot "rewrite-selected-text-result"
+    Save-E2EScreenshot "ai-rewrite-selected-text-result"
     $change = (Send-E2E dialogBounds "Change" -Extra @{ title = "Ask AI" }).value
     $cancel = (Send-E2E dialogBounds "Cancel" -Extra @{ title = "Ask AI" }).value
     Assert-E2E ($cancel.x - ($change.x + $change.width) -ge 4) "Change and Cancel stand apart (Change ends at $($change.x + $change.width), Cancel starts at $($cancel.x))"
@@ -57,7 +57,7 @@ try {
     Send-E2E dialogClick "Change" -Extra @{ title = "Ask AI" } | Out-Null
     Wait-Until { (Body) -ne $before } 30 "the step to change" | Out-Null
     Assert-E2E ((Send-E2E acceptedText "before you pay").value -like "*Confirm the amount*") "the numbered step reads Confirm"
-    Save-E2EScreenshot "rewrite-selected-text"
+    Save-E2EScreenshot "ai-rewrite-selected-text"
 }
 finally {
     # Flare remembers Track Changes: leave it off for the next test.

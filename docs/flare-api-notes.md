@@ -216,7 +216,7 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   selects it). The likely cause is that `Select(li)` leaves that selection where it is, so `Select(word)` searches on from it
   and passes the word over. Unconfirmed in real Flare: how `Select(li)` behaves, and whether `p` or cells differ. `SelectText` now
   searches once more from the top of the topic (`TextSearch`), as `SelectNode` already had to for images (below).
-  `tests/e2e/tests/rewrite-selected-text.ps1` covers a paragraph, a numbered step, a nested step and a table cell.
+  `tests/e2e/tests/ai-rewrite-selected-text.ps1` covers a paragraph, a numbered step, a nested step and a table cell.
 
 ## Inserting new blocks (verified Flare 22, tested live 2026-11-05, tests/e2e/tests/insert-spike.ps1)
 - `IDocument.InsertDocumentNode(body, node, index, true)` for new `p` and `ul` blocks, inside one `StartOperation`/`EndOperation`,
