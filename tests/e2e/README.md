@@ -103,7 +103,8 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
    `git pull`.
 2. Run `powershell.exe -NoProfile -File scripts\release.ps1` from that checkout in the background. It takes the whole
    live suite (about 40 minutes) plus the release run (about 10 minutes).
-3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, or a commit whose CI has not passed. It prints
+3. It refuses a checkout that isn't `main`, clean and equal to `origin/main`, a commit whose CI has not passed, or `changes/` notes that
+   break the copy rules. It prints
    what will ship and the draft security advisories, runs `vm.ps1 status` and every live test, and starts `release.yml`
    only if every test ran and passed. The `ai-*` tests need a key (see "The AI key"). `-NoAi` leaves them out and
    records that.
@@ -114,8 +115,11 @@ Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
    `-Status`.
 6. `-Rerun` skips a test that passed in the last 24 hours with the same commit, plugin build, Flare version and AI
    setting. When every test did, none is run.
-7. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
-8. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
+7. If `main` moves during the tests, the results are saved for the commit that was tested and nothing is released.
+   Pull and run the check again. The new commit starts with no passes. If the checkout itself changes during the tests,
+   no pass is saved.
+8. The commit that was checked is in `E:\HouseStyle\e2e\vm\release\<time>\release-check.json`, next to the results.
+9. After a release it lists what is left to do by hand (advisories to publish, tester reports to close). It does
    neither.
 
 ## Health check

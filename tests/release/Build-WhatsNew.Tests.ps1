@@ -151,12 +151,16 @@ Describe 'Build-WhatsNew grouping' {
 Describe 'real changes folder' {
     $root = Resolve-Path (Join-Path $here '..\..')
     $hasTags = [bool](git -C $root tag -l 'v*')
-    It 'has notes that follow the copy rules and do not open the same way' {
-        if (-not $hasTags) { return }
+    # A clone without tags can't say which notes are unreleased. Elsewhere that shows as skipped. In CI it is a fault in
+    # the workflow's checkout, and a pass would hide it.
+    $skip = -not $hasTags -and -not $env:CI
+    function Assert-Tags { if (-not $hasTags) { throw "No v* tag in this clone. The checkout in CI needs fetch-depth: 0." } }
+    It 'has notes that follow the copy rules and do not open the same way' -Skip:$skip {
+        Assert-Tags
         & $script -Version 0.0.0-ci -Repo $root -Check | Should BeNullOrEmpty
     }
-    It 'builds release notes that end with the closing section' {
-        if (-not $hasTags) { return }
+    It 'builds release notes that end with the closing section' -Skip:$skip {
+        Assert-Tags
         $n = (& $script -Version 0.0.0-ci -Repo $root -NotesOnly) -join "`n"
         $n | Should Match '(?s)## Install or update(?!.*\n## )'
     }

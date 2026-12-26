@@ -21,6 +21,13 @@ if ($env:HS_FAKE_ROWS) {
     }
 }
 if ($env:HS_FAKE_DIRTY) { Set-Content (Join-Path (Split-Path (Split-Path $PSScriptRoot)) "dirty.txt") "x" }
+$repo = Split-Path (Split-Path $PSScriptRoot)
+if ($env:HS_FAKE_COMMIT) { git -C $repo commit -q --allow-empty -m "Local" }
+if ($env:HS_FAKE_MOVE) {
+    $origin = "$(git -C $repo remote get-url origin)"
+    $next = git -C $origin -c user.name=t -c user.email=t@example.com commit-tree "main^{tree}" -p main -m "Merged during the check"
+    git -C $origin update-ref refs/heads/main $next
+}
 exit [int]$env:HS_FAKE_TEST
 '@
 function Row($test, $passed, $kind = "", $build = "@BUILD@", $extra = "") { "{""test"":""$test"",""passed"":$(if ($passed) { 'true' } else { 'false' }),""kind"":""$kind"",""error"":""boom"",""version"":""0.1.0+$build""$extra}" }
@@ -102,7 +109,7 @@ Describe 'release.ps1' {
         $global:hsCi = "success"
         $global:hsBusy = "completed"
         $global:hsCiState = "completed"
-        $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""
+        $env:HS_FAKE_FLARE = "21.0.0.1"; $env:HS_FAKE_DIRTY = ""; $env:HS_FAKE_MOVE = ""; $env:HS_FAKE_COMMIT = ""
         $script:locks = Join-Path $made.Root 'locks'
         $env:HS_FAKE_STATUS = 0; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         Remove-Item $env:HS_FAKE_LOG -ErrorAction SilentlyContinue
@@ -328,9 +335,59 @@ Describe 'release.ps1' {
         $null = Run @{ Rerun = $true; CheckOnly = $true }
         (VmLog)[1] | Should Be 'test ai-fix,toast'
     }
+    It 'says main moved during the check, and saves the passes for the commit it tested' {
+        $env:HS_FAKE_MOVE = "1"
+        $head = git -C $global:hsRepo rev-parse HEAD
+        Run | Should Be 1
+        $now = git -C $global:hsRepo rev-parse origin/main
+        $now | Should Not Be $head
+        $script:output | Should Match "passed for commit $head \(2 tests\), but main is now ahead at $now\."
+        $script:output | Should Match 'Pull, then run the check again'
+        $script:output | Should Not Match 'Pull or push'
+        $global:hsDispatched | Should BeNullOrEmpty
+        $record = Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json
+        $record.commit | Should Be $head
+        $record.passed | Should Be $true
+        (@($record.passedTests) -join ',') | Should Be 'toast,ai-fix'
+    }
+    It 'does not count the passes of the older commit for the newer one' {
+        $env:HS_FAKE_MOVE = "1"
+        $null = Run @{ CheckOnly = $true }
+        $env:HS_FAKE_MOVE = ""; Remove-Item $env:HS_FAKE_LOG
+        git -C $global:hsRepo pull -q origin main
+        Run @{ Rerun = $true } | Should Be 1
+        $script:output | Should Match 'needs an earlier check'
+        VmLog | Should BeNullOrEmpty
+        Run @{ Status = $true } | Should Be 0
+        $script:output | Should Match 'has not been checked'
+    }
+    It 'says main moved when tests failed too, and does not offer -Rerun' {
+        $env:HS_FAKE_MOVE = "1"; $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail
+        Run | Should Be 1
+        $script:output | Should Match 'The live tests failed \(exit 1\)'
+        $script:output | Should Match 'main moved from [0-9a-f]{40} to [0-9a-f]{40} during the check\. Pull, then run the check again\.'
+        $script:output | Should Not Match '-Rerun'
+    }
+    It 'records no pass when HEAD moved during the tests' {
+        $env:HS_FAKE_COMMIT = "1"
+        Run @{ CheckOnly = $true } | Should Be 1
+        $script:output | Should Match 'HEAD moved from .* so no pass was saved'
+        (Get-Content (Records)[-1].FullName -Raw | ConvertFrom-Json).passed | Should Be $false
+    }
+    It 'stops on release notes that break the copy rules, before any test' {
+        Set-Content "$global:hsRepo\changes\a.md" "- Turn AI on or off from the tab."
+        Set-Content "$global:hsRepo\changes\b.md" "- Turn AI on or off from the pane."
+        git -C $global:hsRepo add -A; git -C $global:hsRepo commit -q -m notes; git -C $global:hsRepo push -q origin main
+        Run | Should Be 1
+        $script:output | Should Match 'Release note changes/b\.md: same opening as a\.md'
+        VmLog | Should BeNullOrEmpty
+        Run @{ Status = $true } | Should Be 1
+        $script:output | Should Match 'BLOCKED: Release note changes/b\.md'
+    }
     It 'records no pass when the checkout changed during the tests' {
         $env:HS_FAKE_DIRTY = "1"
         Run @{ CheckOnly = $true } | Should Be 1
+        $script:output | Should Match 'uncommitted or untracked files\. The checkout changed during the check, so no pass was saved'
         Remove-Item "$global:hsRepo\dirty.txt", $env:HS_FAKE_LOG
         $env:HS_FAKE_DIRTY = ""
         $null = Run @{ Rerun = $true; CheckOnly = $true }
