@@ -10,7 +10,19 @@ namespace FlareAI.Core.Settings
     public enum LlmProvider
     {
         AnthropicDirect = 0,
-        Bifrost = 1
+        Bifrost = 1,
+        /// <summary>Another provider from providers.json, named by <see cref="PluginSettings.ProviderId"/>.</summary>
+        Compatible = 2
+    }
+
+    /// <summary>What a provider had while another one is chosen: its address, models and protected key.</summary>
+    public sealed class SavedProvider
+    {
+        public string BaseUrl { get; set; }
+        public string Model { get; set; }
+        public string FastModel { get; set; }
+        public string DeepModel { get; set; }
+        public string ProtectedApiKey { get; set; }
     }
 
     /// <summary>
@@ -27,6 +39,13 @@ namespace FlareAI.Core.Settings
         public const string GatewayEnvKeyName = "HOUSESTYLE_GATEWAY_KEY";
 
         public LlmProvider Provider { get; set; }
+        /// <summary>The providers.json id, when <see cref="Provider"/> is <see cref="LlmProvider.Compatible"/>.</summary>
+        public string ProviderId { get; set; }
+        /// <summary>
+        /// Each other provider's address, models and key, by id. A key only ever goes to the provider it was entered for.
+        /// The properties here hold the chosen provider's.
+        /// </summary>
+        public System.Collections.Generic.Dictionary<string, SavedProvider> Saved { get; set; }
         /// <summary>
         /// The writer chose "No AI (style rules only)": no AI client is built, even when a key is in the environment.
         /// Style checks work as always. Older settings files don't have it and read as false (AI on), as before.
@@ -135,9 +154,113 @@ namespace FlareAI.Core.Settings
             return _sessionClientId;
         }
 
+        // ---- providers ----------------------------------------------------------------
+
+        /// <summary>"gateway", or the providers.json id of the chosen provider.</summary>
+        [JsonIgnore]
+        public string CurrentProvider
+        {
+            get
+            {
+                if (Provider == LlmProvider.Bifrost) return FlareAI.Core.Llm.Providers.Gateway;
+                if (Provider == LlmProvider.Compatible && !string.IsNullOrEmpty(ProviderId)) return ProviderId;
+                return FlareAI.Core.Llm.Providers.Anthropic;
+            }
+        }
+
+        /// <summary>Changes provider, putting the current one's address, models and key aside and taking up the other's.</summary>
+        public void SelectProvider(string id)
+        {
+            var was = CurrentProvider;
+            if (string.IsNullOrEmpty(id) || id == was) return;
+            if (Saved == null) Saved = new System.Collections.Generic.Dictionary<string, SavedProvider>();
+            Saved[was] = new SavedProvider { BaseUrl = BaseUrl, Model = Model, FastModel = FastModel, DeepModel = DeepModel, ProtectedApiKey = ProtectedApiKey };
+            SavedProvider kept;
+            if (!Saved.TryGetValue(id, out kept) || kept == null)
+            {
+                var def = FlareAI.Core.Llm.Providers.Find(id);
+                var claude = id == FlareAI.Core.Llm.Providers.Gateway || id == FlareAI.Core.Llm.Providers.Anthropic;
+                kept = new SavedProvider
+                {
+                    BaseUrl = id == FlareAI.Core.Llm.Providers.Gateway ? "" : def == null ? DefaultAnthropicBaseUrl : def.BaseUrl,
+                    Model = claude ? DefaultModel : null
+                };
+            }
+            Saved.Remove(id);
+            BaseUrl = kept.BaseUrl;
+            Model = kept.Model;
+            FastModel = kept.FastModel;
+            DeepModel = kept.DeepModel;
+            ProtectedApiKey = kept.ProtectedApiKey;
+            Provider = id == FlareAI.Core.Llm.Providers.Gateway ? LlmProvider.Bifrost
+                     : id == FlareAI.Core.Llm.Providers.Anthropic ? LlmProvider.AnthropicDirect : LlmProvider.Compatible;
+            ProviderId = Provider == LlmProvider.Compatible ? id : null;
+        }
+
+        /// <summary>
+        /// A stored key belongs to the server it was entered for. The key, when this address still names that server;
+        /// null otherwise, so it is never sent to another one.
+        /// </summary>
+        public string KeyFor(string address) { return SameServer(address) ? ResolveApiKey() : null; }
+
+        /// <summary>Sets the address, dropping the stored key when it names another server.</summary>
+        public void SetAddress(string address)
+        {
+            if (!SameServer(address)) ProtectedApiKey = null;
+            BaseUrl = address;
+        }
+
+        /// <summary>Whether this address names the server the stored key was entered for.</summary>
+        public bool SameServer(string address)
+        {
+            var stored = Server(BaseUrl);
+            return stored == null || stored == Server(address);
+        }
+
+        /// <summary>The host and port an address names (a blank one is the provider's own); null when there is none.</summary>
+        private string Server(string address)
+        {
+            var def = FlareAI.Core.Llm.Providers.Find(CurrentProvider);
+            var text = !string.IsNullOrWhiteSpace(address) ? address : def == null ? null : def.BaseUrl;
+            return FlareAI.Core.Llm.Providers.Server(text);
+        }
+
+        /// <summary>Removes every provider's stored key.</summary>
+        public void ClearKeys()
+        {
+            ProtectedApiKey = null;
+            if (Saved != null) foreach (var kept in Saved.Values) if (kept != null) kept.ProtectedApiKey = null;
+        }
+
+        /// <summary>Every stored key, so reports can blank them from their text.</summary>
+        public System.Collections.Generic.List<string> StoredKeys()
+        {
+            var keys = new System.Collections.Generic.List<string> { ResolveApiKey() };
+            if (Saved != null) foreach (var kept in Saved.Values) if (kept != null) keys.Add(Unprotect(kept.ProtectedApiKey));
+            keys.RemoveAll(string.IsNullOrEmpty);
+            return keys;
+        }
+
+        /// <summary>
+        /// The model asked for in a tier at a provider other than Anthropic and the gateway: the writer's, then the
+        /// provider's default, then (fast and deep) the standard one. Null when there is none.
+        /// </summary>
+        public string ModelFor(string tier)
+        {
+            var def = FlareAI.Core.Llm.Providers.Find(CurrentProvider);
+            var typed = tier == FlareAI.Core.Llm.Routing.Fast ? FastModel : tier == FlareAI.Core.Llm.Routing.Deep ? DeepModel : Model;
+            if (!string.IsNullOrEmpty(typed)) return typed.Trim();
+            var preset = def == null ? null : def.DefaultModel(tier);
+            if (!string.IsNullOrEmpty(preset)) return preset;
+            return tier == FlareAI.Core.Llm.Routing.Standard ? null : ModelFor(FlareAI.Core.Llm.Routing.Standard);
+        }
+
         /// <summary>The routing in effect: these settings, then the team's FlareAI\models.json in the style guide.</summary>
         public FlareAI.Core.Llm.Routing Routing(string guideRoot)
         {
+            if (Provider == LlmProvider.Compatible)
+                return new FlareAI.Core.Llm.Routing(ModelFor(FlareAI.Core.Llm.Routing.Fast), ModelFor(FlareAI.Core.Llm.Routing.Standard),
+                                                    ModelFor(FlareAI.Core.Llm.Routing.Deep)).WithTeamFile(guideRoot, false);
             return new FlareAI.Core.Llm.Routing(string.IsNullOrEmpty(FastModel) ? null : FastModel, string.IsNullOrEmpty(Model) ? null : Model,
                                                 string.IsNullOrEmpty(DeepModel) ? null : DeepModel).WithTeamFile(guideRoot);
         }
@@ -251,16 +374,19 @@ namespace FlareAI.Core.Settings
         }
 
         /// <summary>The key saved in Settings, or null. Never taken from anywhere else.</summary>
-        public string ResolveApiKey()
+        public string ResolveApiKey() { return Unprotect(ProtectedApiKey); }
+
+        private static string Unprotect(string protectedKey)
         {
-            if (!string.IsNullOrEmpty(ProtectedApiKey))
+            if (!string.IsNullOrEmpty(protectedKey))
             {
                 try
                 {
-                    var dec = ProtectedData.Unprotect(Convert.FromBase64String(ProtectedApiKey), Entropy, DataProtectionScope.CurrentUser);
+                    var dec = ProtectedData.Unprotect(Convert.FromBase64String(protectedKey), Entropy, DataProtectionScope.CurrentUser);
                     return Encoding.UTF8.GetString(dec);
                 }
                 catch (CryptographicException) { /* different user or machine: no usable key */ }
+                catch (FormatException) { /* damaged file */ }
             }
             return null;
         }

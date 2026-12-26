@@ -34,10 +34,16 @@ namespace FlareAI.Flare.UI
         // Step 1: AI
         private readonly StackLayout _aiLayout;
         private readonly RadioButton[] _aiChoices;
-        private readonly StackLayout.Block _urlBlock, _keyBlock, _noAiBlock;
+        private readonly StackLayout.Block _providerBlock, _urlBlock, _keyBlock, _modelBlock, _noAiBlock;
+        private readonly ComboBox _provider, _model, _fastModel, _deepModel;
+        private readonly Label _providerNote, _urlHint, _modelNote;
+        /// <summary>The settings as the AI step shows them: the chosen provider's address, models and key. Not saved.</summary>
+        private PluginSettings _draft;
+        private string _shownProvider;
         private readonly TextBox _baseUrl, _key;
         private readonly Label _keyLabel, _keyStatus, _testResult, _aiError;
         private readonly Button _test;
+        private readonly int _aiHeight;
 
         // Step 2: style guide
         private readonly StackLayout _guideLayout;
@@ -85,19 +91,30 @@ namespace FlareAI.Flare.UI
             ai.Note("Linting works without AI and costs nothing. AI adds wording issues, Rewrite and Ask AI.", true, false);
             _aiChoices = ai.Choices("How will you use AI", AiChoices.All.Select(AiChoices.Label).ToArray(), ai.S(8));
             foreach (var r in _aiChoices) r.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) OnAiChoice(); };
+            _providerBlock = ai.Begin();
+            _provider = ai.Row("Provider", ModelCombo.NewProvider());
+            ModelCombo.SelectProvider(_provider, _answers.ProviderId);
+            _provider.SelectedIndexChanged += (s, e) => OnAiChoice();
+            _providerNote = ai.Status(2);
             _urlBlock = ai.Begin();
             _baseUrl = ai.Row("Base URL", new TextBox { Text = _answers.BaseUrl ?? "" });
-            ai.Note("The address your admin gave you, e.g. https://gateway.example.com");
+            _urlHint = ai.Status(1);
+            _baseUrl.Leave += (s, e) => ShowAddress();
             _keyBlock = ai.Begin();
             _key = ai.Row("API key", new TextBox { UseSystemPasswordChar = true });
             _keyLabel = (Label)_key.Tag;
-            _keyStatus = ai.Status(1);
+            _keyStatus = ai.Status(2);
             _test = ai.Add(new Button { Text = "Test connection", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _test.Click += (s, e) => TestConnection();
             var testW = _test.PreferredSize.Width + ai.S(10);
-            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 4, ForeColor = SystemColors.GrayText });
+            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 3, ForeColor = SystemColors.GrayText });
             ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(4);
             ai.Note("The key is stored encrypted for your Windows account and never shown again.");
+            _modelBlock = ai.Begin();
+            _model = ai.Row("Model (standard)", ModelCombo.New());
+            _fastModel = ai.Row("Fast model", ModelCombo.New());
+            _deepModel = ai.Row("Deep model", ModelCombo.New());
+            _modelNote = ai.Status(2);
             _noAiBlock = ai.Begin();
             ai.Note("You can turn AI on later in House Style > Settings, on the AI tab.", true);
             ai.Begin();
@@ -157,6 +174,7 @@ namespace FlareAI.Flare.UI
             d.Note("You can change any of this in Settings on the House Style tab.", true);
 
             // ---- size: each step as tall as what it shows (FitToStep), so no step has a big empty area ------------
+            _aiHeight = ai.FullHeight() - _noAiBlock.Height;   // the step with your own key, its tallest
             var stepH = new[] { role.FullHeight(), ai.FullHeight(), g.FullHeight(), d.FullHeight() }.Max() + S(8);
             foreach (var p in _steps) p.Size = new Size(ai.Width, stepH);
 
@@ -175,8 +193,20 @@ namespace FlareAI.Flare.UI
             _back.Location = new Point(_next.Left - S(8) - Math.Max(S(80), _back.PreferredSize.Width), by);
             _skipStep.Location = new Point(S(12), by);
             AcceptButton = _next;
+            // The dialog grows downward as the steps get taller: put it where the tallest one is still on screen.
+            var tallest = by - _steps[0].Bottom + _steps[0].Top + stepH + S(26) + S(12);
+            Shown += (s, e) =>
+            {
+                var area = Screen.FromControl(this).WorkingArea;
+                var height = Height - ClientSize.Height + tallest;
+                if (Top + height > area.Bottom) Top = Math.Max(area.Top, area.Bottom - height);
+            };
 
-            A11y.Name(_baseUrl, "Base URL", "The gateway address your admin gave you.");
+            A11y.Name(_provider, "Provider", "The company or server your API key belongs to.");
+            A11y.Name(_baseUrl, "Base URL", "The address AI requests go to.");
+            A11y.Name(_model, "Standard model", "The model for most AI work.");
+            A11y.Name(_fastModel, "Fast model");
+            A11y.Name(_deepModel, "Deep model");
             A11y.Name(_keyStatus, "Key status");
             A11y.Name(_test, "Test connection", "Makes one small request with the address and key as shown, and reports whether it worked.");
             A11y.Name(_testResult, "Connection test result");
@@ -198,7 +228,6 @@ namespace FlareAI.Flare.UI
             _aiChoices[Array.IndexOf(AiChoices.All, _answers.Ai)].Checked = true;
             _guideChoices[_answers.UseTeamGuide ? 1 : 0].Checked = true;
             OnRoleChoice();
-            if (_settings.HasStoredKey) _keyStatus.Text = "A key is stored. Leave the box blank to keep it.";
             A11y.Apply(this);
             // Hidden blocks share a top, so reading order can't tell the guide rows apart: set it.
             var guideOrder = new Control[] { _guideChoices[0].Parent, _folder, _browse, _feedback, _browseFeedback };
@@ -244,7 +273,8 @@ namespace FlareAI.Flare.UI
             var layout = _step == SetupStep.Role ? _roleLayout : _step == SetupStep.Ai ? _aiLayout : _step == SetupStep.Guide ? _guideLayout : _doneLayout;
             if (layout == null) return;
             var page = _steps[(int)_step];
-            page.Height = layout.VisibleHeight() + _s(8);
+            // The AI step keeps one height, so choosing how to use AI or a provider doesn't move the buttons.
+            page.Height = (_step == SetupStep.Ai ? _aiHeight : layout.VisibleHeight()) + _s(8);
             var by = page.Bottom + _s(10);
             ClientSize = new Size(ClientSize.Width, by + Math.Max(_next.Height, _s(26)) + _s(12));
             foreach (var b in new[] { _skipStep, _back, _next }) b.Top = by;
@@ -263,7 +293,12 @@ namespace FlareAI.Flare.UI
                 _answers.AiSkipped = false;
                 var problem = _answers.AiProblem(_settings);
                 _aiError.Text = problem ?? "";
-                if (problem != null) { (AiChoices.UsesBaseUrl(_answers.Ai) && problem.Contains("address") ? _baseUrl : _key).Focus(); return; }
+                if (problem != null)
+                {
+                    (AiChoices.UsesBaseUrl(_answers.Ai, _answers.ProviderId) && problem.Contains("address") ? _baseUrl
+                        : problem.Contains("model") ? (Control)_model : _key).Focus();
+                    return;
+                }
                 Go(SetupStep.Guide);
             }
             else if (_step == SetupStep.Guide)
@@ -299,6 +334,11 @@ namespace FlareAI.Flare.UI
             _answers.Ai = AiChoices.All[Array.FindIndex(_aiChoices, r => r.Checked)];
             _answers.BaseUrl = _baseUrl.Text.Trim();
             _answers.Key = _key.Text.Trim();
+            var own = _answers.Ai == AiChoice.OwnKey;
+            _answers.ProviderId = ModelCombo.ProviderId(_provider);
+            _answers.Model = own ? ModelCombo.Value(_model) : null;
+            _answers.FastModel = own ? ModelCombo.Value(_fastModel) : null;
+            _answers.DeepModel = own ? ModelCombo.Value(_deepModel) : null;
             _answers.UseTeamGuide = _guideChoices[1].Checked;
             _answers.TeamGuideFolder = _folder.Text.Trim();
             if (!_answers.HadFeedbackFolder) _answers.FeedbackFolder = _feedback.Text.Trim();   // a folder already set is kept
@@ -370,14 +410,63 @@ namespace FlareAI.Flare.UI
         private void OnAiChoice()
         {
             var choice = AiChoices.All[Array.FindIndex(_aiChoices, r => r.Checked)];
-            _urlBlock.Visible = AiChoices.UsesBaseUrl(choice);
+            var own = AiChoices.UsesProvider(choice);
+            if (choice != AiChoice.None) ShowProvider(AiChoices.ProviderFor(_settings, choice, ModelCombo.ProviderId(_provider)));
+            var def = Providers.Find(_shownProvider);
+            _providerBlock.Visible = own;
+            _urlBlock.Visible = AiChoices.UsesKey(choice);   // stays for every provider, so nothing moves
+            _baseUrl.Enabled = AiChoices.UsesBaseUrl(choice, _shownProvider);
             _keyBlock.Visible = AiChoices.UsesKey(choice);
+            _modelBlock.Visible = AiChoices.UsesModelPickers(choice);
             _noAiBlock.Visible = choice == AiChoice.None;
             _keyLabel.Text = AiChoices.KeyLabel(choice);
+            _urlHint.Text = choice == AiChoice.Gateway ? "The address your admin gave you, e.g. https://gateway.example.com" : ModelCombo.UrlHint(def);
+            _providerNote.Text = own && def != null ? ModelCombo.ProviderNote(def) : "";
+            _modelNote.Text = own && def != null ? (def.ModelHint ?? "Leave a model as it is to use House Style's choice for this provider.") : "";
+            RefreshKeyStatus();
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: the key is stored encrypted and never shown back.");
             _testResult.Text = ""; _aiError.Text = "";
             _aiLayout.Reflow();
             FitToStep();
+        }
+
+        /// <summary>Puts the address as it will be used in the box, and says whether it needs its own key.</summary>
+        private void ShowAddress()
+        {
+            var typed = _baseUrl.Text.Trim();
+            var def = Providers.Find(_shownProvider);
+            string url = null, err;
+            if (typed.Length > 0 && _shownProvider == Providers.Gateway) LlmErrors.TryNormalizeBaseUrl(typed, out url, out err);
+            else if (typed.Length > 0 && def != null && def.EditableUrl) LlmErrors.TryNormalizeApiUrl(typed, def.DefaultPath, out url, out err);
+            if (url != null) _baseUrl.Text = url;
+            RefreshKeyStatus();
+        }
+
+        private void RefreshKeyStatus()
+        {
+            var def = Providers.Find(_shownProvider);
+            var optional = def != null && def.KeyOptional;
+            var keyName = _shownProvider == Providers.Gateway ? "gateway key" : "API key";
+            if (_draft != null && _draft.HasStoredKey && !_draft.SameServer(_baseUrl.Text))
+                _keyStatus.Text = optional ? "Enter a key for the new address, or leave the box blank if your server doesn't need one." : "Enter your " + keyName + " for the new address.";
+            else if (_draft != null && _draft.HasStoredKey) _keyStatus.Text = "A key is stored. Leave the box blank to keep it.";
+            else _keyStatus.Text = optional ? "Leave the box blank if your server doesn't need a key." : "";
+        }
+
+        /// <summary>Fills the step with a provider's own stored address, models and key status.</summary>
+        private void ShowProvider(string id)
+        {
+            if (id == _shownProvider) return;
+            if (_shownProvider != null) _key.Text = "";   // a typed key belongs to the provider it was typed for
+            _draft = _settings.Clone();
+            _draft.SelectProvider(id);
+            _shownProvider = id;
+            _baseUrl.Text = _draft.BaseUrl ?? "";
+            var def = Providers.Find(id);
+            if (def == null) return;
+            ModelCombo.Fill(_model, def, Routing.Standard, _draft.Model, null);
+            ModelCombo.Fill(_fastModel, def, Routing.Fast, _draft.FastModel, null);
+            ModelCombo.Fill(_deepModel, def, Routing.Deep, _draft.DeepModel, null);
         }
 
         private int _testSeq;
@@ -386,22 +475,40 @@ namespace FlareAI.Flare.UI
         {
             Collect();
             var choice = _answers.Ai;
-            var provider = AiChoices.Provider(choice);
-            string url = PluginSettings.DefaultAnthropicBaseUrl, err;
-            if (AiChoices.UsesBaseUrl(choice))
+            var probe = _draft.Clone();
+            var def = Providers.Find(_shownProvider);
+            string url, err;
+            if (choice == AiChoice.Gateway)
             {
                 if (!LlmErrors.TryNormalizeBaseUrl(_baseUrl.Text, out url, out err)) { ShowTestResult(false, err); return; }
                 _baseUrl.Text = url;   // show what will be used
+                probe.SetAddress(url);
             }
-            var key = _answers.Key.Length > 0 ? _answers.Key : AiChoices.Of(_settings) == choice ? _settings.ResolveApiKey() : null;
-            var model = choice == AiChoice.Gateway ? BifrostClient.GatewayModel(PluginSettings.DefaultModel) : string.IsNullOrEmpty(_settings.Model) ? PluginSettings.DefaultModel : _settings.Model;
-            var timeout = _settings.TimeoutSeconds;
+            else
+            {
+                if (def != null && def.EditableUrl)
+                {
+                    var typed = _baseUrl.Text.Trim().Length > 0 ? _baseUrl.Text : def.BaseUrl;
+                    if (!LlmErrors.TryNormalizeApiUrl(typed, def.DefaultPath, out url, out err)) { ShowTestResult(false, err); return; }
+                    _baseUrl.Text = url;
+                    probe.SetAddress(url);
+                }
+                probe.Model = _answers.Model.Length > 0 ? _answers.Model : probe.Provider == LlmProvider.AnthropicDirect ? PluginSettings.DefaultModel : null;
+                probe.FastModel = _answers.FastModel.Length > 0 ? _answers.FastModel : null;
+                probe.DeepModel = _answers.DeepModel.Length > 0 ? _answers.DeepModel : null;
+            }
+            var key = _answers.Key.Length > 0 ? _answers.Key : probe.ResolveApiKey();
+            if (string.IsNullOrEmpty(key) && _draft.HasStoredKey && !probe.HasStoredKey && (def == null || !def.KeyOptional))
+            {
+                ShowTestResult(false, "Enter your " + (choice == AiChoice.Gateway ? "gateway key" : "API key") + " for the new address.");
+                return;
+            }
             var seq = ++_testSeq;
             _test.Enabled = false;
             _testResult.ForeColor = SystemColors.GrayText;
             _testResult.Text = "Testing…";
             var w = new BackgroundWorker();
-            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(provider, url, key, model, timeout);
+            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key);
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed) return;

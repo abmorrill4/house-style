@@ -25,10 +25,10 @@ namespace FlareAI.Core.Tests
             Assert.False(AiChoices.UsesBaseUrl(AiChoice.None));
             Assert.False(AiChoices.UsesModelPickers(AiChoice.None));
 
-            Assert.True(AiChoices.UsesKey(AiChoice.AnthropicKey));
-            Assert.False(AiChoices.UsesBaseUrl(AiChoice.AnthropicKey));
-            Assert.True(AiChoices.UsesModelPickers(AiChoice.AnthropicKey));
-            Assert.Equal("API key", AiChoices.KeyLabel(AiChoice.AnthropicKey));
+            Assert.True(AiChoices.UsesKey(AiChoice.OwnKey));
+            Assert.False(AiChoices.UsesBaseUrl(AiChoice.OwnKey));
+            Assert.True(AiChoices.UsesModelPickers(AiChoice.OwnKey));
+            Assert.Equal("API key", AiChoices.KeyLabel(AiChoice.OwnKey));
 
             Assert.True(AiChoices.UsesKey(AiChoice.Gateway));
             Assert.True(AiChoices.UsesBaseUrl(AiChoice.Gateway));
@@ -40,7 +40,7 @@ namespace FlareAI.Core.Tests
         public void ChoiceLabelsArePlainWords()
         {
             Assert.Equal("No AI (rules only)", AiChoices.Label(AiChoice.None));
-            Assert.Equal("My Anthropic API key", AiChoices.Label(AiChoice.AnthropicKey));
+            Assert.Equal("My own API key", AiChoices.Label(AiChoice.OwnKey));
             Assert.Equal("My company's AI service (gateway)", AiChoices.Label(AiChoice.Gateway));
         }
 
@@ -74,12 +74,12 @@ namespace FlareAI.Core.Tests
             AiChoices.Apply(s, AiChoice.Gateway);
             Assert.Equal("", s.BaseUrl);
             s.BaseUrl = "https://gw.example.com";
-            AiChoices.Apply(s, AiChoice.AnthropicKey);
+            AiChoices.Apply(s, AiChoice.OwnKey);
             Assert.Equal(PluginSettings.DefaultAnthropicBaseUrl, s.BaseUrl);
         }
 
         [Fact]
-        public void SwitchingProvider_DropsTheStoredKey()
+        public void SwitchingProvider_NeverCarriesAKeyAcross_AndEachKeepsItsOwn()
         {
             var s = new PluginSettings();
             s.SetApiKey("sk-ant-direct");
@@ -87,12 +87,10 @@ namespace FlareAI.Core.Tests
             Assert.False(s.HasStoredKey);
 
             s.SetApiKey("vk-gw");
-            AiChoices.Apply(s, AiChoice.AnthropicKey);
-            Assert.False(s.HasStoredKey);
-
-            s.SetApiKey("sk-ant-keep");
-            AiChoices.Apply(s, AiChoice.AnthropicKey);
-            Assert.True(s.HasStoredKey);
+            AiChoices.Apply(s, AiChoice.OwnKey);
+            Assert.Equal("sk-ant-direct", s.ResolveApiKey());
+            AiChoices.Apply(s, AiChoice.Gateway);
+            Assert.Equal("vk-gw", s.ResolveApiKey());
         }
 
         [Fact]
@@ -134,7 +132,7 @@ namespace FlareAI.Core.Tests
         public void Answers_AnthropicKey_NeedsAKey()
         {
             var s = new PluginSettings();
-            var a = new SetupAnswers { Ai = AiChoice.AnthropicKey, Key = "" };
+            var a = new SetupAnswers { Ai = AiChoice.OwnKey, Key = "" };
             string error;
             if (Environment.GetEnvironmentVariable(PluginSettings.EnvKeyName) == null)
             {
@@ -173,7 +171,7 @@ namespace FlareAI.Core.Tests
             var s = new PluginSettings();
             s.SetApiKey("sk-ant-direct");
             // A stored key counts for the same choice only.
-            var same = new SetupAnswers { Ai = AiChoice.AnthropicKey, Key = "" };
+            var same = new SetupAnswers { Ai = AiChoice.OwnKey, Key = "" };
             Assert.Null(same.AiProblem(s));
             var other = new SetupAnswers { Ai = AiChoice.Gateway, BaseUrl = "https://gw.example.com", Key = "" };
             Assert.NotNull(other.AiProblem(s));
@@ -218,7 +216,7 @@ namespace FlareAI.Core.Tests
             Assert.True(a.UseTeamGuide);
             Assert.Equal(@"D:\team", a.TeamGuideFolder);
             var fresh = SetupAnswers.From(new PluginSettings());
-            Assert.Equal(AiChoice.AnthropicKey, fresh.Ai);
+            Assert.Equal(AiChoice.OwnKey, fresh.Ai);
             Assert.False(fresh.UseTeamGuide);
         }
 

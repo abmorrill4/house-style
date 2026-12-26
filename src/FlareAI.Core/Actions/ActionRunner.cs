@@ -212,6 +212,13 @@ namespace FlareAI.Core.Actions
                 try { resp.Json = JObject.Parse(resp.Text ?? ""); }
                 catch (Newtonsoft.Json.JsonException ex) { throw new LlmException("The AI's answer didn't match the expected format.", 0, ex, LlmFailure.Contract); }
             }
+            var wrong = schema == null ? null : Contracts.WrongShape(resp.Json, schema);
+            if (wrong != null)
+            {
+                // The path holds names from the schema only, never the topic's text.
+                Diagnostics.Log(task + ": the answer had the wrong shape at " + wrong);
+                throw new LlmException("The AI couldn't finish its answer. Try again.", 0, null, LlmFailure.Contract);
+            }
             return resp;
         }
 

@@ -42,7 +42,7 @@ namespace FlareAI.Integration.Tests.Smoke
                 Assert.True(FirstRun.Finish(PluginSettings.Load(), null, out error));
                 Assert.False(FirstRun.IsNeeded());
                 var saved = PluginSettings.Load();
-                Assert.Equal(AiChoice.AnthropicKey, AiChoices.Of(saved));
+                Assert.Equal(AiChoice.OwnKey, AiChoices.Of(saved));
                 Assert.True(saved.LiveCheck && saved.CheckOnSave && saved.ReportBeforeBuild && saved.ShowMarkers);
             }
         }

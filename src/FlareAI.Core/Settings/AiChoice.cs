@@ -5,8 +5,8 @@ namespace FlareAI.Core.Settings
     {
         /// <summary>No AI: style rules only. No key is stored.</summary>
         None = 0,
-        /// <summary>The writer's own Anthropic API key (<see cref="LlmProvider.AnthropicDirect"/>).</summary>
-        AnthropicKey = 1,
+        /// <summary>The writer's own API key, at Anthropic or another provider in providers.json.</summary>
+        OwnKey = 1,
         /// <summary>The company's AI gateway (<see cref="LlmProvider.Bifrost"/>): an address and a gateway key.</summary>
         Gateway = 2
     }
@@ -18,7 +18,7 @@ namespace FlareAI.Core.Settings
     public static class AiChoices
     {
         /// <summary>The choices in display order.</summary>
-        public static readonly AiChoice[] All = { AiChoice.None, AiChoice.AnthropicKey, AiChoice.Gateway };
+        public static readonly AiChoice[] All = { AiChoice.None, AiChoice.OwnKey, AiChoice.Gateway };
 
         /// <summary>The choice as a writer sees it.</summary>
         public static string Label(AiChoice c)
@@ -27,50 +27,60 @@ namespace FlareAI.Core.Settings
             {
                 case AiChoice.None: return "No AI (rules only)";
                 case AiChoice.Gateway: return "My company's AI service (gateway)";
-                default: return "My Anthropic API key";
+                default: return "My own API key";
             }
         }
 
         /// <summary>The choice the settings describe.</summary>
         public static AiChoice Of(PluginSettings s)
         {
-            if (s == null) return AiChoice.AnthropicKey;
+            if (s == null) return AiChoice.OwnKey;
             if (s.AiOff) return AiChoice.None;
-            return s.Provider == LlmProvider.Bifrost ? AiChoice.Gateway : AiChoice.AnthropicKey;
+            return s.Provider == LlmProvider.Bifrost ? AiChoice.Gateway : AiChoice.OwnKey;
         }
-
-        /// <summary>The provider behind an AI choice (<see cref="AiChoice.None"/> keeps Anthropic as the nominal one).</summary>
-        public static LlmProvider Provider(AiChoice c) { return c == AiChoice.Gateway ? LlmProvider.Bifrost : LlmProvider.AnthropicDirect; }
 
         /// <summary>A key field (and Test connection) applies.</summary>
         public static bool UsesKey(AiChoice c) { return c != AiChoice.None; }
 
-        /// <summary>The Base URL field applies (the gateway only; the Anthropic address is fixed).</summary>
-        public static bool UsesBaseUrl(AiChoice c) { return c == AiChoice.Gateway; }
+        /// <summary>The provider list applies.</summary>
+        public static bool UsesProvider(AiChoice c) { return c == AiChoice.OwnKey; }
+
+        /// <summary>The Base URL field applies: the gateway, and providers whose address the writer types.</summary>
+        public static bool UsesBaseUrl(AiChoice c, string providerId = null)
+        {
+            if (c == AiChoice.Gateway) return true;
+            var def = c == AiChoice.OwnKey && providerId != null ? Llm.Providers.Find(providerId) : null;
+            return def != null && def.EditableUrl;
+        }
 
         /// <summary>The model pickers can be changed (the gateway's models are fixed; no AI has none).</summary>
-        public static bool UsesModelPickers(AiChoice c) { return c == AiChoice.AnthropicKey; }
+        public static bool UsesModelPickers(AiChoice c) { return c == AiChoice.OwnKey; }
 
         /// <summary>The key field's label: "API key" or "Gateway key".</summary>
         public static string KeyLabel(AiChoice c) { return c == AiChoice.Gateway ? "Gateway key" : "API key"; }
 
+        /// <summary>The provider id a choice means: the one asked for, else the chosen one, else Anthropic.</summary>
+        public static string ProviderFor(PluginSettings s, AiChoice c, string providerId)
+        {
+            if (c == AiChoice.Gateway) return Llm.Providers.Gateway;
+            if (!string.IsNullOrEmpty(providerId) && providerId != Llm.Providers.Gateway) return providerId;
+            var current = s == null ? null : s.CurrentProvider;
+            return string.IsNullOrEmpty(current) || current == Llm.Providers.Gateway ? Llm.Providers.Anthropic : current;
+        }
+
         /// <summary>
-        /// Sets the provider and the AI switch. <see cref="AiChoice.None"/> also removes the stored key, so nothing
+        /// Sets the provider and the AI switch. <see cref="AiChoice.None"/> also removes every stored key, so nothing
         /// secret stays behind; the provider and address are kept so choosing AI again restores them.
-        /// A change of provider also removes the stored key, because a key only works with the provider it came from.
+        /// Each provider keeps its own key, address and models, and a key is only sent to its own provider.
         /// </summary>
-        public static void Apply(PluginSettings s, AiChoice c)
+        public static void Apply(PluginSettings s, AiChoice c, string providerId = null)
         {
             s.AiOff = c == AiChoice.None;
-            if (c == AiChoice.None) { s.SetApiKey(null); return; }
-            var was = s.Provider;
-            s.Provider = Provider(c);
-            if (was != s.Provider) s.SetApiKey(null);
-            // The address belongs to the provider: switching drops the other one's (the Anthropic address is fixed).
-            if (c == AiChoice.AnthropicKey && (was == LlmProvider.Bifrost || string.IsNullOrEmpty(s.BaseUrl) || s.BaseUrl.Contains("/v1")))
+            if (c == AiChoice.None) { s.ClearKeys(); return; }
+            s.SelectProvider(ProviderFor(s, c, providerId));
+            // The Anthropic address is fixed.
+            if (s.Provider == LlmProvider.AnthropicDirect && (string.IsNullOrEmpty(s.BaseUrl) || s.BaseUrl.Contains("/v1")))
                 s.BaseUrl = PluginSettings.DefaultAnthropicBaseUrl;
-            if (c == AiChoice.Gateway && was != LlmProvider.Bifrost && s.BaseUrl == PluginSettings.DefaultAnthropicBaseUrl)
-                s.BaseUrl = "";
         }
     }
 }

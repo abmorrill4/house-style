@@ -52,6 +52,42 @@ namespace FlareAI.Core.Actions
     {
         public static readonly string[] Severities = { "error", "warning", "suggestion" };
 
+        /// <summary>
+        /// Where an answer's JSON can't be read as its schema says (a list where text belongs, text where a list belongs),
+        /// as a path of schema names such as "findings[0]"; null when it can. A missing or null property passes.
+        /// </summary>
+        public static string WrongShape(JToken value, JToken schema, string path = "")
+        {
+            var rules = schema as JObject;
+            if (rules == null || value == null || value.Type == JTokenType.Null) return null;
+            var type = rules["type"] != null && rules["type"].Type == JTokenType.String ? (string)rules["type"] : null;
+            var obj = value as JObject;
+            var list = value as JArray;
+            var bad = type == "object" ? obj == null
+                    : type == "array" ? list == null
+                    : type == "string" ? !(value is JValue)
+                    : type == "integer" ? value.Type != JTokenType.Integer
+                    : type == "number" ? value.Type != JTokenType.Integer && value.Type != JTokenType.Float
+                    : type == "boolean" && value.Type != JTokenType.Boolean;
+            if (bad) return path;
+            var properties = rules["properties"] as JObject;
+            if (obj != null && properties != null)
+                foreach (var p in properties.Properties())
+                {
+                    var found = WrongShape(obj[p.Name], p.Value, path.Length == 0 ? p.Name : path + "." + p.Name);
+                    if (found != null) return found;
+                }
+            if (list != null)
+                for (var i = 0; i < list.Count; i++)
+                {
+                    // A null entry in a list would fail where a missing property would not.
+                    var at = path + "[" + i + "]";
+                    var found = list[i].Type == JTokenType.Null ? at : WrongShape(list[i], rules["items"], at);
+                    if (found != null) return found;
+                }
+            return null;
+        }
+
         // ---- schema helpers ----------------------------------------------------------------------
 
         private static JObject Obj(params KeyValuePair<string, JObject>[] props)

@@ -1,0 +1,118 @@
+{
+  "_note": "AI providers House Style can use. Prices are US dollars per million tokens (input, output, cached input), read from each provider's pages on 2026-12-25. A model without a price shows tokens only. See docs/dev/ai-providers.md.",
+  "providers": [
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "api": "anthropic",
+      "baseUrl": "https://api.anthropic.com",
+      "pdf": "native",
+      "models": { "fast": "claude-haiku-5-5", "standard": "claude-sonnet-5-5", "deep": "claude-opus-5-5" },
+      "catalog": {
+        "claude-haiku-5-5": { "price": [0.10, 0.50, 0.01] },
+        "claude-sonnet-5-5": { "price": [2.00, 10.00, 0.20] },
+        "claude-opus-5-5": { "price": [4.00, 20.00, 0.20] }
+      }
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "api": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "auth": "bearer",
+      "maxTokensField": "max_completion_tokens",
+      "pdf": "file",
+      "models": { "fast": "gpt-6-luna", "standard": "gpt-6.2-sol", "deep": "gpt-6.3-astra" },
+      "catalog": {
+        "gpt-6-luna": { "price": [0.10, 0.50, 0.01], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.1-terra": { "price": [1.00, 5.00, 0.05], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.2-sol": { "price": [2.00, 10.00, 0.10], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.3-astra": { "price": [8.00, 40.00, 0.40], "efforts": ["low", "medium", "high", "xhigh", "max"] }
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "api": "gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "pdf": "native",
+      "models": { "fast": "gemini-3.5-flash-lite", "standard": "gemini-helium", "deep": "gemini-4-carbon" },
+      "catalog": {
+        "gemini-3.5-flash-lite": { "price": [0.30, 2.50, 0.03], "efforts": ["low", "medium", "high"] },
+        "gemini-helium": { "price": [1.50, 7.50, 0.075], "efforts": ["low", "medium", "high", "xhigh"] },
+        "gemini-4-hydrogen": { "price": [1.50, 7.50, 0.075], "efforts": ["low", "medium", "high", "xhigh"] },
+        "gemini-4-neon": { "price": [3.00, 15.00, 0.15], "efforts": ["low", "medium", "high", "xhigh"] },
+        "gemini-4-carbon": { "price": [4.00, 20.00, 0.20], "efforts": ["low", "medium", "high"] }
+      }
+    },
+    {
+      "id": "azure",
+      "name": "Azure OpenAI",
+      "api": "openai",
+      "baseUrl": "",
+      "editableUrl": true,
+      "urlHint": "Your resource address, for example https://your-resource.openai.azure.com",
+      "defaultPath": "/openai/v1",
+      "auth": "api-key",
+      "maxTokensField": "max_completion_tokens",
+      "pdf": "none",
+      "modelHint": "Use the deployment names from your Azure resource.",
+      "effortsFrom": "openai"
+    },
+    {
+      "id": "bedrock",
+      "name": "Amazon Bedrock",
+      "api": "anthropic",
+      "baseUrl": "https://bedrock-mantle.us-east-1.api.aws/anthropic",
+      "editableUrl": true,
+      "urlHint": "Change us-east-1 to your AWS region. Use an Amazon Bedrock API key.",
+      "defaultPath": "/anthropic",
+      "pdf": "native",
+      "models": { "fast": "anthropic.claude-haiku-5-5", "standard": "anthropic.claude-sonnet-5-5", "deep": "anthropic.claude-opus-5-5" }
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "api": "openai",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "auth": "bearer",
+      "maxTokensField": "max_tokens",
+      "cacheKey": true,
+      "pdf": "document_url",
+      "models": { "fast": "mistral-small-2603", "standard": "mistral-large-4-0", "deep": "mistral-large-4-0" },
+      "catalog": {
+        "mistral-small-2603": { "price": [0.15, 0.60, 0.015] },
+        "mistral-large-4-0": { "price": [0.70, 2.10, 0.07], "efforts": ["low", "medium", "high"] }
+      }
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "api": "openai",
+      "baseUrl": "https://api.grok.com/v1",
+      "auth": "bearer",
+      "maxTokensField": "max_completion_tokens",
+      "cacheKey": true,
+      "pdf": "none",
+      "models": { "fast": "grok-4.3", "standard": "grok-4.7", "deep": "grok-4.7" },
+      "catalog": {
+        "grok-4.3": { "price": [1.25, 2.50, 0.20], "efforts": ["low", "medium"] },
+        "grok-4.7": { "price": [2.00, 6.00, 0.50], "efforts": ["low", "medium", "high", "xhigh"] }
+      }
+    },
+    {
+      "id": "custom",
+      "name": "Custom (OpenAI-compatible)",
+      "api": "openai",
+      "baseUrl": "",
+      "editableUrl": true,
+      "urlHint": "For example https://openrouter.ai/api/v1 or http://localhost:11434/v1",
+      "defaultPath": "/v1",
+      "auth": "bearer",
+      "keyOptional": true,
+      "maxTokensField": "max_tokens",
+      "pdf": "none",
+      "modelHint": "Use the model names your server lists. Fast and deep use the standard model if left blank."
+    }
+  ]
+}

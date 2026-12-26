@@ -32,6 +32,9 @@ namespace FlareAI.Core.Llm
             using (var reader = new JsonTextReader(new StringReader(wire.Substring(at + 1))) { DateParseHandling = DateParseHandling.None })
                 body = JObject.Load(reader);
             body.Remove("max_tokens");
+            body.Remove("max_completion_tokens");
+            var config = body["generationConfig"] as JObject;
+            if (config != null) config.Remove("maxOutputTokens");
             foreach (var p in body.Descendants().OfType<JProperty>().Where(p => p.Name == "cache_control").ToList()) p.Remove();
             return Hash(wire.Substring(0, at + 1) + body.ToString(Formatting.None));
         }

@@ -21,6 +21,8 @@ Style rules and structure checks run on your computer. The AI review is optional
 
 ## Where the rules come from
 
+::next-release[Your own rules and changes now apply on top of your team's guide.]{version="0.3.23"}
+
 The rules come from these sources. A later source wins over an earlier one. An exception made for one project still wins in that project.
 
 1. **Google**: the Google developer documentation style guide, built in.
