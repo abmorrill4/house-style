@@ -16,7 +16,6 @@ Now is being built, Next is planned to start after that, and Later is being cons
 
 ### Fixes
 - Ask AI says how much of the topic it reads. ([#543](https://github.com/abmorrill4/house-style/issues/543)) <!-- issue: 543 -->
-- Change applies to the correct issue when a paragraph has two identical issues. ([#535](https://github.com/abmorrill4/house-style/issues/535)) <!-- issue: 535 -->
 - The House Style Issues pane stays open after Reset Layout. ([#506](https://github.com/abmorrill4/house-style/issues/506)) <!-- issue: 506 -->
 - Go To selects the correct image for a missing alt text issue. ([#456](https://github.com/abmorrill4/house-style/issues/456)) <!-- issue: 456 -->
 
