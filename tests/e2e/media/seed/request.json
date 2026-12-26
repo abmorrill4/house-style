@@ -1,0 +1,9 @@
+{
+  "Id": "r-20260316-140000-a1b2c3",
+  "Writer": "sam.rivera@example.com",
+  "Created": "2026-03-16T14:00:00Z",
+  "Kind": "add-rule",
+  "Reason": "Our help speaks to the reader directly.",
+  "Candidate": { "Title": "Use you instead of the user", "Avoid": "the user", "Use": "you", "Example": "The user selects Save.", "Good": "Select Save.", "Why": "Our help speaks to the reader directly." },
+  "Evidence": ["If the user deletes the payee, it can't be restored."]
+}

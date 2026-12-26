@@ -1,0 +1,357 @@
+// The parts of the docs screenshot and video tooling that need no VM: reading and checking the shot list and clip
+// scripts, cropping and optimizing captures, captions, and the manifest that says which shots and clips are stale.
+//   node tests/e2e/media/media.mjs validate
+//   node tests/e2e/media/media.mjs plan shots [--only a,b]          (JSON the VM runner gets)
+//   node tests/e2e/media/media.mjs plan clip --name <clip>
+//   node tests/e2e/media/media.mjs finish-shots <capture folder>
+//   node tests/e2e/media/media.mjs finish-clip <capture folder> --name <clip> --out <folder>
+//   node tests/e2e/media/media.mjs stale
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const MEDIA = path.dirname(fileURLToPath(import.meta.url));
+export const REPO = path.resolve(MEDIA, '..', '..', '..');
+export const MANIFEST = 'docs-site/src/data/media.json';
+const SHOT_DIR = 'docs-site/src/assets/screenshots/';
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+const sha = (data) => createHash('sha256').update(data).digest('hex').slice(0, 16);
+
+export function loadMedia(dir = MEDIA) {
+  const list = readJson(path.join(dir, 'shots.json'));
+  const setups = readJson(path.join(dir, 'setups.json'));
+  const clipDir = path.join(dir, 'clips');
+  const clips = fs.readdirSync(clipDir).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => ({ name: f.slice(0, -5), ...readJson(path.join(clipDir, f)) }));
+  return { ...list, setups, clips };
+}
+
+// ---- the plugin's source
+
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'bin' && e.name !== 'obj') walk(p, out); }
+    else if (e.name.endsWith('.cs')) out.push(p);
+  }
+  return out;
+}
+
+/** The string literals of C# source, comments left out: what a writer can read on screen is among them. */
+export function uiStrings(source) {
+  const found = [];
+  const token = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\\n])+'|@"((?:""|[^"])*)"|"((?:\\.|[^"\\\n])*)"/g;
+  for (const m of source.matchAll(token)) {
+    if (m[1] !== undefined) found.push(m[1].replaceAll('""', '"'));
+    else if (m[2] !== undefined) found.push(m[2].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\(.)/g, '$1'));
+  }
+  return found;
+}
+
+function pluginText(repo) {
+  const files = ['src/FlareAI.Flare', 'src/FlareAI.Core'].flatMap((d) => walk(path.join(repo, d)));
+  return files.flatMap((f) => uiStrings(fs.readFileSync(f, 'utf8'))).map((s) => `"${s.replaceAll('&', '')}"`).join('\n');
+}
+
+// ---- checking the lists
+
+const STEPS = ['open', 'click', 'hover', 'type', 'keys', 'select', 'command', 'hook', 'waitPane', 'waitDialog', 'waitBox', 'close', 'pause', 'sizeDialog'];
+const TARGETS = ['tab', 'ribbon', 'ribbonArrow', 'pane', 'dialog', 'menu', 'uia'];
+const PANE_KINDS = ['button', 'row', 'box', 'menuItem', 'group'];
+const CROPS = ['window', 'dialog', 'pane', 'ribbon', 'ribbonStrip', 'menus', 'editor'];
+
+// The labels a step or a crop names that must exist in the plugin's source.
+function labelsOf(step) {
+  const out = [];
+  const on = step.on || {};
+  if (on.ribbon) out.push(on.ribbon);
+  if (on.ribbonArrow) out.push(on.ribbonArrow);
+  if (on.pane?.kind === 'button') out.push(on.pane.text);
+  if (on.dialog) out.push(on.dialog.title, on.dialog.name);
+  if (step.do === 'waitDialog' || step.do === 'sizeDialog') out.push(step.title);
+  if (step.do === 'waitBox') out.push(step.title, step.box);
+  if (step.do === 'command') out.push(`"${step.id}"`);
+  return out.filter(Boolean);
+}
+
+function checkSteps(where, steps, problems, text) {
+  for (const [i, step] of (steps || []).entries()) {
+    const at = `${where} step ${i + 1}`;
+    if (!STEPS.includes(step.do)) { problems.push(`${at}: unknown step "${step.do}"`); continue; }
+    if (step.do === 'click' || step.do === 'hover') {
+      const keys = Object.keys(step.on || {});
+      if (keys.length !== 1 || !TARGETS.includes(keys[0])) problems.push(`${at}: "on" names one of ${TARGETS.join(', ')}`);
+      else if (step.on.pane && !PANE_KINDS.includes(step.on.pane.kind)) problems.push(`${at}: pane kind is one of ${PANE_KINDS.join(', ')}`);
+    }
+    for (const label of labelsOf(step)) if (!text.includes(label)) problems.push(`${at}: "${label}" isn't in the plugin's source`);
+  }
+}
+
+/** Everything wrong with the shot list, setups and clip scripts; empty when they're good. */
+export function validate(media, repo = REPO) {
+  const problems = [];
+  const text = pluginText(repo);
+  const names = new Set();
+  const assets = new Set();
+  const size = media.screen;
+  if (!Array.isArray(size) || size.length !== 2) problems.push('shots.json: screen is [width, height]');
+  const depends = (where, item) => {
+    if (!item.depends?.length) problems.push(`${where}: needs "depends", the source files it shows`);
+    for (const f of item.depends || []) if (!fs.existsSync(path.join(repo, f))) problems.push(`${where}: no file ${f}`);
+  };
+  const setup = (where, item) => { if (!media.setups[item.setup]) problems.push(`${where}: unknown setup "${item.setup}"`); };
+  for (const shot of media.shots) {
+    const where = `shot ${shot.name}`;
+    if (!/^[a-z0-9-]+$/.test(shot.name || '')) problems.push(`${where}: names are lower-case letters, digits and dashes`);
+    if (names.has(shot.name)) problems.push(`${where}: listed twice`);
+    if (assets.has(shot.asset)) problems.push(`${where}: another shot writes ${shot.asset}`);
+    if (!shot.asset?.startsWith(SHOT_DIR) || !shot.asset.endsWith('.png')) problems.push(`${where}: asset is a .png under ${SHOT_DIR}`);
+    if (shot.continues) {
+      const before = media.shots[media.shots.indexOf(shot) - 1];
+      if (before?.name !== shot.continues) problems.push(`${where}: "continues" names the shot just before it`);
+    } else setup(where, shot);
+    names.add(shot.name);
+    assets.add(shot.asset);
+    depends(where, shot);
+    checkSteps(where, shot.steps, problems, text);
+    const crop = Object.keys(shot.crop || {});
+    if (!crop.length || !crop.every((k) => CROPS.includes(k))) problems.push(`${where}: crop takes ${CROPS.join(', ')}`);
+    for (const label of [shot.crop?.dialog, ...(shot.crop?.ribbon || [])]) if (label && !text.includes(label)) problems.push(`${where}: "${label}" isn't in the plugin's source`);
+  }
+  for (const clip of media.clips) {
+    const where = `clip ${clip.name}`;
+    setup(where, clip);
+    depends(where, clip);
+    if (!clip.title || !clip.summary) problems.push(`${where}: needs a title and a summary`);
+    checkSteps(where, [...(clip.prepare || []), ...(clip.steps || [])], problems, text);
+    if (!clip.steps?.some((s) => s.caption)) problems.push(`${where}: has no captions`);
+    for (const s of clip.steps || []) {
+      if (s.caption && /[;:]|->|→/.test(s.caption)) problems.push(`${where}: caption "${s.caption}" has a colon, semicolon or arrow`);
+      // A key box is on these windows, so they're never on camera.
+      const shows = JSON.stringify(s);
+      if (/"(id|ribbon)":"(settings|Settings)"|"title":"(Settings|Setup)"/.test(shows)) problems.push(`${where}: Settings and Setup are never recorded (they have a key box)`);
+    }
+  }
+  return problems;
+}
+
+/** The shots to take, in list order. A shot that continues another brings it along. */
+export function selectShots(media, only) {
+  if (!only?.length) return media.shots;
+  const unknown = only.filter((n) => !media.shots.some((s) => s.name === n));
+  if (unknown.length) throw new Error(`no such shot: ${unknown.join(', ')}`);
+  const wanted = new Set(only);
+  for (let i = media.shots.length - 1; i >= 0; i--) if (wanted.has(media.shots[i].name) && media.shots[i].continues) wanted.add(media.shots[i].continues);
+  return media.shots.filter((s) => wanted.has(s.name));
+}
+
+export function findClip(media, name) {
+  const clip = media.clips.find((c) => c.name === name);
+  if (!clip) throw new Error(`no such clip: ${name}. Clips: ${media.clips.map((c) => c.name).join(', ')}`);
+  return clip;
+}
+
+/** What the runner in the VM gets: the items with their setups written out. */
+export function plan(media, items) {
+  return {
+    screen: media.screen,
+    items: items.map((i) => ({ ...i, setup: i.continues ? null : { name: i.setup, ...media.setups[i.setup] } })),
+  };
+}
+
+// ---- cropping
+
+/** The smallest rectangle holding all of them, grown by the margin and kept on the screen. Rectangles are [x, y, width, height]. */
+export function cropRect(rects, margin, [screenW, screenH]) {
+  if (!rects?.length) throw new Error('nothing to crop to');
+  if (rects.some(([, , w, h]) => !(w > 0 && h > 0))) throw new Error(`an element has no size: ${JSON.stringify(rects)}`);
+  const left = Math.max(0, Math.min(...rects.map((r) => r[0])) - margin);
+  const top = Math.max(0, Math.min(...rects.map((r) => r[1])) - margin);
+  const right = Math.min(screenW, Math.max(...rects.map((r) => r[0] + r[2])) + margin);
+  const bottom = Math.min(screenH, Math.max(...rects.map((r) => r[1] + r[3])) + margin);
+  if (right <= left || bottom <= top) throw new Error(`the crop is off the screen: ${JSON.stringify(rects)}`);
+  return [left, top, right - left, bottom - top];
+}
+
+const ffmpeg = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+
+// ---- manifest and staleness
+
+// Line endings differ between a Windows checkout and CI's, so hashes are of the text with LF.
+const fileText = (repo, f) => fs.readFileSync(path.join(repo, f), 'utf8').replace(/\r\n/g, '\n');
+
+export function fingerprint(item, repo = REPO, media = null) {
+  const files = {};
+  const strings = {};
+  for (const f of [...item.depends].sort()) {
+    if (!fs.existsSync(path.join(repo, f))) continue;
+    const text = fileText(repo, f);
+    files[f] = sha(text);
+    if (f.endsWith('.cs')) strings[f] = sha(uiStrings(text).join('\n'));
+  }
+  const { depends, ...definition } = item;
+  const setup = item.setup && media ? media.setups[item.setup] : null;
+  return { definition: sha(JSON.stringify([definition, setup])), files, strings };
+}
+
+/** Why one item needs taking again, most telling reason first; empty when it's current. */
+export function staleReasons(recorded, now, item) {
+  if (!recorded) return ['never taken'];
+  const reasons = [];
+  if (recorded.definition !== now.definition) reasons.push('its script changed');
+  const changed = new Set();
+  for (const f of item.depends) {
+    if (!now.files[f]) { reasons.push(`${f} is gone`); changed.add(f); }
+    else if (recorded.strings?.[f] !== now.strings[f]) { reasons.push(`the text on screen changed in ${f}`); changed.add(f); }
+    else if (recorded.files?.[f] !== now.files[f] && !changed.has(f)) reasons.push(`${f} changed`);
+  }
+  return reasons;
+}
+
+export function readManifest(repo = REPO) {
+  const file = path.join(repo, MANIFEST);
+  return fs.existsSync(file) ? readJson(file) : { shots: {}, clips: {} };
+}
+
+function writeManifest(manifest, repo = REPO) {
+  const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+  fs.mkdirSync(path.dirname(path.join(repo, MANIFEST)), { recursive: true });
+  fs.writeFileSync(path.join(repo, MANIFEST), JSON.stringify({ shots: sorted(manifest.shots), clips: sorted(manifest.clips) }, null, 2) + '\n');
+}
+
+export function staleReport(media, manifest, repo = REPO) {
+  const out = [];
+  for (const [kind, items, recorded] of [['shot', media.shots, manifest.shots], ['clip', media.clips, manifest.clips]]) {
+    for (const item of items) {
+      const reasons = staleReasons(recorded?.[item.name], fingerprint(item, repo, media), item);
+      if (reasons.length) out.push({ kind, name: item.name, reasons });
+    }
+  }
+  return out;
+}
+
+const commit = (repo) => execFileSync('git', ['-C', repo, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---- finishing a capture
+
+/** Crops, optimizes (lossless PNG) and files each capture, and records it in the manifest. */
+export function finishShots(media, captureDir, repo = REPO) {
+  const manifest = readManifest(repo);
+  const done = [];
+  for (const shot of media.shots) {
+    const raw = path.join(captureDir, `${shot.name}.png`);
+    const meta = path.join(captureDir, `${shot.name}.json`);
+    if (!fs.existsSync(raw) || !fs.existsSync(meta)) continue;
+    const { rects, screen } = readJson(meta);
+    const [x, y, w, h] = cropRect(rects, shot.margin ?? media.margin, screen);
+    const out = path.join(repo, shot.asset);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    ffmpeg(['-i', raw, '-vf', `crop=${w}:${h}:${x}:${y}`, '-frames:v', '1', '-pix_fmt', 'rgb24', '-compression_level', '9', '-pred', 'mixed', '-update', '1', out]);
+    manifest.shots[shot.name] = { asset: shot.asset, commit: commit(repo), date: today(), size: [w, h], ...fingerprint(shot, repo, media) };
+    done.push(shot.name);
+  }
+  writeManifest(manifest, repo);
+  return done;
+}
+
+const stamp = (seconds) => {
+  const ms = Math.round(seconds * 1000);
+  const p = (n, w = 2) => String(n).padStart(w, '0');
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}.${p(ms % 1000, 3)}`;
+};
+
+/** Cues from the runner's log: each caption shows from its step until the next one, the last until the end. */
+export function cues(events) {
+  const captions = events.filter((e) => e.type === 'caption');
+  const end = Math.max(...events.map((e) => e.t));
+  return captions.map((c, i) => ({ start: c.t, end: i + 1 < captions.length ? captions[i + 1].t : end, text: c.text })).filter((c) => c.end > c.start);
+}
+
+export function vtt(list) {
+  return 'WEBVTT\n\n' + list.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
+}
+
+export const duration = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+
+/** An upload folder for the YouTube publisher (video.mp4, meta.json, captions.vtt, thumbnail.png), the site's poster and its videos.json entry. */
+export function finishClip(media, name, captureDir, outDir, repo = REPO) {
+  const clip = findClip(media, name);
+  const events = fs.readFileSync(path.join(captureDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^﻿/, '')));
+  const list = cues(events);
+  if (!list.length) throw new Error('the take has no captions');
+  const dir = path.join(outDir, `house-style-${clip.name}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const video = path.join(dir, 'video.mp4');
+  ffmpeg(['-i', path.join(captureDir, 'take.mkv'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', video]);
+  const length = Math.max(...events.map((e) => e.t));
+  const at = String(events.find((e) => e.type === 'poster')?.t ?? Math.min(1, length / 2));
+  ffmpeg(['-ss', at, '-i', video, '-frames:v', '1', '-update', '1', path.join(dir, 'thumbnail.png')]);
+  ffmpeg(['-ss', at, '-i', video, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '85', path.join(dir, `${clip.name}.webp`)]);
+  fs.writeFileSync(path.join(dir, 'captions.vtt'), vtt(list));
+  const version = fileText(repo, 'src/FlareAI.Flare/whats-new.md').match(/\b\d+\.\d+\.\d+\b/)?.[0] ?? '';
+  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({
+    title: `${clip.title} | House Style`, categoryId: '28', language: 'en', license: 'youtube', captionName: 'English', containsSyntheticMedia: false,
+    description: `${clip.summary}\n\nDocs: ${clip.docs}\nRecorded with House Style ${version} and Flare 2026.`,
+  }, null, 1) + '\n');
+  fs.writeFileSync(path.join(dir, 'videos-entry.json'), JSON.stringify({
+    slug: clip.name, youtubeId: '', title: clip.title, duration: duration(length), summary: clip.summary, version, flare: '2026',
+    poster: `${clip.name}.webp`, transcript: list.map((c) => c.text),
+  }, null, 2) + '\n');
+  const manifest = readManifest(repo);
+  manifest.clips[clip.name] = { commit: commit(repo), date: today(), seconds: Math.round(length), ...fingerprint(clip, repo, media) };
+  writeManifest(manifest, repo);
+  return dir;
+}
+
+// ---- command line
+
+function main(argv) {
+  const [verb, ...rest] = argv;
+  const flag = (name) => { const i = rest.indexOf(name); return i < 0 ? null : rest[i + 1]; };
+  const media = loadMedia();
+  switch (verb) {
+    case 'validate': {
+      const problems = validate(media);
+      problems.forEach((p) => console.error(p));
+      console.log(`${media.shots.length} shots, ${media.clips.length} clips, ${problems.length} problems`);
+      return problems.length ? 1 : 0;
+    }
+    case 'plan': {
+      const problems = validate(media);
+      if (problems.length) { problems.forEach((p) => console.error(p)); return 1; }
+      const items = rest[0] === 'clip' ? [findClip(media, flag('--name'))] : selectShots(media, flag('--only')?.split(',').filter(Boolean));
+      // ASCII only, so no console code page between here and the VM can change a label.
+      console.log(JSON.stringify(plan(media, items)).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`));
+      return 0;
+    }
+    case 'finish-shots': {
+      const done = finishShots(media, rest[0]);
+      console.log(`wrote ${done.length} screenshots: ${done.join(', ')}`);
+      return done.length ? 0 : 1;
+    }
+    case 'finish-clip':
+      console.log(finishClip(media, flag('--name'), rest[0], flag('--out')));
+      return 0;
+    case 'stale': {
+      const stale = staleReport(media, readManifest());
+      for (const s of stale) {
+        const line = `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`;
+        console.log(process.env.GITHUB_ACTIONS ? `::warning title=Stale ${s.kind}::${line}` : line);
+      }
+      console.log(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking.`);
+      return 0;
+    }
+    default:
+      console.error('verbs: validate, plan, finish-shots, finish-clip, stale');
+      return 201;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { process.exitCode = main(process.argv.slice(2)); }
+  catch (e) { console.error(e.message); process.exitCode = 1; }
+}

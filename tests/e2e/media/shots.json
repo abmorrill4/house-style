@@ -1,0 +1,247 @@
+{
+  "screen": [1366, 768],
+  "margin": 8,
+  "shots": [
+    {
+      "name": "ribbon", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/ribbon.png",
+      "steps": [ { "do": "click", "on": { "tab": "House Style" } } ],
+      "crop": { "ribbonStrip": true },
+      "depends": ["src/FlareAI.Flare/Commands.cs"]
+    },
+    {
+      "name": "lint-topic-menu", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/lint-topic-menu.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "click", "on": { "tab": "House Style" } },
+        { "do": "click", "on": { "ribbonArrow": "Lint Topic" } }
+      ],
+      "crop": { "ribbon": ["Lint Topic"], "menus": ["Rules Only", "Rules and AI Review", "Review Again with AI"] },
+      "depends": ["src/FlareAI.Flare/Commands.cs"]
+    },
+    {
+      "name": "setup-ai", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/setup-ai.png",
+      "steps": [
+        { "do": "command", "id": "settings" },
+        { "do": "waitDialog", "title": "Settings" },
+        { "do": "click", "on": { "dialog": { "title": "Settings", "name": "Run setup again" } } },
+        { "do": "waitDialog", "title": "Setup" },
+        { "do": "click", "on": { "dialog": { "title": "Setup", "name": "Next" } } }
+      ],
+      "crop": { "dialog": "Setup" },
+      "depends": ["src/FlareAI.Flare/UI/SetupForm.cs", "src/FlareAI.Core/Settings/AiChoice.cs"]
+    },
+    {
+      "name": "rules", "setup": "writer", "asset": "docs-site/src/assets/screenshots/rules.png",
+      "steps": [
+        { "do": "click", "on": { "ribbon": "Rules" } },
+        { "do": "waitDialog", "title": "Rules" },
+        { "do": "sizeDialog", "title": "Rules", "width": 1100, "height": 640 },
+        { "do": "pause", "seconds": 3 }
+      ],
+      "crop": { "dialog": "Rules" },
+      "depends": ["src/FlareAI.Flare/UI/StyleRulesForm.cs"]
+    },
+    {
+      "name": "add-rule", "setup": "writer", "asset": "docs-site/src/assets/screenshots/add-rule.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\billpay\\faq.htm" },
+        { "do": "click", "on": { "ribbon": "Add Rule" } },
+        { "do": "waitDialog", "title": "Add Rule" },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Words or phrases to avoid" } } },
+        { "do": "type", "text": "the user" },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Use instead" } } },
+        { "do": "type", "text": "you" },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Reason" } } },
+        { "do": "type", "text": "Speak to the reader directly." },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Bad example" } } },
+        { "do": "type", "text": "The user selects Save." },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Good example" } } },
+        { "do": "type", "text": "Select Save." },
+        { "do": "waitBox", "title": "Add Rule", "box": "Preview", "like": "*bad example is flagged*" }
+      ],
+      "crop": { "dialog": "Add Rule" },
+      "depends": ["src/FlareAI.Flare/UI/AddRuleForm.cs", "src/FlareAI.Flare/UI/AddRuleFlow.cs"]
+    },
+    {
+      "name": "lint-topic", "setup": "writer-ai", "asset": "docs-site/src/assets/screenshots/lint-topic.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "click", "on": { "ribbon": "Lint Topic" } },
+        { "do": "waitPane" },
+        { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 } }
+      ],
+      "crop": { "window": true }, "margin": 0,
+      "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/PaneRows.cs"]
+    },
+    {
+      "name": "use-variable-before", "setup": "writer", "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "click", "on": { "ribbon": "Lint Topic" } },
+        { "do": "waitPane" },
+        { "do": "click", "on": { "pane": { "kind": "row", "text": "Use variable" } } }
+      ],
+      "crop": { "window": true }, "margin": 0,
+      "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs"]
+    },
+    {
+      "name": "use-variable-after", "continues": "use-variable-before", "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
+      "steps": [
+        { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } } },
+        { "do": "pause", "seconds": 3 }
+      ],
+      "crop": { "window": true }, "margin": 0,
+      "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/FlareDocumentAdapter.cs"]
+    },
+    {
+      "name": "lint-project-by-rule", "setup": "writer", "asset": "docs-site/src/assets/screenshots/lint-project-by-rule.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\billpay\\faq.htm" },
+        { "do": "click", "on": { "ribbon": "Lint Project" } },
+        { "do": "waitPane" },
+        { "do": "click", "on": { "pane": { "kind": "button", "text": "By rule" } } },
+        { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 } }
+      ],
+      "crop": { "pane": true },
+      "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/PaneRows.cs"]
+    },
+    {
+      "name": "margin-markers", "setup": "writer", "asset": "docs-site/src/assets/screenshots/margin-markers.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\billpay\\faq.htm" },
+        { "do": "click", "on": { "ribbon": "Lint Topic" } },
+        { "do": "waitPane" },
+        { "do": "pause", "seconds": 3 }
+      ],
+      "crop": { "editor": true },
+      "depends": ["src/FlareAI.Flare/EditorIntegration.cs"]
+    },
+    {
+      "name": "context-menu-rewrite", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/context-menu-rewrite.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\billpay\\change-a-payee.htm" },
+        { "do": "select", "text": "You can change a payee" },
+        { "do": "keys", "keys": "+{F10}" },
+        { "do": "pause", "seconds": 1 },
+        { "do": "hover", "on": { "menu": "House Style: Rewrite" } },
+        { "do": "pause", "seconds": 1 }
+      ],
+      "crop": { "menus": ["House Style: Lint Topic", "House Style: Rewrite", "House Style: Ask AI", "House Style: Add Rule from Selection", "Rewrite Selection", "Simplify", "Shorten"] },
+      "depends": ["src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/Commands.cs"]
+    },
+    {
+      "name": "ask-ai", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/ask-ai.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "select", "text": "You can review an alert" },
+        { "do": "click", "on": { "ribbon": "Ask AI" } },
+        { "do": "waitDialog", "title": "Ask AI" },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Have a conversation" } } }
+      ],
+      "crop": { "dialog": "Ask AI" },
+      "depends": ["src/FlareAI.Flare/UI/AskForm.cs"]
+    },
+    {
+      "name": "ask-ai-conversation", "setup": "writer-ai", "asset": "docs-site/src/assets/screenshots/ask-ai-conversation.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "select", "text": "You can review an alert" },
+        { "do": "click", "on": { "ribbon": "Ask AI" } },
+        { "do": "waitDialog", "title": "Ask AI" },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Have a conversation" } } },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Instruction" } } },
+        { "do": "type", "text": "Make this sentence shorter." },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Run" } } },
+        { "do": "waitBox", "title": "Ask AI", "box": "Conversation", "like": "*Reply 1*" }
+      ],
+      "crop": { "dialog": "Ask AI" },
+      "depends": ["src/FlareAI.Flare/UI/ConversationForm.cs"]
+    },
+    {
+      "name": "ask-ai-result", "setup": "writer-ai", "asset": "docs-site/src/assets/screenshots/ask-ai-result.png",
+      "steps": [
+        { "do": "open", "topic": "Content\\billpay\\change-a-payee.htm" },
+        { "do": "select", "text": "You can change a payee" },
+        { "do": "click", "on": { "ribbon": "Ask AI" } },
+        { "do": "waitDialog", "title": "Ask AI" },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Make a change" } } },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Instruction" } } },
+        { "do": "type", "text": "Make it shorter." },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Run" } } },
+        { "do": "waitBox", "title": "Ask AI", "box": "Show the markup", "like": "*" },
+        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Show the markup" } } }
+      ],
+      "crop": { "dialog": "Ask AI" },
+      "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/DiffView.cs"]
+    },
+    {
+      "name": "rule-decisions", "setup": "owner", "asset": "docs-site/src/assets/screenshots/rule-decisions.png",
+      "steps": [
+        { "do": "click", "on": { "ribbon": "Rule Decisions" } },
+        { "do": "waitDialog", "title": "Rule Decisions" },
+        { "do": "sizeDialog", "title": "Rule Decisions", "width": 1000, "height": 600 },
+        { "do": "pause", "seconds": 3 },
+        { "do": "hook", "verb": "dialogSelect", "extra": { "title": "Rule Decisions", "index": 0 } }
+      ],
+      "crop": { "dialog": "Rule Decisions" },
+      "depends": ["src/FlareAI.Flare/UI/TuneGuideForm.cs"]
+    },
+    {
+      "name": "send-diagnostics", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/send-diagnostics.png",
+      "steps": [
+        { "do": "command", "id": "settings" },
+        { "do": "waitDialog", "title": "Settings" },
+        { "do": "hook", "verb": "dialogTab", "arg": "Advanced", "extra": { "title": "Settings" } },
+        { "do": "click", "on": { "dialog": { "title": "Settings", "name": "Send Diagnostics" } } },
+        { "do": "waitDialog", "title": "Send Diagnostics" }
+      ],
+      "crop": { "dialog": "Send Diagnostics" },
+      "depends": ["src/FlareAI.Flare/UI/SendDiagnosticsForm.cs"]
+    },
+    {
+      "name": "settings-ai", "setup": "settings", "asset": "docs-site/src/assets/screenshots/settings-ai.png",
+      "steps": [
+        { "do": "command", "id": "settings" },
+        { "do": "waitDialog", "title": "Settings" }
+      ],
+      "crop": { "dialog": "Settings" },
+      "depends": ["src/FlareAI.Flare/UI/SettingsForm.cs", "src/FlareAI.Core/Settings/AiChoice.cs"]
+    },
+    {
+      "name": "settings-style-guide", "continues": "settings-ai", "asset": "docs-site/src/assets/screenshots/settings-style-guide.png",
+      "steps": [
+        { "do": "hook", "verb": "dialogTab", "arg": "Style guide", "extra": { "title": "Settings" } },
+        { "do": "pause", "seconds": 3 }
+      ],
+      "crop": { "dialog": "Settings" },
+      "depends": ["src/FlareAI.Flare/UI/SettingsForm.cs"]
+    },
+    {
+      "name": "import-rules-notes", "setup": "writer-ai", "asset": "docs-site/src/assets/screenshots/import-rules-notes.png",
+      "steps": [
+        { "do": "command", "id": "build" },
+        { "do": "waitDialog", "title": "Import Rules" },
+        { "do": "click", "on": { "dialog": { "title": "Import Rules", "name": "Add notes or an old guide" } } },
+        { "do": "waitDialog", "title": "Notes for the style guide" },
+        { "do": "type", "text": "We say sign in, not log in. Speak to the reader as you." },
+        { "do": "click", "on": { "uia": { "window": "Notes for the style guide", "name": "Add Files…" } } },
+        { "do": "pause", "seconds": 2 },
+        { "do": "type", "text": "C:\\Docs\\Old style guide.pdf" },
+        { "do": "keys", "keys": "{ENTER}" },
+        { "do": "pause", "seconds": 2 }
+      ],
+      "crop": { "dialog": "Notes for the style guide" },
+      "depends": ["src/FlareAI.Flare/UI/BuildGuideForm.cs"]
+    },
+    {
+      "name": "import-rules-results", "continues": "import-rules-notes", "asset": "docs-site/src/assets/screenshots/import-rules-results.png",
+      "steps": [
+        { "do": "click", "on": { "uia": { "window": "Notes for the style guide", "name": "Extract rules" } } },
+        { "do": "waitDialog", "title": "Import Rules", "rows": true },
+        { "do": "hook", "verb": "dialogSelect", "extra": { "title": "Import Rules", "index": 0 } }
+      ],
+      "crop": { "dialog": "Import Rules" },
+      "depends": ["src/FlareAI.Flare/UI/BuildGuideForm.cs"]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+// node --test tests/e2e/media/media.test.mjs. No VM. The capture tests need ffmpeg and are skipped without it.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { REPO, cropRect, cues, duration, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
+
+const media = loadMedia();
+const has = (tool, args) => { try { execFileSync(tool, args, { stdio: 'ignore' }); return true; } catch { return false; } };
+const noFfmpeg = has('ffmpeg', ['-version']) ? false : 'ffmpeg is not installed';
+
+test('the shot list and clip scripts are good', () => assert.deepEqual(validate(media), []));
+
+test('validate catches a wrong label, a missing file and a key box on camera', () => {
+  const bad = structuredClone(media);
+  bad.shots = [{ name: 'x', setup: 'nope', asset: 'x.png', steps: [{ do: 'click', on: { ribbon: 'Lint Topics Now' } }], crop: { window: true }, depends: ['src/Gone.cs'] }];
+  bad.clips = [{ ...findClip(bad, 'add-rule'), steps: [{ do: 'command', id: 'settings', caption: 'Open this: now' }] }];
+  const all = validate(bad).join('\n');
+  for (const expected of ['unknown setup', 'asset is a .png', 'no file src/Gone.cs', 'Lint Topics Now', 'never recorded', 'colon']) assert.match(all, new RegExp(expected));
+});
+
+test('a selected shot brings the one it continues, in list order', () => {
+  assert.deepEqual(selectShots(media, ['use-variable-after', 'ribbon']).map((s) => s.name), ['ribbon', 'use-variable-before', 'use-variable-after']);
+  assert.throws(() => selectShots(media, ['nope']), /no such shot/);
+});
+
+test('the plan writes the setups out', () => {
+  const p = plan(media, selectShots(media, ['settings-style-guide']));
+  assert.equal(p.items[0].setup.name, 'settings');
+  assert.equal(p.items[1].setup, null);
+});
+
+test('crop takes the union, adds the margin and stays on the screen', () => {
+  assert.deepEqual(cropRect([[100, 100, 50, 20], [200, 90, 10, 100]], 8, [1366, 768]), [92, 82, 126, 116]);
+  assert.deepEqual(cropRect([[0, 0, 1366, 768]], 8, [1366, 768]), [0, 0, 1366, 768]);
+  assert.throws(() => cropRect([], 8, [1366, 768]));
+  assert.throws(() => cropRect([[10, 10, 0, 5]], 8, [1366, 768]), /no size/);
+  assert.throws(() => cropRect([[2000, 10, 50, 5]], 8, [1366, 768]), /off the screen/);
+});
+
+test('UI strings are the literals, not the comments', () => {
+  assert.deepEqual(uiStrings('// "no"\n/* "no" */ var c = \'"\'; X("Add\\u2026", @"a ""b""");'), ['Add…', 'a "b"']);
+});
+
+test('captions run from their step to the next', () => {
+  const list = cues([{ t: 1, type: 'caption', text: 'A' }, { t: 3.5, type: 'poster' }, { t: 4.25, type: 'caption', text: 'B' }, { t: 3661.5, type: 'end' }]);
+  assert.equal(vtt(list), 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:04.250\nA\n\n2\n00:00:04.250 --> 01:01:01.500\nB\n');
+  assert.equal(duration(65.4), '1:05');
+});
+
+// A small repo of its own, so files can be changed.
+function scratch() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs-media-'));
+  const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
+  put('src/A.cs', 'class A { string T = "Lint Topic"; }\n');
+  put('src/FlareAI.Flare/whats-new.md', '## 1.2.3\n');
+  execFileSync('git', ['init', '-q', dir]);
+  execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'x']);
+  return { dir, put };
+}
+
+test('stale says why', () => {
+  const { dir, put } = scratch();
+  const item = { name: 'a', depends: ['src/A.cs'] };
+  const taken = fingerprint(item, dir);
+  assert.deepEqual(staleReasons(undefined, taken, item), ['never taken']);
+  put('src/A.cs', 'class A { string T = "Lint Topic"; }\r\n');
+  assert.deepEqual(staleReasons(taken, fingerprint(item, dir), item), [], 'line endings are not a change');
+  put('src/A.cs', '// note\nclass A { string T = "Lint Topic"; }\n');
+  assert.deepEqual(staleReasons(taken, fingerprint(item, dir), item), ['src/A.cs changed']);
+  put('src/A.cs', 'class A { string T = "Check Topic"; }\n');
+  assert.deepEqual(staleReasons(taken, fingerprint(item, dir), item), ['the text on screen changed in src/A.cs']);
+  assert.deepEqual(staleReasons(taken, fingerprint({ ...item, margin: 2 }, dir), item)[0], 'its script changed');
+  fs.rmSync(path.join(dir, 'src/A.cs'));
+  assert.deepEqual(staleReasons(taken, fingerprint(item, dir), item), ['src/A.cs is gone']);
+});
+
+test('a capture is cropped, filed and recorded, and then not stale', { skip: noFfmpeg }, () => {
+  const { dir } = scratch();
+  const capture = path.join(dir, 'capture');
+  fs.mkdirSync(capture);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=1366x768', '-frames:v', '1', path.join(capture, 'one.png')]);
+  fs.writeFileSync(path.join(capture, 'one.json'), '﻿' + JSON.stringify({ rects: [[100, 100, 200, 50]], screen: [1366, 768] }));
+  const item = { name: 'one', asset: 'docs-site/src/assets/screenshots/one.png', setup: 's', depends: ['src/A.cs'] };
+  const small = { margin: 8, shots: [item], clips: [], setups: { s: {} } };
+  assert.deepEqual(finishShots(small, capture, dir), ['one']);
+  const png = fs.readFileSync(path.join(dir, item.asset));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [216, 66]);
+  assert.deepEqual(readManifest(dir).shots.one.size, [216, 66]);
+  assert.deepEqual(staleReport(small, readManifest(dir), dir), []);
+});
+
+test('a take becomes an upload folder, a site entry and captions', { skip: noFfmpeg }, () => {
+  const { dir } = scratch();
+  const capture = path.join(dir, 'capture');
+  fs.mkdirSync(capture);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=1366x768:rate=30', '-t', '3', '-c:v', 'libx264', '-preset', 'ultrafast', path.join(capture, 'take.mkv')]);
+  fs.writeFileSync(path.join(capture, 'events.jsonl'), [{ t: 0.5, type: 'caption', text: 'Select Lint Topic.' }, { t: 1, type: 'poster' }, { t: 3, type: 'end' }].map((e) => JSON.stringify(e)).join('\n'));
+  const clip = { name: 'c', title: 'T', summary: 'S.', docs: 'https://example.com', setup: 's', depends: ['src/A.cs'] };
+  const out = finishClip({ shots: [], clips: [clip], setups: { s: {} } }, 'c', capture, dir, dir);
+  for (const f of ['video.mp4', 'meta.json', 'captions.vtt', 'thumbnail.png', 'c.webp', 'videos-entry.json']) assert.ok(fs.statSync(path.join(out, f)).size > 0, f);
+  const entry = JSON.parse(fs.readFileSync(path.join(out, 'videos-entry.json'), 'utf8'));
+  assert.deepEqual([entry.duration, entry.youtubeId, entry.version, entry.transcript], ['0:03', '', '1.2.3', ['Select Lint Topic.']]);
+  assert.ok(readManifest(dir).clips.c.seconds === 3);
+});
+
+test('the seed PDF and request are there', () => {
+  assert.match(fs.readFileSync(path.join(REPO, 'tests/e2e/media/seed/Old style guide.pdf'), 'latin1'), /^%PDF-/);
+  const request = JSON.parse(fs.readFileSync(path.join(REPO, 'tests/e2e/media/seed/request.json'), 'utf8'));
+  assert.match(request.Id, /^r-\d{8}-\d{6}-[0-9a-f]{6}$/);
+});

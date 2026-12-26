@@ -1,0 +1,27 @@
+{
+  "setup": "writer-ai",
+  "title": "Lint a topic with the AI review",
+  "summary": "Add the AI review to Lint Topic, then check its suggestions.",
+  "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-topic/",
+  "replaces": "lint-topic-4",
+  "prepare": [
+    { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+    { "do": "click", "on": { "tab": "House Style" } }
+  ],
+  "steps": [
+    { "do": "click", "on": { "ribbonArrow": "Lint Topic" }, "caption": "Select the arrow on Lint Topic, then Rules and AI Review.", "poster": true },
+    { "do": "click", "on": { "menu": "Rules and AI Review" } },
+    { "do": "pause", "seconds": 1, "caption": "Rule issues appear at once. The AI reviews your topic section by section." },
+    { "do": "waitPane" },
+    { "do": "pause", "seconds": 2 },
+    { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 }, "caption": "AI issues say AI where the rule's source goes." },
+    { "do": "pause", "seconds": 4 },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } }, "caption": "When an issue needs a rewrite, check it before you change it." },
+    { "do": "waitDialog", "title": "Rewrite Paragraph" },
+    { "do": "waitBox", "title": "Rewrite Paragraph", "box": "Change", "like": "*" },
+    { "do": "pause", "seconds": 4 },
+    { "do": "click", "on": { "dialog": { "title": "Rewrite Paragraph", "name": "Change" } } },
+    { "do": "pause", "seconds": 2 }
+  ],
+  "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/ResultForm.cs"]
+}

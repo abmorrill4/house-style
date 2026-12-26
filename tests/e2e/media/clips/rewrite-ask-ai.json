@@ -1,0 +1,29 @@
+{
+  "setup": "writer-ai",
+  "title": "Rewrite text and ask the AI",
+  "summary": "Shorten a sentence with Rewrite, then ask the AI about your text.",
+  "docs": "https://gethousestyle.com/docs/ai-assists/rewrite-text/",
+  "prepare": [
+    { "do": "open", "topic": "Content\\billpay\\change-a-payee.htm" },
+    { "do": "click", "on": { "tab": "House Style" } }
+  ],
+  "steps": [
+    { "do": "select", "text": "You can change a payee", "caption": "Select the text you want to rewrite.", "poster": true },
+    { "do": "click", "on": { "ribbonArrow": "Rewrite" }, "caption": "Select the arrow on Rewrite, then Shorten." },
+    { "do": "click", "on": { "menu": "Shorten" } },
+    { "do": "waitBox", "title": "Shorten", "box": "Change", "like": "*" },
+    { "do": "pause", "seconds": 4, "caption": "Read the suggested change. Removed words are struck through." },
+    { "do": "click", "on": { "dialog": { "title": "Shorten", "name": "Change" } }, "caption": "Select Change to make it as a tracked change." },
+    { "do": "pause", "seconds": 2 },
+    { "do": "select", "text": "change a payee" },
+    { "do": "click", "on": { "ribbon": "Ask AI" }, "caption": "Select Ask AI to ask a question about your text." },
+    { "do": "waitDialog", "title": "Ask AI" },
+    { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Ask a question" } } },
+    { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Instruction" } } },
+    { "do": "type", "text": "Who is this sentence for?" },
+    { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Run" } } },
+    { "do": "waitBox", "title": "Answer", "box": "Close", "like": "*" },
+    { "do": "pause", "seconds": 5, "caption": "The answer doesn't change your topic." }
+  ],
+  "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/AskForm.cs", "src/FlareAI.Flare/Commands.cs"]
+}

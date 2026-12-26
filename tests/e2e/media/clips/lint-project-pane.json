@@ -1,0 +1,18 @@
+{
+  "setup": "writer",
+  "title": "Lint a project and work through the issues",
+  "summary": "Lint every topic and snippet, then work one rule at a time in the House Style Issues pane.",
+  "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-project/",
+  "prepare": [ { "do": "open", "topic": "Content\\billpay\\faq.htm" }, { "do": "click", "on": { "tab": "House Style" } } ],
+  "steps": [
+    { "do": "click", "on": { "ribbon": "Lint Project" }, "caption": "Select Lint Project to lint every topic and snippet.", "poster": true },
+    { "do": "waitPane" },
+    { "do": "pause", "seconds": 2, "caption": "The top of the pane counts the issues and the files they're in." },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "By rule" } }, "caption": "By rule groups the issues under the rule that found them." },
+    { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 }, "caption": "Select a rule to see why it applies." },
+    { "do": "pause", "seconds": 2 },
+    { "do": "click", "on": { "pane": { "kind": "button", "text": "By file" } }, "caption": "By file lists the same issues under each file." },
+    { "do": "pause", "seconds": 2 }
+  ],
+  "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/UI/PaneRows.cs"]
+}
