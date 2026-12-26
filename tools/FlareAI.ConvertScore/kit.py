@@ -107,6 +107,17 @@ def gold(g):
         rules.append({'kind': kind, 'id': gid, 'statement': statement, 'flags': flags, 'oks': oks, 'fix': fix.strip()})
     return rules
 
+def must_not(rules):
+    """The generic sentences for one guide: those that don't hold its own wrong text, as written."""
+    wrong = {f[0][f[1]:f[1] + f[2]].strip() for r in rules for f in r['flags']}
+    def held(w, line):
+        # A banned word is banned with a sentence's capital too. A name with more capitals counts only as written.
+        ordinary = w[1:] == w[1:].lower()
+        return re.search(r'(?<!\w)%s(?!\w)' % re.escape(w), line, re.I if ordinary else 0)
+    wrong = [w for w in wrong if re.search(r'\w', w)]
+    lines = [x.strip() for x in read(P('gold', 'must-not.txt')).splitlines()]
+    return [x for x in lines if x and not x.startswith('#') and not any(held(w, x) for w in wrong)]
+
 def table(reply):
     """The reply's rows by line number, split as the importer splits them."""
     rows, width = {}, None
@@ -211,6 +222,13 @@ def meaning(g, rules, rows, verdict):
         if m and 0 < int(m.group(1)) <= len(cases): res[cases[int(m.group(1)) - 1][0]['id']] = m.group(2).lower() == 'yes'
     return res
 
+def right_use(use, fix, sentence, start):
+    """The suggestion is the gold's replacement, capitals and all. A word that starts a sentence may take a capital."""
+    use = use.strip()
+    if use == fix: return True
+    before = sentence[:start].rstrip()
+    return (not before or before[-1] in '.!?') and use == fix[:1].upper() + fix[1:]
+
 def classify(rule, rows, verdict, carried, kept, doubted, notes, hits, idx):
     """usable, misfire or lost, with the cause when it isn't usable."""
     flag_i, ok_i, _ = idx
@@ -239,7 +257,9 @@ def classify(rule, rows, verdict, carried, kept, doubted, notes, hits, idx):
         _, start, length = rule['flags'][k]
         spans.append([h for h in hits.get(i, []) if h['start'] < start + length and start < h['start'] + h['len']])
     caught = all(spans)
-    wrong = bool(rule['fix']) and any(h['use'] and h['use'].strip().lower() != rule['fix'].lower() and rule['fix'].lower() not in h['use'].lower() for s in spans for h in s)
+    # Each wrong text that is flagged needs the gold's replacement among its suggestions.
+    wrong = bool(rule['fix']) and any(s and any(h['use'] for h in s) and not any(h['use'] and right_use(h['use'], rule['fix'], rule['flags'][k][0], rule['flags'][k][1]) for h in s)
+                                      for k, s in enumerate(spans))
     if caught and not wrong:
         return ('misfire', 'flags text that is correct') if misfire else ('usable', None)
     if not mine: return 'lost', 'model left it out' if not caught else 'left out, and the old replacement stays'
@@ -263,9 +283,11 @@ def score(a):
             fi = list(range(len(sentences), len(sentences) + len(r['flags']))); sentences += [f[0] for f in r['flags']]
             oi = list(range(len(sentences), len(sentences) + len(r['oks']))); sentences += r['oks']
             idx.append((fi, oi))
+        extra = must_not(rules)
+        generic = list(range(len(sentences), len(sentences) + len(extra))); sentences += extra
         key = '%s|%s|%d' % (m, g, n)
         jobs.append({'id': key, 'guide': g, 'reply': reply, 'sentences': sentences})
-        info[key] = (rules, idx, reply, sentences)
+        info[key] = (rules, idx, reply, sentences, generic)
     subprocess.run(['dotnet', 'build', HERE, '-nologo', '-v', 'q', '-c', 'Debug'], check=True, stdout=subprocess.DEVNULL)
     os.makedirs(P('out'), exist_ok=True)
     tmp = P('out', 'jobs.%s.json' % a.set); out = P('out', 'scored.%s.json' % a.set)
@@ -275,7 +297,7 @@ def score(a):
     with cf.ThreadPoolExecutor(6) as ex:
         verdicts = dict(zip(info, ex.map(lambda k: judge(k.split('|')[1], info[k][0], info[k][2]), info)))
     results = {}
-    for k, (rules, idx, reply, sentences) in info.items():
+    for k, (rules, idx, reply, sentences, generic) in info.items():
         s = scored[k]; rows = table(reply); verdict = verdicts[k]
         # A row is the kind the importer made it, which isn't always the kind the model typed.
         for r in s['rules']:
@@ -284,7 +306,7 @@ def score(a):
         doubted = {int(r['where'].split()[1]) for r in s['rules'] if r['where'].startswith('Line ') and r.get('doubt')}
         hits = {}
         for h in s['hits']: hits.setdefault(h['s'], []).append(h)
-        ok_all = {i for _, oi in idx for i in oi}
+        ok_all = {i for _, oi in idx for i in oi} | set(generic)
         misrules = {h['rule'] for i in ok_all for h in hits.get(i, []) if h['imported']}
         notes = s['notes']
         fix = [x for x in notes if re.match(r'(Line|Row) \d+', x) and not re.search(r"already flag|already has|already in the list|right in some|so it's a", x)]
@@ -293,7 +315,8 @@ def score(a):
         for h in s['baseline']: base.setdefault(h['s'], []).append(h)
         covered = sum(1 for r, (fi, _) in zip(rules, idx) if fi and all(any(h['start'] < r['flags'][j][1] + r['flags'][j][2] and r['flags'][j][1] < h['start'] + h['len'] for h in base.get(i, [])) for j, i in enumerate(fi)))
         carried = meaning(k.split('|')[1], rules, rows, verdict)
-        results[k] = {'gold': len(rules), 'covered_before': covered, 'misfires': len(misrules), 'to_fix': len(fix) + len(doubted), 'doubted': len(doubted),
+        results[k] = {'gold': len(rules), 'covered_before': covered, 'misfires': len(misrules), 'generic_flagged': sum(1 for i in generic if any(h['imported'] for h in hits.get(i, []))),
+                      'to_fix': len(fix) + len(doubted), 'doubted': len(doubted),
                       'invented': sum(1 for n in kept if n in verdict and not verdict[n][0]),
                       'unjudged': len(set(rows) - set(verdict)), 'truncated': meta['finish'] != 'stop', 'readable': s['read'], 'addError': s.get('addError'),
                       'rules': {r['id']: classify(r, rows, verdict, carried, kept, doubted, notes, hits, (fi, oi, blame(r, fi, oi, sentences, hits, misrules)))
@@ -311,10 +334,10 @@ def report(results, a):
             total = sum(v['gold'] for v in mine)
             usable = sum(1 for v in mine for st, _ in v['rules'].values() if st == 'usable')
             per.append((100.0 * usable / total, usable, total, sum(v['misfires'] for v in mine), sum(v['invented'] for v in mine),
-                        sum(v['to_fix'] for v in mine), sum(v['truncated'] for v in mine), sum(v['unjudged'] for v in mine), sum(v['covered_before'] for v in mine)))
+                        sum(v['to_fix'] for v in mine), sum(v['truncated'] for v in mine), sum(v['unjudged'] for v in mine), sum(v['covered_before'] for v in mine), sum(v['generic_flagged'] for v in mine)))
         col = lambda i: [p[i] for p in per]
-        print('%s %s: usable %% %s | usable %s of %d | sd %.1f | misfiring rules %s | invented %s | rows to fix %s | truncated %s | unjudged rows %s | gold rules covered before import %d'
-              % (m, a.set, spread(col(0)), spread(col(1)), per[0][2], statistics.pstdev(col(0)), spread(col(3)), spread(col(4)), spread(col(5)), col(6), col(7), per[0][8]))
+        print('%s %s: usable %% %s | usable %s of %d | sd %.1f | misfiring rules %s | invented %s | rows to fix %s | generic sentences flagged %s | truncated %s | unjudged rows %s | gold rules covered before import %d'
+              % (m, a.set, spread(col(0)), spread(col(1)), per[0][2], statistics.pstdev(col(0)), spread(col(3)), spread(col(4)), spread(col(5)), spread(col(9)), col(6), col(7), per[0][8]))
         errs = [k for k, v in results.items() if k.startswith(m + '|') and (v['addError'] or not v['readable'])]
         if errs: print('  errors: %s' % errs)
     if a.set == 'heldout': return   # totals only
