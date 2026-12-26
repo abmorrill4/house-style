@@ -86,7 +86,8 @@ namespace FlareAI.Core.Editing
             foreach (var e in Elements(blocks))
             {
                 var marked = e.Attributes.Cast<XmlAttribute>().Any(a => IsClass(a) || IsCondition(a));
-                if (!marked && !IsItem(e) && Kept(e).Count == 0) continue;
+                // Blocks are not listed: a paragraph with a class can still be split, which the request says in words.
+                if (Blocks.Contains(e.LocalName) || (!marked && !IsItem(e) && Kept(e).Count == 0)) continue;
                 var listed = false;
                 for (var p = e.ParentNode; p != null && !listed; p = p.ParentNode) listed = result.Contains(p);
                 if (!listed) result.Add(e);
@@ -392,8 +393,9 @@ namespace FlareAI.Core.Editing
                       "\". A condition decides which output shows the text, so this would change what readers see. Ask again, or make this change yourself."
                     : was != null ? "Dropped or altered: " + was.Attribute : "Introduced or copied: " + now.Attribute;
                 Refuse(r, MarkThing, moved, error);
-                r.Corrections.Add(was != null ? "The text marked " + was.Attribute + " was changed: '" + was.Text + "'. Return it exactly, with that mark."
-                                              : "Don't add or copy " + now.Attribute + ".");
+                r.Corrections.Add(was == null ? "Don't add or copy " + now.Attribute + "."
+                                  : was.Splittable ? "Keep " + was.Attribute + " on every piece of the text '" + was.Text + "', and keep its words and punctuation exactly as they are."
+                                  : "The text marked " + was.Attribute + " was changed: '" + was.Text + "'. Return it exactly, with that mark.");
             }
         }
 

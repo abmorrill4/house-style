@@ -34,6 +34,8 @@ namespace FlareAI.Core.Actions
         /// <summary>The model could only do part of the task by changing wording; the rest needs a structural edit.</summary>
         public bool NeedsRestructure { get; set; }
         public string RestructureNote { get; set; }
+        /// <summary>What to tell the writer when a restructure came back with nothing to change (null otherwise).</summary>
+        public string NoChange { get; set; }
         /// <summary>
         /// Why this proposal must not be applied as it stands (null = it may): a wording-only pass that leaves out a whole
         /// sentence while the AI says the task needs restructuring has deleted what it meant to move. Apply refuses it.
@@ -1576,16 +1578,21 @@ namespace FlareAI.Core.Actions
             var proposal = Propose(doc, blocks, view, user, "restructure");
             if (proposal.Validation.Corrections.Count > 0)
             {
-                // One more try, told what to put back. It counts only if it passes the same checks.
+                // One more try, told what to put back. It counts only if it passes the same checks and changes something.
                 Diagnostics.Log("restructure: protected content changed, asking once more");
                 var again = Propose(doc, blocks, view, user + "\n\nYour previous answer was refused. " +
                                     string.Join(" ", proposal.Validation.Corrections.ToArray()) + " Answer again.", "restructure");
-                if (again.Validation.IsValid) proposal = again;
+                if (again.Validation.IsValid && !Unchanged(again)) proposal = again;
             }
+            if (proposal.Validation.IsValid && Unchanged(proposal))
+                proposal.NoChange = "House Style couldn't restructure this text. Try describing the new paragraphs or list you want.";
             proposal.Notes = notes;
             proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
             return proposal;
         }
+
+        /// <summary>The suggestion has the original's structure and words, so there is nothing to apply.</summary>
+        private static bool Unchanged(RewriteProposal p) { return p.WordPlan != null && p.WordPlan.Count == 0; }
 
         private RewriteProposal Propose(IDocumentAdapter doc, IList<XmlNode> blocks, IList<XmlNode> view, string user, string task)
         {

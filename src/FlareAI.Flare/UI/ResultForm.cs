@@ -174,7 +174,8 @@ namespace FlareAI.Flare.UI
                 }
                 if (_proposal.WordPlan != null && _proposal.WordPlan.Count == 0)
                 {
-                    _status.Text = _proposal.NeedsRestructure ? "No wording changes. The AI says this needs a structural change" + (string.IsNullOrEmpty(_proposal.RestructureNote) ? "." : " (" + _proposal.RestructureNote.TrimEnd('.') + ").")
+                    _status.Text = _proposal.NoChange != null ? _proposal.NoChange
+                                 : _proposal.NeedsRestructure ? "No wording changes. The AI says this needs a structural change" + (string.IsNullOrEmpty(_proposal.RestructureNote) ? "." : " (" + _proposal.RestructureNote.TrimEnd('.') + ").")
                                  : !string.IsNullOrEmpty(_proposal.RestructureNote) ? "No wording changes. Note from the AI: " + _proposal.RestructureNote
                                  : "This text already follows the style guide.";
                     _apply.Enabled = false;
