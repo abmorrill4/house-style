@@ -169,11 +169,12 @@ jobs:
           fi
           node docs-site/scripts/check-label-changes.mjs
 
-      - name: Screenshots and clips to retake (warning only)
-        run: node tests/e2e/media/media.mjs stale
-
       - name: Features that aren't released yet (warning only)
         run: node docs-site/scripts/check-next-release.mjs
+
+      # Last, so that the other checks report even when this one fails.
+      - name: Screenshots and clips are current
+        run: node tests/e2e/media/media.mjs stale
 
   docs-copy:
     # The user guide pages, checked by House Style's own style engine. Any finding fails.

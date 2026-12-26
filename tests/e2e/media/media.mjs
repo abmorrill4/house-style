@@ -5,7 +5,8 @@
 //   node tests/e2e/media/media.mjs plan clip --name <clip>
 //   node tests/e2e/media/media.mjs finish-shots <capture folder>
 //   node tests/e2e/media/media.mjs finish-clip <capture folder> --name <clip> --out <folder>
-//   node tests/e2e/media/media.mjs stale
+//   node tests/e2e/media/media.mjs stale [--json] [--only a,b]   (exit 1 when something is stale, 0 with --json)
+//   node tests/e2e/media/media.mjs accept <name>...             (keep the current take of a shot or clip)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -244,6 +245,36 @@ export function staleReport(media, manifest, repo = REPO) {
   return out;
 }
 
+/** The stale shots and clips among the names given, or all of them. */
+export function selectStale(media, manifest, only, repo = REPO) {
+  const known = new Set([...media.shots, ...media.clips].map((i) => i.name));
+  const unknown = (only || []).filter((n) => !known.has(n));
+  if (unknown.length) throw new Error(`no such shot or clip: ${unknown.join(', ')}`);
+  return staleReport(media, manifest, repo).filter((s) => !only?.length || only.includes(s.name));
+}
+
+/** Records the current fingerprint of each named shot and clip, for a take that still matches the product. */
+export function accept(media, names, repo = REPO) {
+  if (!names.length) throw new Error('accept needs the names of the shots or clips');
+  const manifest = readManifest(repo);
+  const done = [];
+  for (const name of names) {
+    const found = [['shot', media.shots, manifest.shots], ['clip', media.clips, manifest.clips]]
+      .map(([kind, items, recorded]) => ({ kind, item: items.find((i) => i.name === name), recorded: recorded[name], records: recorded }))
+      .filter((f) => f.item);
+    if (!found.length) throw new Error(`no such shot or clip: ${name}`);
+    for (const { kind, item, recorded, records } of found) {
+      if (!recorded) throw new Error(`${kind} ${name} has never been taken, so there is nothing to keep`);
+      const now = fingerprint(item, repo, media);
+      if (!staleReasons(recorded, now, item).length) continue;
+      records[name] = { ...recorded, ...now };
+      done.push(`${kind} ${name}`);
+    }
+  }
+  writeManifest(manifest, repo);
+  return done;
+}
+
 const commit = (repo) => execFileSync('git', ['-C', repo, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -320,27 +351,30 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
 
 // ---- command line
 
-function report(media) {
-  const stale = staleReport(media, readManifest());
+function report(media, only) {
+  const stale = selectStale(media, readManifest(), only);
+  const ci = !!process.env.GITHUB_ACTIONS;
   for (const s of stale) {
     const line = `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`;
-    console.log(process.env.GITHUB_ACTIONS ? `::warning title=Stale ${s.kind}::${line}` : line);
+    console.log(ci ? `::error title=Stale ${s.kind}::${line}` : line);
   }
   console.log(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking.`);
-  return 0;
+  if (!stale.length) return 0;
+  const names = [...new Set(stale.map((s) => s.name))].join(' ');
+  const help = [
+    'On the PC with the test VM, run this and commit what it changes.',
+    '  powershell.exe -NoProfile -File tests\\e2e\\vm.ps1 docs-update',
+    "If you compared the current takes with the running product and nothing they show differs, run this instead and commit media.json.",
+    `  node tests/e2e/media/media.mjs accept ${names}`,
+  ];
+  console.log(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
+  return 1;
 }
 
 function main(argv) {
   const [verb, ...rest] = argv;
   const flag = (name) => { const i = rest.indexOf(name); return i < 0 ? null : rest[i + 1]; };
-  // stale runs in the site's deploy, so it only warns. A bad list fails the pull request through the tests (validate).
-  if (verb === 'stale') {
-    try { return report(loadMedia()); }
-    catch (e) {
-      console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Stale check::' : ''}Couldn't check what needs retaking. ${e.message.replaceAll('\n', ' ')}`);
-      return 0;
-    }
-  }
+  const only = () => flag('--only')?.split(',').filter(Boolean);
   const media = loadMedia();
   switch (verb) {
     case 'validate': {
@@ -352,9 +386,19 @@ function main(argv) {
     case 'plan': {
       const problems = validate(media);
       if (problems.length) { problems.forEach((p) => console.error(p)); return 1; }
-      const items = rest[0] === 'clip' ? [findClip(media, flag('--name'))] : selectShots(media, flag('--only')?.split(',').filter(Boolean));
+      const items = rest[0] === 'clip' ? [findClip(media, flag('--name'))] : selectShots(media, only());
       // ASCII only, so no console code page between here and the VM can change a label.
       console.log(JSON.stringify(plan(media, items)).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`));
+      return 0;
+    }
+    case 'stale': {
+      if (!rest.includes('--json')) return report(media, only());
+      console.log(JSON.stringify(selectStale(media, readManifest(), only())));
+      return 0;
+    }
+    case 'accept': {
+      const done = accept(media, rest);
+      console.log(done.length ? `kept the current take of ${done.join(', ')}` : 'already current, nothing to change');
       return 0;
     }
     case 'finish-shots': {
@@ -366,7 +410,7 @@ function main(argv) {
       console.log(finishClip(media, flag('--name'), rest[0], flag('--out')));
       return 0;
     default:
-      console.error('verbs: validate, plan, finish-shots, finish-clip, stale');
+      console.error('verbs: validate, plan, finish-shots, finish-clip, stale, accept');
       return 201;
   }
 }

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { REPO, cropRect, cues, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
+import { REPO, accept, cropRect, cues, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, selectStale, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
 
 const media = loadMedia();
 const has = (tool, args) => { try { execFileSync(tool, args, { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -83,6 +83,24 @@ test('stale says why', () => {
   assert.deepEqual(staleReasons(taken, fingerprint({ ...item, margin: 2 }, dir), item)[0], 'its script changed');
   fs.rmSync(path.join(dir, 'src/A.cs'));
   assert.deepEqual(staleReasons(taken, fingerprint(item, dir), item), ['src/A.cs is gone']);
+});
+
+test('accept keeps a take, and -Only takes real names', () => {
+  const { dir, put } = scratch();
+  const item = { name: 'a', depends: ['src/A.cs'] };
+  const small = { shots: [item], clips: [{ ...item, name: 'b' }], setups: {} };
+  const record = (i) => ({ date: '2000-01-02', ...fingerprint(i, dir, small) });
+  put('docs-site/src/data/media.json', JSON.stringify({ shots: { a: record(item) }, clips: { b: record(small.clips[0]) } }));
+  put('src/A.cs', 'class A { string T = "Check Topic"; }\n');
+  const stale = (only) => selectStale(small, readManifest(dir), only, dir).map((s) => s.name);
+  assert.deepEqual(stale(), ['a', 'b']);
+  assert.deepEqual(stale(['b']), ['b']);
+  assert.throws(() => stale(['nope']), /no such shot or clip/);
+  assert.deepEqual(accept(small, ['a'], dir), ['shot a']);
+  assert.deepEqual(stale(), ['b']);
+  assert.equal(readManifest(dir).shots.a.date, '2000-01-02', 'the record of the take is kept');
+  assert.throws(() => accept(small, ['nope'], dir), /no such shot or clip/);
+  assert.throws(() => accept({ ...small, shots: [{ ...item, name: 'c' }] }, ['c'], dir), /never been taken/);
 });
 
 test('a capture is cropped, filed and recorded, and then not stale', { skip: noFfmpeg }, () => {

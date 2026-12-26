@@ -15,6 +15,7 @@
   vm.ps1 health [-Install | -Uninstall]
   vm.ps1 docs-shots [-Only a,b] [-VM name] [-Record] [-DryRun]
   vm.ps1 docs-video -Name clip [-VM name] [-Record] [-DryRun]
+  vm.ps1 docs-update [-Only a,b] [-VM name] [-Record] [-DryRun] [-NoPublish]
 
   The VM is HSFACTORY. -VM HSFACTORY is accepted on every verb.
   test runs the tests in the order -Test names them. A test failure does not stop the run. A VM or install failure does.
@@ -32,7 +33,7 @@ param(
     [string]$Name, [string]$Type, [string]$Id, [string]$Text, [string]$Keys, [string]$At, [switch]$Window, [string]$InWindow, [int]$Depth = 8, [int]$Index = -1, [switch]$Mouse,
     [string[]]$Test, [switch]$All, [switch]$NoAi,
     [switch]$WhatIf, [switch]$Install, [switch]$Uninstall,
-    [string[]]$Only, [switch]$Record, [switch]$DryRun,
+    [string[]]$Only, [switch]$Record, [switch]$DryRun, [switch]$NoPublish,
     [string]$Relay   # internal: the folder an elevated run reads its arguments from and writes its output to
 )
 $ErrorActionPreference = "Stop"
@@ -58,7 +59,7 @@ $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = 
     Out = $Out; Json = [bool]$Json; Name = $Name; Type = $Type; Id = $Id; Text = $Text; Keys = $Keys; At = $At; Window = [bool]$Window; InWindow = $InWindow; Depth = $Depth
     Index = $Index; Mouse = [bool]$Mouse; Test = @($Test | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); All = [bool]$All
     NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
-    Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); Record = [bool]$Record; DryRun = [bool]$DryRun }
+    Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); Record = [bool]$Record; DryRun = [bool]$DryRun; NoPublish = [bool]$NoPublish }
 
 $problem = Test-VmArgs $cli
 if ($problem) { [Console]::Error.WriteLine("vm: $problem"); if ($Relay) { Set-Content (Join-Path $Relay "exit.txt") 201 }; exit 201 }

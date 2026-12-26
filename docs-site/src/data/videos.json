@@ -104,11 +104,11 @@
   },
   {
     "slug": "install-first-lint",
-    "youtubeId": "YD0yrWl84jc",
+    "youtubeId": "I5pBHmTX3oA",
     "title": "Install House Style and lint your first topic",
     "duration": "0:37",
     "summary": "Find the House Style tab after you install, lint a topic, and change your first issue.",
-    "version": "0.3.23",
+    "version": "0.3.24",
     "flare": "2026",
     "poster": "install-first-lint.webp",
     "transcript": [
@@ -122,11 +122,11 @@
   },
   {
     "slug": "rewrite-ask-ai",
-    "youtubeId": "8LUbdoJh_og",
+    "youtubeId": "O-lRrC3nGfY",
     "title": "Rewrite text and ask the AI",
     "duration": "0:41",
     "summary": "Shorten a sentence with Rewrite, then ask the AI about your text.",
-    "version": "0.3.23",
+    "version": "0.3.24",
     "flare": "2026",
     "poster": "rewrite-ask-ai.webp",
     "transcript": [

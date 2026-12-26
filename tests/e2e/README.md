@@ -87,7 +87,7 @@ A test can send the gateway key to another provider on the same gateway, such as
 `-Settings`: `@{ Provider = 2; ProviderId = "custom"; BaseUrl = "$env:HOUSESTYLE_TEST_BIFROST_URL/v1"; Model = "..." }`.
 This needs the gateway key (1 to 3 above). Never point it at a server the key wasn't made for.
 
-The docs' screenshots and clips are taken with `docs-shots` and `docs-video` ([media/README.md](media/README.md)).
+The docs' screenshots and clips are brought up to date with `docs-update` ([media/README.md](media/README.md)).
 
 ## Release
 

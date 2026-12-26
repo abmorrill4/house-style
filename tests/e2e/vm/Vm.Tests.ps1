@@ -6,7 +6,7 @@ $entry = Join-Path $here "..\vm.ps1"
 function New-Cli([hashtable]$Set) {
     $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
         Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false
-        Only = @(); Record = $false; DryRun = $false }
+        Only = @(); Record = $false; DryRun = $false; NoPublish = $false }
     foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
     $c
 }
@@ -98,7 +98,7 @@ Describe "Every verb without -VM" {
     InModuleScope Vm {
         $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
             open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health"
-            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia" }
+            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia"; "docs-update" = "Invoke-DocsUpdate" }
         foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
         It "has a case here for each verb" {
             (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
