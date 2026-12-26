@@ -28,10 +28,10 @@ Wait a while and try again. With your own key, check billing for that key. With 
 
 The message ends with the reason.
 
-- **Its name wasn't found.** Check the spelling of the **Base URL**.
-- **It didn't answer in time.** Check your network or VPN. You can raise **Timeout (s)** on the **Advanced** tab.
-- **The connection was refused.** Check the address and port, and your network or VPN.
-- **The secure (TLS) connection failed.** Ask your admin whether your computer trusts the gateway's certificate.
+- If the reason is **its name wasn't found**, check the spelling of the **Base URL**.
+- If the reason is **it didn't answer in time**, check your network or VPN. You can raise **Timeout (s)** on the **Advanced** tab.
+- If the reason is **the connection was refused**, check the address and port, and your network or VPN.
+- If the reason is **the secure (TLS) connection failed**, ask your admin whether your computer trusts the gateway's certificate.
 
 ## "Nothing answered at that gateway address"
 

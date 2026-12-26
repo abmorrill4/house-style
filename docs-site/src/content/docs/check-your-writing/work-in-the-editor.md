@@ -28,7 +28,7 @@ The **AI On** or **AI Off** button in the AI group of the **House Style** tab tu
 
 ![A topic with an amber bar and a light tint beside the paragraph that has an open issue.](../../../assets/screenshots/margin-markers.png)
 
-A paragraph with open issues gets a colored bar in the margin and a light tint: red for errors, amber for warnings, and blue for suggestions. The markers follow the issues pane: when you change or ignore an issue, they update. They appear only in the editor and are never saved into the topic.
+A paragraph with open issues gets a colored bar in the margin and a light tint: red for errors, amber for warnings, and blue for suggestions. The markers follow the issues pane, so they update when you change or ignore an issue. They appear only in the editor and are never saved into the topic.
 
 ## Linting as you type
 

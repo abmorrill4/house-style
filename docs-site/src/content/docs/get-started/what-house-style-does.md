@@ -7,7 +7,7 @@ sidebar:
 
 House Style adds a **House Style** tab to MadCap Flare Desktop. It lints your topics against a style guide and lists the issues it finds. You change or ignore each one.
 
-Every change is a Flare tracked change. Accept it, reject it, or undo it with Ctrl+Z, like an edit from a colleague.
+Flare marks each change as a tracked change, so you can accept it, reject it, or undo it with Ctrl+Z, like an edit from a colleague.
 
 ## Three kinds of checks
 
@@ -25,10 +25,10 @@ Style rules and structure checks run on your computer. The AI review is optional
 
 The rules come from these sources. A later source wins over an earlier one. An exception made for one project still wins in that project.
 
-1. **Google**: the Google developer documentation style guide, built in.
-2. **Starter rules**: rules that come with House Style, used when you don't have a team guide or can't reach it.
+1. **Google** is the Google developer documentation style guide, which is built in.
+2. **Starter rules** come with House Style and are used when you don't have a team guide or can't reach it.
 3. **Your team's style guide**, shown by its name.
-4. **This project**: the open project's variables, glossary and its own rules.
-5. **My style guide**: your own rules and changes.
+4. **This project** holds the open project's variables, glossary and own rules.
+5. **My style guide** holds your own rules and changes.
 
 To see every rule, select **House Style > Rules**. See [Browse and change style rules](/docs/check-your-writing/browse-and-change-rules/).
