@@ -69,6 +69,7 @@ namespace FlareAI.Integration.Tests.Safety
                 Assert.False(proposal.Validation.IsValid);
                 Assert.Equal(2, llm.Calls);
                 Assert.Equal("House Style didn't use this suggestion because it moved or copied a link, or changed its text.", proposal.Validation.Refusal);
+                Assert.Throws<ChangeNotMadeException>(() => fx.Runner.Apply(fx.Doc, proposal, "House Style: rewrite"));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
             }
         }

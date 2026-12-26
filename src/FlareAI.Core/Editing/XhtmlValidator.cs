@@ -252,11 +252,12 @@ namespace FlareAI.Core.Editing
         /// What an element holds, whitespace collapsed: its text and the items in it. With <paramref name="everyElement"/>
         /// (links), the other child elements too.
         /// </summary>
-        private static string Content(XmlElement e, bool everyElement)
+        private static string Content(XmlElement e, bool everyElement, bool keepNoBreak = false)
         {
             var sb = new StringBuilder();
             AppendContent(e, everyElement, sb);
-            return Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
+            return Regex.Replace(sb.ToString(), @"\s+",
+                m => keepNoBreak && m.Value.All(c => c == '\u00A0' || c == '\u2007' || c == '\u202F') ? "\u00A0" : " ").Trim();
         }
 
         private static void AppendContent(XmlElement parent, bool everyElement, StringBuilder sb)
@@ -339,6 +340,9 @@ namespace FlareAI.Core.Editing
         private sealed class Mark
         {
             public string Id, Attribute, Element, Content, Text;
+            /// <summary><see cref="Content"/>, position for position, with a space that does not break a line kept as one.</summary>
+            public string Breaks;
+            public XmlElement Node;
             public bool IsCondition, Used;
             public bool Splittable { get { return Element == "p" || Element == "li"; } }
             public bool Piece { get { return Splittable || Element == "ul" || Element == "ol"; } }
@@ -358,8 +362,9 @@ namespace FlareAI.Core.Editing
                         {
                             Id = (condition ? "c" : "s") + value, IsCondition = condition,
                             Attribute = (condition ? "MadCap:conditions" : "class") + "=\"" + value + "\"",
-                            Element = e.LocalName, Text = VisibleText(e),
-                            Content = IsItem(e) ? Key(e) + Content(e, false) : Content(e, false)
+                            Node = e, Element = e.LocalName, Text = VisibleText(e),
+                            Content = (IsItem(e) ? Key(e) : "") + Content(e, false),
+                            Breaks = (IsItem(e) ? Key(e) : "") + Content(e, false, true)
                         });
                 }
             return result;
@@ -381,7 +386,7 @@ namespace FlareAI.Core.Editing
                     if (now != null) was.Used = now.Used = true;
                 }
             foreach (var was in had.Where(m => !m.Used && m.Splittable))
-                MatchPieces(was, have.Where(m => !m.Used && m.Id == was.Id && m.Piece).ToList());
+                MatchPieces(was, Pieces(have, was.Id));
 
             foreach (var id in had.Concat(have).Where(m => !m.Used).Select(m => m.Id).Distinct().ToList())
             {
@@ -399,6 +404,25 @@ namespace FlareAI.Core.Editing
             }
         }
 
+        /// <summary>
+        /// The elements that can be pieces of a split: never one inside another, or around or inside one already paired, so no
+        /// text counts twice.
+        /// </summary>
+        private static List<Mark> Pieces(List<Mark> have, string id)
+        {
+            var same = have.Where(m => m.Id == id).ToList();
+            var free = same.Where(m => !m.Used && m.Piece).ToList();
+            return free.Where(m => !free.Any(o => IsInside(m.Node, o.Node)) &&
+                                   !same.Any(o => o.Used && (IsInside(m.Node, o.Node) || IsInside(o.Node, m.Node)))).ToList();
+        }
+
+        private static bool IsInside(XmlNode inner, XmlNode outer)
+        {
+            for (var p = inner.ParentNode; p != null; p = p.ParentNode)
+                if (p == outer) return true;
+            return false;
+        }
+
         private static void MatchPieces(Mark was, List<Mark> pieces)
         {
             var whole = was.Content;
@@ -407,9 +431,9 @@ namespace FlareAI.Core.Editing
                 int at = 0, next = start;
                 while (next < pieces.Count && at < whole.Length)
                 {
-                    if (whole[at] == ' ') at++;
-                    // A new piece starts between words, never inside one.
-                    else if (next > start && !char.IsPunctuation(whole[at - 1])) break;
+                    if (was.Breaks[at] == ' ') at++;
+                    // A new piece starts between words: at a space, or after a full stop that needs none (Chinese, Japanese).
+                    else if (next > start && "。！？".IndexOf(whole[at - 1]) < 0) break;
                     var piece = pieces[next].Content;
                     if (piece.Length == 0 || string.CompareOrdinal(whole, at, piece, 0, piece.Length) != 0 || at + piece.Length > whole.Length) break;
                     at += piece.Length;
