@@ -15,7 +15,7 @@ A shot that fails leaves `<name>-failed.png` in the run's `raw` folder, which th
 ## Make a clip
 Narration, upload and linking use `narrate/narrate.py` in the `house-style-video` repo. Run those commands from Git
 Bash in that repo's folder. `<clip.json>` is the full path of `tests/e2e/media/clips/<name>.json` here, and `<take>` is
-the folder step 1 prints.
+the take folder that step 1 prints on its last line. Put both paths in quotes.
 
 1. Record. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-video -Name lint-project-pane`
 2. Watch `<take>\house-style-<name>\video.mp4`. It has no sound.
