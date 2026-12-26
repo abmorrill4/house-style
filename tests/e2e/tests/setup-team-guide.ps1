@@ -20,7 +20,6 @@ function Start-Setup {
     Wait-Until { Dialog "Settings" } 30 "the Settings dialog" | Out-Null
     Send-E2E dialogClick "Run setup again" -Extra @{ title = "Settings" } -NoWait
     Wait-Until { Dialog "Setup" } 30 "the Setup dialog" | Out-Null
-    Send-E2E dialogClick "Next" -Extra @{ title = "Setup" } | Out-Null             # role
     Send-E2E dialogClick "Skip this step" -Extra @{ title = "Setup" } | Out-Null   # AI
 }
 

@@ -24,8 +24,7 @@
         { "do": "command", "id": "settings" },
         { "do": "waitDialog", "title": "Settings" },
         { "do": "click", "on": { "dialog": { "title": "Settings", "name": "Run setup again" } } },
-        { "do": "waitDialog", "title": "Setup" },
-        { "do": "click", "on": { "dialog": { "title": "Setup", "name": "Next" } } }
+        { "do": "waitDialog", "title": "Setup" }
       ],
       "crop": { "dialog": "Setup" },
       "depends": ["src/FlareAI.Flare/UI/SetupForm.cs", "src/FlareAI.Core/Settings/AiChoice.cs"]

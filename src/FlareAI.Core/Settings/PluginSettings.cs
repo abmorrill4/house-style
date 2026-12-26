@@ -97,12 +97,6 @@ namespace FlareAI.Core.Settings
         /// Settings UI: a "Keep House Style up to date" check box.
         /// </summary>
         public bool AutoUpdate { get; set; }
-        /// <summary>
-        /// Writer or style guide owner, from setup's first question or Settings; it decides the ribbon (read at Flare
-        /// start). Null in settings from before roles: see <see cref="Roles.Effective"/>.
-        /// </summary>
-        public UserRole? Role { get; set; }
-
         // ---- feedback (issue #124) ------------------------------------------------------------------------------
 
         /// <summary>The House Style feedback service that receives reports.</summary>

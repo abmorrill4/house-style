@@ -116,35 +116,37 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void TheRibbonFollowsTheRole()
+        public void TheRibbonFollowsWhoCanChangeTheGuide()
         {
-            var writer = FlareAI.Flare.Commands.Ribbon(FlareAI.Core.Settings.UserRole.Writer).Select(c => c.Label).ToArray();
+            var writer = FlareAI.Flare.Commands.Ribbon(false).Select(c => c.Label).ToArray();
             Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, writer);
             // The AI toggle is on the ribbon only: a Tool Strip menu item cannot change its label.
             var toggle = FlareAI.Flare.Commands.AiToggle;
             Assert.Equal("AI", toggle.Group);
             Assert.Equal(FlareAI.Core.Settings.AiSwitch.Tooltip, toggle.Tooltip);
-            Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Writer));
-            Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Owner));
+            Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Menu(false));
+            Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Menu(true));
             Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Toolbar);
             Assert.DoesNotContain(toggle, FlareAI.Flare.Commands.Context);
-            var owner = FlareAI.Flare.Commands.Ribbon(FlareAI.Core.Settings.UserRole.Owner);
+            var owner = FlareAI.Flare.Commands.Ribbon(true);
             Assert.Equal(writer.Length + 3, owner.Count);
             var guide = owner.Where(c => c.Group == FlareAI.Flare.Commands.GroupGuide).Select(c => c.Label).ToArray();
             Assert.Equal(new[] { "Rule Decisions", "Import Rules", "Test Rules", "Style Guide Settings" }, guide);
             Assert.Equal("Style Guide", FlareAI.Flare.Commands.GroupGuide);
             // Export for LLMs and Diagnostics live in Settings; What's New, the tour and Report a Problem under Help.
-            foreach (var role in new[] { FlareAI.Core.Settings.UserRole.Writer, FlareAI.Core.Settings.UserRole.Owner })
+            foreach (var canChange in new[] { false, true })
             {
-                Assert.DoesNotContain(FlareAI.Flare.Commands.ExportLlm, FlareAI.Flare.Commands.Ribbon(role));
-                Assert.DoesNotContain(FlareAI.Flare.Commands.Diagnostics, FlareAI.Flare.Commands.Ribbon(role));
+                Assert.DoesNotContain(FlareAI.Flare.Commands.ExportLlm, FlareAI.Flare.Commands.Ribbon(canChange));
+                Assert.DoesNotContain(FlareAI.Flare.Commands.Diagnostics, FlareAI.Flare.Commands.Ribbon(canChange));
             }
             Assert.Equal(new[] { FlareAI.Flare.Commands.WhatsNew, FlareAI.Flare.Commands.Tour, FlareAI.Flare.Commands.ReportProblem }, FlareAI.Flare.Commands.HelpMenu.ToArray());
-            // A writer on a team guide gets My Requests after Rules, with the approved tooltip; an owner doesn't need it.
-            var teamWriter = FlareAI.Flare.Commands.Ribbon(FlareAI.Core.Settings.UserRole.Writer, true).Select(c => c.Label).ToArray();
+            // Someone on a team guide who can't change it gets My Requests after Rules; someone who can doesn't need it.
+            var teamWriter = FlareAI.Flare.Commands.Ribbon(false, true).Select(c => c.Label).ToArray();
             Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "My Requests", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, teamWriter);
             Assert.Equal("See your rule change requests and the owners' answers.", FlareAI.Flare.Commands.MyRequests.Tooltip);
-            Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Ribbon(FlareAI.Core.Settings.UserRole.Owner, true));
+            var teamOwner = FlareAI.Flare.Commands.Ribbon(true, true);
+            Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, teamOwner);
+            Assert.Equal(owner.ToArray(), teamOwner.ToArray());   // the same ribbon as with the writer's own guide
             Assert.StartsWith("https://gethousestyle.com", FlareAI.Flare.Commands.UserGuideUrl);
         }
 
@@ -165,7 +167,7 @@ namespace FlareAI.Core.Tests
                 Assert.False(string.IsNullOrWhiteSpace(c.Group), c.Id + " has no group");
             }
             // Every menu, toolbar and right-click entry is a command from the table.
-            var ownerMenu = FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Owner);
+            var ownerMenu = FlareAI.Flare.Commands.Menu(true);
             foreach (var c in ownerMenu.Concat(FlareAI.Flare.Commands.Toolbar).Concat(FlareAI.Flare.Commands.Context))
                 Assert.True(c == null || all.Contains(c));
             // Every command is reachable from the owner's Tool Strip menu, except the two that moved into Settings and the
@@ -174,9 +176,16 @@ namespace FlareAI.Core.Tests
                 if (c != FlareAI.Flare.Commands.ExportLlm && c != FlareAI.Flare.Commands.Diagnostics && c != FlareAI.Flare.Commands.MyRequests
                     && c != FlareAI.Flare.Commands.AiToggle) Assert.Contains(c, ownerMenu);
             // My Requests is for writers on a team guide (an owner has Rule Decisions, which holds the requests).
-            Assert.Contains(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Writer, true));
-            Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Owner, true));
-            Assert.DoesNotContain(FlareAI.Flare.Commands.RuleDecisions, FlareAI.Flare.Commands.Menu(FlareAI.Core.Settings.UserRole.Writer));
+            Assert.Contains(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Menu(false, true));
+            Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Menu(true, true));
+            Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, FlareAI.Flare.Commands.Menu(false));
+            foreach (var teamGuide in new[] { false, true })
+                foreach (var tool in FlareAI.Flare.Commands.OwnerOnly)
+                {
+                    Assert.Contains(tool, FlareAI.Flare.Commands.Menu(true, teamGuide));
+                    Assert.DoesNotContain(tool, FlareAI.Flare.Commands.Menu(false, teamGuide));
+                    Assert.DoesNotContain(tool, FlareAI.Flare.Commands.Ribbon(false, teamGuide));
+                }
         }
 
         [Fact]
@@ -186,10 +195,10 @@ namespace FlareAI.Core.Tests
             Assert.Equal(new[] { folders }, FlareAI.Flare.Commands.SplitMenus[FlareAI.Flare.Commands.LintProject].ToArray());
             Assert.Equal("Lint Folders…", folders.Label);
             Assert.Equal("Lint the topics and snippets in the folders you pick.", folders.Tooltip);
-            foreach (var role in new[] { FlareAI.Core.Settings.UserRole.Writer, FlareAI.Core.Settings.UserRole.Owner })
+            foreach (var canChange in new[] { false, true })
             {
-                Assert.DoesNotContain(folders, FlareAI.Flare.Commands.Ribbon(role));
-                Assert.Contains(folders, FlareAI.Flare.Commands.Menu(role));
+                Assert.DoesNotContain(folders, FlareAI.Flare.Commands.Ribbon(canChange));
+                Assert.Contains(folders, FlareAI.Flare.Commands.Menu(canChange));
             }
         }
 
@@ -204,8 +213,8 @@ namespace FlareAI.Core.Tests
             foreach (var p in new[] { FlareAI.Flare.Commands.Simplify, FlareAI.Flare.Commands.Shorten })
             {
                 Assert.DoesNotContain(p, FlareAI.Flare.Commands.All);
-                foreach (var role in new[] { FlareAI.Core.Settings.UserRole.Writer, FlareAI.Core.Settings.UserRole.Owner })
-                    Assert.DoesNotContain(p, FlareAI.Flare.Commands.Ribbon(role));
+                foreach (var canChange in new[] { false, true })
+                    Assert.DoesNotContain(p, FlareAI.Flare.Commands.Ribbon(canChange));
             }
             Assert.Equal(new[] { FlareAI.Flare.Commands.LintTopic, FlareAI.Flare.Commands.Rewrite, FlareAI.Flare.Commands.Ask }, FlareAI.Flare.Commands.Context.ToArray());
         }

@@ -7,7 +7,7 @@ For testers. Each case says what to do and what you should see. Mark it pass or 
 ## Setup (once)
 
 1. Install House Style with HouseStyle-Setup.exe (user guide: *Install and update*).
-2. Select **House Style > Settings > Run setup again**, answer the four steps, and select **Test connection**.
+2. Select **House Style > Settings > Run setup again**, answer the three steps, and select **Test connection**.
 3. The test corpus is in the repository: `corpus/DigitalBanking` (a Flare project: 25 feature areas × 10 topics,
    snippets, variables, conditions, images, a TOC and an HTML5 target) and `corpus/ground-truth.json`, which lists
    every problem planted in it: file, the exact words, and which check should catch it.
@@ -24,14 +24,14 @@ header row, "click here", typed phone numbers and URLs). One shared snippet (`Le
 
 | # | Do | Expect |
 |---|---|---|
-| S1 | Rename `%APPDATA%\FlareAI\settings.json`, then start Flare. | The four-step setup opens by itself. Step 1 asks **How will you use House Style?** After **Finish**, the practice offer opens. Put the file back afterward. |
+| S1 | Rename `%APPDATA%\FlareAI\settings.json`, then start Flare. | The three-step setup opens by itself. Step 1 asks **How will you use AI?** After **Finish**, the practice offer opens. Put the file back afterward. |
 | S2 | In setup, choose the gateway and enter the Base URL as `http://<address>/` with a trailing slash. | It's saved as `https://<address>`, with no slash. |
 | S3 | Paste half of the key and select **Test connection**. | A plain message about the key, not a generic error. |
 | S4 | Open **Settings**. | Four tabs: AI, Style guide, Linting, Advanced. **Run setup again…** is at the bottom. |
 | S5 | **File > Options > Plugins**. | House Style shows its real version. |
-| S6 | Choose **To check my own writing**, restart Flare. | The tab has Lint Topic, Lint Project, Rules, Rewrite, Ask AI, Topic Metadata, Settings and Help. With a team guide set, **My Requests** too. |
-| S7 | Choose **To set up the style guide for my team**, restart Flare. | The **Style Guide** group (Rule Decisions, Import Rules, Test Rules) is added. |
-| S8 | Be listed in the team guide's `FlareAI/owners.txt` but choose **To check my own writing**, restart Flare. | The **Style Guide** group is still there. |
+| S6 | Use a team guide whose `FlareAI/owners.txt` lists someone else, restart Flare. | The tab has **My Requests**, and no Rule Decisions, Import Rules or Test Rules. |
+| S7 | Add yourself to the guide's `FlareAI/owners.txt`, restart Flare. | Rule Decisions, Import Rules and Test Rules are on the tab, and **My Requests** is gone. |
+| S8 | Use a team guide with no `FlareAI/owners.txt`, or no team guide, restart Flare. | Rule Decisions, Import Rules and Test Rules are on the tab. |
 
 ## T. Practice and getting started
 

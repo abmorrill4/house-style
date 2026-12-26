@@ -10,8 +10,7 @@ using FlareAI.Core.Settings;
 namespace FlareAI.Flare.UI
 {
     /// <summary>
-    /// First-run setup in four steps: how you use House Style (writer or style guide owner), how you use AI, whose rules,
-    /// done. Shown once when Flare first starts with House Style (or on the first command if that didn't happen), and from
+    /// First-run setup in three steps: how you use AI, whose rules, done. Shown once when Flare first starts with House Style (or on the first command if that didn't happen), and from
     /// Settings (Run Setup Again). Finishing or skipping saves the settings file, so it doesn't show again. What is valid
     /// and what gets saved is <see cref="SetupAnswers"/> (Core).
     /// </summary>
@@ -24,12 +23,6 @@ namespace FlareAI.Flare.UI
         private readonly Button _back, _next, _skipStep;
         private SetupStep _step;
         private bool _closed, _finished;
-
-        // Step 1: role
-        private readonly StackLayout _roleLayout;
-        private readonly RadioButton[] _roleChoices;
-        private readonly Label _guideHeading, _guideOwnerNote;
-        private readonly StackLayout.Block _ownerNoteBlock;
 
         // Step 1: AI
         private readonly StackLayout _aiLayout;
@@ -79,13 +72,7 @@ namespace FlareAI.Flare.UI
             _steps = new Panel[StepCount];
             for (var i = 0; i < StepCount; i++) { _steps[i] = new Panel { Left = 0, Top = S(30), Visible = i == 0 }; Controls.Add(_steps[i]); }
 
-            // ---- 1. Role -------------------------------------------------------------------------------------------
-            var role = _roleLayout = new StackLayout(_steps[(int)SetupStep.Role], scale);
-            role.Heading(Roles.Question);
-            _roleChoices = role.Choices(Roles.Question, Roles.Answers, role.S(8));
-            role.Note("Style guide owners also get tools on the ribbon to review requests and test rules. You can change this in Settings.", true);
-
-            // ---- 2. AI ---------------------------------------------------------------------------------------------
+            // ---- 1. AI ---------------------------------------------------------------------------------------------
             var ai = _aiLayout = new StackLayout(_steps[(int)SetupStep.Ai], scale);
             ai.Heading("How will you use AI?");
             ai.Note("Linting works without AI and costs nothing. AI adds wording issues, Rewrite and Ask AI.", true, false);
@@ -121,16 +108,14 @@ namespace FlareAI.Flare.UI
             _aiError = ai.Status(2, true);
             _aiError.ForeColor = Color.FromArgb(160, 0, 0);
 
-            // ---- 3. Style guide ------------------------------------------------------------------------------------
+            // ---- 2. Style guide ------------------------------------------------------------------------------------
             var g = _guideLayout = new StackLayout(_steps[(int)SetupStep.Guide], scale);
-            _guideHeading = g.Heading("Whose rules?");
+            g.Heading("Whose rules?");
             _guideChoices = g.Choices("Whose rules", new[] { "Google's guide plus my own changes", "My team's shared style guide folder" }, g.S(8));
             foreach (var r in _guideChoices) r.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) OnGuideChoice(); };
             // Each choice's note follows the choice: Google's guide, or where the team's guide is.
             _googleNoteBlock = g.Begin();
             g.Note("Google's developer documentation style guide is built in. Rules you disable or add are kept for you alone.", true);
-            _ownerNoteBlock = g.Begin();
-            _guideOwnerNote = g.Note("Choose the Flare project folder that holds your team's style guide. Writers on your team choose the same folder.", true, false);
             _folderBlock = g.Begin();
             _folder = g.Row("Team style guide", new TextBox { Text = _answers.TeamGuideFolder ?? "" }, g.FieldWidth - g.S(92));
             _browse = g.Add(new Button { Text = "Browse…", Left = g.FieldLeft + g.FieldWidth - g.S(86), Top = _folder.Top - 1, Width = g.S(86), Height = Math.Max(g.S(26), _folder.Height + 2) });
@@ -163,7 +148,7 @@ namespace FlareAI.Flare.UI
             _feedbackStatus.TextChanged += (s, e) => { _guideLayout.FitHeight(_feedbackStatus); FitToStep(); };
             g.Note("Your requests to your style guide owners go here. Owners also see each issue you change or ignore, its rule and the text, and names only if the style guide is set to show them. Ask them which folder to use. You can leave it empty.");
 
-            // ---- 4. Done -------------------------------------------------------------------------------------------
+            // ---- 3. Done -------------------------------------------------------------------------------------------
             var d = _doneLayout = new StackLayout(_steps[(int)SetupStep.Done], scale);
             d.Heading("You're ready");
             d.Note("Open a topic and click Lint Topic. Lint Project lints every topic in the project.", true, false);
@@ -175,7 +160,7 @@ namespace FlareAI.Flare.UI
 
             // ---- size: each step as tall as what it shows (FitToStep), so no step has a big empty area ------------
             _aiHeight = ai.FullHeight() - _noAiBlock.Height;   // the step with your own key, its tallest
-            var stepH = new[] { role.FullHeight(), ai.FullHeight(), g.FullHeight(), d.FullHeight() }.Max() + S(8);
+            var stepH = new[] { ai.FullHeight(), g.FullHeight(), d.FullHeight() }.Max() + S(8);
             foreach (var p in _steps) p.Size = new Size(ai.Width, stepH);
 
             _skipStep = new Button { Text = "Skip this step", AutoSize = true, MinimumSize = new Size(S(80), S(26)) };
@@ -221,18 +206,14 @@ namespace FlareAI.Flare.UI
             A11y.Name(guideLink, "Open the getting started guide", "Opens the page in your browser.");
             A11y.Name(_skipStep, "Skip this step", "Keeps your current choice for this step and goes on.");
 
-            var team = FlareAI.Core.Actions.Team.Current;
-            _answers.Role = Roles.Effective(_settings, team != null && team.IsListedOwner);
-            _roleChoices[(int)_answers.Role].Checked = true;
-            foreach (var r in _roleChoices) r.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) OnRoleChoice(); };
             _aiChoices[Array.IndexOf(AiChoices.All, _answers.Ai)].Checked = true;
             _guideChoices[_answers.UseTeamGuide ? 1 : 0].Checked = true;
-            OnRoleChoice();
+            OnGuideChoice();
             A11y.Apply(this);
             // Hidden blocks share a top, so reading order can't tell the guide rows apart: set it.
             var guideOrder = new Control[] { _guideChoices[0].Parent, _folder, _browse, _feedback, _browseFeedback };
             for (var i = 0; i < guideOrder.Length; i++) guideOrder[i].TabIndex = i;
-            Go(SetupStep.Role);
+            Go(SetupStep.Ai);
             FormClosing += OnClosing;
             KeyPreview = true;   // Esc closes, which skips setup
             KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); } };
@@ -244,21 +225,20 @@ namespace FlareAI.Flare.UI
 
         // ---- navigation --------------------------------------------------------------------------------------------
 
-        private const int StepCount = 4;
+        private const int StepCount = 3;
 
         private void Go(SetupStep step)
         {
-            if (step < SetupStep.Role) step = SetupStep.Role;
+            if (step < SetupStep.Ai) step = SetupStep.Ai;
             _step = step;
             for (var i = 0; i < _steps.Length; i++) _steps[i].Visible = i == (int)step;
             _stepTitle.Text = "Step " + ((int)step + 1) + " of " + StepCount;
-            _back.Visible = step != SetupStep.Role;
-            _skipStep.Visible = step != SetupStep.Done && step != SetupStep.Role;
+            _back.Visible = step != SetupStep.Ai;
+            _skipStep.Visible = step != SetupStep.Done;
             _next.Text = step == SetupStep.Done ? "Finish" : "Next";
             if (step == SetupStep.Done) _summary.Text = PreviewSummary();
             FitToStep();
-            var first = step == SetupStep.Role ? (Control)_roleChoices.First(r => r.Checked)
-                      : step == SetupStep.Ai ? (Control)_aiChoices.First(r => r.Checked)
+            var first = step == SetupStep.Ai ? (Control)_aiChoices.First(r => r.Checked)
                       : step == SetupStep.Guide ? (Control)_guideChoices.First(r => r.Checked) : _next;
             if (IsHandleCreated) first.Focus(); else Shown += (s, e) => first.Focus();
         }
@@ -270,7 +250,7 @@ namespace FlareAI.Flare.UI
         private void FitToStep()
         {
             if (_next == null || _steps == null) return;
-            var layout = _step == SetupStep.Role ? _roleLayout : _step == SetupStep.Ai ? _aiLayout : _step == SetupStep.Guide ? _guideLayout : _doneLayout;
+            var layout = _step == SetupStep.Ai ? _aiLayout : _step == SetupStep.Guide ? _guideLayout : _doneLayout;
             if (layout == null) return;
             var page = _steps[(int)_step];
             // The AI step keeps one height, so choosing how to use AI or a provider doesn't move the buttons.
@@ -282,12 +262,7 @@ namespace FlareAI.Flare.UI
 
         private void Next()
         {
-            if (_step == SetupStep.Role)
-            {
-                Collect();
-                Go(SetupStep.Ai);
-            }
-            else if (_step == SetupStep.Ai)
+            if (_step == SetupStep.Ai)
             {
                 Collect();
                 _answers.AiSkipped = false;
@@ -330,7 +305,6 @@ namespace FlareAI.Flare.UI
 
         private void Collect()
         {
-            _answers.Role = (UserRole)Array.FindIndex(_roleChoices, r => r.Checked);
             _answers.Ai = AiChoices.All[Array.FindIndex(_aiChoices, r => r.Checked)];
             _answers.BaseUrl = _baseUrl.Text.Trim();
             _answers.Key = _key.Text.Trim();
@@ -391,21 +365,6 @@ namespace FlareAI.Flare.UI
         }
 
         // ---- step 1 ------------------------------------------------------------------------------------------------
-
-        /// <summary>
-        /// An owner sets up the team's guide: the guide step leads with the team folder. A writer gets the guide question
-        /// as before. Only the default changes; either answer stays possible.
-        /// </summary>
-        private void OnRoleChoice()
-        {
-            var owner = _roleChoices[(int)UserRole.Owner].Checked;
-            _guideHeading.Text = owner ? "Where is your team's style guide?" : "Whose rules?";
-            if (owner && !_answers.UseTeamGuide && _folder.Text.Trim().Length == 0) _guideChoices[1].Checked = true;
-            else if (!owner && _guideChoices[1].Checked && _folder.Text.Trim().Length == 0) _guideChoices[0].Checked = true;
-            OnGuideChoice();
-        }
-
-        // ---- step 2 ------------------------------------------------------------------------------------------------
 
         private void OnAiChoice()
         {
@@ -527,13 +486,12 @@ namespace FlareAI.Flare.UI
             _testResult.Text = (ok ? "✓ " : "") + message;
         }
 
-        // ---- step 3 ------------------------------------------------------------------------------------------------
+        // ---- step 2 ------------------------------------------------------------------------------------------------
 
         private void OnGuideChoice()
         {
             _folderBlock.Visible = _guideChoices[1].Checked;
             _googleNoteBlock.Visible = !_folderBlock.Visible;
-            _ownerNoteBlock.Visible = _folderBlock.Visible && _roleChoices != null && _roleChoices[(int)UserRole.Owner].Checked;
             _feedbackBlock.Visible = AsksForFeedback;
             _guideLayout.Reflow();
             FitToStep();

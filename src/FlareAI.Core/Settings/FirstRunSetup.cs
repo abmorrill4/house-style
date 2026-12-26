@@ -6,7 +6,7 @@ using FlareAI.Core.Llm;
 namespace FlareAI.Core.Settings
 {
     /// <summary>The steps of first-run setup, in order.</summary>
-    public enum SetupStep { Role = 0, Ai = 1, Guide = 2, Done = 3 }
+    public enum SetupStep { Ai = 0, Guide = 1, Done = 2 }
 
     /// <summary>
     /// The writer's answers in first-run setup (and "Run setup again" in Settings), and how they become settings.
@@ -14,8 +14,6 @@ namespace FlareAI.Core.Settings
     /// </summary>
     public sealed class SetupAnswers
     {
-        /// <summary>How the writer uses House Style (setup's first question); it decides the ribbon.</summary>
-        public UserRole Role { get; set; }
         /// <summary>The writer skipped the AI step: the AI settings stay as they are.</summary>
         public bool AiSkipped { get; set; }
         public AiChoice Ai { get; set; }
@@ -54,7 +52,6 @@ namespace FlareAI.Core.Settings
             var ai = AiChoices.Of(s);
             return new SetupAnswers
             {
-                Role = s.Role ?? UserRole.Writer,
                 Ai = ai,
                 BaseUrl = AiChoices.UsesBaseUrl(ai, s.CurrentProvider) ? s.BaseUrl : "",
                 ProviderId = AiChoices.ProviderFor(s, AiChoice.OwnKey, null),
@@ -150,7 +147,6 @@ namespace FlareAI.Core.Settings
         {
             error = AiProblem(s) ?? GuideProblem() ?? FeedbackProblem();
             if (error != null) return false;
-            s.Role = Role;
             if (!AiSkipped)
             {
                 AiChoices.Apply(s, Ai, ProviderId);
@@ -243,7 +239,7 @@ namespace FlareAI.Core.Settings
                 aiLine = "AI: " + label + (hasKey || (def != null && def.KeyOptional) ? "." : ". No key yet: add it in Settings when you have one.");
             }
             var guide = (s.StyleLayers ?? "").Trim().Length == 0 ? "Rules: Google's guide plus your own changes." : "Rules: your team's guide " + string.Join(", ", s.StyleLayers.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => Style.GuideSettings.DisplayName(l.Trim())).ToArray()) + ".";
-            var summary = Roles.Summary(s.Role ?? UserRole.Writer) + "\n" + aiLine + "\n" + guide;
+            var summary = aiLine + "\n" + guide;
             if (!HasTeamGuide(s.StyleLayers)) return summary;
             var feedback = (s.FeedbackFolder ?? "").Trim();
             string requests;

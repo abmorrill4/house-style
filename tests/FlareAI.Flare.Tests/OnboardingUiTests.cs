@@ -17,7 +17,7 @@ using Xunit;
 namespace FlareAI.Flare.Tests
 {
     /// <summary>
-    /// Onboarding UI (#123) laid out for real: setup's role step, the guided first lint's hint strip in the issues pane at
+    /// Onboarding UI (#123) laid out for real: setup's steps, the guided first lint's hint strip in the issues pane at
     /// Flare's narrow docked width, and the getting-started checklist in the empty pane. The writer's data folder is a
     /// temp folder, so no real settings or onboarding state are read or written.
     /// </summary>
@@ -44,38 +44,34 @@ namespace FlareAI.Flare.Tests
         private const string Ns = "xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"";
 
         [Fact]
-        public void Setup_StartsWithTheRoleQuestion_InFourSteps_AndTheOwnerAnswerLeadsWithTheTeamFolder()
+        public void Setup_StartsWithTheAiQuestion_InThreeSteps()
         {
+            SaveSettings(new PluginSettings { StyleLayers = "" });
             Sta(() =>
             {
-                using (var f = new SetupForm { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false })
+                using (var f = NewSetup())
                 {
-                    f.Show();
-                    Pump(null, 200);
-                    var labels = All(f).OfType<Label>().Where(l => l.Visible).Select(l => l.Text).ToList();
-                    Assert.Contains("Step 1 of 4", labels);
-                    Assert.Contains("How will you use House Style?", labels);
-                    var roles = All(f).OfType<RadioButton>().Where(r => r.Visible).ToList();
-                    Assert.Equal(new[] { "To check my own writing", "To set up the style guide for my team" }, roles.Select(r => r.Text).ToArray());
-                    Assert.True(roles[0].Checked, "a new writer starts as a writer");
-                    var next = All(f).OfType<Button>().Single(b => b.Text == "Next");
-                    foreach (var r in roles)
+                    var labels = VisibleLabels(f);
+                    Assert.Contains("Step 1 of 3", labels);
+                    Assert.Contains("How will you use AI?", labels);
+                    var choices = All(f).OfType<RadioButton>().Where(r => r.Visible).ToList();
+                    Assert.Equal(AiChoices.All.Select(AiChoices.Label).ToArray(), choices.Select(r => r.Text).ToArray());
+                    var next = Button(f, "Next");
+                    foreach (var r in choices)
                     {
                         var at = f.RectangleToClient(r.RectangleToScreen(r.ClientRectangle));
                         Assert.True(at.Bottom <= next.Top, "'" + r.Text + "' overlaps the buttons");
                         Assert.True(at.Right <= f.ClientSize.Width, "'" + r.Text + "' is cut off");
                     }
                     Assert.False(All(f).OfType<Button>().Single(b => b.Text == "Back").Visible);
+                    Assert.True(Button(f, "Skip this step").Visible);
 
-                    roles[1].Checked = true;   // a style guide owner
-                    next.PerformClick();       // to AI
+                    Button(f, "Skip this step").PerformClick();   // to the guide step
                     Pump(null, 100);
-                    Assert.Contains("Step 2 of 4", All(f).OfType<Label>().Select(l => l.Text));
-                    All(f).OfType<Button>().Single(b => b.Text == "Skip this step").PerformClick();   // to the guide step
-                    Pump(null, 100);
-                    var visible = All(f).OfType<Label>().Where(l => l.Visible && l.Parent.Visible).Select(l => l.Text).ToList();
-                    Assert.Contains("Where is your team's style guide?", visible);
-                    Assert.True(All(f).OfType<RadioButton>().Single(r => r.Text == "My team's shared style guide folder").Checked);
+                    Assert.Contains("Step 2 of 3", VisibleLabels(f));
+                    Assert.Contains("Whose rules?", VisibleLabels(f));
+                    Assert.True(Button(f, "Back").Visible);
+                    Assert.True(All(f).OfType<RadioButton>().Single(r => r.Text == "Google's guide plus my own changes").Checked);
                 }
             });
         }
@@ -335,8 +331,6 @@ namespace FlareAI.Flare.Tests
 
         private static void ToGuideStep(Form f)
         {
-            Button(f, "Next").PerformClick();             // role
-            Pump(null, 100);
             Button(f, "Skip this step").PerformClick();   // AI
             Pump(null, 100);
         }

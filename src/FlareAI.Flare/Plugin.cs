@@ -70,7 +70,7 @@ namespace FlareAI.Flare
                 Diagnostics.Log("House Style starting in " + _host.GetName() + " (" + _host.GetCompany() + "), plugin dir " + PluginDirectory);
                 _nav = _host.GetNavContext();
                 RefreshTeam();
-                _role = CurrentRole();
+                _canChangeGuide = CanChangeGuide();
                 GettingStarted.Owner = () => _nav.GetParentForm();
                 GettingStarted.WatchTour();
                 CreateRibbon();
@@ -229,26 +229,28 @@ namespace FlareAI.Flare
 
         // ---- ribbon ------------------------------------------------------------------
 
-        private UserRole _role;
+        private bool _canChangeGuide;
 
-        /// <summary>A team style guide is configured (read at Flare start, like the role): writers then get My Requests.</summary>
+        /// <summary>A team style guide is configured (read at Flare start).</summary>
         private static bool TeamGuide
         {
             get { try { return PluginSettings.Load().HasTeamGuide(PluginDirectory); } catch (Exception) { return false; } }
         }
 
         /// <summary>
-        /// Writer or owner: Owner for anyone the team guide's owners.txt lists; otherwise the writer's choice in setup or Settings.
+        /// The guide is the writer's own, or the team guide's owners.txt lists no one or lists this writer. Whether the
+        /// guide folder can be written is checked later, when something is changed.
         /// </summary>
-        private static UserRole CurrentRole()
+        private static bool CanChangeGuide()
         {
+            if (!TeamGuide) return true;
             var team = Team.Current;
-            return Roles.Effective(PluginSettings.Load(), team != null && team.IsListedOwner);
+            return team != null && team.IsOwner;
         }
 
         /// <summary>
-        /// The ribbon for the writer's role, built once at Flare start. Flare's plugin API can add tabs, groups and buttons
-        /// but has no call to remove or hide them, so a role change in Settings applies when Flare restarts (Settings says so).
+        /// The ribbon, built once at Flare start. Flare's plugin API can add tabs, groups and buttons but has no call to
+        /// remove or hide them, so a change of guide or of its owners shows when Flare restarts.
         /// </summary>
         private void CreateRibbon()
         {
@@ -256,8 +258,8 @@ namespace FlareAI.Flare
             IRibbon ribbon = _nav.GetRibbon();
             IRibbonTab tab = ribbon.AddNewRibbonTab(Notify.Product, "Q");
             var groups = new Dictionary<string, IRibbonGroup>();
-            Diagnostics.Log("Ribbon for role " + _role + (TeamGuide ? " with a team guide" : ""));
-            foreach (var c in Commands.Ribbon(_role, TeamGuide))
+            Diagnostics.Log("Ribbon " + (_canChangeGuide ? "with" : "without") + " the guide owner tools" + (TeamGuide ? ", team guide set" : ""));
+            foreach (var c in Commands.Ribbon(_canChangeGuide, TeamGuide))
             {
                 IRibbonGroup group;
                 if (!groups.TryGetValue(c.Group, out group)) groups[c.Group] = group = tab.AddNewRibbonGroup(c.Group);
@@ -326,7 +328,7 @@ namespace FlareAI.Flare
             try
             {
                 var menu = _nav.CreateToolStripMenu(Notify.Product, "Q");
-                foreach (var c in Commands.Menu(_role, TeamGuide))
+                foreach (var c in Commands.Menu(_canChangeGuide, TeamGuide))
                 {
                     if (c == null) { menu.AddSeparator(); continue; }
                     menu.AddMenuItem(c.Label, new DelegateCommand(HandlerFor(c)), null, IconPath(c.Icon + "-16.png"), c.Label, c.Tooltip, c.KeyTip);
@@ -751,7 +753,7 @@ namespace FlareAI.Flare
         private void OnSettings()
         {
             bool runSetup, tour;
-            using (var f = new SettingsForm(PluginDirectory, _updates == null ? null : (Func<string>)_updates.WhyOff, _role,
+            using (var f = new SettingsForm(PluginDirectory, _updates == null ? null : (Func<string>)_updates.WhyOff,
                                             owner => OnExportLlm(owner), owner => OnDiagnostics(owner), owner => OnReportProblem(owner)))
             {
                 if (f.ShowDialog(Owner) == DialogResult.OK) { RefreshTeam(); ReapplyLogLevel(); }

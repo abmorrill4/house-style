@@ -40,6 +40,8 @@ Select **House Style > Style Guide Settings**.
 
 Anyone can open the window. Only the owners can save it when the guide has owners.
 
+The owners get **Rule Decisions**, **Import Rules** and **Test Rules** on the ribbon. When the guide has no owners, everyone on the team gets them. The ribbon changes the next time you start Flare.
+
 ## Give the team access
 
 1. Set the folder's permissions. Owners can edit, and everyone else can only read. If anyone on the team can change the guide, everyone needs to edit.

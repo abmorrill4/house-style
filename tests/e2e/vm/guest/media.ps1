@@ -63,7 +63,7 @@ function Start-Setup($Setup) {
     Copy-Item "$media\seed\schedule-a-payment.htm" "$fixture\Content\billpay"
 
     $has = { param($n) [bool]$Setup.PSObject.Properties[$n] }
-    $settings = @{ AutoUpdate = $false; Role = 0; AiOff = $true }
+    $settings = @{ AutoUpdate = $false; AiOff = $true }
     if ($Setup.ai -ne "off") { $settings.AiOff = $false }
     # "nokey" is for the Settings window, which would try a made-up key and show that it was rejected.
     if ($Setup.ai -in "key", "replay") { $settings.ProtectedApiKey = Protect-Key $dummyKey }

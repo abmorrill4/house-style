@@ -6,7 +6,7 @@ folders whole, and never read `corpus/` wholesale (it is generated test data).
 ## Plugin (`src/FlareAI.Flare`, net48, the only code that sees Flare types)
 | What | Where |
 |---|---|
-| Ribbon, commands, roles | `Plugin.cs`, `Commands.cs` (the one command table) |
+| Ribbon, commands | `Plugin.cs`, `Commands.cs` (the one command table) |
 | Editor bridge, every DOM write | `FlareDocumentAdapter.cs` (implements `IDocumentAdapter`) |
 | Flare events (save, content changed, context menu, build) | `EditorIntegration.cs` |
 | Docked pane | `UI/PanelHost.cs`, `UI/FindingsPanel.cs` |

@@ -10,7 +10,7 @@ using Xunit;
 namespace FlareAI.Core.Tests
 {
     /// <summary>
-    /// Onboarding (#123): the role and its default, setup's role answer, the getting-started checklist, the first-time
+    /// Onboarding (#123): setup's steps, the getting-started checklist, the first-time
     /// notes, the guided first lint, the focused first Lint Project and the practice project.
     /// </summary>
     [Collection("Core statics")]
@@ -31,47 +31,22 @@ namespace FlareAI.Core.Tests
             }
         }
 
-        // ---- role ----------------------------------------------------------------------------------------------
+        // ---- setup ---------------------------------------------------------------------------------------------
 
         [Fact]
-        public void Role_DefaultsToWriter_ListedOwnersAreAlwaysOwners_OtherwiseTheChoiceWins()
+        public void Setup_StartsAtTheAiStep_AndTheSummaryStartsWithAi()
         {
-            var s = new PluginSettings();
-            Assert.Null(s.Role);
-            Assert.Equal(UserRole.Writer, Roles.Effective(s, false));
-            Assert.Equal(UserRole.Owner, Roles.Effective(s, true));        // owners.txt lists them: an owner before they choose
-            s.Role = UserRole.Writer;
-            Assert.Equal(UserRole.Owner, Roles.Effective(s, true));         // a listed owner keeps the Style Guide group, whatever they chose
-            s.Role = UserRole.Owner;
-            Assert.Equal(UserRole.Owner, Roles.Effective(s, false));
-            Assert.Equal(UserRole.Writer, Roles.Effective(null, false));
+            Assert.Equal(new[] { SetupStep.Ai, SetupStep.Guide, SetupStep.Done }, (SetupStep[])Enum.GetValues(typeof(SetupStep)));
+            Assert.Equal(SetupStep.Ai, default(SetupStep));
+            Assert.StartsWith("AI: ", FirstRun.Summary(new PluginSettings()));
         }
 
         [Fact]
-        public void Role_RoundTripsThroughTheSettingsFile_AndOldFilesHaveNone()
+        public void ASettingsFileWithTheRemovedRoleSetting_StillLoads()
         {
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(new PluginSettings { Role = UserRole.Owner });
-            Assert.Equal(UserRole.Owner, Newtonsoft.Json.JsonConvert.DeserializeObject<PluginSettings>(json).Role);
-            Assert.Null(Newtonsoft.Json.JsonConvert.DeserializeObject<PluginSettings>("{\"Model\":\"x\"}").Role);
-        }
-
-        [Fact]
-        public void Setup_FirstQuestion_IsTheRole_InPlainWords_AndTheAnswerIsSaved()
-        {
-            Assert.Equal("How will you use House Style?", Roles.Question);
-            Assert.Equal(new[] { "To check my own writing", "To set up the style guide for my team" }, Roles.Answers);
-            Assert.Equal(SetupStep.Role, (SetupStep)0);
-
-            var s = new PluginSettings();
-            var answers = SetupAnswers.From(s);
-            Assert.Equal(UserRole.Writer, answers.Role);
-            answers.Role = UserRole.Owner;
-            answers.AiSkipped = true; answers.GuideSkipped = true;
-            string error;
-            Assert.True(answers.ApplyTo(s, out error), error);
-            Assert.Equal(UserRole.Owner, s.Role);
-            Assert.Equal(UserRole.Owner, SetupAnswers.From(s).Role);   // running setup again starts from it
-            Assert.StartsWith("Role: style guide owner.", FirstRun.Summary(s));
+            var s = Newtonsoft.Json.JsonConvert.DeserializeObject<PluginSettings>("{\"Role\":1,\"Model\":\"x\"}");
+            Assert.Equal("x", s.Model);
+            Assert.DoesNotContain("\"Role\"", Newtonsoft.Json.JsonConvert.SerializeObject(s));
         }
 
         // ---- checklist -----------------------------------------------------------------------------------------

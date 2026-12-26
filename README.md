@@ -21,7 +21,7 @@ Website: <https://gethousestyle.com/>
 2. Close Flare.
 3. Run it and approve the administrator prompt. You see the prompt only the first time.
 4. Start Flare. The installer turns House Style on, so the House Style tab is on the ribbon.
-5. A four-step setup asks how you use House Style, how you use AI and where your style rules are. Then a short
+5. A three-step setup asks how you use AI and where your style rules are. Then a short
    practice shows you a first lint. To practice again, select **Help > Start the Tour Again**.
 
 House Style needs Flare 2026 in the Ribbon interface. Flare 2024 and 2025 aren't tested. Updates install themselves

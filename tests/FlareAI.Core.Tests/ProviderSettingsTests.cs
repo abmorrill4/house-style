@@ -73,7 +73,7 @@ namespace FlareAI.Core.Tests
             Assert.True(new SetupAnswers { Ai = AiChoice.OwnKey, ProviderId = "custom", BaseUrl = "http://localhost:11434/v1", Model = "llama" }.ApplyTo(s, out error), error);
             Assert.True(AiSwitch.CanTurnOn(s));                  // a local server needs no key
             Assert.NotNull(LlmClientFactory.Create(s));
-            Assert.Equal("AI: My own API key (Custom (OpenAI-compatible)).", FirstRun.Summary(s).Split('\n')[1]);
+            Assert.Equal("AI: My own API key (Custom (OpenAI-compatible)).", FirstRun.Summary(s).Split('\n')[0]);
         }
 
         [Fact]
