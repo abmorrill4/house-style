@@ -3,7 +3,6 @@
   "title": "Lint a topic with the AI review",
   "summary": "Add the AI review to Lint Topic, then check its suggestions.",
   "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-topic/",
-  "replaces": "lint-topic-4",
   "prepare": [
     { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } },
     { "do": "click", "on": { "tab": "House Style" } }
