@@ -169,6 +169,32 @@ namespace FlareAI.CorpusKit.Tests
             }
         }
 
+        [Fact]
+        public void Import_CopiesOnlyImagesInsideTheSourceFolder()
+        {
+            using (var t = new TempDir())
+            {
+                var src = t.Sub("src");
+                Directory.CreateDirectory(System.IO.Path.Combine(src, "guide"));
+                Directory.CreateDirectory(System.IO.Path.Combine(src, "img"));
+                File.WriteAllText(System.IO.Path.Combine(src, "img", "in.png"), "x");
+                File.WriteAllText(System.IO.Path.Combine(src, "img", "notes.txt"), "x");
+                var outside = t.Sub("outside.png");
+                File.WriteAllText(outside, "x");
+                var refs = new[] { "../img/in.png", "../../outside.png", "%2e%2e/%2e%2e/outside.png", "..\\..\\outside.png", outside, "file:///" + outside.Replace('\\', '/'), "../img/notes.txt" };
+                File.WriteAllText(System.IO.Path.Combine(src, "guide", "page.html"),
+                    "<h1>Page</h1>" + string.Concat(refs.Select(r => "<p><img src=\"" + r + "\" alt=\"a\" /></p>").ToArray()));
+
+                var proj = t.Sub("p");
+                Assert.Equal(0, Program.Main(new[] { "import", "--src", src, "--out", proj, "--name", "Paths" }));
+
+                var copied = Directory.GetFiles(System.IO.Path.Combine(proj, "Content", "Resources", "Images")).Select(System.IO.Path.GetFileName).ToArray();
+                Assert.Equal(new[] { "in.png" }, copied);
+                Assert.Single(Topic(proj, "Content/guide/page.htm").Descendants("img"));
+                Assert.Equal(refs.Length - 1, Manifest.Load(proj).Warnings.Count(w => w.Contains("dropped")));
+            }
+        }
+
         // ---- scaffold ----------------------------------------------------------------------------------------
 
         [Fact]

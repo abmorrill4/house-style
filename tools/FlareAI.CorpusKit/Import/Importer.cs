@@ -107,7 +107,7 @@ namespace FlareAI.CorpusKit
                 title = title ?? FlareConverter.TitleOf(root) ?? Humanize(Path.GetFileNameWithoutExtension(f.Rel));
                 var cx = new ConvertContext
                 {
-                    SourceRel = f.Rel, SourceFull = f.Full, TopicRel = topicRel[f.Rel], LinkMap = linkMap, ImageMap = images,
+                    SourceRel = f.Rel, SourceFull = f.Full, SourceRoot = srcRoot, TopicRel = topicRel[f.Rel], LinkMap = linkMap, ImageMap = images,
                     Warnings = manifest.Warnings, AltDropped = manifest.AltDropped, UiStyle = o.UiStyle, AltDropRate = o.AltDropRate, Seed = o.Seed
                 };
                 var nodes = FlareConverter.Convert(root, cx);
