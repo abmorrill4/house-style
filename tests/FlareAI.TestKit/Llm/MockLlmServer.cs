@@ -13,7 +13,7 @@ namespace FlareAI.TestKit.Llm
     /// <summary>What the mock server does with one request.</summary>
     public sealed class MockReply
     {
-        public enum Kinds { Ok, Error, Malformed, TruncatedBody, Hang, Redirect }
+        public enum Kinds { Ok, Error, Malformed, TruncatedBody, Hang, Redirect, Raw }
 
         public Kinds Kind { get; private set; }
         public int Status { get; private set; }
@@ -26,6 +26,9 @@ namespace FlareAI.TestKit.Llm
         /// <summary>Where a redirect points.</summary>
         public string Location { get; private set; }
 
+        /// <summary>A Retry-After header to send with the reply.</summary>
+        public string RetryAfter { get; set; }
+
         /// <summary>A 3xx answer that points at <paramref name="location"/>.</summary>
         public static MockReply Redirect(string location, int status = 302) { return new MockReply { Kind = Kinds.Redirect, Status = status, Location = location }; }
 
@@ -34,6 +37,9 @@ namespace FlareAI.TestKit.Llm
 
         /// <summary>An error body in the endpoint's shape: <c>{"type":"error","error":{"type","message"}}</c> or <c>{"error":{"type","message"}}</c>.</summary>
         public static MockReply Error(int status, string type, string message) { return new MockReply { Kind = Kinds.Error, Status = status, ErrorType = type, Message = message }; }
+
+        /// <summary>This body exactly, for a provider whose shapes the mock doesn't build.</summary>
+        public static MockReply Json(string body, int status = 200) { return new MockReply { Kind = Kinds.Raw, Status = status, Text = body }; }
 
         public static MockReply Unauthorized() { return Error(401, "authentication_error", "invalid x-api-key"); }
         public static MockReply ModelDenied() { return Error(403, "permission_error", "model not allowed for this key"); }
@@ -52,7 +58,7 @@ namespace FlareAI.TestKit.Llm
         /// <summary>The same reply after <paramref name="ms"/> milliseconds.</summary>
         public MockReply After(int ms)
         {
-            return new MockReply { Kind = Kind, Status = Status, Text = Text, StopReason = StopReason, ErrorType = ErrorType, Message = Message, Location = Location, DelayMs = ms };
+            return new MockReply { Kind = Kind, Status = Status, Text = Text, StopReason = StopReason, ErrorType = ErrorType, Message = Message, Location = Location, RetryAfter = RetryAfter, DelayMs = ms };
         }
     }
 
@@ -158,12 +164,14 @@ namespace FlareAI.TestKit.Llm
                 string body;
                 switch (reply.Kind)
                 {
+                    case MockReply.Kinds.Raw: body = reply.Text; break;
                     case MockReply.Kinds.Error: body = ErrorBody(req.IsGateway, reply); break;
                     case MockReply.Kinds.Malformed: body = "<html><body>502 Bad Gateway</body></html>"; break;
                     default: body = OkBody(req.IsGateway, model, reply); break;
                 }
                 var bytes = Encoding.UTF8.GetBytes(body);
                 ctx.Response.StatusCode = reply.Status;
+                if (reply.RetryAfter != null) ctx.Response.AddHeader("Retry-After", reply.RetryAfter);
                 ctx.Response.ContentType = reply.Kind == MockReply.Kinds.Malformed ? "text/html" : "application/json";
                 ctx.Response.ContentLength64 = bytes.Length;
                 if (reply.Kind == MockReply.Kinds.TruncatedBody)

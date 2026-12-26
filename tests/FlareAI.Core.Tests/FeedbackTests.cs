@@ -245,7 +245,8 @@ namespace FlareAI.Core.Tests
             var reviewed = new[] { "Provider", "AiOff", "BaseUrl", "Model", "MaxTokens", "TimeoutSeconds", "ProtectedApiKey", "WriteDiagnostics", "DebugLogging", "StyleLayers",
                                    "UseProjectLayer", "LlmExportAfterBuild", "ShowMarkers", "LiveCheck", "CheckOnSave", "ReportBeforeBuild", "FastModel", "DeepModel",
                                    "Parallelism", "ProjectViewByFile", "PaneWidthTipDismissed", "LintChecks", "AutoUpdate", "Role", "FeedbackFolder", "ClientId", "FeedbackUrl",
-                                   "SendErrorReportsAutomatically", "ReportEmail", "EffectiveFeedbackUrl", "HasStoredKey" };
+                                   "SendErrorReportsAutomatically", "ReportEmail", "EffectiveFeedbackUrl", "HasStoredKey",
+                                   "ProviderId", "Saved", "CurrentProvider" };
             var props = typeof(PluginSettings).GetProperties().Where(p => p.DeclaringType == typeof(PluginSettings) && !p.GetGetMethod().IsStatic).Select(p => p.Name).ToList();
             Assert.Empty(props.Except(reviewed));
         }

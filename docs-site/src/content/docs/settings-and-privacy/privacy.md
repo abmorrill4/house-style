@@ -9,9 +9,11 @@ Style checks run on your computer. Lint Topic with rules only, and Lint Project,
 
 ## When you use AI
 
-When you use an AI feature, the text being checked and the rules that apply go to Anthropic under your key, or to your company's AI gateway. For alt text, the image goes too. With **No AI** chosen, nothing is sent.
+When you use an AI feature, the text being checked and the rules that apply go to the provider you choose on the AI tab of Settings, under your key, or to your company's AI gateway. House Style sends them nowhere else for AI. For alt text, the image goes too, and for Import Rules, the files you add. With **No AI** chosen, nothing is sent.
 
-Your key is encrypted for your Windows account and never written to a log.
+The provider can be Anthropic, OpenAI, Google Gemini, Azure OpenAI, Amazon Bedrock, Mistral, xAI, or a server whose address you enter. A service such as OpenRouter passes your text on to the company that runs the model. A server on your computer keeps it there unless that server sends it on. How your text is stored and used is set by your provider's terms.
+
+Each key is encrypted for your Windows account, sent only to its own provider, and never written to a log. A key stays saved for each provider you have used, so you can switch back. Choosing **No AI** removes them all. If you change the Base URL to another server, you need to enter a key for it.
 
 ## Saved AI reviews
 

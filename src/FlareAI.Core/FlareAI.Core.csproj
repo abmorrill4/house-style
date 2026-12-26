@@ -25,4 +25,9 @@
     <EmbeddedResource Include="Prompts\*.md" LogicalName="FlareAI.Core.Prompts.%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The AI providers, their default models and prices. Ships next to the DLL. -->
+    <None Include="providers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

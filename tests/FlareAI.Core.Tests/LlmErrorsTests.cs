@@ -19,7 +19,7 @@ namespace FlareAI.Core.Tests
         [InlineData("https://gw.example.com/bifrost/v1/", "https://gw.example.com/bifrost")]
         [InlineData("http://localhost:8080/", "http://localhost:8080")]
         [InlineData("http://127.0.0.1:8080/v1", "http://127.0.0.1:8080")]
-        [InlineData("localhost:8080", "https://localhost:8080")]
+        [InlineData("localhost:8080", "http://localhost:8080")]   // this computer: http
         [InlineData("https://api.anthropic.com", "https://api.anthropic.com")]
         [InlineData("HTTP://LOCALHOST:8080", "http://localhost:8080")]
         [InlineData("HTTPS://gw.example.com:8443/", "https://gw.example.com:8443")]

@@ -82,6 +82,10 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
+A test can send the gateway key to another provider on the same gateway, such as Custom (OpenAI-compatible), by naming it in
+`-Settings`: `@{ Provider = 2; ProviderId = "custom"; BaseUrl = "$env:HOUSESTYLE_TEST_BIFROST_URL/v1"; Model = "..." }`.
+This needs the gateway key (1 to 3 above). Never point it at a server the key wasn't made for.
+
 ## Release
 
 Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
