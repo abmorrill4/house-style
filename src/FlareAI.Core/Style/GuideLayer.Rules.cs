@@ -209,10 +209,21 @@ namespace FlareAI.Core.Style
             var d = Checked(draft);
             GuideCopy.RefuseWrite(path);
             using (LockTopic(path))
-                return Insert(path, d, title);
+                return Insert(path, new[] { d }, title);
         }
 
-        private static string Insert(string path, RuleDraft d, string title)
+        /// <summary>Adds many rules to one topic. Every rule is checked before any is written.</summary>
+        public static void AddRulesTo(string path, IList<RuleDraft> drafts, string title)
+        {
+            if (drafts.Count == 0) return;
+            var rules = drafts.Select(Checked).ToList();
+            GuideCopy.RefuseWrite(path);
+            using (LockTopic(path))
+                Insert(path, rules, title);
+        }
+
+        /// <summary>Returns the key of the last rule added.</summary>
+        private static string Insert(string path, IList<RuleDraft> rules, string title)
         {
             try
             {
@@ -234,12 +245,16 @@ namespace FlareAI.Core.Style
                 if (body == null) throw new InvalidOperationException(path + " has no body, so it wasn't changed.");
 
                 var rnd = new Random(Guid.NewGuid().GetHashCode());
-                string key;
-                do key = "k" + Base36(rnd.Next(36 * 36 * 36, 36 * 36 * 36 * 36));
-                while (doc.SelectSingleNode("//*[@id='" + KeyPrefix + key + "']") != null);
+                var taken = new HashSet<string>(doc.SelectNodes("//@id").Cast<XmlNode>().Select(n => n.Value), StringComparer.Ordinal);
+                string key = null;
+                foreach (var d in rules)
+                {
+                    do key = "k" + Base36(rnd.Next(36 * 36 * 36, 36 * 36 * 36 * 36));
+                    while (!taken.Add(KeyPrefix + key));
 
-                if (d.IsRow) AddRow(body, d, key);
-                else AddBullet(body, d, key);
+                    if (d.IsRow) AddRow(body, d, key);
+                    else AddBullet(body, d, key);
+                }
                 Save(doc, path);
                 return key;
             }
@@ -322,7 +337,15 @@ namespace FlareAI.Core.Style
         {
             var cells = Cells(row);
             while (cells.Count <= index) { var td = Element(row, "td", ""); row.AppendChild(td); cells.Add(td); }
-            if (TextOf(cells[index]) != value) cells[index].InnerText = value;   // an unchanged cell keeps its formatting
+            if (TextOf(cells[index]) == value) return;   // an unchanged cell keeps its formatting
+            cells[index].InnerText = value;
+            KeepRuns((XmlElement)cells[index]);
+        }
+
+        /// <summary>A table cell or example line whose runs of spaces are kept when the guide is read back.</summary>
+        private static void KeepRuns(XmlElement e)
+        {
+            if (e.InnerText.Contains("  ")) e.SetAttribute("space", "http://www.w3.org/XML/1998/namespace", "preserve");
         }
 
         /// <param name="before">What the row said, when it is being edited: only what changed is written.</param>
@@ -391,6 +414,7 @@ namespace FlareAI.Core.Style
                     node = (XmlElement)nested.AppendChild(Element(nested, "li"));
                 }
                 node.InnerText = kind + ": " + value;
+                KeepRuns(node);
             };
             line("Why", d.Why, before == null ? null : before.Why);
             line("Bad", d.Bad, before == null ? null : before.Bad);

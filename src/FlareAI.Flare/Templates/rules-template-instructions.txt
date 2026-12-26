@@ -1,0 +1,21 @@
+How to fill in this workbook
+	Add one rule to each row of the Rules sheet. Replace the example rows with your own.
+	Rows whose Source sentence is "Template example" are skipped.
+	When you finish, save the workbook. In Flare, select Import Rules, then Add notes or an old guide, and add this file.
+
+What each column means
+Type	Word, Term, Guideline or Pattern. If you leave it empty, the row is a Word, or a Guideline when only Guideline is filled in.
+Don't write	The words or phrases to avoid, separated by commas. For a Term, the wrong spellings. For a Pattern, a regular expression.
+Write instead	The word to use, or the term as you want it written. Type (delete) to remove the words. Leave it empty to only point them out.
+Guideline	The guideline as one sentence. Only a Guideline row uses it.
+Level	Error, Warning or Suggestion. If you leave it empty, the level is Warning.
+Reason	Why the rule exists.
+Bad example	A sentence that breaks the rule.
+Good example	The same sentence written correctly.
+Source sentence	Where the rule comes from, copied from your old style guide. You can leave it empty.
+
+Which type to choose
+Word	Use one word or phrase instead of another, such as use instead of utilize.
+Term	Write a name or term one way, such as JavaScript.
+Guideline	Advice that takes judgment, such as writing in the second person. A guideline is checked only when AI is on.
+Pattern	Text that follows a pattern, such as a number with no space before its unit. Use it only if you know regular expressions.

@@ -16,6 +16,8 @@ namespace FlareAI.Core.Style
         public string Name { get; set; }
         public string Text { get; set; }
         public byte[] Pdf { get; set; }
+        /// <summary>Set when the file is a rules file: its rules, read without AI.</summary>
+        public RulesFileResult Rules { get; set; }
     }
 
     /// <summary>
@@ -63,7 +65,7 @@ namespace FlareAI.Core.Style
             return ext == ".htm" || ext == ".html" ? CleanHtml(text) : text;
         }
 
-        private static string DecodeText(byte[] b)
+        internal static string DecodeText(byte[] b)
         {
             if (b.Length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) return Encoding.UTF8.GetString(b, 3, b.Length - 3);
             if (b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) return Encoding.Unicode.GetString(b, 2, b.Length - 2);
@@ -265,7 +267,7 @@ namespace FlareAI.Core.Style
         }
 
         // Minimal zip reader (central directory + deflate): ZipArchive is .NET 4.5+, and Core stays net40 with no WindowsBase.
-        private static byte[] ZipEntryBytes(byte[] z, string name)
+        internal static byte[] ZipEntryBytes(byte[] z, string name)
         {
             try
             {

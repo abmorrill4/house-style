@@ -1,0 +1,1 @@
+{"model": "sonnet", "finish": "stop", "secs": 74, "usage": {"prompt_tokens": 1967, "completion_tokens": 11332, "completion_tokens_details": {"reasoning_tokens": 8271}, "total_tokens": 13299}}

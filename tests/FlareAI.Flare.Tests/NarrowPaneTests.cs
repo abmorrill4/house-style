@@ -457,7 +457,7 @@ namespace FlareAI.Flare.Tests
                 Assert.True(list.Items[0].Selected, "reading bounds changed the selection");
 
                 var kind = Assert.Throws<ArgumentException>(() => E2EHook.Bounds(panel, "nope", "x")).Message;
-                Assert.Equal("Unknown bounds kind nope (valid: button, row, box, summary, cardHead, menuItem, group, toast)", kind);
+                Assert.Equal("Unknown bounds kind nope (valid: button, row, box, summary, cardHead, menuItem, group, toast, pane)", kind);
                 Assert.Equal("No notice is showing", Assert.Throws<InvalidOperationException>(() => E2EHook.Bounds(null, "toast", null)).Message);
                 Assert.StartsWith("Unknown toast part link", Assert.Throws<ArgumentException>(() => E2EHook.Bounds(null, "toast", "link")).Message);
             });

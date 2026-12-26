@@ -1,0 +1,1 @@
+{"model": "haiku", "finish": "stop", "secs": 9, "usage": {"prompt_tokens": 2339, "completion_tokens": 2223, "completion_tokens_details": {"reasoning_tokens": 1967}, "total_tokens": 4562}}

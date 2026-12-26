@@ -1,0 +1,30 @@
+T|e1|Signal words in capitals: DANGER, WARNING, CAUTION, NOTICE.|[[Warning]]: Hot surface. ; [[Danger]]: High voltage inside.|WARNING: Hot surface. ; The warning label is on the housing.
+G|e2|State the hazard, the consequence and the avoiding action in that order.
+G|e3|Put a safety statement before the step it applies to.
+G|e4|Use "must" for mandatory actions; do not use "should" in a safety statement.|You should read the whole manual before use.
+G|e5|Do not use "may" to mean "can"; reserve "may" for permission.|You may lend the tool to a trained person.
+G|e6|SI units first with imperial in parentheses.
+P|e7|Space between value and unit (V, mm, kg, Nm, Ah).|Insert the [[18V]] pack. ; Use a [[5mm]] bit.|Insert the 18 V pack. ; See part KT-04821.
+W|e8|Write torque in Nm, not "N-m" or "N·m".|Tighten to 12 [[N-m]]. ; Torque is 8 [[N·m]].|Tighten to 12 Nm. ; The name is Norman.|Nm
+T|e9|"rpm" lowercase.|The speed is 2000 [[RPM]]. ; Check the [[Rpm]] setting.|The speed is 2000 rpm. ; The file is setup.rpmnew.
+P|e10|Ranges with "to", never a hyphen or dash.|Set the gap to [[5-10]] mm. ; Charge for [[2–3]] hours.|Set the gap to 5 to 10 mm. ; See part KT-04821.
+P|e11|Decimal point, not decimal comma.|The weight is [[2,5]] kg. ; Set it to [[0,75]] mm.|The weight is 2.5 kg. ; It runs at 2,000 rpm.
+T|e12|BitLock exact.|Open the [[Bitlock]] chuck. ; Turn the [[Bit Lock]] ring.|Open the BitLock chuck. ; Lock the bit in place.
+T|e13|TorqSense exact.|Set [[Torqsense]] to 3. ; The [[Torq Sense]] light blinks.|Set TorqSense to 3. ; Sense the torque.
+T|e14|PowerCell exact.|Remove the [[Powercell]]. ; Charge the [[Power Cell]] first.|Remove the PowerCell. ; The power cell phone is off.
+T|e15|QuickRelease, one word.|Pull the [[Quick Release]] tab. ; Use the [[Quickrelease]] lever.|Pull the QuickRelease tab. ; Release it quickly.
+P|e16|Part numbers as KT- and five digits.|Order [[KT04821]]. ; Replace [[KT 11930]].|Order KT-04821. ; The KT series is new.
+G|e17|Common part names are lowercase: trigger, side handle, belt clip.
+W|e18|battery pack, not "accumulator".|Charge the [[accumulator]]. ; The [[accumulator]] is warm.|Charge the battery pack. ; Debris accumulates in the vent.|battery pack
+W|e19|charger, not "charging unit".|Plug in the [[charging unit]]. ; The [[charging unit]] has a lamp.|Plug in the charger. ; The charging time is 40 minutes.|charger
+W|e20|power switch, not "on/off button".|Press the [[on/off button]]. ; The [[on/off button]] is red.|Press the power switch. ; Turn it on or off.|power switch
+W|e21|disconnect, not "unplug from the tool".|[[Unplug from the tool]] before cleaning. ; Always [[unplug from the tool]] first.|Disconnect the battery before cleaning. ; Unplug the charger.|disconnect
+W|e22|tighten, not "screw down".|[[Screw down]] the cover. ; Then [[screw down]] the plate.|Tighten the cover. ; The screw points down.|tighten
+G|e23|Use "loosen", not "unscrew", when the fastener stays in place.|Unscrew the cap and set it aside.
+W|e24|lubricant, not "grease gun product".|Apply [[grease gun product]] sparingly. ; Keep [[grease gun product]] away from the belt.|Apply lubricant sparingly. ; Use a grease gun.|lubricant
+W|e25|"make sure", not "ensure" or "insure", in procedures.|[[Ensure]] the guard is fitted. ; [[Insure]] that the pack is seated.|Make sure the guard is fitted. ; The tool is covered by insurance.|make sure
+G|e26|One action per step.
+G|e27|Begin each step with a verb.
+G|e28|State the tool and its size before the action.
+P|e29|Refer to figures as "Figure 3", not "fig. 3" or "Fig 3".|See [[fig. 3]] for the guard. ; Refer to [[Fig 4]].|See Figure 3 for the guard. ; Check the fit 3 times.
+G|e30|Do not refer to text as "above" or "below"; name the section or figure.|Do not run the tool below 0 °C.

@@ -1,0 +1,5 @@
+Type,Don't write,Write instead,Guideline,Level,Reason,Bad example,Good example,Source sentence
+Word,utilize,use,,Warning,Plain words are easier to read.,Utilize the search box.,Use the search box.,Template example
+Term,"Javascript, Java script",JavaScript,,Warning,The language name has two capitals.,Turn on Javascript.,Turn on JavaScript.,Template example
+Guideline,,,Write instructions in the second person.,Suggestion,It speaks to the reader.,The user selects Save.,Select Save.,Template example
+Pattern,\b\d+(?:GB|MB)\b,,,Warning,A number and its unit need a space.,The file is 5GB.,The file is 5 GB.,Template example

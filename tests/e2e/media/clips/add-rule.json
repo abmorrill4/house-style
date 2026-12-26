@@ -1,0 +1,26 @@
+{
+  "setup": "writer",
+  "title": "Add a rule",
+  "summary": "Add a word rule to your style guide and see what it finds before you save it.",
+  "docs": "https://gethousestyle.com/docs/team-style-guide/add-a-rule/",
+  "prepare": [ { "do": "open", "topic": "Content\\billpay\\faq.htm" }, { "do": "click", "on": { "tab": "House Style" } } ],
+  "steps": [
+    { "do": "click", "on": { "ribbon": "Add Rule" }, "caption": "Select Add Rule.", "poster": true },
+    { "do": "waitDialog", "title": "Add Rule" },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Words or phrases to avoid" } }, "caption": "Type the words to avoid and what to use instead." },
+    { "do": "type", "text": "the user" },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Use instead" } } },
+    { "do": "type", "text": "you" },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Reason" } }, "caption": "Give a reason and an example of each." },
+    { "do": "type", "text": "Speak to the reader directly." },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Bad example" } } },
+    { "do": "type", "text": "The user selects Save." },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Good example" } } },
+    { "do": "type", "text": "Select Save." },
+    { "do": "waitBox", "title": "Add Rule", "box": "Preview", "like": "*bad example is flagged*" },
+    { "do": "pause", "seconds": 3, "caption": "Preview shows what the rule finds in your open project." },
+    { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Add Rule" } }, "caption": "Select Add Rule to save it." },
+    { "do": "pause", "seconds": 2 }
+  ],
+  "depends": ["src/FlareAI.Flare/UI/AddRuleForm.cs", "src/FlareAI.Flare/UI/AddRuleFlow.cs"]
+}

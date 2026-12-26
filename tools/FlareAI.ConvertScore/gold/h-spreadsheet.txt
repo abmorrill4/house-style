@@ -1,0 +1,30 @@
+W|h1|sign in, not login / log on / logon.|[[Log on]] to your account. ; The [[logon]] page is slow. ; [[Login]] to continue.|Sign in to your account. ; Open the activity log on the left.|sign in
+W|h2|username, not "user name" or "user-id".|Enter your [[user name]]. ; Your [[user-id]] is shown.|Enter your username. ; The user named in the ticket replies.|username
+W|h3|password, not "passcode".|Enter the [[passcode]]. ; Reset your [[passcode]].|Enter the password. ; Pass the code to your lead.|password
+W|h4|two-step verification, not 2FA / two factor auth.|Turn on [[2FA]]. ; We require [[two factor auth]].|Turn on two-step verification. ; Plan A has two factors.|two-step verification
+W|h5|workspace, not "tenant" or "org" (customer-facing).|Open your [[tenant]] settings. ; Invite people to your [[org]].|Open your workspace settings. ; Organize your tickets.|workspace
+G|h6|member, not "seat"; "seat" only as a billing word on invoices.|The invoice lists 10 seats.
+W|h7|remove, not "nuke" or "zap".|[[Nuke]] the old rule. ; [[Zap]] the filter.|Remove the old rule. ; The zapier link is set up.|remove
+G|h8|Don't use "trash" as a verb; use delete.|The ticket is in the Trash.
+W|h9|pop-up, not "popup" or "pop up window".|A [[popup]] appears. ; Close the [[pop up window]].|A pop-up appears. ; Tickets pop up in the list.|pop-up
+W|h10|email, not "e-mail".|Send an [[e-mail]]. ; Check your [[e-mail]].|Send an email. ; The mailbox is full.|email
+W|h11|canceled (US), not "cancelled".|The ticket was [[cancelled]]. ; [[Cancelled]] orders are hidden.|The ticket was canceled. ; Select Cancel.|canceled
+W|h12|license, not "licence".|Renew your [[licence]]. ; The [[licence]] expired.|Renew your license. ; The licensed agent replied.|license
+W|h13|toward, not "towards".|It counts [[towards]] the SLA. ; Scroll [[towards]] the end.|It counts toward the SLA. ; Scroll toward the end.|toward
+G|h14|"okay" in running text, not "ok" or "O.K."; the OK button label is correct.|Select OK.
+T|h15|internet in lowercase.|Connect to the [[Internet]]. ; The [[Internet]] is down.|Connect to the internet. ; The intranet is down.
+W|h16|data center, not "datacenter" or "data centre".|Our [[datacenter]] is in Ohio. ; The [[data centre]] is closed.|Our data center is in Ohio. ; The data is centered.|data center
+W|h17|autosave, not "auto-save" or "Auto Save".|Drafts [[auto-save]]. ; Turn on [[Auto Save]].|Drafts autosave. ; The car saves fuel.|autosave
+T|h18|PDF in capitals; .pdf extension fine.|Export a [[pdf]]. ; Attach the [[Pdf]].|Export a PDF. ; Open report.pdf now.
+T|h19|Relay Desk (two words).|Sign in to [[RelayDesk]]. ; [[Relaydesk]] routes tickets.|Sign in to Relay Desk. ; Visit relaydesk.example/help.
+T|h20|AutoRoute exact.|Turn on [[Auto Route]]. ; [[Autoroute]] assigns tickets.|Turn on AutoRoute. ; Tickets route automatically.
+W|h21|SLA, not "S.L.A.".|The [[S.L.A.]] is four hours. ; Check the [[S.L.A.]] timer.|The SLA is four hours. ; The slate is clean.|SLA
+W|h22|ticket, not "case" or "issue".|Close the [[case]]. ; Assign the [[issue]].|Close the ticket. ; We issue refunds on Fridays.|ticket
+W|h23|agent, not "rep" or "representative".|A [[rep]] replies. ; Your [[representative]] calls.|An agent replies. ; Report the bug.|agent
+W|h24|reply, not "respond back".|Please [[respond back]] today. ; Agents [[respond back]] fast.|Reply today. ; Agents respond fast.|reply
+W|h25|repeat, not "repeat again".|[[Repeat again]] for each rule. ; Then [[repeat again]].|Repeat for each rule. ; Say it again.|repeat
+W|h26|cause, not "reason why".|Find the [[reason why]] it failed. ; That's the [[reason why]].|Find the cause. ; Give a reason.|cause
+W|h27|now, not "as of right now".|[[As of right now]], it works. ; We're closed [[as of right now]].|It works now. ; The right panel is open.|now
+W|h28|can, not "is able to" or "has the ability to".|An agent [[is able to]] merge. ; The rule [[has the ability to]] tag.|An agent can merge. ; The table is sortable.|can
+W|h29|% sign, not the word "percent".|Uptime is 99 [[percent]]. ; A 5 [[percent]] fee applies.|Uptime is 99%. ; The percentage is shown.|%
+W|h30|No ampersands in sentences.|Save [[&]] close. ; Terms [[&]] conditions apply.|Save and close. ; Contact AT&T support.|and

@@ -1,0 +1,43 @@
+G|a1|Write in the second person; address the reader as "you", not "the user".
+G|a2|Use the present tense to describe what the product does.
+G|a3|Prefer active voice over passive voice.
+G|a4|Keep sentences under 25 words where you can.
+G|a5|Never blame the reader in an error explanation.
+W|a6|utilize -> use|Select a template to [[utilize]] in the report. ; You can [[utilize]] filters.|Select a template to use in the report. ; Utilization is shown as a percentage.|use
+W|a7|in order to -> to|Select Save [[in order to]] keep your changes. ; [[In order to]] post, open the journal.|Select Save to keep your changes. ; Sort the list in order of date.|to
+W|a8|prior to -> before|Close the period [[prior to]] export. ; [[Prior to]] posting, check totals.|Close the period before export. ; The prior total is shown.|before
+W|a9|click on -> click|[[Click on]] Save. ; Then [[click on]] the Export button.|Click Save. ; Click One-time payment.|click
+W|a10|log in -> sign in|[[Log in]] to Northwind Ledger. ; You must [[log in]] first.|Sign in to Northwind Ledger. ; Open the activity log in the sidebar.
+W|a11|whitelist -> allowlist|Add the address to the [[whitelist]]. ; Review your [[whitelist]] monthly.|Add the address to the allowlist. ; The white list price is shown.|allowlist
+W|a12|blacklist -> blocklist|Remove the sender from the [[blacklist]]. ; The [[blacklist]] is empty.|Remove the sender from the blocklist. ; The black list cover is optional.|blocklist
+W|a13|e-mail -> email|Send an [[e-mail]] to the team. ; Check your [[e-mail]].|Send an email to the team. ; See the E-mailer 3000 manual at /tools/e-mailer.|email
+W|a14|delete "please"|[[Please]] select Save. ; To continue, [[please]] sign in.|Select Save. ; The page is pleasing to read.
+W|a15|delete "simply"|[[Simply]] select Export. ; You can [[simply]] drag the file.|Select Export. ; Simplify the chart of accounts.
+W|a16|functionality -> feature|This [[functionality]] is new. ; Turn on the export [[functionality]].|This feature is new. ; The function key opens help.|feature
+W|a17|abort -> cancel|Select Stop to [[abort]] the import. ; Do not [[abort]] the sync.|Select Stop to cancel the import. ; The abortive attempt is logged.|cancel
+W|a18|grayed out -> unavailable|The button is [[grayed out]]. ; [[Grayed out]] options need a license.|The button is unavailable. ; The row is shaded gray.|unavailable
+W|a19|drop down -> list|Pick a value from the [[drop down]]. ; Open the [[drop down]].|Pick a value from the list. ; Prices drop downward in the chart.|list
+W|a20|master account -> primary account|Sign in with the [[master account]]. ; The [[master account]] owns billing.|Sign in with the primary account. ; Edit the master record.|primary account
+G|a21|Use sentence-style capitalization for headings; capitalize only the first word and proper nouns.
+G|a22|Match the capitalization of user interface labels exactly as they appear on screen.
+T|a23|Do not capitalize feature names: general ledger, journal entry, bank feed.|Open the [[General Ledger]] report. ; Post the [[Journal Entry]] today.|Open the general ledger report. ; General ledger accounts are listed first.
+G|a24|Never use all capitals for emphasis.
+G|a25|Use the serial comma in lists of three or more items.
+G|a26|Do not end headings with a period.
+P|a27|Use one space after a period, never two.|Save the file.[[  ]]Then close it. ; Post the entry.[[  ]]Check the total.|Save the file. Then close it. ; Version 2.5 is current.
+P|a28|Avoid exclamation points.|Your file is saved[[!]] ; Great news[[!]] The import worked.|Your file is saved. ; The formula uses != to compare values.
+G|a29|Spell out numbers zero through nine and use numerals for 10 and above.
+W|a30|Do not use "&" in place of "and" in body text.|Save [[&]] close the file. ; Add tax [[&]] fees.|Save and close the file. ; Open the R&D report for AT&T.|and
+P|a31|Write dates as 4 March 2026, not 3/4/2026.|The invoice is due [[3/4/2026]]. ; Posted on [[12/31/2025]].|The invoice is due 4 March 2026. ; The ratio is 3/4 of the total.
+T|a32|Write Northwind Ledger exactly; never "NorthWind".|Welcome to [[NorthWind]] Ledger. ; [[NorthWind]] support can help.|Welcome to Northwind Ledger. ; Visit https://northwind.example/help for help.
+W|a33|Never "Northwind Ledger app".|Open the [[Northwind Ledger app]]. ; The [[Northwind Ledger app]] stores your data.|Open Northwind Ledger. ; Northwind Ledger approves entries.|Northwind Ledger
+G|a34|Do not shorten Northwind Ledger to "Ledger" alone.|Northwind Ledger posts entries. ; Ledger Cloud is the hosted edition.
+T|a35|SmartMatch is one word with two capitals.|[[Smartmatch]] pairs transactions. ; Run [[Smart Match]] nightly.|SmartMatch pairs transactions. ; SmartMatch is on by default.
+T|a36|Write Ledger Cloud exactly.|Sign in to [[Ledger cloud]]. ; [[LedgerCloud]] is hosted.|Sign in to Ledger Cloud. ; Open the general ledger.
+T|a37|Write QuickBooks exactly.|Export to [[Quickbooks]]. ; Import from [[Quick Books]].|Export to QuickBooks. ; Keep your books quickly up to date.
+T|a38|Write PostgreSQL exactly.|Data is stored in [[Postgresql]]. ; Install [[PostgreSql]] first.|Data is stored in PostgreSQL. ; The postgresql.conf file is in /etc.
+T|a39|Write OAuth exactly.|Sign in with [[Oauth]]. ; Configure [[OAUTH]] tokens.|Sign in with OAuth. ; The endpoint is /oauth/token.
+G|a40|Start each step with an imperative verb.
+G|a41|Put the location before the action in a step.
+G|a42|Use "select" for items in lists and check boxes, and "click" only for buttons.|Click Save. ; Select the Overdue check box.
+G|a43|Keep procedures to nine steps or fewer; split longer ones.

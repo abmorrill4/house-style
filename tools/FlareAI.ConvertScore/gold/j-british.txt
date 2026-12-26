@@ -1,0 +1,32 @@
+W|j1|-ise not -ize (organise, recognise, apologise).|We [[organize]] collections. ; The form will [[recognize]] you. ; We [[apologize]].|We organise collections. ; The size is shown. ; Claim your prize.
+W|j2|colour, not "color".|Choose a [[color]]. ; The bin [[color]] is green.|Choose a colour. ; The Colorado form is here.|colour
+W|j3|centre, not "center".|Visit the leisure [[center]]. ; The [[center]] is open.|Visit the leisure centre. ; The notice is centred.|centre
+G|j4|"programme" except "program" for software.|Run the installer program.
+G|j5|"licence" is the noun, "license" the verb.|We license street traders.
+W|j6|enquiry, not "inquiry".|Send an [[inquiry]]. ; Your [[inquiry]] is logged.|Send an enquiry. ; The enquirer replied.|enquiry
+G|j7|"cheque", not "check", for payments.|Check your address.
+P|j8|Dates as 5 March 2026: no comma, no "th".|Due on [[5th March]] 2026. ; Due [[March 5, 2026]].|Due on 5 March 2026. ; It is the 5th floor.
+P|j9|Never write dates as 03/05/2026.|Pay by [[03/05/2026]]. ; Issued [[1/12/2025]].|Pay by 3 May 2026. ; We are open 24/7.
+P|j10|Times like 9.30am; not 09:30 or 9:30 AM.|Open at [[09:30]]. ; Close at [[5:00 PM]].|Open at 9.30am. ; Version 9.30 is out.
+P|j11|Ranges take "to", not a hyphen.|Open [[Monday-Friday]]. ; Collections run [[Tuesday-Thursday]].|Open Monday to Friday. ; The Stoke-on-Trent office is closed.
+P|j12|£ with no space.|The fee is [[£ 25]]. ; Pay [[£ 100]] now.|The fee is £25. ; The £ symbol is shown.
+P|j13|Drop ".00" from whole pounds.|The fee is [[£25.00]]. ; A [[£100.00]] fine.|The fee is £25. ; It costs £25.50.
+G|j14|Numbers of 1,000 and over take a comma.|The year 2026 began well.
+G|j15|Spell out one to nine except in addresses, money and times.|Visit 4 Quay Street.
+W|j16|about, not "regarding" or "with regard to".|A letter [[regarding]] rent. ; [[With regard to]] parking, see below.|A letter about rent. ; Regards, the team.|about
+W|j17|before, not "prior to".|Pay [[prior to]] Friday. ; [[Prior to]] moving, tell us.|Pay before Friday. ; See prior years.|before
+W|j18|help, not "assist".|We can [[assist]] you. ; Staff will [[assist]].|We can help you. ; Ask an assistant.|help
+W|j19|buy, not "purchase".|[[Purchase]] a permit. ; You can [[purchase]] bags.|Buy a permit. ; Keep your purchases list.|buy
+W|j20|while, not "whilst".|Wait [[whilst]] we check. ; [[Whilst]] parked, pay.|Wait while we check. ; Whistle for attention.|while
+W|j21|among, not "amongst".|It is shared [[amongst]] tenants. ; [[Amongst]] other things, pay.|It is shared among tenants. ; The amount is due.|among
+W|j22|Avoid "please be advised".|[[Please be advised]] that we are closed. ; [[Please be advised]] of changes.|We are closed. ; Get advice from staff.
+W|j23|"for example", not "e.g.".|Bring ID, [[e.g.]] a passport. ; Some items ([[e.g.]] glass) differ.|Bring ID, for example a passport. ; The egg box is paper.|for example
+W|j24|"that is", not "i.e.".|Residents, [[i.e.]] tenants, apply. ; One bin, [[i.e.]] green.|Residents, that is tenants, apply. ; The file is in the tie rack.|that is
+W|j25|"and so on", not "etc.".|Glass, cans, [[etc.]] ; Forms, fees, [[etc.]] apply.|Glass, cans and so on. ; Ketchup bottles are fine.|and so on
+T|j26|Council Tax has capitals.|Pay your [[council tax]]. ; [[Council tax]] bands are listed.|Pay your Council Tax. ; The council meets monthly.
+G|j27|"the council" is lowercase unless the full name Harbourside Council.|Harbourside Council meets monthly.
+T|j28|MyHarbourside one word.|Sign in to [[My Harbourside]]. ; [[Myharbourside]] shows bills.|Sign in to MyHarbourside. ; Visit myharbourside.example now.
+T|j29|GreenBin Plus exact.|Join [[Greenbin Plus]]. ; [[Green Bin Plus]] is free.|Join GreenBin Plus. ; Use the green bin.
+G|j30|Write "you" for the reader and "we" for the council.
+G|j31|Be direct and polite.
+G|j32|No capital letters for emphasis.

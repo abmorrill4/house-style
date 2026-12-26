@@ -1,0 +1,7 @@
+{
+  "writer": { "ai": "off" },
+  "writer-ready": { "ai": "key" },
+  "writer-ai": { "ai": "replay" },
+  "settings": { "ai": "nokey", "guide": true },
+  "owner": { "ai": "key", "guide": true, "owner": true, "request": true }
+}

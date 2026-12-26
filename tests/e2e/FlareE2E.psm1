@@ -75,10 +75,12 @@ function Get-FlareWindow([string]$Name) {
 .PARAMETER Folder   The name of the copy's folder, for a test that needs spaces or non-ASCII letters in the project path.
 .PARAMETER Ai       Turn AI review on (needs ANTHROPIC_API_KEY, from the environment or the repo's .env, or HOUSESTYLE_TEST_BIFROST_KEY and HOUSESTYLE_TEST_BIFROST_URL for the gateway).
 .PARAMETER Force    Close a Flare that is already running (its unsaved work is lost).
+.PARAMETER RunDir   The run's folder instead of a new one under the E2E root, for a short path that can show in a screenshot. It
+                    must not hold an earlier run.
 .PARAMETER Settings More plugin settings for this run (for example StyleLayers, to point at a team guide).
 #>
 function Start-FlareE2E {
-    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project")
+    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes)
     # A run with only the Bifrost key (a factory branch on the Flare VM) sends every AI test through the gateway.
     $Bifrost = $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
     if ($Bifrost) {
@@ -103,7 +105,8 @@ function Start-FlareE2E {
         throw "House Style isn't installed in the Flare that would start ($flare). Run scripts\install-plugin.ps1. To use another Flare, set FLARE_ROOT for both."
     }
     $flare = Join-Path $flare "Flare.exe"
-    $dir = Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss")
+    $dir = if ($RunDir) { $RunDir } else { Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss") }
+    if ($RunDir -and ((Test-Path (Join-Path $dir "hook")) -or (Test-Path (Join-Path $dir $Folder)))) { throw "$dir holds an earlier run." }
     $hook = Join-Path $dir "hook"
     $appdata = Join-Path $hook "appdata"
     New-Item -ItemType Directory -Force $appdata | Out-Null
@@ -139,7 +142,9 @@ function Start-FlareE2E {
     if ($protectedKey) { $base.ProtectedApiKey = $protectedKey }
     foreach ($k in $Settings.Keys) { $base[$k] = $Settings[$k] }   # -Settings wins, so a run can turn AI or linting as you type back on
     $base | ConvertTo-Json | Set-Content (Join-Path $appdata "settings.json")
-    @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true } | ConvertTo-Json | Set-Content (Join-Path $appdata "onboarding.json")
+    $onboarding = @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true }
+    if ($HideFirstTimeNotes) { $onboarding.NotesShown = @(0, 1) }   # docs captures: no tip over a recording
+    $onboarding | ConvertTo-Json | Set-Content (Join-Path $appdata "onboarding.json")
     # Flare loads a plugin only when it is turned on for this user.
     $key = "HKCU:\Software\MadCap Software\Flare\Plugins\House Style"
     New-Item $key -Force | Out-Null
