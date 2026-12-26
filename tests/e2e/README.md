@@ -87,6 +87,8 @@ A test can send the gateway key to another provider on the same gateway, such as
 `-Settings`: `@{ Provider = 2; ProviderId = "custom"; BaseUrl = "$env:HOUSESTYLE_TEST_BIFROST_URL/v1"; Model = "..." }`.
 This needs the gateway key (1 to 3 above). Never point it at a server the key wasn't made for.
 
+The docs' screenshots and clips are taken with `docs-shots` and `docs-video` ([media/README.md](media/README.md)).
+
 ## Release
 
 Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
@@ -195,6 +197,7 @@ once. The rest run on Flare's UI thread and answer when they return.
     Fails "No heading {arg}" and lists the headings.
   - `toast`: the showing notice, or with `arg` = `action` its action link ("Show Issues"). Fails "No notice is showing".
     No issues pane is needed. `Send-E2E bounds action -Extra @{ kind = "toast" }`
+  - `pane`: the whole issues pane, without Flare's title bar above it. No `arg`.
   Unknown kinds fail and list the valid ones.
 - **`dialogBounds`** (`title`, `arg`) returns the rectangle of the control in an open dialog whose accessible name is
   `arg`, or else of the button whose text starts with `arg`, the same way. Read only. Fails "No control or button {arg}"

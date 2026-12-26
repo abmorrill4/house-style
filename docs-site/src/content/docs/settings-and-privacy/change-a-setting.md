@@ -7,9 +7,9 @@ sidebar:
 
 Select **House Style > Settings**. To go through setup again, select **Run setup again…**.
 
-![The AI tab of Settings, with the three ways to use AI, an empty API key box and a note that a key is stored.](../../../assets/screenshots/settings-ai.png)
+![The AI tab of Settings, with the three ways to use AI, the Provider list, an empty API key box and the three models.](../../../assets/screenshots/settings-ai.png)
 
-![The Style guide tab of Settings, with the team style guide list, the project option and the team feedback folder.](../../../assets/screenshots/settings-style-guide.png)
+![The Style guide tab of Settings, with the team style guide list, New Style Guide, the project option and the team feedback folder.](../../../assets/screenshots/settings-style-guide.png)
 
 | Tab | What's on it |
 |---|---|
