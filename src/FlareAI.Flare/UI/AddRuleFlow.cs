@@ -58,6 +58,7 @@ namespace FlareAI.Flare.UI
                                                   c.Title = r.Title;
                                                   c.Form = r.Form; c.Avoid = r.Avoid; c.Use = r.Use; c.Severity = r.Severity; c.Why = r.Why; c.Example = r.Example;
                                                   c.Text = r.Text; c.Bad = r.Bad; c.Good = r.Good; c.Topics = r.Topics;
+                                                  c.Doubt = null; c.GuideNote = null;   // the words may have changed
                                                   c.Prefer = null; c.Forms.Clear();   // hand-edited: the preferred-form picker no longer applies
                                                   return true;
                                               }))

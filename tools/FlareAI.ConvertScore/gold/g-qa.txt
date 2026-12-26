@@ -1,0 +1,23 @@
+G|g1|"Customers" are paying businesses and "clients" are people who book; never call either "users".|Stripe calls its account holders users.
+W|g2|appointment, not "booking".|Cancel a [[booking]]. ; Your [[booking]] is confirmed.|Cancel an appointment. ; Turn on Instant Booking.|appointment
+T|g3|Instant Booking keeps both capitals.|Turn on [[Instant booking]]. ; Try [[instant booking]] today.|Turn on Instant Booking. ; It books instantly.
+T|g4|Tidewell, not TideWell.|Sign in to [[TideWell]]. ; [[TideWell]] sends reminders.|Sign in to Tidewell. ; Visit https://app.tidewell.example now.
+T|g5|SmartCal, one word.|Open [[Smartcal]]. ; [[Smart Cal]] syncs hourly.|Open SmartCal. ; That is a smart call.
+T|g6|Tidewell Pay exact.|Turn on [[Tidewell pay]]. ; [[TidewellPay]] takes cards.|Turn on Tidewell Pay. ; Tidewell payments arrive daily.
+W|g7|Drop "simply".|[[Simply]] choose a time. ; You can [[simply]] drag it.|Choose a time. ; Simplify your calendar.
+W|g8|select, not "click".|[[Click]] Save. ; Then [[click]] the date.|Select Save. ; Your one-click link expires.|select
+G|g9|"Set up" is the verb and "setup" is the noun.|Finish setup, then set up your calendar.
+P|g10|Times like 3:00 PM; not 3pm, 3:00pm or 15:00.|Open at [[3pm]]. ; Close at [[3:00pm]]. ; Lunch is at [[15:00]].|Open at 3:00 PM. ; The ratio is 16:9.
+P|g11|Spell out the month; never 6/4.|The visit is on [[6/4]]. ; We close [[12/25]].|The visit is on June 4. ; Support is open 24/7.
+G|g12|Start task headings with a verb.
+G|g13|Use sentence case in headings.
+G|g14|No question marks in headings.|Can clients reschedule? Yes, they can.
+G|g15|Use contractions, except "do not" in full in data-loss warnings.|Do not close the window or you'll lose your data.
+W|g16|Banned: "guarantee".|We [[guarantee]] delivery. ; Uptime is our [[guarantee]].|We aim for delivery. ; The guard is new.
+W|g17|Banned: "HIPAA compliant".|Tidewell is [[HIPAA compliant]]. ; Our [[HIPAA compliant]] forms are new.|Tidewell encrypts forms. ; Read about HIPAA rules.
+G|g18|Avoid "unlimited" unless the plan has no limit.|The Pro plan has unlimited staff.
+W|g19|menu icon, not "hamburger" or "kebab".|Select the [[hamburger]]. ; Open the [[kebab]].|Select the menu icon. ; Book a lunch appointment.|menu icon
+W|g20|settings icon, not "cog" or "gear".|Select the [[cog]]. ; Tap the [[gear]].|Select the settings icon. ; Open the gearbox service list.|settings icon
+G|g21|Use numerals for all numbers except at the start of a sentence.
+G|g22|In outage notices apologize once, say what happened and what is being done.
+G|g23|Don't promise a date unless engineering gave one.

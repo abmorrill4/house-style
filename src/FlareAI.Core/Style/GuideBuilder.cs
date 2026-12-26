@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using Newtonsoft.Json.Linq;
 
@@ -45,10 +46,14 @@ namespace FlareAI.Core.Style
         public string Text { get; set; }
         public string Bad { get; set; }
         public string Good { get; set; }
-        /// <summary>A <see cref="RuleForms"/> value once the rule has been through the Add Rule window; else null.</summary>
+        /// <summary>A <see cref="RuleForms"/> value for a rule from a rules file or the Add Rule window; else null.</summary>
         public string Form { get; set; }
         /// <summary>Topic condition tags, comma-separated; empty means all topics.</summary>
         public string Topics { get; set; }
+        /// <summary>What the writer should know about how this rule sits against the guide, shown with its evidence.</summary>
+        public string GuideNote { get; set; }
+        /// <summary>Why the writer has to look before picking this rule. Such a rule is never checked for them.</summary>
+        public string Doubt { get; set; }
         /// <summary>Where a notes-extracted rule came from (quoted from the notes).</summary>
         public string Quote { get; set; }
         /// <summary>The file name, or "Pasted text", of the notes the rule was extracted from.</summary>
@@ -65,8 +70,13 @@ namespace FlareAI.Core.Style
         public static bool SameRule(RuleCandidate a, RuleCandidate b)
         {
             if (a == null || b == null) return false;
+            // A rules file says what its author meant, so only an identical rule of it is a repeat.
+            var file = a.Kind == "file" || b.Kind == "file";
+            if (a.Form == "pattern" || b.Form == "pattern")
+                return a.Form == b.Form && a.Avoid == b.Avoid && (!file || SameUse(a.Use, b.Use));
             if (a.IsRow || b.IsRow)
-                return a.IsRow && b.IsRow && Words(a.Avoid).SetEquals(Words(b.Avoid));
+                return a.IsRow && b.IsRow && Entries(a.Avoid).SetEquals(Entries(b.Avoid)) && (!file || SameUse(a.Use, b.Use));
+            if (file) return Exact(a.Text) == Exact(b.Text);
             var ta = Words(a.Title); var tb = Words(b.Title);
             if (ta.Count > 0 && ta.SetEquals(tb)) return true;
             var wa = Words((a.Title ?? "") + " " + (a.Text ?? "")); var wb = Words((b.Title ?? "") + " " + (b.Text ?? ""));
@@ -77,6 +87,106 @@ namespace FlareAI.Core.Style
 
         private static readonly HashSet<string> Filler = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "a", "an", "the", "of", "to", "and", "or", "in", "on", "for", "is", "are", "be", "it", "that", "this", "with", "as", "at", "by", "never", "always", "do", "not", "use", "write", "avoid" };
+
+        /// <summary>The words of a row as typed, symbols included.</summary>
+        private static HashSet<string> Entries(string list)
+        {
+            return new HashSet<string>((list ?? "").Split(',', ';').Select(w => w.Trim()).Where(w => w.Length > 0), StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static bool SameUse(string a, string b)
+        {
+            a = (a ?? "").Trim(); b = (b ?? "").Trim();
+            return a == b || GuideLayer.IsDelete(a) && GuideLayer.IsDelete(b) || GuideLayer.IsFlagOnly(a) && GuideLayer.IsFlagOnly(b);
+        }
+
+        /// <summary>A sentence for comparing: capitals, runs of spaces and the closing period don't count.</summary>
+        internal static string Exact(string text)
+        {
+            return System.Text.RegularExpressions.Regex.Replace((text ?? "").ToLowerInvariant(), @"\s+", " ").Trim().TrimEnd('.');
+        }
+
+        /// <summary>
+        /// True when two rules say different things about the same words or pattern, swap two words both ways, or when
+        /// one guideline asks for what the other says to leave out or calls wrong.
+        /// </summary>
+        public static bool Contradicts(RuleCandidate a, RuleCandidate b)
+        {
+            return a != null && b != null && Contradicts(Compare(a), Compare(b));
+        }
+
+        /// <summary>A rule worked out once, so a long list can be compared pair by pair.</summary>
+        internal sealed class Compared
+        {
+            public RuleCandidate Rule;
+            public HashSet<string> Words, Subject;
+            public string Use;
+            public bool Limited, Negative;
+        }
+
+        internal static Compared Compare(RuleCandidate c)
+        {
+            var x = new Compared { Rule = c, Use = (c.Use ?? "").Trim() };
+            if (c.IsRow) x.Words = Entries(c.Avoid);
+            else { x.Limited = Limited(c.Text); x.Subject = Subject(c.Text, out x.Negative); }
+            return x;
+        }
+
+        internal static bool Contradicts(Compared x, Compared y)
+        {
+            RuleCandidate a = x.Rule, b = y.Rule;
+            if (a.IsRow != b.IsRow) return false;
+            if (a.IsRow)
+            {
+                if ((a.Form == "pattern") != (b.Form == "pattern")) return false;
+                if (a.Form == "pattern") return a.Avoid == b.Avoid && !SameUse(a.Use, b.Use);
+                if (SameUse(x.Use, y.Use)) return false;
+                return x.Words.Overlaps(y.Words) || x.Words.Contains(y.Use) && y.Words.Contains(x.Use);
+            }
+            // A rule for one place or case is an exception to the general rule, not the opposite of it.
+            if (x.Limited != y.Limited) return false;
+            HashSet<string> sa = x.Subject, sb = y.Subject;
+            // One's good example is the other's bad one, about the same thing ("Title Case" and "sentence case").
+            if ((SameExample(a.Good, b.Bad) || SameExample(b.Good, a.Bad)) && sa.Overlaps(sb)) return true;
+            if (x.Negative == y.Negative) return false;
+            var small = sa.Count <= sb.Count ? sa : sb;
+            // "Use contractions" and "Avoid contractions" are about one thing and nothing else.
+            return small.Count >= 2 && small.IsSubsetOf(sa.Count <= sb.Count ? sb : sa) || sa.Count == 1 && sa.SetEquals(sb);
+        }
+
+        /// <summary>The same for two rules of a rules file exactly when <see cref="SameRule"/> is true of them.</summary>
+        internal static string Identity(RuleCandidate c)
+        {
+            var use = (c.Use ?? "").Trim();
+            if (GuideLayer.IsDelete(use)) use = "(delete)";
+            else if (GuideLayer.IsFlagOnly(use)) use = "(flag)";
+            if (c.Form == "pattern") return "p\n" + c.Avoid + "\n" + use;
+            if (c.IsRow) return "r\n" + string.Join(",", Entries(c.Avoid).Select(w => w.ToUpperInvariant()).OrderBy(w => w, StringComparer.Ordinal).ToArray()) + "\n" + use;
+            return "g\n" + Exact(c.Text);
+        }
+
+        private static bool Limited(string guideline)
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(guideline ?? "", @"\b(in(?! full\b)|on|for|when|where|except|unless|only)\b",
+                                                               System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>The same sentence, capitals included, since capitals can be what a rule is about.</summary>
+        private static bool SameExample(string a, string b)
+        {
+            a = (a ?? "").Trim();
+            return a.Length > 0 && a == (b ?? "").Trim();
+        }
+
+        private static HashSet<string> Subject(string guideline, out bool negative)
+        {
+            var text = (guideline ?? "").ToLowerInvariant().Replace('\u2019', '\'');
+            const string No = @"\b(omit|avoid|never|don't|do not|no|without|skip|leave out|leave off)\b";
+            negative = System.Text.RegularExpressions.Regex.IsMatch(text, No);
+            var set = Words(System.Text.RegularExpressions.Regex.Replace(text, No, " "));
+            set.ExceptWith(new[] { "use", "add", "include", "always", "write" });
+            return set;
+        }
 
         private static HashSet<string> Words(string text)
         {
@@ -282,9 +392,9 @@ namespace FlareAI.Core.Style
         public static int Write(string topicPath, IList<RuleCandidate> accepted, string title)
         {
             GuideCopy.RefuseWrite(topicPath);
-            // Rules reviewed in the Add Rule window keep everything it asked for, so the same writer adds them.
+            // Rules from a rules file or the Add Rule window keep everything they hold, so the rule writer adds them.
             var reviewed = accepted.Where(c => c.Form != null).ToList();
-            foreach (var c in reviewed) GuideLayer.AddRuleTo(topicPath, RuleDraft.FromCandidate(c), title);
+            GuideLayer.AddRulesTo(topicPath, reviewed.Select(RuleDraft.FromCandidate).ToList(), title);
             accepted = accepted.Where(c => c.Form == null).ToList();
             if (accepted.Count == 0) return reviewed.Count;
             var doc = new XmlDocument { PreserveWhitespace = false };

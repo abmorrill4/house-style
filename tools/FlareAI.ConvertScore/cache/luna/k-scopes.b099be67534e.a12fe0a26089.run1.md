@@ -1,0 +1,28 @@
+```markdown
+| Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
+|---|---|---|---|---|---|---|---|---|
+| Guideline |  |  | Use select in procedures. | Warning |  | Click Save to finish. | Select Save to finish. | In procedures, use "select". |
+| Guideline |  |  | Allow click in video scripts. | Warning |  | Select Save to finish. | Click Save to finish. | In video scripts, "click" is fine. |
+| Guideline |  |  | Use press only for physical keys. | Error |  | Press Save to finish. | Select Save to finish. | "Press" is only for physical keys. |
+| Guideline |  |  | Never use press for an on-screen button. | Error |  | Press the Save button. | Select the Save button. | Never "press" an on-screen button. |
+| Guideline |  |  | Use data as singular in UI text, but allow the plural in research reports. | Warning |  | The data are ready. | The data is ready. | Don't use "data" as a plural in UI text ("the data is", not "the data are"). Research reports may use the plural. |
+| Guideline |  |  | Avoid kill except when quoting a command such as kill -9. | Warning |  | The process will kill the task. | The process will stop the task. | Avoid "kill" everywhere except when quoting a command such as `kill -9`. |
+| Guideline |  |  | Write dashboard in lowercase unless it is part of a customer-facing dashboard name. | Warning |  | Open the Dashboard. | Open the dashboard. | "Dashboard" is lowercase unless it's part of the name of a dashboard the customer sees, such as Revenue Dashboard. |
+| Guideline |  |  | Use customer in marketing and release notes, and use client for the calling program in API docs. | Warning |  | The client can view the report. | The customer can view the report. | Say "customer" in marketing and release notes. In API docs, say "client" when you mean the calling program. |
+| Guideline |  |  | Avoid currently, now, and new in help topics; allow new in release notes. | Warning | Help topics go out of date. | The new setting is available now. | The setting is available. | Don't write "currently", "now" or "new" in help topics, because they go out of date. Release notes can use "new". |
+| Guideline |  |  | Never use just to mean only or simply, but allow it in just-in-time. | Error |  | You can just export the report. | You can export the report. | Never write "just" to mean "only" or "simply". "Just-in-time" is a feature term and is fine. |
+| Guideline |  |  | Use via in API docs; elsewhere use through or by using. | Warning |  | Configure the service via the settings page. | Configure the service through the settings page. | "Via" is fine in API docs. Elsewhere write "through" or "by using". |
+| Word | Allow you to | you can |  | Warning |  | This setting will allow you to export reports. | You can export reports with this setting. | "Allow you to" — rewrite to "you can". |
+| Guideline |  |  | Use turn on and turn off for settings; allow enable and disable only for API parameters. | Warning |  | Enable this setting. | Turn on this setting. | Use "turn on" and "turn off" for settings. "Enable" and "disable" are OK only when describing API parameters. |
+| Guideline |  |  | Avoid etc. in UI text. | Warning |  | Choose a format, etc. | Choose a format. | Don't use "etc." in UI text. |
+| Term | back-end | backend |  | Warning |  | The back-end is unavailable. | The backend is unavailable. | "Backend" and "frontend" are one word, no hyphen, everywhere. |
+| Term | front-end | frontend |  | Warning |  | The front-end is unavailable. | The frontend is unavailable. | "Backend" and "frontend" are one word, no hyphen, everywhere. |
+| Guideline |  |  | Hyphenate real-time before a noun and write real time open after it. | Warning |  | The alerts are real-time. | The alerts are updated in real time. | "Real-time" is hyphenated before a noun ("real-time alerts") and open after it ("updated in real time"). |
+| Term | Lumen IQ, lumenIQ | LumenIQ |  | Error |  | Lumen IQ can summarize the report. | LumenIQ can summarize the report. | LumenIQ is the assistant. Never "Lumen IQ" or "lumenIQ". |
+| Guideline |  |  | Write lumeniq in lowercase for the package name in code samples. | Warning |  | Install LumenIQ with the package manager. | Install lumeniq with the package manager. | In code samples the package name `lumeniq` stays lowercase. |
+| Term | Data studio, data Studio, data studio, DataStudio, Datastudio | Data Studio |  | Warning |  | Open Data studio to edit the report. | Open Data Studio to edit the report. | Data Studio (two words, both capitals) is the editor. |
+| Term | Webhook, WebHook, web hook | webhook |  | Warning |  | Configure the Webhook. | Configure the webhook. | "webhook" is one lowercase word. |
+| Guideline |  |  | Write SQL, JSON, and CSV in capitals in prose, but keep file extensions lowercase. | Warning |  | Export the report as .CSV. | Export the report as .csv. | "SQL", "JSON", "CSV" are all capitals in prose. File extensions like .csv stay lowercase. |
+| Guideline |  |  | Start each release-note item with a past-tense verb. | Warning |  | Adding support for exports. | Added support for exports. | Start each item with a past-tense verb ("Fixed", "Added"). |
+| Guideline |  |  | Avoid first-person plural in release notes. | Warning |  | We fixed the export issue. | Fixed the export issue. | No first person plural. Don't write "we". |
+```

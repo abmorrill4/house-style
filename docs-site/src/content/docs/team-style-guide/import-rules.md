@@ -5,11 +5,13 @@ sidebar:
   order: 5
 ---
 
+::next-release[Import Rules loads a rules file without AI.]{version="0.3.23"}
+
 This topic is for style guide owners. Select **House Style > Import Rules** to find rules in what your team already writes, or in a document such as an old style guide. You select the ones to keep, and House Style adds them to your guide.
 
 Writers who aren't owners can open the same window from **My Requests**. For them, the checked rules go to the owners as requests, one per rule, and House Style asks for a reason.
 
-The window has two buttons: **Mine this project** and **Add notes or an old guide…**.
+The window finds rules with **Mine this project** and **Add notes or an old guide…**. **Save a Template…** and **Copy the Prompt** help you [bring in an existing guide](/docs/team-style-guide/bring-in-an-existing-guide/) without AI in House Style.
 
 ## Mine this project
 
@@ -47,7 +49,7 @@ If you connect through a gateway, House Style sends the PDF to it as a file. Som
 
 An older Word file (.doc) or a protected file can't be read. Save it as .docx or as a web page in Word, and add that. If one file can't be read, House Style lists the problem and still loads the others.
 
-Extracting rules uses AI and your key. Long notes cost more, because House Style sends them in pieces. With AI off, it tells you how to turn it on. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
+A [rules file](/docs/team-style-guide/bring-in-an-existing-guide/) loads without AI. Extracting rules from any other file uses AI and your key. Long notes cost more, because House Style sends them in pieces. With AI off, it tells you how to turn it on. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
 
 ## Review the suggested rules
 

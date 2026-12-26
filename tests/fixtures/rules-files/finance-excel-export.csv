@@ -1,0 +1,5 @@
+type;don't write;write instead;guideline;level;reason;bad example;good example
+Word;going forward;from now on;;Warning;Plain words.;Going forward, fees change.;From now on, fees change.
+Term;Automated Clearing House;ACH;;Error;We use the short form.;Pay by Automated Clearing House.;Pay by ACH.
+Word;guarantee;;;Error;Legal review needed.;We guarantee returns.;Returns can vary.
+Guideline;;;Give amounts with the currency code.;Suggestion;;Pay 50 today.;Pay USD 50 today.

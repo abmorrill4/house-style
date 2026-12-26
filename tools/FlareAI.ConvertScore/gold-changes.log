@@ -1,0 +1,9 @@
+Changes to the gold lists and test sentences, newest last. Add a line for every change, with the reason.
+
+2026-12-25  guides/, gold/ (all 12, development and held-out)  Written by Claude, the same agent that later changed the
+            prompt, importer and engine. First committed in 4109a6b.
+2026-12-25  gold/must-not.txt (new, used for all 12 guides)  An independent review found imported rules flagging ordinary
+            prose that no gold sentence covered. Written from the review's cases and general categories (name neighbours,
+            hyphenated words, sentence starts, headings, addresses, paths, code). No model reply was read to write it.
+2026-12-25  kit.py  A suggested replacement must now match the gold's exactly, capitals included. A sentence start may
+            take a capital. The old test ignored capitals and passed any suggestion that contained the gold's.

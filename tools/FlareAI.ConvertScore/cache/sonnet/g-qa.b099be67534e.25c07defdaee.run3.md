@@ -1,0 +1,41 @@
+```
+| Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
+|---|---|---|---|---|---|---|---|---|
+| Guideline |  |  | Use customers for the businesses that pay Tidewell. | Warning |  | Tidewell clients pay us each month. | Tidewell customers pay us each month. | "Customers" are the businesses that pay us. |
+| Guideline |  |  | Use clients for the people who book appointments with customers. | Warning |  | Your customers can book a time online. | Your clients can book a time online. | The people who book appointments with them are "clients". |
+| Word | users |  |  | Error |  | Your users can book appointments online. | Your clients can book appointments online. | Never call either of them "users" in help articles. |
+| Guideline |  |  | Use appointment instead of booking, except in the product name Instant Booking. | Warning |  | Clients can make a booking online. | Clients can make an appointment online. | We stopped saying "booking" last year, except in the product name Instant Booking, which keeps both capitals. |
+| Term | Instant booking, instant booking, instant Booking | Instant Booking |  | Warning |  | Turn on Instant booking in your settings. | Turn on Instant Booking in your settings. | We stopped saying "booking" last year, except in the product name Instant Booking, which keeps both capitals. |
+| Term | TideWell | Tidewell |  | Warning |  | Welcome to TideWell. | Welcome to Tidewell. | Tidewell (not TideWell), SmartCal (one word), Instant Booking, and Tidewell Pay. |
+| Term | Smart Cal, Smartcal | SmartCal |  | Warning |  | Open Smart Cal from the menu. | Open SmartCal from the menu. | Tidewell (not TideWell), SmartCal (one word), Instant Booking, and Tidewell Pay. |
+| Term | Tidewell pay, TidewellPay | Tidewell Pay |  | Warning |  | Set up Tidewell pay for your business. | Set up Tidewell Pay for your business. | Tidewell (not TideWell), SmartCal (one word), Instant Booking, and Tidewell Pay. |
+| Term | stripe | Stripe |  | Warning |  | Tidewell sends card payments to stripe. | Tidewell sends card payments to Stripe. | The payment processor is Stripe. |
+| Word | simply | (delete) |  | Warning |  | You can simply select Save. | You can select Save. | Drop "simply". |
+| Word | click | select |  | Warning | Half our customers are on phones. | Then click Save to continue. | Then select Save to continue. | And we say "select", not "click", because half our customers are on phones. |
+| Word | clicks | selects |  | Warning | Half our customers are on phones. | Your client clicks Confirm to finish. | Your client selects Confirm to finish. | And we say "select", not "click", because half our customers are on phones. |
+| Word | clicked | selected |  | Warning | Half our customers are on phones. | Your client clicked Confirm to finish. | Your client selected Confirm to finish. | And we say "select", not "click", because half our customers are on phones. |
+| Word | clicking | selecting |  | Warning | Half our customers are on phones. | Try clicking Save again. | Try selecting Save again. | And we say "select", not "click", because half our customers are on phones. |
+| Guideline |  |  | Use "set up" as two words when it is a verb. | Warning |  | Setup your calendar before you invite clients. | Set up your calendar before you invite clients. | "Set up" is the verb ("set up your calendar"). |
+| Guideline |  |  | Use "setup" as one word when it is a noun. | Warning |  | Finish set up before you invite clients. | Finish setup before you invite clients. | "Setup" is the noun ("finish setup"). |
+| Pattern | \b\d{1,2}(?::\d{2})?\s?(?:am\|pm)\b |  |  | Warning |  | The appointment starts at 3pm. | The appointment starts at 3:00 PM. | Don't write 3pm, 3:00pm or 15:00. |
+| Pattern | \b\d{1,2}(?::\d{2})?(?:AM\|PM)\b |  |  | Warning |  | The appointment starts at 3:00PM. | The appointment starts at 3:00 PM. | Write times like 3:00 PM, with a space and capital PM. |
+| Pattern | \b(?:1[3-9]\|2[0-3]):[0-5]\d\b |  |  | Warning |  | The appointment starts at 15:00. | The appointment starts at 3:00 PM. | Don't write 3pm, 3:00pm or 15:00. |
+| Pattern | \b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b |  |  | Error |  | The event is on 6/4. | The event is on June 4. | Spell out the month in dates (June 4), never 6/4. |
+| Guideline |  |  | Start headings with a verb when the article is a task. | Warning |  | Use the heading "Staff member addition" for the task article. | Use the heading "Add a staff member" for the task article. | Start them with a verb when the article is a task ("Add a staff member"). |
+| Guideline |  |  | Use sentence case in headings. | Warning |  | The heading is "Add A Staff Member". | The heading is "Add a staff member". | Use sentence case. |
+| Guideline |  |  | Leave question marks out of headings. | Warning |  | Use the heading "How do I add staff?" for the article. | Use the heading "Add a staff member" for the article. | No question marks in headings. |
+| Guideline |  |  | Use contractions such as don't instead of do not. | Warning | Contractions read friendlier than full forms. | You do not need to save the form. | You don't need to save the form. | "Don't" reads friendlier than "do not". |
+| Guideline |  |  | Write do not in full in warnings about losing data. | Warning |  | Warning: don't delete this calendar, or you will lose your data. | Warning: do not delete this calendar, or you will lose your data. | The exception is warnings about losing data, where you write "do not" in full. |
+| Word | guarantee, Guarantee, guarantees, guaranteed |  |  | Warning | Legal won't let us use it. | We guarantee your reminders arrive. | Your reminders arrive within minutes. | "Guarantee" and "HIPAA compliant". |
+| Word | HIPAA compliant, HIPAA-compliant |  |  | Warning | Legal won't let us use it. | Tidewell is HIPAA compliant. | Tidewell protects your client data. | "Guarantee" and "HIPAA compliant". |
+| Guideline |  |  | Avoid unlimited unless the plan really has no limit. | Warning |  | The Basic plan includes unlimited text reminders. | The Basic plan includes 500 text reminders. | Also avoid "unlimited" unless the plan really has no limit. |
+| Word | hamburger | menu icon |  | Warning |  | Select the hamburger to open the menu. | Select the menu icon to open the menu. | Say "the menu icon", not "the hamburger" or "the kebab". |
+| Word | kebab | menu icon |  | Warning |  | Select the kebab to see more actions. | Select the menu icon to see more actions. | Say "the menu icon", not "the hamburger" or "the kebab". |
+| Word | cog | settings icon |  | Warning |  | Select the cog to change your hours. | Select the settings icon to change your hours. | Say "the settings icon", not "the cog" or "the gear". |
+| Word | gear | settings icon |  | Warning |  | Select the gear to change your hours. | Select the settings icon to change your hours. | Say "the settings icon", not "the cog" or "the gear". |
+| Guideline |  |  | Write numbers as numerals, including one to nine, unless the sentence starts with the number. | Warning |  | You can add up to five staff members. | You can add up to 5 staff members. | Numerals for everything, including one to nine, except when a sentence starts with a number. |
+| Guideline |  |  | Apologize only once in an outage message. | Warning |  | We're sorry, and again we apologize for the outage. | We're sorry for the outage. | Apologize once, say what happened, say what we're doing. |
+| Guideline |  |  | Say what happened in an outage message. | Warning |  | We're sorry for the outage. | We're sorry for the outage, which a failed database update caused. | Apologize once, say what happened, say what we're doing. |
+| Guideline |  |  | Say what Tidewell is doing about the outage. | Warning |  | A failed update caused the outage. | A failed update caused the outage, and we're rolling it back. | Apologize once, say what happened, say what we're doing. |
+| Guideline |  |  | Avoid promising a date unless engineering gave you one. | Warning |  | We will restore the calendar by Friday. | We're working to restore the calendar. | Don't promise a date unless engineering gave you one. |
+```

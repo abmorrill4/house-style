@@ -1,0 +1,1 @@
+{"model": "luna", "finish": "stop", "secs": 35, "usage": {"prompt_tokens": 1170, "prompt_tokens_details": {"cached_read_tokens": 1167, "cached_tokens": 1167, "cache_write_tokens": 0}, "completion_tokens": 5984, "completion_tokens_details": {"reasoning_tokens": 4315}, "total_tokens": 7154, "tool_usage": {"web_search": {"num_requests": 0}}}}
