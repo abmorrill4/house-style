@@ -151,6 +151,9 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   .site-nav .hide-sm { display: none; }
   .site-nav { gap: 16px; }
 }
+@media (max-width: 440px) {
+  .site-head .wrap { flex-wrap: wrap; row-gap: 8px; }
+}
 
 /* ---- hero ----------------------------------------------------------------------------------------------------- */
 .hero { padding-top: clamp(32px, 6vw, 88px); }
