@@ -5,7 +5,8 @@
   release.ps1 -Status
 
   Refuses unless: the checkout is main, clean and equal to origin/main; the changes/ notes follow the copy rules; CI
-  finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed (vm.ps1 test).
+  finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed, on the plugin build
+  made from this commit (vm.ps1 test).
   Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
 
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
@@ -204,6 +205,8 @@ function Show-Flaky {
 
 # The plugin build the VM gets from a clean checkout of $commit (vm.ps1 builds it into the DLL).
 function Get-Build { "$(Invoke-Git rev-parse --short HEAD)" }
+# A pass counts only when it was run on that build: on a first run for each row, on a rerun for the earlier record.
+function Test-SameBuild([string]$Ran, [string]$Build) { $Ran -eq $Build }
 
 if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { Stop-Release "-Version must be x.y.z." }
 if ($Status) { $null = Invoke-Git fetch --quiet --tags origin main }
@@ -275,7 +278,7 @@ if ($Rerun) {
     foreach ($c in $mine) {
         $at = [datetime]::MinValue
         $null = [datetime]::TryParseExact("$($c.checked)", "yyyy-MM-dd HH:mm:ss", [Globalization.CultureInfo]::InvariantCulture, "None", [ref]$at)
-        if ($c.build -eq $build -and $c.flare -eq $flare -and $c.ai -eq $ai -and ((Get-Date) - $at).TotalHours -lt 24) {
+        if ((Test-SameBuild $c.build $build) -and $c.flare -eq $flare -and $c.ai -eq $ai -and ((Get-Date) - $at).TotalHours -lt 24) {
             foreach ($t in @($c.passedTests)) { if ($t) { $carried[$t] = $true } }
         }
         foreach ($r in $c.rows) { if ($r.passed -ne $true -and $r.kind -ne "not-run") { $carried.Remove("$($r.test)") } }
@@ -315,7 +318,21 @@ $missing = @($expected | Where-Object { $names -notcontains $_ })
 $bad = @($rows | Where-Object { $_.passed -ne $true })
 $failed = @($bad | Where-Object { $_.kind -ne "not-run" })
 $notRun = @($bad | Where-Object { $_.kind -eq "not-run" })
-$passed = $code -eq 0 -and $expected.Count -gt 0 -and -not $missing.Count -and -not $bad.Count
+# The plugin version names the build that was installed: 0.1.0+<build>.
+$builds = @($rows | Where-Object { $_.passed -eq $true } | ForEach-Object { if ($_.version) { "$($_.version)".Split('+')[-1] } else { "unknown" } } | Sort-Object -Unique)
+$otherBuilds = @($builds | Where-Object { -not (Test-SameBuild $_ $build) })
+$passed = $code -eq 0 -and $expected.Count -gt 0 -and -not $missing.Count -and -not $bad.Count -and -not $otherBuilds.Count
+
+# Named before the results are saved and origin is fetched, so that a failed fetch doesn't hide them.
+if (-not $passed) {
+    foreach ($r in $failed) {
+        $shot = Get-Shot $out $r.test $(if ($r.firstTry) { "-retry" } else { "" })
+        Write-Host "release: $($r.test) ($($r.kind)): $($r.error)"
+        Write-Host "           $shot"
+    }
+    if ($notRun.Count) { Write-Host "release: $($notRun.Count) tests did not run: $(@($notRun | ForEach-Object { $_.test }) -join ', ')" }
+    foreach ($m in $missing) { Write-Host "release: $m has no result" }
+}
 
 # The results belong to $commit as long as the files here stayed that commit, wherever origin/main has gone since. They
 # are saved before the fetch, so neither a moved main nor a failed fetch loses them. -Rerun and -Status read only the
@@ -324,8 +341,6 @@ $mainMoved = $false
 $fault = Get-TreeFault $commit
 if ($fault) { $fault = "$fault The checkout changed during the check, so no pass was saved. Run it again." }
 else {
-    # The plugin version names the build that was installed: 0.1.0+<build>.
-    $builds = @($rows | Where-Object { $_.passed -eq $true -and $_.version } | ForEach-Object { "$($_.version)".Split('+')[-1] } | Sort-Object -Unique)
     $record.build = if ($rows.Count) { $builds -join "," } else { $build }
     $record.passed = $passed
     $record.passedTests = @($rows | Where-Object { $_.passed -eq $true } | ForEach-Object { $_.test })
@@ -339,17 +354,11 @@ $withoutAi = if ($NoAi) { " WITHOUT the ai-* tests" }
 
 if (-not $passed) {
     $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
-    foreach ($r in $failed) {
-        $shot = Get-Shot $out $r.test $(if ($r.firstTry) { "-retry" } else { "" })
-        Write-Host "release: $($r.test) ($($r.kind)): $($r.error)"
-        Write-Host "           $shot"
-    }
-    if ($notRun.Count) { Write-Host "release: $($notRun.Count) tests did not run: $(@($notRun | ForEach-Object { $_.test }) -join ', ')" }
-    foreach ($m in $missing) { Write-Host "release: $m has no result" }
     Show-Flaky
     $twice = @(Get-Blocked $history)
     $why = if ($code -eq 201) { "vm.ps1 refused to run the tests (see above)" }
     elseif ($twice.Count) { "The live tests failed. $($twice -join ', ') failed twice and needs a new commit" }
+    elseif ($otherBuilds.Count) { "The release needs plugin build $build, but the tests ran build $($otherBuilds -join ', ')" }
     elseif ($failed.Count -and $mainMoved) { "The live tests failed" }   # -Rerun can't run this commit again
     elseif ($failed.Count) { "The live tests failed. Each gets one rerun on this commit: -Rerun" }
     elseif ($code -eq 200 -or $notRun.Count) { "Tests did not run" }
