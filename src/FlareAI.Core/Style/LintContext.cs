@@ -60,6 +60,10 @@ namespace FlareAI.Core.Style
         /// </summary>
         public bool Known { get; set; }
         public List<ContextSpan> Spans = new List<ContextSpan>();
+        /// <summary>The Flare condition tags ("Set.Tag") of the line and everything around it, the topic included; null when not known.</summary>
+        public ICollection<string> Conditions { get; set; }
+        /// <summary>Offsets in <see cref="Text"/> where the topic has something the text leaves out (an image, an index keyword).</summary>
+        public List<int> Gaps = new List<int>();
 
         /// <summary>A line whose context isn't known beyond whether it is a heading.</summary>
         public static LintLine Plain(string text, bool heading = false)
@@ -118,6 +122,15 @@ namespace FlareAI.Core.Style
         {
             var aboutUi = r.Applies.Any(a => string.Equals(a, "UI", StringComparison.OrdinalIgnoreCase));
             return new LintScope(r.Applies, aboutUi || r.Variable != null || r.LocalName == "Variables");
+        }
+
+        /// <summary>
+        /// A rule written for topics with chosen condition tags runs only where one of them applies. A caller that doesn't
+        /// know the tags (null) doesn't enforce them.
+        /// </summary>
+        public static bool InTopics(ICollection<string> ruleTopics, ICollection<string> tags)
+        {
+            return ruleTopics == null || ruleTopics.Count == 0 || tags == null || ruleTopics.Any(t => tags.Contains(t, StringComparer.OrdinalIgnoreCase));
         }
 
         /// <summary>True when a hit on [start, end) of this line is in the rule's scope.</summary>

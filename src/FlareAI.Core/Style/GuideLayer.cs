@@ -28,10 +28,13 @@ namespace FlareAI.Core.Style
         public bool UsesRoles { get; set; }
         /// <summary>True for a Pattern/Use row: <see cref="Avoid"/> holds one regular expression, not words.</summary>
         public bool IsPattern { get; set; }
+        /// <summary>A "write a term one way" row: it leaves web addresses and file paths alone, where the spelling is as typed.</summary>
+        public bool IsTerm { get; set; }
         /// <summary>Each alternative: the regex that finds it and its replacement (null when Action isn't "replace").</summary>
         public List<KeyValuePair<Regex, string>> Swaps = new List<KeyValuePair<Regex, string>>();
         public List<string> Applies = new List<string>();   // Content condition tags (empty = everywhere)
         public List<string> Products = new List<string>();  // Product condition tags (empty = every product)
+        public List<string> Topics = new List<string>();    // topic condition tags (empty = all topics)
         // For validation: where the row is and what it says.
         public string File, Use, Example;
         public int Row;
@@ -44,7 +47,7 @@ namespace FlareAI.Core.Style
     /// examples, an Avoid/Use (or Pattern/Use) table is lint rules, a Rule/Setting table turns earlier rules off or changes
     /// their severity. Condition tags scope a rule: Content.* (what a section must contain), Product.* (which products).
     /// </summary>
-    public sealed class GuideLayer
+    public sealed partial class GuideLayer
     {
         public static readonly string[] Severities = { "error", "warning", "suggestion" };
         private static readonly HashSet<string> FlagOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "", "-", "—", "(needs rewrite)", "needs rewrite", "(rewrite)", "rewrite", "n/a" };
@@ -276,8 +279,9 @@ namespace FlareAI.Core.Style
                         string own, bad, good;
                         BulletParts(li, out own, out bad, out good);
                         var item = AddItem(s, (XmlElement)li, s.Heading, own, s.Link, bad, good);
+                        BulletRule(item, (XmlElement)li);
                         Scope(item, s.HeadingConditions.Concat(Conditions(child)).Concat(Conditions(li)));
-                        s.Section.Lines.Add("- [" + item.Id + "] " + own + Scope(item.Applies.Select(a => "Content." + a).Concat(item.Products.Select(p => "Product." + p)).ToList()) +
+                        s.Section.Lines.Add("- [" + item.Id + "] " + own + Scope(item.Applies.Select(a => "Content." + a).Concat(item.Products.Select(p => "Product." + p)).ToList()) + TopicNote(item.Topics) +
                                             (bad.Length > 0 ? "\n    Bad: " + bad : "") + (good.Length > 0 ? "\n    Good: " + good : ""));
                     }
                 }
@@ -348,6 +352,7 @@ namespace FlareAI.Core.Style
             else if ((avoidC >= 0 || patternC >= 0) && useC >= 0)
             {
                 int sevC = col(new[] { "severity", "level" }), whyC = col(new[] { "why", "reason", "note" }), exC = col(new[] { "example" });
+                int goodC = col(new[] { "good" }), topicC = col(new[] { TopicsHeading.ToLowerInvariant() });
                 for (var r = 1; r < keep.Count; r++)
                 {
                     var row = keep[r].r;
@@ -366,12 +371,16 @@ namespace FlareAI.Core.Style
                     var item = AddItem(s, (XmlElement)keep[r].tr, s.Heading, text, s.Link, "", "");
                     item.IsLint = true;
                     item.Example = cell(exC);
+                    item.Good = cell(goodC);
+                    item.Why = why.Length > 0 ? why : null;
+                    item.Topics = TagList(cell(topicC));
                     Scope(item, tableConditions.Concat(Conditions(keep[r].tr)));
+                    var term = !isPattern && HasClass((XmlElement)keep[r].tr, TermClass);
                     LintRule rule;
-                    try { rule = BuildRule(avoid, use, sev, why, isPattern); }
+                    try { rule = term ? BuildTermRule(avoid, use, sev, why) : BuildRule(avoid, use, sev, why, isPattern); }
                     catch (ArgumentException e) { Problem("error", file, "table row " + rowNo, "Pattern isn't a valid regular expression: " + e.Message); continue; }
                     rule.Id = item.Id; rule.LocalName = Camel(s.Topic) + Camel(item.Id.Substring(item.Id.LastIndexOf('/') + 1)); rule.Layer = Name; rule.Link = s.Link;
-                    rule.Applies = item.Applies; rule.Products = item.Products; rule.UsesRoles = item.UsesRoles;
+                    rule.Applies = item.Applies; rule.Products = item.Products; rule.Topics = item.Topics; rule.UsesRoles = item.UsesRoles;
                     rule.File = file; rule.Row = rowNo; rule.Avoid = avoid; rule.IsPattern = isPattern; rule.Use = use; rule.Example = cell(exC);
                     var markup = rule.Swaps.Select(x => x.Key.ToString()).FirstOrDefault(LintPatterns.MatchesMarkup);
                     if (markup != null)
@@ -382,7 +391,7 @@ namespace FlareAI.Core.Style
                         continue;
                     }
                     Rules.Add(rule);
-                    s.Section.Lines.Add("- [" + item.Id + "] " + text + Scope(item.Applies.Select(a => "Content." + a).Concat(item.Products.Select(p => "Product." + p)).ToList()));
+                    s.Section.Lines.Add("- [" + item.Id + "] " + text + Scope(item.Applies.Select(a => "Content." + a).Concat(item.Products.Select(p => "Product." + p)).ToList()) + TopicNote(item.Topics));
                 }
             }
             else if (ruleC >= 0 && settingC >= 0)
@@ -494,6 +503,19 @@ namespace FlareAI.Core.Style
             if (use.TrimEnd().EndsWith(",") && uses.Count == 1) uses = new List<string> { use.Trim() };
             for (var i = 0; i < avoid.Count; i++)
                 rule.Swaps.Add(new KeyValuePair<Regex, string>(rx(avoid[i]), uses.Count == avoid.Count ? uses[i] : use.Trim()));
+            return rule;
+        }
+
+        /// <summary>
+        /// A "write a term one way" row (class="rule-term"): another spelling matches in any capitals; the term itself in
+        /// other capitals matches those capitals exactly, so the term as written is never flagged.
+        /// </summary>
+        private static LintRule BuildTermRule(List<string> avoid, string use, string severity, string why)
+        {
+            var rule = new LintRule { Severity = severity, Why = why, Action = "replace", IsTerm = true };
+            foreach (var a in avoid)
+                rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
+                    RegexOptions.CultureInvariant | (string.Equals(a, use, StringComparison.OrdinalIgnoreCase) ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
             return rule;
         }
 
@@ -736,7 +758,10 @@ namespace FlareAI.Core.Style
             return new List<string>();
         }
 
-        private static readonly Regex ExampleLine = new Regex(@"^(Bad|Good):\s*", RegexOptions.IgnoreCase);
+        private static readonly Regex ExampleLine = new Regex(@"^(Bad|Good|Why|Only in topics tagged):\s*", RegexOptions.IgnoreCase);
+
+        /// <summary>The lines after a list that belong to its last bullet. "Why:" and topic lines count only inside a bullet.</summary>
+        private static readonly Regex AfterListLine = new Regex(@"^(Bad|Good):\s*", RegexOptions.IgnoreCase);
 
         /// <summary>
         /// The elements holding a bullet's Bad and Good examples, as the guide reads them: a nested list item, an inline
@@ -763,7 +788,7 @@ namespace FlareAI.Core.Style
                 for (var n = list.NextSibling; n != null; n = n.NextSibling)
                 {
                     if (n.NodeType != XmlNodeType.Element) continue;
-                    if (n.LocalName != "p" || !add((XmlElement)n)) break;
+                    if (n.LocalName != "p" || !AfterListLine.IsMatch(TextOf(n)) || !add((XmlElement)n)) break;
                 }
             return map;
         }
@@ -904,6 +929,7 @@ namespace FlareAI.Core.Style
         private static void BulletParts(XmlNode li, out string own, out string bad, out string good)
         {
             bad = good = "";
+            var why = "";
             var o = new StringBuilder();
             var extra = new List<string>();
             foreach (XmlNode c in li.ChildNodes)
@@ -918,17 +944,20 @@ namespace FlareAI.Core.Style
                         var st = TextOf(sub);
                         var m = Regex.Match(st, @"^(Bad|Good):\s*(.*)$", RegexOptions.IgnoreCase);
                         if (m.Success) { if (m.Groups[1].Value.ToLowerInvariant() == "bad") bad = m.Groups[2].Value.Trim(); else good = m.Groups[2].Value.Trim(); }
-                        else if (st.Length > 0) extra.Add(st);
+                        else if (WhyLine.IsMatch(st)) why = WhyLine.Replace(st, "");
+                        else if (st.Length > 0 && !TopicsLine.IsMatch(st)) extra.Add(st);
                     }
                     continue;
                 }
                 var t = TextOf(c);
                 var mm = Regex.Match(t, @"^(Bad|Good):\s*(.*)$", RegexOptions.IgnoreCase);
                 if (mm.Success) { if (mm.Groups[1].Value.ToLowerInvariant() == "bad") bad = mm.Groups[2].Value.Trim(); else good = mm.Groups[2].Value.Trim(); }
-                else o.Append(c.InnerText);
+                else if (WhyLine.IsMatch(t)) why = WhyLine.Replace(t, "");
+                else if (!TopicsLine.IsMatch(t)) o.Append(c.InnerText);
             }
             own = Regex.Replace(o.ToString(), @"[ \t\r\n\f\v]+", " ").Trim(' ', '\t', '\r', '\n');
             if (extra.Count > 0) own += " (" + string.Join("; ", extra.ToArray()) + ")";
+            if (why.Length > 0) own += " " + why;
         }
 
         internal static string Slug(string s)

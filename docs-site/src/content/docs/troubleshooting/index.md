@@ -15,7 +15,7 @@ If House Style can't send the report, it saves it as a zip file in **Documents\H
 
 ## An issue is wrong
 
-Right-click the issue in the pane and select **Report False Positive…**, then pick a reason. The rule, the flagged words and your reason are sent. The surrounding sentence is sent only if you check **Include the surrounding sentence**. The issue stays in the list, so you can still Ignore it.
+Right-click the issue in the pane and select **Report False Positive…**, then pick a reason. The rule, the flagged words and your reason are sent. For an issue about extra spaces, a short description such as (two spaces) is sent in place of words. The surrounding sentence is sent only if you check **Include the surrounding sentence**. The issue stays in the list, so you can still Ignore it.
 
 **Diagnostics…** in **House Style > Settings > Advanced** shows your version, whether updates are on, what House Style takes as the selection, and the AI use of this session.
 

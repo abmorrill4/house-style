@@ -546,7 +546,7 @@ namespace FlareAI.Core.Style
             var always = scope.Always;
             Func<GuideRule, bool> applies = r => r.Applies.Count == 0 || r.Applies.Any(scope.Content.Contains) || r.Applies.Any(always.Contains);
             // Web-markup rules (hand-written HTML: entities, attributes, elements) only when the scope asks for them: Flare writes the markup.
-            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) &&
+            Func<GuideRule, bool> eligible = r => !r.IsLint && comp.ForOurProducts(r.Products) && !comp.IsOff(r.Id) && LintScope.InTopics(r.Topics, scope.Tags) &&
                                                   (!r.Applies.Contains(ContentTags.WebMarkup) || scope.Content.Contains(ContentTags.WebMarkup));
             // Always-on: untagged rules plus the packs nearly every section needs; one block, cached for an hour.
             core = r => eligible(r) && r.Triggers.Count == 0 && (r.Applies.Count == 0 || r.Applies.Any(always.Contains));
@@ -823,6 +823,7 @@ namespace FlareAI.Core.Style
                 var raw = line.Text ?? "";
                 var text = raw.Replace('\r', ' ').Replace('\n', ' ');
                 var breaks = raw.IndexOfAny(LineBreaks) >= 0;
+                var joins = Joins.Of(line.Gaps, text);
                 foreach (var x in active)
                 {
                     if (skipped.Contains(x.r)) continue;
@@ -837,8 +838,11 @@ namespace FlareAI.Core.Style
                             if (m.Length == 0) continue;
                             // Spacing made of a line break in the source (a wrapped text node) is formatting, not typed spaces.
                             if (breaks && m.Value.Trim().Length == 0 && raw.IndexOfAny(LineBreaks, m.Index, m.Length) >= 0) continue;
+                            if (!LintScope.InTopics(r.Topics, line.Conditions)) continue;
                             if (!x.scope.Allows(line, m.Index, m.Index + m.Length)) continue;
-                            if (r.LocalName == "Variables" && InUrlOrPath(text, m.Index)) continue;
+                            if (joins != null && !joins.Confirms(swap.Key, m)) continue;
+                            if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
+                            if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -877,6 +881,52 @@ namespace FlareAI.Core.Style
             return shown;
         }
 
+        /// <summary>
+        /// The places where leaving something out of a line put the spaces on each side of it together. That thing sits
+        /// between them in the topic, so they aren't two spaces in a row, and a match there counts only when the rule
+        /// still matches with the two read as one.
+        /// </summary>
+        private sealed class Joins
+        {
+            private readonly List<int> _removed = new List<int>();   // the second space of each pair, ascending
+            private string _text;
+
+            public static Joins Of(IList<int> gaps, string text)
+            {
+                Joins j = null;
+                foreach (var g in gaps.Distinct().OrderBy(g => g))
+                {
+                    if (g <= 0 || g >= text.Length || !IsSpace(text[g - 1]) || !IsSpace(text[g])) continue;
+                    if (j == null) j = new Joins();
+                    j._removed.Add(g);
+                }
+                if (j == null) return null;
+                var one = text;
+                for (var i = j._removed.Count - 1; i >= 0; i--) one = one.Remove(j._removed[i], 1);
+                j._text = one;
+                return j;
+            }
+
+            public bool Confirms(Regex pattern, Match m)
+            {
+                if (!_removed.Any(r => r >= m.Index && r <= m.Index + m.Length)) return true;
+                var at = m.Index - _removed.Count(r => r < m.Index);
+                try
+                {
+                    var again = pattern.Match(_text, at);
+                    if (again.Success && again.Index == at) return true;
+                    // A match that starts on the space read away starts on the one before it (" \u2014" after an image).
+                    if (!_removed.Contains(m.Index)) return false;
+                    var end = m.Index + m.Length - _removed.Count(r => r < m.Index + m.Length);
+                    again = pattern.Match(_text, at - 1);
+                    return again.Success && again.Index == at - 1 && again.Index + again.Length == end;
+                }
+                catch (TimeoutException) { return false; }
+            }
+
+            private static bool IsSpace(char c) { return char.IsWhiteSpace(c) && c != TextLines.LineBreak; }
+        }
+
         private static readonly char[] LineBreaks = { '\r', '\n', TextLines.LineBreak };
         // What can start a file path, matched at one position of a line.
         private static readonly Regex PathRoot = new Regex(@"\G(?:(?<![A-Za-z])[A-Za-z]:[\\/]|(?<![A-Za-z0-9])\\\\|%\w+%|\$(?:env:)?\{?[A-Za-z])", RegexOptions.Compiled);
@@ -906,6 +956,24 @@ namespace FlareAI.Core.Style
             return false;
         }
 
+        /// <summary>True when the words at [start, end) are part of a host name, file name, email address, slash path or hyphenated identifier.</summary>
+        private static bool InAddress(string text, int start, int end)
+        {
+            Func<char, bool> joins = c => c == '.' || c == '@';
+            if (start >= 2 && joins(text[start - 1]) && char.IsLetterOrDigit(text[start - 2])) return true;
+            if (end + 1 < text.Length && joins(text[end]) && char.IsLetterOrDigit(text[end + 1])) return true;
+            var from = start;
+            while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            var to = end;
+            while (to < text.Length && !char.IsWhiteSpace(text[to])) to++;
+            var before = start >= 2 && (text[start - 1] == '-' || text[start - 1] == '/') && char.IsLetterOrDigit(text[start - 2]);
+            var after = end + 1 < text.Length && (text[end] == '-' || text[end] == '/') && char.IsLetterOrDigit(text[end + 1]);
+            // "src/github" and "github-actions" are identifiers: all lower case. "A Github-hosted runner" is prose.
+            if ((before || after) && !text.Substring(from, to - from).Any(char.IsUpper)) return true;
+            if (start == 0 || text[start - 1] != '/') return false;
+            return text.IndexOf('.', from, start - from) >= 0;   // "contoso.com/sharepoint"
+        }
+
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>
@@ -929,6 +997,9 @@ namespace FlareAI.Core.Style
             int n;
             return ruleId != null && _owners.TryGetValue(ruleId, out n) ? n : int.MaxValue;
         }
+
+        /// <summary>The message of an issue that removes spaces, whose flagged text can also hold the letter after them.</summary>
+        internal const string ExtraSpace = "Delete the extra space.";
 
         private static LintHit Hit(LintRule r, string use, string text, int start, int end, string severity)
         {
@@ -963,7 +1034,7 @@ namespace FlareAI.Core.Style
                     end++;
                 }
                 else replacement = "";
-                message = match.Trim().Length == 0 ? "Delete the extra space." : "Delete '" + match.Trim() + "'.";
+                message = match.Trim().Length == 0 ? ExtraSpace : "Delete '" + match.Trim() + "'.";
                 match = Words(text, start, end);
             }
             else message = "Avoid '" + match + "'.";

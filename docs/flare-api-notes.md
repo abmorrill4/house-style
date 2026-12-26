@@ -48,6 +48,31 @@ Treat `docs/api-dump.txt` (reflection over the real DLL) as authoritative where 
 - `OpenDocument(path)` returns a new, untracked wrapper on every call. It is `MainRootEditor.Open(new B3.CoreKit.Url(path))`
   plus that wrapper, so the plugin calls `Open` itself and takes the context's wrapper.
 
+### What an open editor holds, saved or not (#524, verified Flare 2026 on HSFACTORY)
+- In the XML Editor view, `IDocument.GetXmlDocument()` holds the unsaved changes, for the active tab and the others.
+- In the **Text Editor view, `IDocument` is stale.** `GetXmlDocument()`, `GetDocumentXml()` and `GetDocumentText()` keep
+  what the XML view had before the writer switched. `CurrentEditorView` says `Text`. The text is in the editor's
+  `SplitViewEditor` (a `B3.CodeEditorKit.CodeEditor`), and `IsSplitViewEditorActive` is true.
+- A file opened with **Open with > Internal Text Editor** is a `CodeEditor` of its own. `GetDocuments()` doesn't list it
+  and `GetActiveDocument()` is null while it is active.
+- `Editor.SaveToMemory(url)` returns what a save would write, for all of these. It writes nothing to disk and the tab
+  stays marked unsaved. `MainRootEditor.ContainedEditors` lists every open editor, floating windows included.
+- So Lint Project and Lint Folders read the editors (`FlareOpenTopics`), on the UI thread, not `GetDocuments()`.
+- The API can't change or select text in a Text Editor view, and writing through `IDocument` there goes into the hidden
+  XML view. So the plugin refuses Change, Change All and Go To for a file open as text (`IDocumentAdapter.TextView`).
+- A block insert through `IDocument` while the Text Editor view holds unsaved typing replaces that typing. Every command
+  that changes the topic therefore refuses before its AI call (`Plugin.TopicToChange`, `TextViews.RequireWritable`), and
+  `FlareDocumentAdapter`'s writers refuse too. Lint Topic and questions read the editor's copy (`ActionRunner.PickBlocks`)
+  (`tests/e2e/tests/ai-text-view-refused.ps1`).
+- Verified on HSFACTORY (2026-12-25, `tests/e2e/tests/project-internal-text.ps1` and `project-unsaved.ps1`): the
+  Internal Text Editor is found in `ContainedEditors`, Lint Project runs while it is active, a floating XML Editor
+  window is read and can be changed, and half-typed XML makes the check use the saved file.
+- `MainRootEditor.Open` on a file that is in the Internal Text Editor opens a second copy of it in the XML Editor,
+  without the unsaved text. So Go To and Change look for that case before they open anything.
+- Seen on HSFACTORY (2026-12-25): a block inserted through `IDocument` while the Text Editor held unsaved typing
+  replaced that typing. A block write to a file open as text loses the writer's work, so refuse it too.
+- The view (XML or Text Editor) is remembered for the next topic and the next Flare session.
+
 ## IDocument
 Props: `CurrentEditorView`, `EnableLocks`, `Selection` (ISelection), `ShowChanges`, `ShowLocks`
 Methods:
@@ -91,6 +116,15 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - `AddRibbonSplitMenuButton` returns Flare's wrapper `B3.PluginEngineKit.PluginRibbonMenu`, not a WPF control. It has no public members, and one private field, `mMenuButton`, a `Microsoft.Windows.Controls.Ribbon.RibbonMenuButton`. Lint Topic's tooltip is set through `FrameworkElement.ToolTip` on that field's value, found by type.
 - In UI Automation the menu items are `MenuItem` controls with no Invoke pattern, so the e2e harness clicks them (`Invoke-RibbonMenu`). The split button's menu opens through the expand pattern or its drop-down child button.
 
+## The open project (B3.AppKit, checked in real Flare 2026 on 2026-12-25)
+- `B3.AppKit.Editor` (the form from `INavContext.GetParentForm()`) has public `ProjectSourceUrl` and `ProjectRootUrl`
+  (`IUrl`). In the Flare 22 DLL's IL, `ProjectSourceUrl` is `RootEditor.GetCurrentProject().SourceUrl` and
+  `ProjectRootUrl` is `ProjectSourceUrl.ToFolder()`, so neither depends on a topic being open (inspected 2026-12-25).
+- Neither is in the plugin API (`api-dump.txt`). `Plugin.OpenProject` logs what both return to diag.log
+  (`open project:` lines). `tests/e2e/tests/lint-no-topic.ps1` is the live check.
+- With a project open, `ProjectSourceUrl` is the `.flprj` and `ProjectRootUrl` its folder. After File > Close > Close
+  Project both are null. With no project open the main window's title is just "MadCap Flare 2026".
+
 ## Flare topic XML shape (what the validator assumes)
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -107,6 +141,9 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 ```
 - XHTML elements are in **no namespace**; MadCap elements are in the MadCap namespace.
 - Conditions: `MadCap:conditions="Default.Print"` attributes on any element.
+- A rule limited to condition tags ("Only in topics tagged") matches the tags of the line's element and its ancestors,
+  including a topic-wide tag on the root `html` element. That Topic Properties writes the topic's tags there has not been
+  checked in real Flare.
 
 ## Docked panes (internal API, verified Flare 22)
 - `INavContext.GetParentForm()` is a `B3.AppKit.Editor`; its `PaneDock` (`IPaneDock`) hosts every pane.
@@ -194,3 +231,16 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   fails on a build that reads only `Text` nodes and passes once whitespace nodes between inline content count as a space.
 - A `<br />` inside a paragraph carries no text. The words on each side touch unless the walk adds a separator
   (`tests/e2e/tests/line-break-lint.ps1`).
+
+## A stylesheet applied to an open topic (verified Flare 2026, 2026-12-25, tests/e2e/tests/marker-folder.ps1)
+- If the file of an `ApplyStylesheet` stylesheet is deleted, the next lint's swap makes Flare open its Messages pane
+  with "CSS: Missing linked stylesheet". Calling `RemoveStylesheet` on it first does not prevent that. Putting an empty
+  file back at the path before the swap does.
+
+## Images changed with Track Changes on (verified Flare 2026, 2026-12-25, tests/e2e/tests/alt-text-tracked.ps1)
+- Deleting an image with the Delete key keeps the `img` where it was and adds `MadCap:changes="1"` to it. The id is
+  a `MadCap:RemoveChange` (`MadCap:id`, `userName`, `initials`, `timestamp`) in `head/MadCap:changeData`.
+- Pasting an image over a selected one saves two siblings: the new `img` with a `MadCap:changes` id listed as a
+  `MadCap:AddChange`, then the old `img` with an id listed as a `RemoveChange`.
+- A pasted copy keeps the source image's attributes, `alt` included.
+- Neither is wrapped in a `MadCap:change` element, which Flare uses for text.

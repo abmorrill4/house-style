@@ -91,6 +91,17 @@ namespace FlareAI.Flare
             Id = "rules", Label = "Rules", KeyTip = "U", Icon = "rules", Group = GroupLint,
             Tooltip = "View the style guide rules and enable or disable them."
         };
+        public static readonly CommandInfo AddRule = new CommandInfo
+        {
+            Id = "addrule", Label = "Add Rule", KeyTip = "C", Icon = "rules", Group = GroupLint,
+            Tooltip = "Add a rule to your style guide."
+        };
+        // Not in All, the ribbon or the Tool Strip menu: it is a right-click item only.
+        public static readonly CommandInfo AddRuleFromSelection = new CommandInfo
+        {
+            Id = "addselection", Label = "Add Rule from Selection", Icon = "rules", Group = GroupGuide,
+            Tooltip = "Add a style guide rule that starts from the selected text."
+        };
         public static readonly CommandInfo TopicMetadata = new CommandInfo
         {
             Id = "assist", Label = "Topic Metadata", KeyTip = "M", Icon = "assist", Group = GroupAi,
@@ -129,7 +140,7 @@ namespace FlareAI.Flare
         // The team's own guide: one split button on every role's ribbon.
         public static readonly CommandInfo GuideSettings = new CommandInfo
         {
-            Id = "guidesettings", Label = "Style Guide Settings", KeyTip = "C", Icon = "rules", Group = GroupGuide,
+            Id = "guidesettings", Label = "Style Guide Settings", KeyTip = "Q", Icon = "rules", Group = GroupGuide,
             Tooltip = "Change the name of your style guide, its owners, and whether Google's rules are used."
         };
         public static readonly CommandInfo NewGuide = new CommandInfo
@@ -183,7 +194,7 @@ namespace FlareAI.Flare
         /// <summary>Every command, in ribbon order.</summary>
         public static readonly IList<CommandInfo> All = new List<CommandInfo>
         {
-            LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules,
+            LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule,
             Rewrite, Ask, AiToggle, TopicMetadata, Introduction,
             RuleDecisions, ImportRules, TestRules,
             GuideSettings, NewGuide, ShareGuide,
@@ -221,7 +232,7 @@ namespace FlareAI.Flare
         /// <param name="teamGuide">A team style guide is configured: writers send it requests, so they get My Requests.</param>
         public static IList<CommandInfo> Ribbon(UserRole role, bool teamGuide = false)
         {
-            var list = new List<CommandInfo> { LintTopic, LintProject, ShowIssues, Rules };
+            var list = new List<CommandInfo> { LintTopic, LintProject, ShowIssues, Rules, AddRule };
             if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
             list.AddRange(new[] { Rewrite, Ask, AiToggle, TopicMetadata, Introduction });
             if (role == UserRole.Owner) list.AddRange(OwnerOnly);
@@ -237,7 +248,7 @@ namespace FlareAI.Flare
         /// <summary>The Tool Strip menu for a role, in order; null is a separator.</summary>
         public static IList<CommandInfo> Menu(UserRole role, bool teamGuide = false)
         {
-            var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules };
+            var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule };
             if (role != UserRole.Owner && teamGuide) list.Add(MyRequests);
             list.AddRange(new CommandInfo[] { Rewrite, Ask, TopicMetadata, Introduction, null });
             if (role == UserRole.Owner) list.AddRange(OwnerOnly);

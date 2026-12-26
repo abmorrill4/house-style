@@ -193,6 +193,59 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void AReplacedImage_IsAskedForAltTextOnce_ByItsNameAlone()
+        {
+            var head = "<MadCap:changeData><MadCap:RemoveChange MadCap:id=\"7\" /></MadCap:changeData>";
+            var doc = Page("<p>Open it. <img MadCap:changes=\"7\" src=\"a.png\" /><img src=\"a.png\" /></p>", head);
+            var f = Assert.Single(StructureCheck.Of(BlocksOf(doc)), x => x.Rule == "Structure.AltText");
+            Assert.Equal("Alt text for \"a.png\"", f.Title);
+            Assert.Equal(1, f.ImageIndex);   // the deleted one is still in the topic, so Go To counts it
+        }
+
+        private const string Deletion = "<MadCap:changeData><MadCap:RemoveChange MadCap:id=\"7\" /><MadCap:AddChange MadCap:id=\"8\" /></MadCap:changeData>";
+
+        [Fact]
+        public void ImagesAreNumberedWithoutDeletedCopies()
+        {
+            var doc = Page("<p>Intro text.</p><p><img MadCap:changes=\"7\" src=\"a.png\" /></p><p><img src=\"a.png\" /></p><p><img src=\"a.png\" /></p>", Deletion);
+            var found = StructureCheck.Of(BlocksOf(doc)).Where(x => x.Rule == "Structure.AltText").ToList();
+
+            Assert.Equal(new[] { "Alt text for \"a.png\" (image 1 of 2)", "Alt text for \"a.png\" (image 2 of 2)" }, found.Select(x => x.Title).ToArray());
+            Assert.Equal(new[] { 1, 2 }, found.Select(x => x.ImageIndex).ToArray());
+        }
+
+        [Theory]
+        [InlineData("<figure><img src=\"a.png\" /><figcaption MadCap:changes=\"7\">Old caption</figcaption><figcaption>New caption</figcaption></figure>")]
+        [InlineData("<p>Text <img src=\"a.png\" /></p><p class=\"caption\" MadCap:changes=\"7\">Old caption</p><p class=\"caption\">New caption</p>")]
+        public void AReplacedCaption_IsTheNewOne(string body)
+        {
+            var doc = Page("<p>Intro text.</p>" + body, Deletion);
+
+            Assert.Equal("New caption", Assert.Single(StructureCheck.Of(BlocksOf(doc)), x => x.Rule == "Structure.AltText").ImageDetail);
+        }
+
+        [Fact]
+        public void AnImageDeletedAfterTheCheck_IsGone()
+        {
+            var doc = Page("<p>Hello there. <img src=\"i.png\" /> Then more words.</p>", Deletion);
+            var f = Assert.Single(StructureCheck.Of(BlocksOf(doc)), x => x.Rule == "Structure.AltText");
+            var img = (XmlElement)doc.SelectSingleNode("//*[local-name()='img']");
+            img.SetAttribute("changes", "http://www.madcapsoftware.com/Schemas/MadCap.xsd", "7");
+
+            XmlElement found;
+            Assert.False(FindingLocator.TryLocateImage(doc, f, out found));
+            Assert.Null(FlareAI.Core.Actions.AltText.MissingIn(f.Block));
+        }
+
+        [Fact]
+        public void AnInsertedImage_IsStillChecked()
+        {
+            var doc = Page("<p>Hello. <img MadCap:changes=\"8\" src=\"a.png\" /><MadCap:change MadCap:changes=\"8\"><img src=\"b.png\" /></MadCap:change></p>", Deletion);
+
+            Assert.Equal(2, StructureCheck.Of(BlocksOf(doc)).Count(x => x.Rule == "Structure.AltText"));
+        }
+
+        [Fact]
         public void ImageIssueIsListedWhereItsAnchorTextWas()
         {
             var doc = Page("<h1>T</h1><p>Hello there. <img src=\"i.png\" /> Then more words.</p>");

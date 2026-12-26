@@ -72,12 +72,13 @@ function Get-FlareWindow([string]$Name) {
 <#
 .SYNOPSIS Starts Flare on a fresh copy of a fixture project, with the plugin isolated in its own settings folder.
 .PARAMETER Fixture  A Flare project folder (copied; the original is never touched).
+.PARAMETER Folder   The name of the copy's folder, for a test that needs spaces or non-ASCII letters in the project path.
 .PARAMETER Ai       Turn AI review on (needs ANTHROPIC_API_KEY, from the environment or the repo's .env, or HOUSESTYLE_TEST_BIFROST_KEY and HOUSESTYLE_TEST_BIFROST_URL for the gateway).
 .PARAMETER Force    Close a Flare that is already running (its unsaved work is lost).
 .PARAMETER Settings More plugin settings for this run (for example StyleLayers, to point at a team guide).
 #>
 function Start-FlareE2E {
-    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{})
+    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project")
     # A run with only the Bifrost key (a factory branch on the Flare VM) sends every AI test through the gateway.
     $Bifrost = $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
     if ($Bifrost) {
@@ -101,8 +102,8 @@ function Start-FlareE2E {
     $hook = Join-Path $dir "hook"
     $appdata = Join-Path $hook "appdata"
     New-Item -ItemType Directory -Force $appdata | Out-Null
-    Copy-Item $Fixture (Join-Path $dir "project") -Recurse
-    $flprj = Get-ChildItem (Join-Path $dir "project") -Filter *.flprj | Select-Object -First 1
+    Copy-Item $Fixture (Join-Path $dir $Folder) -Recurse
+    $flprj = Get-ChildItem (Join-Path $dir $Folder) -Filter *.flprj | Select-Object -First 1
 
     # The AI key the run needs. It goes into the settings file below, protected the way Settings protects it:
     # the plugin reads no key from anywhere else.
@@ -147,7 +148,7 @@ function Start-FlareE2E {
     finally {
         Remove-Item Env:HOUSESTYLE_E2E_DIR
     }
-    $script:Run = [pscustomobject]@{ Ai = [bool]$Ai; Dir = $dir; Hook = $hook; AppData = $appdata; Project = (Join-Path $dir "project"); Process = $proc; Next = 1 }
+    $script:Run = [pscustomobject]@{ Ai = [bool]$Ai; Dir = $dir; Hook = $hook; AppData = $appdata; Project = (Join-Path $dir $Folder); Process = $proc; Next = 1 }
 
     # Trial copies show the licensing wizard at every start: continue in trial mode.
     $readyFile = Join-Path $hook "ready.json"
@@ -321,6 +322,7 @@ function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Butt
     if (-not ("E2EWin" -as [type])) {
         Add-Type -Name E2EWin -Namespace "" -MemberDefinition @"
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls, string title);
+[DllImport("user32.dll")] public static extern System.IntPtr GetDlgItem(System.IntPtr h, int id);
 [DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr h, uint msg, System.IntPtr w, System.IntPtr l);
 "@
     }
@@ -328,6 +330,8 @@ function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Butt
     if (-not $id) { throw "Unknown message box button $Button" }
     $title = "House Style $([char]0x2014) $Action"
     $h = Wait-Until { $w = [E2EWin]::FindWindow("#32770", $title); if ($w -ne [IntPtr]::Zero) { $w } } 15 "the $Action message box"
+    # In a box whose only button is OK, Windows gives that button the Cancel command.
+    if ($Button -eq "OK" -and [E2EWin]::GetDlgItem($h, 1) -eq [IntPtr]::Zero) { $id = 2 }
     [void][E2EWin]::PostMessage($h, 0x0111, [IntPtr]$id, [IntPtr]::Zero)   # WM_COMMAND
 }
 
@@ -345,5 +349,5 @@ function Assert-E2E([object]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }
 }
 
-Export-ModuleMember -Function Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Save-E2EScreenshot
+Export-ModuleMember -Function Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Save-E2EScreenshot, Get-FlareWindow
 

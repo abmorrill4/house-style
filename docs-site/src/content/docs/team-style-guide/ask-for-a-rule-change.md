@@ -2,7 +2,7 @@
 title: Ask for a rule change
 description: Ask your style guide owners to disable a rule, change its level, or allow an exception.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 If your team's style guide has owners, only they change its rules. Everyone else sends them a request. House Style does this for you when you aren't listed as an owner, or when you can't write to the guide folder.
@@ -18,6 +18,10 @@ If your team's style guide has owners, only they change its rules. Everyone else
 The rule stays as it is until an owner decides. Its issues show **Request sent**.
 
 To change a rule's wording, select **House Style > My Requests**, select the rule, and then select **Request Rule Change…**. To ask for new rules from a document, select **Import Rules…** there. Style guide owners use **Rule Decisions** instead.
+
+## Ask for a new rule
+
+Select **House Style > Add Rule** and fill in the window. When your guide has owners, the button reads **Send Request**. The owners get your rule and your **Reason**, and the rule is added when one of them approves it.
 
 ## See the answer
 

@@ -270,7 +270,7 @@ namespace FlareAI.Core.Style
                 IsTable = l != null, IsPattern = l != null && l.IsPattern, Action = l != null ? l.Action : null,
                 Avoid = l != null ? new List<string>(l.Avoid) : new List<string>(), Use = l != null ? l.Use : null, Example = l != null ? l.Example : null,
                 Bad = g != null ? g.Bad : "", Good = g != null ? g.Good : "", Terms = g != null ? new List<string>(g.Triggers) : new List<string>(),
-                DefaultLevel = l != null ? l.Severity : null,
+                DefaultLevel = l != null ? l.Severity : g.Level,
                 Content = new List<string>(g != null ? g.Applies : l.Applies), Products = new List<string>(g != null ? g.Products : l.Products),
                 Overlaps = new List<string>()
             };
