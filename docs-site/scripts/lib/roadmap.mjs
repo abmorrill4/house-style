@@ -1,15 +1,13 @@
-// The two sections of the roadmap page that nobody edits: "Recently released" (from the release notes) and
-// "Finished, not yet released" (from the notes in changes/ added since the newest release). Everything else on the page
-// is in docs-site/roadmap.md. sync.mjs puts them together.
-
-/** A note with this line never shows on the roadmap, released or not. */
-export const HIDE = /^<!--\s*roadmap:\s*hide\s*-->\s*$/im;
-const PICK = /^<!--\s*roadmap:\s*(Team style guide|Lint|AI|Flare)\s*-->\s*$/im;
-// A backstop for a security note nobody marked.
-const SECURITY = /\b(security|vulnerabilit|exploit|CVE-\d)/i;
+// The two sections of the roadmap page that nobody edits, "Finished, not yet released" and "Recently released", and
+// the check that Now and Next don't list finished work. Everything else on the page is in docs-site/roadmap.md.
+// sync.mjs puts them together.
+import { compareVersions } from './releases.mjs';
 
 export const GROUPS = ['Team style guide', 'Lint', 'AI', 'Flare'];
-const KINDS = ['New', 'Improved', 'Fixed'];
+// A note shows on the roadmap only when it has this line.
+const MARK = /^<!--\s*roadmap:\s*(Team style guide|Lint|AI|Flare)\s*-->\s*$/im;
+// Releases up to this one were written before the line existed, so all their New bullets can show.
+const UNMARKED_UNTIL = '0.3.22';
 const RELEASES = 3;
 const NOTABLE = 3;
 
@@ -32,39 +30,35 @@ export function bullets(md) {
   return out;
 }
 
-export function groupOf(text) {
-  if (/^Lint(ing)?\b/.test(text)) return 'Lint';
-  if (/\bAI\b|API key|\bprovider|OpenAI|\bRewrite\b/.test(text)) return 'AI';
-  if (/style guide|\badd a rule\b|\bAdd Rule\b|Rules window/i.test(text)) return 'Team style guide';
-  if (/\bFlare\b|XML Editor|Text Editor|paragraph marker/i.test(text)) return 'Flare';
-  return 'Lint';
-}
+const groupOfNote = (note) => {
+  const pick = MARK.exec(note)?.[1].toLowerCase();
+  return GROUPS.find((g) => g.toLowerCase() === pick);
+};
+const newOnly = (md) => bullets(md).filter((b) => b.kind === 'New');
 
-const order = (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
+/** The text of every bullet in a marked note, which is what a later release may show. */
+export const markedTexts = (notes) =>
+  new Set(notes.filter(groupOfNote).flatMap((n) => bullets(n).map((b) => clean(b.text))));
 
-/** The text of every bullet in a hidden note, to leave the same bullet out of a release's notes. */
-export const hiddenTexts = (notes) =>
-  new Set(notes.filter((n) => HIDE.test(n)).flatMap((n) => bullets(n).map((b) => clean(b.text))));
-
-const shown = (b, hidden) => !SECURITY.test(b.text) && !hidden.has(clean(b.text));
-
-/** The newest releases that have something to show. releases: [{ version, date, body }], newest first. */
-export function recentReleases(releases, hidden = new Set()) {
+/** The newest releases with a new feature to show. releases: [{ version, date, body }], newest first. */
+export function recentReleases(releases, marked = new Set()) {
   return releases
-    .map((r) => ({ ...r, all: bullets(r.body).filter((b) => shown(b, hidden)).sort(order) }))
-    .filter((r) => r.all.length)
-    .slice(0, RELEASES)
-    .map((r) => ({ version: r.version, date: r.date, all: r.all, notable: r.all.slice(0, NOTABLE) }));
+    .map((r) => ({
+      version: r.version,
+      date: r.date,
+      notable: newOnly(r.body)
+        .filter((b) => compareVersions(r.version, UNMARKED_UNTIL) <= 0 || marked.has(clean(b.text)))
+        .slice(0, NOTABLE),
+    }))
+    .filter((r) => r.notable.length)
+    .slice(0, RELEASES);
 }
 
-/** notes: the text of each unreleased note, oldest first. */
+/** The new features in marked notes. notes: the text of each unreleased note, oldest first. */
 export function unreleased(notes) {
   return notes.flatMap((note) => {
-    if (HIDE.test(note)) return [];
-    const pick = PICK.exec(note)?.[1];
-    return bullets(note)
-      .filter((b) => b.kind === 'New' && shown(b, new Set()))
-      .map((b) => ({ ...b, group: GROUPS.find((g) => g.toLowerCase() === pick?.toLowerCase()) ?? groupOf(b.text) }));
+    const group = groupOfNote(note);
+    return group ? newOnly(note).map((b) => ({ ...b, group })) : [];
   });
 }
 
@@ -85,7 +79,7 @@ export function releasedSection(recent) {
 
 export function finishedSection(items) {
   if (!items.length) return '';
-  const out = ['## Finished, not yet released', '', 'These changes are finished.', ''];
+  const out = ['## Finished, not yet released', ''];
   for (const g of GROUPS) {
     const mine = items.filter((i) => i.group === g);
     if (mine.length) out.push(`### ${g}`, '', ...mine.map((i) => `- ${safe(i.text)}`), '');
@@ -114,24 +108,62 @@ export function planned(template) {
   return [...template.replace(/\r\n/g, '\n').matchAll(/^## (Now|Next)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].flatMap((m) =>
     bullets(m[2]).map((b) => ({
       section: m[1],
+      raw: b.text,
       text: b.text.replace(KEY, '').replace(/\s*\(\[#\d+\]\([^)]*\)\)/g, '').trim(),
       keys: [...b.text.matchAll(KEY)].map((k) => ({ type: k[1], id: k[2].replace(/\.md$/, '') })),
     })));
 }
 
 /**
- * Why Now and Next lines are done. A line is done when a release has the same words, when the changes/ note it names
- * exists, or when the issue it names is closed. notes: names in changes/ without ".md". closed: issue numbers as text.
+ * The Now and Next lines that are done, each with why. A line is done when one of the last releases has the same words,
+ * when the changes/ note it names exists, or when the issue it names is closed or being closed.
+ * releases: newest first. notes: names in changes/ without ".md". closed: issue numbers as text.
  */
-export function stale(template, recent, notes = new Set(), closed = new Set()) {
-  const released = recent.flatMap((r) => r.all.map((b) => ({ text: b.text, version: r.version })));
+export function stale(template, releases, notes = new Set(), closed = new Set()) {
+  const released = releases.slice(0, RELEASES).flatMap((r) => bullets(r.body).map((b) => ({ text: b.text, version: r.version })));
   return planned(template).flatMap((p) => {
     const same = released.find((d) => clean(d.text) === clean(p.text));
     const why = [
-      ...(same ? [`is in version ${same.version}`] : []),
-      ...p.keys.filter((k) => k.type === 'note' && notes.has(k.id)).map((k) => `is in changes/${k.id}.md`),
-      ...p.keys.filter((k) => k.type === 'issue' && closed.has(k.id)).map((k) => `is issue #${k.id}, which is closed`),
+      ...(same ? [{ type: 'release', says: `is in version ${same.version}` }] : []),
+      ...p.keys.filter((k) => k.type === 'note' && notes.has(k.id)).map((k) => ({ ...k, says: `is in changes/${k.id}.md` })),
+      ...p.keys.filter((k) => k.type === 'issue' && closed.has(k.id)).map((k) => ({ ...k, says: `is issue #${k.id}, which is done` })),
     ];
-    return why.map((w) => `${p.section}: "${p.text}" ${w}.`);
+    return why.length ? [{ ...p, why }] : [];
   });
+}
+
+/**
+ * What a pull request changes. nameStatus: the output of "git diff --name-status". text: its title, description and
+ * commit messages, for the issues it closes.
+ */
+export function changeOf(nameStatus, text) {
+  const files = nameStatus.split('\n').filter(Boolean).map((l) => l.split('\t'));
+  const closes = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:(?:https:\/\/github\.com\/)?abmorrill4\/house-style(?:\/issues\/|#)|#)(\d+)/gi;
+  return {
+    roadmap: files.some((f) => f.at(-1) === 'docs-site/roadmap.md'),
+    added: new Set(files.filter((f) => f[0] !== 'M' && f[0] !== 'D').map((f) => /^changes\/(.+)\.md$/.exec(f.at(-1))?.[1]).filter(Boolean)),
+    closes: new Set([...text.matchAll(closes)].map((m) => m[1])),
+  };
+}
+
+/**
+ * Only the pull request that can fix a done line fails on it: one that edits roadmap.md, adds the line's note or closes
+ * its issue. Anywhere else (change is null on a deploy) it is a warning. Done lines that don't fail are left off the page.
+ */
+export function judge(findings, change = null) {
+  const fails = (f) =>
+    change !== null &&
+    (change.roadmap || f.why.some((w) => (w.type === 'note' && change.added.has(w.id)) || (w.type === 'issue' && change.closes.has(w.id))));
+  const say = (f) => f.why.map((w) => `${f.section}: "${f.text}" ${w.says}.`);
+  return { errors: findings.filter(fails).flatMap(say), warnings: findings.filter((f) => !fails(f)).flatMap(say) };
+}
+
+/** The template without those lines, and without the headings that are then empty. */
+export function drop(template, findings) {
+  const gone = new Set(findings.map((f) => `- ${f.raw}`));
+  let out = template.replace(/\r\n/g, '\n').split('\n').filter((l) => !gone.has(l.trim())).join('\n');
+  for (const empty of [/^### [^\n]*\n\s*(?=^##|(?![\s\S]))/gm, /^## (?:Now|Next)\n\s*(?=^## |^<!--|(?![\s\S]))/gm]) {
+    out = out.replace(empty, '');
+  }
+  return out;
 }

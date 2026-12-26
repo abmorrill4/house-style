@@ -19,11 +19,12 @@ Kind: Fixed
 Start each bullet with a capital letter and end it with a full stop. Leave out colons, arrows, semicolons and
 taglines. Two notes in one release that open with the same five words fail the notes test.
 
-The roadmap page (gethousestyle.com/docs/roadmap/) lists the bullets that are not released yet, and a few from each of
-the last releases. To keep a note off it, such as one about a security fix, end the file with `<!-- roadmap: hide -->`.
-The page picks Team style guide, Lint, AI or Flare from the words. To choose, end the file with `<!-- roadmap: AI -->`.
-In `docs-site/roadmap.md`, a Now or Next line can end with `<!-- note: name -->` or `<!-- issue: 12 -->`. The docs
-build fails once `changes/name.md` exists or the issue is closed, until the line is removed.
+The roadmap page (gethousestyle.com/docs/roadmap/) shows a note only when the file ends with `<!-- roadmap: Lint -->`
+(or `Team style guide`, `AI` or `Flare`), and only its `Kind: New` bullets. Leave the line off anything that shouldn't be
+there, such as a security fix.
+In `docs-site/roadmap.md`, a Now or Next line can end with `<!-- note: name -->` or `<!-- issue: 12 -->`. Once
+`changes/name.md` exists or the issue is closed, the line is left off the page, and a pull request that adds the note,
+closes the issue or edits the roadmap fails until the line is removed.
 
 A release collects the files added since the last release into that version's What's new section and its
 release notes (`scripts/release/Build-WhatsNew.ps1`). Nobody edits a shared section, so PRs never conflict over notes.

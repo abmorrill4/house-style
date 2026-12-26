@@ -1,8 +1,6 @@
 This page lists what is being built for House Style and what is planned. It has no dates, and plans can change.
 
-- **Now** is being built.
-- **Next** is planned to start after that.
-- **Later** is being considered and might not be built.
+Now is being built, Next is planned to start after that, and Later is being considered and might not be built.
 
 ## Now
 
@@ -14,7 +12,6 @@ This page lists what is being built for House Style and what is planned. It has 
 ### Team style guide
 - Describe a rule in a sentence and have House Style write the rule for you to check.
 - Filter issues by style guide, and see how many issues each rule finds.
-- Publish the style guide as a document that people without Flare can read.
 - Get the latest team style guide from inside House Style.
 - Add rules to your style guide from an AI app such as Claude Desktop.
 
@@ -30,7 +27,7 @@ This page lists what is being built for House Style and what is planned. It has 
 - Skip text that is in another language.
 - Lint a selection or a section.
 - Skip content that a target's conditions exclude.
-- Report missing table headers and sentences that are hard to read.
+- Report sentences that are hard to read.
 - Report terms that are used inconsistently across a project.
 
 ### AI
