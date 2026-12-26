@@ -4,8 +4,8 @@
   release.ps1 [-Version x.y.z] [-DryRun] [-NoAi] [-CheckOnly] [-Rerun]
   release.ps1 -Status
 
-  Refuses unless: the checkout is main, clean and equal to origin/main; CI finished and passed on the commit and no
-  release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed (vm.ps1 test).
+  Refuses unless: the checkout is main, clean and equal to origin/main; the changes/ notes follow the copy rules; CI
+  finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed (vm.ps1 test).
   Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
 
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
@@ -22,6 +22,8 @@
   -NoAi       leaves the ai-* tests out. The output and release-check.json say so.
 
   Each run leaves release-check.json (the commit checked and the outcome) with the test results.
+  When main moves during the tests, the results are saved for the commit that was tested and nothing is released. When
+  the checkout itself changes during the tests, no pass is saved.
   Exit codes: 0 released (or the check passed); 1 refused, or something failed.
 #>
 # A mistyped switch (-WhatIf, -DryRunn) must fail, not fall into $args and start a real release.
@@ -66,16 +68,32 @@ function Read-Gh {
     finally { Pop-Location }
 }
 
-# What is wrong with this checkout, or nothing.
-function Get-CheckoutFault([string]$Commit) {
+# What is wrong with the files here, or nothing. With $Commit, HEAD also has to still be that commit. No network.
+function Get-TreeFault([string]$Commit) {
     $branch = "$(Invoke-Git rev-parse --abbrev-ref HEAD)"
     if ($branch -ne "main") { return "The checkout is on '$branch', not main." }
     if (@(Invoke-Git status --porcelain).Count) { return "The checkout has uncommitted or untracked files." }
+    $head = "$(Invoke-Git rev-parse HEAD)"
+    if ($Commit -and $head -ne $Commit) { return "HEAD moved from $Commit to $head." }
+}
+
+# What is wrong with this checkout, or nothing. $Commit is the commit that was tested, when the tests have run.
+function Get-CheckoutFault([string]$Commit) {
+    $fault = Get-TreeFault $Commit
+    if ($fault) { return $fault }
     $null = Invoke-Git fetch --quiet --tags origin main
     $head = "$(Invoke-Git rev-parse HEAD)"
     $remote = "$(Invoke-Git rev-parse origin/main)"
-    if ($head -ne $remote) { return "HEAD ($head) is not origin/main ($remote). Pull or push first." }
-    if ($Commit -and $head -ne $Commit) { return "main moved from $Commit to $head during the check. Run it again." }
+    if ($head -eq $remote) { return }
+    if ($Commit) { return "main moved from $Commit to $remote during the check. Pull, then run the check again." }
+    "HEAD ($head) is not origin/main ($remote). Pull or push first."
+}
+
+# What breaks the copy rules in the notes that would ship from $Commit. CI runs the same check, but this one names the
+# note, and before the live tests.
+function Get-NoteProblems([string]$Commit) {
+    & (Join-Path $PSScriptRoot "release\Build-WhatsNew.ps1") -Version $next -Check -Repo $repo -Head $Commit |
+        ForEach-Object { "Release note changes/$_" }
 }
 
 # Reasons GitHub gives not to release $Commit.
@@ -202,7 +220,7 @@ $checks = @(Read-Checks)
 $mine = @($checks | Where-Object { $_.commit -eq $commit })
 
 if ($Status) {
-    $blockers = @(Get-CheckoutFault) + @(Get-GitHubBlockers $commit)
+    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-GitHubBlockers $commit)
     $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
     Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
@@ -219,6 +237,8 @@ if ($Status) {
     exit 1
 }
 
+$problems = @(Get-NoteProblems $commit)
+if ($problems.Count) { Stop-Release ($problems -join [Environment]::NewLine) }
 foreach ($b in @(Get-GitHubBlockers $commit)) { Stop-Release $b }
 $history = Get-History $mine
 $blocked = @(Get-Blocked $history)
@@ -297,9 +317,13 @@ $failed = @($bad | Where-Object { $_.kind -ne "not-run" })
 $notRun = @($bad | Where-Object { $_.kind -eq "not-run" })
 $passed = $code -eq 0 -and $expected.Count -gt 0 -and -not $missing.Count -and -not $bad.Count
 
-# A pass counts only if the checkout is still what was checked.
-$fault = Get-CheckoutFault $commit
-if (-not $fault) {
+# The results belong to $commit as long as the files here stayed that commit, wherever origin/main has gone since. They
+# are saved before the fetch, so neither a moved main nor a failed fetch loses them. -Rerun and -Status read only the
+# records of the commit in hand, so an older commit's passes never count for a newer one.
+$mainMoved = $false
+$fault = Get-TreeFault $commit
+if ($fault) { $fault = "$fault The checkout changed during the check, so no pass was saved. Run it again." }
+else {
     # The plugin version names the build that was installed: 0.1.0+<build>.
     $builds = @($rows | Where-Object { $_.passed -eq $true -and $_.version } | ForEach-Object { "$($_.version)".Split('+')[-1] } | Sort-Object -Unique)
     $record.build = if ($rows.Count) { $builds -join "," } else { $build }
@@ -307,7 +331,11 @@ if (-not $fault) {
     $record.passedTests = @($rows | Where-Object { $_.passed -eq $true } | ForEach-Object { $_.test })
     # A run that only reused passes adds none of its own: it must not make them look newer.
     Save-Record
+    $fault = Get-CheckoutFault $commit
+    $now = "$(Invoke-Git rev-parse origin/main)"
+    $mainMoved = $now -ne $commit
 }
+$withoutAi = if ($NoAi) { " WITHOUT the ai-* tests" }
 
 if (-not $passed) {
     $history = Get-History @(Read-Checks | Where-Object { $_.commit -eq $commit })
@@ -322,14 +350,17 @@ if (-not $passed) {
     $twice = @(Get-Blocked $history)
     $why = if ($code -eq 201) { "vm.ps1 refused to run the tests (see above)" }
     elseif ($twice.Count) { "The live tests failed. $($twice -join ', ') failed twice and needs a new commit" }
+    elseif ($failed.Count -and $mainMoved) { "The live tests failed" }   # -Rerun can't run this commit again
     elseif ($failed.Count) { "The live tests failed. Each gets one rerun on this commit: -Rerun" }
     elseif ($code -eq 200 -or $notRun.Count) { "Tests did not run" }
     elseif ($code -eq 0 -and $missing.Count) { "Tests have no result" }
     else { "The live tests failed" }
-    Stop-Release "$why (exit $code). Results: $out"
+    Stop-Release "$why (exit $code). Results: $out$(if ($fault) { " $fault" })"
+}
+if ($mainMoved) {
+    Stop-Release "The release check passed for commit $commit$withoutAi ($($expected.Count) tests), but main is now ahead at $now. The passes are saved for $commit only. Pull, then run the check again. $out\release-check.json"
 }
 if ($fault) { Stop-Release $fault }
-$withoutAi = if ($NoAi) { " WITHOUT the ai-* tests" }
 Write-Host "release: the release check passed for commit $commit$withoutAi ($($expected.Count) tests). $out\release-check.json"
 Show-Flaky
 if ($CheckOnly) { Write-Host "release: -CheckOnly, release.yml was not started."; exit 0 }
