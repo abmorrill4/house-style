@@ -1,4 +1,4 @@
-# test: tests\e2e\tests through Run-FlareE2E.ps1 in the guest, one test per call, handed to whichever VM is free.
+# test: tests\e2e\tests through Run-FlareE2E.ps1 in the guest, one test per call, in the order asked for.
 
 # The gateway key kept on this PC, or nothing. config.json in the VM folder says where it is:
 #   { "ai": { "keyFile": "<a file written with ConvertFrom-SecureString>", "url": "<the gateway>" } }
@@ -41,6 +41,7 @@ function Get-AiEnv {
 }
 
 function Invoke-Test($Cli) {
+    $vm = $script:VmName
     $dir = Join-Path $script:Repo "tests\e2e\tests"
     $all = @(Get-ChildItem $dir -Filter *.ps1 | ForEach-Object BaseName)
     $tests = @(if ($Cli.All) { $all } else { $Cli.Test | Select-Object -Unique })
@@ -54,25 +55,16 @@ function Invoke-Test($Cli) {
         if (-not $aiEnv) { Note "vm: the ai-* tests found no AI key. Set ANTHROPIC_API_KEY (in the shell or in .env), or point $(Join-Path $script:VmDir 'config.json') at the gateway key. Or pass -NoAi."; return 201 }
     }
 
-    $want = if ($Cli.VMs) { $Cli.VMs } elseif ($Cli.All) { $script:VmNames.Count } else { 1 }
-    $names = @(if ($Cli.VM) { $Cli.VM } else { $script:VmNames })
     $out = if ($Cli.Out) { $Cli.Out } else { Join-Path $script:OutRoot ("results-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
     New-Item -ItemType Directory -Force $out | Out-Null
 
     $total = [Diagnostics.Stopwatch]::StartNew()
-    $queue = New-Object System.Collections.Generic.Queue[string]
-    foreach ($t in $tests) { $queue.Enqueue($t) }
     $rows = New-Object System.Collections.Generic.List[object]
-    $workers = @()
-    $broken = @()
+    $why = $null
+    if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use (vm.ps1 status). Not run: $($tests -join ', ')" }
+    $session = $null
     try {
-        foreach ($n in $names) {
-            if ($workers.Count -ge $want) { break }
-            if (Lock-Vm $n $PID) { Remove-Item (Get-StatePath $n) -ErrorAction SilentlyContinue; $workers += [pscustomobject]@{ Vm = $n; Session = $null; Job = $null; Test = $null; Done = $false } }
-        }
-        if (-not $workers.Count) { Unusable "$($names -join ' and ') in use (vm.ps1 status). Not run: $($tests -join ', ')" }
-        if ($workers.Count -lt $want) { Say "only $($workers.Count) VM free ($($workers[0].Vm))" }
-
+        Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
         # With -Out used before, an earlier run's results must not be read as this one's.
         foreach ($old in @($tests) + "results.json") {
             $p = Join-Path $out $old
@@ -81,84 +73,53 @@ function Invoke-Test($Cli) {
 
         $manifest = Get-TreeManifest
         $buildId = Get-BuildId $manifest
-        Say "$($tests.Count) tests on $(@($workers | ForEach-Object Vm) -join ' and '), build $buildId, results in $out"
-        foreach ($w in $workers) {
-            try {
-                $w.Session = Wait-Guest $w.Vm
-                Clear-Guest $w.Session
-                Send-Files $w.Session $script:Repo @($manifest.Keys) "$script:Guest\tree"
-                $w.Job = Start-GuestJob $w.Session ((Get-GuestCall "build" @{ buildId = $buildId; install = $true })) 600
-            }
-            catch { $broken += "$($w.Vm): $($_.Exception.Message)"; Note "vm: $($broken[-1])"; $w.Done = $true }
-        }
+        Say "$($tests.Count) tests on $vm, build $buildId, results in $out"
+        $session = Wait-Guest $vm
+        Clear-Guest $session
+        Send-Files $session $script:Repo @($manifest.Keys) "$script:Guest\tree"
+        $null = Invoke-GuestStep $session "build and install" (Get-GuestCall "build" @{ buildId = $buildId; install = $true }) 600
+        Say ("  built and installed, {0:N0}s after the start" -f $total.Elapsed.TotalSeconds)
 
-        while (@($workers | Where-Object { -not $_.Done }).Count) {
-            foreach ($w in @($workers | Where-Object { -not $_.Done })) {
-                try {
-                    if ($w.Job) {
-                        if (-not (Test-GuestJob $w.Job)) {
-                            if ((Get-Date) -gt $w.Job.Deadline) { throw "no answer from the desktop session" }
-                            continue
-                        }
-                        $r = Receive-GuestJob $w.Job
-                        $w.Job = $null
-                        if (-not $w.Test) {
-                            if ($r.Code -ne 0) { throw "build and install failed:`n$($r.Out)`n$($r.Err)" }
-                            Say ("  {0}: built and installed, {1:N0}s after the start" -f $w.Vm, $total.Elapsed.TotalSeconds)
-                        }
-                        else {
-                            $t = $w.Test
-                            $local = Join-Path $out $t
-                            New-Item -ItemType Directory -Force $local | Out-Null
-                            Set-Content (Join-Path $local "run.log") ($r.Out + $r.Err) -Encoding UTF8
-                            # A job that died early leaves no folder, or an empty one: that is the test's fault, not the VM's.
-                            if (Invoke-Command -Session $w.Session -ArgumentList "$script:Guest\out\$t" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
-                                Copy-Item "$script:Guest\out\$t\*" -Destination $local -FromSession $w.Session -Recurse -Force
-                            }
-                            $why = "exit $($r.Code): $(($r.Out + $r.Err) -replace '\s+', ' ')"
-                            $row = Read-TestRow (Join-Path $local "results.json") $t $w.Vm $why
-                            if ($row.kind -eq "no-result") { $row.seconds = [int]((Get-Date) - $w.Started).TotalSeconds }
-                            $rows.Add($row)
-                            $w.Test = $null   # only now: until its row is in, a failure here hands the test back
-                            ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
-                            Say ("  {0,-4} {1,-30} {2,4}s {3}{4}" -f $(if ($row.passed) { "PASS" } else { "FAIL" }), $t, $row.seconds, $w.Vm, $(if ($row.passed) { "" } else { "  ($($row.kind)) $($row.error)" }))
-                        }
-                    }
-                    if ($queue.Count) {
-                        $t = $queue.Dequeue()
-                        $w.Test = $t
-                        $w | Add-Member Started (Get-Date) -Force
-                        $w.Job = Start-GuestJob $w.Session (Get-GuestCall "test" @{ test = $t }) 1800 $(if ($t -like "ai-*") { $aiEnv } else { @{} })
-                    }
-                    else { $w.Done = $true }
-                }
-                catch {
-                    $broken += "$($w.Vm): $($_.Exception.Message)"
-                    Note "vm: $($broken[-1])"
-                    if ($w.Test) { $queue.Enqueue($w.Test) }   # the other VM takes it
-                    $w.Job = $null; $w.Test = $null; $w.Done = $true
-                }
+        foreach ($t in $tests) {
+            $started = Get-Date
+            $r = Invoke-GuestJob $session (Get-GuestCall "test" @{ test = $t }) 1800 -Env $(if ($t -like "ai-*") { $aiEnv } else { @{} })
+            $local = Join-Path $out $t
+            New-Item -ItemType Directory -Force $local | Out-Null
+            Set-Content (Join-Path $local "run.log") ($r.Out + $r.Err) -Encoding UTF8
+            # A job that died early leaves no folder, or an empty one: that is the test's fault, not the VM's.
+            if (Invoke-Command -Session $session -ArgumentList "$script:Guest\out\$t" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
+                Copy-Item "$script:Guest\out\$t\*" -Destination $local -FromSession $session -Recurse -Force
             }
-            # A VM that finished early picks up what a broken one gave back.
-            if ($queue.Count) { @($workers | Where-Object { $_.Done -and $_.Session -and -not (@($broken) -like "$($_.Vm):*") }) | ForEach-Object { $_.Done = $false } }
-            Start-Sleep -Milliseconds 700
+            $row = Read-TestRow (Join-Path $local "results.json") $t "exit $($r.Code): $(($r.Out + $r.Err) -replace '\s+', ' ')"
+            if ($row.kind -eq "no-result") { $row.seconds = [int]((Get-Date) - $started).TotalSeconds }
+            $rows.Add($row)
+            ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
+            Say ("  {0,-4} {1,-30} {2,4}s{3}" -f $(if ($row.passed) { "PASS" } else { "FAIL" }), $t, $row.seconds, $(if ($row.passed) { "" } else { "  ($($row.kind)) $($row.error)" }))
+            if (-not $row.passed) {
+                # A retry saves its own screenshot: that one shows how the test ended.
+                $shot = Join-Path $local "$t$(if ($row.PSObject.Properties['firstTry']) { '-retry' }).png"
+                Say "       $(if (Test-Path -LiteralPath $shot) { $shot } else { $local })"
+                # Each test gets its own Flare and project, so only a VM that can't run Flare stops the rest.
+                if ($row.kind -eq "vm") { $why = "not run: stopped after a VM failure in $t"; break }
+            }
         }
+    }
+    catch {
+        $why = "${vm}: $($_.Exception.Message)"
+        Note "vm: $why"
     }
     finally {
-        foreach ($w in $workers) {
-            if ($w.Session) {
-                try { Clear-Guest $w.Session } catch { Note "vm: $($w.Vm) cleanup: $($_.Exception.Message)" }
-                Remove-PSSession $w.Session
-            }
-            Unlock-Vm $w.Vm $PID
+        if ($session) {
+            try { Clear-Guest $session } catch { Note "vm: $vm cleanup: $($_.Exception.Message)" }
+            Remove-PSSession $session
         }
+        Unlock-Vm $vm $PID
     }
 
-    $final = @(Complete-TestRows $rows.ToArray() $tests "no VM could run it: $($broken -join ' | ')")
+    $final = @(Complete-TestRows $rows.ToArray() $tests $why)
     ConvertTo-Json -InputObject $final -Depth 5 | Set-Content (Join-Path $out "results.json") -Encoding UTF8
     $o = Get-TestOutcome $final
     Say ("{0} passed, {1} failed, {2} not run, {3:N1} minutes. {4}\results.json" -f $o.Passed, $o.Failed, $o.NotRun.Count, $total.Elapsed.TotalMinutes, $out)
-    foreach ($b in $broken) { Note "vm: unusable: $b" }
     if ($o.NotRun.Count) { Note "vm: not run: $($o.NotRun -join ', ')" }
     $o.Code
 }
