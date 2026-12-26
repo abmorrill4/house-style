@@ -58,6 +58,8 @@ namespace FlareAI.Core.Style
         public string Good { get; set; } = "";
         /// <summary>Topic condition tags ("Set.Tag"); empty means all topics.</summary>
         public List<string> Topics { get; set; } = new List<string>();
+        /// <summary>A Term rule writes only the spellings in <see cref="Words"/>, with no capitals added.</summary>
+        public bool ListedOnly { get; set; }
 
         public bool IsRow { get { return Form != RuleForms.Guideline; } }
 
@@ -71,6 +73,9 @@ namespace FlareAI.Core.Style
         /// <summary>Text as the guide reads it back: line breaks and runs of spaces are one space.</summary>
         internal static string Clean(string s) { return Regex.Replace(s ?? "", @"[ \t\r\n\f\v]+", " ").Trim(' ', '\t', '\r', '\n'); }
 
+        /// <summary>An example as one line. Its runs of spaces stay, since a rule can be about them.</summary>
+        private static string CleanExample(string s) { return Regex.Replace(s ?? "", @"[ \t]*[\r\n\f\v]+[ \t]*|\t", " ").Trim(' '); }
+
         /// <summary>Trims and collapses every field the way the guide is read, so what is saved reads back the same.</summary>
         public RuleDraft Normalize()
         {
@@ -82,8 +87,8 @@ namespace FlareAI.Core.Style
             d.Text = Clean(d.Text);
             d.Why = Clean(d.Why);
             if (d.Why.Length > MaxTextChars) d.Why = d.Why.Substring(0, MaxTextChars).TrimEnd();
-            d.Bad = Clean(d.Bad);
-            d.Good = Clean(d.Good);
+            d.Bad = CleanExample(d.Bad);
+            d.Good = CleanExample(d.Good);
             d.Level = Severity.Normalize(string.IsNullOrEmpty(d.Level) ? Severity.Warning : d.Level);
             d.Topics = (d.Topics ?? new List<string>()).Select(Clean).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             return d;
@@ -117,6 +122,7 @@ namespace FlareAI.Core.Style
             if (Form != RuleForms.Term) return words;
             var term = Clean(Use);
             words.RemoveAll(w => w == term);
+            if (ListedOnly) return words;
             words.AddRange(CapitalVariants(term).Where(v => !words.Contains(v)));
             return words;
         }
@@ -334,7 +340,9 @@ namespace FlareAI.Core.Style
                 d.Bad = c.Example ?? "";
                 if (form == RuleForms.Pattern) d.Pattern = c.Avoid ?? "";
                 else d.Words = c.Avoid ?? "";
-                if (form == RuleForms.Term) d.Words = string.Join(", ", Split(d.Words).Except(CapitalVariants(d.Use)).ToArray());
+                // A rules file says which spellings are wrong. Nothing is added to a name it lists.
+                d.ListedOnly = c.Kind == "file";
+                if (form == RuleForms.Term && !d.ListedOnly) d.Words = string.Join(", ", Split(d.Words).Except(CapitalVariants(d.Use)).ToArray());
             }
             return d.Normalize();
         }

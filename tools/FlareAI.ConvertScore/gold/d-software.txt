@@ -1,0 +1,55 @@
+G|d1|Address the reader as "you"; "the user" only when managing other people's accounts.|An administrator can lock the user out.
+G|d2|Lead each topic with what the reader can do.
+G|d3|Use the present tense.
+G|d4|No humour in product documentation.
+W|d5|use, not leverage.|[[Leverage]] the cache. ; You can [[leverage]] tags.|Use the cache. ; The lever is on the left.|use
+W|d6|"a number of" -> several.|[[A number of]] jobs failed. ; We fixed [[a number of]] bugs.|Several jobs failed. ; Enter the phone number of the admin.|several
+W|d7|"in the event of" -> if.|[[In the event of]] failure, retry. ; Restart [[in the event of]] a crash.|If it fails, retry. ; Check the event log.|if
+W|d8|"with the exception of" -> except.|All nodes, [[with the exception of]] one. ; [[With the exception of]] admins, none.|All nodes except one. ; An exception is thrown.|except
+W|d9|No "performant".|The query is [[performant]]. ; A [[performant]] engine.|The query is fast. ; Performance is measured hourly.
+W|d10|allow list, not whitelist.|Add the IP to the [[whitelist]]. ; The [[whitelist]] is long.|Add the IP to the allow list. ; The list is white.|allow list
+W|d11|deny list, not blacklist.|Add the IP to the [[blacklist]]. ; The [[blacklist]] is long.|Add the IP to the deny list. ; The black theme is new.|deny list
+W|d12|primary, not master (database nodes).|Promote the [[master]]. ; The [[master]] is down.|Promote the primary. ; Read the mastering guide.|primary
+W|d13|replica, not slave.|Add a [[slave]]. ; The [[slave]] lags.|Add a replica. ; The replica lags.|replica
+G|d14|"Execute" only for database statements; scripts and commands are "run".|Execute the SQL statement.
+W|d15|Drop very, really, actually.|It is [[very]] large. ; This [[really]] matters. ; You can [[actually]] undo it.|It is large. ; Every node is real. ; See the actual value.
+W|d16|No "and/or".|Use TLS [[and/or]] SSH. ; Logs [[and/or]] metrics.|Use TLS, SSH, or both. ; Read or write access.
+W|d17|versus, not vs or vs.|Push [[vs.]] pull. ; Speed [[vs]] cost.|Push versus pull. ; The VSCode plugin is free.|versus
+T|d18|Cirrus Forge exact.|Deploy to [[Cirrus forge]]. ; [[CirrusForge]] is online.|Deploy to Cirrus Forge. ; See cirrusforge.example/status.
+T|d19|PipeRunner, one word.|Start [[Piperunner]]. ; [[Pipe Runner]] logs are kept.|Start PipeRunner. ; Pipe the output to a runner script.
+T|d20|KeyVault Lite exact.|Open [[Keyvault Lite]]. ; [[Key Vault Lite]] rotates keys.|Open KeyVault Lite. ; Put the key in the vault.
+T|d21|GitHub exact.|Connect [[Github]]. ; A [[git hub]] token.|Connect GitHub. ; Clone from github.com/acme.
+T|d22|GitLab exact.|Connect [[Gitlab]]. ; Use a [[GITLAB]] runner.|Connect GitLab. ; The .gitlab-ci.yml file.
+T|d23|Kubernetes exact.|Deploy on [[kubernetes]]. ; A [[KUBERNETES]] cluster.|Deploy on Kubernetes. ; See kubernetes.io/docs.
+T|d24|PostgreSQL exact.|Install [[Postgresql]]. ; Use [[PostGreSQL]].|Install PostgreSQL. ; Edit postgresql.conf.
+T|d25|macOS exact.|Install on [[MacOS]]. ; [[Mac OS]] is supported.|Install on macOS. ; A Mac is required.
+T|d26|JavaScript exact.|Write [[Javascript]]. ; A [[Java Script]] hook.|Write JavaScript. ; Java is also supported.
+T|d27|npm lowercase.|Run [[NPM]] install. ; Use [[Npm]] 9.|Run npm install. ; Check the npmrc file.
+W|d28|select, not click.|[[Click]] Deploy. ; Then [[click]] the node.|Select Deploy. ; Turn on one-click deploys.|select
+W|d29|enter, not "type in".|[[Type in]] the token. ; [[Type in]] a name.|Enter the token. ; Choose a type in the list.|enter
+G|d30|Key names capitalised and joined with plus signs.
+G|d31|Bold for interface elements.
+G|d32|Code font for file names, commands and values.
+G|d33|No more than seven steps in a procedure.
+G|d34|Put the condition before the instruction.
+W|d35|sign in, not log in / log into.|[[Log in]] first. ; [[Log into]] the console.|Sign in first. ; Open the log in the viewer pane.|sign in
+W|d36|sign out, not logout.|Select [[Logout]]. ; You should [[logout]] after.|Select Sign out. ; The log output is long.|sign out
+G|d37|Sentence case in headings.
+G|d38|No end punctuation in headings.
+G|d39|Introduce lists with a full sentence.
+G|d40|Use the serial comma.
+P|d41|Space between number and unit (GB, MB, ms).|Allow [[4GB]]. ; It took [[200ms]].|Allow 4 GB. ; The S3 bucket is new.
+T|d42|GB, not Gb, for gigabytes.|The disk is 20 [[Gb]]. ; Add 2 [[Gb]] of memory.|The disk is 20 GB. ; The GbE port is fast.
+P|d43|ISO dates, never 3/4/26.|Released [[3/4/26]]. ; Expires [[12/31/2026]].|Released 2026-03-04. ; The split is 50/50.
+P|d44|24-hour times, no am/pm.|The job runs at [[3pm]]. ; Backups start at [[11 AM]].|The job runs at 15:00 UTC. ; The amp meter reads 2.
+G|d45|Use a comma in thousands.
+P|d46|No space before %.|CPU is at [[90 %]]. ; A [[5 %]] fee.|CPU is at 90%. ; Use the % operator.
+P|d47|No exclamation marks.|Done[[!]] Your app is live. ; Welcome aboard[[!]]|Your app is live. ; The query uses != for inequality.
+P|d48|One space after a full stop.|Deploy.[[  ]]Then check. ; Save.[[  ]]Close.|Deploy. Then check. ; Version 3.1 is out.
+W|d49|No ampersands in running text.|Build [[&]] deploy. ; Logs [[&]] traces.|Build and deploy. ; The AT&T gateway.|and
+P|d50|No semicolons.|Stop the node[[;]] then drain it. ; It failed[[;]] retry.|Stop the node. Then drain it. ; Note the time: 12:30.
+W|d51|for example, not e.g.|Pick a region, [[e.g.]] us-east. ; Some flags ([[e.g.]] -v) repeat.|Pick a region, for example us-east. ; The egg timer example.|for example
+W|d52|that is, not i.e.|The primary, [[i.e.]] node one. ; Admins, [[i.e.]] owners.|The primary, that is node one. ; The ie folder.|that is
+G|d53|Release notes entries begin with a past-tense verb.
+G|d54|"we" only in release notes.
+W|d55|Never describe a fix as "minor".|A [[minor]] fix for login. ; [[Minor]] bug fixes.|A fix for sign-in. ; Minority reports are kept.

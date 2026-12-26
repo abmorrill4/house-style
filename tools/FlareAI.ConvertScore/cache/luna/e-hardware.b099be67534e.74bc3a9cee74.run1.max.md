@@ -1,0 +1,43 @@
+```markdown
+| Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
+|---|---|---|---|---|---|---|---|---|
+| Guideline |  |  | Write safety signal words in capitals in safety statements. | Warning |  | Warning: The blade can cause cuts; wear gloves. | WARNING: The blade can cause cuts; wear gloves. | Safety signal words are written in capitals: DANGER, WARNING, CAUTION, NOTICE. Do not write them as "Danger" or "Warning" at the start of a safety statement. |
+| Guideline |  |  | State the hazard, the consequence and the action to avoid it, in that order. | Warning |  | Wear gloves because the blade is sharp and can cause cuts. | The blade is sharp and can cause cuts; wear gloves. | State the hazard, the consequence and the action to avoid it, in that order. |
+| Guideline |  |  | Place each safety statement before the step it applies to. | Error |  | Remove the battery pack; WARNING: live terminals can cause electric shock. | WARNING: Live terminals can cause electric shock; remove the battery pack. | Put a safety statement before the step it applies to, never after. |
+| Guideline |  |  | Use must for mandatory actions. | Warning |  | You should disconnect the battery pack before service. | You must disconnect the battery pack before service. | Use "must" for mandatory actions. |
+| Guideline |  |  | Avoid should in safety statements. | Warning |  | WARNING: You should disconnect the battery pack. | WARNING: You must disconnect the battery pack. | Do not use "should" in a safety statement. |
+| Guideline |  |  | Use can for ability and reserve may for permission. | Warning |  | The operator may remove the battery pack, and the tool may drill through steel. | The operator may remove the battery pack, and the tool can drill through steel. | Do not use "may" to mean "can". Reserve "may" for permission. |
+| Guideline |  |  | Put SI units first and place imperial units in parentheses. | Warning |  | Set the gap to 1 in (25 mm). | Set the gap to 25 mm (1 in). | SI units first, with imperial in parentheses: 25 mm (1 in). |
+| Guideline |  |  | Leave a space between every value and its unit. | Warning |  | The battery pack supplies 18V under load. | The battery pack supplies 18 V under load. | Leave a space between a value and its unit: 18 V, not 18V. The same applies to mm, kg, Nm and Ah. |
+| Pattern | \bN[-·]m\b | Nm |  | Warning |  | Set the torque to 12 N·m. | Set the torque to 12 Nm. | Write torque in Nm. Do not use "N-m" or "N·m". |
+| Term | RPM | rpm |  | Warning |  | Set the speed to 120 RPM. | Set the speed to 120 rpm. | Write "rpm" in lowercase. Not "RPM". |
+| Guideline |  |  | Write rpm in lowercase. | Warning |  | Set the speed to 120 Rpm. | Set the speed to 120 rpm. | Write "rpm" in lowercase. |
+| Pattern | (?<=\d)\s*[-–—]\s*(?=\d) |  to  |  | Error |  | Set the distance to 5–10 mm. | Set the distance to 5 to 10 mm. | Write ranges with "to" (5 to 10 mm), never with a hyphen or dash between the numbers. |
+| Pattern | (?<=\d),(?=\d) | . |  | Warning |  | Set the speed to 2,5 rpm. | Set the speed to 2.5 rpm. | Use a decimal point, not a decimal comma. |
+| Term | Bitlock, bitlock, Bit Lock, bit lock | BitLock |  | Error |  | Install the bitlock chuck. | Install the BitLock chuck. | The following are trade names and must be written exactly: |
+| Term | Torqsense, torqsense, Torq Sense, torq sense | TorqSense |  | Error |  | Check the Torqsense clutch. | Check the TorqSense clutch. | The following are trade names and must be written exactly: |
+| Term | Powercell, powercell, Power Cell, power cell | PowerCell |  | Error |  | Install a Powercell battery pack. | Install a PowerCell battery pack. | The following are trade names and must be written exactly: |
+| Term | Quick Release, Quick-Release, quickrelease, quick release | QuickRelease |  | Error |  | Use the Quick Release feature. | Use the QuickRelease feature. | The following are trade names and must be written exactly: |
+| Guideline |  |  | Preserve the exact spelling and capitalization of each trade name. | Error |  | Install the Bit Lock chuck. | Install the BitLock chuck. | The following are trade names and must be written exactly: |
+| Guideline |  |  | Format every part number as KT- followed by five digits. | Warning |  | Install part kt-04821 before operation. | Install part KT-04821 before operation. | Write part numbers as KT- followed by five digits, for example KT-04821. |
+| Pattern | \bKT(?=\d{5}\b) | KT- |  | Error |  | Install part KT04821 before operation. | Install part KT-04821 before operation. | Never "KT04821" or "KT 04821". |
+| Pattern | \bKT\s+(?=\d{5}\b) | KT- |  | Error |  | Install part KT 04821 before operation. | Install part KT-04821 before operation. | Never "KT04821" or "KT 04821". |
+| Pattern | \bKT-(?![0-9]{5}\b)[A-Za-z0-9-]+\b |  |  | Warning |  | Install part KT-0482 before operation. | Install part KT-00482 before operation. | Write part numbers as KT- followed by five digits, for example KT-04821. |
+| Guideline |  |  | Write common part names in lowercase. | Warning |  | Replace the Trigger, Side handle, and Belt clip. | Replace the trigger, side handle, and belt clip. | Common part names are lowercase: trigger, side handle, belt clip. |
+| Term | accumulator | battery pack |  | Warning |  | Install the accumulator before charging. | Install the battery pack before charging. | \| battery pack \| accumulator \| |
+| Term | charging unit | charger |  | Warning |  | Connect the charging unit to the outlet. | Connect the charger to the outlet. | \| charger \| charging unit \| |
+| Term | on/off button | power switch |  | Warning |  | Press the on/off button to stop the tool. | Press the power switch to stop the tool. | \| power switch \| on/off button \| |
+| Term | unplug from the tool | disconnect |  | Warning |  | Unplug from the tool before servicing the motor. | Disconnect the tool before servicing the motor. | \| disconnect \| unplug from the tool \| |
+| Term | screw down | tighten |  | Warning |  | Screw down the chuck before use. | Tighten the chuck before use. | \| tighten \| screw down \| |
+| Guideline |  |  | Use loosen instead of unscrew when the fastener stays in place. | Warning |  | Unscrew the fastener without removing it from the assembly. | Loosen the fastener without removing it from the assembly. | \| loosen \| unscrew (when the fastener stays in place) \| |
+| Term | grease gun product | lubricant |  | Warning |  | Apply the grease gun product to the gears. | Apply the lubricant to the gears. | \| lubricant \| grease gun product \| |
+| Guideline |  |  | Use insure only to mean providing insurance. | Warning |  | The interlock will insure that the motor stops. | The interlock will ensure that the motor stops. | "Insure" means to provide insurance. |
+| Guideline |  |  | Use make sure instead of ensure or insure in procedures. | Warning | Insure means to provide insurance. | Ensure that the battery pack is disconnected before servicing. | Make sure that the battery pack is disconnected before servicing. | Write "make sure" instead of "ensure" or "insure" in procedures. |
+| Guideline |  |  | Limit each step to one action. | Warning |  | Remove the battery pack and set it on the bench. | 1. Remove the battery pack. 2. Set it on the bench. | One action per step. |
+| Guideline |  |  | Begin each step with a verb. | Warning |  | The battery pack must be removed before servicing. | Remove the battery pack before servicing. | Begin each step with a verb. |
+| Guideline |  |  | State the tool and its size before the action where one is needed. | Warning |  | Tighten the screw with a 10 mm wrench. | Use a 10 mm wrench to tighten the screw. | State the tool and its size before the action where one is needed. |
+| Pattern | (?i)\bfig\. | Figure |  | Warning |  | See fig. 3 before removing the guard. | See Figure 3 before removing the guard. | Refer to figures as "Figure 3", not "fig. 3" or "Fig 3". |
+| Pattern | (?i)\bfig(?=\s+\d+\b) | Figure |  | Warning |  | See Fig 3 before removing the guard. | See Figure 3 before removing the guard. | Refer to figures as "Figure 3", not "fig. 3" or "Fig 3". |
+| Guideline |  |  | Format figure references as Figure followed by a space and the figure number. | Warning |  | Refer to figure3 before servicing. | Refer to Figure 3 before servicing. | Refer to figures as "Figure 3", not "fig. 3" or "Fig 3". |
+| Guideline |  |  | Refer to a numbered section or figure instead of using above or below for text. | Warning |  | See the warning above and the steps below. | See Section 2.3 and Figure 3. | Do not refer to text as "above" or "below". Refer to the numbered section or figure. |
+```

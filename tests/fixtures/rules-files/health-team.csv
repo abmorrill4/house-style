@@ -1,0 +1,5 @@
+RULE TYPE,Do Not Write,Use instead,Rule,Severity,Why,Example,Correct example,Owner
+Replacement,"sufferer, victim","person with, person with",,error,People come first.,Sufferers of asthma can ride.,People with asthma can ride.,Dana
+spelling,health care,healthcare,,Warning,One word in our materials.,Ask your health care team.,Ask your healthcare team.,Dana
+,MRI scan,MRI,,Tip,The word scan repeats.,"Book an MRI scan, then wait.","Book an MRI, then wait.",Sam
+Guidance,,,"Explain a medical term the first time you use it.",Warning,,"You may have dyspnea.","You may have dyspnea, which is shortness of breath.",Sam

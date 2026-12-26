@@ -1,0 +1,65 @@
+# Sentences no imported rule may flag, added to every guide's sentences. A line that holds a guide's own wrong text is
+# left out for that guide. Changes are recorded in ../gold-changes.log.
+
+# Ordinary-word neighbours of product and feature names
+Contact your field office for help.
+The office is closed on Friday.
+Type a word in the search box.
+Choose your words with care.
+The master page sets the layout.
+Master the basics before you continue.
+You can sign in with your password.
+To sign in, open the app.
+Sign the form before you send it.
+The help desk answers within a day.
+Ask your help desk for a new badge.
+Add one note to the record.
+Write one note for each change.
+The operator watches the control panel.
+Our teams meet every week.
+You need access to the shared folder.
+Open the windows to cool the room.
+Clean the glass surface with a cloth.
+Trim the edge of the label.
+Your team can excel at this task.
+The weather outlook is good.
+The android in the film speaks softly.
+Eat an apple with your lunch.
+A cold north wind delayed the delivery.
+Record the visit in the ledger.
+
+# Hyphenated words
+Turn on auto-sync for this folder.
+Re-sync the device after the update.
+The sign-in page loads first.
+Keep a read-only copy of the report.
+This is a built-in setting.
+Send a follow-up message to the team.
+Choose a non-admin account.
+The one-click option is off.
+The check-in desk opens early.
+
+# Sentence starts
+Word counts appear below the text.
+Office hours start at nine.
+Help is available from the menu.
+Access is granted by your manager.
+One note is enough for this step.
+
+# Headings
+Set up your account
+Control panel settings
+Sign in and get started
+Help desk contacts
+Office locations
+
+# Web addresses, paths and code
+See https://example.com/help-desk/sign-in for details.
+Visit www.example.com/office/word to download it.
+Write to help.desk@example.com with questions.
+Save the file to C:\Program Files\OneNote\setup.log before you restart.
+Open /usr/local/bin/github-sync to check the version.
+The setting is stored in app.config and in .gitignore.
+Run git status --short in the terminal.
+The condition is count != 0 && total == 1.
+Set user.name and user.email before you commit.

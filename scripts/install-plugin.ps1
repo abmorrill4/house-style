@@ -37,6 +37,10 @@ if (Test-Path "$repo\src\FlareAI.Flare\Icons") { Copy-Item "$repo\src\FlareAI.Fl
 # The practice project for the guided first lint.
 Remove-Item "$target\Samples" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item "$repo\src\FlareAI.Flare\Samples" -Destination "$target\Samples" -Recurse -Force
+# The rules template and conversion prompt Import Rules hands out.
+Remove-Item "$target\Templates" -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item "$repo\src\FlareAI.Flare\Templates" -Destination "$target\Templates" -Recurse -Force
+
 # The empty style guide that New Style Guide copies.
 Remove-Item "$target\GuideTemplate" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item "$repo\src\FlareAI.Flare\GuideTemplate" -Destination "$target\GuideTemplate" -Recurse -Force
