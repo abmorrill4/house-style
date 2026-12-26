@@ -1,0 +1,62 @@
+```markdown
+| Type | Don't write | Write instead | Guideline | Level | Reason | Bad example | Good example | Source sentence |
+|---|---|---|---|---|---|---|---|---|
+| Guideline |  |  | Address the reader as “you,” except on pages about managing other people’s accounts. | Warning |  | The user can reset your password here. | You can reset your password here. | Speak to the reader as "you". |
+| Guideline |  |  | Lead each topic with what the reader can do, not with what the screen contains. | Warning |  | The dashboard contains a list of deployments. | You can review your deployments on the dashboard. | Lead each topic with what the reader can do, not with what the screen contains. |
+| Guideline |  |  | Use the present tense. | Warning |  | The service will restart after the update. | The service restarts after the update. | Use the present tense. |
+| Guideline |  |  | Keep humour out of product documentation. | Warning |  | The server had a little nap during the update. | The server stopped during the update. | Humour is fine in the blog. |
+| Word | leverage | use |  | Warning |  | Leverage the dashboard to review deployments. | Use the dashboard to review deployments. | Write "use" where you might be tempted by "leverage". |
+| Word | a number of | several |  | Warning | It says nothing. | A number of deployments are available. | Several deployments are available. | The phrase "a number of" says nothing; write "several" or give the number. |
+| Word | in the event of | if |  | Warning |  | In the event of an error, restart the service. | If an error occurs, restart the service. | Replace "in the event of" with "if". |
+| Word | with the exception of | except |  | Warning |  | All regions are available with the exception of the test region. | All regions are available except the test region. | Replace "with the exception of" with "except". |
+| Word | performant | fast |  | Error |  | The new endpoint is performant. | The new endpoint is fast. | Never write "performant"; say "fast" or give a measurement. |
+| Word | whitelist | allow list |  | Error |  | Add the address to the whitelist. | Add the address to the allow list. | We say "allow list" and "deny list", never "whitelist" or "blacklist". |
+| Word | blacklist | deny list |  | Error |  | Add the address to the blacklist. | Add the address to the deny list. | We say "allow list" and "deny list", never "whitelist" or "blacklist". |
+| Guideline |  |  | Use “primary” and “replica” for database nodes; do not use “master” or “slave” for them. | Warning |  | The master database node replicates data to the slave. | The primary database node replicates data to the replica. | Use "primary" and "replica" for database nodes; "master" and "slave" are not used. |
+| Guideline |  |  | Use “execute” only for database statements; say that scripts and commands are “run.” | Warning |  | Execute the migration script. | Run the migration script. | "Execute" is for database statements only; scripts and commands are "run". |
+| Word | very | (delete) |  | Warning | They add no information. | The service is very fast. | The service is fast. | Drop "very", "really" and "actually"; they add no information. |
+| Word | really | (delete) |  | Warning | They add no information. | The update is really simple. | The update is simple. | Drop "very", "really" and "actually"; they add no information. |
+| Word | actually | (delete) |  | Warning | They add no information. | The service actually restarts automatically. | The service restarts automatically. | Drop "very", "really" and "actually"; they add no information. |
+| Word | and/or |  |  | Warning |  | Select a region and/or a plan. | Select a region or a plan. | Do not write "and/or". |
+| Word | vs | versus |  | Error |  | Compare the primary vs replica nodes. | Compare the primary versus replica nodes. | Spell out "versus"; do not write "vs" or "vs.". |
+| Pattern | \bvs\.\b | versus |  | Error |  | Compare the primary vs. replica nodes. | Compare the primary versus replica nodes. | Spell out "versus"; do not write "vs" or "vs.". |
+| Term | CirrusForge, Cirrus forge | Cirrus Forge |  | Warning | The capitals matter for trademarks. | CirrusForge hosts the application. | Cirrus Forge hosts the application. | The platform is Cirrus Forge. |
+| Term | P이peRunner, Piperunner | PipeRunner |  | Warning | The capitals matter for trademarks. | Piperunner runs the build. | PipeRunner runs the build. | The build service is BuildKite-free and is called PipeRunner, one word. |
+| Term | Keyvault Lite, Key Vault Lite | KeyVault Lite |  | Warning |  | Keyvault Lite stores the secrets. | KeyVault Lite stores the secrets. | The secrets store is KeyVault Lite. |
+| Term | Github | GitHub |  | Warning | Third-party names keep their own capitals. | Github hosts the repository. | GitHub hosts the repository. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Term | Gitlab | GitLab |  | Warning | Third-party names keep their own capitals. | Gitlab hosts the repository. | GitLab hosts the repository. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Term | Kubernetes | Kubernetes |  | Warning | Third-party names keep their own capitals. | Kubernetes runs the service. | Kubernetes runs the service. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Term | Postgresql | PostgreSQL |  | Warning | Third-party names keep their own capitals. | The data is stored in Postgresql. | The data is stored in PostgreSQL. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Term | MacOS | macOS |  | Warning | Third-party names keep their own capitals. | The client runs on MacOS. | The client runs on macOS. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Term | Javascript | JavaScript |  | Warning | Third-party names keep their own capitals. | The client uses Javascript. | The client uses JavaScript. | Third-party names keep their own capitals: GitHub, GitLab, Kubernetes, PostgreSQL, macOS and JavaScript. |
+| Guideline |  |  | Write “npm” in lowercase, including at the start of a sentence. | Warning |  | Npm installs the package. | npm installs the package. | "npm" is always lowercase, even at the start of a sentence. |
+| Word | Click | select |  | Warning | “Click” assumes a mouse. | Click Save to apply the changes. | Select Save to apply the changes. | Tell readers to "select" things. |
+| Guideline |  |  | Say “press” for keys and “enter” for text; do not say “type in.” | Warning |  | Type in your password, then click Submit. | Enter your password, then select Submit. | Say "press" for keys and "enter" for text; do not say "type in". |
+| Guideline |  |  | Capitalize key names and join key combinations with a plus sign. | Warning |  | Press ctrl-s to save the file. | Press Ctrl+S to save the file. | Write key names with an initial capital and join combinations with a plus sign, as in Ctrl+S. |
+| Guideline |  |  | Format interface elements in bold and file names, commands, and values in code font. | Warning |  | Select Save and enter config.yaml. | Select **Save** and enter `config.yaml`. | Interface elements are bold. |
+| Guideline |  |  | Limit procedures to seven steps. | Warning |  | Follow these eight steps to configure the service. | Follow these seven steps to configure the service. | A procedure has no more than seven steps. |
+| Guideline |  |  | Put the condition before the instruction. | Warning |  | Skip this step if you use SSO. | If you use SSO, skip this step. | Put the condition before the instruction: "If you use SSO, skip this step". |
+| Word | log in | sign in |  | Error |  | Log in to the console. | Sign in to the console. | Say "sign in" and "sign out", never "log in", "log into" or "logout". |
+| Word | log into | sign in to |  | Error |  | Log into the console. | Sign in to the console. | Say "sign in" and "sign out", never "log in", "log into" or "logout". |
+| Word | logout | sign out |  | Error |  | Select Logout to leave the console. | Select Sign out to leave the console. | Say "sign in" and "sign out", never "log in", "log into" or "logout". |
+| Guideline |  |  | Use sentence case in headings. | Warning | Headings must stand alone in search results. | Configure Your Network Policy | Configure your network policy | Use sentence case in headings. |
+| Guideline |  |  | Omit end punctuation from headings. | Warning | Headings must stand alone in search results. | Configure your network policy. | Configure your network policy | Headings have no end punctuation. |
+| Guideline |  |  | Introduce each list with a full sentence. | Warning |  | Required settings: | Configure these settings before you continue: | Introduce a list with a full sentence. |
+| Guideline |  |  | Use the serial comma in a list of three or more items. | Warning |  | Select a region, plan and service. | Select a region, plan, and service. | Use the serial comma. |
+| Pattern | \d(?:\.\d+)?(?:KB\|MB\|GB\|ms)\b |  |  | Warning |  | Set the limit to 4GB. | Set the limit to 4 GB. | Put a space between a number and its unit: 4 GB, 200 ms. |
+| Guideline |  |  | Use KB, MB, and GB for data sizes, and use “GB” rather than “Gb” for gigabytes. | Warning |  | The file is 4 Gb. | The file is 4 GB. | Use the binary-free forms KB, MB and GB; never write "Gb" when you mean gigabytes. |
+| Pattern | \b\d{1,2}/\d{1,2}/\d{2,4}\b |  |  | Warning |  | The deployment date is 3/4/26. | The deployment date is 2026-03-04. | Dates are written in ISO form, 2026-03-04, never 3/4/26. |
+| Guideline |  |  | Give times in UTC using the 24-hour clock, without “am” or “pm.” | Warning |  | The window starts at 2:30 pm. | The window starts at 14:30 UTC. | Give times in UTC with the 24-hour clock and no "am" or "pm". |
+| Guideline |  |  | Write thousands with a comma. | Warning |  | The limit is 10000 requests. | The limit is 10,000 requests. | Write thousands with a comma: 10,000. |
+| Pattern | (?<!\d)% |  |  | Warning |  | The service uses a % limit. | The service uses a 25% limit. | Do not use the % sign without a number, and do not leave a space before it. |
+| Pattern | \d\s+% |  |  | Warning |  | The service uses a 25 % limit. | The service uses a 25% limit. | Do not use the % sign without a number, and do not leave a space before it. |
+| Pattern | ! | . |  | Warning |  | The service is ready! | The service is ready. | No exclamation marks. |
+| Pattern | \.\s{2,} | \. |  | Warning |  | The service is ready.  Restart it if needed. | The service is ready. Restart it if needed. | One space after a full stop. |
+| Guideline |  |  | Avoid ampersands in running text. | Warning |  | Configure alerts & notifications. | Configure alerts and notifications. | Do not use ampersands in running text. |
+| Guideline |  |  | Replace semicolons with two sentences. | Warning |  | The service is available; restart it if needed. | The service is available. Restart it if needed. | Avoid semicolons; write two sentences. |
+| Pattern | \be\.g\. | for example |  | Warning |  | Select a region, e.g., us-east. | Select a region, for example, us-east. | Write "for example" and "that is" in place of "e.g." and "i.e.". |
+| Pattern | \bi\.e\. | that is |  | Warning |  | Select the primary node, i.e., the active node. | Select the primary node, that is, the active node. | Write "for example" and "that is" in place of "e.g." and "i.e.". |
+| Guideline |  |  | Begin each release-note entry with a past-tense verb. | Warning |  | Fixes an issue that prevented deployment. | Fixed an issue that prevented deployment. | In release notes, begin each entry with a past-tense verb. |
+| Guideline |  |  | Use “we” only in release notes; elsewhere, make the product or reader the subject. | Warning |  | We store your secrets securely. | The service stores your secrets securely. | In release notes only, you may write "we"; elsewhere the product or the reader is the subject. |
+| Guideline |  |  | Do not describe a fix as “minor.” | Error |  | This release includes a minor fix for deployment failures. | This release fixes deployment failures. | Never describe a fix as "minor". |
+```

@@ -514,9 +514,19 @@ namespace FlareAI.Core.Style
         {
             var rule = new LintRule { Severity = severity, Why = why, Action = "replace", IsTerm = true };
             foreach (var a in avoid)
+            {
+                var exact = string.Equals(a, use, StringComparison.OrdinalIgnoreCase);
                 rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Phrase(a), a),
-                    RegexOptions.CultureInvariant | (string.Equals(a, use, StringComparison.OrdinalIgnoreCase) ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
+                    RegexOptions.CultureInvariant | (exact ? RegexOptions.None : RegexOptions.IgnoreCase)), use));
+            }
             return rule;
+        }
+
+        /// <summary>True when <paramref name="word"/> is whole words inside the longer <paramref name="text"/>.</summary>
+        internal static bool IsPartOf(string word, string text)
+        {
+            return word.Length > 0 && word.Length < text.Length &&
+                   Regex.IsMatch(text, @"(?<!\w)" + Regex.Escape(word) + @"(?!\w)", RegexOptions.IgnoreCase);
         }
 
         /// <summary>Whitespace in a phrase matches any run of whitespace.</summary>
@@ -923,7 +933,12 @@ namespace FlareAI.Core.Style
         // ---- text helpers --------------------------------------------------------------------------------------
 
         /// <summary>The element's text with source whitespace collapsed. A nonbreaking space is content (an Example can need one), so it stays.</summary>
-        internal static string TextOf(XmlNode n) { return Regex.Replace(n.InnerText, @"[ \t\r\n\f\v]+", " ").Trim(' ', '\t', '\r', '\n'); }
+        internal static string TextOf(XmlNode n)
+        {
+            var e = n as XmlElement;
+            var kept = e != null && e.GetAttribute("space", "http://www.w3.org/XML/1998/namespace") == "preserve";
+            return (kept ? n.InnerText : Regex.Replace(n.InnerText, @"[ \t\r\n\f\v]+", " ")).Trim(' ', '\t', '\r', '\n');
+        }
 
         /// <summary>(own text, bad, good) of a list item: nested "Bad:"/"Good:" lines are its examples.</summary>
         private static void BulletParts(XmlNode li, out string own, out string bad, out string good)

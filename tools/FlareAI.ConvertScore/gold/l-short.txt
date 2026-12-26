@@ -1,0 +1,8 @@
+W|l1|select, not "click".|[[Click]] Publish. ; Then [[click]] Save.|Select Publish. ; The one-click option is on.|select
+T|l2|PageForge exact.|Open [[Pageforge]]. ; [[Pageforge]] saves drafts.|Open PageForge. ; Visit pageforge.example/docs.
+G|l3|No "please" in steps.|If something went wrong, please tell us.
+W|l4|Don't say "simply" or "just".|[[Simply]] drag the block. ; [[Just]] select Save.|Drag the block. ; Adjust the margins.
+W|l5|website, one word.|Publish your [[web site]]. ; The [[web site]] is live.|Publish your website. ; The spider web is a site hazard.|website
+G|l6|Keep sentences short.
+G|l7|Use numerals for measurements.
+G|l8|Never promise unreleased features.

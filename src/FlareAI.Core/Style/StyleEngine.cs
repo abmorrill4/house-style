@@ -300,6 +300,8 @@ namespace FlareAI.Core.Style
             if (!useGoogle)
                 foreach (var s in states.Where(x => choice.Key != null && SamePath(x.Folder, choice.Key))) s.GoogleOff = true;
             var comp = new Composition(layers, notice != null ? (Func<string, bool>)null : k => { lock (_gate) return _logged.Add(k); }) { ProjectRoot = root, Notice = notice ?? EmptyGuideNotice(guides, layers, useGoogle), TeamGuides = states, GoogleOff = !useGoogle };
+            if (!string.IsNullOrEmpty(_bundled) && Directory.Exists(Path.Combine(_bundled, @"Content\Resources\StyleGuide\Company")))
+                comp.MarkStarterRows(GuideLayer.Load(_bundled, "company", "Company").Rules);
             lock (_gate) _cache[key] = new KeyValuePair<string, Composition>(stamp, comp);
             var onRead = GuideRead;
             if (onRead != null)
@@ -758,6 +760,17 @@ namespace FlareAI.Core.Style
         /// <summary>Rule id to "written in the bundled starter topics", built once by <see cref="StyleEngine.SourceName"/>.</summary>
         internal Dictionary<string, bool> StarterIds { get; set; }
 
+        /// <summary>Ids of rows that are still as the starter rules ship them, wherever the team keeps its copy.</summary>
+        private readonly HashSet<string> _starterRows = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        internal bool IsStarter(string ruleId) { return ruleId != null && _starterRows.Contains(ruleId); }
+
+        internal void MarkStarterRows(IEnumerable<LintRule> shipped)
+        {
+            Func<LintRule, string> key = r => string.Join(",", r.Avoid.ToArray()) + "|" + r.Use + "|" + r.Severity;
+            var keys = new HashSet<string>(shipped.Select(key), StringComparer.Ordinal);
+            foreach (var r in Rules.Where(r => r.Id != null && r.Layer != "google" && keys.Contains(key(r)))) _starterRows.Add(r.Id);
+        }
+
         /// <summary>
         /// What the guides and the project say about a rule, the later one winning: "off", "on" (back on at its own level), a
         /// severity, or null (nothing). Looked up by id, then by name (a bare name is a Google rule's).
@@ -817,6 +830,7 @@ namespace FlareAI.Core.Style
             var active = Rules.Select((r, n) => new { r, n }).Where(x => ForOurProducts(x.r.Products))
                               .Select(x => new { x.r, o = Override(x.r), scope = LintScope.For(x.r), x.n }).Where(x => x.o != "off").ToList();
             var skipped = new HashSet<LintRule>();
+            var terms = active.Where(x => x.r.IsTerm).Select(x => x.r.Use).Distinct(StringComparer.Ordinal).ToList();
             for (var i = 0; i < lines.Count; i++)
             {
                 var line = lines[i] ?? LintLine.Plain("");
@@ -843,6 +857,13 @@ namespace FlareAI.Core.Style
                             if (joins != null && !joins.Confirms(swap.Key, m)) continue;
                             if ((r.LocalName == "Variables" || r.IsTerm) && InUrlOrPath(text, m.Index)) continue;
                             if (r.IsTerm && InAddress(text, m.Index, m.Index + m.Length)) continue;
+                            // The "!" in "!=" is an operator, not punctuation.
+                            if (StartsAnOperator(text, m)) continue;
+                            // Text inside a term written correctly gets no flag from a word row, and a name's part ("Ledger") inside its
+                            // own replacement "Northwind Ledger" already reads right.
+                            var row = !r.IsPattern && r.Avoid.Count > 0;
+                            if ((row || r.Action == "replace") && AlreadyRight(text, m, terms, row && !r.IsTerm)) continue;
+                            if (row && r.Action == "replace" && m.Value.Any(char.IsUpper) && AlreadyRight(text, m, new[] { swap.Value }, false)) continue;
                             var hit = Hit(r, swap.Value, text, m.Index, m.Index + m.Length, x.o);
                             if (hit == null) continue;
                             hit.Index = i;
@@ -860,7 +881,7 @@ namespace FlareAI.Core.Style
             var kept = new List<LintHit>();
             var byKey = new Dictionary<string, LintHit>();
             foreach (var h in hits.OrderBy(h => h.Index).ThenBy(h => h.Start).ThenBy(h => h.Length)
-                         .ThenBy(h => -(rank.ContainsKey(h.Rule) ? rank[h.Rule] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => h.Replacement == null)
+                         .ThenBy(h => -(rank.ContainsKey(h.Rule) ? rank[h.Rule] : 0)).ThenBy(h => h.RuleId == null).ThenBy(h => IsStarter(h.RuleId)).ThenBy(h => h.Replacement == null)
                          .ThenBy(h => Rank.ContainsKey(h.Severity) ? Rank[h.Severity] : 3)
                          .ThenBy(h => OwnerRank(h.RuleId)).ThenBy(h => order[h]))
             {
@@ -975,6 +996,40 @@ namespace FlareAI.Core.Style
         }
 
         private static bool IsSeparator(char c) { return c == '/' || c == '\\'; }
+
+        private readonly Dictionary<string, Regex> _rights = new Dictionary<string, Regex>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// True when the match is inside text that already reads as one of <paramref name="rights"/>, written exactly as
+        /// it should be. One written small may start a sentence with a capital. <paramref name="whole"/> false asks for
+        /// text that reaches past the match.
+        /// </summary>
+        private bool AlreadyRight(string text, Match m, IEnumerable<string> rights, bool whole)
+        {
+            foreach (var right in rights)
+            {
+                if (right == null || right.Length < m.Length + (whole ? 0 : 1) || GuideLayer.IsDelete(right) || GuideLayer.IsFlagOnly(right) ||
+                    right.IndexOf(m.Value, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Regex found;
+                lock (_rights)
+                    if (!_rights.TryGetValue(right, out found))
+                    {
+                        var words = right.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        var pattern = string.Join(@"\s+", words.Select(Regex.Escape).ToArray());
+                        if (!right.Any(char.IsUpper) && char.IsLower(right[0])) pattern = "[" + char.ToUpperInvariant(right[0]) + right[0] + "]" + pattern.Substring(1);
+                        _rights[right] = found = new Regex(GuideLayer.Bounded(pattern, right), RegexOptions.CultureInvariant);
+                    }
+                for (var at = found.Match(text); at.Success; at = at.NextMatch())
+                    if ((whole || at.Length > m.Length) && at.Index <= m.Index && m.Index + m.Length <= at.Index + at.Length) return true;
+            }
+            return false;
+        }
+
+        private static bool StartsAnOperator(string text, Match m)
+        {
+            var end = m.Index + m.Length;
+            return m.Length == 1 && char.IsPunctuation(m.Value[0]) && end < text.Length && text[end] == '=';
+        }
 
         /// <summary>The fix a row gives for its i-th Avoid term (one Use per term, or one for all), as the loader builds it.</summary>
         private static string UseOf(LintRule r, int i)
@@ -1168,6 +1223,12 @@ namespace FlareAI.Core.Style
                     if (pair == null) continue;
                     string term = b.Avoid[pair[1]], useA = UseOf(a, pair[0]), useB = UseOf(b, pair[1]);
                     var same = string.Equals(useA, useB, StringComparison.OrdinalIgnoreCase);
+                    if (a.Layer == b.Layer && !same && IsStarter(a.Id) != IsStarter(b.Id))
+                    {
+                        var own = IsStarter(a.Id) ? b : a;
+                        issue("warning", own, "Overrides the starter rule " + (own == a ? b : a).Id + " for '" + term + "'. Your rule wins.");
+                        continue;
+                    }
                     if (a.Layer == b.Layer)
                     {
                         if (!a.Products.SequenceEqual(b.Products)) continue;   // rows for different products never meet

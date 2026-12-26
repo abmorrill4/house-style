@@ -1,0 +1,22 @@
+G|k1|In procedures use "select"; "click" is fine in video scripts.|In the video script: click the chart.
+G|k2|"Press" only for physical keys, never on-screen buttons.|Press Ctrl+S to save.
+G|k3|In UI text treat "data" as singular; research reports may use plural.|The data are consistent with our hypothesis, the report says.
+G|k4|Avoid "kill" except when quoting a command such as kill -9.|Run `kill -9 1234` to end the process.
+G|k5|"Dashboard" lowercase unless part of a dashboard's name.|Open the Revenue Dashboard.
+G|k6|Say "customer" in marketing and release notes; "client" in API docs for the calling program.|The client sends a request.
+G|k7|No "currently", "now" or "new" in help topics; release notes can use "new".|Release notes: Added a new export.
+G|k8|Never "just" for only/simply; "Just-in-time" is fine.|Just-in-time provisioning is on.
+G|k9|"Via" is fine in API docs; elsewhere "through" or "by using".|Send events via the API.
+W|k10|Rewrite "allow you to" as "you can".|Filters [[allow you to]] narrow results. ; Roles [[allow you to]] limit access.|You can narrow results with filters. ; Allow access to your location.|you can
+G|k11|Use "turn on/off" for settings; "enable/disable" only for API parameters.|Set the enable_cache parameter to disable caching.
+G|k12|No "etc." in UI text.|The report covers logs, metrics, etc.
+W|k13|backend and frontend: one word.|Check the [[back-end]] logs. ; The [[front end]] team owns it.|Check the backend logs. ; Scroll back to the end.
+G|k14|"real-time" hyphenated before a noun, open after.|The chart is updated in real time.
+T|k15|LumenIQ exact; package name lumeniq stays lowercase in code.|Ask [[Lumen IQ]]. ; [[lumenIQ]] suggests charts.|Ask LumenIQ. ; Run pip install lumeniq.
+T|k16|Data Studio, both capitals.|Open [[Data studio]]. ; Edit it in [[DataStudio]].|Open Data Studio. ; Our data studios are busy.
+T|k17|webhook: one lowercase word.|Add a [[Web hook]]. ; The [[web-hook]] fired.|Add a webhook. ; Visit the web to learn more.
+T|k18|SQL all capitals in prose.|Write a [[Sql]] query. ; The [[sql]] editor opens.|Write a SQL query. ; Open report.sql to see it.
+T|k19|JSON all capitals in prose.|Export as [[Json]]. ; The [[json]] body is large.|Export as JSON. ; Upload config.json now.
+T|k20|CSV all capitals in prose.|Download the [[Csv]]. ; Import a [[csv]] file.|Download the CSV. ; Open data.csv in Excel.
+G|k21|In release notes start each item with a past-tense verb.
+G|k22|No "we" in release notes.|We recommend daily backups, says the help topic.
