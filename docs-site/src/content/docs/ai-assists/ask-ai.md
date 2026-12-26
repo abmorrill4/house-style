@@ -28,6 +28,8 @@ The answer opens in its own window. Read it, and then select **Close**.
 
 The result window shows removed words struck through and added words underlined. To see the change as markup, check **Show the markup**. Select **Change** to apply it as a tracked change, or **Cancel** to leave the topic as it is.
 
+![The result window with removed words struck through and added words underlined, above the Change and Cancel buttons.](../../../assets/screenshots/ask-ai-result.png)
+
 Some edits need a new structure, such as splitting one step into two or turning a paragraph into a list. See [When the structure must change](/docs/ai-assists/rewrite-text/#when-the-structure-must-change).
 
 ## What it costs

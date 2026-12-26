@@ -106,7 +106,7 @@
         { "do": "click", "on": { "pane": { "kind": "button", "text": "Change" } } },
         { "do": "pause", "seconds": 3 }
       ],
-      "crop": { "region": [0, 150, 1104, 368] },
+      "crop": { "region": [0, 150, 1366, 368] },
       "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs", "src/FlareAI.Flare/FlareDocumentAdapter.cs"]
     },
     {
@@ -187,7 +187,7 @@
         { "do": "type", "text": "Make it shorter." },
         { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Run" } } },
         { "do": "waitBox", "title": "Ask AI", "box": "Show the markup", "like": "*" },
-        { "do": "click", "on": { "dialog": { "title": "Ask AI", "name": "Show the markup" } } }
+        { "do": "sizeDialog", "title": "Ask AI", "width": 840, "height": 320 }
       ],
       "crop": { "dialog": "Ask AI" },
       "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/DiffView.cs"]

@@ -27,6 +27,8 @@ Type the next message in the box that says **Ask about this text or describe a c
 
 Each reply is either an answer or a suggested change. A suggested change shows the suggested text. If a reply fails, **Send** becomes **Try Again**.
 
+![A conversation with a suggested change and the Reply to apply list.](../../../assets/screenshots/ask-ai-conversation.png)
+
 ## Apply a reply
 
 1. Choose the reply under **Reply to apply**. The list shows only replies that suggest a change, and the latest one is chosen for you. Any earlier one works too.

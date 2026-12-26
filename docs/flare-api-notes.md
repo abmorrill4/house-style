@@ -272,3 +272,10 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   `MadCap:AddChange`, then the old `img` with an id listed as a `RemoveChange`.
 - A pasted copy keeps the source image's attributes, `alt` included.
 - Neither is wrapped in a `MadCap:change` element, which Flare uses for text.
+
+## The name and initials on tracked changes (verified Flare 2026, 2026-12-26, on the test VM)
+- Flare writes them to each change as `userName` and `initials`. A writer sets them in Review > Review Options (the
+  Review tab of File > Options). On first start Flare takes the Windows user name and its first two letters.
+- They are the `UserName` and `Initials` values of `HKCU\Software\MadCap Software\Shared\Review`. Set them while Flare is
+  closed. `tests/e2e/vm/guest/media.ps1` does this for the docs captures and puts the old values back.
+
