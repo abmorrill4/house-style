@@ -70,7 +70,7 @@ namespace FlareAI.Integration.Tests.Guide
         }
 
         [Fact]
-        public void ATeamGuideCopiedFromTheStarter_IssuesSayOurRules_AndNoneSayStarterRules()
+        public void ATeamGuideCopiedFromTheStarter_IssuesSayTheGuidesName_AndNoneSayStarterRules()
         {
             using (var ws = FakeWorkspace.Empty())
             {
@@ -79,7 +79,7 @@ namespace FlareAI.Integration.Tests.Guide
                 var found = LintProject(ws, i, out runner);
                 var team = found.Where(f => f.Layer == "company").ToList();
                 Assert.NotEmpty(team);
-                Assert.All(team, f => Assert.Equal("Our rules", runner.SourceName(f)));
+                Assert.All(team, f => Assert.Equal("TeamGuide", runner.SourceName(f)));
                 Assert.DoesNotContain(found, f => runner.SourceName(f) == StyleEngine.StarterRules);
                 Assert.All(found.Where(f => f.Layer == "google"), f => Assert.Equal("Google", runner.SourceName(f)));
                 Assert.Null(runner.GuideNotice);
@@ -172,7 +172,7 @@ namespace FlareAI.Integration.Tests.Guide
                 var found = LintProject(ws, i, out runner);
                 var rows = RuleBacklog.Group(found, runner.RuleFor, ws.PathOf(Topic), runner.SourceName);
                 Assert.Contains(rows, r => r.Title.StartsWith(StyleEngine.StarterRules + " · "));
-                Assert.DoesNotContain(rows, r => r.Title.StartsWith("Our rules"));
+                Assert.DoesNotContain(rows, r => r.Title.StartsWith("My style guide"));
             }
         }
 
@@ -223,7 +223,7 @@ namespace FlareAI.Integration.Tests.Guide
                 var found = runner.LintFiles(new[] { ws.PathOf(Topic) });
                 var team = found.Where(f => f.Layer == "company").ToList();
                 Assert.Contains(team, IsTeamWord);   // the team-only rule still fires
-                Assert.All(team, f => Assert.Equal("Our rules", runner.SourceName(f)));
+                Assert.All(team, f => Assert.Equal("TeamGuide", runner.SourceName(f)));
                 Assert.DoesNotContain(found, f => runner.SourceName(f) == StyleEngine.StarterRules);
                 Assert.DoesNotContain(found, f => f.RuleId == ThisPage);   // the shipped defaults still apply
                 Assert.Equal(string.Format(StyleEngine.CopyNotice, i.TeamGuide, StyleEngine.CopyDate(copy.CopiedUtc, DateTime.Now)), runner.GuideNotice);

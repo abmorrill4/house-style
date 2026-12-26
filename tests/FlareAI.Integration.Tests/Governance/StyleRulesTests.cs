@@ -135,7 +135,7 @@ namespace FlareAI.Integration.Tests.Governance
                 Assert.Equal(Lead, rule.Change.By);
                 Assert.Equal(DateTime.Now.ToString("yyyy-MM-dd"), rule.Change.Date);
                 Assert.Equal("Not for our members.", rule.Change.Note);
-                Assert.Equal("Team style guide (TeamGuide)", rule.Change.Scope);
+                Assert.Equal("TeamGuide", rule.Change.Scope);
                 Agree(fx, owner, key, false);
 
                 RuleChanges.Change(owner, rule, Choice(true, "error", "Stricter."), null, fx.TopicPath);

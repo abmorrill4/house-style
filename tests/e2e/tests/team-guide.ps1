@@ -1,10 +1,11 @@
-# A team style guide (a copy of the starter project plus one rule of its own): its issues say Our rules, none say
+# A team style guide (a copy of the starter project plus one rule of its own): its issues carry its name, none say
 # Starter rules, and House Style saves a copy in the background (#235, #246). The folder goes missing: Lint Topic still
 # finds the team's own rule from the copy, and the status names the folder and when the copy was saved. The folder
 # comes back: the notice goes. Without a copy the starter rules stand in, which TeamGuideTests covers.
 param($Fixture)
 $repo = Resolve-Path (Join-Path $PSScriptRoot "..\..\..")
 $guide = Join-Path (Get-E2ERoot) ("team-guide-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+$name = Split-Path $guide -Leaf
 $starter = Join-Path $repo "styleguide"
 foreach ($f in Get-ChildItem $starter -Recurse -File) {
     $rel = $f.FullName.Substring($starter.Length + 1)
@@ -41,24 +42,24 @@ function Lint-Topic {
 function Row($p, $word) { @($p.rows | Where-Object { $_.excerpt -like "*$word*" }) | Select-Object -First 1 }
 function Sources($p) { ($p.rows | ForEach-Object { $_.source }) -join " | " }
 
-# 1. Online: the team's rule fires, a rule the team copied from the starter says Our rules too, and a copy is saved.
+# 1. Online: the team's rule fires, a rule the team copied from the starter carries its name too, and a copy is saved.
 $p = Lint-Topic
 $team = Row $p "frobnicate"
-Assert-E2E ($null -ne $team -and $team.source -like "Our rules*") "Lint Topic found the team's own rule (rows: $(Sources $p))"
+Assert-E2E ($null -ne $team -and $team.source -like "$name*") "Lint Topic found the team's own rule (rows: $(Sources $p))"
 $copied = Row $p "utilize"
-Assert-E2E ($null -ne $copied -and $copied.source -like "Our rules*") "a rule the team copied from the starter says Our rules (got: $($copied.source))"
+Assert-E2E ($null -ne $copied -and $copied.source -like "$name*") "a rule the team copied from the starter carries the guide name (got: $($copied.source))"
 Assert-E2E (@($p.rows | Where-Object { $_.source -like "Starter rules*" }).Count -eq 0) "no issue says Starter rules with a team guide (rows: $(Sources $p))"
 $copies = Join-Path $run.AppData "team-guide-copies"
 Wait-Until { @(Get-ChildItem $copies -Recurse -Filter "house-style-copy.record" -File -ErrorAction SilentlyContinue).Count -gt 0 } 60 "the saved copy of the team guide" | Out-Null
 
-# 2. Offline: the copy stands in, its rules say Our rules, and the status names the folder and the copy's date.
+# 2. Offline: the copy stands in, its rules carry its name, and the status names the folder and the copy's date.
 $away = "$guide-offline"
 Rename-Item $guide (Split-Path $away -Leaf)
 try {
     $p = Lint-Topic
     $team = Row $p "frobnicate"
     Assert-E2E ($null -ne $team) "the team's own rule still fires from the copy (rows: $(Sources $p))"
-    Assert-E2E ($team.source -like "Our rules*") "the copied rule says Our rules (got: $($team.source))"
+    Assert-E2E ($team.source -like "$name*") "the copied rule carries the guide name (got: $($team.source))"
     Assert-E2E ($p.status -like "*linted with the copy it saved on*") "the status says it used the saved copy (status: $($p.status))"
     Assert-E2E ($p.status -like "*$guide*") "the status names the team's folder (status: $($p.status))"
     Assert-E2E ($p.status -notlike "*team-guide-copies*") "the status never names the copy's folder (status: $($p.status))"

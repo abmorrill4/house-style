@@ -987,7 +987,7 @@ namespace FlareAI.Core.Tests
 
             s.TurnOffRule();
 
-            Assert.Equal("\"Vale.Spelling\" (Our rules)", _host.RuleQuestion);
+            Assert.Equal("\"Vale.Spelling\" (Style guide)", _host.RuleQuestion);
             Assert.False(_host.RuleCanTeam);
             Assert.Null(_host.RuleOthers);
             Assert.Contains(f, s.Findings);   // cancelled
@@ -1009,7 +1009,7 @@ namespace FlareAI.Core.Tests
 
             s.TurnOffRule();
 
-            Assert.Equal(new[] { "Our rules · Audience: Say administrators.", "Google.Unknown" }, _host.RuleOthers.Select(r => r.Name));
+            Assert.Equal(new[] { "Style guide · Audience: Say administrators.", "Google.Unknown" }, _host.RuleOthers.Select(r => r.Name));
             Assert.Equal(new[] { "google:words/2=off", "company:terminology/1=off", "google:unknown/9=off" }, _guideWrites);
             Assert.Equal(new[] { keep }, s.Findings);
             Assert.Contains("Rules disabled for the team", s.Status);
@@ -1074,7 +1074,7 @@ namespace FlareAI.Core.Tests
             s.TurnOffRule();
 
             Assert.Equal(new[] { "google:words/2" }, _guideWrites);
-            Assert.Equal("House Style couldn't change \"Our rules · Audience: Say administrators.\" in guide.htm.", _host.Errors.Single());
+            Assert.Equal("House Style couldn't change \"Style guide · Audience: Say administrators.\" in guide.htm.", _host.Errors.Single());
             Assert.Empty(s.Findings);
             Assert.EndsWith("Rule disabled for the team. 2 could not be changed.", s.Status);
         }

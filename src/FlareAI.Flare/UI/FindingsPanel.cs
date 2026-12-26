@@ -588,6 +588,13 @@ namespace FlareAI.Flare.UI
             _aiOffNote.VisibleChanged += (s, e) => FitLabel(_aiOffNote, 0);
             _guideLine.TextChanged += (s, e) => FitLabel(_guideLine, 0);
             _guideLine.VisibleChanged += (s, e) => FitLabel(_guideLine, 0);
+            // A label that was never shown still has its default width when the handlers above measure it, which made it
+            // several lines too tall. Fit again once it has its real width.
+            foreach (var label in new Control[] { _guideLine, _notice, _aiOffNote })
+            {
+                var fit = label;
+                fit.SizeChanged += (s, e) => FitLabel(fit, 0);
+            }
             _tourStrip.VisibleChanged += (s, e) => LayoutTourStrip();
             _checklist.VisibleChanged += (s, e) => FitLabel(_checklist, 0);
             _cost.TextChanged += (s, e) => FitLabel(_cost, 0);

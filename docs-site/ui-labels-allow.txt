@@ -6,7 +6,6 @@ Command Prompt | Windows
 Unblock | Windows file Properties
 Personal Access Tokens | Confluence
 Page Information | Confluence
-TOCs | Flare's Project Organizer folder
 keep the word account | an example of what a writer types
 Places to fill in. | heading of a list item that describes a check in the Write New Text window
 Words that aren't in your topic. | heading of a list item that describes a check in the Write New Text window

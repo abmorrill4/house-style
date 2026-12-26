@@ -17,6 +17,8 @@ namespace FlareAI.Core.Settings
         /// <summary>The configured folder. For the log and for matching; not shown.</summary>
         public string Folder { get; set; }
         public int Rules { get; set; }
+        /// <summary>This guide turns Google's rules off: the line says so, so a writer can see it.</summary>
+        public bool GoogleOff { get; set; }
         public GuideState State { get; set; }
         /// <summary>For <see cref="GuideState.Unreadable"/>, why, in plain words.</summary>
         public string Reason { get; set; }
@@ -33,6 +35,12 @@ namespace FlareAI.Core.Settings
     public static class GuideInUse
     {
         public static string Line(GuideInUseInfo info)
+        {
+            var line = StateLine(info);
+            return line == null || !info.GoogleOff ? line : line + " Google's rules are disabled in this guide.";
+        }
+
+        private static string StateLine(GuideInUseInfo info)
         {
             if (info == null) return null;
             var name = info.Name;
@@ -90,6 +98,8 @@ namespace FlareAI.Core.Settings
                 check = check ?? GuideFolderCheck.Check(path, writer);
                 if (check.Ok)
                 {
+                    info.Name = GuideSettings.DisplayName(path);
+                    info.GoogleOff = GuideSettings.Read(path).UseGoogle == false;
                     info.Rules = check.Rules;
                     info.State = check.Rules > 0 ? GuideState.InUse : GuideState.Empty;
                     return info;
@@ -111,6 +121,8 @@ namespace FlareAI.Core.Settings
                     info.State = GuideState.Offline;
                     info.Reason = null;
                     info.Rules = GuideLayer.Load(copy.Path).Items.Count;
+                    info.Name = GuideSettings.DisplayName(copy.Path, path);
+                    info.GoogleOff = GuideSettings.Read(copy.Path).UseGoogle == false;
                     info.CopiedUtc = copy.CopiedUtc;
                 }
                 return info;
