@@ -66,6 +66,17 @@ function Invoke-PointerClick($Rect) {
     Start-Sleep -Milliseconds $(if ($script:Human) { 500 } else { 300 })
 }
 
+# Presses at one point, moves to another and lets go.
+function Invoke-PointerDrag([int]$FromX, [int]$FromY, [int]$ToX, [int]$ToY) {
+    Move-Pointer $FromX $FromY
+    Start-Sleep -Milliseconds 200
+    [HsInput]::Down()
+    foreach ($i in 1..12) { [HsInput]::MoveTo([int]($FromX + ($ToX - $FromX) * $i / 12), [int]($FromY + ($ToY - $FromY) * $i / 12)); Start-Sleep -Milliseconds 30 }
+    Start-Sleep -Milliseconds 200
+    [HsInput]::Up()
+    Start-Sleep -Milliseconds 400
+}
+
 # Types text into whatever has the focus, one character at a time for a viewer.
 function Send-Text([string]$Text) {
     foreach ($c in $Text.ToCharArray()) {
@@ -115,4 +126,4 @@ function Stop-Take {
     $script:Take = $null
 }
 
-Export-ModuleMember -Function Set-InputPace, Get-CursorXY, Move-Pointer, Invoke-PointerClick, Send-Text, Get-TakeSeconds, Write-TakeEvent, Start-Take, Stop-Take
+Export-ModuleMember -Function Set-InputPace, Get-CursorXY, Move-Pointer, Invoke-PointerClick, Invoke-PointerDrag, Send-Text, Get-TakeSeconds, Write-TakeEvent, Start-Take, Stop-Take

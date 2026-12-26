@@ -33,6 +33,7 @@ function Remove-Docs {
 
 # A fresh C:\Docs and Flare on it, set up as the shot's setup says.
 function Start-Setup($Setup) {
+    try { Set-TrackChanges $false } catch { }
     Stop-FlareE2E
     Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
     Remove-Docs
@@ -87,7 +88,7 @@ function Assert-NoMisses {
 # Long enough to read the caption that is up.
 function Wait-Caption {
     if ($script:caption) {
-        $need = 1.5 + 0.35 * @($script:caption.Text -split '\s+').Count
+        $need = 1.0 + 0.42 * @($script:caption.Text -split '\s+').Count   # a calm reading pace, and room for a voice later
         $left = $script:caption.At + $need - (Get-TakeSeconds)
         if ($left -gt 0) { Start-Sleep -Milliseconds ([int]($left * 1000)) }
     }
@@ -155,6 +156,7 @@ try {
     }
 }
 finally {
+    try { Set-TrackChanges $false } catch { }
     Stop-FlareE2E
     if ("ReplayGateway" -as [type]) { [ReplayGateway]::Stop() }
     try { Remove-Docs } catch { Write-Host "($($_.Exception.Message))" }

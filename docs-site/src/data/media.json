@@ -1,0 +1,357 @@
+{
+  "shots": {
+    "add-rule": {
+      "asset": "docs-site/src/assets/screenshots/add-rule.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        542,
+        640
+      ],
+      "definition": "bebb1e1f8f020f3f",
+      "files": {
+        "src/FlareAI.Flare/UI/AddRuleFlow.cs": "723263f34df6923d",
+        "src/FlareAI.Flare/UI/AddRuleForm.cs": "8a0cf86ac3d2dbd9"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/AddRuleFlow.cs": "6f50c3a94ca6d523",
+        "src/FlareAI.Flare/UI/AddRuleForm.cs": "0bd00f37c68182b0"
+      }
+    },
+    "ask-ai": {
+      "asset": "docs-site/src/assets/screenshots/ask-ai.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        522,
+        312
+      ],
+      "definition": "eb48aa516f42f04b",
+      "files": {
+        "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231"
+      }
+    },
+    "ask-ai-conversation": {
+      "asset": "docs-site/src/assets/screenshots/ask-ai-conversation.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        562,
+        572
+      ],
+      "definition": "0cd7b1904066c063",
+      "files": {
+        "src/FlareAI.Flare/UI/ConversationForm.cs": "c0c85128e04cf206"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/ConversationForm.cs": "feb842e99562b0e2"
+      }
+    },
+    "ask-ai-result": {
+      "asset": "docs-site/src/assets/screenshots/ask-ai-result.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        762,
+        552
+      ],
+      "definition": "357b2f0512783e8c",
+      "files": {
+        "src/FlareAI.Flare/UI/DiffView.cs": "d1cc7f157d554e67",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "611af6f0ddbeca83"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "c8c5c8bb3a054b55"
+      }
+    },
+    "context-menu-rewrite": {
+      "asset": "docs-site/src/assets/screenshots/context-menu-rewrite.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        442,
+        98
+      ],
+      "definition": "8ed34dbab85f24e1",
+      "files": {
+        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc",
+        "src/FlareAI.Flare/EditorIntegration.cs": "67bf29cf6e98284f"
+      },
+      "strings": {
+        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
+        "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"
+      }
+    },
+    "import-rules-notes": {
+      "asset": "docs-site/src/assets/screenshots/import-rules-notes.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        926,
+        533
+      ],
+      "definition": "e860205a61579886",
+      "files": {
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "feeed1a1f112510a"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "4ff93d004c4aaa38"
+      }
+    },
+    "import-rules-results": {
+      "asset": "docs-site/src/assets/screenshots/import-rules-results.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        986,
+        653
+      ],
+      "definition": "a199c58c1c803581",
+      "files": {
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "feeed1a1f112510a"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "4ff93d004c4aaa38"
+      }
+    },
+    "lint-project-by-rule": {
+      "asset": "docs-site/src/assets/screenshots/lint-project-by-rule.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        480,
+        451
+      ],
+      "definition": "6c24aae9e63bf57c",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "cb7ae4806b38b0ea"
+      }
+    },
+    "lint-topic": {
+      "asset": "docs-site/src/assets/screenshots/lint-topic.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        1366,
+        728
+      ],
+      "definition": "087b4945845e35ea",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672",
+        "src/FlareAI.Flare/UI/PaneRows.cs": "cb7ae4806b38b0ea"
+      }
+    },
+    "lint-topic-menu": {
+      "asset": "docs-site/src/assets/screenshots/lint-topic-menu.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        176,
+        141
+      ],
+      "definition": "4bbc4e1164eb83b9",
+      "files": {
+        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc"
+      },
+      "strings": {
+        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5"
+      }
+    },
+    "margin-markers": {
+      "asset": "docs-site/src/assets/screenshots/margin-markers.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        1030,
+        236
+      ],
+      "definition": "0404d65abf6ef057",
+      "files": {
+        "src/FlareAI.Flare/EditorIntegration.cs": "67bf29cf6e98284f"
+      },
+      "strings": {
+        "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"
+      }
+    },
+    "ribbon": {
+      "asset": "docs-site/src/assets/screenshots/ribbon.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        846,
+        124
+      ],
+      "definition": "803a8913da6ab84f",
+      "files": {
+        "src/FlareAI.Flare/Commands.cs": "7b5380b089f3c2cc"
+      },
+      "strings": {
+        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5"
+      }
+    },
+    "rule-decisions": {
+      "asset": "docs-site/src/assets/screenshots/rule-decisions.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        986,
+        663
+      ],
+      "definition": "0c8c76b5aa32f046",
+      "files": {
+        "src/FlareAI.Flare/UI/TuneGuideForm.cs": "d194b366fa9a85dc"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/TuneGuideForm.cs": "26f6065b1c0f52b3"
+      }
+    },
+    "rules": {
+      "asset": "docs-site/src/assets/screenshots/rules.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        1086,
+        633
+      ],
+      "definition": "ca0b4d4373188fb3",
+      "files": {
+        "src/FlareAI.Flare/UI/StyleRulesForm.cs": "180b8cb3d0957a12"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/StyleRulesForm.cs": "73fc47f5ec9434f2"
+      }
+    },
+    "send-diagnostics": {
+      "asset": "docs-site/src/assets/screenshots/send-diagnostics.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        604,
+        284
+      ],
+      "definition": "c8e45f86fb578e1f",
+      "files": {
+        "src/FlareAI.Flare/UI/SendDiagnosticsForm.cs": "0030018164ef2148"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/SendDiagnosticsForm.cs": "ee98d66848ff465e"
+      }
+    },
+    "settings-ai": {
+      "asset": "docs-site/src/assets/screenshots/settings-ai.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        628,
+        699
+      ],
+      "definition": "a427a8e3699958b3",
+      "files": {
+        "src/FlareAI.Core/Settings/AiChoice.cs": "b7af37e851fb2b1d",
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "bb05a7289ea6fd9c"
+      },
+      "strings": {
+        "src/FlareAI.Core/Settings/AiChoice.cs": "e07cb798d973f46c",
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "c7eb4a6d2a43bf23"
+      }
+    },
+    "settings-style-guide": {
+      "asset": "docs-site/src/assets/screenshots/settings-style-guide.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        628,
+        699
+      ],
+      "definition": "52b2ab35b1dd5400",
+      "files": {
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "bb05a7289ea6fd9c"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "c7eb4a6d2a43bf23"
+      }
+    },
+    "setup-ai": {
+      "asset": "docs-site/src/assets/screenshots/setup-ai.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        604,
+        680
+      ],
+      "definition": "b80bc1b230b45610",
+      "files": {
+        "src/FlareAI.Core/Settings/AiChoice.cs": "b7af37e851fb2b1d",
+        "src/FlareAI.Flare/UI/SetupForm.cs": "06ff3818020ea080"
+      },
+      "strings": {
+        "src/FlareAI.Core/Settings/AiChoice.cs": "e07cb798d973f46c",
+        "src/FlareAI.Flare/UI/SetupForm.cs": "c89c5104214bc56b"
+      }
+    },
+    "setup-guide": {
+      "asset": "docs-site/src/assets/screenshots/setup-guide.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        604,
+        434
+      ],
+      "definition": "fc9074be68ea1e8c",
+      "files": {
+        "src/FlareAI.Flare/UI/SetupForm.cs": "06ff3818020ea080"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/SetupForm.cs": "c89c5104214bc56b"
+      }
+    },
+    "use-variable-after": {
+      "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        1366,
+        728
+      ],
+      "definition": "4b08ce220cee4fdd",
+      "files": {
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "4c46c0c4c7c73ca4",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+      },
+      "strings": {
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "7af2b19a4ce29ff1",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+      }
+    },
+    "use-variable-before": {
+      "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
+      "commit": "4662d28",
+      "date": "2026-12-26",
+      "size": [
+        1366,
+        728
+      ],
+      "definition": "6532dc9610ec47ad",
+      "files": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "2282479aa8c6c267"
+      },
+      "strings": {
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "5031abdbd081c672"
+      }
+    }
+  },
+  "clips": {}
+}

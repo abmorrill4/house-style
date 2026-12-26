@@ -5,7 +5,7 @@
   "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-topic/",
   "replaces": "lint-topic-4",
   "prepare": [
-    { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+    { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } },
     { "do": "click", "on": { "tab": "House Style" } }
   ],
   "steps": [
@@ -13,6 +13,8 @@
     { "do": "click", "on": { "menu": "Rules and AI Review" } },
     { "do": "pause", "seconds": 1, "caption": "Rule issues appear at once. The AI reviews your topic section by section." },
     { "do": "waitPane" },
+    { "do": "widenPane", "width": 420 },
+    { "do": "hook", "verb": "paneDrawer", "extra": { "height": 230 } },
     { "do": "pause", "seconds": 2 },
     { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 }, "caption": "AI issues say AI where the rule's source goes." },
     { "do": "pause", "seconds": 4 },

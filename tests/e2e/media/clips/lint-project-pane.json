@@ -7,6 +7,7 @@
   "steps": [
     { "do": "click", "on": { "ribbon": "Lint Project" }, "caption": "Select Lint Project to lint every topic and snippet.", "poster": true },
     { "do": "waitPane" },
+    { "do": "widenPane", "width": 480 },
     { "do": "pause", "seconds": 2, "caption": "The top of the pane counts the issues and the files they're in." },
     { "do": "click", "on": { "pane": { "kind": "button", "text": "By rule" } }, "caption": "By rule groups the issues under the rule that found them." },
     { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 }, "caption": "Select a rule to see why it applies." },

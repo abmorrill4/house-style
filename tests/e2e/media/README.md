@@ -21,8 +21,7 @@ A shot that fails leaves `<name>-failed.png` in the run's `raw` folder, which th
 2. Make the video public on YouTube.
 3. Copy `<name>.webp` to `docs-site\src\assets\videos`.
 4. Add `videos-entry.json` to `docs-site\src\data\videos.json`, with the YouTube id filled in.
-5. The clips have captions and no sound. Before the first one goes up, change the "Narrated with a synthetic voice"
-   line in `docs-site\src\components\Video.astro` for them.
+5. Keep `"silent": true` in the entry. The clips have captions and no sound.
 6. Commit the poster, `videos.json` and `media.json`.
 
 ## AI answers
@@ -45,7 +44,8 @@ changed. The docs build prints the list as warnings.
 5. `node tests/e2e/media/media.mjs validate` and `node --test tests/e2e/media/media.test.mjs`
 
 Steps: `open`, `click`, `hover`, `type`, `keys`, `select`, `command`, `hook`, `waitPane`, `waitDialog`, `waitBox`,
-`sizeDialog`, `close`, `pause`. Crops: `window`, `dialog`, `pane`, `ribbon`, `ribbonStrip`, `menus`, `editor`.
+`sizeDialog`, `widenPane`, `close`, `pause`. Crops: `window`, `dialog`, `pane`, `ribbon`, `ribbonStrip`, `menus`,
+`region`.
 
 ## What every capture has in common
 1366x768 at 100%, Flare's default theme, the `DigitalBanking` sample copied to `C:\Docs\DigitalBanking`, the team

@@ -4,9 +4,11 @@
   "summary": "Make one change, make every change of the same kind, and ignore an issue with a reason.",
   "docs": "https://gethousestyle.com/docs/check-your-writing/lint-a-topic/",
   "prepare": [
-    { "do": "open", "topic": "Content\\billpay\\schedule-a-payment.htm" },
+    { "do": "open", "topic": "Content\\billpay\\schedule-a-payment.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } },
     { "do": "click", "on": { "ribbon": "Lint Topic" } },
-    { "do": "waitPane" }
+    { "do": "waitPane" },
+    { "do": "widenPane", "width": 420 },
+    { "do": "hook", "verb": "paneDrawer", "extra": { "height": 230 } }
   ],
   "steps": [
     { "do": "click", "on": { "pane": { "kind": "row", "text": "utilize" } }, "caption": "Select an issue to see the change it suggests.", "poster": true },

@@ -190,17 +190,25 @@ function Get-CropRects($Crop) {
             }
             "pane" { foreach ($r in Get-PaneRects) { $rects.Add($r) } }
             "menus" { foreach ($name in $p.Value) { $rects.Add((Get-UiaRect $name "MenuItem", "Button")) } }
-            "editor" {
-                # Flare's window right of the pane and below the ribbon.
-                $w = [HsWin]::Bounds((Find-Window " - MadCap Flare"))
-                $left = (@(Get-PaneRects) | ForEach-Object { $_[0] + $_[2] } | Measure-Object -Maximum).Maximum
-                $top = (@(Get-RibbonStripRects) | ForEach-Object { $_[1] + $_[3] } | Measure-Object -Maximum).Maximum
-                $rects.Add(@([int]$left, [int]$top, ($w[0] + $w[2] - [int]$left), ($w[1] + $w[3] - [int]$top)))
-            }
+            "region" { $rects.Add(@($p.Value)) }   # fixed: the screen and Flare's layout are the same every run
             default { throw "Unknown crop $($p.Name)" }
         }
     }
     , @($rects.ToArray())
+}
+
+# Flare's Track Changes on the Review tab. Flare remembers it, so a run that turns it on turns it off again.
+$script:Tracking = $false
+function Set-TrackChanges([bool]$On) {
+    if (-not $On -and -not $script:Tracking) { return }
+    & (Get-Module FlareE2E) {
+        param($want)
+        $w = Get-FlareWindow
+        $w.FindFirstDescendant($script:Cf.ByName("Review").And($script:Cf.ByControlType($script:CT::TabItem))).Patterns.SelectionItem.Pattern.Select()
+        $b = Wait-Until { (Get-FlareWindow).FindFirstDescendant($script:Cf.ByName("Track Changes")) } 15 "the Track Changes button"
+        if (("$($b.Patterns.Toggle.Pattern.ToggleState)" -eq "On") -ne $want) { $b.Click(); Start-Sleep 1 }
+    } $On
+    $script:Tracking = $On
 }
 
 # ---- steps
@@ -266,10 +274,20 @@ function Invoke-Step($Step) {
             [void][HsWin]::MoveWindow($h, [int](($b.Width - $Step.width) / 2), [int](($b.Height - $Step.height) / 2), $Step.width, $Step.height, $true)
             Start-Sleep 1
         }
+        "trackChanges" { Set-TrackChanges $Step.on }
+        "widenPane" {
+            # Drag the splitter right of the docked pane, as a writer would.
+            $p = (Send-E2E bounds -Extra @{ kind = "pane" }).value
+            $x = [int]($p.x + $p.width + 3); $y = [int]($p.y + $p.height / 2)
+            Invoke-PointerDrag $x $y ($x + $Step.width - $p.width) $y
+            Start-Sleep 1
+            $now = (Send-E2E bounds -Extra @{ kind = "pane" }).value
+            if ([math]::Abs($now.width - $Step.width) -gt 20) { throw "The pane is $($now.width) wide, not $($Step.width)." }
+        }
         "close" { Send-E2E dialogClick "Close" -Extra @{ title = $Step.title } | Out-Null }
         "pause" { Start-Sleep -Milliseconds ([int]($Step.seconds * 1000)) }
         default { throw "Unknown step $($Step.do)" }
     }
 }
 
-Export-ModuleMember -Function Close-EmptyPane, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step
+Export-ModuleMember -Function Set-TrackChanges, Close-EmptyPane, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step

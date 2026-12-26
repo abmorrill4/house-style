@@ -58,10 +58,10 @@ function pluginText(repo) {
 
 // ---- checking the lists
 
-const STEPS = ['open', 'click', 'hover', 'type', 'keys', 'select', 'command', 'hook', 'waitPane', 'waitDialog', 'waitBox', 'close', 'pause', 'sizeDialog'];
+const STEPS = ['open', 'click', 'hover', 'type', 'keys', 'select', 'command', 'hook', 'waitPane', 'waitDialog', 'waitBox', 'close', 'pause', 'sizeDialog', 'widenPane', 'trackChanges'];
 const TARGETS = ['tab', 'ribbon', 'ribbonArrow', 'pane', 'dialog', 'menu', 'uia'];
 const PANE_KINDS = ['button', 'row', 'box', 'menuItem', 'group'];
-const CROPS = ['window', 'dialog', 'pane', 'ribbon', 'ribbonStrip', 'menus', 'editor'];
+const CROPS = ['window', 'dialog', 'pane', 'ribbon', 'ribbonStrip', 'menus', 'region'];
 
 // The labels a step or a crop names that must exist in the plugin's source.
 function labelsOf(step) {
@@ -248,7 +248,7 @@ export function finishShots(media, captureDir, repo = REPO) {
     if (!fs.existsSync(raw) || !fs.existsSync(meta)) continue;
     const { rects, screen } = readJson(meta);
     // A window, dialog or pane is cut at its own edge; anything smaller gets the list's margin around it.
-    const whole = ['window', 'dialog', 'pane', 'editor'].some((k) => shot.crop?.[k]);
+    const whole = ['window', 'dialog', 'pane', 'region'].some((k) => shot.crop?.[k]);
     const [x, y, w, h] = cropRect(rects, shot.margin ?? (whole ? 0 : media.margin), screen);
     const out = path.join(repo, shot.asset);
     fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -301,7 +301,7 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
   }, null, 1) + '\n');
   fs.writeFileSync(path.join(dir, 'videos-entry.json'), JSON.stringify({
     slug: clip.name, youtubeId: '', title: clip.title, duration: duration(length), summary: clip.summary, version, flare: '2026',
-    poster: `${clip.name}.webp`, transcript: list.map((c) => c.text),
+    poster: `${clip.name}.webp`, silent: true, transcript: list.map((c) => c.text),
   }, null, 2) + '\n');
   const manifest = readManifest(repo);
   manifest.clips[clip.name] = { commit: commit(repo), date: today(), seconds: Math.round(length), ...fingerprint(clip, repo, media) };

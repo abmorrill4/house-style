@@ -4,7 +4,7 @@
   "summary": "Shorten a sentence with Rewrite, then ask the AI about your text.",
   "docs": "https://gethousestyle.com/docs/ai-assists/rewrite-text/",
   "prepare": [
-    { "do": "open", "topic": "Content\\billpay\\schedule-a-payment.htm" },
+    { "do": "open", "topic": "Content\\billpay\\schedule-a-payment.htm" }, { "do": "trackChanges", "on": true }, { "do": "click", "on": { "tab": "House Style" } },
     { "do": "click", "on": { "tab": "House Style" } }
   ],
   "steps": [

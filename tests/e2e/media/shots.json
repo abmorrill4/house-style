@@ -31,6 +31,16 @@
       "depends": ["src/FlareAI.Flare/UI/SetupForm.cs", "src/FlareAI.Core/Settings/AiChoice.cs"]
     },
     {
+      "name": "setup-guide", "continues": "setup-ai", "asset": "docs-site/src/assets/screenshots/setup-guide.png",
+      "steps": [
+        { "do": "click", "on": { "dialog": { "title": "Setup", "name": "Next" } } },
+        { "do": "click", "on": { "dialog": { "title": "Setup", "name": "My team's shared style guide folder" } } },
+        { "do": "pause", "seconds": 2 }
+      ],
+      "crop": { "dialog": "Setup" },
+      "depends": ["src/FlareAI.Flare/UI/SetupForm.cs"]
+    },
+    {
       "name": "rules", "setup": "writer", "asset": "docs-site/src/assets/screenshots/rules.png",
       "steps": [
         { "do": "click", "on": { "ribbon": "Rules" } },
@@ -68,8 +78,8 @@
         { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
         { "do": "click", "on": { "ribbon": "Lint Topic" } },
         { "do": "waitPane" },
-        { "do": "hook", "verb": "paneSize", "extra": { "width": 420, "height": 460 } },
-        { "do": "hook", "verb": "paneDrawer", "extra": { "height": 230 } },
+        { "do": "widenPane", "width": 420 },
+        { "do": "hook", "verb": "paneDrawer", "extra": { "height": 195 } },
         { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 } }
       ],
       "crop": { "window": true },
@@ -79,9 +89,11 @@
       "name": "use-variable-before", "setup": "writer", "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
       "steps": [
         { "do": "open", "topic": "Content\\alerts\\review-alert-history.htm" },
+        { "do": "trackChanges", "on": true },
+        { "do": "click", "on": { "tab": "House Style" } },
         { "do": "click", "on": { "ribbon": "Lint Topic" } },
         { "do": "waitPane" },
-        { "do": "hook", "verb": "paneSize", "extra": { "width": 420, "height": 460 } },
+        { "do": "widenPane", "width": 420 },
         { "do": "hook", "verb": "paneDrawer", "extra": { "height": 230 } },
         { "do": "click", "on": { "pane": { "kind": "row", "text": "Use variable" } } }
       ],
@@ -103,7 +115,7 @@
         { "do": "open", "topic": "Content\\billpay\\faq.htm" },
         { "do": "click", "on": { "ribbon": "Lint Project" } },
         { "do": "waitPane" },
-        { "do": "hook", "verb": "paneSize", "extra": { "width": 480, "height": 460 } },
+        { "do": "widenPane", "width": 480 },
         { "do": "click", "on": { "pane": { "kind": "button", "text": "By rule" } } },
         { "do": "hook", "verb": "rowMenu", "arg": "(select only)", "extra": { "index": 0 } }
       ],
@@ -118,7 +130,7 @@
         { "do": "waitPane" },
         { "do": "pause", "seconds": 3 }
       ],
-      "crop": { "editor": true },
+      "crop": { "region": [328, 262, 1030, 236] },
       "depends": ["src/FlareAI.Flare/EditorIntegration.cs"]
     },
     {
@@ -184,7 +196,7 @@
       "steps": [
         { "do": "click", "on": { "ribbon": "Rule Decisions" } },
         { "do": "waitDialog", "title": "Rule Decisions" },
-        { "do": "sizeDialog", "title": "Rule Decisions", "width": 1000, "height": 720 },
+        { "do": "sizeDialog", "title": "Rule Decisions", "width": 1000, "height": 670 },
         { "do": "pause", "seconds": 3 },
         { "do": "hook", "verb": "dialogSelect", "extra": { "title": "Rule Decisions", "index": 0 } }
       ],
@@ -230,7 +242,7 @@
         { "do": "click", "on": { "dialog": { "title": "Import Rules", "name": "Add notes or an old guide" } } },
         { "do": "waitDialog", "title": "Notes for the style guide" },
         { "do": "sizeDialog", "title": "Notes for the style guide", "width": 940, "height": 540 },
-        { "do": "type", "text": "We say sign in, not log in. Speak to the reader as you." },
+        { "do": "type", "text": "We say payee, not recipient. We write Bill Pay, not billpay." },
         { "do": "click", "on": { "uia": { "window": "Notes for the style guide", "name": "Add Files…" } } },
         { "do": "pause", "seconds": 2 },
         { "do": "type", "text": "C:\\Docs\\Old style guide.pdf" },
