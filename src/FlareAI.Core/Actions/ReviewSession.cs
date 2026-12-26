@@ -1076,6 +1076,8 @@ namespace FlareAI.Core.Actions
                 Next();
                 return AcceptOutcome.None;
             }
+            // A topic's issue that is still there but wasn't written: Flare's search didn't reach it. A snippet's reason is in the batch's status.
+            if (!f.IsStale && f.DocumentPath == null) Status = "Flare couldn't select that text, so nothing was changed. Make this change in the topic yourself.";
             return AcceptOutcome.NotApplied;
         }
 

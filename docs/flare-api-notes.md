@@ -211,6 +211,12 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - One `StartOperation/EndOperation` around many edits = one Ctrl+Z. Flare assigns one Add/Remove change id
   pair per operation.
 
+## Selecting text that is already selected (#550, fixed 2026-12-25, live check pending)
+- A change failed with "Applied 0 of 1" on a numbered step whose sentence was already selected (selecting its issue in the pane
+  selects it): `Select(li)` and then `Select(word)` searched on from the selection and passed the word over. `SelectText` now
+  searches once more from the top of the topic (`TextSearch`), as `SelectNode` already had to for images (below).
+  `tests/e2e/tests/rewrite-selected-text.ps1` covers a paragraph, a numbered step, a nested step and a table cell.
+
 ## Inserting new blocks (verified Flare 22, tested live 2026-11-05, tests/e2e/tests/insert-spike.ps1)
 - `IDocument.InsertDocumentNode(body, node, index, true)` for new `p` and `ul` blocks, inside one `StartOperation`/`EndOperation`,
   is one tracked change. Ctrl+Z restores the body exactly (the XML is identical to before), Ctrl+Y restores the inserted version

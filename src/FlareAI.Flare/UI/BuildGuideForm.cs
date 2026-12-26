@@ -358,10 +358,10 @@ namespace FlareAI.Flare.UI
             var files = new List<NoteSource>();
             using (var form = new Form { Text = "House Style — Notes for the style guide", StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(680, 460), MinimumSize = new Size(480, 300), Font = SystemFonts.MessageBoxFont, AutoScaleMode = AutoScaleMode.Font })
             {
-                var label = new Label { Dock = DockStyle.Top, Height = 60, Padding = new Padding(8, 8, 8, 0),
+                var label = new Label { Dock = DockStyle.Top, Padding = new Padding(8, 8, 8, 0),
                     Text = "Paste or dictate (Win+H) anything: how the team writes, words you never use, an old style guide, or the prompt you used with another AI tool. Or add files: Word, Excel, PowerPoint, PDF, OpenDocument, Rich Text, web pages, .txt or .md. Add as many as you like, all at once or one at a time. Files you add are listed below the box, and you can remove one before you extract." };
                 var box = new TextBox { Dock = DockStyle.Fill, Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, WordWrap = true };
-                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
+                var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
                 var ok = new Button { Text = "Extract rules", AutoSize = true, DialogResult = DialogResult.OK, Enabled = false, Font = new Font(form.Font, FontStyle.Bold) };
                 var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
                 var load = new Button { Text = "Add Files…", AutoSize = true };
@@ -433,7 +433,13 @@ namespace FlareAI.Flare.UI
                 A11y.Name(added, "Files added", "The files that will be read. Select one and press Delete to remove it.");
                 A11y.Name(removeFile, "Remove file", "Take the selected file out of the notes.");
                 A11y.Name(bar, "Dialog buttons");
+                A11y.Name(label, "Instructions");
                 form.Controls.Add(box); form.Controls.Add(addedPanel); form.Controls.Add(bar); form.Controls.Add(label);
+                // As tall as the instructions wrap at this width, font and scaling, so none of them is cut off.
+                Action fitLabel = () => label.Height = TextRenderer.MeasureText(label.Text, label.Font,
+                    new Size(Math.Max(1, form.ClientSize.Width - label.Padding.Horizontal), 0), TextFormatFlags.WordBreak).Height + label.Padding.Vertical + label.Font.Height / 2;
+                form.ClientSizeChanged += (s, e) => fitLabel();
+                form.Load += (s, e) => fitLabel();
                 form.AcceptButton = ok; form.CancelButton = cancel;
                 if (form.ShowDialog(owner) != DialogResult.OK) return null;
                 var all = new List<NoteSource>();

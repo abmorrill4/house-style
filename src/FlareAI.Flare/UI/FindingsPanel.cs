@@ -3023,8 +3023,10 @@ namespace FlareAI.Flare.UI
             _accept.Enabled = open;
             _goTo.Enabled = f != null && !f.IsFixed;
             _openFile.Enabled = _session.FilePathOf(f) != null;
-            _accept.Text = f == null ? "Change" : f.Rule == "Structure.AltText" && f.DocumentPath == null ? "Add Alt Text…" : f.Kind == "restructure" ? "Change…" : f.Kind == "manual" ? "Go To" : "Change";
+            var altText = f != null && f.Rule == "Structure.AltText" && f.DocumentPath == null;
+            _accept.Text = altText ? "Add Alt Text…" : f != null && f.Kind == "restructure" ? "Change…" : "Change";
             _accept.AccessibleName = _accept.Text.TrimEnd('…');
+            _accept.Visible = f == null || altText || f.Kind != "manual";   // nothing to change for them: Go To is the one button
             var sameRule = open && _files == null ? _session.ChangeAllCandidates(f).Count : 0;
             _changeAll.Visible = sameRule > 1;   // only when there is more than one of this issue (a narrow pane has no room for a dead button)
             _changeAll.Text = sameRule > 1 ? "Change All (" + sameRule + ")" : "Change All";

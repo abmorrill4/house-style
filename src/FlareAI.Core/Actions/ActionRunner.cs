@@ -1628,10 +1628,10 @@ namespace FlareAI.Core.Actions
                 if (locatable)
                 {
                     var n = ApplyFixes(doc, plan, operationName);
-                    if (n < plan.Count) Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
-                    return n == plan.Count
-                        ? "Applied as " + Plural.Of(n, "word-level tracked change") + "."
-                        : "Applied " + n + " of " + plan.Count + " word-level changes — review them, or Ctrl+Z to undo all.";
+                    if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+                    Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
+                    if (n == 0) throw new InvalidOperationException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
+                    return "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
                 }
                 Diagnostics.Log(operationName + ": word plan not locatable, falling back to block replacement");
             }

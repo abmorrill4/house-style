@@ -69,13 +69,20 @@ namespace FlareAI.Flare.UI
             _diff.SetBounds(12, 78, 736, 392);
             _diff.Anchor = _output.Anchor;
             _diff.Visible = false;
-            _showXml = new CheckBox { Text = "Show the markup", Left = 12, Top = 486, AutoSize = true, Visible = false, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+            _showXml = new CheckBox { Text = "Show the markup", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left, TabIndex = 0 };
             _showXml.CheckedChanged += (s, e) => { _output.Visible = _showXml.Checked; _diff.Visible = !_showXml.Checked; };
-            _apply = new Button { Text = "Change", Left = 540, Top = 482, Width = 160, Enabled = false, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            _restructure = new Button { Text = "Restructure Instead…", AutoSize = true, Visible = false, TabIndex = 0 };
+            _apply = new Button { Text = "Change", AutoSize = true, Enabled = false, TabIndex = 1 };
             new ToolTip().SetToolTip(_apply, "Make the change in the topic as a tracked change.");
-            _close = new Button { Text = "Cancel", Left = 706, Top = 482, Width = 42, DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-            _close.Width = 60; _close.Left = 688;
-            _restructure = new Button { Text = "Restructure Instead…", Left = 380, Top = 482, Width = 150, Visible = false, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            _close = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel, TabIndex = 2 };
+            // The buttons size to their text and keep their margins at any scaling, so one can't cover another.
+            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = Padding.Empty, TabIndex = 1 };
+            buttons.Controls.AddRange(new Control[] { _close, _apply, _restructure });
+            var bar = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Padding = new Padding(9, 4, 9, 6) };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            bar.Controls.Add(_showXml, 0, 0);
+            bar.Controls.Add(buttons, 1, 0);
             _restructure.Click += (s, e) =>
             {
                 // The wording-only path said the task needs structural edits: ask for XHTML (validated) instead.
@@ -85,7 +92,7 @@ namespace FlareAI.Flare.UI
                 _worker.RunWorkerAsync();
             };
             _apply.Click += (s, e) => OnApply();
-            Controls.AddRange(new Control[] { _status, _progress, _diff, _output, _showXml, _restructure, _apply, _close });
+            Controls.AddRange(new Control[] { _status, _progress, _diff, _output, bar });
             CancelButton = _close;
             A11y.Name(_output, "Suggested markup", "Read-only view of the suggested markup.");
             A11y.Name(_diff, "Suggested change", "Read-only view of the text with removed words struck through and added words underlined.");
@@ -196,6 +203,12 @@ namespace FlareAI.Flare.UI
                 AppliedSummary = _runner.Apply(_doc, _proposal, "House Style: " + _title);
                 DialogResult = DialogResult.OK;
                 Close();
+            }
+            catch (InvalidOperationException ex)
+            {
+                // A change House Style refuses or Flare can't make: the message says why, so show it.
+                Diagnostics.Log("Apply", ex);
+                Notify.PlainError(this, "House Style couldn't make the change.", ex.Message, ex, _title);
             }
             catch (Exception ex)
             {
