@@ -36,7 +36,7 @@ For your first week, the empty issues pane also shows a short **Getting started*
 
 The **House Style** tab has these groups.
 
-![The House Style tab, with Lint Topic, Lint Project, Rules, Add Rule, the AI buttons, Style Guide Settings and Settings.](../../../assets/screenshots/ribbon.png)
+![The House Style tab, with Lint Topic, Lint Project, Rules, Add Rule, the AI buttons, the Style Guide group and Settings.](../../../assets/screenshots/ribbon.png)
 
 | Group | Buttons |
 |---|---|
