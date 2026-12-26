@@ -1,2 +1,2 @@
 Kind: Improved
-- Restructure suggestions keep the links, embedded content and formatting your topic already has. A suggestion that adds new ones can't be applied.
+- Restructure keeps your topic's links, images, embedded items and styles where they are. A suggestion that adds, copies, moves or removes one can't be applied, and House Style tells you which.

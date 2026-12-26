@@ -144,13 +144,76 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData(Rich, Rich)]
-        [InlineData(Rich, "<ul><li class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>.</li><li><iframe src=\"https://example.com/v\" width=\"400\"></iframe></li></ul>")]
+        [InlineData(Rich, "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>.</p><p><iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>")]
         [InlineData(Plain, "<ol start=\"2\" type=\"a\"><li>Open the guide.</li><li>Follow the steps.</li></ol>")]
-        [InlineData(Plain, "<table class=\"steps\"><colgroup><col span=\"2\" /></colgroup><tbody><tr><th scope=\"row\" colspan=\"2\" rowspan=\"1\">Open the guide</th><td>Follow the steps.</td></tr></tbody></table>")]
+        [InlineData(Plain, "<table><colgroup><col span=\"2\" /></colgroup><tbody><tr><th scope=\"row\" colspan=\"2\" rowspan=\"1\">Open the guide</th><td>Follow the steps.</td></tr></tbody></table>")]
         public void Restructure_KeepsWhatTheTopicHad_AndAddsLayoutAttributes(string original, string proposed)
         {
             var r = Check(original, proposed);
             Assert.True(r.IsValid, r.ToString());
+        }
+
+        private const string TwoLinks = "<p>Open <a href=\"a.htm\">Account settings</a> or <a href=\"b.htm\">Delete account</a> today.</p>";
+        private const string Tied = "<p><span style=\"display: none\" id=\"s1\">Internal pricing notes stay here.</span> Members can export their own reports. <span onclick=\"del()\">Remove the old draft.</span></p>";
+
+        [Theory]
+        // comments, instructions and literal sections
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<!--> <b>x</b> --></p>")]
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<?x ><b>x</b> ?></p>")]
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<![CDATA[><img src=x>]]></p>")]
+        [InlineData("<p>Open the guide<!-- a --> and follow the steps.</p>", "<p>Open the guide<!-- b --> and follow the steps.</p>")]
+        // links keep their own target and words
+        [InlineData(TwoLinks, "<p>Open <a href=\"b.htm\">Account settings</a> or <a href=\"a.htm\">Delete account</a> today.</p>")]
+        [InlineData(TwoLinks, "<p>Open <a href=\"a.htm\">Account settings</a> or <a href=\"b.htm\">Delete account</a> today. <a href=\"a.htm\">Delete account</a></p>")]
+        [InlineData(TwoLinks, "<p>Open <a href=\"a.htm\">Account settings</a> today.</p>")]
+        [InlineData("<p>See <MadCap:xref href=\"a.htm\">the guide</MadCap:xref>.</p>", "<p>See <MadCap:xref href=\"a.htm\">the guide</MadCap:xref> and <MadCap:xref href=\"a.htm\">the guide</MadCap:xref>.</p>")]
+        [InlineData(Rich, "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe><iframe src=\"https://example.com/v\" width=\"400\"></iframe></p>")]
+        // attributes stay with their element
+        [InlineData(Tied, "<p><span id=\"s1\">Internal pricing notes stay here.</span> <span style=\"display: none\">Members can export their own reports.</span> <span onclick=\"del()\">Remove the old draft.</span></p>")]
+        [InlineData(Tied, "<p><span style=\"display: none\" id=\"s1\">Internal pricing notes stay here.</span> <span onclick=\"del()\">Members can export their own reports.</span> Remove the old draft.</p>")]
+        [InlineData(Tied, "<p><span style=\"display: none\" id=\"s1\">Internal pricing notes stay here.</span> <span id=\"s1\">Members can export their own reports.</span> <span onclick=\"del()\">Remove the old draft.</span></p>")]
+        [InlineData(Rich, "<p class=\"note\" style=\"color: red\">Watch <a href=\"guide.htm\" target=\"_blank\">the guide</a>. <iframe src=\"https://example.com/v\" width=\"400\"></iframe><img src=\"https://example.com/v\" /></p>")]
+        // classes and namespaces
+        [InlineData(Plain, "<p class=\"hidden PrintOnly\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p class=\"note\">Open the guide.</p><ul><li>Follow the steps.</li></ul>", "<p class=\"note\">Open the guide.</p><ul><li class=\"note\">Follow the steps.</li></ul>")]
+        [InlineData(Plain, "<p xmlns:x=\"javascript:go()\">Open the guide and follow the steps.</p>")]
+        [InlineData(Plain, "<p MadCap:continue=\"true\">Open the guide and follow the steps.</p>")]
+        [InlineData("<p>Open the guide.</p>", "<table style=\"width: 100%\"><tbody><tr><td>Open the guide.</td></tr></tbody></table>")]
+        public void Restructure_RefusesAnythingNotTiedToItsOriginal(string original, string proposed)
+        {
+            Assert.False(Check(original, proposed).IsValid);
+        }
+
+        [Theory]
+        [InlineData(TwoLinks, "<p>Today, open <a href=\"b.htm\">Delete account</a> or <a href=\"a.htm\">Account settings</a>.</p>")]
+        [InlineData(Tied, "<p>Members can export their own reports.</p><p><span onclick=\"del()\">Remove the old draft.</span> <span style=\"display: none\" id=\"s1\">Internal pricing notes stay here.</span></p>")]
+        [InlineData("<ol><li>Open the app.</li><li>Choose Settings.</li></ol>", "<ol><li>Open the app.</li></ol><ol MadCap:continue=\"true\"><li>Choose Settings.</li></ol>")]
+        [InlineData("<p class=\"note\">Open the guide. Follow the steps.</p>", "<p class=\"note\">Open the guide.</p><p class=\"note\">Follow the steps.</p>")]
+        [InlineData("<p>Open the guide<!-- a --> and follow the steps.</p>", "<p>Open the guide<!-- a --> and follow the steps.</p>")]
+        [InlineData("<p>Open the guide.</p>", "<p xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\">Open the guide.</p>")]
+        public void Restructure_AcceptsReorderingThatKeepsEachElement(string original, string proposed)
+        {
+            var r = Check(original, proposed);
+            Assert.True(r.IsValid, r.ToString());
+        }
+
+        [Theory]
+        [InlineData("<!DOCTYPE p [<!ENTITY x \"y\">]><p>&x;</p>")]
+        [InlineData("<p><!DOCTYPE p></p>")]
+        [InlineData("<p><!ENTITY x \"y\"></p>")]
+        public void Parse_RefusesDeclarations(string proposed)
+        {
+            Assert.ThrowsAny<System.Xml.XmlException>(() => XhtmlFragment.ParseInto(proposed, new System.Xml.XmlDocument()));
+        }
+
+        [Theory]
+        [InlineData(Plain, "<p>Open <a href=\"x.htm\">the guide</a> and follow the steps.</p>", "it added, changed or removed a link")]
+        [InlineData(Plain, "<p style=\"color: red\">Open the guide and follow the steps.</p>", "it added, changed or removed formatting or other settings")]
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<video></video></p>", "it added, changed or removed an image, video or other embedded item")]
+        [InlineData(Plain, "<p>Open the guide and follow the steps.<!-- x --></p>", "it added or changed a hidden comment or code")]
+        public void Refusal_SaysWhatHappened(string original, string proposed, string because)
+        {
+            Assert.Equal("House Style didn't use this suggestion because " + because + ".", Check(original, proposed).Refusal);
         }
 
         private static ValidationResult ListTo(string proposedXml)

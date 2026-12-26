@@ -183,7 +183,7 @@ namespace FlareAI.Flare.UI
             }
             else
             {
-                _status.Text = "The AI's answer would damage the topic's structure, so nothing was changed.";
+                _status.Text = _proposal.Validation.Refusal ?? "The AI's answer would damage the topic's structure, so nothing was changed.";
                 _output.Text = _proposal.Validation + Environment.NewLine + Environment.NewLine + "--- raw response ---" + Environment.NewLine + (_proposal.Raw == null ? "" : _proposal.Raw.Text);
                 _close.Text = "Close";
             }
