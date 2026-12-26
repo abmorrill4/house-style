@@ -1569,7 +1569,19 @@ namespace FlareAI.Core.Actions
             var notes = new List<string>();
             var lint = SafeLint(blocks, notes);
             var kind = string.IsNullOrEmpty(instruction) ? ActionKind.Rewrite : ActionKind.Ask;
-            var proposal = Propose(doc, blocks, view, _prompts.BuildUser(kind, XhtmlFragment.Serialize(view), instruction, Summarize(lint)), "restructure");
+            var user = _prompts.BuildUser(kind, XhtmlFragment.Serialize(view), instruction, Summarize(lint));
+            var kept = XhtmlValidator.Protected(view);
+            var contract = Contracts.RestructureKeeps + (kept.Count == 0 ? "" : "\nIn this fragment, these are:\n" + XhtmlFragment.Serialize(kept));
+            user = contract + "\n\n" + user;
+            var proposal = Propose(doc, blocks, view, user, "restructure");
+            if (proposal.Validation.Corrections.Count > 0)
+            {
+                // One more try, told what to put back. It counts only if it passes the same checks.
+                Diagnostics.Log("restructure: protected content changed, asking once more");
+                var again = Propose(doc, blocks, view, user + "\n\nYour previous answer was refused. " +
+                                    string.Join(" ", proposal.Validation.Corrections.ToArray()) + " Answer again.", "restructure");
+                if (again.Validation.IsValid) proposal = again;
+            }
             proposal.Notes = notes;
             proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
             return proposal;

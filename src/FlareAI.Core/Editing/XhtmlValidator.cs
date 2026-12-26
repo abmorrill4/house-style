@@ -14,7 +14,9 @@ namespace FlareAI.Core.Editing
         public List<string> Warnings { get; private set; }
         /// <summary>What happened, in the writer's words, when the refusal is about links, settings, embedded items or comments.</summary>
         public string Refusal { get; set; }
-        public ValidationResult() { Errors = new List<string>(); Warnings = new List<string>(); }
+        /// <summary>What to tell the model when it is asked again: which protected element or text to return exactly.</summary>
+        public List<string> Corrections { get; private set; }
+        public ValidationResult() { Errors = new List<string>(); Warnings = new List<string>(); Corrections = new List<string>(); }
         public override string ToString() { return string.Join("\n", Errors.ToArray()); }
     }
 
@@ -72,6 +74,24 @@ namespace FlareAI.Core.Editing
                 r.Warnings.Add("Replacement is less than a quarter of the original length (" + lenBefore + " → " + lenAfter + " chars).");
 
             return r;
+        }
+
+        /// <summary>
+        /// The elements a suggestion has to return as they are, for the request to list: every one that carries more than layout,
+        /// a class or a condition. One inside another that is listed isn't listed again.
+        /// </summary>
+        public static IList<XmlNode> Protected(IList<XmlNode> blocks)
+        {
+            var result = new List<XmlNode>();
+            foreach (var e in Elements(blocks))
+            {
+                var marked = e.Attributes.Cast<XmlAttribute>().Any(a => IsClass(a) || IsCondition(a));
+                if (!marked && !IsItem(e) && Kept(e).Count == 0) continue;
+                var listed = false;
+                for (var p = e.ParentNode; p != null && !listed; p = p.ParentNode) listed = result.Contains(p);
+                if (!listed) result.Add(e);
+            }
+            return result;
         }
 
         private static void CheckVocabulary(XmlNode n, ValidationResult r)
@@ -264,8 +284,8 @@ namespace FlareAI.Core.Editing
         /// <summary>An element that carries more than layout.</summary>
         private sealed class Carrier
         {
-            public string Key, Label, Content, Thing;
-            public bool Used;
+            public string Key, Label, Content, Thing, Text, Xml;
+            public bool Link, Used;
         }
 
         private static List<Carrier> Carriers(IList<XmlNode> nodes)
@@ -278,7 +298,8 @@ namespace FlareAI.Core.Editing
                 var link = madCap ? e.LocalName == "xref" : e.LocalName == "a";
                 result.Add(new Carrier
                 {
-                    Key = Key(e), Label = Label(e), Content = Content(e, link),
+                    Key = Key(e), Label = Label(e), Content = Content(e, link), Link = link, Text = VisibleText(e),
+                    Xml = XhtmlFragment.Serialize(new XmlNode[] { e }).Trim(),
                     Thing = link ? LinkThing : !madCap && IsItem(e) ? EmbeddedThing : madCap ? null : SettingThing
                 });
             }
@@ -301,7 +322,16 @@ namespace FlareAI.Core.Editing
                 Refuse(r, c.Thing, had.Any(o => o.Key == c.Key),
                        (c.Label.StartsWith("MadCap:", StringComparison.Ordinal) ? "Introduced a MadCap element" : "Introduced an element") +
                        " that was not in the original, or copied, moved or rewrote one: " + c.Label);
-            foreach (var c in had.Where(c => !c.Used)) Refuse(r, c.Thing, false, "Dropped or altered: " + c.Label);
+            foreach (var c in had.Where(c => !c.Used))
+            {
+                Refuse(r, c.Thing, false, "Dropped or altered: " + c.Label);
+                var reworded = c.Link && have.Any(o => !o.Used && o.Key == c.Key && o.Text != c.Text);
+                r.Corrections.Add(reworded ? "The link text '" + c.Text + "' was changed. Return it exactly."
+                                           : "This was changed or removed. Return it exactly: " + c.Xml);
+            }
+            // Something extra, with every original accounted for, is a copy or an addition.
+            if (r.Corrections.Count == 0)
+                foreach (var c in have.Where(c => !c.Used)) r.Corrections.Add("Don't add or copy this: " + c.Xml);
         }
 
         /// <summary>One class name or condition on one element.</summary>
@@ -362,6 +392,8 @@ namespace FlareAI.Core.Editing
                       "\". A condition decides which output shows the text, so this would change what readers see. Ask again, or make this change yourself."
                     : was != null ? "Dropped or altered: " + was.Attribute : "Introduced or copied: " + now.Attribute;
                 Refuse(r, MarkThing, moved, error);
+                r.Corrections.Add(was != null ? "The text marked " + was.Attribute + " was changed: '" + was.Text + "'. Return it exactly, with that mark."
+                                              : "Don't add or copy " + now.Attribute + ".");
             }
         }
 
