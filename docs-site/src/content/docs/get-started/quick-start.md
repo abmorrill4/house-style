@@ -13,7 +13,7 @@ Download [HouseStyle-Setup.exe](https://github.com/abmorrill4/house-style/releas
 
 ## 2. Go through setup
 
-Start Flare. The **House Style** tab is on the ribbon, and a four-step setup opens. You can choose **No AI (style rules only)** and add a key later. Linting works without one, at no cost. See [Set up House Style](/docs/get-started/set-up/).
+Start Flare. The **House Style** tab is on the ribbon, and a four-step setup opens. You can choose **No AI (rules only)** and add a key later. Linting works without one, at no cost. See [Set up House Style](/docs/get-started/set-up/).
 
 ## 3. Lint a topic
 

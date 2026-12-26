@@ -18,6 +18,8 @@ Choose one of these, type your question or instruction, and then select **Run**.
 
 Making a change, inserting text and having a conversation need the XML Editor. If the topic is open in the Text Editor, switch to the XML Editor first. If it's open in the Internal Text Editor, close it there and open it in the XML Editor. You can also ask a question from the Text Editor, but not from the Internal Text Editor.
 
+::next-release[You can ask about a topic that's open in the Text Editor, and House Style reads what you typed there.]{version="0.3.23"}
+
 ## Ask a question
 
 The answer opens in its own window. Read it, and then select **Close**.

@@ -39,6 +39,8 @@ Open a topic in the XML Editor, and then try again.
 
 **Change**, **Change All**, **Go To**, **Rewrite**, **Ask AI** changes, **Topic Metadata** and **Write an Introduction** don't work on a topic that's open as text. Switch from the Text Editor to the XML Editor. If the message says to close the file in the Internal Text Editor, close it there and open it in the XML Editor.
 
+::next-release[House Style leaves a topic that's open as text unchanged and asks you to use the XML Editor.]{version="0.3.23"}
+
 ## "Couldn't read your unsaved changes"
 
 House Style linted the saved file instead. This can happen when the markup in the Text Editor is unfinished. Finish the markup, or save the file, and lint again.

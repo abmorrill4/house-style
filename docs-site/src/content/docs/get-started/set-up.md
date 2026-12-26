@@ -37,3 +37,5 @@ The **House Style** tab has these groups.
 | Options | **Settings** and **Help** |
 
 Select **Help** to open this guide. Its menu has **What's New**, **Start the Tour Again** and **Report a Problem…**. See [Troubleshoot](/docs/troubleshooting/).
+
+::next-release[The ribbon gets an Add Rule button.]{version="0.3.23"}

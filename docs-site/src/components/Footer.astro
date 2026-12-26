@@ -1,8 +1,18 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// "Report a problem with this page" opens a filled-in GitHub issue, on the pages people write (not the generated ones).
+const { id, entry } = Astro.locals.starlightRoute;
+const written = !/^(dev($|\/)|reference\/|release-notes$|404$)/.test(id);
+const issue = new URLSearchParams({
+  title: `Docs: ${entry.data.title}`,
+  body: `Page: ${new URL(Astro.url.pathname, Astro.site)}\n\nWhat's wrong or missing:\n`,
+});
+const report = `https://github.com/abmorrill4/house-style/issues/new?${issue}`;
 ---
 
+{written && <p class="hs-report"><a href={report}>Report a problem with this page</a></p>}
 <Default {...Astro.props}><slot /></Default>
 <p class="hs-foot">
   <a href="https://gethousestyle.com/">gethousestyle.com</a> ·

@@ -16,6 +16,8 @@ Right-click in a topic to find these items. They work on the text you right-clic
 - **House Style: Ask AI** opens [Ask AI](/docs/ai-assists/ask-ai/).
 - **House Style: Add Rule from Selection** starts a new rule from the selected text. See [Add a rule](/docs/team-style-guide/add-a-rule/).
 
+::next-release[You can start a new rule from text you select.]{version="0.3.23"}
+
 ## Turn AI on or off
 
 The **AI On** or **AI Off** button in the AI group of the **House Style** tab turns AI on or off. It does the same as **No AI** on the **AI** tab of Settings. With AI off, linting uses the style rules only, and nothing is sent or charged. If you turn AI on and no key is set, Settings opens on the **AI** tab so you can add one.

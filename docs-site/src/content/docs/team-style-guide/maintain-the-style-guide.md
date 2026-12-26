@@ -13,6 +13,8 @@ To set up a guide for a team, see [Set up a team style guide](/docs/team-style-g
 
 The quickest way is **House Style > Add Rule**. See [Add a rule](/docs/team-style-guide/add-a-rule/). To change a rule, select it in **Rules** and then select **Edit Rule…**.
 
+::next-release[Add Rule writes a new rule into your guide for you.]{version="0.3.23"}
+
 You can also write rules in the guide's topics. The **About this style guide** topic in the Company folder explains the format. In short:
 
 - A bullet is a rule for the AI. Add nested **Bad:** and **Good:** items so it can be tested. Paragraphs are context, not rules.

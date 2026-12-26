@@ -18,6 +18,8 @@ Select **House Style > Settings**. To go through setup again, select **Run setup
 | Linting | Linting while you type, when you save, and when a build starts, and the markers in the editor. See [Work in the editor](/docs/check-your-writing/work-in-the-editor/). |
 | Advanced | Models (see [Models and cost](/docs/settings-and-privacy/models-and-cost/)), timeout, the diagnostics log, **Log in more detail (for support)**, **Send error reports automatically**, Markdown export after each HTML build, automatic updates, and the **Export for LLMs…**, **Diagnostics…**, **[Send Diagnostics…](/docs/troubleshooting/send-diagnostics/)**, **Clear Saved AI Reviews**, **Start the Tour Again** and **Report a Problem…** buttons. |
 
+::next-release[You can delete your saved AI reviews from the Advanced tab.]{version="0.3.23"}
+
 You set your AI key in Settings and nowhere else. House Style stores it encrypted for your Windows account and never shows it again. The box stays empty and says a key is stored. Leave it empty to keep the key, or select **Remove the stored key**. A key set outside Settings, such as in a Windows variable, is not used.
 
 House Style sends a report only when you choose **Send**, or by itself when **Send error reports automatically** is checked. Reports never include your topic text unless you type it in.

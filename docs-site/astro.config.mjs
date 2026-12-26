@@ -2,13 +2,24 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { nextReleasePlugin } from './scripts/next-release.mjs';
+import { tableRolesPlugin } from './scripts/table-roles.mjs';
+import { latestRelease } from './scripts/lib/releases.mjs';
+
+// Decides which "Coming in the next release" notes are still true.
+const latest = await latestRelease();
 
 export default defineConfig({
   site: 'https://gethousestyle.com',
   base: '/docs',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  markdown: { processor: satteri({ features: { directive: true }, mdastPlugins: [nextReleasePlugin(latest)], hastPlugins: [tableRolesPlugin] }) },
   integrations: [
+    // The contributor area is noindex, so it stays out of the sitemap too.
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/docs/dev/') }),
     starlight({
       title: 'House Style',
       description: 'Guides for writers and style guide owners who use House Style, the style checker for MadCap Flare.',
@@ -22,11 +33,15 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/abmorrill4/house-style' }],
       editLink: { baseUrl: 'https://github.com/abmorrill4/house-style/edit/main/docs-site/' },
-      lastUpdated: false,
+      lastUpdated: true,
+      // A match in a title counts 3 times a match in the text (Pagefind's own 5 puts rule pages above the pages about a task).
+      pagefind: { ranking: { metaWeights: { title: 3 } } },
       customCss: ['./src/styles/custom.css'],
       components: {
         Sidebar: './src/components/Sidebar.astro',
         Footer: './src/components/Footer.astro',
+        MarkdownContent: './src/components/MarkdownContent.astro',
+        PageTitle: './src/components/PageTitle.astro',
       },
       sidebar: [
         { label: 'Get started', items: [{ autogenerate: { directory: 'get-started' } }] },

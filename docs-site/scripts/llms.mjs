@@ -4,6 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { plainNotes } from './next-release.mjs';
+import { latestRelease } from './lib/releases.mjs';
+
+const latest = await latestRelease();
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(SITE, 'src', 'content', 'docs');
@@ -12,7 +16,7 @@ const VIDEOS = JSON.parse(fs.readFileSync(path.join(SITE, 'src', 'data', 'videos
 
 /** MDX to plain Markdown: drops import lines and turns each <Video slug="..." /> into a link to the video. */
 function plain(body) {
-  return body
+  return plainNotes(body, latest)
     .replace(/^import .*;\n/gm, '')
     .replace(/<Video slug="([^"]+)" \/>/g, (tag, slug) => {
       const v = VIDEOS.find((x) => x.slug === slug);

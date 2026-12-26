@@ -23,6 +23,8 @@ To change a rule's wording, select **House Style > My Requests**, select the rul
 
 Select **House Style > Add Rule** and fill in the window. When your guide has owners, the window is titled **Request a Rule** and the button reads **Send Request**. The owners get your rule and your **Reason**, and the rule is added when one of them approves it.
 
+::next-release[You can ask your owners for a new rule with Add Rule.]{version="0.3.23"}
+
 ## See the answer
 
 On your next lint after an owner decides, a notice in the pane says whether the request was approved or declined, with the owner's note. An approved project exception is written into your project for you.

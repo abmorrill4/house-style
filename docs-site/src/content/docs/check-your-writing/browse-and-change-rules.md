@@ -35,6 +35,8 @@ Select a rule to see its wording, the words it flags and their replacement, its 
 - **Enable Rule**: undoes a change. If other rules were disabled with it, you can enable them too.
 - **Use the Default**: returns the rule to the way House Style ships it.
 
+::next-release[You can add a rule of your own from the Rules window.]{version="0.3.23"}
+
 Changes apply from your next lint. Disable Rule, Change Level and Enable Rule ask for a reason, so others know why.
 
 If you can't change your team's guide, the buttons say **Request to Disable…**, **Request a Level…** and **Request to Enable…**, and send a request to the style guide owners instead. Edit Rule and Delete Rule are only for people who can change the guide. See [Ask for a rule change](/docs/team-style-guide/ask-for-a-rule-change/).

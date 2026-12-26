@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+::next-release[Lint Project runs with no topic open and checks the changes you haven't saved.]{version="0.3.23"}
+
 With the project open in Flare, select **House Style > Lint Project**. You don't need to open a topic first. House Style lints every topic and snippet against the style rules. It uses no AI and costs nothing.
 
 A topic you have open in Flare is checked as it is on your screen, including changes you haven't saved.

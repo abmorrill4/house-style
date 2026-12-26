@@ -7,6 +7,8 @@ sidebar:
 
 Topic Metadata needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
+::next-release[Topic Metadata asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
+
 Select **House Style > Topic Metadata** to draft these for the open topic.
 
 - a meta description and index keywords,

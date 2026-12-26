@@ -1,0 +1,15 @@
+---
+// A generated page's title ranks low in search too, or "API reference comments" comes first for "API key".
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { searchWeight } from '../search-weight';
+
+const weight = searchWeight(Astro.locals.starlightRoute.id);
+---
+
+{weight ? (
+  <div data-pagefind-weight={weight}>
+    <Default {...Astro.props}><slot /></Default>
+  </div>
+) : (
+  <Default {...Astro.props}><slot /></Default>
+)}

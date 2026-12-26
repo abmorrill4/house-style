@@ -60,6 +60,8 @@ House Style checks the server for a newer version of the guide when Flare starts
 
 The check needs Git on your computer and a clone whose address starts with `https`. For a private repository it uses the sign-in Git has already saved, and it never opens a sign-in window. The check doesn't use Windows sign-in, so it can't check a server that accepts only Windows sign-in. When it can't check, the line about your team guide in the pane says why. For example, it says **you aren't signed in to Git** until you pull the guide once and sign in.
 
+::next-release[House Style tells you when a team guide kept in Git has changed.]{version="0.3.23"}
+
 ## Limits
 
 - Changes made to the guide outside House Style aren't recorded.
