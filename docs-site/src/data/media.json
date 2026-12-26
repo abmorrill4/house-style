@@ -417,7 +417,7 @@
       "date": "2026-12-26",
       "version": "0.3.23",
       "seconds": 48,
-      "definition": "44207ce0b768339a",
+      "definition": "79961a9dd68e60e1",
       "files": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5",
         "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
