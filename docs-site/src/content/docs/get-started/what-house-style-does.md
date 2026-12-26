@@ -28,7 +28,7 @@ The rules come from these sources. A later source wins over an earlier one. An e
 1. **Google** is the Google developer documentation style guide, which is built in.
 2. **Starter rules** come with House Style and are used when you don't have a team guide or can't reach it.
 3. **Your team's style guide**, shown by its name.
-4. **This project** holds the open project's variables, glossary and own rules.
+4. **This project** holds the open project's variables, its glossary and its own rules.
 5. **My style guide** holds your own rules and changes.
 
 To see every rule, select **House Style > Rules**. See [Browse and change style rules](/docs/check-your-writing/browse-and-change-rules/).
