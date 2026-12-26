@@ -2,6 +2,7 @@
 //   - brand assets and the font, from site/
 //   - the rule reference, from the bundled style guide in styleguide/
 //   - the release notes, from the GitHub releases (when reachable), docs/release-notes and src/FlareAI.Flare/whats-new.md
+//   - the roadmap, from roadmap.md, those release notes and the unreleased notes in changes/
 //   - the contributor area (/docs/dev/): docs/testing, PLAN.md, docs/flare-api-notes.md, docs/dev and CLAUDE.md
 // Runs before `npm run dev` and `npm run build`. Everything it writes is git-ignored (see docs-site/.gitignore).
 //
@@ -9,7 +10,10 @@
 //                        never silently gets shorter). GITHUB_TOKEN, when set, only raises the API rate limit.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { newestTag } from './lib/releases.mjs';
+import { changeOf, drop, fillPage, finishedSection, judge, markedTexts, planned, recentReleases, releasedSection, stale, unreleased } from './lib/roadmap.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '..');
@@ -334,6 +338,67 @@ async function buildReleaseNotes() {
   }
   write(path.join(DOCS, 'release-notes.md'), out.join('\n'));
   console.log(`release notes: ${versions.size} versions`);
+  return versions;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Roadmap
+// ---------------------------------------------------------------------------------------------------------------------
+async function closedIssues(numbers) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'house-style-docs' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const closed = new Set();
+  for (const n of numbers) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/issues/${n}`, { headers, signal: AbortSignal.timeout(5000) });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      if ((await res.json()).state === 'closed') closed.add(n);
+    } catch (err) {
+      console.warn(`roadmap: can't tell whether issue #${n} is closed: ${err.message}`);
+    }
+  }
+  return closed;
+}
+
+/** What the pull request being checked changes, or null on a deploy and on a local build. */
+function pullRequest(git) {
+  if (process.env.GITHUB_EVENT_NAME !== 'pull_request') return null;
+  // The checkout is the merge of the pull request into its base.
+  const event = process.env.GITHUB_EVENT_PATH ? JSON.parse(read(process.env.GITHUB_EVENT_PATH)).pull_request : {};
+  const messages = git('log', '--format=%B', 'HEAD^1..HEAD');
+  return changeOf(git('diff', '--name-status', 'HEAD^1', 'HEAD').join('\n'), [event.title, event.body, ...messages].join('\n'));
+}
+
+async function buildRoadmap(versions) {
+  const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const isNote = (f) => f.endsWith('.md') && f !== 'changes/README.md';
+  const noteText = (f) => read(path.join(ROOT, f));
+  const all = fs.readdirSync(path.join(ROOT, 'changes')).map((f) => `changes/${f}`).filter(isNote);
+  const tag = newestTag(ROOT);
+  // Added since the newest release, oldest first, and still there.
+  const added = tag ? git('log', '--reverse', '--diff-filter=A', '--name-only', '--format=', `v${tag}..HEAD`, '--', 'changes') : [];
+  if (!tag) console.warn('roadmap: this checkout has no release tags, so it lists no finished changes.');
+  const finished = unreleased([...new Set(added)].filter((f) => all.includes(f)).map(noteText));
+  const releases = [...versions.keys()].sort(verCmp).map((v) => ({ version: v, ...versions.get(v) }));
+  const recent = recentReleases(releases, markedTexts(all.map(noteText)));
+  const template = read(path.join(SITE, 'roadmap.md'));
+
+  const change = pullRequest(git);
+  const issues = planned(template).flatMap((p) => p.keys.filter((k) => k.type === 'issue').map((k) => k.id));
+  const done = new Set([...(await closedIssues(issues)), ...(change?.closes ?? [])]);
+  const findings = stale(template, releases, new Set(all.map((f) => path.basename(f, '.md'))), done);
+  const { errors, warnings } = judge(findings, change);
+  for (const [level, list] of [['warning', warnings], ['error', errors]]) {
+    for (const m of list) console.log(process.env.GITHUB_ACTIONS ? `::${level} file=docs-site/roadmap.md,title=Stale roadmap::${m}` : `roadmap ${level}: ${m}`);
+  }
+  if (errors.length) throw new Error('docs-site/roadmap.md lists finished work under Now or Next. Remove those lines in this pull request.');
+
+  write(
+    path.join(DOCS, 'roadmap.md'),
+    frontmatter({ title: 'Roadmap', description: 'What is being built for House Style and what is planned.', editUrl: `${GH}/edit/main/docs-site/roadmap.md` }) +
+      fillPage(drop(template, findings), releasedSection(recent), finishedSection(finished)),
+  );
+  console.log(`roadmap: ${recent.length} releases, ${finished.length} finished changes`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -468,5 +533,5 @@ function buildDev() {
 
 copyAssets();
 buildRules();
-await buildReleaseNotes();
+await buildRoadmap(await buildReleaseNotes());
 buildDev();

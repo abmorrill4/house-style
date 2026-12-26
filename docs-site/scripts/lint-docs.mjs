@@ -31,7 +31,7 @@ const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const files = args.length
   ? args.map((f) => path.resolve(f))
-  : [path.join(DOCS, 'index.mdx'), ...USER_DIRS.flatMap((d) => walk(path.join(DOCS, d)))].filter((f) => /\.mdx?$/.test(f));
+  : [path.join(SITE, 'roadmap.md'), path.join(DOCS, 'index.mdx'), ...USER_DIRS.flatMap((d) => walk(path.join(DOCS, d)))].filter((f) => /\.mdx?$/.test(f));
 
 /** Plain-text blocks of a page: one per paragraph, list item, table cell row or heading, with the line each starts on. */
 function blocks(file) {

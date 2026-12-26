@@ -55,6 +55,7 @@ export default defineConfig({
           items: [
             { label: 'Rule reference', slug: 'reference/rules' },
             { label: 'Release notes', slug: 'release-notes' },
+            { label: 'Roadmap', slug: 'roadmap' },
           ],
         },
       ],

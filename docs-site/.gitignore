@@ -9,5 +9,6 @@ src/assets/mark*.svg
 src/assets/fonts/
 src/content/docs/reference/
 src/content/docs/release-notes.md
+src/content/docs/roadmap.md
 src/content/docs/dev/quality/
 src/content/docs/dev/developers/
