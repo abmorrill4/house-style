@@ -9,13 +9,14 @@ test('bullets take their kind from a Kind line or a heading, and join wrapped li
   assert.deepEqual(bullets('#### New\n\n- A.\n\n#### Fixed\n\n- B.').map((b) => b.kind), ['New', 'Fixed']);
 });
 
-test('recently released is the last three releases with something new, three new features each', () => {
-  const body = '### Fixed\n\n- F.\n\n### New\n\n- One.\n- Two.\n- Three.\n- Four.';
-  const releases = [release('0.3.22', '### Fixed\n\n- F.'), ...['0.3.21', '0.3.19', '0.3.18', '0.3.17'].map((v) => release(v, body))];
+test('recently released is the last three releases, three items each, New then Improved then Fixed', () => {
+  const body = '### Fixed\n\n- F.\n\n### Improved\n\n- I one.\n- I two.\n\n### New\n\n- N.';
+  const releases = [release('0.3.22', '### Fixed\n\n- Only a fix.'), ...['0.3.21', '0.3.20', '0.3.19'].map((v) => release(v, body))];
   const recent = recentReleases(releases);
-  assert.deepEqual(recent.map((r) => r.version), ['0.3.21', '0.3.19', '0.3.18']);
-  assert.deepEqual(recent[0].notable.map((b) => b.text), ['One.', 'Two.', 'Three.']);
-  assert.match(releasedSection(recent), /### Version 0\.3\.21\n\n\*24 December 2026\*\n\n- One\./);
+  assert.deepEqual(recent.map((r) => r.version), ['0.3.22', '0.3.21', '0.3.20']);
+  assert.deepEqual(recent[0].notable.map((b) => b.text), ['Only a fix.']);
+  assert.deepEqual(recent[1].notable.map((b) => b.text), ['N.', 'I one.', 'I two.']);
+  assert.match(releasedSection(recent), /### Version 0\.3\.22\n\n\*24 December 2026\*\n\n- Only a fix\./);
 });
 
 test('after 0.3.22 a release shows only what a marked note says', () => {

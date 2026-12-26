@@ -8,6 +8,7 @@ export const GROUPS = ['Team style guide', 'Lint', 'AI', 'Flare'];
 const MARK = /^<!--\s*roadmap:\s*(Team style guide|Lint|AI|Flare)\s*-->\s*$/im;
 // Releases up to this one were written before the line existed, so all their New bullets can show.
 const UNMARKED_UNTIL = '0.3.22';
+const KINDS = ['New', 'Improved', 'Fixed'];
 const RELEASES = 3;
 const NOTABLE = 3;
 
@@ -40,18 +41,21 @@ const newOnly = (md) => bullets(md).filter((b) => b.kind === 'New');
 export const markedTexts = (notes) =>
   new Set(notes.filter(groupOfNote).flatMap((n) => bullets(n).map((b) => clean(b.text))));
 
-/** The newest releases with a new feature to show. releases: [{ version, date, body }], newest first. */
+const byKind = (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
+
+/**
+ * The last three releases, each with at most three items: New, then Improved, then Fixed, in the notes' order.
+ * releases: [{ version, date, body }], newest first.
+ */
 export function recentReleases(releases, marked = new Set()) {
-  return releases
-    .map((r) => ({
-      version: r.version,
-      date: r.date,
-      notable: newOnly(r.body)
-        .filter((b) => compareVersions(r.version, UNMARKED_UNTIL) <= 0 || marked.has(clean(b.text)))
-        .slice(0, NOTABLE),
-    }))
-    .filter((r) => r.notable.length)
-    .slice(0, RELEASES);
+  return releases.slice(0, RELEASES).map((r) => ({
+    version: r.version,
+    date: r.date,
+    notable: bullets(r.body)
+      .filter((b) => compareVersions(r.version, UNMARKED_UNTIL) <= 0 || marked.has(clean(b.text)))
+      .sort(byKind)
+      .slice(0, NOTABLE),
+  }));
 }
 
 /** The new features in marked notes. notes: the text of each unreleased note, oldest first. */

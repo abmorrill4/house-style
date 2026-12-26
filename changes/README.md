@@ -20,7 +20,7 @@ Start each bullet with a capital letter and end it with a full stop. Leave out c
 taglines. Two notes in one release that open with the same five words fail the notes test.
 
 The roadmap page (gethousestyle.com/docs/roadmap/) shows a note only when the file ends with `<!-- roadmap: Lint -->`
-(or `Team style guide`, `AI` or `Flare`), and only its `Kind: New` bullets. Leave the line off anything that shouldn't be
+(or `Team style guide`, `AI` or `Flare`), and under Finished only its `Kind: New` bullets. Leave the line off anything that shouldn't be
 there, such as a security fix.
 In `docs-site/roadmap.md`, a Now or Next line can end with `<!-- note: name -->` or `<!-- issue: 12 -->`. Once
 `changes/name.md` exists or the issue is closed, the line is left off the page, and a pull request that adds the note,
