@@ -9,9 +9,9 @@ The first time you start Flare with House Style, a four-step setup opens. Use **
 
 1. **How will you use House Style?** Choose **To check my own writing**, or **To set up the style guide for my team**. Your answer decides the ribbon. A style guide owner also gets the **Style Guide** group: **Rule Decisions**, **Import Rules** and **Test Rules**. Anyone listed as an owner in the team guide gets that group whatever they choose.
 2. **How will you use AI?** Choose one of these. Then select **Test connection** to check the key.
-    - **No AI (rules only)**: linting still works, at no cost.
-    - **My own API key**: choose your **Provider** and paste its key. You can also change the three models. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
-    - **My company's AI service (gateway)**: enter the **Base URL** and **Gateway key** that your admin gave you.
+    - With **No AI (rules only)**, linting still works, at no cost.
+    - For **My own API key**, choose your **Provider** and paste its key. You can also change the three models. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
+    - For **My company's AI service (gateway)**, enter the **Base URL** and **Gateway key** that your admin gave you.
 
     ![Step 2 of setup, with My own API key chosen and the Provider list, the Base URL, the key box and the three models.](../../../assets/screenshots/setup-ai.png)
 
@@ -19,7 +19,7 @@ The first time you start Flare with House Style, a four-step setup opens. Use **
 
     ![Step 3 of setup, with My team's shared style guide folder chosen, New Style Guide and the team feedback folder.](../../../assets/screenshots/setup-guide.png)
 
-4. **You're ready.** Select **Finish**.
+4. On **You're ready**, select **Finish**.
 
 Your key is encrypted for your Windows account and never written to a log.
 

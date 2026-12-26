@@ -114,7 +114,8 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
     that belongs to Flare, Windows or another product, add `name | reason` to `docs-site/ui-labels-allow.txt`.
   - `check-label-changes.mjs`: a change that removes or rewords a string a user page names also edits that page, or the
     pull request gets the `docs-ok` label.
-  - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages. Names in bold or quotes are skipped.
+  - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages, the roadmap or the home site. Names in bold or
+    quotes are skipped. `docs-site/lint-guide` adds rules for these pages only, such as no colon joining clauses.
   - `check-next-release.mjs` only warns.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a

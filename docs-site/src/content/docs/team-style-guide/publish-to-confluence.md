@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-This topic is for style guide owners. A PowerShell script publishes your team's guide to Confluence Data Center 10, one page per topic, so people who don't use Flare can read it. The Flare guide stays the source. Don't edit the Confluence pages: the next publish overwrites them.
+This topic is for style guide owners. A PowerShell script publishes your team's guide to Confluence Data Center 10, one page per topic, so people who don't use Flare can read it. The Flare guide stays the source. Don't edit the Confluence pages, because the next publish overwrites them.
 
 ## Before you start
 
@@ -28,7 +28,7 @@ $env:CONFLUENCE_PARENT_ID = "123456"
 powershell -ExecutionPolicy Bypass -File .\publish-guide-to-confluence.ps1 -GuideProject "C:\path\to\team guide" -Folders Company -WhatIf
 ```
 The script lists the pages and saves the converted pages to a `confluence-preview` folder.
-2. Publish to a test space first: run the same command without `-WhatIf`, with a parent page ID from a test space.
+2. Publish to a test space first. Run the same command without `-WhatIf`, with a parent page ID from a test space.
 3. Open a page. It starts with an "Edited in Flare" note, and links between guide pages work.
 4. Set `CONFLUENCE_PARENT_ID` to the real parent page, and run the command again.
 

@@ -56,7 +56,7 @@ A [rules file](/docs/team-style-guide/bring-in-an-existing-guide/) loads without
 ![The suggested rules, each with the words it came from and the source file it was found in.](../../../assets/screenshots/import-rules-results.png)
 
 
-Suggested rules are listed in two groups: **From your content** and **From your notes**. The columns are:
+Suggested rules are listed in two groups, **From your content** and **From your notes**. The columns are:
 
 | Column | What it shows |
 |---|---|

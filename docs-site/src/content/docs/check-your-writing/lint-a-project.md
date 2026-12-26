@@ -13,7 +13,7 @@ A topic you have open in Flare is checked as it is on your screen, including cha
 
 While a topic is open in the Text Editor or the Internal Text Editor, House Style lists its issues but **Change**, **Change All** and **Go To** don't work on it. Switch to the XML Editor, or close the Internal Text Editor and open the topic in the XML Editor. If unfinished markup keeps House Style from reading your changes, it lints the saved file and tells you which one.
 
-The top of the pane sums up the result, for example: *117 issues in 42 files. 63 can be changed automatically across 9 rules.*
+The top of the pane sums up the result in a line such as *117 issues in 42 files. 63 can be changed automatically across 9 rules.*
 
 ## Lint only some folders
 
@@ -25,12 +25,12 @@ If the project has no folders with topics or snippets in them, House Style tells
 
 ![The House Style Issues pane after Lint Project, grouped by rule, with one rule selected and Fix All above the list.](../../../assets/screenshots/lint-project-by-rule.png)
 
-The pane lists one row per rule, the most frequent first. Each row says how many issues the rule has, in how many files, and their type: **Auto-fix** when every one has an exact fix, **Needs you** when none does, or how many are Auto-fix. Select a rule to see why it matters, examples, and the files it's in. Then choose:
+The pane lists one row per rule, the most frequent first. Each row says how many issues the rule has, in how many files, and their type. The type is **Auto-fix** when every one has an exact fix and **Needs you** when none does. Otherwise, the row says how many are Auto-fix. Select a rule to see why it matters, examples, and the files it's in. Then choose:
 
-- **Change All…**: makes the rule's Auto-fix changes in every file. You see the files and counts first. Nothing changes until you confirm.
-- **Review One by One**: lists only that rule's issues. Select **All Rules**, or press Esc, to go back.
-- **Disable Rule…**: disables the rule or changes its level. If you can't change your team's guide, this is **Request Rule Change…**.
-- **Skip**: hides the rule until the next lint. **Show Skipped Rules** brings skipped rules back.
+- **Change All…** makes the rule's Auto-fix changes in every file. You see the files and counts first. Nothing changes until you confirm.
+- **Review One by One** lists only that rule's issues. Select **All Rules**, or press Esc, to go back.
+- **Disable Rule…** disables the rule or changes its level. If you can't change your team's guide, this is **Request Rule Change…**.
+- **Skip** hides the rule until the next lint. **Show Skipped Rules** brings skipped rules back.
 
 To list issues file by file instead, select **By file**. **By rule** goes back. The pane remembers your choice.
 
