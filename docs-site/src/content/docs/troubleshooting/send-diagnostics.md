@@ -9,6 +9,9 @@ sidebar:
 
 1. Select **House Style > Settings**, and on the **Advanced** tab select **Send Diagnostics…**.
 2. Check the list of files that go in the zip.
+
+   ![The Send Diagnostics window listing the two files that go in the zip.](../../../assets/screenshots/send-diagnostics.png)
+
 3. Select **Save Zip…**. House Style saves the zip in your **Documents** folder and shows it to you.
 4. Attach the zip to your email or message to support.
 

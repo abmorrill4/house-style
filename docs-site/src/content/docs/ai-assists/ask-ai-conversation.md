@@ -11,9 +11,6 @@ A conversation lets you ask about your text, change your mind, and apply the rep
 
 ![The Ask AI window with Have a conversation chosen.](../../../assets/screenshots/ask-ai.png)
 
-![A conversation with a suggested change and the Reply to apply list.](../../../assets/screenshots/ask-ai-conversation.png)
-
-
 A conversation needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
 ::next-release[A conversation asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}

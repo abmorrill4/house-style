@@ -9,6 +9,8 @@ Besides the **House Style** tab and the issues pane, House Style works where you
 
 ## Right-click menu
 
+![The right-click menu in a topic with House Style: Rewrite open, showing Rewrite Selection, Simplify and Shorten.](../../../assets/screenshots/context-menu-rewrite.png)
+
 Right-click in a topic to find these items. They work on the text you right-clicked.
 
 - **House Style: Lint Topic** lints the topic.
@@ -23,6 +25,8 @@ Right-click in a topic to find these items. They work on the text you right-clic
 The **AI On** or **AI Off** button in the AI group of the **House Style** tab turns AI on or off. It does the same as **No AI** on the **AI** tab of Settings. With AI off, linting uses the style rules only, and nothing is sent or charged. If you turn AI on and no key is set, Settings opens on the **AI** tab so you can add one.
 
 ## Markers
+
+![A topic with an amber bar and a light tint beside the paragraph that has an open issue.](../../../assets/screenshots/margin-markers.png)
 
 A paragraph with open issues gets a colored bar in the margin and a light tint: red for errors, amber for warnings, and blue for suggestions. The markers follow the issues pane: when you change or ignore an issue, they update. They appear only in the editor and are never saved into the topic.
 
