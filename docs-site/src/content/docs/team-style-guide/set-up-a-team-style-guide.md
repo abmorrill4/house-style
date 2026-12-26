@@ -2,19 +2,21 @@
 title: Set up a team style guide
 description: Create the shared guide, name the owners, set up the feedback folder, and decide requests.
 sidebar:
-  order: 1
+  order: 3
 ---
 
-This topic is for style guide owners. A team shares one style guide, a Flare project in a shared folder. Owners change it; other writers send requests.
+This topic is for style guide owners. A team shares one style guide, a Flare project in a shared folder. Owners change it. Other writers send requests.
 
 ## Create the guide
 
 1. Create a folder that every writer can reach: OneDrive, SharePoint, Google Drive or a network drive.
-2. Copy the starter project into it. Download it from the [House Style page on GitHub](https://github.com/abmorrill4/house-style/tree/main/styleguide): it's the `styleguide` folder. Copy `StyleGuide.flprj`, `Project`, `FlareAI` and `Content/Resources/StyleGuide/Company`. Don't copy the `Google` folder: House Style always loads Google's rules, and its own default changes to them, from the plugin. That way, updates reach your team.
-3. Set the folder's permissions: owners can edit, everyone else can only read.
-4. In the `FlareAI` folder, copy `owners.example.txt` to `owners.txt`, and list two or more owners, one per line. Use each owner's email address or Windows user name. Anyone listed gets the Style Guide group on the ribbon, whatever they chose in setup.
-5. Create a second shared folder for team feedback. Every writer can edit it. Requests and review decisions go there.
-6. Tell the writers both folder paths. Each writer chooses the guide folder in setup or in **Settings > Style guide**, and the feedback folder in setup or in **Settings > Style guide > Team feedback folder**.
+2. Copy the starter guide into it. The starter guide comes with House Style. Paste `%LOCALAPPDATA%\HouseStyle\current\StyleGuide` into the File Explorer address bar, and then copy everything in that folder into your new folder.
+3. In your new folder, delete the `Content\Resources\StyleGuide\Google` folder. Keep the `Company` folder. House Style always loads Google's rules itself, so updates to them reach your team. A guide that still holds the `Google` folder can't be chosen as a team guide.
+4. Open `StyleGuide.flprj` in your new folder with Flare. Under **TOCs**, open **Main**, delete the **Google** entry and the entries under it, and save. This removes the links to the topics you deleted. Then close the project.
+5. Set the folder's permissions: owners can edit, everyone else can only read.
+6. In the `FlareAI` folder, copy `owners.example.txt` to `owners.txt`, and list two or more owners, one per line. Use each owner's email address or Windows user name. Anyone listed gets the Style Guide group on the ribbon, whatever they chose in setup.
+7. Create a second shared folder for team feedback. Every writer can edit it. Requests and review decisions go there.
+8. Tell the writers both folder paths. Each writer chooses the guide folder in setup or in **Settings > Style guide**, and the feedback folder in setup or in **Settings > Style guide > Team feedback folder**.
 
 To change one of House Style's default changes to Google's rules, add a row for the same rule to your guide's Rule/Setting table. Your row wins.
 
@@ -57,6 +59,8 @@ If your team uses Git, keep the guide in a repository. Give each writer their ow
 House Style checks the server for a newer version of the guide when Flare starts, when you change **Settings** and when you lint. When the guide has changed, the pane says so after you lint. Pull to get the latest rules.
 
 The check needs Git on your computer and a clone whose address starts with `https`. For a private repository it uses the sign-in Git has already saved, and it never opens a sign-in window. The check doesn't use Windows sign-in, so it can't check a server that accepts only Windows sign-in. When it can't check, the line about your team guide in the pane says why. For example, it says **you aren't signed in to Git** until you pull the guide once and sign in.
+
+::next-release[House Style tells you when a team guide kept in Git has changed.]{version="0.3.23"}
 
 ## Limits
 

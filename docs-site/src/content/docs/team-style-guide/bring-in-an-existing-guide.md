@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+::next-release[Import Rules loads a rules file without AI.]{version="0.3.23"}
+
 This topic is for style guide owners. You can bring a style guide or term list you already have into House Style as a rules file. A rules file loads without AI, so you don't need a key, and it works with AI turned off.
 
 There are two ways to make one. You can fill in the template yourself, or ask your own AI to do it from your guide.

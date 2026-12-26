@@ -125,6 +125,21 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - With a project open, `ProjectSourceUrl` is the `.flprj` and `ProjectRootUrl` its folder. After File > Close > Close
   Project both are null. With no project open the main window's title is just "MadCap Flare 2026".
 
+## Source control with Git (checked in real Flare 2026 on 2026-12-25, local bare repository)
+- Project Properties > Source Control > Bind Project > Git makes an ordinary `.git` folder in the project folder, a
+  `.gitignore` (`/Output`, `/Analyzer`, `/FileSync`, `/Project/Users`, `/.svn`, `**/Thumbs.db`) and the first commit.
+  `Project\HouseStyle\` and `Content\Resources\StyleGuide\` are not ignored.
+- A Windows folder path typed as the remote in Bind Project was not kept (seen once). A `file:///` address added under
+  Manage Remotes worked, and the first Synchronize pushed the branch.
+- A clone opens already bound.
+- `IDocument.CheckingIn` fires on a Git commit (and on Bind Project's first commit) for every open document, whether
+  or not the commit includes it. It gives nothing for files that are not open.
+- A HouseStyle file a plugin writes to disk shows in Pending Changes at the next refresh with no plugin call.
+- An unaccepted tracked change is committed as markup (`MadCap:changeData` with the Windows user name). A `madbuild`
+  HTML5 build of that commit publishes the original wording.
+- A conflict makes Synchronize stop before pushing ("No files pushed due to initial conflicts") and open Resolve
+  Conflicts. The file on disk has no conflict markers. In the merge tool neither side's lines are kept until clicked.
+
 ## Flare topic XML shape (what the validator assumes)
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

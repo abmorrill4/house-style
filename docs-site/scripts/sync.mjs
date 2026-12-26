@@ -74,7 +74,9 @@ function stripTags(s) {
   return s.replace(/[<>]/g, '');
 }
 const text = (html) => decode(stripTags(html)).replace(/\s+/g, ' ').trim();
-const esc = (s) => s.replace(/([\\`*_\[\]<>|])/g, '\\$1');
+// A web address is left as it is (only a pipe would end the table cell): a backslash in one becomes part of the link.
+const escText = (s) => s.replace(/([\\`*_\[\]<>|])/g, '\\$1');
+const esc = (s) => s.split(/(https?:\/\/[^\s<>|"]+)/).map((part, i) => (i % 2 ? part : escText(part))).join('');
 const cell = (s) => esc(s).replace(/\n/g, ' ');
 const slug = (s) => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x');
 const upper1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -255,6 +257,22 @@ const verCmp = (a, b) => {
   return 0;
 };
 
+// Links in old release bodies to pages that have moved since.
+const MOVED = {
+  '../user-guide/Content/publish-guide.htm': '/docs/team-style-guide/publish-to-confluence/',
+  'https://abmorrill4.github.io/flare-ai-plugin/privacy.html': 'https://gethousestyle.com/privacy.html',
+};
+
+/** A release body is written next to docs/release-notes, so a relative link points at a file in the repository. */
+function releaseLinks(body) {
+  return body.replace(/\[([^\]]*)\]\(([^)\s#]+)(#[^)\s]*)?\)/g, (m, label, target, hash = '') => {
+    if (MOVED[target]) return `[${label}](${MOVED[target]}${hash})`;
+    if (/^([a-z]+:|\/)/i.test(target)) return m;
+    const rel = path.posix.normalize(path.posix.join('docs/release-notes', target));
+    return !rel.startsWith('..') && fs.existsSync(path.join(ROOT, rel)) ? `[${label}](${GH}/blob/main/${rel}${hash})` : label;
+  });
+}
+
 /** Headings in a release body drop below the version heading, and the install boilerplate every release repeats is cut. */
 function releaseBody(md) {
   let body = md.replace(/\r\n/g, '\n').trim();
@@ -263,7 +281,7 @@ function releaseBody(md) {
   // Release notes are plain Markdown. Raw HTML in one would end up in the page, so any tag is shown as text.
   body = body.replace(/<(?!https?:\/\/)/g, '&lt;');
   body = body.replace(/^(#{1,2}) /gm, (m, h) => '#'.repeat(h.length + 2) + ' ');
-  return body.trim();
+  return releaseLinks(body).trim();
 }
 
 async function fetchReleases() {
@@ -335,12 +353,15 @@ const DEVELOPERS = [
   ['docs/flare-api-notes.md', 'developers/flare-api-notes', 2, 'Flare API notes'],
   ['docs/dev/repo-map.md', 'developers/repo-map', 4, 'Repo map'],
   ['docs/dev/coding-standards.md', 'developers/coding-standards', 5, 'Coding standards'],
+  ['docs/dev/ai-providers.md', 'developers/ai-providers', 6, 'AI providers'],
 ];
 
-function section(md, headingRe) {
+function section(md, heading, file) {
   const lines = md.split('\n');
-  const start = lines.findIndex((l) => headingRe.test(l));
-  if (start < 0) throw new Error(`No section matching ${headingRe} found`);
+  const start = lines.findIndex((l) => l === heading || l.startsWith(`${heading} `));
+  if (start < 0) {
+    throw new Error(`${file} has no "${heading}" heading, and a contributor page (/docs/dev/) is built from that section. Put the heading back in ${file}, or change buildDev() in docs-site/scripts/sync.mjs to match the new one.`);
+  }
   const level = /^#+/.exec(lines[start])[0].length;
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
@@ -404,22 +425,22 @@ function buildDev() {
         '',
         '## Map',
         '',
-        section(claude, /^## Map/),
+        section(claude, '## Map', 'CLAUDE.md'),
         '',
         '## Hard constraints',
         '',
-        section(claude, /^## Hard constraints/),
+        section(claude, '## Hard constraints', 'CLAUDE.md'),
         '',
         '## Original design notes',
         '',
         'From `PLAN.md`, written at the start of the project. Names and target frameworks have changed since. The sections above are current.',
         '',
-        section(plan, /^## 1\. Architecture/).replace(/^#{3,}/gm, '####'),
+        section(plan, '## 1. Architecture', 'PLAN.md').replace(/^#{3,}/gm, '####'),
       ].join('\n')),
   );
   pages.push(
     devPage('CLAUDE.md', 'developers/security-invariants', 3, 'Security invariants', () =>
-      ['These rules come from the 2026-10-22 security audit. This page is built from `CLAUDE.md`.', '', section(claude, /^## Security invariants/)].join('\n')),
+      ['These rules come from the 2026-10-22 security audit. This page is built from `CLAUDE.md`.', '', section(claude, '## Security invariants', 'CLAUDE.md')].join('\n')),
   );
   for (const [src, slugPath, order, title] of DEVELOPERS) pages.push(devPage(src, slugPath, order, title));
 

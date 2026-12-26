@@ -9,13 +9,17 @@ Style checks run on your computer. Lint Topic with rules only, and Lint Project,
 
 ## When you use AI
 
-When you use an AI feature, the text being checked and the rules that apply go to Anthropic under your key, or to your company's AI gateway. For alt text, the image goes too. With **No AI** chosen, nothing is sent.
+When you use an AI feature, the text being checked and the rules that apply go to the provider you choose on the AI tab of Settings, under your key, or to your company's AI gateway. House Style sends them nowhere else for AI. For alt text, the image goes too, and for Import Rules, the files you add. With **No AI** chosen, nothing is sent.
 
-Your key is encrypted for your Windows account and never written to a log.
+The provider can be Anthropic, OpenAI, Google Gemini, Azure OpenAI, Amazon Bedrock, Mistral, xAI, or a server whose address you enter. A service such as OpenRouter passes your text on to the company that runs the model. A server on your computer keeps it there unless that server sends it on. How your text is stored and used is set by your provider's terms.
+
+Each key is encrypted for your Windows account, sent only to its own provider, and never written to a log. A key stays saved for each provider you have used, so you can switch back. Choosing **No AI** removes them all. If you change the Base URL to another server, you need to enter a key for it.
 
 ## Saved AI reviews
 
 House Style keeps AI reviews on your computer. When you lint again, a section you haven't changed uses its saved review and isn't sent for a new one. Editing text sends its section again, and a short topic is sent whole. **Rewrite** and **Ask** send your text every time you use them. A saved review holds the AI issues, with the words they flag, the suggested changes and the reason for each issue, which can quote a few words of your topic. It also holds the words the style rules would replace. It does not hold the rest of your topic. To delete them, open **House Style > Settings > Advanced** and select **Clear Saved AI Reviews**.
+
+::next-release[House Style reuses saved AI reviews, and you can delete them.]{version="0.3.23"}
 
 ## Reports
 
@@ -24,6 +28,8 @@ House Style sends a report only when you choose **Send**, or by itself when **Se
 ## Updates
 
 Once a day House Style asks GitHub for the latest release. The request carries no text, key or identifier.
+
+If your team style guide is kept in Git, House Style also asks the guide's Git server whether there is a newer version. It does this when Flare starts, when you change Settings and when you lint. It sends none of your text, and signs in with the sign-in Git has already saved.
 
 ## Videos
 

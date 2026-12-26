@@ -15,11 +15,16 @@ namespace FlareAI.Core.Settings
 
         public static string Label(bool off) { return off ? OffLabel : OnLabel; }
 
-        /// <summary>A key is set, and a gateway also has an address.</summary>
+        /// <summary>A key is set (unless the provider needs none), and a typed address or model is there when needed.</summary>
         public static bool CanTurnOn(PluginSettings s)
         {
-            return !string.IsNullOrEmpty(s.ResolveApiKey())
-                && (s.Provider != LlmProvider.Bifrost || !string.IsNullOrWhiteSpace(s.BaseUrl));
+            var hasKey = !string.IsNullOrEmpty(s.ResolveApiKey());
+            if (s.Provider == LlmProvider.Bifrost) return hasKey && !string.IsNullOrWhiteSpace(s.BaseUrl);
+            if (s.Provider != LlmProvider.Compatible) return hasKey;
+            var def = FlareAI.Core.Llm.Providers.Find(s.CurrentProvider);
+            return def != null && (hasKey || def.KeyOptional)
+                && (!def.EditableUrl || !string.IsNullOrWhiteSpace(s.BaseUrl) || !string.IsNullOrEmpty(def.BaseUrl))
+                && !string.IsNullOrEmpty(s.ModelFor(FlareAI.Core.Llm.Routing.Standard));
         }
 
         /// <summary>

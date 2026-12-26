@@ -20,6 +20,19 @@ namespace FlareAI.Core.Llm
             return Run(provider, baseUrl, key, model, timeoutSeconds, null);
         }
 
+        /// <summary>Tests the provider chosen in <paramref name="probe"/> (not yet saved), with this key.</summary>
+        public static ConnectionResult Run(PluginSettings probe, string key)
+        {
+            if (probe.Provider != LlmProvider.Compatible)
+                return Run(probe.Provider, probe.BaseUrl, key, probe.Model, probe.TimeoutSeconds);
+            var def = Providers.Find(probe.CurrentProvider);
+            key = (key ?? "").Trim();
+            if (key.Length == 0 && (def == null || !def.KeyOptional)) return Fail(ConnectionOutcome.Other, "Add the API key first, then test.");
+            if (key.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0) return Fail(ConnectionOutcome.KeyRejected, "The key contains spaces or line breaks. Paste it again in full.");
+            // Reasoning models spend part of the ceiling before the first word, so it is not as tight as Anthropic's.
+            return Send(() => LlmClientFactory.Build(probe, key, Math.Min(Math.Max(10, probe.TimeoutSeconds), 30)), key, 512);
+        }
+
         /// <param name="client">Test seam: a client to use instead of building one.</param>
         public static ConnectionResult Run(LlmProvider provider, string baseUrl, string key, string model, int timeoutSeconds, ILlmClient client)
         {
@@ -27,17 +40,19 @@ namespace FlareAI.Core.Llm
             key = (key ?? "").Trim();
             if (key.Length == 0) return Fail(ConnectionOutcome.Other, "Add the " + (gateway ? "gateway key" : "API key") + " first, then test.");
             if (key.IndexOfAny(new[] { ' ', '\t', '\r', '\n' }) >= 0) return Fail(ConnectionOutcome.KeyRejected, "The key contains spaces or line breaks. Paste it again in full.");
+            if (client != null) return Send(() => client, key, 16);
+            string url, err;
+            if (!gateway && string.IsNullOrEmpty((baseUrl ?? "").Trim())) baseUrl = PluginSettings.DefaultAnthropicBaseUrl;
+            if (!LlmErrors.TryNormalizeBaseUrl(baseUrl, out url, out err)) return Fail(ConnectionOutcome.Other, err);
+            var timeout = Math.Min(Math.Max(10, timeoutSeconds), 30);
+            return Send(() => gateway ? (ILlmClient)new BifrostClient(url, key, model, timeout) : new AnthropicClient(url, key, model, timeout), key, 16);
+        }
+
+        private static ConnectionResult Send(Func<ILlmClient> client, string key, int maxTokens)
+        {
             try
             {
-                if (client == null)
-                {
-                    string url, err;
-                    if (!gateway && string.IsNullOrEmpty((baseUrl ?? "").Trim())) baseUrl = PluginSettings.DefaultAnthropicBaseUrl;
-                    if (!LlmErrors.TryNormalizeBaseUrl(baseUrl, out url, out err)) return Fail(ConnectionOutcome.Other, err);
-                    var timeout = Math.Min(Math.Max(10, timeoutSeconds), 30);
-                    client = gateway ? (ILlmClient)new BifrostClient(url, key, model, timeout) : new AnthropicClient(url, key, model, timeout);
-                }
-                var resp = client.Complete(new LlmRequest { Task = "connection-test", User = "Reply with the single word OK.", MaxTokens = 16 });
+                var resp = client().Complete(new LlmRequest { Task = "connection-test", User = "Reply with the single word OK.", MaxTokens = maxTokens });
                 return new ConnectionResult { Outcome = ConnectionOutcome.Connected, Message = "Connected" + (string.IsNullOrEmpty(resp.Model) ? "" : ": " + resp.Model + " answered") + "." };
             }
             catch (LlmException ex)

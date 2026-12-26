@@ -422,6 +422,13 @@ namespace FlareAI.Flare.UI
                                 var pdf = NoteText.ReadPdf(file);
                                 if (pdf != null)
                                 {
+                                    var settings = FlareAI.Core.Settings.PluginSettings.Load();
+                                    var provider = FlareAI.Core.Llm.Providers.Find(settings.CurrentProvider);
+                                    if (provider != null && !provider.TakesPdf)
+                                    {
+                                        problems.Add(Path.GetFileName(file) + ": " + FlareAI.Core.Llm.LlmErrors.NoPdf(provider.Name).Message);
+                                        continue;
+                                    }
                                     read.Add(new NoteSource { Name = Path.GetFileName(file), Pdf = pdf });
                                     continue;
                                 }
