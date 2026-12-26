@@ -65,6 +65,7 @@ namespace FlareAI.CorpusKit
 
             var files = Directory.EnumerateFiles(srcRoot, "*.*", SearchOption.AllDirectories)
                 .Where(f => IsDoc(f) && !Path.GetFileName(f).StartsWith("_", StringComparison.Ordinal) || Path.GetFileName(f).StartsWith("_index", StringComparison.Ordinal) && IsDoc(f))
+                .Where(f => !FlareConverter.IsLinked(srcRoot, f))
                 .Select(f => new { Full = f, Rel = Fx.Rel(srcRoot, f) })
                 .OrderBy(f => f.Rel, StringComparer.Ordinal).ToList();
             if (files.Count == 0) throw new UsageException("No .md or .html files under " + o.Src);
@@ -107,7 +108,7 @@ namespace FlareAI.CorpusKit
                 title = title ?? FlareConverter.TitleOf(root) ?? Humanize(Path.GetFileNameWithoutExtension(f.Rel));
                 var cx = new ConvertContext
                 {
-                    SourceRel = f.Rel, SourceFull = f.Full, TopicRel = topicRel[f.Rel], LinkMap = linkMap, ImageMap = images,
+                    SourceRel = f.Rel, SourceFull = f.Full, SourceRoot = srcRoot, TopicRel = topicRel[f.Rel], LinkMap = linkMap, ImageMap = images,
                     Warnings = manifest.Warnings, AltDropped = manifest.AltDropped, UiStyle = o.UiStyle, AltDropRate = o.AltDropRate, Seed = o.Seed
                 };
                 var nodes = FlareConverter.Convert(root, cx);

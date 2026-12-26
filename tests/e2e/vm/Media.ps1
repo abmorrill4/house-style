@@ -40,9 +40,8 @@ function Invoke-DocsMedia($Cli, [string]$Mode) {
         return 0
     }
 
-    $names = @(if ($Cli.VM) { $Cli.VM } else { $script:VmNames })
-    $vm = @($names | Where-Object { Lock-Vm $_ $PID })[0]
-    if (-not $vm) { Unusable "$($names -join ' and ') in use (vm.ps1 status)" }
+    $vm = $script:VmName
+    if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use (vm.ps1 status)" }
     $work = Join-Path $script:OutRoot ("docs-{0}-{1}" -f $Mode, (Get-Date -Format "yyyyMMdd-HHmmss"))
     $s = $null
     try {

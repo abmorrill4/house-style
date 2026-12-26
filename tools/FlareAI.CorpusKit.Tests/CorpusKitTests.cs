@@ -169,6 +169,79 @@ namespace FlareAI.CorpusKit.Tests
             }
         }
 
+        [Fact]
+        public void Import_CopiesOnlyImagesInsideTheSourceFolder()
+        {
+            using (var t = new TempDir())
+            {
+                var src = t.Sub("src");
+                Directory.CreateDirectory(System.IO.Path.Combine(src, "guide"));
+                Directory.CreateDirectory(System.IO.Path.Combine(src, "img"));
+                File.WriteAllText(System.IO.Path.Combine(src, "img", "in.png"), "x");
+                File.WriteAllText(System.IO.Path.Combine(src, "img", "notes.txt"), "x");
+                var outside = t.Sub("outside.png");
+                File.WriteAllText(outside, "x");
+                var refs = new[] { "../img/in.png", "../../outside.png", "%2e%2e/%2e%2e/outside.png", "..\\..\\outside.png", outside, "file:///" + outside.Replace('\\', '/'), "../img/notes.txt" };
+                File.WriteAllText(System.IO.Path.Combine(src, "guide", "page.html"),
+                    "<h1>Page</h1>" + string.Concat(refs.Select(r => "<p><img src=\"" + r + "\" alt=\"a\" /></p>").ToArray()));
+
+                var proj = t.Sub("p");
+                Assert.Equal(0, Program.Main(new[] { "import", "--src", src, "--out", proj, "--name", "Paths" }));
+
+                var copied = Directory.GetFiles(System.IO.Path.Combine(proj, "Content", "Resources", "Images")).Select(System.IO.Path.GetFileName).ToArray();
+                Assert.Equal(new[] { "in.png" }, copied);
+                Assert.Single(Topic(proj, "Content/guide/page.htm").Descendants("img"));
+                Assert.Equal(refs.Length - 1, Manifest.Load(proj).Warnings.Count(w => w.Contains("dropped")));
+            }
+        }
+
+        [Fact]
+        public void Import_StaysInTheSourceFolderThroughJunctions()
+        {
+            using (var t = new TempDir())
+            {
+                var src = t.Sub("src");
+                var other = t.Sub("other");
+                Directory.CreateDirectory(System.IO.Path.Combine(src, "guide"));
+                Directory.CreateDirectory(other);
+                File.WriteAllText(System.IO.Path.Combine(other, "far.png"), "x");
+                File.WriteAllText(System.IO.Path.Combine(other, "far.html"), "<h1>Far</h1>");
+                var link = System.IO.Path.Combine(src, "linked");
+                var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c mklink /J \"" + link + "\" \"" + other + "\"")
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
+                mklink.WaitForExit();
+                Assert.Equal(0, mklink.ExitCode);
+                try
+                {
+                    File.WriteAllText(System.IO.Path.Combine(src, "guide", "page.html"), "<h1>Page</h1><p><img src=\"../linked/far.png\" alt=\"a\" /></p>");
+
+                    var proj = t.Sub("p");
+                    Assert.Equal(0, Program.Main(new[] { "import", "--src", src, "--out", proj, "--name", "Links" }));
+
+                    Assert.False(Directory.Exists(System.IO.Path.Combine(proj, "Content", "Resources", "Images")));
+                    Assert.Equal(new[] { "Content/guide/page.htm" }, Manifest.Load(proj).Topics.Select(x => x.Path).ToArray());
+                    Assert.Contains(Manifest.Load(proj).Warnings, w => w.Contains("far.png") && w.Contains("dropped"));
+                }
+                finally { Directory.Delete(link); }
+            }
+        }
+
+        [Fact]
+        public void Import_WarnsAboutAnImageNameThatIsNotAPath()
+        {
+            using (var t = new TempDir())
+            {
+                var src = t.Sub("src");
+                Directory.CreateDirectory(src);
+                File.WriteAllText(System.IO.Path.Combine(src, "page.html"), "<h1>Page</h1><p><img src=\"a|b.png\" /></p><p><img src=\"a%3Fb.png\" /></p>");
+
+                var proj = t.Sub("p");
+                Assert.Equal(0, Program.Main(new[] { "import", "--src", src, "--out", proj, "--name", "Names" }));
+
+                Assert.Equal(2, Manifest.Load(proj).Warnings.Count(w => w.Contains("dropped")));
+            }
+        }
+
         // ---- scaffold ----------------------------------------------------------------------------------------
 
         [Fact]

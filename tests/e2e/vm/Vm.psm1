@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $script:VmDir = "G:\HouseStyle\vm"            # credential, config and lock files
 $script:LockDir = "$script:VmDir\locks"
 $script:OutRoot = "E:\HouseStyle\e2e\vm"      # screenshots and test results
-$script:VmNames = "HSFACTORY", "HSFACTORY2"
+$script:VmName = "HSFACTORY"
 $script:Guest = "C:\hsvm"
 $script:Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 $script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health", "docs-shots", "docs-video"
@@ -25,6 +25,7 @@ function Unusable([string]$Text) { throw (New-Object InvalidOperationException $
 . (Join-Path $PSScriptRoot "Media.ps1")
 
 function Invoke-VmVerb($Cli) {
+    if (-not $Cli.VM) { $Cli.VM = $script:VmName }   # the one place -VM is defaulted
     switch ($Cli.Verb) {
         "status" { Invoke-Status $Cli }
         "start" { Invoke-Start $Cli }

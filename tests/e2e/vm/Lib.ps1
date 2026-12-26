@@ -5,8 +5,7 @@ function Test-VmArgs($Cli) {
     $verb = $Cli.Verb
     if (-not $verb) { return "no verb. Verbs: $($script:Verbs -join ', ') (Get-Help tests\e2e\vm.ps1)" }
     if ($script:Verbs -notcontains $verb) { return "unknown verb '$verb'. Verbs: $($script:Verbs -join ', ')" }
-    if ($Cli.VM -and $script:VmNames -notcontains $Cli.VM) { return "unknown VM '$($Cli.VM)'. VMs: $($script:VmNames -join ', ')" }
-    if (-not $Cli.VM -and "run", "shot", "ui", "install", "open", "stop", "checkpoint", "reset" -contains $verb) { return "$verb needs -VM" }
+    if ($Cli.VM -and $Cli.VM -ne $script:VmName) { return "unknown VM '$($Cli.VM)'. The VM is $script:VmName" }
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
@@ -52,10 +51,10 @@ function ConvertFrom-Rgb565([byte[]]$Bytes, [int]$Width, [int]$Height, [string]$
 }
 
 # Elevated, or able to use Hyper-V as it is (Hyper-V Administrators). Asking Hyper-V is the only honest test.
-function Test-HyperVAccess([string[]]$Names = $script:VmNames) {
+function Test-HyperVAccess {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     if (([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { return $true }
-    try { [bool]@(Get-VM -Name $Names -ErrorAction Stop).Count } catch { $false }
+    try { [bool](Get-VM -Name $script:VmName -ErrorAction Stop) } catch { $false }
 }
 
 # When a process started, in UTC ticks; 0 when it is gone. CIM answers for processes this user may not open.
@@ -111,7 +110,7 @@ function Unlock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
 function Select-CleanCheckpoint([string]$Vm, $Snapshots) {
     $clean = @($Snapshots | Where-Object { $_ -and $_.Name -eq "clean" })
     if ($clean.Count -gt 1) {
-        Unusable "$Vm has $($clean.Count) checkpoints named 'clean' (from $(@($clean | ForEach-Object CreationTime) -join ', ')): delete all but one in Hyper-V Manager, or take a new one (vm.ps1 checkpoint -VM $Vm replaces them all)"
+        Unusable "$Vm has $($clean.Count) checkpoints named 'clean' (from $(@($clean | ForEach-Object CreationTime) -join ', ')): delete all but one in Hyper-V Manager, or take a new one (vm.ps1 checkpoint replaces them all)"
     }
     if ($clean.Count) { $clean[0] }
 }
@@ -139,7 +138,7 @@ function Get-TestOutcome($Rows) {
 
 # The row for one test from the results.json its guest run left. A file that is missing, cut short, empty or about
 # another test is that test's row too, a failed one: it never vanishes.
-function Read-TestRow([string]$Json, [string]$Test, [string]$Vm, [string]$Why) {
+function Read-TestRow([string]$Json, [string]$Test, [string]$Why) {
     $row = $null; $problem = "no results.json"
     if (Test-Path -LiteralPath $Json) {
         try {
@@ -150,7 +149,6 @@ function Read-TestRow([string]$Json, [string]$Test, [string]$Vm, [string]$Why) {
         catch { $problem = "results.json can't be read: $($_.Exception.Message)" }
     }
     if (-not $row) { $row = [pscustomobject]@{ test = $Test; passed = $false; kind = "no-result"; seconds = 0; error = "$problem ($Why)" } }
-    $row | Add-Member vm $Vm -Force
     $row
 }
 
@@ -159,7 +157,7 @@ function Complete-TestRows($Rows, [string[]]$Tests, [string]$Why) {
     foreach ($t in $Tests) {
         $mine = @($Rows | Where-Object { $_.test -eq $t })
         if ($mine.Count) { $mine[-1] }
-        else { [pscustomobject]@{ test = $t; passed = $false; kind = "not-run"; seconds = 0; error = $Why; vm = $null } }
+        else { [pscustomobject]@{ test = $t; passed = $false; kind = "not-run"; seconds = 0; error = $Why } }
     }
 }
 
