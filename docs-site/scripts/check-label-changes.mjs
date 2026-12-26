@@ -4,16 +4,12 @@
 // Limits: it sees whole strings. A name built from parts, a name still used somewhere else in the source, a changed
 // behavior behind an unchanged name, and a new feature are not seen.
 //
-//   BASE=<commit> [PR_NUMBER=n] [PR_LABELS=a,b] node scripts/check-label-changes.mjs
-//
-// With PR_NUMBER the labels are asked of GitHub at run time, so a label added after the run started counts when the job
-// is run again. PR_LABELS is used when GitHub can't be asked.
+//   BASE=<commit> [PR_LABELS=a,b] node scripts/check-label-changes.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { key, literalsAt, pageLabels, userPages } from './lib/labels.mjs';
-import { pullRequestLabels } from './lib/pr-labels.mjs';
 import { removedLabels } from './lib/removed.mjs';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,7 +36,7 @@ const list = stale.map((s) => `  ${s.at}: "${s.label}"`).join('\n');
 
 if (!stale.length) {
   console.log('label changes: no user page names something this change took out.');
-} else if ((await pullRequestLabels()).includes('docs-ok')) {
+} else if ((process.env.PR_LABELS || '').split(',').includes('docs-ok')) {
   console.log(`label changes: skipped by the docs-ok label. Pages that would have been listed:\n${list}`);
 } else {
   console.log(`This change takes these strings out of the product, and the pages that name them did not change:\n${list}`);

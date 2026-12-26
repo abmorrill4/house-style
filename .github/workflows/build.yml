@@ -156,10 +156,18 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE: HEAD^1   # the checkout is the merge of the pull request into its base
-          PR_NUMBER: ${{ github.event.pull_request.number }}   # labels are read now, so docs-ok counts on a re-run
-          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node docs-site/scripts/check-label-changes.mjs
+        # The labels are read now, so that docs-ok counts when the job is run again. A re-run keeps the old event data.
+        run: |
+          if now=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq '[.[].name] | join(",")'); then
+            PR_LABELS="$now"
+            echo "Labels now: $PR_LABELS"
+          else
+            echo "Using the labels the run started with."
+          fi
+          node docs-site/scripts/check-label-changes.mjs
 
       - name: Features that aren't released yet (warning only)
         run: node docs-site/scripts/check-next-release.mjs

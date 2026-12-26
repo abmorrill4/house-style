@@ -4,7 +4,6 @@ import { markdownToHtml } from 'satteri';
 import { compareVersions } from '../lib/releases.mjs';
 import { nextReleasePlugin, plainNotes } from '../next-release.mjs';
 import { tableRolesPlugin } from '../table-roles.mjs';
-import { pullRequestLabels } from '../lib/pr-labels.mjs';
 
 const page = '## New thing\n\n::next-release[You can add a rule.]{version="0.3.23"}\n\nThe text stays.\n';
 const html = async (latest) => (await markdownToHtml(page, { features: { directive: true }, mdastPlugins: [nextReleasePlugin(latest)] })).html;
@@ -36,10 +35,4 @@ test('rule tables keep their roles, and other pages are left alone', async () =>
   const out = await render('reference/rules/google/a.md');
   for (const role of ['table', 'rowgroup', 'row', 'columnheader', 'cell']) assert.match(out, new RegExp(`role="${role}"`));
   assert.doesNotMatch(await render('get-started/install.md'), /role=/);
-});
-
-test('pull request labels are asked of GitHub, with the run\'s own as the fallback', async () => {
-  const env = { PR_NUMBER: '5', PR_LABELS: 'no-notes' };
-  assert.deepEqual(await pullRequestLabels(env, async () => ({ ok: true, json: async () => ({ labels: [{ name: 'docs-ok' }] }) })), ['docs-ok']);
-  assert.deepEqual(await pullRequestLabels(env, async () => ({ ok: false, status: 403 })), ['no-notes']);
 });
