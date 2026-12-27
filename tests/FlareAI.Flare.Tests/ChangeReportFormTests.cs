@@ -33,6 +33,47 @@ namespace FlareAI.Flare.Tests
         private static IEnumerable<Control> All(Control c) { return c.Controls.Cast<Control>().SelectMany(k => new[] { k }.Concat(All(k))); }
 
         [Fact]
+        public void AnInterruptedChange_CanBeKeptAsItIs()
+        {
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    UiThread.Enter();
+                    var project = new ProjectFolder(Path.Combine(_dir, "Demo"));
+                    var one = Path.Combine(_dir, @"Demo\Content\one.htm");
+                    var two = Path.Combine(_dir, @"Demo\Content\two.htm");
+                    File.WriteAllText(one, "<p>1</p>");
+                    var change = new ProjectChange(project, "Split Topic");
+                    change.Modify(one, File.ReadAllBytes(one), Encoding.UTF8.GetBytes("<p>one</p>"));
+                    change.Create(two, Encoding.UTF8.GetBytes("<p>2</p>"));
+                    change.Apply();
+                    // As a kill part way would leave it.
+                    var record = Directory.GetFiles(FlareAI.Core.Paths.Changes, "applied.json", SearchOption.AllDirectories).Single();
+                    File.Move(record, Path.Combine(Path.GetDirectoryName(record), "applying.json"));
+                    File.Delete(two);
+                    var last = ProjectChange.Last(project);
+
+                    using (var form = new ChangeReportForm(last, project, "An earlier change didn't finish.", p => { }, last.Undo))
+                    {
+                        form.Show();
+                        var buttons = All(form).OfType<Button>().ToDictionary(b => b.Text);
+                        buttons["Keep Files"].PerformClick();
+                        Assert.False(buttons["Undo"].Enabled);
+                        form.Close();
+                    }
+                    Assert.Null(ProjectChange.Last(project));
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(failure);
+        }
+
+        [Fact]
         public void ItListsTheFiles_OpensOne_AndUndoes()
         {
             Exception failure = null;

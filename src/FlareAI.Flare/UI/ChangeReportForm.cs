@@ -56,6 +56,22 @@ namespace FlareAI.Flare.UI
             _open.Click += (s, e) => Open();
             _undo.Click += (s, e) => Undo();
             bar.Controls.AddRange(new Control[] { close, _undo, _open });
+            if (change.Interrupted)
+            {
+                // The way on when Undo refuses because a file was edited since.
+                var keep = new Button { Text = "Keep Files", AutoSize = true };
+                keep.Click += (s, e) => Safe.Run("Keep the files of a change", () =>
+                {
+                    try
+                    {
+                        change.KeepFiles();
+                        keep.Enabled = _undo.Enabled = false;
+                        _head.Text = "The files stay as they are now.";
+                    }
+                    catch (ProjectChangeException ex) { Notify.Warn(this, ex.Message, _title); }
+                });
+                bar.Controls.Add(keep);
+            }
             Controls.Add(_list);
             Controls.Add(bar);
             Controls.Add(_head);

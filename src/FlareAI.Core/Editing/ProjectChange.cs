@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json.Linq;
 
@@ -28,7 +27,8 @@ namespace FlareAI.Core.Editing
     /// <summary>
     /// Several project files changed as one step: every file is checked first, each is written through a temporary file, and
     /// if one fails the others are put back. Copies from before and after are kept on this computer, so
-    /// <see cref="Undo"/> works after Flare restarts. Only the latest change of each project is kept.
+    /// <see cref="Undo"/> works after Flare restarts. Only the latest change of each project can be undone. One window
+    /// at a time changes a project (<see cref="ChangeStore.Lock"/>), and what a kill leaves is settled on the next run.
     /// </summary>
     public sealed class ProjectChange
     {
@@ -39,7 +39,9 @@ namespace FlareAI.Core.Editing
         public const string HalfDone = "House Style couldn't write these files and couldn't put them all back. Select Undo to restore them.";
         public const string Edited = "These files have changed since, so nothing was undone.";
         public const string Locked = "House Style couldn't open these files. Close the programs that are using them, and then try again.";
-        public const string Unfinished = "House Style didn't finish an earlier change to this project. Undo that change first.";
+        public const string Unfinished = "House Style didn't finish an earlier change to this project. Undo it or keep the files as they are, and then try again.";
+        public const string Busy = "House Style is changing this project in another Flare window. Try again when it has finished.";
+        public const string Superseded = "A later change was made to this project, so this one can't be undone.";
 
         private readonly ProjectFolder _folder;
         private readonly List<ProjectFileChange> _files = new List<ProjectFileChange>();
@@ -84,27 +86,37 @@ namespace FlareAI.Core.Editing
             if (_id != null) throw new InvalidOperationException("The change has been made.");
             if (_files.Count == 0) return;
             foreach (var f in _files) _folder.Require(f.Path);
-            Settle();
-            RequireReadable(_files);
-            Refuse(_files.Where(f => f.Before != null && IsReadOnly(f.Path)), ReadOnly);
-            Refuse(_files.Where(f => f.Before == null && (File.Exists(f.Path) || Directory.Exists(f.Path))), NameTaken);
-            Refuse(_files.Where(f => f.Before != null && !Holds(f.Path, f.Before)), Stale);
+            var store = ChangeStore.For(_folder);
+            using (Hold(store))
+            {
+                var earlier = Recover(_folder, store);
+                if (earlier != null && earlier.Interrupted)
+                    throw new ProjectChangeException(Unfinished, earlier._files.Select(f => f.Path).ToList());
+                RequireReadable(_files);
+                Refuse(_files.Where(f => f.Before != null && IsReadOnly(f.Path)), ReadOnly);
+                Refuse(_files.Where(f => f.Before == null && (File.Exists(f.Path) || Directory.Exists(f.Path))), NameTaken);
+                Refuse(_files.Where(f => f.Before != null && !Holds(f.Path, f.Before)), Stale);
+                Write(store);
+            }
+        }
 
-            var store = Store(_folder);
-            var pending = System.IO.Path.Combine(store, "pending");
+        private void Write(string store)
+        {
             _id = Guid.NewGuid().ToString("N");
             var done = new List<ProjectFileChange>();
             ProjectFileChange current = _files[0];
+            ChangeRecord record = null;
             try
             {
                 // Saved first: if Flare stops half way, Undo still has the copies.
                 foreach (var f in _files.Where(f => f.Before == null)) NoteFolders(f.Path);
-                Save(pending);
+                record = Save(store);
                 foreach (var f in _files)
                 {
                     current = f;
                     Write(f, f.Before, f.After);
                     done.Add(f);
+                    ChangeStore.Step("file written");
                 }
             }
             catch (Exception ex)
@@ -113,13 +125,15 @@ namespace FlareAI.Core.Editing
                 var stuck = PutBack(done, f => f.Before, f => f.After);
                 RemoveFolders();
                 if (stuck.Count > 0) throw new ProjectChangeException(HalfDone, stuck);
-                Remove(pending);
+                if (record != null && record.State == ChangeState.Applying) ChangeStore.Move(record, ChangeState.Dropped);
+                ChangeStore.Clean(store);
                 _id = null;
                 _folders.Clear();
                 throw new ProjectChangeException(Failed, new[] { current.Path });
             }
-            // The change is made and its copies are saved; Last looks in both places.
-            Move(pending, System.IO.Path.Combine(store, "last"));
+            // A record that can't be renamed now is found complete next time.
+            ChangeStore.Move(record, ChangeState.Applied);
+            ChangeStore.Clean(store);
         }
 
         /// <summary>
@@ -128,52 +142,15 @@ namespace FlareAI.Core.Editing
         /// </summary>
         public void KeepFiles()
         {
-            var store = Store(_folder);
-            var pending = System.IO.Path.Combine(store, "pending");
-            if (IdOf(pending) != _id) return;
-            RemoveTemps();
-            Directory.Move(pending, System.IO.Path.Combine(store, "set-aside-" + _id));
-            Interrupted = false;
-        }
-
-        // An interrupted change holds the only copies of what was there, so it is finished with before another starts: kept
-        // as the latest when every file was written, dropped when every file is as it was, and otherwise left alone.
-        private void Settle()
-        {
-            var store = Store(_folder);
-            var pending = System.IO.Path.Combine(store, "pending");
-            if (!Directory.Exists(pending)) return;
-            // Without the manifest, which is written before any file is, nothing in the project was touched.
-            if (!File.Exists(System.IO.Path.Combine(pending, "change.json"))) Remove(pending);
-            else
+            var store = ChangeStore.For(_folder);
+            using (Hold(store))
             {
-                var earlier = Load(_folder, pending);
-                if (earlier == null) throw new ProjectChangeException(Unfinished, new string[0]);
-                earlier.RemoveTemps();
-                earlier.RequireReadable(earlier._files);
-                if (earlier._files.All(f => Holds(f.Path, f.Before)))
-                {
-                    earlier.RemoveFolders();
-                    Remove(pending);
-                }
-                else if (earlier._files.All(f => Holds(f.Path, f.After))) Move(pending, System.IO.Path.Combine(store, "last"));
-                else throw new ProjectChangeException(Unfinished, earlier._files.Select(f => f.Path).ToList());
+                var record = ChangeStore.Records(store).FirstOrDefault(r => r.Id == _id);
+                if (record == null || record.State != ChangeState.Applying && record.State != ChangeState.Undoing) return;
+                RemoveTemps();
+                if (!ChangeStore.Move(record, ChangeState.Kept)) throw new ProjectChangeException(Locked, new string[0]);
+                Interrupted = false;
             }
-            if (Directory.Exists(pending)) throw new ProjectChangeException(Unfinished, new string[0]);
-        }
-
-        // Replaces what is at "to".
-        private static bool Move(string from, string to)
-        {
-            try
-            {
-                Remove(to);
-                Directory.Move(from, to);
-                return true;
-            }
-            catch (IOException ex) { Diagnostics.Log("project change: keep", ex); }
-            catch (UnauthorizedAccessException ex) { Diagnostics.Log("project change: keep", ex); }
-            return false;
         }
 
         /// <summary>
@@ -183,56 +160,119 @@ namespace FlareAI.Core.Editing
         {
             if (_id == null) throw new InvalidOperationException("The change hasn't been made.");
             foreach (var f in _files) _folder.Require(f.Path);
-            var store = Store(_folder);
-            var pending = System.IO.Path.Combine(store, "pending");
-            var last = System.IO.Path.Combine(store, "last");
-            if (Directory.Exists(pending) && IdOf(pending) != _id) throw new ProjectChangeException(Unfinished, new string[0]);
-            RemoveTemps();
-            RequireReadable(_files);
-            // A file that is already as it was needs nothing, after a change that stopped half way for instance.
-            var todo = _files.Where(f => !Holds(f.Path, f.Before)).ToList();
-            Refuse(todo.Where(f => !Holds(f.Path, f.After)), Edited);
-            Refuse(todo.Where(f => f.After != null && IsReadOnly(f.Path)), ReadOnly);
-
-            // While files are being put back, the record counts as interrupted, so nothing replaces it.
-            var fromLast = IdOf(pending) == null && IdOf(last) == _id;
-            if (fromLast) Move(last, pending);
-            else if (IdOf(pending) == null) Save(pending);
-            var done = new List<ProjectFileChange>();
-            ProjectFileChange current = null;
-            try
+            var store = ChangeStore.For(_folder);
+            using (Hold(store))
             {
-                foreach (var f in todo)
+                var records = ChangeStore.Records(store);
+                var record = records.FirstOrDefault(r => r.Id == _id);
+                var latest = ChangeStore.Latest(records);
+                if (record != null) RemoveTemps();
+                RequireReadable(_files);
+                // A file that is already as it was needs nothing, after a change that stopped half way for instance.
+                var todo = _files.Where(f => !Holds(f.Path, f.Before)).ToList();
+                if (record == null || record != null && latest != null && latest.Number > record.Number
+                    || record.State == ChangeState.Done || record.State == ChangeState.Dropped || record.State == ChangeState.Kept)
                 {
-                    current = f;
-                    Write(f, f.After, f.Before);
-                    done.Add(f);
+                    if (todo.Count == 0) return;
+                    throw new ProjectChangeException(latest != null && latest.Id != _id ? Superseded : Edited, _files.Select(f => f.Path).ToList());
                 }
+                Refuse(todo.Where(f => !Holds(f.Path, f.After)), Edited);
+                Refuse(todo.Where(f => f.After != null && IsReadOnly(f.Path)), ReadOnly);
+
+                var was = record.State;
+                if (!ChangeStore.Move(record, ChangeState.Undoing)) throw new ProjectChangeException(Locked, new string[0]);
+                var done = new List<ProjectFileChange>();
+                ProjectFileChange current = null;
+                try
+                {
+                    foreach (var f in todo)
+                    {
+                        current = f;
+                        Write(f, f.After, f.Before);
+                        done.Add(f);
+                        ChangeStore.Step("file restored");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Diagnostics.Log("project change: undo", ex);
+                    var stuck = PutBack(done, f => f.After, f => f.Before);
+                    if (stuck.Count > 0) throw new ProjectChangeException(HalfDone, stuck);
+                    ChangeStore.Move(record, was);
+                    throw new ProjectChangeException(Failed, new[] { current.Path });
+                }
+                RemoveFolders();
+                ChangeStore.Move(record, ChangeState.Done);
+                ChangeStore.Clean(store);
+                Interrupted = false;
             }
-            catch (Exception ex)
-            {
-                Diagnostics.Log("project change: undo", ex);
-                var stuck = PutBack(done, f => f.After, f => f.Before);
-                if (stuck.Count > 0) throw new ProjectChangeException(HalfDone, stuck);
-                if (fromLast) Move(pending, last);
-                throw new ProjectChangeException(Failed, new[] { current.Path });
-            }
-            RemoveFolders();
-            foreach (var dir in new[] { pending, last })
-                if (IdOf(dir) == _id) Remove(dir);
-            Interrupted = false;
         }
 
-        /// <summary>The project's latest change that can still be undone, or null.</summary>
+        /// <summary>
+        /// The project's latest change that can still be undone, or null. Null too while another window is changing the
+        /// project.
+        /// </summary>
         public static ProjectChange Last(ProjectFolder folder)
         {
-            var store = Store(folder);
-            // "pending" is a change that was interrupted.
-            var pending = Load(folder, System.IO.Path.Combine(store, "pending"));
-            if (pending == null) return Load(folder, System.IO.Path.Combine(store, "last"));
-            pending.RemoveTemps();
-            pending.Interrupted = true;
-            return pending;
+            var store = ChangeStore.For(folder);
+            if (!Directory.Exists(store)) return null;
+            using (var held = ChangeStore.Lock(store))
+            {
+                if (held == null) return null;
+                try { return Recover(folder, store); }
+                catch (ProjectChangeException ex)
+                {
+                    Diagnostics.Log("project change: last " + ex.GetType().Name);
+                    return null;
+                }
+            }
+        }
+
+        private static FileStream Hold(string store)
+        {
+            var held = ChangeStore.Lock(store);
+            if (held == null) throw new ProjectChangeException(Busy, new string[0]);
+            return held;
+        }
+
+        // Brings the records up to date with the project, whatever a kill left, and returns the latest change. Called with
+        // the lock held. Throws when a file is held, which passes.
+        private static ProjectChange Recover(ProjectFolder folder, string store)
+        {
+            var records = ChangeStore.Records(store);
+            while (true)
+            {
+                var record = ChangeStore.Latest(records);
+                if (record == null || record.State == ChangeState.Done)
+                {
+                    ChangeStore.Clean(store);
+                    return null;
+                }
+                var change = Load(folder, record);
+                if (change == null)
+                {
+                    // A record that will never be readable is set aside with its copies.
+                    if (!ChangeStore.Move(record, ChangeState.Kept)) throw new ProjectChangeException(Locked, new string[0]);
+                    continue;
+                }
+                if (record.State == ChangeState.Applying || record.State == ChangeState.Undoing)
+                {
+                    change.RemoveTemps();
+                    change.RequireReadable(change._files);
+                    if (change._files.All(f => Holds(f.Path, f.Before)))
+                    {
+                        change.RemoveFolders();
+                        var gone = record.State == ChangeState.Applying ? ChangeState.Dropped : ChangeState.Done;
+                        // When the rename fails, this run goes by what the project says.
+                        if (!ChangeStore.Move(record, gone)) record.State = gone;
+                        continue;
+                    }
+                    if (change._files.All(f => Holds(f.Path, f.After))) ChangeStore.Move(record, ChangeState.Applied);
+                    else change.Interrupted = true;
+                }
+                ChangeStore.Clean(store);
+                return change;
+            }
         }
 
         // ---- writing -----------------------------------------------------------------------------
@@ -273,7 +313,7 @@ namespace FlareAI.Core.Editing
         // The name is the change's own, so a copy left by a kill can be found and removed.
         private string Temp(ProjectFileChange f)
         {
-            return System.IO.Path.Combine(System.IO.Path.GetDirectoryName(f.Path), "~hs" + _id.Substring(0, 8) + "-" + _files.IndexOf(f) + ".tmp");
+            return Path.Combine(Path.GetDirectoryName(f.Path), "~hs" + _id.Substring(0, 8) + "-" + _files.IndexOf(f) + ".tmp");
         }
 
         private void RemoveTemps()
@@ -291,11 +331,12 @@ namespace FlareAI.Core.Editing
         private void Write(ProjectFileChange f, byte[] from, byte[] to)
         {
             if (to == null) { File.Delete(f.Path); return; }
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(f.Path));
+            Directory.CreateDirectory(Path.GetDirectoryName(f.Path));
             var temp = Temp(f);
             try
             {
                 WriteThrough(temp, to);
+                ChangeStore.Step("temp written");
                 if (from == null) File.Move(temp, f.Path);   // never replaces a file
                 else File.Replace(temp, f.Path, null);
             }
@@ -334,7 +375,7 @@ namespace FlareAI.Core.Editing
 
         private void NoteFolders(string path)
         {
-            for (var d = System.IO.Path.GetDirectoryName(path); _folder.Holds(d) && !Directory.Exists(d); d = System.IO.Path.GetDirectoryName(d))
+            for (var d = Path.GetDirectoryName(path); _folder.Holds(d) && !Directory.Exists(d); d = Path.GetDirectoryName(d))
                 if (!_folders.Contains(d, StringComparer.OrdinalIgnoreCase)) _folders.Add(d);
         }
 
@@ -354,84 +395,67 @@ namespace FlareAI.Core.Editing
 
         // ---- the kept copies ---------------------------------------------------------------------
 
-        private static string Store(ProjectFolder folder)
+        private ChangeRecord Save(string store)
         {
-            using (var sha = SHA256.Create())
-            {
-                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(folder.Root.ToLowerInvariant()));
-                return System.IO.Path.Combine(Paths.Changes, BitConverter.ToString(hash, 0, 8).Replace("-", ""));
-            }
-        }
-
-        private void Save(string dir)
-        {
-            if (Directory.Exists(dir)) throw new IOException("A change record is already there.");
-            Directory.CreateDirectory(dir);
+            var record = ChangeStore.Create(store, _id);
+            ChangeStore.Step("record folder");
             var files = new JArray();
             for (var i = 0; i < _files.Count; i++)
             {
                 var f = _files[i];
-                if (f.Before != null) WriteThrough(System.IO.Path.Combine(dir, i + ".before"), f.Before);
-                if (f.After != null) WriteThrough(System.IO.Path.Combine(dir, i + ".after"), f.After);
+                if (f.Before != null) WriteThrough(Path.Combine(record.Folder, i + ".before"), f.Before);
+                if (f.After != null) WriteThrough(Path.Combine(record.Folder, i + ".after"), f.After);
                 files.Add(new JObject { { "path", _folder.Relative(f.Path) }, { "kind", f.Kind.ToString() } });
+                ChangeStore.Step("copy saved");
             }
             var manifest = new JObject
             {
-                { "id", _id }, { "title", Title }, { "files", files },
+                { "title", Title }, { "files", files },
                 { "folders", new JArray(_folders.Select(_folder.Relative).ToArray()) }
             };
-            // Written last: a folder without it is not a change.
-            var json = System.IO.Path.Combine(dir, "change.json");
-            WriteThrough(json + ".new", Encoding.UTF8.GetBytes(manifest.ToString()));
-            File.Move(json + ".new", json);
+            // The record appears whole or not at all, and before any project file is touched.
+            var temp = Path.Combine(record.Folder, "record.tmp");
+            WriteThrough(temp, Encoding.UTF8.GetBytes(manifest.ToString()));
+            ChangeStore.Step("record written");
+            File.Move(temp, record.File(ChangeState.Applying));
+            record.State = ChangeState.Applying;
+            ChangeStore.Step("record Applying");
+            return record;
         }
 
-        private static ProjectChange Load(ProjectFolder folder, string dir)
+        // Null for a record that can't ever be read. Throws when it is only held.
+        private static ProjectChange Load(ProjectFolder folder, ChangeRecord record)
         {
             try
             {
-                var manifest = System.IO.Path.Combine(dir, "change.json");
-                if (!File.Exists(manifest)) return null;
-                var json = JObject.Parse(File.ReadAllText(manifest));
-                var change = new ProjectChange(folder, (string)json["title"]) { _id = (string)json["id"] };
+                var json = JObject.Parse(File.ReadAllText(record.File(record.State)));
+                var change = new ProjectChange(folder, (string)json["title"]) { _id = record.Id };
                 var i = 0;
                 foreach (var f in json["files"])
                 {
                     var kind = (FileChangeKind)Enum.Parse(typeof(FileChangeKind), (string)f["kind"]);
                     change._files.Add(new ProjectFileChange
                     {
-                        Path = folder.Require(System.IO.Path.Combine(folder.Root, (string)f["path"])),
+                        Path = folder.Require(Path.Combine(folder.Root, (string)f["path"])),
                         Kind = kind,
-                        Before = kind == FileChangeKind.Created ? null : File.ReadAllBytes(System.IO.Path.Combine(dir, i + ".before")),
-                        After = kind == FileChangeKind.Deleted ? null : File.ReadAllBytes(System.IO.Path.Combine(dir, i + ".after"))
+                        Before = kind == FileChangeKind.Created ? null : File.ReadAllBytes(Path.Combine(record.Folder, i + ".before")),
+                        After = kind == FileChangeKind.Deleted ? null : File.ReadAllBytes(Path.Combine(record.Folder, i + ".after"))
                     });
                     i++;
                 }
-                foreach (var d in json["folders"]) change._folders.Add(folder.Require(System.IO.Path.Combine(folder.Root, (string)d)));
+                foreach (var d in json["folders"]) change._folders.Add(folder.Require(Path.Combine(folder.Root, (string)d)));
                 return change;
+            }
+            catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && !(ex is FileNotFoundException))
+            {
+                Diagnostics.Log("project change: load " + ex.GetType().Name);
+                throw new ProjectChangeException(Locked, new string[0]);
             }
             catch (Exception ex)
             {
                 Diagnostics.Log("project change: load", ex);
                 return null;
             }
-        }
-
-        private static string IdOf(string dir)
-        {
-            try
-            {
-                var manifest = System.IO.Path.Combine(dir, "change.json");
-                return File.Exists(manifest) ? (string)JObject.Parse(File.ReadAllText(manifest))["id"] : null;
-            }
-            catch (Exception ex) { Diagnostics.Log("project change: id", ex); return null; }
-        }
-
-        private static void Remove(string dir)
-        {
-            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
-            catch (IOException ex) { Diagnostics.Log("project change: remove", ex); }
-            catch (UnauthorizedAccessException ex) { Diagnostics.Log("project change: remove", ex); }
         }
     }
 }

@@ -104,7 +104,7 @@ namespace FlareAI.Core.Editing
         internal static bool IsOtherTextFile(string file)
         {
             var ext = Path.GetExtension(file).ToLowerInvariant();
-            return ext == ".js" || ext == ".json" || ext == ".txt" || ext == ".props" || ext == ".csv";
+            return ext == ".js" || ext == ".json" || ext == ".txt" || ext == ".props" || ext == ".csv" || ext == ".md" || ext == ".xhtml";
         }
 
         /// <summary>The wanted files below <paramref name="start"/>, sorted. <paramref name="cancelled"/> stops the walk.</summary>

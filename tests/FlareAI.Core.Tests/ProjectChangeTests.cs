@@ -139,14 +139,19 @@ namespace FlareAI.Core.Tests
             Assert.Equal(before, Snapshot());
         }
 
+        private static string[] Records(string state)
+        {
+            return Directory.GetFiles(Paths.Changes, state + ".json", SearchOption.AllDirectories);
+        }
+
         // A change as a kill would leave it: written in part, its record still marked as under way.
         private ProjectChange Interrupted(params string[] notWritten)
         {
             var change = Mixed();
             var original = Snapshot();
             change.Apply();
-            var store = Directory.GetDirectories(Paths.Changes).Single();
-            Directory.Move(Path.Combine(store, "last"), Path.Combine(store, "pending"));
+            var record = Records("applied").Single();
+            File.Move(record, Path.Combine(Path.GetDirectoryName(record), "applying.json"));
             foreach (var n in notWritten)
             {
                 var path = Full(n);
@@ -219,17 +224,17 @@ namespace FlareAI.Core.Tests
 
             Assert.Equal(now, Snapshot());
             Assert.Null(ProjectChange.Last(Project));
-            var aside = Directory.GetDirectories(Directory.GetDirectories(Paths.Changes).Single(), "set-aside-*").Single();
+            var aside = Path.GetDirectoryName(Records("kept").Single());
             Assert.True(File.Exists(Path.Combine(aside, "0.before")));
             Another().Apply();
+            Assert.True(File.Exists(Path.Combine(aside, "0.before")));
         }
 
         [Fact]
         public void TemporaryFilesLeftByAKill_AreRemovedNextTime()
         {
             Interrupted("Content/two.htm");
-            var store = Directory.GetDirectories(Paths.Changes).Single();
-            var id = (string)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(store, "pending", "change.json")))["id"];
+            var id = Path.GetFileName(Path.GetDirectoryName(Records("applying").Single())).Split('-')[1];
             var temp = Write("Content/~hs" + id.Substring(0, 8) + "-0.tmp", "left behind");
             ProjectChange.Last(Project);
             Assert.False(File.Exists(temp));
