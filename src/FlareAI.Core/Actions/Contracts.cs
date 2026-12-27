@@ -172,6 +172,8 @@ namespace FlareAI.Core.Actions
                 var runId = (string)f["run_id"];
                 var excerpt = (string)f["excerpt"] ?? "";
                 string text;
+                // Quoted as it was shown, escapes and all.
+                if (runId != null && map.Texts.TryGetValue(runId, out text) && text.IndexOf(excerpt, StringComparison.Ordinal) < 0) excerpt = RunText.Unescape(excerpt, text);
                 if (excerpt.Length == 0 || runId == null || !map.Texts.TryGetValue(runId, out text)) { dropped++; continue; }
                 if (text.IndexOf(excerpt, StringComparison.Ordinal) < 0)
                 {
@@ -181,7 +183,8 @@ namespace FlareAI.Core.Actions
                     runId = other;
                 }
                 var replacement = f["replacement"] == null || f["replacement"].Type == JTokenType.Null ? null : (string)f["replacement"];
-                if (replacement != null && (replacement.IndexOf('<') >= 0 || replacement.IndexOf('⟦') >= 0 || replacement == excerpt)) replacement = null;
+                if (replacement != null) replacement = RunText.Unescape(replacement, excerpt);
+                if (replacement != null && (RunText.AddsMarkup(replacement, excerpt) || replacement == excerpt)) replacement = null;
                 var rid = (string)f["rule_id"];
                 list.Add(new StyleFinding
                 {
@@ -208,7 +211,8 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>New text per run, or the reasons the answer breaks the contract.</summary>
-        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note)
+        /// <param name="rejected">Gets the run id of every change left out, so the writer can be told.</param>
+        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note, ICollection<string> rejected = null)
         {
             var changes = new Dictionary<string, string>(StringComparer.Ordinal);
             needsRestructure = (bool?)json["needs_restructure"] ?? false;
@@ -218,19 +222,21 @@ namespace FlareAI.Core.Actions
                 var id = (string)c["run_id"];
                 var text = (string)c["text"] ?? "";
                 string old;
-                if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); continue; }
+                if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); if (rejected != null) rejected.Add(id ?? ""); continue; }
                 if (changes.ContainsKey(id)) { errors.Add("Run " + id + " changed twice."); continue; }
-                if (text.IndexOf('<') >= 0 || text.IndexOf('>') >= 0 || text.IndexOf('⟦') >= 0) { errors.Add("Run " + id + " contains markup or run markers; give plain text only."); continue; }
+                text = RunText.Unescape(text, old);
+                if (RunText.AddsMarkup(text, old)) { errors.Add("Run " + id + " contains markup or run markers; give plain text only."); if (rejected != null) rejected.Add(id); continue; }
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
                 // read it as a new sentence and drop the words that finish the old one. Bench: Haiku did, every time.
                 var head = ContinuationHead(map, id, old);
-                if (head != null && !text.TrimStart().StartsWith(head, StringComparison.Ordinal))
+                if (head != null && !RunText.StillFinishes(head, old, text))
                 {
                     // The usual slip: the model rewrote only the new sentence and dropped the words that finish the old
                     // one ("Each change…" for " page. Each change…"). Put them back rather than spend a retry.
                     var t = text.TrimStart();
-                    if (t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0) text = head + " " + t;
-                    else { errors.Add("Run " + id + " must still start with \"" + head + "\": it finishes the sentence begun before it."); continue; }
+                    var more = old.TrimStart().Length > head.Length;   // there is a next sentence the model could have kept alone
+                    if (more && t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0) text = head + " " + t;
+                    else { errors.Add("Run " + id + " must still start with \"" + head + "\": it finishes the sentence begun before it."); if (rejected != null) rejected.Add(id); continue; }
                 }
                 // Keep the run's own leading/trailing space: it separates it from the markup around it.
                 var lead = old.Substring(0, old.Length - old.TrimStart().Length);
@@ -263,7 +269,7 @@ namespace FlareAI.Core.Actions
         {
             var heads = ContinuationHeads(map);
             if (heads.Count == 0) return "";
-            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must start with exactly these words:");
+            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must still finish that sentence. Keep these words at its start, changing only what the task needs, and don't start a new sentence in their place:");
             foreach (var kv in heads) sb.Append("\n- ").Append(kv.Key).Append(": \"").Append(kv.Value).Append('"');
             return sb.ToString();
         }

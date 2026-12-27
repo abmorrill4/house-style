@@ -43,6 +43,30 @@ namespace FlareAI.Core.Actions
         public string ApplyBlocked { get; set; }
         /// <summary>Changes the model proposed but that only the author may make (a modal verb, a code term): left out, with the reason.</summary>
         public List<string> Held { get; set; } = new List<string>();
+        /// <summary>What to tell the writer about changes that couldn't be used, by run ("block/r3").</summary>
+        public Dictionary<string, string> LeftOut { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>The runs ("block/r3") the proposal changes, with each run's text before.</summary>
+        public Dictionary<string, string> Changed { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>The model proposed at least one change, used or not.</summary>
+        public bool Suggested { get; set; }
+
+        /// <summary>
+        /// The window's line when there is nothing to apply. It says there was nothing to do only when the model changed
+        /// nothing and said nothing.
+        /// </summary>
+        public string NothingToApply(bool correctsOnly)
+        {
+            if (NoChange != null) return NoChange;
+            var said = new List<string>();
+            if (NeedsRestructure)
+                said.Add("The AI says this needs a structural change" + (string.IsNullOrEmpty(RestructureNote) ? "." : " (" + RestructureNote.TrimEnd('.') + ")."));
+            else if (!string.IsNullOrEmpty(RestructureNote)) said.Add("Note from the AI: " + RestructureNote);
+            said.AddRange(Held);
+            said.AddRange(LeftOut.Values.Distinct());
+            if (said.Count == 0 && Suggested) said.Add("The AI suggested changes to spacing only.");
+            if (said.Count > 0) return "No wording changes. " + string.Join("  ", said.ToArray());
+            return correctsOnly ? "House Style found no grammar, spelling, or punctuation errors." : "This text already follows the style guide.";
+        }
     }
 
     /// <summary>One unit of AI review: its blocks, their numbered runs, and the prompt.</summary>
@@ -991,7 +1015,8 @@ namespace FlareAI.Core.Actions
                            GuideScope.Of(known ? rule.Applies : null, context)).Json;
             var r = json["replacement"];
             var replacement = r == null || r.Type == JTokenType.Null ? null : (string)r;
-            if (replacement != null && replacement.IndexOf('<') >= 0) replacement = null;
+            if (replacement != null) replacement = RunText.Unescape(replacement, f.Excerpt);
+            if (replacement != null && RunText.AddsMarkup(replacement, f.Excerpt)) replacement = null;
             var why = (string)json["why"];
             // A word the rule and the text don't contain is the writer's to choose, not the model's to invent.
             var outside = known && replacement != null
@@ -1462,32 +1487,56 @@ namespace FlareAI.Core.Actions
             var notes = new List<string>();
             var found = lint ? SafeLint(blocks, notes) : new List<StyleFinding>();
             var forModel = correctsOnly ? new List<StyleFinding>() : found;
-            var proposal = RewriteRuns(blocks, instruction, forModel, task);
-            if (correctsOnly) { proposal.NeedsRestructure = false; proposal.RestructureNote = null; }   // correcting never changes the structure
+            var proposal = RewriteRuns(blocks, instruction, forModel, task, correctsOnly);
             proposal.Notes = notes;
             if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
             var had = correctsOnly ? Significant(found) : new List<StyleFinding>();
-            var fix = Beyond(left, had);
+            var fix = Beyond(left, had, proposal.ProposedBlocks, blocks);
             if (fix.Count > 0)
             {
                 var ask = correctsOnly ? "Your first version added these. Don't add them:\n" : "Also fix these, which your first version left in:\n";
-                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task);
-                if (correctsOnly) { repaired.NeedsRestructure = false; repaired.RestructureNote = null; }
+                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task, correctsOnly);
                 var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
-                if (Beyond(leftAfter, had).Count < fix.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
+                // A second version may take back a change only where the first one added an issue. Giving up the others adds
+                // no issues either, and isn't the better version.
+                var faulty = new HashSet<string>(fix.Select(f => proposal.ProposedBlocks.ToList().FindIndex(b => Contains(b, f)) + "/"), StringComparer.Ordinal);
+                var dropped = proposal.Changed.Where(kv => !repaired.Changed.ContainsKey(kv.Key)).ToList();
+                var gaveUp = dropped.Any(kv => !faulty.Contains(kv.Key.Substring(0, kv.Key.IndexOf('/') + 1)));
+                if (!gaveUp && Beyond(leftAfter, had, repaired.ProposedBlocks, blocks).Count < fix.Count)
+                {
+                    foreach (var kv in proposal.LeftOut) if (!repaired.Changed.ContainsKey(kv.Key)) repaired.LeftOut[kv.Key] = kv.Value;
+                    foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
+                    if (string.IsNullOrEmpty(repaired.RestructureNote)) repaired.RestructureNote = proposal.RestructureNote;
+                    repaired.Suggested |= proposal.Suggested;
+                    repaired.Notes = notes; proposal = repaired; left = leftAfter;
+                }
             }
             proposal.RemainingLint = left;
             return WithHeld(proposal);
         }
 
-        /// <summary>The findings in <paramref name="after"/> over and above what <paramref name="before"/> had of the same rule.</summary>
-        private static List<StyleFinding> Beyond(List<StyleFinding> after, List<StyleFinding> before)
+        /// <summary>
+        /// The findings in <paramref name="after"/> that weren't there before. A finding was there when the same rule flagged
+        /// the same words, or a corrected spelling of them, in the same block; counting per rule would miss one fixed and one added.
+        /// </summary>
+        private static List<StyleFinding> Beyond(List<StyleFinding> after, List<StyleFinding> before, IList<XmlNode> afterBlocks, IList<XmlNode> beforeBlocks)
         {
-            var had = before.GroupBy(f => f.Rule ?? "").ToDictionary(g => g.Key, g => g.Count());
-            return after.GroupBy(f => f.Rule ?? "").SelectMany(g => g.Skip(had.ContainsKey(g.Key) ? had[g.Key] : 0)).ToList();
+            var added = after.ToList();
+            var was = before.ToList();
+            Func<StyleFinding, IList<XmlNode>, int> place = (f, blocks) => blocks.ToList().FindIndex(b => Contains(b, f));
+            foreach (var same in new Func<string, string, bool>[] { (a, b) => a == b, RunText.Similar })
+                for (var i = 0; i < added.Count; i++)
+                {
+                    var f = added[i];
+                    var at = was.FindIndex(o => o.Rule == f.Rule && same(o.Excerpt ?? "", f.Excerpt ?? "") && place(o, beforeBlocks) == place(f, afterBlocks));
+                    if (at < 0) continue;
+                    was.RemoveAt(at);
+                    added.RemoveAt(i--);
+                }
+            return added;
         }
 
         /// <summary>
@@ -1505,11 +1554,27 @@ namespace FlareAI.Core.Actions
         /// <summary>The proposal's notes plus why any change was held back for the author.</summary>
         private static RewriteProposal WithHeld(RewriteProposal p)
         {
-            if (p.Held.Count > 0) p.Notes = (p.Notes ?? new List<string>()).Concat(p.Held).ToList();
+            if (p.Held.Count > 0 || p.LeftOut.Count > 0) p.Notes = (p.Notes ?? new List<string>()).Concat(p.Held).Concat(p.LeftOut.Values.Distinct()).ToList();
             return p;
         }
 
-        private RewriteProposal RewriteRuns(IList<XmlNode> blocks, string instruction, List<StyleFinding> lint, string task)
+        /// <summary>The terms the guide's glossaries define, with their abbreviations.</summary>
+        private List<string> GlossaryWords()
+        {
+            var engine = _style as StyleEngine;
+            if (engine == null) return new List<string>();
+            try { return engine.Glossary(_project).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList(); }
+            catch (Exception ex) { Diagnostics.Log("glossary", ex); return new List<string>(); }
+        }
+
+        /// <summary>Tells the writer about one change left out, quoting enough of the run to find it.</summary>
+        private static string NotMade(string old)
+        {
+            old = old.Trim();
+            return "House Style didn't make a suggested change to \"" + (old.Length > 60 ? old.Substring(0, 57) + "…" : old) + "\". Check that text yourself.";
+        }
+
+        private RewriteProposal RewriteRuns(IList<XmlNode> blocks, string instruction, List<StyleFinding> lint, string task, bool correctsOnly)
         {
             var proposal = new RewriteProposal
             {
@@ -1523,31 +1588,49 @@ namespace FlareAI.Core.Actions
             var changes = new Dictionary<string, string>[units.Count];
             var restructure = new bool[units.Count];
             var restructureNotes = new string[units.Count];
+            var rejected = new HashSet<string>[units.Count];
             Each(units.Count, i =>
             {
+                rejected[i] = new HashSet<string>(StringComparer.Ordinal);
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
-                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i]);
+                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i]);
                 if (errors.Count > 0)
                 {
                     // One retry with the contract breaches spelled out; then keep what was valid.
                     Diagnostics.Log(task + ": " + errors.Count + " contract breach(es), retrying");
                     Diagnostics.LogContent(task + ": contract breaches: " + string.Join(" ", errors.ToArray()));   // they quote the text
                     var retryErrors = new List<string>();
+                    var firstNote = restructureNotes[i];
                     var retry = Contracts.ReadRewrite(Ask(task, prompts[i] + "\n\nYour previous answer broke the format: " + string.Join(" ", errors.ToArray()) + " Answer again.", schema, null, units[i].Scope).Json,
-                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i]);
+                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i]);
+                    if (string.IsNullOrEmpty(restructureNotes[i])) restructureNotes[i] = firstNote;
                     if (retryErrors.Count <= errors.Count) changes[i] = retry;
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
                 }
             });
 
+            // A change that couldn't be used, in either answer, and isn't made some other way: the writer is told.
+            for (var i = 0; i < units.Count; i++)
+            {
+                proposal.Suggested |= changes[i].Count > 0 || rejected[i].Count > 0;
+                foreach (var id in rejected[i].Where(r => !changes[i].ContainsKey(r)))
+                {
+                    string old;
+                    proposal.LeftOut[i + "/" + id] = units[i].Map.Texts.TryGetValue(id, out old)
+                        ? NotMade(old)
+                        : "House Style didn't make one of the suggested changes. Check the text yourself.";
+                }
+            }
+
             // Changes only the author may make (a modal verb, a code term, text inside code) are held back, with the reason.
+            var terms = correctsOnly ? GlossaryWords() : null;
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
-                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), "Kept a sentence as it was: the suggested wording");
-                    if (held == null) continue;
+                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), "Kept a sentence as it was: the suggested wording", correctsOnly, terms);
+                    if (held == null) { proposal.Changed[i + "/" + id] = units[i].Map.Texts[id]; continue; }
                     changes[i].Remove(id);
                     proposal.Held.Add(held);
                 }
@@ -1569,7 +1652,10 @@ namespace FlareAI.Core.Actions
                         proposal.WordPlan.Add(FindingLocator.ForSpan(run, 0, run.Value.Length, text, block));
                 }
                 proposed.Add(clone);
-                if (restructure[i]) proposal.NeedsRestructure = true;
+                // Correcting never changes the structure, but the writer still hears that the model saw a need.
+                if (restructure[i] && !correctsOnly) proposal.NeedsRestructure = true;
+                else if (restructure[i] && string.IsNullOrEmpty(restructureNotes[i]))
+                    proposal.LeftOut[i + "/structure"] = "The AI says this text also needs a change that Fix Grammar doesn't make. Check it yourself.";
                 // The note says what restructuring is needed, or what only the author can supply.
                 if (!string.IsNullOrEmpty(restructureNotes[i])) proposal.RestructureNote = (proposal.RestructureNote == null ? "" : proposal.RestructureNote + " ") + restructureNotes[i];
             }

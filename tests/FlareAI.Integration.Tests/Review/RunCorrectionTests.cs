@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml;
+using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
+using FlareAI.Integration.Tests.Support;
+using FlareAI.TestKit.Llm;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace FlareAI.Integration.Tests.Review
+{
+    /// <summary>
+    /// What the run contract lets through for each preset on the Rewrite menu (#573): legitimate corrections after inline
+    /// markup, with "&gt;" or "&amp;", and not the damage the contract is there to stop. And what the writer is told.
+    /// </summary>
+    public class RunCorrectionTests
+    {
+        public static IEnumerable<object[]> Presets()
+        {
+            return new[] { RewritePresets.FixGrammar, RewritePresets.Shorten, RewritePresets.Simplify }.Select(p => new object[] { p.Id });
+        }
+
+        private static RewritePreset Preset(string id)
+        {
+            return new[] { RewritePresets.FixGrammar, RewritePresets.Shorten, RewritePresets.Simplify }.Single(p => p.Id == id);
+        }
+
+        private static RewriteProposal Run(ReviewFixture fx, string preset)
+        {
+            var p = Preset(preset);
+            var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild };
+            return fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
+        }
+
+        /// <summary>A model that answers the run holding <paramref name="old"/> with <paramref name="text"/>, every time.</summary>
+        private static ScriptedLlmClient Answers(string run, string text, string note = "")
+        {
+            var json = new JObject
+            {
+                ["changes"] = run == null ? new JArray() : new JArray(new JObject { ["run_id"] = run, ["text"] = text }),
+                ["needs_restructure"] = false, ["note"] = note
+            };
+            return new ScriptedLlmClient().WhenTask("rewrite", json.ToString());
+        }
+
+        private const string AfterBold = "<p>Click <b>Save</b> to stores you changes.</p>";
+
+        [Theory, MemberData(nameof(Presets))]
+        public void TheWordsAfterBoldCanBeCorrected(string preset)
+        {
+            var llm = Answers("r3", " to store your changes.");
+            using (var fx = ReviewFixture.Scratch(AfterBold, llm))
+            {
+                var proposal = Run(fx, preset);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Equal(1, llm.Calls);
+                Assert.Contains("Click Save to store your changes.", fx.AcceptedText);
+                Assert.Empty(proposal.LeftOut);
+            }
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void ANewSentenceInPlaceOfTheWordsAfterBoldIsLeftOut_AndTheWriterIsTold(string preset)
+        {
+            using (var fx = ReviewFixture.Scratch(AfterBold, Answers("r3", "screen appears.")))
+            {
+                var proposal = Run(fx, preset);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+                Assert.Equal("No wording changes. House Style didn't make a suggested change to \"to stores you changes.\". Check that text yourself.",
+                             proposal.NothingToApply(Preset(preset).CorrectsOnly));
+            }
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void TheWordsAfterBoldDroppedForTheNextSentenceArePutBack(string preset)
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Open the <b>Transfers</b> page. Your transfer are ready.</p>", Answers("r3", "Your transfer is ready.")))
+            {
+                var proposal = Run(fx, preset);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains("Open the Transfers page. Your transfer is ready.", fx.AcceptedText);
+            }
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void AGreaterThanSignIsText(string preset)
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Select File &gt; Open to view you files.</p>", Answers("r1", "Select File > Open to view your files.")))
+            {
+                var proposal = Run(fx, preset);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains("Select File > Open to view your files.", fx.AcceptedText);
+            }
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void AnEscapeTheModelCopiedIsNotWrittenOnThePage(string preset)
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Read the terms &amp; condition.</p>", Answers("r1", "Read the terms &amp; conditions.")))
+            {
+                var proposal = Run(fx, preset);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains("Read the terms & conditions.", fx.AcceptedText);
+                Assert.DoesNotContain("&amp;amp;", fx.Doc.Xml);
+            }
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void MarkupAndRunMarkersAreRefused(string preset)
+        {
+            foreach (var bad in new[] { "Save <b>the</b> file.", "Save &lt;br/&gt; the file.", "⟦r1⟧Save the file.⟦/r1⟧" })
+                using (var fx = ReviewFixture.Scratch("<p>Save the flie.</p>", Answers("r1", bad)))
+                {
+                    var proposal = Run(fx, preset);
+
+                    Assert.Empty(proposal.WordPlan);
+                    Assert.Equal(fx.Original, fx.Doc.Xml);
+                    Assert.Single(proposal.LeftOut);
+                    Assert.DoesNotContain("found no", proposal.NothingToApply(true));
+                }
+        }
+
+        [Fact]
+        public void ANoteWithNoChangeIsShown()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Click the to continue.</p>", Answers(null, null, "A word is missing after \"the\".")))
+                Assert.Equal("No wording changes. Note from the AI: A word is missing after \"the\".", Run(fx, "fixgrammar").NothingToApply(true));
+        }
+
+        [Fact]
+        public void NothingChangedAndNothingSaidIsTheOnlyWayToReadNoErrors()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Save the file.</p>", Answers(null, null)))
+                Assert.Equal("House Style found no grammar, spelling, or punctuation errors.", Run(fx, "fixgrammar").NothingToApply(true));
+        }
+
+        [Theory]
+        [InlineData("Do not delete the file.", "Delete the file.", "removes a \"not\"")]
+        [InlineData("You can't undo this.", "You can undo this.", "removes a \"not\"")]
+        [InlineData("Wait 30 seconds.", "Wait 3 seconds.", "changes a number")]
+        [InlineData("The file may be deleted.", "The file is deleted.", "removes \"may\"")]
+        public void FixGrammarHoldsBackAChangeOfMeaning(string before, string after, string why)
+        {
+            using (var fx = ReviewFixture.Scratch("<p>" + before + "</p>", Answers("r1", after)))
+            {
+                var proposal = Run(fx, "fixgrammar");
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Contains(why, Assert.Single(proposal.Held));
+                Assert.Contains(why, proposal.NothingToApply(true));
+            }
+        }
+
+        [Theory]
+        [InlineData("You cant undo this.", "You can't undo this.")]
+        [InlineData("It dont open the file.", "It doesn't open the file.")]
+        [InlineData("The files is not save.", "The files are not saved.")]
+        public void FixGrammarStillCorrectsAroundANegative(string before, string after)
+        {
+            using (var fx = ReviewFixture.Scratch("<p>" + before + "</p>", Answers("r1", after)))
+                Assert.Empty(Run(fx, "fixgrammar").Held);
+        }
+
+        [Fact]
+        public void FixGrammarKeepsTheGlossarysTerms()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Open Bill Pay to pays a bill.</p>", Answers("r1", "Open bill payment to pay a bill.")))
+            {
+                fx.Ws.WriteFile("Content/Resources/StyleGuide/glossary.json", "{\"terms\":[{\"term\":\"Bill Pay\"}]}");
+
+                Assert.Contains("changes the glossary term \"Bill Pay\"", Assert.Single(Run(fx, "fixgrammar").Held));
+            }
+        }
+
+        [Fact]
+        public void AnIssueFixedInOnePlaceAndAddedInAnotherStillGetsASecondTry()
+        {
+            // Both hits belong to one rule, so a count per rule would see nothing new.
+            var llm = new ScriptedLlmClient()
+                .Then(ScriptedReview.RewriteRun("Please wait here. Open the file.", "Wait here. Open the file. Simply close it."))
+                .Then(ScriptedReview.RewriteRun("Open the file.", "Open the file."));
+            using (var fx = ReviewFixture.Scratch("<p>Please wait here. Open the file.</p>", llm))
+            {
+                Run(fx, "fixgrammar");
+
+                Assert.Equal(2, llm.Calls);
+                var asked = llm.Requests[1].User;
+                Assert.Contains("Your first version added these.", asked);
+                Assert.Matches(new Regex("Don't add them:\\s+- \"Simply"), asked);
+            }
+        }
+    }
+}

@@ -184,12 +184,7 @@ namespace FlareAI.Flare.UI
                 }
                 if (_proposal.WordPlan != null && _proposal.WordPlan.Count == 0)
                 {
-                    _status.Text = _proposal.NoChange != null ? _proposal.NoChange
-                                 : _proposal.NeedsRestructure ? "No wording changes. The AI says this needs a structural change" + (string.IsNullOrEmpty(_proposal.RestructureNote) ? "." : " (" + _proposal.RestructureNote.TrimEnd('.') + ").")
-                                 : !string.IsNullOrEmpty(_proposal.RestructureNote) ? "No wording changes. Note from the AI: " + _proposal.RestructureNote
-                                 : !CorrectsOnly ? "This text already follows the style guide."
-                                 : _proposal.Held.Count > 0 ? string.Join("  ", _proposal.Held.ToArray())
-                                 : "House Style found no grammar, spelling, or punctuation errors.";
+                    _status.Text = _proposal.NothingToApply(CorrectsOnly);
                     _apply.Enabled = false;
                     _close.Text = "Close";
                 }
