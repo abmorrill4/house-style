@@ -1116,24 +1116,6 @@ namespace FlareAI.Core.Actions
             return holder.ChildNodes.Cast<XmlNode>().ToList();
         }
 
-        /// <summary>
-        /// The full path of a referenced file, or null when it isn't read: it must be a relative path that stays in the
-        /// project. Rooted, UNC, device, drive and URL forms are refused by their text alone, before anything expands the
-        /// path, because expanding one can reach the network. Folds into SafePath.Resolve (branch snippet-paths).
-        /// </summary>
-        private static string Resolve(string projectRoot, string baseFolder, string reference)
-        {
-            var relative = reference.Replace('/', '\\');
-            if (relative.Length == 0 || relative[0] == '\\' || relative.IndexOfAny(new[] { ':', '?', '*' }) >= 0 ||
-                relative.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return null;
-            try
-            {
-                var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(baseFolder, relative));
-                return full.StartsWith(projectRoot.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) ? full : null;
-            }
-            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is System.IO.PathTooLongException) { return null; }
-        }
-
         private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
         {
             var doc = holder.OwnerDocument;
@@ -1152,9 +1134,7 @@ namespace FlareAI.Core.Actions
             foreach (var s in holder.SelectNodes(".//MadCap:snippetBlock | .//MadCap:snippetText", ns).Cast<XmlElement>().ToList())
             {
                 // Only the project's own snippets are read, and checked before the file system is touched.
-                var folder = System.IO.Path.GetDirectoryName(hostPath) ?? "";
-                var root = StyleEngine.FlareProjectRoot(hostPath) ?? folder;
-                var path = Resolve(root, folder, s.GetAttribute("src"));
+                var path = SafePath.Resolve(SafePath.ProjectRoot(hostPath), System.IO.Path.GetDirectoryName(hostPath) ?? "", s.GetAttribute("src"));
                 if (path == null || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
                 try
                 {
