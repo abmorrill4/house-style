@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using FlareAI.Core;
@@ -32,9 +31,11 @@ namespace FlareAI.Flare.UI
         private readonly Dictionary<string, PickerNode> _views = new Dictionary<string, PickerNode>(StringComparer.OrdinalIgnoreCase);
         private TopicPickerModel _model;
         private PickerNode _shown;
-        private bool _busy, _failed;
+        private bool _busy;
+        private string _failed;   // the view that couldn't be read, until another is asked for
+        private volatile bool _closed;
 
-        /// <summary>Raised when what is chosen changes, and once the project has been read.</summary>
+        /// <summary>Raised when what is chosen changes, and when the list comes or goes.</summary>
         public event EventHandler SelectionChanged;
 
         public TopicPicker(ProjectFolder project, IEnumerable<string> preselected = null)
@@ -82,6 +83,14 @@ namespace FlareAI.Flare.UI
             _toc.SelectedIndexChanged += (s, e) => ShowView();
             _filter.TextChanged += (s, e) => { _typing.Stop(); _typing.Start(); };
             _typing.Tick += (s, e) => ApplyFilter();
+            // Enter in the filter applies it. It is not the window's OK.
+            _filter.PreviewKeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) e.IsInputKey = true; };
+            _filter.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.Enter) return;
+                e.SuppressKeyPress = true;
+                ApplyFilter();
+            };
             _tree.BeforeExpand += (s, e) => Fill(e.Node);
             _tree.AfterCheck += OnCheck;
             _all.Click += (s, e) => { _model.SelectAll(_shown); Sync(); };
@@ -98,7 +107,11 @@ namespace FlareAI.Flare.UI
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) _typing.Dispose();
+            if (disposing)
+            {
+                _closed = true;   // a read under way stops
+                _typing.Dispose();
+            }
             base.Dispose(disposing);
         }
 
@@ -110,6 +123,12 @@ namespace FlareAI.Flare.UI
 
         /// <summary>The chosen topic and snippet files.</summary>
         public List<string> Selected { get { return _model == null ? new List<string>() : _model.Selected; } }
+
+        /// <summary>True when the list is on screen and something in it is chosen.</summary>
+        public bool CanConfirm { get { return Ready && _model.Count > 0; } }
+
+        /// <summary>True once the reading thread has ended.</summary>
+        internal Action ReadEnded;
 
         /// <summary>Applies the filter now. Typing applies it after a pause.</summary>
         internal void ApplyFilter()
@@ -129,49 +148,68 @@ namespace FlareAI.Flare.UI
         // Shows the view that is asked for, reading it first when needed. One read runs at a time.
         private void ShowView()
         {
-            if (_busy || _failed) return;
+            if (_busy) return;
             var wanted = Wanted();
+            if (_failed != null && _failed == wanted) return;
+            _failed = null;
             if (_model != null && _views.ContainsKey(wanted)) { Populate(); return; }
             _busy = true;
-            _shown = null;
-            _tree.Nodes.Clear();
-            _status.Text = Loading;
-            _all.Enabled = _none.Enabled = false;
+            Clear(Loading);
             var model = _model;
+            var ended = ReadEnded;
             var worker = new BackgroundWorker();
             worker.DoWork += (s, e) =>
             {
-                var m = model ?? TopicPickerModel.Load(_project);
-                e.Result = new KeyValuePair<TopicPickerModel, PickerNode>(m, wanted.Length == 0 ? m.ByFolder() : m.ByToc(wanted));
+                try
+                {
+                    var m = model ?? TopicPickerModel.Load(_project, () => _closed);
+                    e.Result = new KeyValuePair<TopicPickerModel, PickerNode>(m, wanted.Length == 0 ? m.ByFolder() : m.ByToc(wanted, () => _closed));
+                }
+                catch (OperationCanceledException) { e.Cancel = true; }
+                // A TOC that fails leaves the folders to choose from.
+                catch (Exception ex) when (wanted.Length > 0 && model != null)
+                {
+                    Diagnostics.Log("topic list TOC", ex);
+                    e.Result = null;
+                }
+                finally { if (ended != null) ended(); }
             };
             worker.RunWorkerCompleted += (s, e) =>
             {
                 worker.Dispose();
-                if (IsDisposed) return;
+                if (IsDisposed || _closed) return;
                 _busy = false;
-                if (e.Error != null)
+                if (e.Error != null || e.Result == null)
                 {
-                    Diagnostics.Log("topic list", e.Error);
-                    _failed = true;
-                    _status.Text = "House Style couldn't read the topics in this project.";
+                    if (e.Error != null) Diagnostics.Log("topic list", e.Error);
+                    _failed = wanted;
+                    Clear(wanted.Length == 0 ? "House Style couldn't read the topics in this project." : "House Style couldn't read this TOC.");
+                    // The writer may have asked for another view while this one was read.
+                    ShowView();
                     return;
                 }
                 var read = (KeyValuePair<TopicPickerModel, PickerNode>)e.Result;
-                var first = _model == null;
-                if (first) Adopt(read.Key);
+                if (_model == null) Adopt(read.Key);
                 _views[wanted] = read.Value;
-                // The writer may have asked for another view while this one was read.
                 ShowView();
-                if (first) Changed();
             };
             worker.RunWorkerAsync();
+        }
+
+        private void Clear(string status)
+        {
+            _shown = null;
+            _tree.Nodes.Clear();
+            _status.Text = status;
+            _all.Enabled = _none.Enabled = false;
+            Changed();
         }
 
         private void Adopt(TopicPickerModel model)
         {
             _model = model;
             _model.Select(_preselected);
-            foreach (var toc in model.Tocs) _toc.Items.Add(Path.GetFileNameWithoutExtension(toc));
+            foreach (var toc in model.Tocs) _toc.Items.Add(model.TocName(toc));
             if (model.Tocs.Count > 0) _toc.SelectedIndex = 0;
             _tocs.Enabled = model.Tocs.Count > 0;
         }
@@ -193,6 +231,7 @@ namespace FlareAI.Flare.UI
             finally { _tree.EndUpdate(); }
             _all.Enabled = _none.Enabled = _tree.Nodes.Count > 0;
             _status.Text = _model.Status(_shown, filtered);
+            Changed();
         }
 
         // A row's own rows are made when it is first opened: a tree of thousands of rows is slow to fill, change and clear.
@@ -320,7 +359,7 @@ namespace FlareAI.Flare.UI
             _ok = new Button { Text = action, AutoSize = true, Enabled = false };
             _ok.Click += (s, e) => { Selected = _picker.Selected; DialogResult = DialogResult.OK; };
             bar.Controls.AddRange(new Control[] { cancel, _ok });
-            _picker.SelectionChanged += (s, e) => _ok.Enabled = _picker.Selected.Count > 0;
+            _picker.SelectionChanged += (s, e) => _ok.Enabled = _picker.CanConfirm;
 
             Controls.Add(_picker);
             Controls.Add(bar);

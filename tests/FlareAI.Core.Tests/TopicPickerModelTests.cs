@@ -111,6 +111,14 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void ACancelledRead_Stops()
+        {
+            var model = Model();
+            Assert.Throws<System.OperationCanceledException>(() => TopicPickerModel.Load(Project, () => true));
+            Assert.Throws<System.OperationCanceledException>(() => model.ByToc(model.Tocs.First(), () => true));
+        }
+
+        [Fact]
         public void TheCounts_SayWhatIsSelectedAndShown()
         {
             var model = Model();

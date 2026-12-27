@@ -40,24 +40,36 @@ namespace FlareAI.Core.Actions
         private readonly HashSet<string> _selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly ProjectSources _sources;
 
-        private TopicPickerModel(ProjectFolder project)
+        private TopicPickerModel(ProjectFolder project, Func<bool> cancelled)
         {
             _project = project;
             _content = System.IO.Path.Combine(project.Root, "Content") + "\\";
             _sources = new ProjectSources(project);
-            var files = project.XmlFiles().Where(f => f.StartsWith(_content, StringComparison.OrdinalIgnoreCase)).ToList();
+            var files = project.Files(project.Root, ProjectFolder.IsProjectFile, null, cancelled).Where(f => f.StartsWith(_content, StringComparison.OrdinalIgnoreCase)).ToList();
             _topics = files.Where(IsTopic).ToList();
             _snippets = files.Where(f => Extension(f, ".flsnp")).ToList();
             Tocs = TocFile.Files(project);
         }
 
-        /// <summary>Reads the project's list of files. A large project takes a moment, so call it off the UI thread.</summary>
-        public static TopicPickerModel Load(ProjectFolder project) { return new TopicPickerModel(project); }
+        /// <summary>
+        /// Reads the project's list of files. A large project takes a moment, so call it off the UI thread.
+        /// <paramref name="cancelled"/> stops the read with an <see cref="OperationCanceledException"/>.
+        /// </summary>
+        public static TopicPickerModel Load(ProjectFolder project, Func<bool> cancelled = null) { return new TopicPickerModel(project, cancelled); }
 
         public IList<string> Topics { get { return _topics; } }
         public IList<string> Snippets { get { return _snippets; } }
         /// <summary>The project's TOC files.</summary>
         public IList<string> Tocs { get; private set; }
+
+        /// <summary>The name a TOC is listed by, with its folder when another TOC has the same name.</summary>
+        public string TocName(string toc)
+        {
+            var name = System.IO.Path.GetFileNameWithoutExtension(toc);
+            return Tocs.Count(t => System.IO.Path.GetFileNameWithoutExtension(t).Equals(name, StringComparison.OrdinalIgnoreCase)) < 2
+                ? name
+                : name + " (" + System.IO.Path.GetDirectoryName(_project.Relative(toc)) + ")";
+        }
 
         private static bool Extension(string file, string extension)
         {
@@ -80,17 +92,20 @@ namespace FlareAI.Core.Actions
         /// One TOC, with the TOCs it links to in their places. Entries that lead to no topic and hold none are left out.
         /// It reads each topic whose label is the topic's own title, so call it off the UI thread, one call at a time.
         /// </summary>
-        public PickerNode ByToc(string toc)
+        public PickerNode ByToc(string toc, Func<bool> cancelled = null)
         {
             var root = new PickerNode("");
             var open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var topics = new HashSet<string>(_topics, StringComparer.OrdinalIgnoreCase);
-            AddToc(toc, root, open, topics);
+            // The TOC asked for throws when it can't be read; one it links to is passed over.
+            var file = TocFile.Read(_sources, toc);
+            open.Add(toc);
+            foreach (var entry in file.Entries) AddEntry(entry, root, open, topics, cancelled ?? (() => false));
             AddSnippets(root);
             return root;
         }
 
-        private void AddToc(string path, PickerNode into, HashSet<string> open, HashSet<string> topics)
+        private void AddToc(string path, PickerNode into, HashSet<string> open, HashSet<string> topics, Func<bool> cancelled)
         {
             if (!open.Add(path)) return;   // a TOC that links back to one above it
             TocFile toc;
@@ -100,15 +115,16 @@ namespace FlareAI.Core.Actions
                 Diagnostics.Log("topic list TOC: " + ex.GetType().Name);
                 return;
             }
-            foreach (var entry in toc.Entries) AddEntry(entry, into, open, topics);
+            foreach (var entry in toc.Entries) AddEntry(entry, into, open, topics, cancelled);
             open.Remove(path);
         }
 
-        private void AddEntry(TocEntry entry, PickerNode into, HashSet<string> open, HashSet<string> topics)
+        private void AddEntry(TocEntry entry, PickerNode into, HashSet<string> open, HashSet<string> topics, Func<bool> cancelled)
         {
+            if (cancelled()) throw new OperationCanceledException();
             var node = new PickerNode(TocFile.Label(_sources, entry), entry.Target != null && topics.Contains(entry.Target) ? entry.Target : null);
-            if (entry.IsLinkedToc) AddToc(entry.Target, node, open, topics);
-            foreach (var child in entry.Children) AddEntry(child, node, open, topics);
+            if (entry.IsLinkedToc) AddToc(entry.Target, node, open, topics, cancelled);
+            foreach (var child in entry.Children) AddEntry(child, node, open, topics, cancelled);
             if (node.Path != null || node.Children.Count > 0) into.Children.Add(node);
         }
 

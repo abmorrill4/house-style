@@ -129,6 +129,91 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        // What Flare's message loop does with a key press, as far as the dialog's OK is concerned.
+        private static void PressEnter(Control at)
+        {
+            var message = Message.Create(at.Handle, 0x100 /* WM_KEYDOWN */, (IntPtr)(int)Keys.Enter, IntPtr.Zero);
+            if (at.PreProcessControlMessage(ref message) != PreProcessControlState.MessageProcessed)
+                typeof(Control).GetMethod("WndProc", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(at, new object[] { message });
+            Application.DoEvents();
+        }
+
+        [Fact]
+        public void EnterInTheFilter_AppliesItAndLeavesTheWindowOpen()
+        {
+            Project(60);
+            OnUiThread(() =>
+            {
+                using (var form = new TopicPickerForm(new ProjectFolder(_dir), "Merge Topics", "Compare", new[] { Path.Combine(_dir, @"Content\area000\topic0001.htm") }))
+                {
+                    form.Show();
+                    var picker = All(form).OfType<TopicPicker>().Single();
+                    Pump(() => picker.Ready);
+                    var filter = All(form).OfType<TextBox>().Single();
+                    filter.Focus();
+                    filter.Text = "topic0007";
+
+                    PressEnter(filter);
+
+                    Assert.Equal(DialogResult.None, form.DialogResult);
+                    Assert.Single(All(form).OfType<TreeView>().Single().Nodes);
+                }
+            });
+        }
+
+        [Fact]
+        public void ATocThatCantBeRead_FailsAlone_AndTheFoldersComeBack()
+        {
+            Project(60);
+            Directory.CreateDirectory(Path.Combine(_dir, @"Project\TOCs\Print"));
+            File.WriteAllText(Path.Combine(_dir, @"Project\TOCs\Print\Main.fltoc"), "<CatapultToc><broken>");
+            OnUiThread(() =>
+            {
+                using (var form = new TopicPickerForm(new ProjectFolder(_dir), "Merge Topics", "Compare", new[] { Path.Combine(_dir, @"Content\area000\topic0001.htm") }))
+                {
+                    form.Show();
+                    var picker = All(form).OfType<TopicPicker>().Single();
+                    var tree = All(form).OfType<TreeView>().Single();
+                    var ok = All(form).OfType<Button>().Single(b => b.Text == "Compare");
+                    var folders = All(form).OfType<RadioButton>().Single(r => r.Text == "Folders");
+                    var tocs = All(form).OfType<RadioButton>().Single(r => r.Text == "TOC");
+                    Pump(() => picker.Ready);
+                    var names = All(form).OfType<ComboBox>().Single();
+                    Assert.Equal(new[] { @"Main (Project\TOCs)", @"Main (Project\TOCs\Print)" }, names.Items.Cast<string>().ToArray());
+
+                    names.SelectedIndex = 1;
+                    tocs.Checked = true;
+                    Pump(() => All(form).OfType<Label>().Any(l => l.Text == "House Style couldn't read this TOC."));
+                    Assert.Empty(tree.Nodes);
+                    Assert.False(ok.Enabled);
+
+                    folders.Checked = true;
+                    Pump(() => picker.Ready);
+                    Assert.Equal(2, tree.Nodes.Count);
+                    Assert.True(ok.Enabled);
+                }
+            });
+        }
+
+        [Fact]
+        public void ClosingTheWindow_StopsTheRead()
+        {
+            Project(2000);
+            OnUiThread(() =>
+            {
+                var ended = new ManualResetEventSlim();
+                var form = new TopicPickerForm(new ProjectFolder(_dir), "Merge Topics", "Compare");
+                var picker = All(form).OfType<TopicPicker>().Single();
+                picker.ReadEnded = () => ended.Set();
+                var watch = Stopwatch.StartNew();
+                form.Show();
+                form.Dispose();
+                Assert.True(ended.Wait(TimeSpan.FromSeconds(30)), "The read went on.");
+                _out.WriteLine("stopped after " + watch.ElapsedMilliseconds + " ms");
+                Assert.False(picker.Ready);
+            });
+        }
+
         [Fact]
         public void ALargeProject_OpensWithoutHoldingTheWindow()
         {
