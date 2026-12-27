@@ -18,6 +18,7 @@ function Unusable([string]$Text) { throw (New-Object InvalidOperationException $
 . (Join-Path $PSScriptRoot "..\..\..\scripts\FlareApp.ps1")
 . (Join-Path $PSScriptRoot "Lib.ps1")
 . (Join-Path $PSScriptRoot "Guest.ps1")
+. (Join-Path $PSScriptRoot "Turn.ps1")
 . (Join-Path $PSScriptRoot "Session.ps1")
 . (Join-Path $PSScriptRoot "Status.ps1")
 . (Join-Path $PSScriptRoot "TestRun.ps1")

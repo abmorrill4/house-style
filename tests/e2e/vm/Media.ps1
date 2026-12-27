@@ -34,7 +34,7 @@ function New-Take([string]$Mode, [string[]]$Names) {
 }
 
 # Takes everything on one start of the VM, with one build and install. Sets each take's Code (0 is good).
-function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
+function Invoke-DocsTakes($Cli, [object[]]$Takes, [bool]$Record) {
     $ffmpeg = Get-HostFfmpeg
     $aiEnv = @{}
     $needsAi = @($Takes | Where-Object NeedsAi).Count -gt 0
@@ -47,7 +47,7 @@ function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
     }
 
     $vm = $script:VmName
-    if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use (vm.ps1 status)" }
+    Request-Turn $Cli "$($Cli.Verb) $(@($Takes | ForEach-Object { $_.Items }) -join ',')"
     $s = $null
     try {
         Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
@@ -108,7 +108,7 @@ function Invoke-DocsMedia($Cli, [string]$Mode) {
         Say "screen $($take.Plan.screen -join 'x'), ffmpeg $(Get-HostFfmpeg), AI $(if (-not $take.NeedsAi) { 'not needed' } elseif ($Cli.Record) { 'recorded' } else { 'replayed' })"
         return 0
     }
-    Invoke-DocsTakes @($take) ([bool]$Cli.Record)
+    Invoke-DocsTakes $Cli @($take) ([bool]$Cli.Record)
     if ($Mode -eq "shots") { Complete-Shots $take }
     elseif ($take.Code -eq 0) { Complete-Clip $take; Say "take folder, ready to narrate: $($take.Work)" }
     $take.Code
@@ -203,7 +203,7 @@ function Invoke-DocsUpdate($Cli) {
     $takes = @()
     if ($shots.Count) { $takes += New-Take "shots" $shots }
     foreach ($c in $clips) { $takes += New-Take "clip" @($c) }
-    Invoke-DocsTakes $takes ([bool]$Cli.Record)
+    Invoke-DocsTakes $Cli $takes ([bool]$Cli.Record)
 
     $failed = 0
     $report = @()

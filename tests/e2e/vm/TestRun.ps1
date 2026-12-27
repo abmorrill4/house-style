@@ -89,15 +89,18 @@ function Invoke-Test($Cli) {
         }
     }
 
+    $what = "test $(if ($tests.Count -le 4) { $tests -join ',' } else { "$($tests.Count) tests" })"
+    try { Request-Turn $Cli $what }
+    catch [System.InvalidOperationException] { Unusable "$($_.Exception.Message). Not run: $($tests -join ', ')" }
+    # Named after the wait, so two queued runs don't share a folder.
     $out = if ($Cli.Out) { $Cli.Out } else { Join-Path $script:OutRoot ("results-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
-    New-Item -ItemType Directory -Force $out | Out-Null
 
     $total = [Diagnostics.Stopwatch]::StartNew()
     $rows = New-Object System.Collections.Generic.List[object]
     $why = $null
-    if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use (vm.ps1 status). Not run: $($tests -join ', ')" }
     $session = $null
     try {
+        New-Item -ItemType Directory -Force $out | Out-Null
         Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
         # With -Out used before, an earlier run's results must not be read as this one's.
         foreach ($old in @($tests) + "results.json") {

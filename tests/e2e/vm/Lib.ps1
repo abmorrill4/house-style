@@ -11,6 +11,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
     if (($Cli.Record -or $Cli.DryRun) -and "test", "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with test, docs-shots, docs-video and docs-update" }
     if ($Cli["Changed"] -and $verb -ne "test") { return "-Changed only works with test" }
+    if (($Cli["Minutes"] -or $Cli["IdleMinutes"]) -and $verb -ne "start") { return "-Minutes and -IdleMinutes only work with start" }
+    if ([int]$Cli["Minutes"] -lt 0 -or [int]$Cli["IdleMinutes"] -lt 0 -or [int]$Cli["WaitMinutes"] -lt 0) { return "-Minutes, -IdleMinutes and -WaitMinutes can't be negative" }
     if ($Cli.Only -and "docs-shots", "docs-update" -notcontains $verb) { return "-Only only works with docs-shots and docs-update" }
     if ($Cli.NoPublish -and $verb -ne "docs-update") { return "-NoPublish only works with docs-update" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
@@ -125,17 +127,23 @@ function Get-VmLock([string]$Vm, [string]$Dir = $script:LockDir) {
 # True when the VM is now locked by $Owner; false when a live process holds it.
 function Lock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
-    $lock = Get-VmLock $Vm $Dir
-    if ($lock) {
-        if ($lock.Alive) { return $false }
-        Remove-Item $lock.Path -Force -ErrorAction SilentlyContinue
-    }
+    # Looking at a stale lock and replacing it is one step for one process, or two could each remove the other's.
+    try { $guard = [IO.File]::Open((Join-Path $Dir "$Vm.guard"), "OpenOrCreate", "ReadWrite", "None") }
+    catch [IO.IOException] { return $false }
     try {
-        $s = [IO.File]::Open((Join-Path $Dir "$Vm.lock"), "CreateNew", "Write", "Read")
-        try { $b = [Text.Encoding]::ASCII.GetBytes("$Owner $(Get-ProcessStart $Owner)"); $s.Write($b, 0, $b.Length) } finally { $s.Dispose() }
-        $true
+        $lock = Get-VmLock $Vm $Dir
+        if ($lock) {
+            if ($lock.Alive) { return $false }
+            Remove-Item $lock.Path -Force -ErrorAction SilentlyContinue
+        }
+        try {
+            $s = [IO.File]::Open((Join-Path $Dir "$Vm.lock"), "CreateNew", "Write", "Read")
+            try { $b = [Text.Encoding]::ASCII.GetBytes("$Owner $(Get-ProcessStart $Owner)"); $s.Write($b, 0, $b.Length) } finally { $s.Dispose() }
+            $true
+        }
+        catch [IO.IOException] { $false }
     }
-    catch [IO.IOException] { $false }
+    finally { $guard.Dispose() }
 }
 
 # Removes the lock only when $Owner holds it (or nobody alive does).

@@ -90,7 +90,13 @@ Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop`
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
 lost on `install`.
 
-A session belongs to the checkout that started it. Another checkout can't stop or drive it.
+**Taking turns.** Every verb that uses the VM waits its turn, first come first served, and says who holds it. Just run the
+verb; don't book the VM for a whole job. `-WaitMinutes 0` fails at once instead of waiting, and `status` shows the holder
+and who is waiting.
+
+**Sessions** are leases. `start -As <name>` holds the VM under that name (default: the checkout, or `HOUSESTYLE_VM_AS`) and
+later verbs with the same name drive it. It ends at `stop`, after `-Minutes` (45) or after `-IdleMinutes` (10) without a
+command, and then the guest is cleaned. Start it when you are ready to drive, and `stop` before reading or fixing.
 
 Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need a key (see "The AI key").
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.

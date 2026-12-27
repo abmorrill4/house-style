@@ -209,6 +209,10 @@ function Clear-Guest($Session) {
         if ((Test-Path "$root\tree") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) { $ErrorActionPreference = "Continue"; dotnet build-server shutdown *> $null }
         $flare = & ([scriptblock]::Create($find))
         if ($flare -and (Test-Path "$flare\Plugins\FlareAI")) { Remove-Item "$flare\Plugins\FlareAI" -Recurse -Force }
+        # What the plugin keeps outside a run's folder. Another branch's build must not find it.
+        foreach ($kept in "AppData\Roaming\FlareAI", "AppData\Local\FlareAI", "AppData\Local\HouseStyle", "AppData\Local\Temp\FlareAI-markers", "Documents\House Style Practice") {
+            Remove-Item "C:\Users\factory\$kept" -Recurse -Force -ErrorAction SilentlyContinue
+        }
         if (Test-Path "$root\rundirs.txt") { Get-Content "$root\rundirs.txt" | Where-Object { $_ -like 'C:\HouseStyle\e2e\*' } | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }
         foreach ($i in 1..10) {
             if (-not (Test-Path $root)) { break }

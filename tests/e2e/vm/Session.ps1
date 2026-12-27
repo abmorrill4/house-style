@@ -1,6 +1,6 @@
 # The verbs that work on a live session: start, run, shot, ui, install, open, stop, and the VM's checkpoint and reset.
 # A session is: Flare open on the guest, G:\HouseStyle\vm\locks\<VM>.session.json on the host, and a small hidden host
-# process whose PID is in the VM's lock file and which lives until the lock is removed.
+# process (holder.ps1) whose PID is in the VM's lock file and which lives until the lock is removed or its lease is over.
 
 function Get-StatePath([string]$Vm) { Join-Path $script:LockDir "$Vm.session.json" }
 
@@ -22,26 +22,28 @@ function Test-SessionLive([string]$Vm, $State) {
     [bool]($State -and $lock -and $lock.Alive -and $lock.Owner -eq $State.holder)
 }
 
-# Another checkout's live session is left alone. A checkout that no longer exists owns nothing.
-function Assert-Mine([string]$Vm, $State) {
-    if ((Test-SessionLive $Vm $State) -and $State.repo -ne $script:Repo -and (Test-Path $State.repo)) {
-        Unusable "$Vm has a session started from $($State.repo), not from this checkout"
+# A session started by a checkout without names is known by its checkout.
+function Get-SessionName($State) { if ($State.PSObject.Properties["name"]) { $State.name } else { $State.repo } }
+
+# Somebody else's live session is left alone. A checkout that no longer exists owns nothing.
+function Assert-Mine([string]$Vm, $State, $Cli) {
+    if ((Test-SessionLive $Vm $State) -and (Get-SessionName $State) -ne (Get-CallerName $Cli) -and (Test-Path $State.repo)) {
+        Unusable "$Vm has a session of $(Get-SessionName $State), not yours (vm.ps1 status)"
     }
 }
 
-function Get-MySession([string]$Vm) {
-    $state = Get-State $Vm
-    if (-not $state) { Unusable "no session on $Vm (start one: vm.ps1 start)" }
-    if (-not (Test-SessionLive $Vm $state)) { Unusable "the session on $Vm is stale, its host process is gone (clean it: vm.ps1 stop)" }
-    Assert-Mine $Vm $state
+function Get-MySession($Cli) {
+    $vm = $Cli.VM
+    $state = Get-State $vm
+    if (-not $state) { Unusable "no session on $vm (start one: vm.ps1 start). A lease that ran out ends its session, see vm.ps1 status." }
+    if (-not (Test-SessionLive $vm $state)) { Unusable "the session on $vm is over, its host process is gone (start another, or clean it: vm.ps1 stop)" }
+    Assert-Mine $vm $state $Cli
     $state
 }
 
 function Start-Holder([string]$Vm) {
-    # Escapes all of PowerShell's single quotes, the curly ones too.
-    $lock = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent((Join-Path $script:LockDir "$Vm.lock"))
-    $cmd = "while (`$true) { Start-Sleep 3; if (-not (`"`$(Get-Content '$lock' -ErrorAction SilentlyContinue) `").StartsWith(`"`$PID `")) { break } }"
-    Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)))
+    $quoted = @((Join-Path $PSScriptRoot "holder.ps1"), $script:LockDir, (Join-Path $PSScriptRoot "..\vm.ps1")) | ForEach-Object { "`"$_`"" }
+    Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $quoted[0], "-LockDir", $quoted[1], "-Vm", $Vm, "-Entry", $quoted[2], "-Starter", $PID
 }
 
 function Invoke-Build($Session, [string]$BuildId) {
@@ -58,13 +60,12 @@ function Invoke-Restart($Session, [string]$Fixture, [string]$Topic, [switch]$Ins
 
 function Invoke-Start($Cli) {
     $vm = $Cli.VM
-    $busy = "$vm is in use (vm.ps1 status shows by whom)"
-    $lock = Get-VmLock $vm
-    if ($lock -and $lock.Alive) { Unusable $busy }
     $holder = Start-Holder $vm
-    if (-not (Lock-Vm $vm $holder.Id)) { Stop-Process -Id $holder.Id -Force; Unusable $busy }
+    try { Request-Turn $Cli "a session (starting)" $holder.Id }
+    catch { Stop-Process -Id $holder.Id -Force -ErrorAction SilentlyContinue; throw }
     Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
     $s = $null; $ok = $false
+    $use = Enter-SessionUse $vm
     $total = [Diagnostics.Stopwatch]::StartNew()
     try {
         Say "vm: $vm"
@@ -84,12 +85,17 @@ function Invoke-Start($Cli) {
         $t.Restart()
         $run = Invoke-Restart $s $fixture $topic -Install
         Say ("install and Flare start: {0:N1}s (Flare ready in {1}s)" -f $t.Elapsed.TotalSeconds, $run.flareStartSeconds)
-        Save-State $vm ([pscustomobject]@{ holder = $holder.Id; repo = $script:Repo; build = $buildId; manifest = $manifest; started = (Get-Date -Format s) })
+        Save-State $vm ([pscustomobject]@{ holder = $holder.Id; name = (Get-CallerName $Cli); repo = $script:Repo; build = $buildId; manifest = $manifest; started = (Get-Date -Format s) })
+        # The lease runs from here, so a slow start doesn't eat into it.
+        $minutes = if ($Cli["Minutes"]) { [int]$Cli["Minutes"] } else { $script:LeaseMinutesDefault }
+        $idle = if ($Cli["IdleMinutes"]) { [int]$Cli["IdleMinutes"] } else { $script:IdleMinutesDefault }
+        Set-Holder $vm ([ordered]@{ owner = $holder.Id; name = (Get-CallerName $Cli); what = "a session"; since = (Get-Date -Format s)
+                expires = (Get-Date).AddMinutes($minutes).ToString("s"); lastUsed = (Get-Date -Format s); idleMinutes = $idle })
         $ok = $true
         Say "plugin: $($run.version)"
         Say "project: $($run.project)"
         Add-Timing "start" ([ordered]@{ total = (Get-Seconds $total); flareStartSeconds = $run.flareStartSeconds })
-        Say ("session up on {0} in {1:N1}s. Stop it with: vm.ps1 stop" -f $vm, $total.Elapsed.TotalSeconds)
+        Say ("session up on {0} in {1:N1}s. Stop it with: vm.ps1 stop. It ends by itself after {2} minutes, or {3} without a command." -f $vm, $total.Elapsed.TotalSeconds, $minutes, $idle)
         0
     }
     finally {
@@ -98,6 +104,7 @@ function Invoke-Start($Cli) {
             if ($s) { try { Clear-Guest $s } catch { Note "cleanup: $($_.Exception.Message)" } }
             Unlock-Vm $vm $holder.Id
         }
+        $use.Dispose()
         if ($s) { Remove-PSSession $s }
     }
 }
@@ -106,12 +113,9 @@ function Invoke-Run($Cli) {
     $vm = $Cli.VM
     $code = if ($Cli.File) { [IO.File]::ReadAllText($Cli.File) } else { $Cli.Command }
     $state = Get-State $vm
-    $temporary = $false
-    if (Test-SessionLive $vm $state) { Assert-Mine $vm $state }
-    else {
-        if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use by another run (vm.ps1 status)" }
-        $temporary = $true
-    }
+    $temporary = -not ((Test-SessionLive $vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli))
+    $use = $null
+    if ($temporary) { Request-Turn $Cli "run" } else { $use = Enter-SessionUse $vm }
     $s = $null
     try {
         $s = Connect-Guest $vm
@@ -125,15 +129,19 @@ function Invoke-Run($Cli) {
             if ($temporary) { Remove-EmptyRoot $s }
             Remove-PSSession $s
         }
-        if ($temporary) { Unlock-Vm $vm $PID }
+        if ($temporary) { Unlock-Vm $vm $PID } else { Exit-SessionUse $vm $use "run" }
     }
 }
 
-# The desktop from inside the guest when it can be had, else the host's thumbnail. Read only, so no lock needed.
+# The desktop from inside the guest when it can be had, else the host's thumbnail. In your own session, or in your turn.
 function Invoke-Shot($Cli) {
     $vm = $Cli.VM
     $path = if ($Cli.Out) { $Cli.Out } else { New-ShotPath $vm }
     New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    $state = Get-State $vm
+    $temporary = -not ((Test-SessionLive $vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli))
+    $use = $null
+    if ($temporary) { Request-Turn $Cli "shot" } else { $use = Enter-SessionUse $vm }
     $s = $null
     $why = $null
     try {
@@ -143,11 +151,14 @@ function Invoke-Shot($Cli) {
         else {
             $r = Invoke-GuestJob $s (Get-GuestCall "shot" @{ window = [bool]$Cli.Window }) 30 -Keep @{ "shot.png" = $path }
             if ($r.Code -ne 0) { $why = ($r.Err -replace '\s+', ' ').Trim() }
-            if (-not (Test-SessionLive $vm (Get-State $vm)) -and -not (Get-VmLock $vm)) { Remove-EmptyRoot $s }
+            if ($temporary) { Remove-EmptyRoot $s }
         }
     }
     catch { $why = $_.Exception.Message }
-    finally { if ($s) { Remove-PSSession $s } }
+    finally {
+        if ($s) { Remove-PSSession $s }
+        if ($temporary) { Unlock-Vm $vm $PID } else { Exit-SessionUse $vm $use "shot" }
+    }
     if ($why) {
         Note "host thumbnail$(if ($Cli.Window) { ' (the whole screen)' }): $why"
         Save-Thumbnail $vm $path
@@ -157,27 +168,34 @@ function Invoke-Shot($Cli) {
 }
 
 function Invoke-Ui($Cli) {
-    $null = Get-MySession $Cli.VM
-    $s = Connect-Guest $Cli.VM
+    $null = Get-MySession $Cli
+    $use = Enter-SessionUse $Cli.VM
+    $s = $null
     try {
+        $s = Connect-Guest $Cli.VM
         $p = @{ action = $Cli.Action; name = $Cli.Name; type = $Cli.Type; id = $Cli.Id; text = $Cli.Text; keys = $Cli.Keys; at = $Cli.At; inWindow = $Cli.InWindow; depth = $Cli.Depth; index = $Cli.Index; mouse = $Cli.Mouse }
         $r = Invoke-GuestJob $s (Get-GuestCall "ui" $p) $Cli.TimeoutSec
         [Console]::Out.Write($r.Out)
         [Console]::Error.Write($r.Err)
         if ($null -eq $r.Code) { 1 } else { $r.Code }
     }
-    finally { Remove-PSSession $s }
+    finally {
+        if ($s) { Remove-PSSession $s }
+        Exit-SessionUse $Cli.VM $use "ui"
+    }
 }
 
 # One window of the live session through its states, a screenshot of each (guest\look.ps1).
 function Invoke-Look($Cli) {
-    $null = Get-MySession $Cli.VM
+    $null = Get-MySession $Cli
     $spec = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $Cli.File).ProviderPath)
     $out = if ($Cli.Out) { $Cli.Out } else { Join-Path $script:OutRoot ("look-{0}-{1}" -f [IO.Path]::GetFileNameWithoutExtension($Cli.File), (Get-Date -Format "yyyyMMdd-HHmmss")) }
     New-Item -ItemType Directory -Force $out | Out-Null
     $total = [Diagnostics.Stopwatch]::StartNew()
-    $s = Connect-Guest $Cli.VM
+    $use = Enter-SessionUse $Cli.VM
+    $s = $null
     try {
+        $s = Connect-Guest $Cli.VM
         $r = Invoke-GuestJob $s (Get-GuestCall "look" @{ spec = $spec }) 900
         [Console]::Out.Write($r.Out)
         [Console]::Error.Write($r.Err)
@@ -188,14 +206,19 @@ function Invoke-Look($Cli) {
         Say ("screenshots in {0} after {1:N0}s" -f $out, $total.Elapsed.TotalSeconds)
         if ($null -eq $r.Code) { 1 } else { $r.Code }
     }
-    finally { Remove-PSSession $s }
+    finally {
+        if ($s) { Remove-PSSession $s }
+        Exit-SessionUse $Cli.VM $use "look"
+    }
 }
 
 function Invoke-Install($Cli) {
     $vm = $Cli.VM
-    $state = Get-MySession $vm
-    $s = Connect-Guest $vm
+    $state = Get-MySession $Cli
+    $use = Enter-SessionUse $vm
+    $s = $null
     try {
+        $s = Connect-Guest $vm
         $total = [Diagnostics.Stopwatch]::StartNew()
         $t = [Diagnostics.Stopwatch]::StartNew()
         $manifest = Get-TreeManifest
@@ -221,14 +244,19 @@ function Invoke-Install($Cli) {
         Say ("installed in {0:N1}s" -f $total.Elapsed.TotalSeconds)
         0
     }
-    finally { Remove-PSSession $s }
+    finally {
+        if ($s) { Remove-PSSession $s }
+        Exit-SessionUse $vm $use "install"
+    }
 }
 
 function Invoke-Open($Cli) {
     $vm = $Cli.VM
-    $null = Get-MySession $vm
-    $s = Connect-Guest $vm
+    $null = Get-MySession $Cli
+    $use = Enter-SessionUse $vm
+    $s = $null
     try {
+        $s = Connect-Guest $vm
         if ($Cli.Project) {
             Send-Project $s $Cli.Project
             $run = Invoke-Restart $s "$script:Guest\fixture" ""
@@ -237,19 +265,23 @@ function Invoke-Open($Cli) {
         else { Say (Invoke-GuestStep $s "open" (Get-GuestCall "open" @{ topic = $Cli.Topic }) 90) }
         0
     }
-    finally { Remove-PSSession $s }
+    finally {
+        if ($s) { Remove-PSSession $s }
+        Exit-SessionUse $vm $use "open"
+    }
 }
 
 function Invoke-Stop($Cli) {
     $vm = $Cli.VM
     $state = Get-State $vm
     $lock = Get-VmLock $vm
-    if (Test-SessionLive $vm $state) { Assert-Mine $vm $state }
-    elseif ($lock -and $lock.Alive) { Unusable "$vm is held by another run (PID $($lock.Owner)), not by a session: left alone" }
+    if (Test-SessionLive $vm $state) { Assert-Mine $vm $state $Cli }
+    elseif ($lock -and $lock.Alive) { Unusable "$vm is held by $(Format-Holder (Get-Holder $vm)) (PID $($lock.Owner)), not by a session: left alone" }
     # A stale or missing session: take the VM so nothing else starts on it while it is cleaned.
     if (-not (Test-SessionLive $vm $state) -and -not (Lock-Vm $vm $PID)) { Unusable "$vm was just taken by another run" }
     $owner = (Get-VmLock $vm).Owner
     $code = 0
+    $use = Enter-SessionUse $vm   # a verb of the session still running finishes first
     try {
         $s = Connect-Guest $vm
         try { Clear-Guest $s } finally { Remove-PSSession $s }
@@ -259,18 +291,17 @@ function Invoke-Stop($Cli) {
     finally {
         Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
         Unlock-Vm $vm $owner
+        $use.Dispose()
     }
     $code
 }
 
-# Takes the VM for a checkpoint or reset: ends this checkout's session first, never another run's.
-function Lock-ForMaintenance([string]$Vm) {
+# Takes the VM for a checkpoint or reset: ends your own session first, then waits its turn like any run.
+function Lock-ForMaintenance($Cli) {
+    $Vm = $Cli.VM
     $state = Get-State $Vm
-    if (Test-SessionLive $Vm $state) {
-        Assert-Mine $Vm $state
-        Unlock-Vm $Vm $state.holder
-    }
-    if (-not (Lock-Vm $Vm $PID)) { Unusable "$Vm is in use by another run" }
+    if ((Test-SessionLive $Vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli)) { Unlock-Vm $Vm $state.holder }
+    Request-Turn $Cli "$($Cli.Verb)"
     Remove-Item (Get-StatePath $Vm) -ErrorAction SilentlyContinue
 }
 
@@ -290,7 +321,7 @@ function Invoke-Checkpoint($Cli) {
         Say "would end any session on $vm, remove this tool's files and Flare's plugin from the guest, and take the Standard checkpoint 'clean' (replacing an earlier 'clean')"
         return 0
     }
-    Lock-ForMaintenance $vm
+    Lock-ForMaintenance $Cli
     try {
         Repair-Checkpoints $vm
         $s = Connect-Guest $vm
@@ -317,7 +348,7 @@ function Invoke-Reset($Cli) {
         Say "would end any session on $vm, restore checkpoint 'clean' and wait for the desktop. $(if ($snapshot.Count) { "'clean' is from $($snapshot[0].CreationTime)" } else { "There is no 'clean' checkpoint yet." })"
         return 0
     }
-    Lock-ForMaintenance $vm
+    Lock-ForMaintenance $Cli
     try {
         Repair-Checkpoints $vm
         $snapshot = @(Select-CleanCheckpoint $vm (Get-VMSnapshot -VMName $vm))
