@@ -7,7 +7,7 @@ sidebar:
 
 Topic Metadata needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
-::next-release[Topic Metadata asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
+::next-release[Topic Metadata can write the description into your topic.]{version="0.3.24"}
 
 Select **House Style > Topic Metadata** to draft these for the open topic.
 
@@ -15,6 +15,18 @@ Select **House Style > Topic Metadata** to draft these for the open topic.
 - search synonyms,
 - micro content, which pairs questions with short answers, and glossary terms.
 
-Each draft has a **Copy** button. House Style writes nothing into the topic. You paste what you keep.
+## Add the description to the topic
+
+You see the current description and the draft, with a character count. Variables count as their values, and they stay variables in the text, such as `[%=General.ProductName%]`. House Style reads the text of included snippets too.
+
+1. Edit the draft.
+2. Select **Add to Topic**. When the topic already has a description, the button is **Change**, and the new one replaces the old one.
+3. Save the topic. The description then shows in the topic's **Properties**, on the **Meta Tags** tab.
+
+House Style doesn't save the topic for you. The change isn't a tracked change, so it isn't listed on Flare's **Review** tab. To return to the old description, select **Put Back** before you close the window, or press Ctrl+Z in the editor.
+
+## Copy the other drafts
+
+The other drafts have a **Copy** button. House Style doesn't write them into the topic. You paste what you keep.
 
 For images without alt text, use **Add Alt Text…** in the issues pane. Alt text also goes in only from the XML Editor. The AI looks at the image and the text around it, and drafts one sentence of 125 characters or fewer. You edit it before it's applied.

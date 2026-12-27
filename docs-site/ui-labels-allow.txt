@@ -10,3 +10,4 @@ keep the word account | an example of what a writer types
 3 writers | example of a count, built from parts
 Can't reach Anthropic | the message is built from parts in Llm/LlmErrors.cs
 Can't reach the gateway | the message is built from parts in Llm/LlmErrors.cs
+Meta Tags | Flare's Properties dialog tab

@@ -146,6 +146,7 @@ namespace FlareAI.Bench
         public bool SelectText(XmlText run, int start, int length) { return true; }
         public bool SelectNode(XmlNode node) { return true; }
         public bool InsertVariable(string name) { return false; }
+        public void SetDescription(string op, string content) { }
         public void Edit(string op, Action body) { body(); }
         public bool ReplaceSpan(XmlText run, int start, int length, string replacement)
         {

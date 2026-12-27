@@ -116,6 +116,7 @@ namespace FlareAI.Core.Editing
         public void ReplaceBlocks(string operationName, IList<XmlNode> oldNodes, IList<XmlNode> newNodes) { throw NoTopic(); }
         public void InsertBlocks(string operationName, XmlNode parent, int index, IList<XmlNode> newNodes) { throw NoTopic(); }
         public void Edit(string operationName, Action body) { throw NoTopic(); }
+        public void SetDescription(string operationName, string content) { throw NoTopic(); }
 
         private static InvalidOperationException NoTopic() { return new InvalidOperationException("No topic is open."); }
     }

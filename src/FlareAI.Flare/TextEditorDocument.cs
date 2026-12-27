@@ -25,6 +25,7 @@ namespace FlareAI.Flare
         public bool SelectNode(XmlNode node) { return false; }
         public bool InsertVariable(string name) { return false; }
         public void Edit(string operationName, Action body) { throw Refused(); }
+        public void SetDescription(string operationName, string content) { throw Refused(); }
         public bool ReplaceSpan(XmlText run, int start, int length, string replacement) { return false; }
         public string VariableValue(string qualifiedName) { return null; }
 

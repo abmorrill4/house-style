@@ -648,6 +648,7 @@ namespace FlareAI.Flare.Tests
             public void ReplaceBlocks(string operationName, IList<System.Xml.XmlNode> oldNodes, IList<System.Xml.XmlNode> newNodes) { _inner.ReplaceBlocks(operationName, oldNodes, newNodes); }
             public void InsertBlocks(string operationName, System.Xml.XmlNode parent, int index, IList<System.Xml.XmlNode> newNodes) { _inner.InsertBlocks(operationName, parent, index, newNodes); }
             public bool InsertVariable(string name) { return false; }
+            public void SetDescription(string operationName, string content) { _inner.SetDescription(operationName, content); }
 
             public bool SelectText(System.Xml.XmlText run, int start, int length)
             {

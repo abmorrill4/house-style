@@ -96,6 +96,12 @@ namespace FlareAI.Core.Editing
         /// </summary>
         bool ReplaceSpan(XmlText run, int start, int length, string replacement);
 
+        /// <summary>
+        /// Sets the topic's description in its head as one undoable operation, never tracked. Null takes the description out.
+        /// Core calls it through <see cref="TopicDescription"/>, which checks the text first.
+        /// </summary>
+        void SetDescription(string operationName, string content);
+
         /// <summary>Current value of a project variable ("Set.Name"), or null if unknown.</summary>
         string VariableValue(string qualifiedName);
     }

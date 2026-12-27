@@ -268,6 +268,27 @@ namespace FlareAI.TestKit.Editor
             finally { if (!joined) End(); }
         }
 
+        /// <summary>The untracked head write: no change markup, one undo step.</summary>
+        public void SetDescription(string operationName, string content)
+        {
+            var head = TopicDescription.Head(Document);
+            if (head == null) throw new InvalidOperationException("The topic has no head element.");
+            var old = TopicDescription.Find(Document);
+            if (old == null && content == null) return;
+            var joined = _current != null;
+            if (!joined) Begin(operationName);
+            try
+            {
+                Internal(() =>
+                {
+                    if (content == null) head.RemoveChild(old);
+                    else if (old != null) old.SetAttribute("content", content);
+                    else head.AppendChild(TopicDescription.Build(Document, null, content));
+                });
+            }
+            finally { if (!joined) End(); }
+        }
+
         // ---- editor controls (IConformanceDocument) -------------------------------------------
 
         /// <summary>Go on to the wanted match inside the run, as FlareDocumentAdapter does. False = raw Select(string).</summary>
