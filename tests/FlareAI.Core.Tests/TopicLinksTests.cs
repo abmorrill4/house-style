@@ -308,6 +308,36 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void CssEscapesAndSpacedBookmarksAreReported_AndImageSetIsRewritten()
+        {
+            Write("Content/b c.png", "png");
+            Topic("Content/t.htm", "<p>T.</p>");
+            Write("Content/s.css", "a { x: url(b\\ c.png) }\r\nb { x: url(\"b\\20 c.png\") }\r\nc { x: image-set(\"b c.png\" 1x, url('b c.png') type(\"image/png\") 2x) }\r\n");
+            var sources = Sources();
+            var css = TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/b c.png"), Full("Content/z.png")) });
+            Assert.Equal(2, css.NotHandled.Count);
+            Assert.Equal(2, css.Changed.Count);
+            Assert.Contains("image-set(\"z.png\" 1x, url('z.png') type(\"image/png\") 2x)", Encoding.UTF8.GetString(sources.Edited.Single().ToBytes()));
+
+            Topic("Content/x.htm", "<h2 id=\"x\">X</h2><p><a href=\" #x\">spaced</a></p>");
+            var found = TopicLinks.Repoint(Sources(), new[] { new LinkMove(Full("Content/x.htm"), "x", Full("Content/t.htm"), "x") });
+            Assert.Equal(" #x".Trim(), Assert.Single(found.NotHandled).Value);
+        }
+
+        [Fact]
+        public void ManyEditsInOneFileStayQuick()
+        {
+            var bytes = Encoding.UTF8.GetBytes("<r>" + string.Concat(Enumerable.Repeat("<a h=\"x\"/>", 100000)) + "</r>");
+            var source = XmlSource.Parse(bytes, Full("Content/big.htm"));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var e in source.Elements.Skip(1)) source.Replace(e.Attributes[0].ValueStart, 1, "y");
+            var result = source.ToBytes();
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
+            Assert.Equal(bytes.Length, result.Length);
+            Assert.Throws<InvalidOperationException>(() => source.Replace(source.Elements[500].Attributes[0].ValueStart, 1, "z"));
+        }
+
+        [Fact]
         public void SplittingATopic_KeepsBookmarkLinksWorkingBothWays()
         {
             var old = Topic("Content/guide.htm",

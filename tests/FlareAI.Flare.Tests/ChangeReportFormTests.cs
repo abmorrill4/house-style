@@ -59,8 +59,9 @@ namespace FlareAI.Flare.Tests
                     {
                         form.Show();
                         var buttons = All(form).OfType<Button>().ToDictionary(b => b.Text);
-                        buttons["Keep Files"].PerformClick();
+                        buttons["Undo"].PerformClick();
                         Assert.False(buttons["Undo"].Enabled);
+                        Assert.False(buttons["Keep Files"].Enabled);
                         form.Close();
                     }
                     Assert.Null(ProjectChange.Last(project));
@@ -71,6 +72,15 @@ namespace FlareAI.Flare.Tests
             thread.Start();
             thread.Join();
             Assert.Null(failure);
+        }
+
+        [Fact]
+        public void AMessageAboutFilesListsThem()
+        {
+            var project = new ProjectFolder(Path.Combine(_dir, "Demo"));
+            var file = Path.Combine(project.Root, @"Content\one.htm");
+            Assert.Equal(ProjectChange.Busy + "\n\nContent\\one.htm",
+                ChangeReportForm.Message(new ProjectChangeException(ProjectChange.Busy, new[] { file }), project));
         }
 
         [Fact]

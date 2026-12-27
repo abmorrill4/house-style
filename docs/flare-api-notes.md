@@ -387,6 +387,8 @@ Assumed, and to be verified in real Flare:
   global glossary links and variables inside paths are not known. The shipped glossaries have no `Link` on a
   `Definition`, the shipped relationship table is empty, and neither `MadCapSchema.xsd` nor the local help shows either
   format, so links in them are only reported.
+- A changed file is put in place with one rename (`MoveFileEx`), so it gets a new creation time and the permissions of
+  its folder. Flare is expected not to mind.
 - Flare notices files that were changed, created or deleted while they are open (see "Files written from outside an open
   editor" above for what is known).
 
