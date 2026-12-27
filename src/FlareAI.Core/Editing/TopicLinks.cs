@@ -591,7 +591,6 @@ namespace FlareAI.Core.Editing
         // ---- links that leave the project ---------------------------------------------------------
 
         private static readonly Regex Scheme = new Regex(@"^[A-Za-z][A-Za-z0-9+.\-]+:", RegexOptions.CultureInvariant);
-        private static readonly Regex CssEscape = new Regex(@"\\(?:(?<h>[0-9A-Fa-f]{1,6})[ \t\r\n]?|(?<c>.))", RegexOptions.CultureInvariant);
 
         // The places a file is loaded or linked from: link attributes, url() and @import. Not strings in a script.
         private static bool IsReference(Slot slot)
@@ -611,16 +610,6 @@ namespace FlareAI.Core.Editing
                     At = slot.Text.Position(slot.Start)
                 });
             }
-        }
-
-        private static string Unescape(string css)
-        {
-            return CssEscape.Replace(css, m =>
-            {
-                if (!m.Groups["h"].Success) return m.Groups["c"].Value;
-                var code = Convert.ToInt32(m.Groups["h"].Value, 16);
-                return code > 0x10FFFF || code >= 0xD800 && code <= 0xDFFF ? "" : char.ConvertFromUtf32(code);
-            });
         }
 
         // A web or mail address leads nowhere on this computer and isn't counted. A file: address always is.
