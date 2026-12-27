@@ -32,6 +32,7 @@
   <ItemGroup>
     <!-- The command table has no Flare dependencies, so the tests can check it directly. -->
     <Compile Include="..\..\src\FlareAI.Flare\Commands.cs" Link="Commands.cs" />
+    <Compile Include="..\..\src\FlareAI.Flare\MenuCommands.cs" Link="MenuCommands.cs" />
     <!-- The update unzipper (net48 only, so it lives in the plugin); no Flare dependencies. -->
     <Compile Include="..\..\src\FlareAI.Flare\ZipExtractor.cs" Link="ZipExtractor.cs" />
     <!-- The report zip (the fallback when the feedback service can't be reached); no Flare dependencies. -->

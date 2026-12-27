@@ -22,11 +22,17 @@ namespace FlareAI.Flare
     {
         public const string GroupLint = "Lint", GroupAi = "AI", GroupGuide = "Style Guide", GroupOptions = "Options";
 
-        public static readonly CommandInfo LintTopic = new CommandInfo
-        {
-            Id = "check", Label = "Lint Topic", KeyTip = "L", Icon = "check", Group = GroupLint,
-            Tooltip = "Lint this topic against your style guide."
-        };
+        // Commands that are also items of a menu live in MenuCommands.cs. Keep these first: the lists below use them.
+        public static readonly CommandInfo LintTopic = MenuCommands.LintTopic;
+        public static readonly CommandInfo LintRulesOnly = MenuCommands.LintRulesOnly;
+        public static readonly CommandInfo LintRulesAndAi = MenuCommands.LintRulesAndAi;
+        public static readonly CommandInfo ReviewAgain = MenuCommands.ReviewAgain;
+        public static readonly CommandInfo Rewrite = MenuCommands.Rewrite;
+        public static readonly CommandInfo Simplify = MenuCommands.Simplify;
+        public static readonly CommandInfo Shorten = MenuCommands.Shorten;
+        public static readonly CommandInfo Ask = MenuCommands.Ask;
+        public static readonly CommandInfo AddRuleFromSelection = MenuCommands.AddRuleFromSelection;
+
         public static readonly CommandInfo LintProject = new CommandInfo
         {
             Id = "project", Label = "Lint Project", KeyTip = "P", Icon = "project", Group = GroupLint,
@@ -37,48 +43,12 @@ namespace FlareAI.Flare
             Id = "folders", Label = "Lint Folders…", KeyTip = "F", Icon = "project", Group = GroupLint,
             Tooltip = "Lint the topics and snippets in the folders you pick."
         };
-        public static readonly CommandInfo LintRulesOnly = new CommandInfo
-        {
-            Id = "rulesonly", Label = "Rules Only", KeyTip = "N", Icon = "check", Group = GroupLint,
-            Tooltip = "Lint this topic against your style guide rules only. No AI is used."
-        };
-        public static readonly CommandInfo LintRulesAndAi = new CommandInfo
-        {
-            Id = "rulesai", Label = "Rules and AI Review", KeyTip = "V", Icon = "check", Group = GroupLint,
-            Tooltip = "Lint this topic against your style guide rules and the AI review."
-        };
-        public static readonly CommandInfo ReviewAgain = new CommandInfo
-        {
-            Id = "reviewagain", Label = "Review Again with AI", KeyTip = "K", Icon = "check", Group = GroupLint,
-            Tooltip = "Lint this topic and have the AI review every section again, even ones you haven't changed."
-        };
         /// <summary>Added to Lint Topic's tooltip, after a space, while Rules Only is the remembered choice.</summary>
         public const string RulesOnlyNote = "Rules Only is on. Select the arrow to add the AI review.";
         public static readonly CommandInfo ShowIssues = new CommandInfo
         {
             Id = "issues", Label = "Reopen Issues", KeyTip = "E", Icon = "check", Group = GroupLint,
             Tooltip = "Reopen the issues from your last lint."
-        };
-        public static readonly CommandInfo Rewrite = new CommandInfo
-        {
-            Id = "rewrite", Label = "Rewrite", KeyTip = "R", Icon = "rewrite", Group = GroupAi,
-            Tooltip = "Rewrite the selected text with AI."
-        };
-        // Not in All, the ribbon or the Tool Strip menu: they are items of Rewrite's menu (<see cref="RewriteMenu"/>).
-        public static readonly CommandInfo Simplify = new CommandInfo
-        {
-            Id = "simplify", Label = "Simplify", Icon = "rewrite", Group = GroupAi,
-            Tooltip = "Rewrite the selected text in plainer words."
-        };
-        public static readonly CommandInfo Shorten = new CommandInfo
-        {
-            Id = "shorten", Label = "Shorten", Icon = "rewrite", Group = GroupAi,
-            Tooltip = "Rewrite the selected text with fewer words."
-        };
-        public static readonly CommandInfo Ask = new CommandInfo
-        {
-            Id = "ask", Label = "Ask AI", KeyTip = "A", Icon = "ask", Group = GroupAi,
-            Tooltip = "Ask the AI a question about the selected text, or tell it what to change."
         };
         /// <summary>The AI on/off toggle. Its label reads the saved state (AI On or AI Off). Ribbon only.</summary>
         public static readonly CommandInfo AiToggle = new CommandInfo
@@ -95,12 +65,6 @@ namespace FlareAI.Flare
         {
             Id = "addrule", Label = "Add Rule", KeyTip = "C", Icon = "rules", Group = GroupLint,
             Tooltip = "Add a rule to your style guide."
-        };
-        // Not in All, the ribbon or the Tool Strip menu: it is a right-click item only.
-        public static readonly CommandInfo AddRuleFromSelection = new CommandInfo
-        {
-            Id = "addselection", Label = "Add Rule from Selection", Icon = "rules", Group = GroupGuide,
-            Tooltip = "Add a style guide rule that starts from the selected text."
         };
         public static readonly CommandInfo TopicMetadata = new CommandInfo
         {
@@ -209,13 +173,13 @@ namespace FlareAI.Flare
         public static readonly IList<CommandInfo> HelpMenu = new List<CommandInfo> { WhatsNew, Tour, ReportProblem };
 
         /// <summary>The items of Lint Topic's menu: the checks Lint Topic runs, and a new AI review.</summary>
-        public static readonly IList<CommandInfo> LintMenu = new List<CommandInfo> { LintRulesOnly, LintRulesAndAi, ReviewAgain };
+        public static readonly IList<CommandInfo> LintMenu = MenuCommands.LintMenu;
 
         /// <summary>The item of Lint Project's menu: lint part of the project.</summary>
         public static readonly IList<CommandInfo> ProjectMenu = new List<CommandInfo> { LintFolders };
 
         /// <summary>The items of Rewrite's menu and of the right-click Rewrite item: the one-click rewrites.</summary>
-        public static readonly IList<CommandInfo> RewriteMenu = new List<CommandInfo> { Simplify, Shorten };
+        public static readonly IList<CommandInfo> RewriteMenu = MenuCommands.RewriteMenu;
 
         /// <summary>The ribbon's split buttons and their menu items. The button runs its own command.</summary>
         public static readonly IDictionary<CommandInfo, IList<CommandInfo>> SplitMenus = new Dictionary<CommandInfo, IList<CommandInfo>>
@@ -245,7 +209,7 @@ namespace FlareAI.Flare
         }
 
         /// <summary>The commands that need an open topic and a selection or paragraph, offered on right-click.</summary>
-        public static readonly IList<CommandInfo> Context = new List<CommandInfo> { LintTopic, Rewrite, Ask };
+        public static readonly IList<CommandInfo> Context = MenuCommands.Context;
 
         /// <summary>The Tool Strip menu, in order; null is a separator. The parameters are those of <see cref="Ribbon"/>.</summary>
         public static IList<CommandInfo> Menu(bool canChangeGuide, bool teamGuide = false)

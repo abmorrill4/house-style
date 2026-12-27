@@ -16,7 +16,7 @@
         { "do": "click", "on": { "ribbonArrow": "Lint Topic" } }
       ],
       "crop": { "region": [9, 126, 167, 68] },
-      "depends": ["src/FlareAI.Flare/Commands.cs"]
+      "depends": ["src/FlareAI.Flare/MenuCommands.cs"]
     },
     {
       "name": "setup-ai", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/setup-ai.png",
@@ -143,7 +143,7 @@
         { "do": "pause", "seconds": 1 }
       ],
       "crop": { "region": [889, 368, 433, 87] },
-      "depends": ["src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/Commands.cs"]
+      "depends": ["src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/MenuCommands.cs"]
     },
     {
       "name": "ask-ai", "setup": "writer-ready", "asset": "docs-site/src/assets/screenshots/ask-ai.png",

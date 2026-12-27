@@ -91,6 +91,7 @@ namespace FlareAI.Core.Tests
             var root = RepoRoot();
             var files = Directory.GetFiles(Path.Combine(root, "src/FlareAI.Flare/UI"), "*.cs", SearchOption.AllDirectories).ToList();
             files.Add(Path.Combine(root, "src/FlareAI.Flare/Commands.cs"));
+            files.Add(Path.Combine(root, "src/FlareAI.Flare/MenuCommands.cs"));
             var violations = new List<string>();
             foreach (var file in files)
             {
