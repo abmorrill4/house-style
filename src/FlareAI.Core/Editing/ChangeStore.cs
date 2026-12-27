@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace FlareAI.Core.Editing
@@ -97,7 +98,7 @@ namespace FlareAI.Core.Editing
             {
                 var name = Path.GetFileName(folder).Split('-');
                 long number;
-                if (name.Length != 2 || !long.TryParse(name[0], NumberStyles.None, CultureInfo.InvariantCulture, out number)) continue;
+                if (name.Length != 2 || !Regex.IsMatch(name[1], "^[0-9a-f]{32}$") || !long.TryParse(name[0], NumberStyles.None, CultureInfo.InvariantCulture, out number)) continue;
                 var record = new ChangeRecord { Folder = folder, Number = number, Id = name[1], State = ChangeState.Preparing };
                 foreach (ChangeState state in Enum.GetValues(typeof(ChangeState)))
                     if (System.IO.File.Exists(record.File(state))) record.State = state;
@@ -120,10 +121,13 @@ namespace FlareAI.Core.Editing
             return record;
         }
 
-        /// <summary>The newest change that counts: records that never happened and ones set aside don't.</summary>
+        /// <summary>
+        /// The newest change that happened. One the writer kept, or set aside as unreadable, counts: nothing older can be
+        /// undone over it.
+        /// </summary>
         public static ChangeRecord Latest(IEnumerable<ChangeRecord> records)
         {
-            return records.LastOrDefault(r => r.State != ChangeState.Preparing && r.State != ChangeState.Dropped && r.State != ChangeState.Kept);
+            return records.LastOrDefault(r => r.State != ChangeState.Preparing && r.State != ChangeState.Dropped);
         }
 
         /// <summary>

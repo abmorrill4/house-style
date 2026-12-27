@@ -20,10 +20,13 @@ namespace FlareAI.Flare.UI
         private readonly Action<string> _openFile;
         private readonly Action _undoChange;
         private readonly string _title;
+        private readonly ProjectFolder _project;
+        private readonly Button _keep;
 
         public ChangeReportForm(ProjectChange change, ProjectFolder project, string summary, Action<string> openFile, Action undoChange)
         {
             _title = change.Title;
+            _project = project;
             _openFile = openFile;
             _undoChange = undoChange;
             Text = Notify.Caption(change.Title);
@@ -59,7 +62,7 @@ namespace FlareAI.Flare.UI
             if (change.Interrupted)
             {
                 // The way on when Undo refuses because a file was edited since.
-                var keep = new Button { Text = "Keep Files", AutoSize = true };
+                var keep = _keep = new Button { Text = "Keep Files", AutoSize = true };
                 keep.Click += (s, e) => Safe.Run("Keep the files of a change", () =>
                 {
                     try
@@ -68,7 +71,7 @@ namespace FlareAI.Flare.UI
                         keep.Enabled = _undo.Enabled = false;
                         _head.Text = "The files stay as they are now.";
                     }
-                    catch (ProjectChangeException ex) { Notify.Warn(this, ex.Message, _title); }
+                    catch (ProjectChangeException ex) { Warn(ex); }
                 });
                 bar.Controls.Add(keep);
             }
@@ -99,20 +102,25 @@ namespace FlareAI.Flare.UI
             if (CanOpen()) Safe.Run("Open a changed file", () => _openFile(Selected().Path));
         }
 
+        // The messages say "these files", so they follow.
+        internal static string Message(ProjectChangeException ex, ProjectFolder project)
+        {
+            return ex.Files.Count == 0 ? ex.Message : ex.Message + "\n\n" + string.Join("\n", ex.Files.Select(project.Relative).ToArray());
+        }
+
+        private void Warn(ProjectChangeException ex) { Notify.Warn(this, Message(ex, _project), _title); }
+
         private void Undo()
         {
             try
             {
                 _undoChange();
                 _undo.Enabled = false;
+                if (_keep != null) _keep.Enabled = false;
                 _head.Text = "Undone. The files are as they were.";
                 _open.Enabled = CanOpen();
             }
-            catch (ProjectChangeException ex)
-            {
-                // The message says "these files", so they follow it.
-                Notify.Warn(this, ex.Message + "\n\n" + string.Join("\n", ex.Files.Select(Path.GetFileName).ToArray()), _title);
-            }
+            catch (ProjectChangeException ex) { Warn(ex); }
             catch (Exception ex)
             {
                 Diagnostics.Log("change report: undo", ex);
