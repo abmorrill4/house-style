@@ -113,7 +113,7 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 ### Split buttons (#253)
 - `IRibbonGroup.AddRibbonSplitMenuButton` and `IRibbonMenu.AddMenuItem` are called by reflection (not in the `ref/` stubs). Menu items take no key tip or tooltip.
 - Lint Topic and Help use them (`Commands.SplitMenus`). If Flare has no split button, Lint Topic stays a plain button and its two items become plain buttons.
-- `AddRibbonSplitMenuButton` returns Flare's wrapper `B3.PluginEngineKit.PluginRibbonMenu`, not a WPF control. It has no public members, and one private field, `mMenuButton`, a `Microsoft.Windows.Controls.Ribbon.RibbonMenuButton`. Lint Topic's tooltip is set through `FrameworkElement.ToolTip` on that field's value, found by type.
+- `AddRibbonSplitMenuButton` returns Flare's wrapper `B3.PluginEngineKit.PluginRibbonMenu`, not a WPF control. Its public methods are those of `IRibbonMenu` (see "Ribbon menu items can be replaced"). It has no public property or field for the WPF control, which is in one private field, `mMenuButton`, a `Microsoft.Windows.Controls.Ribbon.RibbonMenuButton`. Lint Topic's tooltip is set through `FrameworkElement.ToolTip` on that field's value, found by type.
 - In UI Automation the menu items are `MenuItem` controls with no Invoke pattern, so the e2e harness clicks them (`Invoke-RibbonMenu`). The split button's menu opens through the expand pattern or its drop-down child button.
 
 ## The open project (B3.AppKit, checked in real Flare 2026 on 2026-12-25)
@@ -294,8 +294,13 @@ project was open, then read from screenshots, `ContainedEditors` and the files (
   file in its own layout when it saves.
 - **Unsaved TOC changes can be read.** `MainRootEditor.ContainedEditors` lists a `B3.CatapultTocEditorKit.CatapultTocEditor`
   whose `Modified` is above 0. `MainRootEditor.Open` on a `.fltoc` opens the TOC Editor.
+- TOC tests: `Main.fltoc` of the DigitalBanking corpus project rewritten by a guest PowerShell script (`vm.ps1 run`), an
+  entry moved by hand for the unsaved case, `Modified` read with a throwaway hook verb, the rest read from screenshots.
+- Not tested: clicking Yes on the reload prompt, read-only files (topic or TOC), and files under source control.
 
 ## Topic descriptions (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+How it was tested: throwaway hook verbs that insert or replace the `meta` through the document adapter and return the head,
+Ctrl+Z, Ctrl+Y, Next Change, Accept All, Reject All and Properties driven with `vm.ps1 ui`, and the saved files read.
 - Flare's Properties > Meta Tags writes `<meta name="description" content="…" />` in `<head>` (tested with no meta tag set).
   A variable picked there is saved in the value as `[%=General.ProductName%]`.
 - Properties reads the file on disk, so it does not show a description that is not saved yet. After OK it writes the file,
@@ -306,28 +311,44 @@ project was open, then read from screenshots, `ContainedEditors` and the files (
   `AttributesChange` (old value) in `head/MadCap:changeData`, and Undo and Redo work. But Next Change says the topic contains
   no changes, Accept All and Reject All leave the head change as it was (body changes in the same topic are rejected), and
   Properties does not show the tracked tag. Adding a description there then writes a second `description` tag.
-- Not tested: a description that comes from a meta tag set.
+- Not tested: meta tag sets (a description that comes from one, or writing one with a set applied).
 
 ## Ribbon menu items can be replaced while Flare runs (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+How it was tested: a throwaway hook verb that calls the methods by reflection on Rewrite's menu, then the menu opened and
+its items clicked (`Invoke-RibbonMenu`, `vm.ps1 ui`), with screenshots and a log written by the new items.
 - The object `AddRibbonSplitMenuButton` returns (`B3.PluginEngineKit.PluginRibbonMenu`) has public `Clear()`,
-  `AddMenuItem(label, command, parameter, imagePath)` and `AddSeparator()`. Clear and refill worked twice on Rewrite's menu,
+  `AddMenuItem(label, command, parameter, imagePath)` and `AddSeparator()`, the three in `docs/api-dump.txt`'s `IRibbonMenu`. Clear and refill worked twice on Rewrite's menu,
   before and after the menu had been opened, and the new items ran their commands.
 - `_` in a label is taken as an access key and disappears (`Probe_Two` shows as `ProbeTwo`). `&` shows as written.
-  `AddSeparator` after a `Clear` was not tried.
+- Not tested: `AddSeparator` after a `Clear`, items with images, and the Lint Topic and Help menus.
 
 ## Template folders (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+How it was tested: a folder with one topic in `Content\` added in Tools > Manage Templates (`vm.ps1 ui`), then a throwaway
+hook verb that lists the folders, and the registry read with `vm.ps1 run`. The folder was removed afterwards.
 - `B3.CatapultProjectTemplateKit.TemplateFolderManager.Shared.AllTemplateFolders` (by reflection, from the plugin) lists
   `TemplateFolder` objects with `Name` and `Url`: "Factory Templates" (`Flare.app\Resources\English\Templates\`) and each
   folder added in Tools > Manage Templates. A folder added there while Flare ran was listed at once.
 - The added folders are stored in `HKCU\Software\MadCap Software\Shared\TemplateFolders`. The list has no entry of its own
   for the open project.
+- Not tested: reading the open project's own Templates folder, and a template folder on a network share.
 
 ## Condition tags in a build, and edits inside drop-downs and tables (verified Flare 22.0.9643, 2026-12-27, on the test VM)
-`madbuild` HTML5 builds of a topic written on disk, with one block per case.
-- A block with two tags (`Default.Print,Default.ScreenOnly`) is left out by `exclude` of either tag. It is **kept** when the
-  target includes one of its tags, even if it excludes the other: `include[Default.ScreenOnly] exclude[Default.Print]`.
-  Merging two paragraphs' tags onto one block therefore does not keep the stricter result.
+How it was tested: a topic written on disk with one block per case. For builds, `madbuild` HTML5 on copies of the
+DigitalBanking corpus project with the target's condition expression changed. For edits, the E2E hook's `replace` verb with
+Ctrl+Z and Ctrl+Y. Both ran from uncommitted `vm.ps1 run` scripts.
+- A block tagged `Default.Print,Default.ScreenOnly` came out like this.
+
+  | Target expression | The block with both tags |
+  |---|---|
+  | `exclude[Default.Print]` | dropped |
+  | `exclude[Default.ScreenOnly]` | dropped |
+  | `include[Default.ScreenOnly]` | kept |
+  | `include[Default.ScreenOnly] exclude[Default.Print]` | kept |
+
+  So an `exclude` of one tag drops the block only when the target does not also include its other tag. Merging two
+  paragraphs' tags onto one block therefore does not keep the stricter result.
 - Variables written on disk in a heading, a paragraph and a table cell open and build.
 - One tracked word change (`ReplaceSpan`) inside a `MadCap:dropDownBody` paragraph and inside a numbered step in a table
   cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
-
+- Not tested: other expressions (such as `include[Default.Print]` or excluding both tags), outputs other than HTML5, and an
+  AI rewrite or `ReplaceBlocks` inside a drop-down or table.
