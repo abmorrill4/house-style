@@ -80,6 +80,8 @@ namespace FlareAI.Core.Llm
     {
         public int StatusCode { get; private set; }
         public LlmFailure Failure { get; private set; }
+        /// <summary>The model the failed request asked for, when known.</summary>
+        public string Model { get; set; }
         public LlmException(string message, int statusCode = 0, Exception inner = null, LlmFailure failure = LlmFailure.Http) : base(message, inner)
         {
             StatusCode = statusCode;

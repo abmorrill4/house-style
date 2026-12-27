@@ -126,12 +126,61 @@ namespace FlareAI.Core.Llm
             return p;
         }
 
-        /// <summary>The list price of a model at a provider (null provider: Anthropic), or null when it isn't known.</summary>
+        /// <summary>
+        /// The provider a gateway model belongs to, and the model's name there: "openai/gpt-6-luna" says it, and a bare name
+        /// belongs to the provider whose catalog lists it. Null when providers.json doesn't know.
+        /// </summary>
+        public static ProviderDef GatewayOwner(string model, out string name)
+        {
+            var slash = model.IndexOf('/');
+            if (slash > 0) { name = model.Substring(slash + 1); return Find(model.Substring(0, slash)); }
+            name = model;
+            return All.FirstOrDefault(p => Entry(p, model) != null);
+        }
+
+        /// <summary>
+        /// A provider as the gateway takes it: the gateway's request is OpenAI-shaped with PDFs as files, keeping the
+        /// provider's effort values, output ceiling field, cache key and lack of PDF input. A provider the file doesn't list
+        /// gets no effort, and the gateway says if it can't take a PDF.
+        /// </summary>
+        public static ProviderDef ThroughGateway(ProviderDef p)
+        {
+            if (p == null) return new ProviderDef { Id = Gateway, Pdf = "file" };
+            return new ProviderDef
+            {
+                Id = p.Id, Name = p.Name, Api = "openai", MaxTokensField = p.MaxTokensField, CacheKey = p.CacheKey,
+                Pdf = p.Pdf == "none" ? "none" : "file", EffortsFrom = p.EffortsFrom, Catalog = p.Catalog
+            };
+        }
+
+        /// <summary>
+        /// What the gateway's model boxes offer. Not in <see cref="All"/>: the gateway is not a provider a writer picks. The
+        /// defaults are Anthropic's models, and the list is every model providers.json names, in the gateway's form.
+        /// </summary>
+        public static ProviderDef GatewayModels
+        {
+            get
+            {
+                var claude = Find(Anthropic);
+                Func<string, string> named = m => m == null ? null : Anthropic + "/" + m;
+                return new ProviderDef
+                {
+                    Id = Gateway, Name = "Gateway",
+                    Models = new ProviderModels { Fast = named(claude.DefaultModel(Routing.Fast)), Standard = named(claude.DefaultModel(Routing.Standard)), Deep = named(claude.DefaultModel(Routing.Deep)) },
+                    Catalog = All.Where(p => p.Catalog != null).SelectMany(p => p.Catalog.Select(m => new { Name = p.Id + "/" + m.Key, m.Value }))
+                                 .ToDictionary(m => m.Name, m => m.Value),
+                    ModelHint = "Type model names as your gateway lists them, for example openai/gpt-6-luna. Default is a Claude model."
+                };
+            }
+        }
+
+        /// <summary>The list price of a model at a provider (null provider: Anthropic or the gateway), or null when it isn't known.</summary>
         public static double[] Price(string provider, string model)
         {
             if (model == null) return null;
-            var p = Find(string.IsNullOrEmpty(provider) || provider == Gateway ? Anthropic : provider);
-            var m = Entry(p, model);
+            var name = model;
+            var p = string.IsNullOrEmpty(provider) || provider == Gateway ? GatewayOwner(model, out name) : Find(provider);
+            var m = Entry(p, name);
             return m == null || m.Price == null || m.Price.Length < 3 ? null : m.Price;
         }
 

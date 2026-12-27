@@ -977,6 +977,15 @@ namespace FlareAI.Flare.UI
         }
 
         /// <summary>A label as tall as its wrapped text (the status line: at least <paramref name="minLines"/> lines, at most 40% of the pane).</summary>
+        /// <summary>Why the AI review failed, short enough for the status line.</summary>
+        private string FailureText(Exception error)
+        {
+            var e = error as FlareAI.Core.Llm.LlmException;
+            return e != null && e.Failure == FlareAI.Core.Llm.LlmFailure.ModelDenied && e.Model != null
+                ? FlareAI.Core.Llm.LlmErrors.RefusedModel(e.Model, _runner.Routing.TeamSets(e.Model))
+                : error.Message;
+        }
+
         private void FitLabel(Control label, int minLines)
         {
             if (label == null || (!label.Visible && label != _status)) return;
@@ -1948,7 +1957,7 @@ namespace FlareAI.Flare.UI
                     Diagnostics.Log("Lint topic", e.Error); ErrorReporter.Background(this, "House Style couldn't lint the topic.", e.Error);
                     _status.Text = Summary() + "  " + (e.Error.Message == FlareAI.Core.Llm.LlmClientFactory.AiOffMessage
                         ? "AI review is off. To turn it on, select " + FlareAI.Core.Settings.AiSwitch.OffLabel + " on the House Style tab."   // the writer chose No AI: not a failure
-                        : "AI review failed. " + e.Error.Message);
+                        : "AI review failed. " + FailureText(e.Error));
                 }
                 else if (_aiSwitchedOff)
                     _status.Text = Summary() + "  You switched AI off after " + _doneUnits + " of " + Plural.Of(_unitCount, "section") + ". The issues so far are kept.";
