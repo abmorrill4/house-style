@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using FlareAI.Core.Editing;
+using Xunit;
+
+namespace FlareAI.Core.Tests
+{
+    [Collection("Core statics")]
+    public class TopicLinksTests : ProjectFilesFixture
+    {
+        private string Repointed(string from, string to, params string[] files)
+        {
+            var sources = Sources();
+            TopicLinks.Repoint(sources, new[] { new LinkMove(Full(from), Full(to)) });
+            var change = new ProjectChange(Project, "test");
+            sources.AddTo(change);
+            change.Apply();
+            return string.Join("\n", files.Select(Read).ToArray());
+        }
+
+        [Theory]
+        // the file with the link, the link, the topic's new place, the link after
+        [InlineData("Content/a/x.htm", "old.htm", "Content/a/new.htm", "new.htm")]
+        [InlineData("Content/a/x.htm", "./old.htm", "Content/a/new.htm", "./new.htm")]
+        [InlineData("Content/x.htm", "a/old.htm", "Content/a/new.htm", "a/new.htm")]
+        [InlineData("Content/b/c/x.htm", "../../a/old.htm", "Content/a/new.htm", "../../a/new.htm")]
+        [InlineData("Content/b/x.htm", "..\\a\\old.htm", "Content/a/new.htm", "..\\a\\new.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm", "Content/new.htm", "../new.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm", "Content/b/c/new.htm", "c/new.htm")]
+        [InlineData("Content/b/x.htm", "/Content/a/old.htm", "Content/c/new.htm", "/Content/c/new.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm#step-2", "Content/a/new.htm", "../a/new.htm#step-2")]
+        [InlineData("Content/b/x.htm", "../A/OLD.htm", "Content/a/new.htm", "../A/new.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm", "Content/a/New topic.htm", "../a/New%20topic.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm", "Content/a/R&amp;D #1 100%.htm", "../a/R&amp;D%20%231%20100%25.htm")]
+        [InlineData("Content/b/x.htm", "../a/old.htm||../a/keep.htm", "Content/a/new.htm", "../a/new.htm||../a/keep.htm")]
+        public void EveryFormOfALink_FollowsTheTopic(string file, string link, string to, string expected)
+        {
+            var target = to.Replace("&amp;", "&");
+            Topic("Content/a/old.htm", "<p>Old.</p>");
+            Topic(file, "<p><a href=\"" + link + "\">see</a></p>");
+            Assert.Contains("href=\"" + expected + "\"", Repointed("Content/a/old.htm", target, file));
+        }
+
+        [Theory]
+        [InlineData("../a/My%20old%20topic.htm", "../a/My%20new%20topic.htm")]
+        [InlineData("../a/My old topic.htm", "../a/My new topic.htm")]
+        public void SpacesAreWrittenAsTheLinkHadThem(string link, string expected)
+        {
+            Topic("Content/a/My old topic.htm", "<p>Old.</p>");
+            Topic("Content/b/x.htm", "<p><a href=\"" + link + "\">see</a></p>");
+            Assert.Contains("href=\"" + expected + "\"", Repointed("Content/a/My old topic.htm", "Content/a/My new topic.htm", "Content/b/x.htm"));
+        }
+
+        [Fact]
+        public void EncodedLettersAreFound_AndStayEncoded()
+        {
+            Topic("Content/caf\u00e9.htm", "<p>Old.</p>");
+            Topic("Content/x.htm", "<p><a href=\"caf%C3%A9.htm\">see</a></p>");
+            Assert.Contains("href=\"th%C3%A9.htm\"", Repointed("Content/caf\u00e9.htm", "Content/th\u00e9.htm", "Content/x.htm"));
+        }
+
+        [Fact]
+        public void AFileNamedWithPercent20_IsNotTakenForASpace()
+        {
+            Topic("Content/My topic.htm", "<p>Spaced.</p>");
+            Topic("Content/My%20topic.htm", "<p>Literal.</p>");
+            Topic("Content/x.htm", "<p><a href=\"My%20topic.htm\">see</a></p>");
+            Assert.Empty(TopicLinks.Find(Sources(), Full("Content/My topic.htm")));
+            Assert.Single(TopicLinks.Find(Sources(), Full("Content/My%20topic.htm")));
+        }
+
+        [Fact]
+        public void EveryKindOfFileAndLink_IsFound()
+        {
+            Topic("Content/a/old.htm", "<p><a href=\"#top\">top</a></p>");
+            Topic("Content/x.htm",
+                "<p MadCap:conditions=\"Default.Print\"><a href=\"a/old.htm\">link</a></p>\r\n"
+                + "<p><MadCap:xref href=\"a/old.htm#step\">see <span MadCap:conditions=\"Default.Web\">this</span></MadCap:xref></p>\r\n"
+                + "<MadCap:relatedTopics><MadCap:link href=\"a/old.htm\" /></MadCap:relatedTopics>\r\n"
+                + "<p><MadCap:popup><a href='a/old.htm'>popup</a></MadCap:popup></p>\r\n"
+                + "<!-- <a href=\"a/old.htm\">commented out</a> -->\r\n"
+                + "<p><a href=\"http://example.com/a/old.htm\">web</a> <a href=\"../../a/old.htm\">outside</a> <a href=\"//server/a/old.htm\">share</a> <img src=\"a/old.png\" alt=\"a/old.htm\" /></p>");
+            Write("Content/Resources/Snippets/note.flsnp", "<html><body><p><a href=\"../../a/old.htm\">x</a></p></body></html>");
+            Write("Project/TOCs/Main.fltoc", "<CatapultToc Version=\"1\"><TocEntry Title=\"Old\" Link=\"/Content/a/old.htm\" conditions=\"Default.Print\"><TocEntry Title=\"Step\" Link=\"/Content/a/old.htm#step\" /></TocEntry></CatapultToc>");
+            Write("Project/Advanced/Sequence.flbrs", "<CatapultToc Version=\"1\"><TocEntry Title=\"Old\" Link=\"/Content/a/old.htm\" /></CatapultToc>", Encoding.Unicode);
+            Write("Project/Advanced/Alias.flali", "<CatapultAliasFile><Map Name=\"old\" Link=\"/Content/a/old.htm\" ResolvedId=\"1000\" /></CatapultAliasFile>");
+            Write("Project/Targets/Web.fltar", "<CatapultTarget Version=\"1\" StartTopic=\"/Content/a/old.htm\" />");
+            Write("Project/Advanced/Table.flrtl", "<CatapultRelationshipTable><tbody><tr><td><link href=\"/Content/a/old.htm\" /></td></tr></tbody></CatapultRelationshipTable>");
+            Write("Output/copy.htm", "<html><body><a href=\"../Content/a/old.htm\">built</a></body></html>");
+            Write("Content/Reports/kept.htm", "<html><body><a href=\"../a/old.htm\">the writer's folder</a></body></html>");
+
+            var found = TopicLinks.Find(Sources(), Full("Content/a/old.htm"));
+
+            var byFile = found.GroupBy(l => Path.GetFileName(l.File)).ToDictionary(g => g.Key, g => g.Count());
+            Assert.Equal(4, byFile["x.htm"]);
+            Assert.Equal(2, byFile["Main.fltoc"]);
+            Assert.Equal(1, byFile["note.flsnp"]);
+            Assert.Equal(1, byFile["Sequence.flbrs"]);
+            Assert.Equal(1, byFile["Alias.flali"]);
+            Assert.Equal(1, byFile["Web.fltar"]);
+            Assert.Equal(1, byFile["Table.flrtl"]);
+            Assert.Equal(1, byFile["kept.htm"]);
+            Assert.Equal(1, byFile["old.htm"]);
+            Assert.Equal(9, byFile.Count);
+            Assert.Equal(2, TopicLinks.Find(Sources(), Full("Content/a/old.htm"), "step").Count);
+
+            var sources = Sources();
+            TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/a/old.htm"), Full("Content/b/new.htm")) });
+            Assert.Equal(8, sources.Edited.Count);   // the topic's own "#top" stays as it is
+        }
+
+        [Fact]
+        public void ASnippetCanBeMoved()
+        {
+            Write("Content/Resources/Snippets/note.flsnp", "<html><body><p>Note.</p></body></html>");
+            Topic("Content/x.htm", "<MadCap:snippetBlock src=\"Resources/Snippets/note.flsnp\" /><p><MadCap:snippetText src=\"Resources/Snippets/note.flsnp\" /></p>");
+            var after = Repointed("Content/Resources/Snippets/note.flsnp", "Content/Resources/Snippets/warning.flsnp", "Content/x.htm");
+            Assert.Equal(3, after.Split(new[] { "warning.flsnp" }, StringSplitOptions.None).Length);
+        }
+
+        [Fact]
+        public void ABookmarkCanMoveToAnotherTopic_AndTheOtherLinksStay()
+        {
+            Topic("Content/guide.htm", "<h2><a name=\"install\"></a>Install</h2><p><a href=\"#install\">below</a> <a href=\"#use\">use</a></p>");
+            Topic("Content/b/x.htm", "<p><a href=\"../guide.htm#install\">a</a> <a href=\"../guide.htm#use\">b</a> <a href=\"../guide.htm\">c</a></p>");
+            var sources = Sources();
+            var changed = TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/guide.htm"), "install", Full("Content/b/install.htm"), null) });
+            var change = new ProjectChange(Project, "test");
+            sources.AddTo(change);
+            change.Apply();
+
+            Assert.Equal(2, changed.Count);
+            Assert.Contains("href=\"install.htm\">a</a> <a href=\"../guide.htm#use\">b</a> <a href=\"../guide.htm\">c", Read("Content/b/x.htm"));
+            Assert.Contains("href=\"b/install.htm\">below</a> <a href=\"#use\">use", Read("Content/guide.htm"));
+        }
+
+        [Fact]
+        public void AMovedBookmarkCanBeRenamed_AndAWholeFileMoveKeepsTheOthers()
+        {
+            Topic("Content/one.htm", "<p>One.</p>");
+            Topic("Content/x.htm", "<p><a href=\"one.htm#a\">a</a> <a href=\"one.htm#b\">b</a> <a href=\"one.htm\">c</a></p>");
+            var sources = Sources();
+            TopicLinks.Repoint(sources, new[]
+            {
+                new LinkMove(Full("Content/one.htm"), Full("Content/two.htm")),
+                new LinkMove(Full("Content/one.htm"), "a", Full("Content/three.htm"), "top")
+            });
+            var text = Encoding.UTF8.GetString(sources.Edited.Single().ToBytes());
+            Assert.Contains("href=\"three.htm#top\">a</a> <a href=\"two.htm#b\">b</a> <a href=\"two.htm\">c", text);
+        }
+
+        [Fact]
+        public void MovedText_KeepsItsLinksWorkingFromItsNewFolder()
+        {
+            Topic("Content/a/other.htm", "<p>Other.</p>");
+            Write("Content/Resources/Images/p.png", "png");
+            var old = Topic("Content/a/old.htm", "<p><a href=\"other.htm#x\">o</a> <img src=\"../Resources/Images/p.png\" /> <a href=\"#here\">h</a> <a href=\"/Content/a/other.htm\">r</a></p>");
+            var moved = XmlSource.Parse(File.ReadAllBytes(old), Full("Content/b/c/new.htm"));
+            TopicLinks.Rebase(Project, moved, old);
+            var text = Encoding.UTF8.GetString(moved.ToBytes());
+            Assert.Contains("href=\"../../a/other.htm#x\"", text);
+            Assert.Contains("src=\"../../Resources/Images/p.png\"", text);
+            Assert.Contains("href=\"#here\"", text);
+            Assert.Contains("href=\"/Content/a/other.htm\"", text);
+        }
+
+        public static IEnumerable<object[]> Encodings()
+        {
+            foreach (var newline in new[] { "\r\n", "\n" })
+            {
+                yield return new object[] { "utf-8", false, newline };
+                yield return new object[] { "utf-8", true, newline };
+                yield return new object[] { "utf-16", true, newline };
+                yield return new object[] { "utf-16BE", true, newline };
+                yield return new object[] { "windows-1252", false, newline };
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(Encodings))]
+        public void OnlyTheLinkChanges_InEveryEncoding(string name, bool mark, string newline)
+        {
+            var encoding = name == "utf-8" ? new UTF8Encoding(mark) : Encoding.GetEncoding(name);
+            var text = "<?xml version='1.0' encoding='" + name + "'?>\n<!DOCTYPE html [ <!ENTITY x \"<y>\"> ]>\n<html>\n  <body   >\n\t<p title = 'a>b'>caf\u00e9 &amp; <a  href = 'old.htm' >x</a></p><![CDATA[<a href='old.htm'>]]>\n  </body>\n</html>";
+            text = text.Replace("\n", newline);
+            Topic("Content/old.htm", "<p>Old.</p>");
+            var path = Write("Content/x.htm", text, encoding);
+            var before = File.ReadAllBytes(path);
+
+            var sources = Sources();
+            TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/old.htm"), Full("Content/new.htm")) });
+            var after = sources.Edited.Single().ToBytes();
+
+            var expected = encoding.GetPreamble().Concat(encoding.GetBytes(text.Replace("href = 'old.htm'", "href = 'new.htm'"))).ToArray();
+            Assert.Equal(expected, after);
+            Assert.Equal(before, File.ReadAllBytes(path));
+        }
+
+        [Fact]
+        public void AFileThatCantBeRead_IsNamed()
+        {
+            Write("Content/broken.htm", "<html><body><p>no end</body></html>");
+            var sources = Sources();
+            sources.All();
+            Assert.Equal(Full("Content/broken.htm"), sources.Unreadable.Single());
+        }
+    }
+}

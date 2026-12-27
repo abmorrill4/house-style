@@ -352,3 +352,25 @@ Ctrl+Z and Ctrl+Y. Both ran from uncommitted `vm.ps1 run` scripts.
   cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
 - Not tested: other expressions (such as `include[Default.Print]` or excluding both tags), outputs other than HTML5, and an
   AI rewrite or `ReplaceBlocks` inside a drop-down or table.
+
+## Project files changed by House Style (2026-12-27, not yet tested in real Flare)
+`Editing/XmlSource`, `ProjectChange`, `TocFile` and `TopicLinks` change project files on disk. What is known and what is not.
+
+Read from files that ship with Flare 2026 (`Flare.app\Resources\English\Templates` and `Preview`), not from a test:
+- A browse sequence (`.flbrs`) has the TOC format, with `CatapultToc` as its root. `Preview\...\Default.flbrs` is UTF-16.
+- A TOC entry can link a bookmark (`Link="/Content/C.htm#A1"`), another TOC (`Link="/Project/TOCs/Secondary.fltoc"`) and
+  carries its condition as `conditions="Default.A"`. A bookmark is `<a name="A1"></a>`, often inside the heading.
+- A target names topics in `DefaultUrl` and TOCs in `MasterToc`, both from the project root with a leading "/".
+- Entries in one TOC are separated by tabs or spaces as the writer or Flare left them.
+
+Assumed, and to be verified in real Flare:
+- A link with a leading "/" is from the project folder; any other is from the folder of the file that holds it.
+- Flare reads a TOC that keeps its layout after House Style added or removed entries, including `Title` with
+  `[%=System.LinkedTitle%]` and a `Link` with plain spaces.
+- Flare writes spaces in topic links as `%20` (the corpus does) and in project files as plain spaces (not observed).
+- `conditions` added to an entry that moved up from a removed book publishes as the book's condition did.
+- The forms of alias entries, `a.htm||b.htm` lists, togglers, concept links, relationship tables and global glossary links.
+  Any attribute whose path leads to the file is repointed, so a new form needs no code, but a form that names a topic in
+  element text, or relative to some other folder, would be missed.
+- Flare notices files that were changed, created or deleted while they are open (see "Files written from outside an open
+  editor" above for what is known).

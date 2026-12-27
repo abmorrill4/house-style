@@ -147,12 +147,12 @@ namespace FlareAI.Core.Update
             Directory.Delete(link, false);   // RemoveDirectory: removes the reparse point only
         }
 
-        /// <summary>The fully resolved path of an existing folder (all junctions followed), or null.</summary>
+        /// <summary>The fully resolved path of an existing folder or file (all junctions and links followed), or null.</summary>
         public static string FinalPath(string path)
         {
             try
             {
-                if (!Directory.Exists(path)) return null;
+                if (!Directory.Exists(path) && !File.Exists(path)) return null;
                 using (var h = CreateFile(path, 0, 7 /* share all */, IntPtr.Zero, 3 /* OPEN_EXISTING */, 0x02000000 /* BACKUP_SEMANTICS */, IntPtr.Zero))
                 {
                     if (h.IsInvalid) return Path.GetFullPath(path);

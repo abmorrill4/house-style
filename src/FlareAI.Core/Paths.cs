@@ -48,6 +48,14 @@ namespace FlareAI.Core
         {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
         }
+        /// <summary>
+        /// The copies <see cref="Editing.ProjectChange"/> keeps so a change to several project files can be undone. They
+        /// hold topic text, so like <see cref="Reviews"/> they stay on this computer.
+        /// </summary>
+        public static string Changes
+        {
+            get { return IsRedirected ? In("changes") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "changes"); }
+        }
         public static string WriterId { get { return In("writer-id.txt"); } }
     }
 }
