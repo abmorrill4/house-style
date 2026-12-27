@@ -18,16 +18,19 @@ namespace FlareAI.Core.Editing
 
         /// <param name="points">The size of body text.</param>
         /// <param name="width">The room for text, for the table columns.</param>
-        public static string Of(IEnumerable<XmlElement> blocks, Func<string, string> variableValue, string font, float points, int width)
+        /// <param name="measure">How wide a piece of body text is, in twips, given whether it is bold. Estimated when null.</param>
+        public static string Of(IEnumerable<XmlElement> blocks, Func<string, string> variableValue, string font, float points, int width,
+            Func<string, bool, int> measure = null)
         {
+            if (measure == null) measure = (text, bold) => (int)(text.Length * points * (bold ? 12 : 11));
             var size = (int)Math.Round(points * 2);
             var sb = new StringBuilder(@"{\rtf1\ansi\deff0{\fonttbl{\f0\fnil ");
-            sb.Append(font).Append(@";}{\f1\fmodern Consolas;}}{\colortbl;\red190\green190\blue190;}");
+            sb.Append(font).Append(@";}{\f1\fmodern Consolas;}}{\colortbl;\red190\green190\blue190;\red255\green240\blue150;}");
             var first = true;
             foreach (var block in blocks)
             {
                 if (IsList(block)) List(sb, block, 0, size, variableValue);
-                else if (block.Name == "table") Table(sb, block, size, width, variableValue);
+                else if (block.Name == "table") Table(sb, block, size, width, variableValue, measure);
                 else if (block.Name == "pre")
                 {
                     Paragraph(sb, @"\li" + (Edge + Indent) + @"\ri" + Edge + @"\sa160", size);
@@ -89,20 +92,22 @@ namespace FlareAI.Core.Editing
             return e.Name == "ul" || e.Name == "ol";
         }
 
-        private static void Table(StringBuilder sb, XmlElement table, int size, int width, Func<string, string> variableValue)
+        private static void Table(StringBuilder sb, XmlElement table, int size, int width, Func<string, string> variableValue, Func<string, bool, int> measure)
         {
             var rows = table.GetElementsByTagName("tr").Cast<XmlElement>().ToList();
             if (rows.Count == 0) return;
             var columns = Math.Max(1, rows.Max(r => r.ChildNodes.OfType<XmlElement>().Count()));
-            var column = Math.Max(Indent * 2, (width - 3 * Edge) / columns);
+            var widths = Columns(rows, columns, width - 3 * Edge, variableValue, measure);
             foreach (var row in rows)
             {
                 var cells = row.ChildNodes.OfType<XmlElement>().ToList();
                 sb.Append(@"\trowd\trgaph100\trleft").Append(Edge);
+                var right = Edge;
                 for (var i = 0; i < columns; i++)
                 {
                     foreach (var side in "tlbr") sb.Append(@"\clbrdr").Append(side).Append(@"\brdrs\brdrw10\brdrcf1");
-                    sb.Append(@"\cellx").Append((Edge + column * (i + 1)).ToString(CultureInfo.InvariantCulture));
+                    right += widths[i];
+                    sb.Append(@"\cellx").Append(right.ToString(CultureInfo.InvariantCulture));
                 }
                 for (var i = 0; i < columns; i++)
                 {
@@ -122,6 +127,56 @@ namespace FlareAI.Core.Editing
             sb.Append(@"\par ");
         }
 
+        // A cell's margins and borders, and a little so text that just fits doesn't wrap.
+        private const int CellPad = 300;
+
+        /// <summary>
+        /// Column widths from what the cells hold. A table that fits takes only the room it needs; a wider one keeps each
+        /// column's longest word whole, when there is room for that, and shares the rest by how much text is left.
+        /// </summary>
+        private static int[] Columns(List<XmlElement> rows, int columns, int room, Func<string, string> variableValue, Func<string, bool, int> measure)
+        {
+            var whole = new int[columns];
+            var word = new int[columns];
+            foreach (var row in rows)
+            {
+                var cells = row.ChildNodes.OfType<XmlElement>().ToList();
+                for (var i = 0; i < cells.Count; i++)
+                {
+                    var bold = cells[i].Name == "th";
+                    var text = Words(cells[i], variableValue);
+                    whole[i] = Math.Max(whole[i], measure(text, bold) + CellPad);
+                    foreach (var w in text.Split(' '))
+                        word[i] = Math.Max(word[i], measure(w, bold) + CellPad);
+                }
+            }
+            for (var i = 0; i < columns; i++)
+            {
+                whole[i] = Math.Max(Indent * 2, whole[i]);
+                word[i] = Math.Max(Indent * 2, word[i]);
+            }
+            var all = whole.Sum();
+            if (all <= room) return whole;
+            var least = word.Sum();
+            if (least >= room) return word.Select(w => Math.Max(1, (int)((long)w * room / least))).ToArray();
+            return word.Select((w, i) => w + (int)((long)(whole[i] - w) * (room - least) / Math.Max(1, all - least))).ToArray();
+        }
+
+        /// <summary>A cell's words as the preview shows them.</summary>
+        private static string Words(XmlNode node, Func<string, string> variableValue)
+        {
+            var element = node as XmlElement;
+            if (element == null) return node.Value ?? "";
+            if (element.LocalName == "variable") return Value(element, variableValue);
+            return string.Concat(element.ChildNodes.Cast<XmlNode>().Select(c => Words(c, variableValue)).ToArray());
+        }
+
+        private static string Value(XmlElement variable, Func<string, string> variableValue)
+        {
+            var name = variable.GetAttribute("name");
+            return (variableValue == null ? null : variableValue(name)) ?? name;
+        }
+
         private static void Inline(StringBuilder sb, XmlNode node, Func<string, string> variableValue)
         {
             foreach (XmlNode child in node.ChildNodes)
@@ -129,10 +184,17 @@ namespace FlareAI.Core.Editing
                 var element = child as XmlElement;
                 if (element == null) { Text(sb, child.Value); continue; }
                 if (IsList(element)) continue;
+                // Shaded, as the editor shades annotated text.
+                if (element.LocalName == "annotation")
+                {
+                    sb.Append(@"\highlight2 ");
+                    Inline(sb, element, variableValue);
+                    sb.Append(@"\highlight0 ");
+                    continue;
+                }
                 if (element.LocalName == "variable")
                 {
-                    var name = element.GetAttribute("name");
-                    Text(sb, (variableValue == null ? null : variableValue(name)) ?? name);
+                    Text(sb, Value(element, variableValue));
                     continue;
                 }
                 var tag = element.Name == "strong" ? "b" : element.Name == "em" ? "i" : element.Name == "code" ? "f" : null;

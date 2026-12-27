@@ -29,6 +29,14 @@ namespace FlareAI.Core.Settings
             catch (Exception ex) { Diagnostics.Log("new topic choices: write", ex); }
         }
 
+        /// <summary>The folder files were last added from, for this project; "" when none were.</summary>
+        public static string SourceFolder(string content) { return Template(content, Files); }
+
+        public static void RememberSourceFolder(string content, string folder) { Remember(content, Files, folder); }
+
+        // Not a kind of topic, so it can share the file with the templates.
+        private const string Files = "#files";
+
         private static string Key(string content, string type) { return (content ?? "").ToLowerInvariant() + "|" + type; }
 
         private static Dictionary<string, string> Read()

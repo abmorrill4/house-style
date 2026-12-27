@@ -133,6 +133,123 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        private const string TableAnswer = "{\"title\":\"Alerts\",\"blocks\":[{\"type\":\"table\",\"text\":\"\",\"items\":[],\"rows\":[[\"Channel\",\"Arrival time\",\"Cost\"],[\"Email\",\"Within 15 minutes of the change to the balance of the account, and again the next morning when the balance is still under the amount that you set for the alert on that account\",\"Free\"]],\"sources\":[1]},{\"type\":\"p\",\"text\":\"Select Save.\",\"items\":[],\"rows\":[],\"sources\":[1]},{\"type\":\"p\",\"text\":\"{{GAP}}\",\"items\":[],\"rows\":[],\"sources\":[1]}],\"note\":\"\"}";
+
+        private static int TableRight(Window w)
+        {
+            return System.Text.RegularExpressions.Regex.Matches(w.Find<RichTextBox>("Draft").Rtf, @"\\cellx(\d+)").Cast<System.Text.RegularExpressions.Match>().Max(m => int.Parse(m.Groups[1].Value));
+        }
+
+        private static int Room(Window w)
+        {
+            var preview = w.Find<RichTextBox>("Draft");
+            using (var g = preview.CreateGraphics()) return (int)(preview.ClientSize.Width * 1440 / g.DpiX);
+        }
+
+        [DesktopFact]
+        public void ATableFitsThePreviewFromTheFirstDraftAndAfterAResize()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(TableAnswer);
+                w.Draft();
+                var first = TableRight(w);
+                Assert.InRange(first, Room(w) / 2, Room(w));
+                w.Form.Width += 200;
+                Application.DoEvents();
+                Assert.True(TableRight(w) > first, "the table kept its old width");
+                w.Form.Width = w.Form.MinimumSize.Width;
+                Application.DoEvents();
+                Assert.True(TableRight(w) <= Room(w), "the table runs off the edge");
+            });
+        }
+
+        [DesktopFact]
+        public void APlaceToFillInIsSelectedAfterATable()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(TableAnswer);
+                w.Draft();
+                w.Form.Open(new CheckItem { Find = "Add details here" });
+                Assert.Equal("Add details here", w.Find<RichTextBox>("Draft").SelectedText);
+            });
+        }
+
+        [DesktopFact]
+        public void EachStepKeepsItsOwnSmallestSize()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(Answer("Alerts", "Turn on alerts."));
+                var ask = w.Form.MinimumSize;
+                w.Draft();
+                var review = w.Form.MinimumSize;
+                Assert.True(review.Width > ask.Width && review.Height > ask.Height);
+                w.Form.Size = new System.Drawing.Size(100, 100);
+                Assert.Equal(review, w.Form.Size);
+                w.Click("Back");
+                Assert.False(w.Form.MinimumSize.IsEmpty);
+                w.Form.Size = new System.Drawing.Size(100, 100);
+                Assert.Equal(w.Form.MinimumSize, w.Form.Size);
+            });
+        }
+
+        [DesktopFact]
+        public void TheTemplateTheWriterPickedStaysWhenWriteChanges()
+        {
+            Directory.CreateDirectory(Path.Combine(_root, @"Content\t"));
+            File.WriteAllText(Path.Combine(_root, @"Content\t\one.htm"), "<html><head /><body><h1>One</h1></body></html>");
+            Run(w =>
+            {
+                var based = w.Find<ComboBox>("Based on");
+                var write = w.Find<ComboBox>("Write");
+                write.SelectedIndex = 1;
+                Assert.Equal("Blank topic", based.Text);
+                based.SelectedIndex = based.FindStringExact(@"t\one.htm");
+                write.SelectedIndex = 2;
+                Assert.Equal(@"t\one.htm", based.Text);
+            });
+        }
+
+        [DesktopFact]
+        public void TheTitleBoxHeadsThePreview()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(Answer("Alerts", "Turn on alerts."));
+                w.Draft();
+                w.Find<TextBox>("Title").Text = "My own title";
+                Assert.StartsWith("My own title", w.Find<RichTextBox>("Draft").Text);
+            });
+        }
+
+        [DesktopFact]
+        public void AddFilesStartsInTheProjectAndThenWhereTheLastFileCameFrom()
+        {
+            Run(w =>
+            {
+                Assert.Equal(_root, w.Form.StartFolder());
+                FlareAI.Core.Settings.TopicChoices.RememberSourceFolder(Path.Combine(_root, "Content"), Path.GetTempPath());
+                Assert.Equal(Path.GetTempPath(), w.Form.StartFolder());
+            });
+        }
+
+        [DesktopFact]
+        public void TheSecondPassIsShownWhileItRuns()
+        {
+            Run(w =>
+            {
+                var seen = new ManualResetEventSlim();
+                w.Llm.ThenText(Answer("Alerts", "Turn on {{GAP}} alerts."));
+                w.Llm.Then(r => { seen.Wait(10000); return ScriptedLlmClient.Reply.Text(Answer("Alerts", "Turn on alerts."))(r); });
+                w.Click("Draft");
+                try { Wait(() => w.Form.Controls.Find("status", true).Single().Text == ActionRunner.RewritingStage); }
+                finally { seen.Set(); }
+                Wait(() => w.Find<Button>("Create Topic").Visible);
+            });
+        }
+
         [DesktopFact]
         public void CancelWhileDraftingAbortsTheRequest()
         {

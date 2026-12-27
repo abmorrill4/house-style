@@ -13,6 +13,9 @@ namespace FlareAI.Core.Editing
     {
         private static readonly string[] Allowed = { "h1", "h2", "h3", "h4", "p", "ul", "ol", "li", "table", "thead", "tbody", "tr", "th", "td", "strong", "em", "code", "pre" };
 
+        // Every attribute MadCap's schema requires of an annotation.
+        private static readonly string[] Annotation = { "createDate", "creator", "initials", "comment", "editor", "editDate" };
+
         /// <summary>Why these body blocks can't be written, or null when they can.</summary>
         public static string Refusal(IList<XmlElement> blocks)
         {
@@ -35,6 +38,9 @@ namespace FlareAI.Core.Editing
         {
             if (e.NamespaceURI == BlockSelector.MadCapNs && e.LocalName == "variable")
                 return e.Attributes.Count == 1 && e.HasAttribute("name") && !e.HasChildNodes ? null : "The topic holds a variable that can't be written.";
+            if (e.NamespaceURI == BlockSelector.MadCapNs && e.LocalName == "annotation")
+                return e.Attributes.Count == Annotation.Length && Annotation.All(a => e.HasAttribute(a, BlockSelector.MadCapNs))
+                    && e.ChildNodes.Cast<XmlNode>().All(n => n is XmlText) ? null : "The topic holds an annotation that can't be written.";
             if (!string.IsNullOrEmpty(e.NamespaceURI) || Array.IndexOf(Allowed, e.Name) < 0 || e.Attributes.Count > 0)
                 return "The topic holds markup a new topic can't have.";
             foreach (var child in e.ChildNodes.OfType<XmlElement>())

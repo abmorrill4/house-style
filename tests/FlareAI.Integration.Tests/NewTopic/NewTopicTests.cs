@@ -74,8 +74,8 @@ namespace FlareAI.Integration.Tests.NewTopic
 
                 Assert.True(draft.Usable, string.Join(" ", draft.Errors));
                 Assert.Equal(1, draft.Gaps);
-                Assert.Contains(draft.Checks, c => c.Text == "1 place to fill in. Look for Add details here.");
-                Assert.Contains(draft.Checks, c => c.Text == "See what the draft left out (1 paragraph)" &&c.Details.Single() == "Unrelated remark.");
+                Assert.Contains(draft.Checks, c => c.Text == "Add details under Get help. The source doesn't cover this.");
+                Assert.Contains(draft.Checks, c => c.Text == "The draft left out \u201CUnrelated remark.\u201D");
                 Assert.Contains(draft.Checks, c => c.Text.StartsWith("Variables used: ") && c.Text.Contains("ProductName 1 time") && c.Text.Contains("CompanyName 1 time"));
 
                 var content = s.Ws.ContentDir;
@@ -87,7 +87,7 @@ namespace FlareAI.Integration.Tests.NewTopic
                 Assert.Contains("<li><strong>Alerts</strong>", xml.Replace("Select <strong>", "<strong>"));
                 Assert.Contains("<li>Select <strong>Alerts</strong>.<ul><li>Pick an account.</li></ul></li>", xml);
                 Assert.Contains("<code>Save</code>", xml);
-                Assert.Contains("<strong>Add details here.</strong> The source doesn't cover this.</p>", xml);
+                Assert.Contains(">Add details here.</MadCap:annotation></strong></p>", xml);
                 Assert.DoesNotContain("[1]", xml);
                 Assert.DoesNotContain("sources", xml);
                 SafeXml.LoadXml(xml);

@@ -776,7 +776,7 @@ namespace FlareAI.Flare
             var folder = previous == null ? "" : Path.GetDirectoryName(previous);
             folder = folder.StartsWith(content + "\\", StringComparison.OrdinalIgnoreCase) ? folder.Substring(content.Length + 1) : "";
             NewFile file;
-            using (var f = new NewTopicForm(runner, content, folder, PluginSettings.Load().CurrentProvider, project.VariableValue))
+            using (var f = new NewTopicForm(runner, content, folder, PluginSettings.Load().CurrentProvider, project.VariableValue, FlareTemplates.Folders()))
             {
                 if (f.ShowDialog(Owner) != DialogResult.OK) return;
                 file = f.CreatedFile;

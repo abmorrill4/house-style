@@ -45,9 +45,12 @@ namespace FlareAI.Flare.UI
         private readonly Timer _estimate = new Timer { Interval = 600 };
         private readonly List<NoteSource> _added = new List<NoteSource>();
         private readonly List<string> _changes = new List<string>();
+        /// <summary>Flare's own templates by the name Based on shows for them.</summary>
+        private readonly Dictionary<string, string> _flareTemplates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         private TopicDraft _draft;
-        private bool _busy, _reading, _fileNameTyped, _settingFileName, _titleTyped, _settingTitle;
+        private bool _busy, _reading, _fileNameTyped, _settingFileName, _titleTyped, _settingTitle, _templatePicked, _settingTemplate;
+        private int _renderedWidth;
         private CancellationTokenSource _cancelDraft;
 
         /// <summary>Asks whether to lose the draft. Tests answer it.</summary>
@@ -56,7 +59,9 @@ namespace FlareAI.Flare.UI
         /// <summary>After OK: the file that was created, so the caller can open it and offer Undo.</summary>
         public NewFile CreatedFile { get; private set; }
 
-        public NewTopicForm(ActionRunner runner, string content, string folder, string provider, Func<string, string> variableValue)
+        /// <param name="templateFolders">Flare's template folders, each a name and a path, as Template Manager lists them.</param>
+        public NewTopicForm(ActionRunner runner, string content, string folder, string provider, Func<string, string> variableValue,
+            IList<KeyValuePair<string, string>> templateFolders = null)
         {
             _runner = runner; _content = content; _provider = provider; _variableValue = variableValue;
             ConfirmClose = () => Notify.Confirm(this, "Close without creating the topic? The draft will be lost.", "New Topic");
@@ -85,6 +90,11 @@ namespace FlareAI.Flare.UI
             foreach (var t in TopicType.All) _type.Items.Add(t);
             _template = new ComboBox { Dock = DockStyle.Fill, AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems };
             _template.Items.Add(Blank);
+            foreach (var t in TemplateFolders.Topics(templateFolders))
+            {
+                _flareTemplates[t.Key] = t.Value;
+                _template.Items.Add(t.Key);
+            }
             foreach (var t in TopicFile.Topics(content)) _template.Items.Add(t);
             _more = new TextBox { Dock = DockStyle.Fill };
 
@@ -150,7 +160,7 @@ namespace FlareAI.Flare.UI
             Row(_review, name, null);
 
             // ---- the bottom of both steps ----
-            _status = new LiveLabel { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+            _status = new LiveLabel { Name = "status", Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
             _progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Width = 120, Height = 14, Anchor = AnchorStyles.Right, Visible = false };
             _draftButton = Push("Draft"); _draftButton.Enabled = false;
             _back = Push("Back"); _back.Visible = false;
@@ -187,9 +197,11 @@ namespace FlareAI.Flare.UI
             A11y.Name(_progress, "Progress");
             A11y.Apply(this);
 
-            _type.SelectedIndexChanged += (s, e) => { SelectRemembered(); Changed_(); };
+            // A choice the writer made in this window stays when Write changes.
+            _type.SelectedIndexChanged += (s, e) => { if (!_templatePicked) SelectRemembered(); Changed_(); };
             _type.SelectedIndex = 0;
-            _template.TextChanged += (s, e) => Changed_();
+            _template.TextChanged += (s, e) => { if (!_settingTemplate) _templatePicked = true; Changed_(); };
+            _preview.SizeChanged += (s, e) => { if (_draft != null && _review.Visible && TextWidth() != _renderedWidth) Render(); };
             _source.TextChanged += (s, e) => Changed_();
             _more.TextChanged += (s, e) => Changed_();
             _source.KeyDown += (s, e) => { if (e.Control && e.KeyCode == Keys.Return) { e.Handled = e.SuppressKeyPress = true; if (_draftButton.Enabled) _draftButton.PerformClick(); } };
@@ -205,7 +217,11 @@ namespace FlareAI.Flare.UI
             _change.Leave += (s, e) => { if (_review.Visible) AcceptButton = _create; };
             _back.Click += (s, e) => Step(false);
             _create.Click += (s, e) => CreateTopic();
-            _title.TextChanged += (s, e) => { if (!_settingTitle) _titleTyped = _title.Text.Length > 0; if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text)); };
+            _title.TextChanged += (s, e) =>
+            {
+                if (!_settingTitle) { _titleTyped = _title.Text.Length > 0; if (_draft != null) Render(); }
+                if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text));
+            };
             _fileName.TextChanged += (s, e) => { if (!_settingFileName) _fileNameTyped = _fileName.Text.Length > 0; };
             _estimate.Tick += (s, e) => { _estimate.Stop(); ShowEstimate(); };
             Shown += (s, e) => _source.Focus();
@@ -241,6 +257,15 @@ namespace FlareAI.Flare.UI
             return text.StartsWith(@"Content\", StringComparison.OrdinalIgnoreCase) ? text.Substring(8) : text;
         }
 
+        // Each step keeps its own smallest size, so nothing can be shrunk out of sight.
+        private Size Smallest(bool review)
+        {
+            var area = Screen.FromControl(this).WorkingArea;
+            var scale = DeviceDpi / 96f;
+            var size = review ? new Size((int)(640 * scale), (int)(520 * scale)) : new Size((int)(480 * scale), (int)(440 * scale));
+            return new Size(Math.Min(size.Width, area.Width - 20), Math.Min(size.Height, area.Height - 20));
+        }
+
         private void Step(bool review)
         {
             SuspendLayout();
@@ -256,7 +281,8 @@ namespace FlareAI.Flare.UI
             _draftButton.Visible = !review;
             _back.Visible = _create.Visible = review;
             AcceptButton = review ? _create : _draftButton;
-            ResumeLayout();
+            ResumeLayout(true);
+            MinimumSize = Smallest(review);
             _folder.Select(0, 0);
             if (review) { _status.Text = CostLine(_draft); _title.Focus(); }
             else { ShowEstimate(); _source.Focus(); }
@@ -269,7 +295,9 @@ namespace FlareAI.Flare.UI
             var type = (TopicType)_type.SelectedItem;
             var remembered = TopicChoices.Template(_content, type.Name);
             var at = remembered.Length == 0 ? 0 : _template.Items.IndexOf(remembered);
+            _settingTemplate = true;
             _template.SelectedIndex = Math.Max(0, at);
+            _settingTemplate = false;
         }
 
         private bool HasSource { get { return _source.Text.Trim().Length > 0 || _added.Count > 0; } }
@@ -290,7 +318,8 @@ namespace FlareAI.Flare.UI
                 var request = BuildRequest(null);
                 if (request == null) { _status.Text = ""; return; }
                 var e = _runner.EstimateTopic(request, _provider);
-                _status.Text = !e.Priced ? "Drafting uses about " + e.Tokens.ToString("N0") + " tokens."
+                _status.Text = e.TooLong ? "This source is too long for the AI model."
+                    : !e.Priced ? "Drafting uses about " + e.Tokens.ToString("N0") + " tokens."
                     : e.Usd < 0.01 ? "Drafting costs under $0.01." : "Drafting costs about " + Money(e.Usd) + ".";
             }
             catch (Exception ex) { Diagnostics.Log("new topic estimate", ex); _status.Text = ""; }
@@ -313,7 +342,8 @@ namespace FlareAI.Flare.UI
             {
                 var at = _template.FindStringExact(picked);
                 if (at < 0) return null;
-                path = Path.Combine(_content, (string)_template.Items[at]);
+                var name = (string)_template.Items[at];
+                if (!_flareTemplates.TryGetValue(name, out path)) path = Path.Combine(_content, name);
             }
             // Changes belong to the draft they were asked of: a new draft from Back starts without them.
             var asked = new[] { _more.Text.Trim() }.Concat(change == null ? Enumerable.Empty<string>() : _changes.Concat(new[] { change })).Where(t => !string.IsNullOrEmpty(t));
@@ -346,15 +376,24 @@ namespace FlareAI.Flare.UI
             _removeFile.Enabled = _files.SelectedIndex >= 0;
         }
 
+        private const string TooLong = "This source is too long for the AI model. Remove some files or paste less text.";
+
+        internal string StartFolder()
+        {
+            var last = TopicChoices.SourceFolder(_content);
+            return last.Length > 0 && Directory.Exists(last) ? last : Path.GetDirectoryName(_content.TrimEnd('\\'));
+        }
+
         // A large file takes a while to read, so the window stays usable meanwhile.
         private void PickFiles()
         {
             string[] names;
-            using (var dlg = new OpenFileDialog { Multiselect = true, Filter = SourceFiles.Filter })
+            using (var dlg = new OpenFileDialog { Multiselect = true, Filter = SourceFiles.Filter, InitialDirectory = StartFolder() })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 names = dlg.FileNames;
             }
+            TopicChoices.RememberSourceFolder(_content, Path.GetDirectoryName(names[0]));
             AddFiles(names);
         }
 
@@ -418,6 +457,11 @@ namespace FlareAI.Flare.UI
                 _template.Focus();
                 return;
             }
+            try
+            {
+                if (_runner.EstimateTopic(request, _provider).TooLong) { Notify.Warn(this, TooLong, "New Topic"); return; }
+            }
+            catch (Exception ex) { Diagnostics.Log("new topic estimate", ex); }
             TopicChoices.Remember(_content, request.Type.Name, request.Template.Path == null ? "" : (string)_template.Items[_template.FindStringExact(_template.Text.Trim())]);
 
             var cancel = _cancelDraft = new CancellationTokenSource();
@@ -442,7 +486,7 @@ namespace FlareAI.Flare.UI
                 var llm = e.Error as LlmException;
                 var web = llm == null ? null : llm.InnerException as WebException;
                 if (llm != null && llm.Failure == LlmFailure.TooLong)
-                    Notify.Warn(this, "This source is too long for the AI model. Remove some files or paste less text.", "New Topic");
+                    Notify.Warn(this, TooLong, "New Topic");
                 else if (web != null && web.Status == WebExceptionStatus.Timeout)
                     Notify.Warn(this, "The draft took too long. Nothing was created.", "New Topic");
                 else if (llm != null || e.Error is InvalidOperationException)
@@ -463,13 +507,15 @@ namespace FlareAI.Flare.UI
             _draft = draft;
             if (change != null) { _changes.Add(change); _change.Clear(); }
             else _changes.Clear();
-            Render(draft);
             ShowChecks(draft);
             // What the writer typed stays.
             if (!_titleTyped) { _settingTitle = true; _title.Text = draft.Title; _settingTitle = false; }
             if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text));
             if (_review.Visible) { _status.Text = CostLine(draft); _title.Focus(); }
             else Step(true);
+            // After the step, so the tables are laid out for the width the preview has now.
+            Render();
+            WrapChecks();
         }
 
         private void ShowCost()
@@ -487,12 +533,31 @@ namespace FlareAI.Flare.UI
 
         // ---- the draft ---------------------------------------------------------------------------
 
-        private void Render(TopicDraft draft)
+        private int TextWidth()
         {
             int dpi;
             using (var g = _preview.CreateGraphics()) dpi = (int)g.DpiX;
-            var width = (_preview.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) * 1440 / dpi;
-            _preview.Rtf = DraftRtf.Of(draft.Blocks, _variableValue, _preview.Font.FontFamily.Name, _preview.Font.SizeInPoints, width);
+            return (_preview.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) * 1440 / dpi;
+        }
+
+        private void Render()
+        {
+            // The title box is the one title: it heads the preview, the topic and the file.
+            var blocks = _draft.Blocks;
+            var title = _title.Text.Trim();
+            if (title.Length > 0 && title != _draft.Title)
+            {
+                var heading = blocks[0].OwnerDocument.CreateElement("h1");
+                heading.InnerText = title;
+                blocks = new[] { heading }.Concat(blocks.Skip(1)).ToList();
+            }
+            _renderedWidth = TextWidth();
+            int dpi;
+            using (var g = _preview.CreateGraphics()) dpi = (int)g.DpiX;
+            using (var plain = new Font(_preview.Font, FontStyle.Regular))
+            using (var bold = new Font(_preview.Font, FontStyle.Bold))
+                _preview.Rtf = DraftRtf.Of(blocks, _variableValue, _preview.Font.FontFamily.Name, _preview.Font.SizeInPoints, _renderedWidth,
+                    (text, heavy) => TextRenderer.MeasureText(text, heavy ? bold : plain, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width * 1440 / dpi);
             _preview.Select(0, 0);
             _preview.ScrollToCaret();
         }
@@ -525,16 +590,24 @@ namespace FlareAI.Flare.UI
         }
 
         // Words show where they are in the draft; a list of paragraphs or issues opens to be read.
-        private void Open(CheckItem item)
+        internal void Open(CheckItem item)
         {
-            var at = item.Find == null ? -1 : _preview.Text.IndexOf(item.Find, StringComparison.OrdinalIgnoreCase);
+            // The control finds the words itself: a table's text sits at other positions than in the plain text.
+            var at = -1;
+            for (var n = 0; item.Find != null && n <= item.Occurrence; n++)
+            {
+                if (at + 1 >= _preview.TextLength) { at = -1; break; }
+                at = _preview.Find(item.Find, at + 1, RichTextBoxFinds.NoHighlight);
+                if (at < 0) break;
+            }
             if (at >= 0 && (item.Details == null || item.Details.Count < 2))
             {
                 _preview.Select(at, item.Find.Length);
                 _preview.ScrollToCaret();
                 _preview.Focus();
             }
-            else if (item.Details != null) Notify.Report(this, "Things to check", string.Join(Environment.NewLine + Environment.NewLine, item.Details.ToArray()));
+            else if (item.Details != null)
+                using (var list = new ReadingDialog("Things to check", item.Details)) list.ShowDialog(this);
         }
 
         // ---- creating ----------------------------------------------------------------------------

@@ -50,6 +50,8 @@ namespace FlareAI.Core.Actions
         public string Text { get; set; }
         /// <summary>Words to show in the draft when the line is selected; null when there is nowhere to go.</summary>
         public string Find { get; set; }
+        /// <summary>Which time those words appear in the draft, from 0.</summary>
+        public int Occurrence { get; set; }
         /// <summary>Text to read in full (source paragraphs the draft left out); null otherwise.</summary>
         public IList<string> Details { get; set; }
     }
@@ -75,6 +77,9 @@ namespace FlareAI.Core.Actions
         internal string Note;
         /// <summary>The answer the draft was built from, sent back when a change is asked for.</summary>
         internal JObject Answer;
+        /// <summary>Sentences and headings the model wrote a gap inside, as it wrote them. None of them is in the draft.</summary>
+        internal readonly List<string> MidGaps = new List<string>();
+        internal bool TitleHadGap;
         /// <summary>The source paragraphs the draft says it used.</summary>
         internal readonly HashSet<int> Used = new HashSet<int>();
         public bool Usable { get { return Errors.Count == 0; } }
@@ -86,6 +91,8 @@ namespace FlareAI.Core.Actions
         public bool Priced { get; set; }
         public double Usd { get; set; }
         public long Tokens { get; set; }
+        /// <summary>The source holds more text than the model can read, so there is nothing to price.</summary>
+        public bool TooLong { get; set; }
     }
 
     public sealed partial class ActionRunner
@@ -121,7 +128,9 @@ namespace FlareAI.Core.Actions
                 var again = DraftTopicOnce(r, draft.Answer, "Also fix these, which your first version left in:\n" + fix, scope, spent);
                 var leftAfter = again.Usable ? TopicLint(again) : left;
                 // A draft that would be refused is never preferred to one that would be accepted.
-                if (!Refused(r, again) && (Refused(r, draft) || leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
+                // A sentence left out for its gap loses more than a style issue, so fewer of those wins first.
+                if (!Refused(r, again) && (Refused(r, draft) || again.MidGaps.Count < draft.MidGaps.Count
+                    || again.MidGaps.Count == draft.MidGaps.Count && leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
             }
             if (draft.Usable)
             {
@@ -142,10 +151,14 @@ namespace FlareAI.Core.Actions
         {
             var system = _prompts.BuildSystemParts(TopicScope(r));
             long guide = system.Sum(p => (p ?? "").Length) / 4;
-            long user = TopicPrompt(r, null, null).Length / 4 + r.Source.Documents.Sum(d => d.Base64.Length) / 40;
+            long text = TopicPrompt(r, null, null).Length / 4;
+            long user = text + r.Source.Documents.Sum(d => d.Base64.Length) / 40;
             var price = Providers.Price(provider, Routing.For(NewTopicTask).Model);
+            var context = Providers.Context(provider, Routing.For(NewTopicTask).Model);
             return new DraftEstimate
             {
+                // Text only: a PDF's size in tokens can't be told from its bytes, so the server decides about those.
+                TooLong = context > 0 && guide + text > context,
                 Priced = price != null,
                 Tokens = guide + user + TypicalDraftTokens,
                 Usd = price == null ? 0 : (guide * price[0] * 1.25 + user * price[0] + TypicalDraftTokens * price[1]) / 1e6
@@ -232,7 +245,13 @@ namespace FlareAI.Core.Actions
                 draft.Blocks.Add(e);
                 return e;
             };
-            draft.Title = FillLiteralGaps(draft, draft.Title);
+            if (draft.Title.Contains(DraftFacts.GapToken))
+            {
+                // A title is a sentence of its own, so a gap can't stay in it.
+                draft.TitleHadGap = true;
+                draft.MidGaps.Add(draft.Title);
+                draft.Title = Regex.Replace(draft.Title.Replace(DraftFacts.GapToken, ""), @"\s+", " ").Trim();
+            }
             if (draft.Title.Length == 0) draft.Errors.Add("The draft has no title.");
             var h1 = add("h1");
             h1.InnerText = draft.Title;
@@ -248,11 +267,22 @@ namespace FlareAI.Core.Actions
                 if (type[0] == 'h')
                 {
                     if (text.Trim().Length == 0) continue;
+                    if (text.Contains(DraftFacts.GapToken))
+                    {
+                        var part = GapPart.Whole(text);
+                        if (part.Dropped != null) draft.MidGaps.Add(part.Dropped);
+                        Marker(draft, add("p"), part.Dropped);
+                        continue;
+                    }
                     // A level is never skipped: a heading is at most one level below the one before it.
                     level = Math.Max(2, Math.Min(type[1] - '0', level + 1));
                     Inline(draft, add("h" + level), text.Replace("**", "").Trim());
                 }
-                else if (type == "p") { if (text.Trim().Length > 0) Inline(draft, add("p"), text.Trim()); }
+                else if (type == "p")
+                {
+                    if (text.Trim().Length == 0) continue;
+                    foreach (var part in GapPart.Split(text.Trim())) Fill(draft, add("p"), part);
+                }
                 else if (type == "pre") { if (text.Trim().Length > 0) add("pre").InnerText = FillLiteralGaps(draft, text.Trim('\n')); }
                 else if (type == "table") Table(draft, add, block["rows"] as JArray);
                 else List(draft, add, type, block["items"] as JArray);
@@ -271,10 +301,11 @@ namespace FlareAI.Core.Actions
             if (entries.Count == 0) return;
             var list = add(type);
             XmlElement last = null, nested = null;
-            foreach (var entry in entries)
+            // A gap is a step of its own, after the text it was taken out of.
+            foreach (var entry in entries.SelectMany(e => GapPart.Split(e.Text).Select(p => new { Part = p, e.Level })))
             {
                 var li = list.OwnerDocument.CreateElement("li");
-                Inline(draft, li, entry.Text);
+                Fill(draft, li, entry.Part);
                 if (entry.Level > 1 && last != null)
                 {
                     if (nested == null) nested = (XmlElement)last.AppendChild(list.OwnerDocument.CreateElement("ul"));
@@ -297,13 +328,61 @@ namespace FlareAI.Core.Actions
             {
                 var tr = (XmlElement)(i == 0 ? head : body).AppendChild(doc.CreateElement("tr"));
                 for (var c = 0; c < columns; c++)
-                    Inline(draft, (XmlElement)tr.AppendChild(doc.CreateElement(i == 0 ? "th" : "td")), c < cells[i].Count ? cells[i][c] : "");
+                {
+                    var cell = (XmlElement)tr.AppendChild(doc.CreateElement(i == 0 ? "th" : "td"));
+                    var text = c < cells[i].Count ? cells[i][c] : "";
+                    // A cell with a gap in it is the gap: a cell is too short to keep part of.
+                    if (text.Contains(DraftFacts.GapToken)) Fill(draft, cell, GapPart.Whole(text));
+                    else Inline(draft, cell, text);
+                }
             }
         }
 
-        private static readonly Regex Marks = new Regex(@"\{\{GAP\}\}|\*\*(?<strong>.+?)\*\*|`(?<code>[^`]+)`|(?<![\w*])\*(?![\s*])(?<em>[^*]+?)(?<![\s*])\*(?![\w*])", RegexOptions.CultureInvariant);
+        private static void Fill(TopicDraft draft, XmlElement parent, GapPart part)
+        {
+            if (!part.Gap) { Inline(draft, parent, part.Text); return; }
+            if (part.Dropped != null) draft.MidGaps.Add(part.Dropped);
+            Marker(draft, parent, part.Dropped);
+        }
 
-        /// <summary>Adds the text to the element, turning **bold**, `code`, *italic* and gaps into elements.</summary>
+        private const string GapAuthor = "House Style";
+        private const string GapReason = "The source doesn't cover this.";
+
+        /// <summary>
+        /// The placeholder for a missing fact: the words in bold, with an annotation so the editor shades them and Analysis
+        /// lists the file. The annotation's comment is a note to the writer and is not part of the output.
+        /// </summary>
+        private static void Marker(TopicDraft draft, XmlElement parent, string dropped)
+        {
+            draft.Gaps++;
+            var doc = parent.OwnerDocument;
+            var note = doc.CreateElement("MadCap", "annotation", BlockSelector.MadCapNs);
+            var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture);
+            Action<string, string> set = (name, value) =>
+            {
+                var attribute = doc.CreateAttribute("MadCap", name, BlockSelector.MadCapNs);
+                attribute.Value = value;
+                note.Attributes.Append(attribute);
+            };
+            set("createDate", now);
+            set("creator", GapAuthor);
+            set("initials", "HS");
+            set("comment", dropped == null ? GapReason : GapReason + " Left out \u201C" + Readable(dropped) + "\u201D");
+            set("editor", GapAuthor);
+            set("editDate", now);
+            note.InnerText = GapWords + ".";
+            parent.AppendChild(doc.CreateElement("strong")).AppendChild(note);
+        }
+
+        /// <summary>The model's words as the writer reads them: no marks, and the gap as an ellipsis.</summary>
+        private static string Readable(string text)
+        {
+            return text.Replace(DraftFacts.GapToken, "\u2026").Replace("**", "").Replace("`", "");
+        }
+
+        private static readonly Regex Marks = new Regex(@"\*\*(?<strong>.+?)\*\*|`(?<code>[^`]+)`|(?<![\w*])\*(?![\s*])(?<em>[^*]+?)(?<![\s*])\*(?![\w*])", RegexOptions.CultureInvariant);
+
+        /// <summary>Adds the text to the element, turning **bold**, `code` and *italic* into elements.</summary>
         private static void Inline(TopicDraft draft, XmlElement parent, string text)
         {
             var doc = parent.OwnerDocument;
@@ -312,16 +391,7 @@ namespace FlareAI.Core.Actions
             {
                 if (m.Index > at) parent.AppendChild(doc.CreateTextNode(text.Substring(at, m.Index - at)));
                 at = m.Index + m.Length;
-                if (m.Value == DraftFacts.GapToken)
-                {
-                    draft.Gaps++;
-                    var strong = doc.CreateElement("strong");
-                    strong.InnerText = "Add details here.";
-                    parent.AppendChild(strong);
-                    parent.AppendChild(doc.CreateTextNode(" The source doesn't cover this."));
-                    while (at < text.Length && ".,;".IndexOf(text[at]) >= 0) at++;   // the sentence has its full stop
-                }
-                else if (m.Groups["code"].Success)
+                if (m.Groups["code"].Success)
                 {
                     var code = doc.CreateElement("code");
                     code.InnerText = FillLiteralGaps(draft, m.Groups["code"].Value);
@@ -339,7 +409,7 @@ namespace FlareAI.Core.Actions
 
         private const string GapWords = "Add details here";
 
-        /// <summary>A gap in the title or in code, where no markup can go: the words alone, counted as a place to fill in.</summary>
+        /// <summary>A gap in code, where no markup can go: the words alone, counted as a place to fill in.</summary>
         private static string FillLiteralGaps(TopicDraft draft, string text)
         {
             var parts = text.Split(new[] { DraftFacts.GapToken }, StringSplitOptions.None);
@@ -379,7 +449,7 @@ namespace FlareAI.Core.Actions
         private static string Fixes(TopicRequest r, TopicDraft draft, List<StyleFinding> left)
         {
             if (!draft.Usable) return string.Join("\n", draft.Errors.Select(e => "- " + e).ToArray());
-            var lines = new List<string>();
+            var lines = draft.MidGaps.Select(s => "- Put " + DraftFacts.GapToken + " alone, as a whole paragraph, step or table cell, never inside a sentence, heading or title. You wrote \"" + s + "\"").ToList();
             if (left.Count > 0) lines.Add(Summarize(left));
             if (r.Source.Documents.Count == 0)
                 lines.AddRange(Addresses(r, draft).Select(a => "- Remove the web address " + a + ". It isn't in the source."));
@@ -470,8 +540,8 @@ namespace FlareAI.Core.Actions
                 if (terms.Count > 0) items.Add(new CheckItem { Text = "Not in your source: " + string.Join(", ", terms.ToArray()), Find = terms[0] });
             }
             else items.Add(new CheckItem { Text = "Names and numbers weren't checked against your PDF files." });
-            if (draft.Gaps > 0)
-                items.Add(new CheckItem { Text = Plural.Of(draft.Gaps, "place") + " to fill in. Look for Add details here.", Find = GapWords });
+            items.AddRange(GapChecks(draft));
+            if (draft.TitleHadGap) items.Add(new CheckItem { Text = "The source doesn't cover part of the title. Check Title." });
             if (draft.RemainingLint.Count > 0)
                 items.Add(new CheckItem
                 {
@@ -492,7 +562,10 @@ namespace FlareAI.Core.Actions
             foreach (var shared in variables.Shared)
                 items.Add(new CheckItem { Text = shared.Key + " matches " + shared.Value + " variables, so it was left as text.", Find = shared.Key });
             var unused = Enumerable.Range(1, r.Source.Paragraphs.Count).Where(n => !draft.Used.Contains(n)).ToList();
-            if (unused.Count > 0)
+            // One short paragraph is read where it is listed.
+            if (unused.Count == 1 && r.Source.Paragraphs[unused[0] - 1].Length <= 200)
+                items.Add(new CheckItem { Text = "The draft left out \u201C" + r.Source.Paragraphs[unused[0] - 1] + "\u201D" });
+            else if (unused.Count > 0)
                 items.Add(new CheckItem
                 {
                     Text = "See what the draft left out (" + Plural.Of(unused.Count, "paragraph") + ")",
@@ -500,6 +573,25 @@ namespace FlareAI.Core.Actions
                 });
             if (!string.IsNullOrEmpty(draft.Note)) items.Add(new CheckItem { Text = draft.Note });
             return items;
+        }
+
+        /// <summary>One line for each place to fill in, saying where it is and what was left out there.</summary>
+        private static IEnumerable<CheckItem> GapChecks(TopicDraft draft)
+        {
+            string section = null;
+            var found = 0;
+            foreach (var block in draft.Blocks)
+            {
+                if (block.Name.Length == 2 && block.Name[0] == 'h' && block.Name[1] != '1') section = TextLines.BlockTextOf(block).Trim();
+                foreach (XmlNode text in block.SelectNodes(".//text()"))
+                    for (var at = text.Value.IndexOf(GapWords, StringComparison.Ordinal); at >= 0; at = text.Value.IndexOf(GapWords, at + 1, StringComparison.Ordinal))
+                    {
+                        var where = section == null ? "at the start of the topic" : "under " + section;
+                        var note = text.ParentNode as XmlElement;
+                        var comment = note != null && note.LocalName == "annotation" ? note.GetAttribute("comment", BlockSelector.MadCapNs) : GapReason;
+                        yield return new CheckItem { Text = "Add details " + where + ". " + comment, Find = GapWords, Occurrence = found++ };
+                    }
+            }
         }
     }
 }

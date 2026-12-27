@@ -42,6 +42,7 @@ namespace FlareAI.Core.Editing
         public static List<string> Topics(string content)
         {
             return TopicFiles.Under(content)
+                .Where(f => SafePath.IsInside(f, content))
                 .Select(f => f.Substring(content.Length).TrimStart('\\'))
                 .Where(f => !f.Split('\\')[0].Equals("Resources", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
@@ -78,19 +79,10 @@ namespace FlareAI.Core.Editing
             }
             var rooted = (folder ?? "").Trim();
             if (rooted.Length > 0 && (rooted[0] == '\\' || rooted[0] == '/' || rooted.IndexOf(':') >= 0)) throw new InvalidOperationException(BadFolder);
-            if (!IsInside(full, content)) throw new InvalidOperationException(BadFolder);
+            if (!SafePath.IsInside(full, content)) throw new InvalidOperationException(BadFolder);
             full = Path.Combine(full, name);
             if (File.Exists(full) || Directory.Exists(full)) throw new InvalidOperationException(NameTaken);
             return full;
-        }
-
-        // A junction under Content can lead anywhere, so the folder is compared where it really is.
-        private static bool IsInside(string folder, string content)
-        {
-            while (folder != null && !Directory.Exists(folder)) folder = Path.GetDirectoryName(folder);
-            var real = folder == null ? null : Update.Junction.FinalPath(folder);
-            var root = Update.Junction.FinalPath(content);
-            return real != null && root != null && (real.TrimEnd('\\') + "\\").StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool Reserved(string segment)
@@ -159,7 +151,8 @@ namespace FlareAI.Core.Editing
 
             DeclareMadCap(doc);
             var folder = System.IO.Path.GetDirectoryName(target);
-            if (template.Path != null) Rebase(doc.DocumentElement, System.IO.Path.GetDirectoryName(template.Path), folder);
+            var project = System.IO.Path.GetDirectoryName(content.TrimEnd('\\'));
+            if (template.Path != null) Rebase(doc.DocumentElement, System.IO.Path.GetDirectoryName(template.Path), folder, project);
             if (!head.ChildNodes.OfType<XmlElement>().Any(IsStylesheet))
             {
                 var sheet = CommonStylesheet(content);
@@ -209,6 +202,7 @@ namespace FlareAI.Core.Editing
         /// <summary>The stylesheet most topics link to; null when most link to none. A project with a primary stylesheet has none.</summary>
         public static string CommonStylesheet(string content)
         {
+            var project = System.IO.Path.GetDirectoryName(content.TrimEnd('\\'));
             var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             int total = 0, none = 0;
             foreach (var relative in Topics(content).Take(300))
@@ -219,7 +213,7 @@ namespace FlareAI.Core.Editing
                     var doc = SafeXml.Load(file);
                     var links = doc.SelectNodes("//*[local-name()='head']/*[local-name()='link']").OfType<XmlElement>().Where(IsStylesheet).ToList();
                     total++;
-                    var sheet = links.Select(l => Resolve(System.IO.Path.GetDirectoryName(file), l.GetAttribute("href"))).FirstOrDefault(p => p != null && File.Exists(p));
+                    var sheet = links.Select(l => SafePath.Resolve(project, System.IO.Path.GetDirectoryName(file), l.GetAttribute("href").Split('#')[0])).FirstOrDefault(p => p != null && File.Exists(p));
                     if (sheet == null) { none++; continue; }
                     int n;
                     counts.TryGetValue(sheet, out n);
@@ -231,27 +225,34 @@ namespace FlareAI.Core.Editing
             return counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.OrdinalIgnoreCase).First().Key;
         }
 
-        private static void Rebase(XmlElement e, string from, string to)
+        /// <summary>
+        /// Corrects the file links in what is copied from a template. A link is kept only when it names a file inside the
+        /// project: from the template's folder when the template is in the project, and otherwise from the new topic's
+        /// folder. A link that leads out of the project is taken out, with its element when it is nothing without it.
+        /// </summary>
+        private static void Rebase(XmlElement e, string from, string to, string project)
         {
-            if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return;
             foreach (var name in new[] { "href", "src" })
             {
                 if (!e.HasAttribute(name)) continue;
                 var value = e.GetAttribute(name);
-                var full = Resolve(from, value);
-                if (full == null) continue;
-                var hash = value.IndexOf('#');
-                e.SetAttribute(name, Relative(to, full) + (hash < 0 ? "" : value.Substring(hash)));
+                var path = value.Split('#')[0];
+                // A bookmark or a web address is not a file.
+                if (path.Length == 0 || Regex.IsMatch(path, @"^(https?|mailto|tel):", RegexOptions.IgnoreCase)) continue;
+                var inProject = SafePath.IsInside(from, project);
+                var full = SafePath.Resolve(project, inProject ? from : to, path);
+                if (full != null && inProject)
+                {
+                    var hash = value.IndexOf('#');
+                    e.SetAttribute(name, Relative(to, full) + (hash < 0 ? "" : value.Substring(hash)));
+                }
+                else if (full == null || !File.Exists(full))
+                {
+                    if (e.LocalName == "a") e.RemoveAttribute(name);
+                    else { e.ParentNode.RemoveChild(e); return; }
+                }
             }
-            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) Rebase(child, from, to);
-        }
-
-        /// <summary>The file a relative link names, or null for an address, a bookmark or anything that isn't a plain relative path.</summary>
-        private static string Resolve(string folder, string link)
-        {
-            var path = (link ?? "").Split('#')[0];
-            if (path.Length == 0 || path.IndexOf(':') >= 0 || path[0] == '/' || path[0] == '\\' || path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return null;
-            return System.IO.Path.GetFullPath(System.IO.Path.Combine(folder, path.Replace('/', '\\')));
+            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) Rebase(child, from, to, project);
         }
 
         private static string Relative(string folder, string file)

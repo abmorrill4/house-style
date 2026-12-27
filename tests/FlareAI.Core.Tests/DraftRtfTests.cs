@@ -29,9 +29,22 @@ namespace FlareAI.Core.Tests
             var rtf = Rtf("<h1>Title</h1><h2>More</h2><table><thead><tr><th>Name</th><th>Value</th></tr></thead></table><pre>a {\n  b\\c</pre>");
             Assert.Contains(@"\sb80\sa120\f0\fs27 \b Title\b0\par ", rtf);
             Assert.Contains(@"\sb280\sa120\f0\fs22 \b More\b0\par ", rtf);
-            Assert.Contains(@"\cellx3440", rtf);
+            // A table that fits takes the room its words need, not the whole width.
+            Assert.Contains(@"\cellx852", rtf);
+            Assert.Contains(@"\cellx1692", rtf);
             Assert.Contains(@"\b Name\b0 \cell ", rtf);
             Assert.Contains(@"\f1 a \{\line   b\\c\f0", rtf);
+        }
+
+        [Fact]
+        public void AWideTableFitsTheWidthAndKeepsShortColumnsWhole()
+        {
+            var note = string.Join(" ", Enumerable.Repeat("delivered", 30).ToArray());
+            var rtf = Rtf("<table><thead><tr><th>Channel</th><th>Arrival time</th><th>Cost</th></tr></thead><tbody><tr><td>Email</td><td>" + note + "</td><td>Free</td></tr></tbody></table>");
+            var edges = System.Text.RegularExpressions.Regex.Matches(rtf, @"\\cellx(\d+)").Cast<System.Text.RegularExpressions.Match>().Take(3).Select(m => int.Parse(m.Groups[1].Value)).ToArray();
+            Assert.True(edges[2] <= 7000 - 2 * 120, "the table is wider than the preview");
+            Assert.True(edges[0] - 120 >= "Channel".Length * 108, "a short column is crushed");
+            Assert.True(edges[1] - edges[0] > 2 * (edges[0] - 120), "the long column gets the room");
         }
 
         [Fact]

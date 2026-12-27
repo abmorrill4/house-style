@@ -79,14 +79,17 @@ namespace FlareAI.Integration.Tests.NewTopic
         {
             using (var s = new Setup())
             {
-                s.Llm.ThenText(Answer("Set up {{GAP}}", Block("p", "Type `open {{GAP}}` to start.", 1), Block("pre", "run {{GAP}}", 1)));
+                var answer = Answer("Set up {{GAP}}", Block("p", "Type `open {{GAP}}` to start.", 1), Block("pre", "run {{GAP}}", 1));
+                s.Llm.ThenText(answer).ThenText(answer);
                 var draft = s.Runner.DraftTopic(s.Request("Type open to start."));
                 var file = s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "alerts", "gap.htm");
                 var xml = File.ReadAllText(file.Path);
                 Assert.DoesNotContain("{{GAP}}", xml);
-                Assert.Contains("<code>open Add details here</code>", xml);
+                Assert.Contains("<h1>Set up</h1>", xml);
+                Assert.DoesNotContain("<code>", xml);
                 Assert.Contains("<pre>run Add details here</pre>", xml);
-                Assert.Equal(3, draft.Gaps);
+                Assert.Equal(2, draft.Gaps);
+                Assert.Contains(draft.Checks, c => c.Text == "The source doesn't cover part of the title. Check Title.");
             }
         }
 
