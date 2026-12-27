@@ -46,11 +46,13 @@ function Approve-Change([string]$Expected) {
 
 Send-E2E open $topic | Out-Null
 
-Send-E2E select "The screen show your account balance." | Out-Null
+$first = "The screen show your account balance."
+Send-E2E select $first | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
 Approve-Change "screen shows"
 
-Send-E2E select "The list contain the recent payments." | Out-Null
+$second = "The list contain the recent payments."
+Send-E2E select $second | Out-Null
 [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
 (Find-MenuItem "House Style: Rewrite").Click()
 (Find-MenuItem "Fix Grammar").Click()
