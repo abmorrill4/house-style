@@ -39,6 +39,14 @@ namespace FlareAI.Core.Llm
             LlmHttp.Prepare();
         }
 
+        /// <summary>Whether the gateway model's provider reads PDF files. A provider the file doesn't list is left to the gateway.</summary>
+        public static bool TakesPdf(string model)
+        {
+            string bare;
+            var owner = Providers.GatewayOwner(ModelName(model), out bare);
+            return bare.IndexOf("claude", StringComparison.OrdinalIgnoreCase) >= 0 || Providers.ThroughGateway(owner).TakesPdf;
+        }
+
         /// <summary>
         /// The body for the model asked for. What differs between providers (effort values, output ceiling field, PDF input,
         /// caching) follows the provider in the model's name: Claude models get Anthropic's cache markers, others the OpenAI
@@ -47,6 +55,7 @@ namespace FlareAI.Core.Llm
         public static string BuildBody(string model, LlmRequest req)
         {
             var name = ModelName(string.IsNullOrEmpty(req.Model) ? model : req.Model);
+            if (req.Documents != null && req.Documents.Count > 0 && !TakesPdf(name)) throw LlmErrors.NoPdfModel(name);
             string bare;
             var owner = Providers.GatewayOwner(name, out bare);
             if (bare.IndexOf("claude", StringComparison.OrdinalIgnoreCase) < 0)

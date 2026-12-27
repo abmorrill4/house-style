@@ -56,6 +56,14 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
+        private const string TeamModels = " If your team sets models, ask the style guide owner to change the team's models file.";
+
+        /// <summary>A gateway model whose provider can't read PDF files was asked to read one.</summary>
+        public static LlmException NoPdfModel(string model)
+        {
+            return new LlmException(model + " can't read PDF files in House Style. Save the file as a Word or text file, or choose another model in Settings." + TeamModels, 0, null, LlmFailure.Contract);
+        }
+
         /// <summary>A provider without PDF input was asked to read one.</summary>
         public static LlmException NoPdf(string provider)
         {
@@ -107,9 +115,10 @@ namespace FlareAI.Core.Llm
             // A gateway also says this with other statuses; a provider only with 403.
             var refused = gateway && (d.Contains("no keys found") || d.Contains("model") && (d.Contains("not allowed") || d.Contains("not permitted")));
             if (refused || status == 403 && !d.Contains("budget"))
+                // The team file wins over Settings for the gateway and Anthropic, so Settings alone can't always fix it.
                 return new LlmException(gateway
-                    ? "The gateway doesn't allow this model for your key. Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings."
-                    : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions.", status, null, LlmFailure.ModelDenied);
+                    ? "The gateway doesn't allow this model for your key. Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings." + TeamModels
+                    : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions." + (provider == null ? TeamModels : ""), status, null, LlmFailure.ModelDenied);
             if (status == 402 || status == 429 || d.Contains("budget") || d.Contains("rate limit") || d.Contains("quota") || d.Contains("credit balance"))
             {
                 var wait = WaitText(status == 429 ? retryAfter : null);

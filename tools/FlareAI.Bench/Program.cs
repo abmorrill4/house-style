@@ -77,7 +77,16 @@ namespace FlareAI.Bench
         public string Corpus = "corpus", Model, Effort = "medium", Unit = "section", Out, Guide, Gateway;
         public int Sample, Rewrites, Parallel = 3, Examples;
         public string ExamplesFrom;
-        public bool NoAi, Check, UpdateBaseline;
+        public bool NoAi, Check, UpdateBaseline, GatewayFromShell;
+
+        public string Connection
+        {
+            get
+            {
+                if (Gateway == null) return "Connection: Anthropic with ANTHROPIC_API_KEY, model " + Model;
+                return "Connection: gateway " + Gateway + (GatewayFromShell ? " (from HOUSESTYLE_TEST_BIFROST_URL, any ANTHROPIC_API_KEY in .env is not used)" : " (from --gateway)") + ", model " + Model;
+            }
+        }
         public string Baseline, GateSplit = "all";
         public readonly List<string> Labels = new List<string>();
 
@@ -110,9 +119,12 @@ namespace FlareAI.Bench
                     default: throw new ArgumentException("Unknown option " + a[i]);
                 }
             }
-            // With a gateway and no model named, a run is on Luna.
+            // With a gateway and no model named, a run is on Luna. The run says which connection it took (Connection).
             if (o.Gateway == null && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+            {
                 o.Gateway = Environment.GetEnvironmentVariable("HOUSESTYLE_TEST_BIFROST_URL");
+                o.GatewayFromShell = o.Gateway != null;
+            }
             if (o.Model == null) o.Model = o.Gateway != null ? "openai/gpt-6-luna" : "claude-sonnet-5-5";
             if ((o.Check || o.UpdateBaseline) && (!o.NoAi || o.Sample > 0 || o.Examples > 0 || o.Rewrites > 0))
                 throw new ArgumentException("--check / --update-baseline need a full lint-only run (--no-ai, no --sample, --examples or --rewrites): the baseline is deterministic and offline.");
@@ -285,6 +297,7 @@ namespace FlareAI.Bench
                 llm = _o.Gateway != null
                     ? (ILlmClient)new BifrostClient(_o.Gateway, Environment.GetEnvironmentVariable("BIFROST_VK") ?? Environment.GetEnvironmentVariable("HOUSESTYLE_TEST_BIFROST_KEY"), _o.Model, 300)
                     : new AnthropicClient(null, key, _o.Model, 300);
+                Console.WriteLine(_o.Connection);
             }
             // On a gateway every tier is the model under test; with an Anthropic key the other tiers keep their own.
             var others = _o.Gateway != null ? _o.Model : null;

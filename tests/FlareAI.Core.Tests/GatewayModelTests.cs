@@ -79,6 +79,24 @@ namespace FlareAI.Core.Tests
             Assert.Throws<LlmException>(() => Body("xai/grok-4.7", req));
         }
 
+        [Fact]
+        public void APdfProblemOnAGatewayNamesTheModel_AndSaysToChooseAnother()
+        {
+            var s = new PluginSettings { Provider = LlmProvider.Bifrost, Model = "xai/grok-4.7" };
+            var message = LlmClientFactory.PdfProblem(s, null).Message;
+            Assert.StartsWith("xai/grok-4.7 can't read PDF files", message);
+            Assert.Contains("choose another model", message);
+            Assert.DoesNotContain("provider", message);
+            var pdf = new LlmRequest { User = "x", Documents = new List<LlmImage> { new LlmImage { MediaType = "application/pdf", Base64 = "AAAA" } } };
+            Assert.Equal(message, Assert.Throws<LlmException>(() => Body("xai/grok-4.7", pdf)).Message);
+
+            foreach (var model in new[] { "openai/gpt-6-luna", "ollama/llama3.1", "claude-sonnet-5-5", null })
+            {
+                s.Model = model;
+                Assert.Null(LlmClientFactory.PdfProblem(s, null));
+            }
+        }
+
         [Theory]
         [InlineData("openai/gpt-6-luna", 0.10)]
         [InlineData("gpt-6-luna", 0.10)]

@@ -217,8 +217,46 @@ namespace FlareAI.Integration.Tests.Settings
                 var route = settings.Routing(null).For("review");
                 LlmClientFactory.Create(settings).Complete(new LlmRequest { User = "x", Model = route.Model });
 
-                Assert.All(server.Received, r => Assert.Equal("openai/gpt-6-luna", (string)JObject.Parse(r.Body)["model"]));
-                Assert.Equal(2, server.Received.Count);
+                // Test connection tries each tier's model once, then the review call asks for the standard one.
+                Assert.Equal(new[] { "openai/gpt-6-luna", "anthropic/claude-haiku-5-5", "anthropic/claude-opus-5-5", "openai/gpt-6-luna" },
+                             server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+            }
+        }
+
+        [Theory]
+        [InlineData(1, "fast", "anthropic/claude-haiku-5-5")]
+        [InlineData(2, "deep", "anthropic/claude-opus-5-5")]
+        public void TestConnection_NamesTheTierAndModelTheKeyRefuses(int accepted, string tier, string model)
+        {
+            using (var server = new MockLlmServer())
+            {
+                for (var i = 0; i < accepted; i++) server.Enqueue(MockReply.Ok("OK"));
+                server.Default = MockReply.ModelDenied();
+                var result = ConnectionTest.Run(new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl }, Key);
+
+                Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
+                Assert.StartsWith("The " + tier + " model, " + model + ", didn't pass. The gateway doesn't allow this model", result.Message);
+            }
+        }
+
+        [Fact]
+        public void ATeamFilesOlderClaudeModel_IsAskedAsNamed_AndTheRefusalSaysWhoCanChangeIt()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            using (var server = new MockLlmServer())
+            {
+                var guide = Path.Combine(ws.Root, "Guide");
+                Directory.CreateDirectory(Path.Combine(guide, "FlareAI"));
+                File.WriteAllText(Path.Combine(guide, "FlareAI", "models.json"), "{\"tiers\":{\"standard\":{\"model\":\"claude-sonnet-4-5\"}}}");
+                server.Default = MockReply.Error(403, "model_blocked", "Model 'claude-sonnet-4-5' is not allowed for this virtual key");
+                var settings = new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+
+                var result = ConnectionTest.Run(settings, Key, guide);
+
+                Assert.Equal("anthropic/claude-sonnet-4-5", (string)JObject.Parse(server.Received.Single().Body)["model"]);
+                Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
+                Assert.Equal("The standard model, anthropic/claude-sonnet-4-5, didn't pass. The gateway doesn't allow this model for your key. " +
+                             "Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings. If your team sets models, ask the style guide owner to change the team's models file.", result.Message);
             }
         }
 

@@ -88,6 +88,9 @@ namespace FlareAI.Core.Llm
             Source = fastModel == null && standardModel == null && deepModel == null ? "built-in" : "settings";
         }
 
+        /// <summary>The route of a tier: <see cref="Fast"/>, <see cref="Standard"/> or <see cref="Deep"/>.</summary>
+        public Route Tier(string tier) { return _tiers[tier]; }
+
         public Route For(string task)
         {
             string tier;

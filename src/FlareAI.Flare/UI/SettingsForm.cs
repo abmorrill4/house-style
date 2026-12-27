@@ -110,7 +110,7 @@ namespace FlareAI.Flare.UI
             _test = ai.Add(new Button { Text = "Test connection", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _test.Click += (s, e) => TestConnection();
             var testW = _test.PreferredSize.Width + ai.S(10);
-            _testResult = ai.Add(new LiveLabel { AutoSize = false, Text = "", Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 3, ForeColor = SystemColors.GrayText });
+            _testResult = ai.Add(new LiveLabel { AutoSize = false, Text = "", Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 5, ForeColor = SystemColors.GrayText });
             ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(4);
 
             _modelBlock = ai.Begin();
@@ -439,7 +439,7 @@ namespace FlareAI.Flare.UI
             _testResult.ForeColor = SystemColors.GrayText;
             _testResult.Text = "Testing…";
             var w = new BackgroundWorker();
-            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key);
+            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key, FlareAI.Core.Actions.Team.Current == null ? null : FlareAI.Core.Actions.Team.Current.GuideRoot);
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed) return;
