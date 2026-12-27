@@ -271,20 +271,15 @@ namespace FlareAI.TestKit.Editor
         /// <summary>The untracked head write: no change markup, one undo step.</summary>
         public void SetDescription(string operationName, string content)
         {
-            var head = TopicDescription.Head(Document);
-            if (head == null) throw new InvalidOperationException("The topic has no head element.");
-            var old = TopicDescription.Find(Document);
-            if (old == null && content == null) return;
+            if (!TopicDescription.Changes(Document, content)) return;
             var joined = _current != null;
             if (!joined) Begin(operationName);
             try
             {
-                Internal(() =>
-                {
-                    if (content == null) head.RemoveChild(old);
-                    else if (old != null) old.SetAttribute("content", content);
-                    else head.AppendChild(TopicDescription.Build(Document, null, content));
-                });
+                Internal(() => TopicDescription.Set(Document, content,
+                    old => old.ParentNode.RemoveChild(old),
+                    (old, meta) => old.ParentNode.ReplaceChild(meta, old),
+                    (head, meta, index) => head.AppendChild(meta)));
             }
             finally { if (!joined) End(); }
         }

@@ -1059,6 +1059,7 @@ namespace FlareAI.Core.Actions
             var values = new Dictionary<string, string>(StringComparer.Ordinal);
             var named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values));
             var fragment = TopicDescription.Resolved(named, VariableValue);
+            var typed = TypedText(named);
             var meta = "Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).";
             if (named.Contains("[%="))
                 meta += " Text like [%=Set.Name%] is a variable. In the description, write it exactly like that wherever you mean it. In the keywords, use plain words.";
@@ -1070,7 +1071,7 @@ namespace FlareAI.Core.Actions
             };
             var answers = new JObject[parts.Length];
             Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(i == 0 ? named : fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
-            var t = new TopicAssist { Description = TopicDescription.UseVariables(TopicDescription.Clean((string)answers[0]["description"]), values) };
+            var t = new TopicAssist { Description = TopicDescription.UseVariables(TopicDescription.Clean((string)answers[0]["description"]), values, typed) };
             var length = TopicDescription.Length(t.Description, VariableValue);
             if (length > TopicDescription.Limit)
             {
@@ -1078,7 +1079,7 @@ namespace FlareAI.Core.Actions
                 var ask = meta + " Your first description was " + length + " characters: \"" + t.Description + "\". Say the same in at most " +
                           TopicDescription.Limit + " characters, counting each variable as its value.";
                 var retry = Ask("assist", _prompts.BuildAssist(named, glossary.Trim(), ask), Contracts.AssistDescription(), null, null, false).Json;
-                var shorter = TopicDescription.UseVariables(TopicDescription.Clean((string)retry["description"]), values);
+                var shorter = TopicDescription.UseVariables(TopicDescription.Clean((string)retry["description"]), values, typed);
                 if (shorter.Length > 0 && TopicDescription.Length(shorter, VariableValue) < length) t.Description = shorter;
             }
             foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add(TopicDescription.Resolved((string)k, VariableValue));
@@ -1091,6 +1092,13 @@ namespace FlareAI.Core.Actions
             foreach (var m in answers[2]["micro_content"] ?? new JArray()) t.MicroContent.Add(new KeyValuePair<string, string>((string)m["phrase"], (string)m["response"]));
             foreach (var g in answers[2]["glossary"] ?? new JArray()) t.Glossary.Add(new KeyValuePair<string, string>((string)g["term"], (string)g["definition"]));
             return t;
+        }
+
+        /// <summary>The words of a fragment that were typed: its text without markup or variable tokens.</summary>
+        private static string TypedText(string fragment)
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(fragment, @"\[%=[^%\]]+%\]|<[^>]*>", " ");
+            return text.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&amp;", "&");
         }
 
         /// <summary>
@@ -1108,6 +1116,13 @@ namespace FlareAI.Core.Actions
             return holder.ChildNodes.Cast<XmlNode>().ToList();
         }
 
+        /// <summary>True when <paramref name="path"/> is under the Flare project of <paramref name="hostPath"/> (its folder when there is none).</summary>
+        private static bool InProject(string path, string hostPath)
+        {
+            var root = StyleEngine.FlareProjectRoot(hostPath) ?? System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(hostPath));
+            return path.StartsWith(root.TrimEnd(System.IO.Path.DirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+
         private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
         {
             var doc = holder.OwnerDocument;
@@ -1117,6 +1132,7 @@ namespace FlareAI.Core.Actions
             {
                 var name = v.GetAttribute("name");
                 if (name.Length == 0) continue;
+                if (TopicDescription.IsHeading(name)) { v.ParentNode.RemoveChild(v); continue; }   // a description can't hold one
                 var value = VariableValue == null ? null : VariableValue(name);
                 if (value != null) values[name] = value;
                 v.ParentNode.ReplaceChild(doc.CreateTextNode(TopicDescription.Token(name)), v);
@@ -1125,7 +1141,8 @@ namespace FlareAI.Core.Actions
             foreach (var s in holder.SelectNodes(".//MadCap:snippetBlock | .//MadCap:snippetText", ns).Cast<XmlElement>().ToList())
             {
                 var path = SnippetPaths(new List<XmlNode> { s }, hostPath).FirstOrDefault();
-                if (path == null || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
+                // Only the project's own snippets are read, and checked before the file system is touched.
+                if (path == null || !InProject(path, hostPath) || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
                 try
                 {
                     var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));

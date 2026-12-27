@@ -68,8 +68,7 @@ namespace FlareAI.Flare.UI
         /// </summary>
         private void DescriptionSection(IDocumentAdapter doc, string draft)
         {
-            var operation = "House Style: " + Commands.TopicMetadata.Label;
-            string before = null;   // what the topic had before the first write from this window
+            var model = new DescriptionEditor(doc, "House Style: " + Commands.TopicMetadata.Label);
 
             var panel = new Panel { Width = _sections.ClientSize.Width - 24, Height = 210, Margin = new Padding(0, 0, 0, 10) };
             var head = new Label { Text = "Meta description", Dock = DockStyle.Top, Height = 22, Font = new Font(SystemFonts.MessageBoxFont, FontStyle.Bold) };
@@ -78,7 +77,7 @@ namespace FlareAI.Flare.UI
             var box = new TextBox { Text = draft, Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill };
             var count = new LiveLabel { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
             var write = new Button { AutoSize = true };
-            var putBack = new Button { Text = "Put Back", AutoSize = true, Enabled = false };
+            var putBack = new Button { Text = "Put Back", AutoSize = true };
             var copy = new Button { Text = "Copy", AutoSize = true };
             var written = new LiveLabel { Dock = DockStyle.Bottom, Height = 20 };
             var tips = new ToolTip();
@@ -93,35 +92,19 @@ namespace FlareAI.Flare.UI
 
             Action check = () =>
             {
-                var problem = TopicDescription.Problem(box.Text, doc.VariableValue);
-                count.Text = TopicDescription.Length(box.Text, doc.VariableValue) + " of " + TopicDescription.Limit + " characters" + (problem == null ? "" : ". " + problem);
-                write.Enabled = problem == null;
+                count.Text = model.Count(box.Text);
+                write.Enabled = model.CanWrite(box.Text);
             };
             Action show = () =>
             {
-                var now = TopicDescription.Current(doc.Document);
-                current.Text = string.IsNullOrEmpty(now) ? "This topic has no description." : now;
-                write.Text = now == null ? "Add to Topic" : "Change";
-                tips.SetToolTip(write, now == null ? "Write this description into the topic." : "Replace the current description with this one.");
+                current.Text = model.Current;
+                write.Text = model.WriteLabel;
+                tips.SetToolTip(write, model.WriteTip);
+                putBack.Enabled = model.CanPutBack;
             };
             box.TextChanged += (s, e) => { written.Text = ""; check(); };
-            write.Click += (s, e) => WriteToTopic(() =>
-            {
-                var had = TopicDescription.Current(doc.Document);
-                TopicDescription.Write(doc, box.Text, operation);
-                if (!putBack.Enabled) before = had;
-                putBack.Enabled = true;
-                show();
-                written.Text = "The description is in the topic. Save the topic to see it in Properties.";
-            });
-            putBack.Click += (s, e) => WriteToTopic(() =>
-            {
-                TopicDescription.PutBack(doc, before, operation);
-                putBack.Enabled = false;
-                show();
-                written.Text = before == null ? "The description is removed. Save the topic to keep the change."
-                                              : "The old description is back. Save the topic to keep the change.";
-            });
+            write.Click += (s, e) => WriteToTopic(() => { var said = model.Write(box.Text); show(); written.Text = said; });
+            putBack.Click += (s, e) => WriteToTopic(() => { var said = model.PutBack(); show(); written.Text = said; });
             copy.Click += (s, e) => { try { Clipboard.SetText(box.Text); copy.Text = "Copied"; } catch (Exception ex) { Diagnostics.Log("copy", ex); } };
 
             // Docked from the last added to the first, so the box takes what is left.

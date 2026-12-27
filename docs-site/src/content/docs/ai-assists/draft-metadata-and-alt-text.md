@@ -17,7 +17,7 @@ Select **House Style > Topic Metadata** to draft these for the open topic.
 
 ## Add the description to the topic
 
-You see the current description and the draft, with a character count. Variables count as their values, and they stay variables in the text, such as `[%=General.ProductName%]`. House Style reads the text of included snippets too.
+You see the current description and the draft, with a character count. Variables count as their values, and the draft uses them where your topic does, such as `[%=General.ProductName%]`. House Style also reads the text of snippets from your project.
 
 1. Edit the draft.
 2. Select **Add to Topic**. When the topic already has a description, the button is **Change**, and the new one replaces the old one.

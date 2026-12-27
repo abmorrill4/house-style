@@ -37,8 +37,33 @@ namespace FlareAI.Core.Tests
         public void AValueSpelledOutBecomesTheVariableAgain()
         {
             var values = new Dictionary<string, string> { { "General.ProductName", "Acme Online Banking" }, { "General.Company", "Acme" } };
-            Assert.Equal("[%=General.ProductName%] by [%=General.Company%]. Acmeville and [%=General.Company%].",
-                         TopicDescription.UseVariables("Acme Online Banking by Acme. Acmeville and [%=General.Company%].", values));
+            Assert.Equal("[%=General.ProductName%] by [%=General.Company%]. Acmeville, Acme.com and [%=General.Company%].",
+                         TopicDescription.UseVariables("Acme Online Banking by Acme. Acmeville, Acme.com and [%=General.Company%].", values, "Sign in."));
+        }
+
+        [Theory]
+        [InlineData("Save", "Select Save to save your work.")]   // the topic types the word itself
+        [InlineData("Alerts", "Turn on alerts.")]
+        public void AnOrdinaryWordIsNotTakenForAVariable(string value, string typed)
+        {
+            var values = new Dictionary<string, string> { { "General.Feature", value } };
+            Assert.Equal("Save your " + value + ".", TopicDescription.UseVariables("Save your " + value + ".", values, typed));
+        }
+
+        [Fact]
+        public void AValueTwoVariablesShareStaysAsText()
+        {
+            var values = new Dictionary<string, string> { { "General.Product", "Acme" }, { "General.Company", "Acme" } };
+            Assert.Equal("Sign in to Acme.", TopicDescription.UseVariables("Sign in to Acme.", values, ""));
+        }
+
+        [Fact]
+        public void SystemVariablesAreAllowedAndNotCounted_HeadingVariablesAreRefused()
+        {
+            Assert.Null(TopicDescription.Problem("Updated [%=System.LongDate%].", Value));
+            Assert.Equal("Updated .".Length, TopicDescription.Length("Updated [%=System.LongDate%].", Value));
+            Assert.Equal("House Style can't use the heading variable Heading.Level1 in a description. Type the text instead.",
+                         TopicDescription.Problem("About [%=Heading.Level1%].", Value));
         }
 
         [Fact]

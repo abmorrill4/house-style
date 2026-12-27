@@ -211,16 +211,14 @@ namespace FlareAI.Flare
         public void SetDescription(string operationName, string content)
         {
             TextViews.RequireWritable(this);
-            var head = TopicDescription.Head(Document);
-            if (head == null) throw new InvalidOperationException("The topic has no head element.");
-            var old = TopicDescription.Find(Document);
-            if (old == null && content == null) return;
+            if (!TopicDescription.Changes(Document, content)) return;
             _doc.StartOperation(operationName);
             try
             {
-                if (content == null) _doc.RemoveDocumentNode(old, false);
-                else if (old != null) _doc.ReplaceDocumentNode(old, TopicDescription.Build(Document, old, content), false);
-                else _doc.InsertDocumentNode(head, TopicDescription.Build(Document, null, content), head.ChildNodes.Count, false);
+                TopicDescription.Set(Document, content,
+                    old => _doc.RemoveDocumentNode(old, false),
+                    (old, meta) => _doc.ReplaceDocumentNode(old, meta, false),
+                    (head, meta, index) => _doc.InsertDocumentNode(head, meta, index, false));
             }
             finally
             {

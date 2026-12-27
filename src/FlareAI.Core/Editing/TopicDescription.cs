@@ -36,25 +36,46 @@ namespace FlareAI.Core.Editing
             return null;
         }
 
-        /// <summary>The first description element in the head, or null.</summary>
-        public static XmlElement Find(XmlDocument doc)
+        /// <summary>The description elements in the head, in order. A topic should have one; a hand-edited one can have more.</summary>
+        public static List<XmlElement> FindAll(XmlDocument doc)
         {
+            var found = new List<XmlElement>();
             var head = Head(doc);
-            if (head == null) return null;
+            if (head == null) return found;
             foreach (XmlNode c in head.ChildNodes)
             {
                 var e = c as XmlElement;
                 if (e != null && e.LocalName == "meta" && string.Equals(e.GetAttribute("name"), "description", StringComparison.OrdinalIgnoreCase))
-                    return e;
+                    found.Add(e);
             }
+            return found;
+        }
+
+        /// <summary>The description as stored in the first element with text, or null when the topic has none.</summary>
+        public static string Current(XmlDocument doc)
+        {
+            foreach (var meta in FindAll(doc))
+                if (meta.GetAttribute("content").Trim().Length > 0) return meta.GetAttribute("content");
             return null;
         }
 
-        /// <summary>The description as stored, or null when the topic has none.</summary>
-        public static string Current(XmlDocument doc)
+        /// <summary>True when <see cref="Set"/> would change the head.</summary>
+        public static bool Changes(XmlDocument doc, string content) { return content != null || FindAll(doc).Count > 0; }
+
+        /// <summary>
+        /// Leaves the head with exactly one description holding <paramref name="content"/>, or none when it is null. The
+        /// editor supplies the three node operations, so each editor makes them its own way inside one undo step.
+        /// </summary>
+        public static void Set(XmlDocument doc, string content, Action<XmlElement> remove, Action<XmlElement, XmlElement> replace,
+                               Action<XmlElement, XmlElement, int> insert)
         {
-            var meta = Find(doc);
-            return meta == null ? null : meta.GetAttribute("content");
+            var head = Head(doc);
+            if (head == null) throw new InvalidOperationException("The topic has no head element.");
+            var all = FindAll(doc);
+            for (var i = all.Count - 1; i >= (content == null ? 0 : 1); i--) remove(all[i]);
+            if (content == null) return;
+            if (all.Count > 0) replace(all[0], Build(doc, all[0], content));
+            else insert(head, Build(doc, null, content), head.ChildNodes.Count);
         }
 
         /// <summary>The element to write: a copy of the one there with the new text, or a new one.</summary>
@@ -72,8 +93,30 @@ namespace FlareAI.Core.Editing
             return Variable.Replace(text ?? "", m => (value == null ? null : value(m.Groups[1].Value)) ?? m.Value);
         }
 
-        /// <summary>The length a reader sees, with variables filled in.</summary>
-        public static int Length(string text, Func<string, string> value) { return Resolved(Clean(text), value).Length; }
+        /// <summary>The length a reader sees, with variables filled in. System variables Flare fills in later aren't counted.</summary>
+        public static int Length(string text, Func<string, string> value)
+        {
+            var clean = Clean(text);
+            foreach (var name in Uncounted(clean, value)) clean = clean.Replace(Token(name), "");
+            return Resolved(clean, value).Length;
+        }
+
+        /// <summary>The system variables in the text whose value isn't known until Flare builds the output.</summary>
+        public static List<string> Uncounted(string text, Func<string, string> value)
+        {
+            var names = new List<string>();
+            foreach (Match m in Variable.Matches(text ?? ""))
+            {
+                var name = m.Groups[1].Value;
+                if (IsSystem(name) && (value == null || value(name) == null) && !names.Contains(name)) names.Add(name);
+            }
+            return names;
+        }
+
+        private static bool IsSystem(string name) { return name.StartsWith("System.", StringComparison.Ordinal); }
+
+        /// <summary>Heading variables take their text from the page they print on, so a description has nothing to give them.</summary>
+        public static bool IsHeading(string name) { return name.StartsWith("Heading.", StringComparison.Ordinal); }
 
         /// <summary>One line, with no space at either end.</summary>
         public static string Clean(string text) { return Regex.Replace(text ?? "", @"\s+", " ").Trim(); }
@@ -85,12 +128,23 @@ namespace FlareAI.Core.Editing
             if (clean.Length == 0) return "Type a description first.";
             if (Markup.IsMatch(clean)) return "Remove the tags or backticks from the description.";
             foreach (Match m in Variable.Matches(clean))
-                if (value == null || value(m.Groups[1].Value) == null) return "This project has no variable named " + m.Groups[1].Value + ".";
+            {
+                var name = m.Groups[1].Value;
+                if (IsHeading(name)) return "House Style can't use the heading variable " + name + " in a description. Type the text instead.";
+                // Flare's help allows system variables in meta tags. Their value can be unknown until the output is built.
+                if (!IsSystem(name) && (value == null || value(name) == null)) return "This project has no variable named " + name + ".";
+            }
             return null;
         }
 
-        /// <summary>Puts each variable's name back where the text spells out its value, so product names stay variables.</summary>
-        public static string UseVariables(string text, IDictionary<string, string> values)
+        /// <summary>
+        /// Puts a variable back where the model spelled out its value, only where the topic itself writes that text through
+        /// that variable: one variable has the value, the topic never types it, and it stands on its own, not as part of
+        /// "Acme.com". A value alone says nothing, since a variable can hold an ordinary word.
+        /// </summary>
+        /// <param name="values">The variables the topic's text uses, with their values.</param>
+        /// <param name="typed">The topic's text without its variables.</param>
+        public static string UseVariables(string text, IDictionary<string, string> values, string typed)
         {
             var result = text ?? "";
             var names = new List<string>(values.Keys);
@@ -98,10 +152,11 @@ namespace FlareAI.Core.Editing
             foreach (var name in names)
             {
                 var v = values[name];
-                if (v.Trim().Length < 3) continue;
+                if (v.Trim().Length == 0 || names.FindAll(n => string.Equals(values[n], v, StringComparison.OrdinalIgnoreCase)).Count > 1) continue;
+                var alone = @"(?<!\w|\w[.\-/@])" + Regex.Escape(v) + @"(?!\w|[.\-/@]\w)";
+                if (Regex.IsMatch(typed ?? "", alone, RegexOptions.IgnoreCase)) continue;
                 // A token already there is left alone.
-                var pattern = @"(\[%=[^%\]]+%\])|(?<!\w)" + Regex.Escape(v) + @"(?!\w)";
-                result = Regex.Replace(result, pattern, m => m.Groups[1].Success ? m.Value : Token(name));
+                result = Regex.Replace(result, @"(\[%=[^%\]]+%\])|" + alone, m => m.Groups[1].Success ? m.Value : Token(name));
             }
             return result;
         }

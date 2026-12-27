@@ -311,6 +311,8 @@ Ctrl+Z, Ctrl+Y, Next Change, Accept All, Reject All and Properties driven with `
   `AttributesChange` (old value) in `head/MadCap:changeData`, and Undo and Redo work. But Next Change says the topic contains
   no changes, Accept All and Reject All leave the head change as it was (body changes in the same topic are rejected), and
   Properties does not show the tracked tag. Adding a description there then writes a second `description` tag.
+- MadCap's Meta Tags guide says system variables can go in a meta tag. Not tested: what `LookupVariableValue` returns for
+  one, so House Style allows `System.*` without a value. Heading variables are for page layouts and are refused.
 - Not tested: meta tag sets (a description that comes from one, or writing one with a set applied).
 
 ## Ribbon menu items can be replaced while Flare runs (verified Flare 22.0.9643, 2026-12-27, on the test VM)

@@ -71,10 +71,9 @@ namespace FlareAI.Core.Tests
 
         public void SetDescription(string operationName, string content)
         {
-            var old = TopicDescription.Find(Document);
-            if (content == null) { if (old != null) old.ParentNode.RemoveChild(old); return; }
-            if (old != null) old.SetAttribute("content", content);
-            else TopicDescription.Head(Document).AppendChild(TopicDescription.Build(Document, null, content));
+            if (!TopicDescription.Changes(Document, content)) return;
+            TopicDescription.Set(Document, content, old => old.ParentNode.RemoveChild(old),
+                (old, meta) => old.ParentNode.ReplaceChild(meta, old), (head, meta, index) => head.AppendChild(meta));
         }
 
         public System.Collections.Generic.List<string> InsertedVariables = new System.Collections.Generic.List<string>();

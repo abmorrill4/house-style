@@ -86,6 +86,87 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        [Theory]
+        [InlineData("..\\..\\Outside.flsnp")]
+        [InlineData("\\\\host\\share\\Secret.flsnp")]
+        public void ASnippetOutsideTheProjectIsNotRead(string src)
+        {
+            var llm = Model("Short.");
+            using (var fx = Fixture("<p>Hello.</p><MadCap:snippetBlock src=\"" + src + "\" />", llm))
+            {
+                if (!src.StartsWith("\\"))
+                    File.WriteAllText(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(fx.Doc.SourcePath), src)),
+                                      string.Format(ReviewFixture.Wrapper, "<p>Kept outside.</p>"));
+
+                Draft(fx);
+
+                Assert.DoesNotContain(llm.Requests, r => r.User.Contains("Kept outside."));
+                Assert.Contains(llm.Requests, r => r.User.Contains("snippetBlock"));   // left as it was, not looked up
+            }
+        }
+
+        [Fact]
+        public void SeveralDescriptionTagsBecomeOne()
+        {
+            using (var fx = Fixture(Body, Model()))
+            {
+                var head = TopicDescription.Head(fx.Doc.Document);
+                foreach (var text in new[] { "", "Second." })
+                {
+                    var meta = TopicDescription.Build(fx.Doc.Document, null, text);
+                    head.AppendChild(meta);
+                }
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+                Assert.Equal("Second.", editor.Current);
+
+                editor.Write("New.");
+
+                Assert.Equal(1, Count(fx, "//meta[@name='description']"));
+                Assert.Equal("New.", editor.Current);
+            }
+        }
+
+        [Fact]
+        public void TheWindowsButtonAndPutBack()
+        {
+            using (var fx = Fixture(Body, Model()))
+            {
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+                Assert.Equal("Add to Topic", editor.WriteLabel);
+                Assert.Equal("This topic has no description.", editor.Current);
+                Assert.False(editor.CanPutBack);
+
+                editor.Write("First.");
+                Assert.Equal("Change", editor.WriteLabel);
+                editor.Write("Second.");
+                Assert.True(editor.CanPutBack);
+
+                // Put Back returns to what the topic had before the window's first write, not to the write before.
+                Assert.Equal("The description is removed. Save the topic to keep the change.", editor.PutBack());
+                Assert.Null(TopicDescription.Current(fx.Doc.Document));
+                Assert.False(editor.CanPutBack);
+
+                editor.Write("Old.");
+                var again = new DescriptionEditor(fx.Doc, "House Style: description");
+                again.Write("Newer.");
+                Assert.Equal("The old description is back. Save the topic to keep the change.", again.PutBack());
+                Assert.Equal("Old.", again.Current);
+            }
+        }
+
+        [Fact]
+        public void AnEmptyDescriptionTagCountsAsNone()
+        {
+            using (var fx = Fixture(Body, Model()))
+            {
+                TopicDescription.Head(fx.Doc.Document).AppendChild(TopicDescription.Build(fx.Doc.Document, null, "  "));
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+
+                Assert.Equal("This topic has no description.", editor.Current);
+                Assert.Equal("Add to Topic", editor.WriteLabel);
+            }
+        }
+
         [Fact]
         public void Write_ThenUndoAndRedo_KeepsOneHeadAndOneTag_Untracked()
         {
