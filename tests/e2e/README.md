@@ -83,6 +83,9 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
+`ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
+and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example
 `@{ Model = "anthropic/claude-sonnet-5-5" }` (and `FastModel`, `DeepModel`). With `ANTHROPIC_API_KEY` in the shell or
