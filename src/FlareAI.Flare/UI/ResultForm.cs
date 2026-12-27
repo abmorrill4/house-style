@@ -41,6 +41,9 @@ namespace FlareAI.Flare.UI
         /// <summary>The route for wording edits: "rewrite", or "draft" for owner edits to the style guide.</summary>
         public string Task { get; set; } = "rewrite";
 
+        /// <summary>The instruction only corrects errors (<see cref="RewritePreset.CorrectsOnly"/>).</summary>
+        public bool CorrectsOnly { get; set; }
+
         private bool _restructuring;
         private readonly Button _restructure;
 
@@ -121,7 +124,7 @@ namespace FlareAI.Flare.UI
         {
             var blocks = _blocks ?? _runner.PickBlocks(_doc);
             if (_kind == ActionKind.Question) { e.Result = _runner.Answer(_doc, blocks, _instruction); return; }
-            e.Result = _restructuring ? _runner.Restructure(_doc, blocks, _instruction) : _runner.Rewrite(_doc, blocks, _instruction, Lint, Task);
+            e.Result = _restructuring ? _runner.Restructure(_doc, blocks, _instruction) : _runner.Rewrite(_doc, blocks, _instruction, Lint, Task, CorrectsOnly);
         }
 
         private void Done(object sender, RunWorkerCompletedEventArgs e)
@@ -184,7 +187,9 @@ namespace FlareAI.Flare.UI
                     _status.Text = _proposal.NoChange != null ? _proposal.NoChange
                                  : _proposal.NeedsRestructure ? "No wording changes. The AI says this needs a structural change" + (string.IsNullOrEmpty(_proposal.RestructureNote) ? "." : " (" + _proposal.RestructureNote.TrimEnd('.') + ").")
                                  : !string.IsNullOrEmpty(_proposal.RestructureNote) ? "No wording changes. Note from the AI: " + _proposal.RestructureNote
-                                 : "This text already follows the style guide.";
+                                 : !CorrectsOnly ? "This text already follows the style guide."
+                                 : _proposal.Held.Count > 0 ? string.Join("  ", _proposal.Held.ToArray())
+                                 : "House Style found no grammar, spelling, or punctuation errors.";
                     _apply.Enabled = false;
                     _close.Text = "Close";
                 }

@@ -9,12 +9,12 @@ Besides the **House Style** tab and the issues pane, House Style works where you
 
 ## Right-click menu
 
-![The right-click menu in a topic with House Style: Rewrite open, showing Rewrite Selection, Simplify and Shorten.](../../../assets/screenshots/context-menu-rewrite.png)
+![The right-click menu in a topic with House Style: Rewrite open, showing Rewrite Selection, Simplify, Shorten and Fix Grammar.](../../../assets/screenshots/context-menu-rewrite.png)
 
 Right-click in a topic to find these items. They work on the text you right-clicked.
 
 - **House Style: Lint Topic** lints the topic.
-- **House Style: Rewrite** opens a menu with **Rewrite Selection**, **Simplify** and **Shorten**. See [Rewrite text](/docs/ai-assists/rewrite-text/).
+- **House Style: Rewrite** opens a menu with **Rewrite Selection**, **Simplify**, **Shorten** and **Fix Grammar**. See [Rewrite text](/docs/ai-assists/rewrite-text/).
 - **House Style: Ask AI** opens [Ask AI](/docs/ai-assists/ask-ai/).
 - **House Style: Add Rule from Selection** starts a new rule from the selected text. See [Add a rule](/docs/team-style-guide/add-a-rule/).
 

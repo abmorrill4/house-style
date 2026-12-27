@@ -1449,7 +1449,11 @@ namespace FlareAI.Core.Actions
         /// </summary>
         /// <param name="lint">False for style-guide topics: they quote the very words their rules ban.</param>
         /// <param name="task">Route: "rewrite", or "draft" for owner edits to the style guide.</param>
-        public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite")
+        /// <param name="correctsOnly">
+        /// The instruction only corrects errors (<see cref="RewritePreset.CorrectsOnly"/>): the model isn't told to fix lint findings,
+        /// and it gets a second try only for issues its own wording added.
+        /// </param>
+        public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite", bool correctsOnly = false)
         {
             TextViews.RequireWritable(doc);   // no AI call for a change that couldn't be made
             foreach (var b in blocks)
@@ -1457,20 +1461,33 @@ namespace FlareAI.Core.Actions
                     throw new InvalidOperationException("The selection includes a " + b.Name + ", which cannot be rewritten in place. Select text inside a paragraph instead.");
             var notes = new List<string>();
             var found = lint ? SafeLint(blocks, notes) : new List<StyleFinding>();
-            var proposal = RewriteRuns(blocks, instruction, found, task);
+            var forModel = correctsOnly ? new List<StyleFinding>() : found;
+            var proposal = RewriteRuns(blocks, instruction, forModel, task);
+            if (correctsOnly) { proposal.NeedsRestructure = false; proposal.RestructureNote = null; }   // correcting never changes the structure
             proposal.Notes = notes;
             if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
-            if (left.Count > 0)
+            var had = correctsOnly ? Significant(found) : new List<StyleFinding>();
+            var fix = Beyond(left, had);
+            if (fix.Count > 0)
             {
-                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + "Also fix these, which your first version left in:\n" + Summarize(left), found, task);
+                var ask = correctsOnly ? "Your first version added these. Don't add them:\n" : "Also fix these, which your first version left in:\n";
+                var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task);
+                if (correctsOnly) { repaired.NeedsRestructure = false; repaired.RestructureNote = null; }
                 var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
-                if (leftAfter.Count < left.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
+                if (Beyond(leftAfter, had).Count < fix.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
             }
             proposal.RemainingLint = left;
             return WithHeld(proposal);
+        }
+
+        /// <summary>The findings in <paramref name="after"/> over and above what <paramref name="before"/> had of the same rule.</summary>
+        private static List<StyleFinding> Beyond(List<StyleFinding> after, List<StyleFinding> before)
+        {
+            var had = before.GroupBy(f => f.Rule ?? "").ToDictionary(g => g.Key, g => g.Count());
+            return after.GroupBy(f => f.Rule ?? "").SelectMany(g => g.Skip(had.ContainsKey(g.Key) ? had[g.Key] : 0)).ToList();
         }
 
         /// <summary>

@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml;
+using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
+using FlareAI.Integration.Tests.Support;
+using FlareAI.TestKit.Llm;
+using Xunit;
+
+namespace FlareAI.Integration.Tests.Review
+{
+    /// <summary>Rewrite's Fix Grammar (#573): the ordinary rewrite path, with only errors corrected.</summary>
+    public class FixGrammarTests
+    {
+        private static RewriteProposal Fix(ReviewFixture fx)
+        {
+            var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild };
+            return fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", RewritePresets.FixGrammar.CorrectsOnly);
+        }
+
+        private static bool SentNoFindings(string prompt)
+        {
+            return Regex.IsMatch(prompt, @"unless the task says otherwise\):\s+\(none\)");
+        }
+
+        [Fact]
+        public void AnErrorIsCorrected_AsOneTrackedChange()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("screen show", "screen shows"));
+            using (var fx = ReviewFixture.Scratch("<p>The screen show the balance.</p>", llm))
+            {
+                var proposal = Fix(fx);
+                fx.Runner.Apply(fx.Doc, proposal, "House Style: Fix Grammar");
+
+                Assert.Contains("change nothing else", llm.Requests[0].User);
+                Assert.Contains("The screen shows the balance.", fx.AcceptedText);
+                Assert.Equal(1, fx.Doc.UndoCount);
+                Assert.Empty(fx.Doc.UntrackedWrites);
+            }
+        }
+
+        [Fact]
+        public void ACleanParagraphStaysAsItIs()
+        {
+            var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[],\"needs_restructure\":false,\"note\":\"\"}");
+            using (var fx = ReviewFixture.Scratch("<p>The screen shows the balance.</p>", llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Empty(proposal.Held);
+                Assert.Equal(1, llm.Calls);
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+            }
+        }
+
+        [Fact]
+        public void StyleIssuesAlreadyThereAreNotHandedToTheModel_AndGetNoSecondTry()
+        {
+            var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[],\"needs_restructure\":false,\"note\":\"\"}");
+            using (var fx = ReviewFixture.Scratch("<p>Please click on the button, e.g. Save.</p>", llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.NotEmpty(proposal.RemainingLint);   // still reported to the writer
+                Assert.Equal(1, llm.Calls);
+                Assert.True(SentNoFindings(llm.Requests[0].User), llm.Requests[0].User);
+            }
+        }
+
+        [Fact]
+        public void AnIssueTheCorrectionAddsGetsASecondTry()
+        {
+            var llm = new ScriptedLlmClient()
+                .Then(ScriptedReview.RewriteRun("Save the file", "Please save the file, e.g. now"))
+                .Then(ScriptedReview.RewriteRun("Save the file", "Save the file"));
+            using (var fx = ReviewFixture.Scratch("<p>Save the file.</p>", llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Equal(2, llm.Calls);
+                Assert.Contains("Your first version added these.", llm.Requests[1].User);
+                Assert.True(SentNoFindings(llm.Requests[1].User), llm.Requests[1].User);
+                Assert.Empty(proposal.RemainingLint);
+            }
+        }
+
+        [Fact]
+        public void CodeIsLeftAlone()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("get_recieved", "get_received"));
+            using (var fx = ReviewFixture.Scratch("<p>Call <code>get_recieved</code> to read the list.</p>", llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+            }
+        }
+    }
+}

@@ -193,7 +193,7 @@ namespace FlareAI.Core.Actions
         public string OverrideFolder { get; set; }
 
         /// <summary>Names of the templates a team can override.</summary>
-        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md" };
+        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md", "preset-fix-grammar.md" };
 
 
         private string Embedded(string name)

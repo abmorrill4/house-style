@@ -378,6 +378,7 @@ namespace FlareAI.Flare
             if (c == Commands.Rewrite) return OnRewrite;
             if (c == Commands.Simplify) return () => OnPreset(Commands.Simplify, RewritePresets.Simplify);
             if (c == Commands.Shorten) return () => OnPreset(Commands.Shorten, RewritePresets.Shorten);
+            if (c == Commands.FixGrammar) return () => OnPreset(Commands.FixGrammar, RewritePresets.FixGrammar);
             if (c == Commands.Ask) return OnAsk;
             if (c == Commands.AiToggle) return OnToggleAi;
             if (c == Commands.LintProject) return OnLintProject;
@@ -600,7 +601,7 @@ namespace FlareAI.Flare
             Diagnostics.Log("AI label: no way to set it");
         }
 
-        /// <summary>A one-click rewrite (Simplify, Shorten): Rewrite's path with the preset's instruction.</summary>
+        /// <summary>A one-click rewrite (Simplify, Shorten, Fix Grammar): Rewrite's path with the preset's instruction.</summary>
         private void OnPreset(CommandInfo c, RewritePreset p) { RunAction(c.Label, ActionKind.Rewrite, null, false, p); }
 
         /// <summary>The right-click preset items: the same handler as the ribbon's, with first-run setup offered once.</summary>
@@ -1239,7 +1240,7 @@ namespace FlareAI.Flare
                     ShowFindings(adapter, runner, true, rulesOnly, fresh: fresh);
                     return;
                 }
-                using (var f = new ResultForm(title, runner, adapter, kind, instruction))
+                using (var f = new ResultForm(title, runner, adapter, kind, instruction) { CorrectsOnly = preset != null && preset.CorrectsOnly })
                 {
                     var result = f.ShowDialog();
                     if (kind == ActionKind.Question) return;   // an answer changes nothing, so there is nothing to mark or note

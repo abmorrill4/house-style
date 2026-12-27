@@ -1,6 +1,6 @@
 ---
 title: Rewrite text
-description: Simplify, shorten or reword paragraphs, with every change tracked.
+description: Fix grammar, simplify or shorten paragraphs, with every change tracked.
 sidebar:
   order: 1
 ---
@@ -13,9 +13,11 @@ Select the paragraphs to rewrite, and then select **House Style > Rewrite**. To 
 
 Rewrite needs the XML Editor. If the topic is open in the Text Editor, switch to the XML Editor first. If it's open in the Internal Text Editor, close it there and open it in the XML Editor.
 
-::next-release[Rewrite asks you to switch to the XML Editor when your topic is open as text.]{version="0.3.23"}
+::next-release[Fix Grammar joins Simplify and Shorten on the Rewrite menu.]{version="0.3.24"}
 
-The arrow next to **Rewrite**, and the right-click **Rewrite** item, list **Simplify** and **Shorten**. Each one runs without an instruction. A team can change their wording in the `FlareAI/prompts` folder of the team style guide, in `preset-simplify.md` and `preset-shorten.md`.
+The arrow next to **Rewrite**, and the right-click **Rewrite** item, list **Simplify**, **Shorten** and **Fix Grammar**. Each one runs without an instruction. A team can change their wording in the `FlareAI/prompts` folder of the team style guide, in `preset-simplify.md`, `preset-shorten.md` and `preset-fix-grammar.md`.
+
+**Fix Grammar** corrects errors in grammar, spelling and punctuation and leaves the rest of your wording alone. It keeps your team's terms and spellings. Other style issues in the text stay as they are, and [Lint Topic](/docs/check-your-writing/lint-a-topic/) finds them.
 
 The AI changes only the wording. It can't change variables, cross-references, snippets, conditions, or formatting, and it doesn't write variables into its results. House Style refuses a rewrite that would. The result arrives as word-level tracked changes in one undo step. Press Ctrl+Z to take all of it out.
 

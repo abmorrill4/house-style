@@ -1,0 +1,58 @@
+# Fix Grammar (#573) from the ribbon's Rewrite arrow and from the right-click Rewrite menu. Each run corrects a paragraph as
+# a tracked change, and Ctrl+Z takes it back.
+param($Fixture)
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$topic = Join-Path $run.Project "Content\alerts\fix-grammar.htm"
+[IO.File]::WriteAllText($topic, @"
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
+    <head><title>Fix grammar</title></head>
+    <body>
+        <h1>Fix grammar</h1>
+        <p>The screen show your account balance.</p>
+        <p>The list contain the recent payments.</p>
+    </body>
+</html>
+"@, (New-Object Text.UTF8Encoding $true))
+
+$auto = New-Object FlaUI.UIA3.UIA3Automation
+function Body { (Send-E2E bodyXml).value.xml }
+
+# The editor's right-click menu is a popup of Flare's process.
+function Find-MenuItem([string]$Name) {
+    $cf = $auto.ConditionFactory
+    Wait-Until {
+        $hit = $null
+        foreach ($p in @(Get-Process Flare -ErrorAction SilentlyContinue)) {
+            foreach ($top in @($auto.GetDesktop().FindAllChildren($cf.ByProcessId($p.Id)))) {
+                if (-not $hit) { $hit = $top.FindFirstDescendant($cf.ByName($Name)) }
+            }
+        }
+        $hit
+    } 15 "the menu item $Name"
+}
+
+function Approve-Change([string]$Expected) {
+    Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Change" -and $_.enabled } } } 180 "the result window's Change" | Out-Null
+    Save-E2EScreenshot "ai-fix-grammar-result"
+    $before = Body
+    Send-E2E dialogClick "Change" -Extra @{ title = "Fix Grammar" } | Out-Null
+    Wait-Until { (Body) -ne $before } 30 "the paragraph to change" | Out-Null
+    Assert-E2E ((Body) -match "MadCap:change") "the correction is a tracked change"
+    Assert-E2E ((Send-E2E acceptedText $Expected).value -like "*$Expected*") "the paragraph reads: $Expected"
+    [System.Windows.Forms.SendKeys]::SendWait("^z")
+    Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
+}
+
+Send-E2E open $topic | Out-Null
+
+Send-E2E select "The screen show your account balance." | Out-Null
+Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
+Approve-Change "screen shows"
+
+Send-E2E select "The list contain the recent payments." | Out-Null
+[System.Windows.Forms.SendKeys]::SendWait("+{F10}")
+(Find-MenuItem "House Style: Rewrite").Click()
+(Find-MenuItem "Fix Grammar").Click()
+Approve-Change "list contains"
+Save-E2EScreenshot "ai-fix-grammar"

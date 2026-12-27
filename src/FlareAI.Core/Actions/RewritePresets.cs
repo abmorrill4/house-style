@@ -6,6 +6,8 @@ namespace FlareAI.Core.Actions
         public string Id;
         /// <summary>The prompt template file name (under FlareAI\prompts in a team guide).</summary>
         public string Template;
+        /// <summary>The preset corrects errors and doesn't reword, so lint findings aren't handed to the model to fix.</summary>
+        public bool CorrectsOnly;
     }
 
     /// <summary>The presets on Rewrite's menu. Their wording carries no style rules; the guide supplies those.</summary>
@@ -13,5 +15,6 @@ namespace FlareAI.Core.Actions
     {
         public static readonly RewritePreset Simplify = new RewritePreset { Id = "simplify", Template = "preset-simplify.md" };
         public static readonly RewritePreset Shorten = new RewritePreset { Id = "shorten", Template = "preset-shorten.md" };
+        public static readonly RewritePreset FixGrammar = new RewritePreset { Id = "fixgrammar", Template = "preset-fix-grammar.md", CorrectsOnly = true };
     }
 }

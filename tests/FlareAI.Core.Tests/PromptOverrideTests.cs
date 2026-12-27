@@ -61,6 +61,7 @@ namespace FlareAI.Core.Tests
                 var builder = new PromptBuilder(null) { OverrideFolder = dir };
                 Assert.Contains("plainer words", builder.BuildPreset(RewritePresets.Simplify));
                 Assert.Contains("fewer words", builder.BuildPreset(RewritePresets.Shorten));
+                Assert.Contains("change nothing else", builder.BuildPreset(RewritePresets.FixGrammar));
             }
             finally { Directory.Delete(dir, true); }
         }
@@ -92,7 +93,7 @@ namespace FlareAI.Core.Tests
             var rules = new FlareAI.Core.Style.StyleEngine(new[] { guide }, guide).Rules(null);
             Assert.NotEmpty(rules);
 
-            foreach (var name in new[] { "preset-simplify.md", "preset-shorten.md" })
+            foreach (var name in new[] { "preset-simplify.md", "preset-shorten.md", "preset-fix-grammar.md" })
             {
                 Assert.Contains(name, PromptBuilder.Templates);
                 var text = PromptBuilder.BuiltIn(name);
