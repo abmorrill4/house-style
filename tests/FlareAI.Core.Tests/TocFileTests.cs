@@ -68,14 +68,49 @@ namespace FlareAI.Core.Tests
         {
             var sources = Sources();
             var toc = Load(sources);
+            var more = toc.Entries[2];
             toc.Remove(toc.Entries[1]);
-            toc.Remove(toc.Entries[2]);
+            toc.Remove(more);
             Assert.Equal(
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<CatapultToc Version=\"1\">\r\n"
                 + "    <TocEntry Title=\"[%=System.LinkedTitle%]\" Link=\"/Content/a.htm\" />\r\n"
                 + "        <TocEntry conditions=\"Default.Print\" Title=\"[%=System.LinkedHeader%]\" Link=\"/Content/a.htm#two\" />\r\n"
                 + "        <TocEntry conditions=\"Default.Print\" Title=\"[%=General.Name%] notes\" Link=\"/Content/b.htm\" />\r\n"
                 + "</CatapultToc>\r\n", Text(sources));
+        }
+
+        [Theory]
+        [InlineData("<TocEntry Title=\"Only\" />\r\n", "")]
+        [InlineData("<TocEntry Title=\"Gone\" />\r\n<TocEntry Title=\"Stays\" />\r\n", "<TocEntry conditions=\"Default.A\" Title=\"Stays\" />\r\n")]
+        public void AChildAndThenItsConditionedParent_CanBothBeRemoved(string children, string left)
+        {
+            Write("Project/TOCs/Nest.fltoc", "<CatapultToc>\r\n<TocEntry Title=\"Book\" conditions=\"Default.A\">\r\n" + children + "</TocEntry>\r\n</CatapultToc>");
+            var sources = Sources();
+            var toc = TocFile.Read(sources, Full("Project/TOCs/Nest.fltoc"));
+            var book = toc.Entries[0];
+            toc.Remove(book.Children[0]);
+            toc.Remove(book);
+            Assert.Equal("<CatapultToc>\r\n" + left + "</CatapultToc>", Encoding.UTF8.GetString(sources.Edited.Single().ToBytes().Skip(3).ToArray()));
+        }
+
+        [Theory]
+        [InlineData("C# tips.htm", "/Content/C%23%20tips.htm")]
+        [InlineData("100% sure.htm", "/Content/100%25%20sure.htm")]
+        [InlineData("R&D.htm", "/Content/R&amp;D.htm")]
+        public void SpecialCharactersInATopicsName_ReadBackAsTheTopic(string name, string written)
+        {
+            Topic("Content/" + name.Replace("&", "&"), "<p>x</p>");
+            var sources = Sources();
+            var toc = Load(sources);
+            toc.AddUnder(null, new[] { new NewTocEntry { Target = Full("Content/" + name), Bookmark = "b" } });
+            Assert.Contains("Link=\"" + written + "#b\"", Text(sources));
+            var change = new ProjectChange(Project, "test");
+            sources.AddTo(change);
+            change.Apply();
+            var added = TocFile.Read(Sources(), Full("Project/TOCs/Main.fltoc")).Entries.Last();
+            Assert.Equal(Full("Content/" + name), added.Target);
+            Assert.Equal("b", added.Bookmark);
+            Assert.Single(TopicLinks.Find(Sources(), Full("Content/" + name)));
         }
 
         [Fact]

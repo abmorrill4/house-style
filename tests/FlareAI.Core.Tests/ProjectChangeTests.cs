@@ -139,6 +139,120 @@ namespace FlareAI.Core.Tests
             Assert.Equal(before, Snapshot());
         }
 
+        // A change as a kill would leave it: written in part, its record still marked as under way.
+        private ProjectChange Interrupted(params string[] notWritten)
+        {
+            var change = Mixed();
+            var original = Snapshot();
+            change.Apply();
+            var store = Directory.GetDirectories(Paths.Changes).Single();
+            Directory.Move(Path.Combine(store, "last"), Path.Combine(store, "pending"));
+            foreach (var n in notWritten)
+            {
+                var path = Full(n);
+                string before;
+                if (original.TryGetValue(n.Replace('/', '\\'), out before)) File.WriteAllBytes(path, Convert.FromBase64String(before));
+                else File.Delete(path);
+            }
+            return change;
+        }
+
+        private ProjectChange Another()
+        {
+            Write("Content/other.htm", "<p>o</p>");
+            var change = new ProjectChange(Project, "Another");
+            change.Modify(Full("Content/other.htm"), Bytes("Content/other.htm"), New("<p>p</p>"));
+            return change;
+        }
+
+        [Fact]
+        public void AnInterruptedChange_IsNeverReplaced_AndUndoRestoresIt()
+        {
+            var clean = Mixed();
+            var original = Snapshot();
+            Interrupted("Content/two.htm");
+            var next = Another();
+            var now = Snapshot();
+
+            var ex = Assert.Throws<ProjectChangeException>(() => next.Apply());
+
+            Assert.Equal(ProjectChange.Unfinished, ex.Message);
+            Assert.Equal(now, Snapshot());
+            var kept = ProjectChange.Last(new ProjectFolder(Root));
+            Assert.True(kept.Interrupted);
+            Assert.Equal("Split", kept.Title);
+            kept.Undo();
+            File.Delete(Full("Content/other.htm"));
+            Assert.Equal(original, Snapshot());
+        }
+
+        [Fact]
+        public void AnInterruptedChangeThatWroteEverything_IsKeptAsTheLatest()
+        {
+            Interrupted();
+            var next = Another();
+            using (new FileStream(Full("Content/other.htm"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.Throws<ProjectChangeException>(() => next.Apply());
+            var kept = ProjectChange.Last(Project);
+            Assert.False(kept.Interrupted);
+            Assert.Equal("Split", kept.Title);
+        }
+
+        [Fact]
+        public void AnInterruptedChangeThatWroteNothing_DoesNotStandInTheWay()
+        {
+            Interrupted("Content/one.htm", "Content/two.htm", "Content/new/deep/three.htm");
+            Another().Apply();
+            Assert.Equal("Another", ProjectChange.Last(Project).Title);
+        }
+
+        [Fact]
+        public void TheWritersFilesCanBeKept_AndTheCopiesStay()
+        {
+            Interrupted("Content/two.htm");
+            Write("Content/one.htm", "<p>the writer's words</p>");
+            var kept = ProjectChange.Last(Project);
+            Assert.Throws<ProjectChangeException>(() => kept.Undo());
+            var now = Snapshot();
+
+            kept.KeepFiles();
+
+            Assert.Equal(now, Snapshot());
+            Assert.Null(ProjectChange.Last(Project));
+            var aside = Directory.GetDirectories(Directory.GetDirectories(Paths.Changes).Single(), "set-aside-*").Single();
+            Assert.True(File.Exists(Path.Combine(aside, "0.before")));
+            Another().Apply();
+        }
+
+        [Fact]
+        public void TemporaryFilesLeftByAKill_AreRemovedNextTime()
+        {
+            Interrupted("Content/two.htm");
+            var store = Directory.GetDirectories(Paths.Changes).Single();
+            var id = (string)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(store, "pending", "change.json")))["id"];
+            var temp = Write("Content/~hs" + id.Substring(0, 8) + "-0.tmp", "left behind");
+            ProjectChange.Last(Project);
+            Assert.False(File.Exists(temp));
+        }
+
+        [Fact]
+        public void AFileHeldWithNoSharing_IsNamed()
+        {
+            var change = Mixed();
+            var before = Snapshot();
+            using (new FileStream(Full("Content/one.htm"), FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
+                Assert.StartsWith(ProjectChange.Locked, ex.Message);
+                Assert.Contains("Content\\one.htm", ex.Message);
+                Assert.Contains("Content\\one.htm", Assert.Throws<ChangeNotMadeException>(() => Sources().Get(Full("Content/one.htm"))).Message);
+            }
+            Assert.Equal(before, Snapshot());
+            change.Apply();
+            using (new FileStream(Full("Content/one.htm"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.StartsWith(ProjectChange.Locked, Assert.Throws<ProjectChangeException>(() => change.Undo()).Message);
+        }
+
         [Fact]
         public void ReadOnlyFiles_AreAllNamed_AndNothingIsWritten()
         {

@@ -32,33 +32,97 @@ namespace FlareAI.Core.Editing
     public sealed class TopicLink
     {
         public string File { get; internal set; }
+        /// <summary>Null for a link in a style sheet or a file that isn't XML.</summary>
         public string Element { get; internal set; }
+        /// <summary>Null when the link isn't in an attribute.</summary>
         public string Attribute { get; internal set; }
-        /// <summary>The link as the file has it.</summary>
+        /// <summary>The link as the file has it; null when only the file's name was seen in it.</summary>
         public string Value { get; internal set; }
         /// <summary>The full path of the file it leads to.</summary>
         public string Target { get; internal set; }
         public string Bookmark { get; internal set; }
+        /// <summary>False for a link in a form House Style doesn't rewrite. It is only reported.</summary>
+        public bool Handled { get; internal set; }
+    }
+
+    /// <summary>What a repoint did. A caller refuses or warns when <see cref="NotHandled"/> isn't empty.</summary>
+    public sealed class LinkChanges
+    {
+        internal LinkChanges()
+        {
+            Changed = new List<TopicLink>();
+            NotHandled = new List<TopicLink>();
+        }
+
+        /// <summary>The links that were rewritten, as they were.</summary>
+        public IList<TopicLink> Changed { get; private set; }
+        /// <summary>Found but not handled: these still say what they said.</summary>
+        public IList<TopicLink> NotHandled { get; private set; }
     }
 
     /// <summary>
-    /// Finds and moves links across a project. Every attribute of every XML file is read as a possible link, so links,
-    /// cross-references, snippets, TOC entries, aliases, targets and relationship tables need no code of their own.
-    /// A value is a link only when its path leads to the file asked about.
+    /// Finds and moves links across a project. Only the attributes in <see cref="IsLink"/>, url() in styles and style
+    /// sheets, and @import are rewritten. Anything else that names a file asked about is reported and left as it is.
     /// </summary>
     public static class TopicLinks
     {
         // Text for the reader, which may name a file without linking to it.
         private static readonly string[] Prose = { "title", "Title", "alt", "Comment", "comment" };
-        // The only attributes where "#name" alone is a link; elsewhere it can be a colour.
-        private static readonly string[] BookmarkOnly = { "href", "src", "Link", "link", "Url", "url" };
+
+        // The links of a topic's and Flare's own markup, by element. From MadCapSchema.xsd, the files that ship with Flare
+        // and the corpus. data-mc-skin is a link on any element.
+        private static readonly Dictionary<string, string[]> Links = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            { "a", new[] { "href" } }, { "area", new[] { "href" } }, { "link", new[] { "href" } },
+            { "img", new[] { "src", "srcset" } }, { "script", new[] { "src" } }, { "iframe", new[] { "src" } },
+            { "frame", new[] { "src" } }, { "embed", new[] { "src" } }, { "audio", new[] { "src" } },
+            { "video", new[] { "src", "poster" } }, { "source", new[] { "src", "srcset" } }, { "track", new[] { "src" } },
+            { "input", new[] { "src" } }, { "object", new[] { "data" } }, { "body", new[] { "background" } },
+            { "table", new[] { "background" } }, { "tr", new[] { "background" } }, { "td", new[] { "background" } },
+            { "th", new[] { "background" } },
+            { "MadCap:xref", new[] { "href" } }, { "MadCap:snippetBlock", new[] { "src" } },
+            { "MadCap:snippetText", new[] { "src" } }, { "MadCap:relatedTopic", new[] { "src", "href" } },
+            { "TocEntry", new[] { "Link", "PageLayout", "Skin" } },
+            { "Map", new[] { "Link" } }, { "MicroContentResponse", new[] { "href" } },
+            { "CatapultProject", new[] { "MasterToc", "MasterStylesheet", "MasterPageLayout", "BrandingStylesheet" } },
+            { "CatapultTarget", new[] { "MasterToc", "StartTopic", "DefaultUrl", "MasterPage", "MasterPageLayout", "Skin",
+                                        "TopicToolbarSkin", "ELearningToolbarSkin", "GlossaryMasterPage", "MasterStylesheet",
+                                        "BrandingStylesheet" } }
+        };
+
+        internal static bool IsLink(string element, string attribute)
+        {
+            string[] names;
+            return attribute == "data-mc-skin" || Links.TryGetValue(element, out names) && Array.IndexOf(names, attribute) >= 0;
+        }
+
+        // The only attributes where "#name" alone is a link.
+        private static readonly string[] BookmarkOnly = { "href", "src", "Link" };
+
+        private static readonly Regex CssUrl = new Regex(
+            "url\\(\\s*(?:\"(?<d>[^\"]*)\"|'(?<s>[^']*)'|(?<b>[^'\")\\s][^)]*?))\\s*\\)|@import\\s+(?:\"(?<d>[^\"]*)\"|'(?<s>[^']*)')",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex Candidate = new Regex(@"(?:^|,)\s*(?<u>[^\s,][^\s]*?)(?=\s|,|$)", RegexOptions.CultureInvariant);
+        private static readonly Regex Variable = new Regex(@"\[%=[^\]]*%\]", RegexOptions.CultureInvariant);
+
+        // One place a link can be written: a value, with where each of its characters is in the file.
+        private sealed class Slot
+        {
+            public XmlSourceElement Element;
+            public XmlSourceAttribute Text;
+            public string Attribute;
+            public int Start, End;      // the link within Text.Value
+            public bool Link, Css;      // Link: one of the forms House Style rewrites
+            public char CssQuote;
+        }
 
         private sealed class Part
         {
-            public XmlSourceElement Element;
-            public XmlSourceAttribute Attribute;
-            public int Start, PathLength, End;   // into Attribute.Value
+            public Slot Slot;
+            public int PathLength;
             public string Path, Bookmark, Target;
+            public bool Handled;
+            public string Value { get { return Slot.Text.Value.Substring(Slot.Start, Slot.End - Slot.Start); } }
         }
 
         /// <summary>Every link to <paramref name="target"/>, or only to one bookmark in it.</summary>
@@ -70,16 +134,17 @@ namespace FlareAI.Core.Editing
             foreach (var source in sources.All())
                 foreach (var part in Parts(sources.Folder, source, source.Path, names, p => Same(p, full)))
                     if (bookmark == null || bookmark == part.Bookmark) found.Add(Describe(source, part));
+            found.AddRange(Mentions(sources, new[] { full }));
             return found;
         }
 
         /// <summary>
-        /// Points every link the moves cover somewhere else, as edits in <paramref name="sources"/>. Returns the links as
-        /// they were. A move of one bookmark wins over a move of its whole file.
+        /// Points every link the moves cover somewhere else, as edits in <paramref name="sources"/>. A move of one bookmark
+        /// wins over a move of its whole file.
         /// </summary>
-        public static List<TopicLink> Repoint(ProjectSources sources, IList<LinkMove> moves)
+        public static LinkChanges Repoint(ProjectSources sources, IList<LinkMove> moves)
         {
-            var changed = new List<TopicLink>();
+            var result = new LinkChanges();
             var from = new HashSet<string>(moves.Select(m => m.From), StringComparer.OrdinalIgnoreCase);
             var names = from.Select(System.IO.Path.GetFileName).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             foreach (var source in sources.All())
@@ -87,29 +152,72 @@ namespace FlareAI.Core.Editing
                 {
                     var move = moves.FirstOrDefault(m => Same(m.From, part.Target) && m.Bookmark != null && m.Bookmark == part.Bookmark)
                                ?? moves.FirstOrDefault(m => Same(m.From, part.Target) && m.Bookmark == null);
-                    if (move != null && Rewrite(sources.Folder, source, part, move)) changed.Add(Describe(source, part));
+                    if (move == null) continue;
+                    var link = Describe(source, part);
+                    if (!part.Handled) result.NotHandled.Add(link);
+                    else if (Rewrite(sources.Folder, source, part, move)) result.Changed.Add(link);
                 }
-            return changed;
+            var whole = moves.Where(m => m.Bookmark == null && !Same(m.From, m.To)).Select(m => m.From).ToArray();
+            foreach (var link in Mentions(sources, whole)) result.NotHandled.Add(link);
+            return result;
         }
 
         /// <summary>
-        /// For text that moved from <paramref name="oldPath"/> to the path <paramref name="source"/> has now: relative links
-        /// are corrected for the new folder. A bookmark written alone is left, because its bookmark moves with the text or is
-        /// moved by <see cref="Repoint"/>.
+        /// For text that moved from <paramref name="oldPath"/> to the path <paramref name="source"/> has now. Relative links
+        /// are corrected for the new folder. A bookmark written alone that stayed behind is pointed at the old file, and a
+        /// link to the old file's bookmark that came along is pointed at this one. Text that stayed and links to a bookmark
+        /// that moved is <see cref="Repoint"/>'s work.
         /// </summary>
-        public static void Rebase(ProjectFolder folder, XmlSource source, string oldPath)
+        public static LinkChanges Rebase(ProjectFolder folder, XmlSource source, string oldPath)
         {
+            var result = new LinkChanges();
             var old = System.IO.Path.GetFullPath(oldPath);
-            var to = System.IO.Path.GetDirectoryName(source.Path);
-            if (Same(System.IO.Path.GetDirectoryName(old), to)) return;
-            foreach (var part in Parts(folder, source, old, null, p => true).ToList())
-            {
-                if (part.Path.Length == 0 || part.Path[0] == '/' || part.Path[0] == '\\') continue;
-                // A value that names no file here is text that only looks like a path.
-                if (!File.Exists(part.Target) && !Directory.Exists(part.Target)) continue;
-                var path = Encode(Separators(Relative(to, part.Target), part.Path), part.Path, part.Attribute.Name);
-                Write(source, part, path, null);
-            }
+            var here = System.IO.Path.GetDirectoryName(source.Path);
+            var sameFolder = Same(System.IO.Path.GetDirectoryName(old), here);
+            var moved = Bookmarks(source);
+            HashSet<string> stayed = null;
+            foreach (var slot in Slots(source))
+                foreach (var part in Read(folder, old, slot, null, p => true))
+                {
+                    var itself = Same(part.Target, old);
+                    var came = part.Bookmark != null && moved.Contains(part.Bookmark);
+                    string path = null, tail = null;
+                    if (part.Path.Length == 0)
+                    {
+                        if (came || !part.Handled || Same(old, source.Path)) continue;
+                        if (stayed == null) stayed = BookmarksOf(folder, old);
+                        if (!stayed.Contains(part.Bookmark)) continue;   // a broken link stays as it is
+                        path = Encode(Relative(here, old), "", slot.Attribute);
+                    }
+                    else if (part.Handled && itself && came)
+                    {
+                        path = "";
+                    }
+                    else
+                    {
+                        if (sameFolder || part.Path[0] == '/' || part.Path[0] == '\\') continue;
+                        var relative = Encode(Separators(Relative(here, part.Target), part.Path), part.Path, slot.Attribute);
+                        if (!part.Handled)
+                        {
+                            // Only worth reporting when the value does name a file from where it was.
+                            if (folder.FileExists(part.Target)) result.NotHandled.Add(Describe(source, part));
+                            continue;
+                        }
+                        path = relative;
+                    }
+                    if (path == part.Path) continue;
+                    var link = Describe(source, part);
+                    Write(source, part, path, tail);
+                    result.Changed.Add(link);
+                }
+            if (!sameFolder)
+                foreach (var slot in Slots(source).Where(s => s.Link))
+                {
+                    var value = slot.Text.Value.Substring(slot.Start, slot.End - slot.Start);
+                    if (value.Contains("[%=") && value.IndexOf(':') < 0 && value[0] != '/')
+                        result.NotHandled.Add(new TopicLink { File = source.Path, Element = Name(slot), Attribute = slot.Attribute, Value = value });
+                }
+            return result;
         }
 
         /// <summary>A link from one file to another, as a topic writes it: relative, with "/" and spaces as %20.</summary>
@@ -119,65 +227,207 @@ namespace FlareAI.Core.Editing
             return bookmark == null ? path : path + "#" + bookmark;
         }
 
+        private static string Name(Slot slot) { return slot.Element == null ? null : slot.Element.Name; }
+
         private static TopicLink Describe(XmlSource source, Part part)
         {
             return new TopicLink
             {
-                File = source.Path, Element = part.Element.Name, Attribute = part.Attribute.Name,
-                Value = part.Attribute.Value.Substring(part.Start, part.End - part.Start), Target = part.Target, Bookmark = part.Bookmark
+                File = source.Path, Element = Name(part.Slot), Attribute = part.Slot.Attribute, Value = part.Value,
+                Target = part.Target, Bookmark = part.Bookmark, Handled = part.Handled
             };
         }
 
         private static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
 
-        // The links of a file whose targets are wanted. "a.htm||b.htm" is two links; "|" can't be in a file name. With names,
-        // a path that doesn't hold one of them is passed over before it is worked out, which keeps a large project quick.
-        private static IEnumerable<Part> Parts(ProjectFolder folder, XmlSource source, string from, string[] names, Func<string, bool> wanted)
+        private static HashSet<string> Bookmarks(XmlSource source)
         {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var e in source.Elements)
+            {
+                var id = e.Value("id");
+                if (id != null) names.Add(id);
+                var name = e.Name == "a" ? e.Value("name") : null;
+                if (name != null) names.Add(name);
+            }
+            return names;
+        }
+
+        private static HashSet<string> BookmarksOf(ProjectFolder folder, string file)
+        {
+            if (!folder.FileExists(file)) return new HashSet<string>();
+            try { return Bookmarks(XmlSource.Read(file)); }
+            catch (Exception ex) when (ex is System.Xml.XmlException || ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Diagnostics.Log("bookmarks: " + ex.GetType().Name);
+                return new HashSet<string>();
+            }
+        }
+
+        // ---- where links are ----------------------------------------------------------------------
+
+        private static IEnumerable<Slot> Slots(XmlSource source)
+        {
+            if (source.IsPlainText)
+            {
+                // Comments are blanked, so nothing in one is found and every position stays.
+                var bare = Regex.Replace(source.Text, @"/\*.*?(\*/|$)", m => new string(' ', m.Length), RegexOptions.Singleline);
+                var text = new XmlSourceAttribute(null, bare, 0, '\0', false);
+                foreach (var slot in Css(null, text, null)) yield return slot;
+                yield break;
+            }
+            var notTopic = !IsTopicFile(source.Path);
             foreach (var element in source.Elements)
+            {
                 foreach (var attribute in element.Attributes)
                 {
                     if (Prose.Contains(attribute.Name) || attribute.Name.StartsWith("xmlns", StringComparison.Ordinal)) continue;
+                    if (attribute.Name == "style")
+                    {
+                        foreach (var slot in Css(element, attribute, "style")) yield return slot;
+                        continue;
+                    }
+                    var link = IsLink(element.Name, attribute.Name);
                     var value = attribute.Value;
+                    if (link && attribute.Name == "srcset")
+                    {
+                        foreach (Match m in Candidate.Matches(value))
+                            yield return new Slot { Element = element, Text = attribute, Attribute = attribute.Name, Start = m.Groups["u"].Index, End = m.Groups["u"].Index + m.Groups["u"].Length, Link = true };
+                        continue;
+                    }
+                    // "a.htm||b.htm" is two links; "|" can't be in a file name.
                     for (var start = 0; start < value.Length;)
                     {
                         var end = value.IndexOf('|', start);
                         if (end < 0) end = value.Length;
-                        var part = Read(folder, from, value, start, end, attribute.Name, names, wanted);
-                        if (part != null)
-                        {
-                            part.Element = element;
-                            part.Attribute = attribute;
-                            yield return part;
-                        }
+                        if (end > start) yield return new Slot { Element = element, Text = attribute, Attribute = attribute.Name, Start = start, End = end, Link = link };
                         start = end + 1;
                     }
                 }
+                if (element.IsEmpty || element.Children.Count > 0 || element.InnerEnd <= element.InnerStart) continue;
+                var style = element.Name == "style";
+                if (!style && !notTopic) continue;
+                var inner = new XmlSourceAttribute(null, source.Text.Substring(element.InnerStart, element.InnerEnd - element.InnerStart), element.InnerStart, '\0');
+                if (style)
+                    foreach (var slot in Css(element, inner, null)) yield return slot;
+                else if (inner.Value.Trim().Length > 0)
+                    yield return new Slot { Element = element, Text = inner, Start = 0, End = inner.Value.Length };
+            }
         }
 
-        private static Part Read(ProjectFolder folder, string from, string value, int start, int end, string attribute, string[] names, Func<string, bool> wanted)
+        private static IEnumerable<Slot> Css(XmlSourceElement element, XmlSourceAttribute text, string attribute)
         {
-            if (end <= start) return null;
-            var mark = value.IndexOfAny(new[] { '#', '?' }, start, end - start);
-            var path = value.Substring(start, (mark < 0 ? end : mark) - start);
-            var hash = value.IndexOf('#', start, end - start);
-            var bookmark = hash < 0 ? null : Decode(value.Substring(hash + 1, end - hash - 1));
-            var part = new Part { Start = start, PathLength = path.Length, End = end, Path = path, Bookmark = string.IsNullOrEmpty(bookmark) ? null : bookmark };
+            foreach (Match m in CssUrl.Matches(text.Value))
+            {
+                var quoted = m.Groups["d"].Success ? '"' : m.Groups["s"].Success ? '\'' : '\0';
+                var g = quoted == '"' ? m.Groups["d"] : quoted == '\'' ? m.Groups["s"] : m.Groups["b"];
+                if (g.Length > 0)
+                    yield return new Slot { Element = element, Text = text, Attribute = attribute, Start = g.Index, End = g.Index + g.Length, Link = true, Css = true, CssQuote = quoted };
+            }
+        }
+
+        private static bool IsTopicFile(string path)
+        {
+            var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+            return ext == ".htm" || ext == ".html" || ext == ".flsnp" || ext == ".flmsp";
+        }
+
+        // The links of a file whose targets are wanted. With names, a path that doesn't hold one of them is passed over
+        // before it is worked out, which keeps a large project quick.
+        private static IEnumerable<Part> Parts(ProjectFolder folder, XmlSource source, string from, string[] names, Func<string, bool> wanted)
+        {
+            return Slots(source).SelectMany(slot => Read(folder, from, slot, names, wanted));
+        }
+
+        // None or one.
+        private static IEnumerable<Part> Read(ProjectFolder folder, string from, Slot slot, string[] names, Func<string, bool> wanted)
+        {
+            var value = slot.Text.Value;
+            var start = slot.Start;
+            var length = slot.End - start;
+            var mark = value.IndexOfAny(new[] { '#', '?' }, start, length);
+            var path = value.Substring(start, (mark < 0 ? slot.End : mark) - start);
+            var hash = value.IndexOf('#', start, length);
+            var bookmark = hash < 0 ? null : Decode(value.Substring(hash + 1, slot.End - hash - 1));
+            var part = new Part { Slot = slot, PathLength = path.Length, Path = path, Bookmark = string.IsNullOrEmpty(bookmark) ? null : bookmark, Handled = slot.Link };
+
+            // "[%=" holds a "%", which is not a mark, and a variable's value is not the path.
+            var variable = value.IndexOf("[%=", start, length, StringComparison.Ordinal);
+            if (variable >= 0)
+            {
+                var whole = value.Substring(start, length);
+                var last = whole.Substring(Math.Max(whole.LastIndexOf('/'), whole.LastIndexOf('\\')) + 1);
+                if (names == null) yield break;
+                foreach (var name in names)
+                {
+                    var pattern = "^" + string.Join(".*", Variable.Split(last).Select(Regex.Escape).ToArray()) + "([#?].*)?$";
+                    if (!Regex.IsMatch(name, pattern, RegexOptions.IgnoreCase) && !Regex.IsMatch(Uri.EscapeUriString(name), pattern, RegexOptions.IgnoreCase)) continue;
+                    var target = WantedNamed(folder, name, wanted);
+                    if (target == null) continue;
+                    part.Target = target;
+                    part.Handled = false;
+                    yield return part;
+                }
+                yield break;
+            }
+
             if (path.Length == 0)
             {
-                if (part.Bookmark == null || !BookmarkOnly.Contains(attribute)) return null;
+                if (part.Bookmark == null || !slot.Link || !BookmarkOnly.Contains(slot.Attribute)) yield break;
                 part.Target = from;
-                return wanted(from) ? part : null;
+                if (wanted(from)) yield return part;
+                yield break;
             }
-            if (names != null && !Names(path, names) && !(path.IndexOf('%') >= 0 && Names(Decode(path), names))) return null;
+            if (names != null && !Names(path, names) && !(path.IndexOf('%') >= 0 && Names(Decode(path), names))) yield break;
+            var found = Target(folder, from, path, wanted);
+            if (found == null && !slot.Link)
+            {
+                // Not one of the known forms: it may be written from the project or its Content folder.
+                var root = System.IO.Path.Combine(folder.Root, "x");
+                found = Target(folder, root, path, wanted) ?? Target(folder, System.IO.Path.Combine(folder.Root, @"Content\x"), path, wanted);
+            }
+            if (found == null) yield break;
+            part.Target = found;
+            yield return part;
+        }
+
+        // For a path with variables only the file name can be compared, so the wanted file of that name is looked for.
+        private static string WantedNamed(ProjectFolder folder, string name, Func<string, bool> wanted)
+        {
+            return folder.Files(folder.Root, f => Same(System.IO.Path.GetFileName(f), name), null, null).FirstOrDefault(wanted);
+        }
+
+        private static string Target(ProjectFolder folder, string from, string path, Func<string, bool> wanted)
+        {
             var literal = Resolve(folder, from, path);
-            if (literal != null && wanted(literal) && (path.IndexOf('%') < 0 || File.Exists(literal))) { part.Target = literal; return part; }
+            if (literal != null && wanted(literal) && (path.IndexOf('%') < 0 || folder.FileExists(literal))) return literal;
             if (path.IndexOf('%') < 0) return null;
             var decoded = Resolve(folder, from, Decode(path));
             // A file really named with "%20" is what the link means.
-            if (decoded == null || literal != null && File.Exists(literal) || !wanted(decoded)) return null;
-            part.Target = decoded;
-            return part;
+            if (decoded == null || literal != null && folder.FileExists(literal) || !wanted(decoded)) return null;
+            return decoded;
+        }
+
+        // Files that aren't read as XML or a style sheet can only be searched for the name.
+        private static IEnumerable<TopicLink> Mentions(ProjectSources sources, string[] targets)
+        {
+            if (targets.Length == 0) yield break;
+            foreach (var file in sources.OtherText)
+            {
+                string text;
+                try { text = System.IO.File.ReadAllText(file); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Diagnostics.Log("project files: " + ex.GetType().Name);
+                    continue;
+                }
+                foreach (var target in targets)
+                {
+                    var name = System.IO.Path.GetFileName(target);
+                    if (text.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf(Uri.EscapeUriString(name), StringComparison.OrdinalIgnoreCase) >= 0)
+                        yield return new TopicLink { File = file, Target = target };
+                }
+            }
         }
 
         private static bool Names(string path, string[] names)
@@ -207,10 +457,13 @@ namespace FlareAI.Core.Editing
             catch (PathTooLongException) { return null; }
         }
 
+        // ---- writing ------------------------------------------------------------------------------
+
         private static bool Rewrite(ProjectFolder folder, XmlSource source, Part part, LinkMove move)
         {
             var path = part.Path;
             var newPath = path;
+            var attribute = part.Slot.Attribute;
             if (!Same(move.To, part.Target))
             {
                 if (path.Length == 0)
@@ -218,25 +471,24 @@ namespace FlareAI.Core.Editing
                     // "#name" in a file that moves travels with it. Only a move of that bookmark takes it elsewhere.
                     if (move.Bookmark == null) return false;
                     if (!Same(move.To, source.Path))
-                        newPath = Encode(Relative(System.IO.Path.GetDirectoryName(source.Path), move.To), path, part.Attribute.Name);
+                        newPath = Encode(Relative(System.IO.Path.GetDirectoryName(source.Path), move.To), path, attribute);
                 }
                 else if (Same(System.IO.Path.GetDirectoryName(move.To), System.IO.Path.GetDirectoryName(part.Target)))
                 {
                     // Only the name changed, so the way to the folder stays as the writer has it.
                     var slash = path.LastIndexOfAny(new[] { '/', '\\' });
-                    newPath = path.Substring(0, slash + 1) + Encode(System.IO.Path.GetFileName(move.To), path, part.Attribute.Name);
+                    newPath = path.Substring(0, slash + 1) + Encode(System.IO.Path.GetFileName(move.To), path, attribute);
                 }
                 else
                 {
                     var rooted = path[0] == '/' || path[0] == '\\';
                     var relative = rooted ? "/" + folder.Relative(move.To).Replace('\\', '/') : Relative(System.IO.Path.GetDirectoryName(source.Path), move.To);
-                    newPath = Encode(Separators(relative, path), path, part.Attribute.Name);
+                    newPath = Encode(Separators(relative, path), path, attribute);
                 }
             }
 
             string tail = null;   // null: leave what follows the path alone
-            var value = part.Attribute.Value;
-            var old = value.Substring(part.Start + part.PathLength, part.End - part.Start - part.PathLength);
+            var old = part.Value.Substring(part.PathLength);
             var hash = old.IndexOf('#');
             if (move.Bookmark != null && move.ToBookmark != part.Bookmark)
                 tail = (hash < 0 ? old : old.Substring(0, hash)) + (move.ToBookmark == null ? "" : "#" + move.ToBookmark);
@@ -250,12 +502,25 @@ namespace FlareAI.Core.Editing
 
         private static void Write(XmlSource source, Part part, string newPath, string newTail)
         {
-            var quote = part.Attribute.Quote;
-            var start = part.Attribute.Position(part.Start);
-            var pathEnd = part.Attribute.Position(part.Start + part.PathLength);
-            if (newTail == null) source.Replace(start, pathEnd - start, XmlSource.EscapeAttribute(newPath, quote));
-            else if (newPath == part.Path) source.Replace(pathEnd, part.Attribute.Position(part.End) - pathEnd, XmlSource.EscapeAttribute(newTail, quote));
-            else source.Replace(start, part.Attribute.Position(part.End) - start, XmlSource.EscapeAttribute(newPath + newTail, quote));
+            var slot = part.Slot;
+            if (slot.Css)
+            {
+                if (slot.CssQuote == '\0') newPath = newPath.Replace(" ", "%20").Replace("(", "%28").Replace(")", "%29").Replace("\"", "%22").Replace("'", "%27");
+                else if (slot.CssQuote == '\'') newPath = newPath.Replace("'", "%27");
+            }
+            var start = slot.Text.Position(slot.Start);
+            var pathEnd = slot.Text.Position(slot.Start + part.PathLength);
+            var end = slot.Text.Position(slot.End);
+            if (newTail == null) source.Replace(start, pathEnd - start, Escape(source, slot, newPath));
+            else if (newPath == part.Path) source.Replace(pathEnd, end - pathEnd, Escape(source, slot, newTail));
+            else source.Replace(start, end - start, Escape(source, slot, newPath + newTail));
+        }
+
+        private static string Escape(XmlSource source, Slot slot, string text)
+        {
+            if (source.IsPlainText) return text;
+            if (slot.Text.Quote != '\0') return XmlSource.EscapeAttribute(text, slot.Text.Quote);
+            return text.Replace("&", "&amp;").Replace("<", "&lt;");
         }
 
         private static string Separators(string path, string like)
@@ -275,7 +540,7 @@ namespace FlareAI.Core.Editing
         private static string Encode(string path, string like, string attribute)
         {
             var escaped = Regex.IsMatch(like, "%[0-9A-Fa-f]{2}")
-                          || like.IndexOf(' ') < 0 && (attribute == "href" || attribute == "src");
+                          || like.IndexOf(' ') < 0 && (attribute == "href" || attribute == "src" || attribute == "srcset" || attribute == "Link");
             var nonAscii = Regex.IsMatch(like, "%[89A-Fa-f][0-9A-Fa-f]");
             var sb = new StringBuilder();
             foreach (var c in path)
