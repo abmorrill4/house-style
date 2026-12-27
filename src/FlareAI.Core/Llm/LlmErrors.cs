@@ -56,6 +56,14 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
+        private const string TeamModels = " If your team sets the models, ask your style guide owner.";
+
+        /// <summary>A gateway model whose provider can't read PDF files was asked to read one.</summary>
+        public static LlmException NoPdfModel(string model)
+        {
+            return new LlmException(model + " can't read PDF files in House Style. Save the file as a Word or text file, or choose another model in Settings." + TeamModels, 0, null, LlmFailure.Contract);
+        }
+
         /// <summary>A provider without PDF input was asked to read one.</summary>
         public static LlmException NoPdf(string provider)
         {
@@ -91,6 +99,14 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
+        /// <summary>A refused model in the few words the issues pane has room for (the exception's message is for dialogs).</summary>
+        public static string RefusedModel(string model, bool teamSetsIt)
+        {
+            return "Your key can't use " + model + (teamSetsIt
+                ? ", which your team sets. Ask your style guide owner."
+                : ". Pick another model in Settings.");
+        }
+
         /// <summary>An HTTP error from the provider, as a typed exception with a plain-language message.</summary>
         public static LlmException FromHttp(int status, string detail, bool gateway, string key, string provider = null, string retryAfter = null)
         {
@@ -111,9 +127,10 @@ namespace FlareAI.Core.Llm
             // A gateway also says this with other statuses; a provider only with 403.
             var refused = gateway && (d.Contains("no keys found") || d.Contains("model") && (d.Contains("not allowed") || d.Contains("not permitted")));
             if (refused || status == 403 && !d.Contains("budget"))
+                // The team file wins over Settings for the gateway and Anthropic, so Settings alone can't always fix it.
                 return new LlmException(gateway
-                    ? "The gateway doesn't allow this model for your key. Ask your admin to add the Claude models (Haiku, Sonnet, Opus 5.5) to the virtual key's allow-list."
-                    : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions.", status, null, LlmFailure.ModelDenied);
+                    ? "The gateway doesn't allow this model for your key. Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings." + TeamModels
+                    : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions." + (provider == null ? TeamModels : ""), status, null, LlmFailure.ModelDenied);
             if (status == 402 || status == 429 || d.Contains("budget") || d.Contains("rate limit") || d.Contains("quota") || d.Contains("credit balance"))
             {
                 var wait = WaitText(status == 429 ? retryAfter : null);

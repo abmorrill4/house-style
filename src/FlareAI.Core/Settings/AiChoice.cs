@@ -53,8 +53,8 @@ namespace FlareAI.Core.Settings
             return def != null && def.EditableUrl;
         }
 
-        /// <summary>The model pickers can be changed (the gateway's models are fixed; no AI has none).</summary>
-        public static bool UsesModelPickers(AiChoice c) { return c == AiChoice.OwnKey; }
+        /// <summary>The model boxes apply.</summary>
+        public static bool UsesModelPickers(AiChoice c) { return c != AiChoice.None; }
 
         /// <summary>The key field's label: "API key" or "Gateway key".</summary>
         public static string KeyLabel(AiChoice c) { return c == AiChoice.Gateway ? "Gateway key" : "API key"; }

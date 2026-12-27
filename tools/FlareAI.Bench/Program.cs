@@ -25,7 +25,9 @@ namespace FlareAI.Bench
     ///
     ///   FlareAI.Bench [--corpus corpus] [--model claude-sonnet-5-5] [--effort medium] [--unit block|section]
     ///                 [--sample 40] [--no-ai] [--rewrites 10] [--parallel 3] [--out bench-out\name]
-    ///                 [--gateway http://host:port]   (Bifrost; virtual key from BIFROST_VK)
+    ///                 [--gateway http://host:port]   (Bifrost; virtual key from BIFROST_VK or HOUSESTYLE_TEST_BIFROST_KEY;
+    ///                                                 the model is openai/gpt-6-luna unless --model names one, and without
+    ///                                                 ANTHROPIC_API_KEY the address can come from HOUSESTYLE_TEST_BIFROST_URL)
     ///   FlareAI.Bench summarize bench-out
     ///
     /// Every Flare project under --corpus is linted against itself (its variables, glossary and StyleGuide), file by file as Lint Project
@@ -72,10 +74,19 @@ namespace FlareAI.Bench
 
     internal sealed class Options
     {
-        public string Corpus = "corpus", Model = "claude-sonnet-5-5", Effort = "medium", Unit = "section", Out, Guide, Gateway;
+        public string Corpus = "corpus", Model, Effort = "medium", Unit = "section", Out, Guide, Gateway;
         public int Sample, Rewrites, Parallel = 3, Examples;
         public string ExamplesFrom;
-        public bool NoAi, Check, UpdateBaseline;
+        public bool NoAi, Check, UpdateBaseline, GatewayFromShell;
+
+        public string Connection
+        {
+            get
+            {
+                if (Gateway == null) return "Connection: Anthropic with ANTHROPIC_API_KEY, model " + Model;
+                return "Connection: gateway " + Gateway + (GatewayFromShell ? " (from HOUSESTYLE_TEST_BIFROST_URL, any ANTHROPIC_API_KEY in .env is not used)" : " (from --gateway)") + ", model " + Model;
+            }
+        }
         public string Baseline, GateSplit = "all";
         public readonly List<string> Labels = new List<string>();
 
@@ -108,9 +119,16 @@ namespace FlareAI.Bench
                     default: throw new ArgumentException("Unknown option " + a[i]);
                 }
             }
+            // With a gateway and no model named, a run is on Luna. The run says which connection it took (Connection).
+            if (o.Gateway == null && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+            {
+                o.Gateway = Environment.GetEnvironmentVariable("HOUSESTYLE_TEST_BIFROST_URL");
+                o.GatewayFromShell = o.Gateway != null;
+            }
+            if (o.Model == null) o.Model = o.Gateway != null ? "openai/gpt-6-luna" : "claude-sonnet-5-5";
             if ((o.Check || o.UpdateBaseline) && (!o.NoAi || o.Sample > 0 || o.Examples > 0 || o.Rewrites > 0))
                 throw new ArgumentException("--check / --update-baseline need a full lint-only run (--no-ai, no --sample, --examples or --rewrites): the baseline is deterministic and offline.");
-            if (o.Out == null) o.Out = Path.Combine("bench-out", (o.NoAi ? "lint" : o.Model.Replace("claude-", "") + "-" + o.Effort) + "-" + o.Unit + (o.Sample > 0 ? "-s" + o.Sample : ""));
+            if (o.Out == null) o.Out = Path.Combine("bench-out", (o.NoAi ? "lint" : o.Model.Replace("claude-", "").Replace('/', '-') + "-" + o.Effort) + "-" + o.Unit + (o.Sample > 0 ? "-s" + o.Sample : ""));
             return o;
         }
     }
@@ -277,10 +295,13 @@ namespace FlareAI.Bench
             {
                 var key = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") ?? DotEnv(repo, "ANTHROPIC_API_KEY");
                 llm = _o.Gateway != null
-                    ? (ILlmClient)new BifrostClient(_o.Gateway, Environment.GetEnvironmentVariable("BIFROST_VK"), _o.Model, 300)
+                    ? (ILlmClient)new BifrostClient(_o.Gateway, Environment.GetEnvironmentVariable("BIFROST_VK") ?? Environment.GetEnvironmentVariable("HOUSESTYLE_TEST_BIFROST_KEY"), _o.Model, 300)
                     : new AnthropicClient(null, key, _o.Model, 300);
+                Console.WriteLine(_o.Connection);
             }
-            var routing = new Routing(null, _o.Model, null) { ReviewUnit = _o.Unit };
+            // On a gateway every tier is the model under test; with an Anthropic key the other tiers keep their own.
+            var others = _o.Gateway != null ? _o.Model : null;
+            var routing = new Routing(others, _o.Model, others) { ReviewUnit = _o.Unit };
             routing.For("review").Effort = _o.Effort;
 
             if (_o.Examples > 0) return GuideExamples(llm, style, routing);

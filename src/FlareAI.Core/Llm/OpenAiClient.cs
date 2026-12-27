@@ -32,7 +32,12 @@ namespace FlareAI.Core.Llm
 
         public static string BuildBody(ProviderDef def, string model, LlmRequest req)
         {
-            model = string.IsNullOrEmpty(req.Model) ? model : req.Model;
+            return Body(def, string.IsNullOrEmpty(req.Model) ? model : req.Model, req).ToString(Formatting.None);
+        }
+
+        /// <summary>The body for exactly this model, whatever the request names. Shared with the gateway client.</summary>
+        internal static JObject Body(ProviderDef def, string model, LlmRequest req)
+        {
             var messages = new JArray();
             var system = string.Join("\n\n", new[] { req.System, req.SystemPacks, req.SystemTerms }.Where(s => !string.IsNullOrEmpty(s)).ToArray());
             if (system.Length > 0) messages.Add(new JObject { ["role"] = "system", ["content"] = system });
@@ -57,7 +62,7 @@ namespace FlareAI.Core.Llm
                 };
             if (def.CacheKey && !string.IsNullOrEmpty(req.System) && req.CacheTtl != "none")
                 body["prompt_cache_key"] = "hs-" + RequestKey.Hash(req.System);
-            return body.ToString(Formatting.None);
+            return body;
         }
 
         private static JToken UserContent(ProviderDef def, LlmRequest req)

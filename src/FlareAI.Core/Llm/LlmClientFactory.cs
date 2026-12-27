@@ -33,6 +33,18 @@ namespace FlareAI.Core.Llm
             }
         }
 
+        /// <summary>Why these settings can't read a PDF for a task, or null when they can (or only the answer will tell).</summary>
+        public static LlmException PdfProblem(PluginSettings s, string guideRoot, string task = "extract")
+        {
+            if (s.Provider == LlmProvider.Bifrost)
+            {
+                var model = BifrostClient.ModelName(s.Routing(guideRoot).For(task).Model);
+                return BifrostClient.TakesPdf(model) ? null : LlmErrors.NoPdfModel(model);
+            }
+            var def = Providers.Find(s.CurrentProvider);
+            return def != null && !def.TakesPdf ? LlmErrors.NoPdf(def.Name) : null;
+        }
+
         /// <summary>The wire form of a request for these settings (null: Anthropic), made without a key or an address.</summary>
         public static string Wire(PluginSettings s, LlmRequest request)
         {

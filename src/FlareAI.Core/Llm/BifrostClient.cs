@@ -15,12 +15,15 @@ namespace FlareAI.Core.Llm
         private readonly string _model;
         private readonly int _timeoutMs;
 
-        /// <summary>The gateway model for a requested model: the Claude 5.5 model of the same family, in Bifrost's provider/model form.</summary>
-        // ponytail: hard-coded to the 5.5 family for the trial; pass names through once gateway teams pick their own models.
-        public static string GatewayModel(string model)
+        /// <summary>
+        /// The name the gateway is asked for, in Bifrost's provider/model form ("openai/gpt-6-luna"). A bare Claude name (the
+        /// built-in defaults, a team's models.json) is Anthropic's; any other name is sent as written. Blank is the default model.
+        /// </summary>
+        public static string ModelName(string model)
         {
-            var m = (model ?? "").ToLowerInvariant();
-            return m.Contains("haiku") ? "anthropic/claude-haiku-5-5" : m.Contains("opus") ? "anthropic/claude-opus-5-5" : "anthropic/claude-sonnet-5-5";
+            var m = (model ?? "").Trim();
+            if (m.Length == 0) m = Settings.PluginSettings.DefaultModel;
+            return m.IndexOf('/') < 0 && m.StartsWith("claude-", StringComparison.OrdinalIgnoreCase) ? "anthropic/" + m : m;
         }
 
         public BifrostClient(string gatewayBaseUrl, string virtualKey, string model, int timeoutSeconds)
@@ -36,11 +39,34 @@ namespace FlareAI.Core.Llm
             LlmHttp.Prepare();
         }
 
+        /// <summary>Whether the gateway model's provider reads PDF files. A provider the file doesn't list is left to the gateway.</summary>
+        public static bool TakesPdf(string model)
+        {
+            string bare;
+            var owner = Providers.GatewayOwner(ModelName(model), out bare);
+            return bare.IndexOf("claude", StringComparison.OrdinalIgnoreCase) >= 0 || Providers.ThroughGateway(owner).TakesPdf;
+        }
+
+        /// <summary>
+        /// The body for the model asked for. What differs between providers (effort values, output ceiling field, PDF input,
+        /// caching) follows the provider in the model's name: Claude models get Anthropic's cache markers, others the OpenAI
+        /// shape with that provider's entry in providers.json.
+        /// </summary>
         public static string BuildBody(string model, LlmRequest req)
         {
+            var name = ModelName(string.IsNullOrEmpty(req.Model) ? model : req.Model);
+            if (req.Documents != null && req.Documents.Count > 0 && !TakesPdf(name)) throw LlmErrors.NoPdfModel(name);
+            string bare;
+            var owner = Providers.GatewayOwner(name, out bare);
+            if (bare.IndexOf("claude", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                var other = OpenAiClient.Body(Providers.ThroughGateway(owner), bare, req);
+                other["model"] = name;
+                return other.ToString(Formatting.None);
+            }
+
             var messages = new JArray();
-            // Block-level cache_control (a marker on the message itself is dropped by older gateways). The gateway forwards it to
-            // Claude and strips it for providers that have no such field, so it is sent whatever the model.
+            // Block-level cache_control (a marker on the message itself is dropped by older gateways).
             var system = AnthropicClient.SystemBlocks(req);
             if (system != null) messages.Add(new JObject { ["role"] = "system", ["content"] = system });
             foreach (var turn in AnthropicClient.HistoryMessages(req)) messages.Add(turn);
@@ -59,7 +85,7 @@ namespace FlareAI.Core.Llm
             messages.Add(new JObject { ["role"] = "user", ["content"] = content });
             var body = new JObject
             {
-                ["model"] = GatewayModel(string.IsNullOrEmpty(req.Model) ? model : req.Model),
+                ["model"] = name,
                 ["messages"] = messages,
                 ["max_tokens"] = req.MaxTokens > 0 ? req.MaxTokens : AnthropicClient.DefaultMaxTokens,
                 ["stream"] = false

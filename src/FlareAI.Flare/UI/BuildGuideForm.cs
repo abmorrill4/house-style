@@ -420,7 +420,7 @@ namespace FlareAI.Flare.UI
                                     continue;
                                 }
                                 string problem;
-                                var source = SourceFiles.Read(file, "Build guide: load notes file", out problem);
+                                var source = SourceFiles.Read(file, "Build guide: load notes file", "extract", out problem);
                                 if (source != null) read.Add(source);
                                 else problems.Add(problem);
                             }

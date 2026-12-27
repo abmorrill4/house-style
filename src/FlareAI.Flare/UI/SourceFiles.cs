@@ -11,7 +11,7 @@ namespace FlareAI.Flare.UI
         public const string Filter = "Documents|*.docx;*.xlsx;*.csv;*.pptx;*.odt;*.rtf;*.txt;*.md;*.htm;*.html;*.pdf|All files|*.*";
 
         /// <summary>The file's text, or its bytes for a PDF; null with the reason when it can't be used. Call it off the UI thread.</summary>
-        public static NoteSource Read(string file, string logAs, out string problem)
+        public static NoteSource Read(string file, string logAs, string task, out string problem)
         {
             problem = null;
             var name = Path.GetFileName(file);
@@ -19,9 +19,10 @@ namespace FlareAI.Flare.UI
             {
                 var pdf = NoteText.ReadPdf(file);
                 if (pdf == null) return new NoteSource { Name = name, Text = NoteText.ReadFile(file) };
-                var provider = FlareAI.Core.Llm.Providers.Find(FlareAI.Core.Settings.PluginSettings.Load().CurrentProvider);
-                if (provider == null || provider.TakesPdf) return new NoteSource { Name = name, Pdf = pdf };
-                problem = name + ": " + FlareAI.Core.Llm.LlmErrors.NoPdf(provider.Name).Message;
+                var noPdf = FlareAI.Core.Llm.LlmClientFactory.PdfProblem(FlareAI.Core.Settings.PluginSettings.Load(),
+                    FlareAI.Core.Actions.Team.Current == null ? null : FlareAI.Core.Actions.Team.Current.GuideRoot, task);
+                if (noPdf == null) return new NoteSource { Name = name, Pdf = pdf };
+                problem = name + ": " + noPdf.Message;
             }
             catch (Exception ex)
             {

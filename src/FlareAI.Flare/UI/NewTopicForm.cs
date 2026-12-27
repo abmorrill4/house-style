@@ -369,7 +369,7 @@ namespace FlareAI.Flare.UI
                 foreach (var file in names)
                 {
                     string problem;
-                    var source = SourceFiles.Read(file, "New topic: add file", out problem);
+                    var source = SourceFiles.Read(file, "New topic: add file", "newtopic", out problem);
                     if (source != null) read.Add(source);
                     else problems.Add(problem);
                 }
