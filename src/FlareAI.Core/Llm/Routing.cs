@@ -88,6 +88,14 @@ namespace FlareAI.Core.Llm
             Source = fastModel == null && standardModel == null && deepModel == null ? "built-in" : "settings";
         }
 
+        private readonly HashSet<string> _teamModels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>True when the team's models.json names this model, so Settings can't change it. A gateway spells a bare Claude name with its provider.</summary>
+        public bool TeamSets(string model) { return model != null && _teamModels.Any(m => string.Equals(BifrostClient.ModelName(m), BifrostClient.ModelName(model), StringComparison.OrdinalIgnoreCase)); }
+
+        /// <summary>The route of a tier:<see cref="Fast"/>, <see cref="Standard"/> or <see cref="Deep"/>.</summary>
+        public Route Tier(string tier) { return _tiers[tier]; }
+
         public Route For(string task)
         {
             string tier;
@@ -101,9 +109,13 @@ namespace FlareAI.Core.Llm
         /// <summary>A model name as the API spells it: letters, digits and . _ : - only, up to 100 characters.</summary>
         public static bool IsModelName(string m) { return !string.IsNullOrEmpty(m) && m.Length <= 100 && System.Text.RegularExpressions.Regex.IsMatch(m, @"^[A-Za-z0-9][A-Za-z0-9._:\-]*$"); }
 
+        /// <summary>A model name as a gateway spells it: <see cref="IsModelName"/> parts joined by slashes ("openai/gpt-6-luna").</summary>
+        public static bool IsGatewayModelName(string m) { return !string.IsNullOrEmpty(m) && m.Length <= 100 && m.Split('/').All(IsModelName); }
+
         /// <summary>Applies the team's FlareAI\models.json from the style guide, if present (team settings win).</summary>
-        /// <param name="models">False keeps the writer's models: a team file names Claude models, which another provider doesn't have.</param>
-        public Routing WithTeamFile(string guideRoot, bool models = true)
+        /// <param name="models">False keeps the writer's models: a team file names Claude or gateway models, which another provider doesn't have.</param>
+        /// <param name="gateway">True accepts names in the gateway's provider/model form.</param>
+        public Routing WithTeamFile(string guideRoot, bool models = true, bool gateway = false)
         {
             if (string.IsNullOrEmpty(guideRoot)) return this;
             var path = Path.Combine(guideRoot, Path.Combine("FlareAI", "models.json"));
@@ -115,7 +127,7 @@ namespace FlareAI.Core.Llm
                 {
                     Route r;
                     if (!_tiers.TryGetValue(t.Name, out r)) continue;
-                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
+                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) { r.Model = m; _teamModels.Add(m); } else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
                     if (t.Value["effort"] != null) { var e = (string)t.Value["effort"]; if (Efforts.Contains(e)) r.Effort = e; else Diagnostics.Log("models.json: ignored effort for tier " + t.Name); }
                 }
                 foreach (var t in (o["tasks"] as JObject ?? new JObject()).Properties())

@@ -35,6 +35,9 @@ namespace FlareAI.Flare.UI
             providers.SelectedItem = def;
         }
 
+        /// <summary>The entry whose models the boxes offer: the provider's, or the gateway's.</summary>
+        public static ProviderDef Models(string id) { return id == Providers.Gateway ? Providers.GatewayModels : Providers.Find(id); }
+
         public static ComboBox New() { return new ComboBox { DropDownWidth = 480 }; }
 
         /// <summary>
@@ -48,6 +51,8 @@ namespace FlareAI.Flare.UI
             var preset = def.DefaultModel(tier);
             var optional = tier != Routing.Standard || (!anthropic && preset != null);
             value = (value ?? "").Trim();
+            // Gateway settings hold the Claude default until the writer picks: show it as Default.
+            if (def.Id == Providers.Gateway && value == PluginSettings.DefaultModel) value = "";
             c.DropDownStyle = anthropic ? ComboBoxStyle.DropDownList : ComboBoxStyle.DropDown;
             c.Items.Clear();
             if (optional && preset != null) c.Items.Add(new Item { Value = "", Text = "Default (" + preset + ")" });

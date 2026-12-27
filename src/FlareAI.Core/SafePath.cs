@@ -1,12 +1,17 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using FlareAI.Core.Style;
+using FlareAI.Core.Update;
+
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Core.Tests")]
 
 namespace FlareAI.Core
 {
     /// <summary>
-    /// The one check for an id or a single path segment that came from outside (a shared folder, a file, a message)
-    /// before it becomes part of a file name. It never touches the disk.
+    /// The one check for an id, a path segment or a reference that came from outside (a shared folder, a file, a message)
+    /// before it becomes part of a file name. The id, segment and network checks never touch the disk.
     /// </summary>
     public static class SafePath
     {
@@ -38,6 +43,93 @@ namespace FlareAI.Core
         {
             return name != null && ReservedPattern.IsMatch(name.Split('.')[0].TrimEnd(' '));
         }
+
+        /// <summary>The folder a topic's references stay in: its Flare project, or its own folder outside a project.</summary>
+        public static string ProjectRoot(string file)
+        {
+            if (string.IsNullOrEmpty(file)) return null;
+            return StyleEngine.FlareProjectRoot(file) ?? Path.GetDirectoryName(Path.GetFullPath(file));
+        }
+
+        /// <summary>
+        /// The full path of a file a topic or snippet refers to, or null when the reference is not read: it must be a
+        /// relative path (no UNC, device, rooted or drive form, and no URL) that stays inside <paramref name="projectRoot"/>.
+        /// A refused reference is never looked at on disk.
+        /// </summary>
+        /// <param name="baseFolder">The folder of the file that holds the reference.</param>
+        public static string Resolve(string projectRoot, string baseFolder, string reference)
+        {
+            return Resolve(projectRoot, baseFolder, reference, IsInside);
+        }
+
+        /// <param name="onDisk">The only step that touches the disk: given a path already known to be under the root by name.</param>
+        internal static string Resolve(string projectRoot, string baseFolder, string reference, Func<string, string, bool> onDisk)
+        {
+            if (string.IsNullOrEmpty(projectRoot) || baseFolder == null || string.IsNullOrEmpty(reference)) return null;
+            var relative = reference.Replace('/', '\\');
+            if (relative[0] == '\\' || relative.IndexOfAny(new[] { ':', '?', '*' }) >= 0 || relative.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return null;
+            try
+            {
+                var full = Path.GetFullPath(Path.Combine(baseFolder, relative));
+                return Under(full, Path.GetFullPath(projectRoot)) && onDisk(full, projectRoot) ? full : null;
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException) { return null; }
+        }
+
+        /// <summary>
+        /// True when <paramref name="path"/> is <paramref name="folder"/> or lies in it, by name and on disk: a junction on
+        /// the way must lead back into the folder, and a symbolic link is not followed. The path need not exist.
+        /// </summary>
+        public static bool IsInside(string path, string folder)
+        {
+            var full = Path.GetFullPath(path).TrimEnd('\\');
+            var root = Path.GetFullPath(folder).TrimEnd('\\');
+            if (!Under(full, root)) return false;
+            if (full.Length <= root.Length) return true;
+            string realRoot = null;
+            var current = root;
+            foreach (var part in full.Substring(root.Length + 1).Split('\\'))
+            {
+                current += "\\" + part;
+                FindData data;
+                var find = FindFirstFile(current, out data);
+                if (find == new IntPtr(-1))
+                {
+                    var error = Marshal.GetLastWin32Error();
+                    return error == 2 /* file not found */ || error == 3 /* path not found */;
+                }
+                FindClose(find);
+                if ((data.Attributes & FileAttributes.ReparsePoint) == 0) continue;
+                if (data.ReparseTag == 0xA000000C /* symbolic link: it can name a network path, so it is not opened */) return false;
+                if (data.ReparseTag != 0xA0000003 /* junction */) continue;   // cloud placeholders and the like stay where they are
+                realRoot = realRoot ?? Junction.RealPath(folder);
+                var real = Junction.RealPath(current);
+                if (realRoot == null || real == null || !Under(real, realRoot)) return false;
+            }
+            return true;
+        }
+
+        // Separator-aware and case-insensitive: "C:\Project" holds "c:\project\a" and not "C:\ProjectOther\a".
+        private static bool Under(string path, string folder)
+        {
+            return (path.TrimEnd('\\') + "\\").StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct FindData
+        {
+            public FileAttributes Attributes;
+            public System.Runtime.InteropServices.ComTypes.FILETIME Created, Accessed, Written;
+            public uint SizeHigh, SizeLow, ReparseTag, Reserved;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string ShortName;
+        }
+
+        [DllImport("kernel32.dll", EntryPoint = "FindFirstFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr FindFirstFile(string name, out FindData data);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool FindClose(IntPtr find);
 
         /// <summary>A UNC path (<c>\\host\share</c>): looking at it makes Windows sign in to that host.</summary>
         public static bool IsNetworkPath(string path)

@@ -45,7 +45,7 @@ Pasted text becomes its own source, named *Pasted text*, and isn't in the file l
 | Text and Markdown (.txt, .md) | As written. |
 | PDF | House Style sends the PDF to the AI as a document and asks it to read the PDF. A PDF can be up to 20 MB. For a larger one, split it, or save only the pages with the rules as a new PDF. |
 
-If you connect through a gateway, House Style sends the PDF to it as a file. Some models behind a gateway don't accept PDFs. When that happens, the window says it could not read the notes and shows the gateway's own message, and nothing is added from that file. Choose another model, or paste the text into the box instead.
+If you connect through a gateway, House Style sends the PDF to it as a file. For a model from a provider that can't read PDF files, such as xAI, the window says so when you add the file. Other models behind a gateway might not accept PDFs either. When that happens, the window says it could not read the notes and shows the gateway's own message, and nothing is added from that file. Choose another model, or paste the text into the box instead. If your team sets the models, ask the style guide owner.
 
 An older Word file (.doc) or a protected file can't be read. Save it as .docx or as a web page in Word, and add that. If one file can't be read, House Style lists the problem and still loads the others.
 
