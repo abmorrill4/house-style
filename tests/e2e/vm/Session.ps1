@@ -325,7 +325,8 @@ function Invoke-Checkpoint($Cli) {
     try {
         Repair-Checkpoints $vm
         $s = Connect-Guest $vm
-        try { Clear-Guest $s } finally { Remove-PSSession $s }
+        # The checkpoint records Flare's settings as they are now. Every later run goes back to them.
+        try { Clear-Guest $s -NewBaseline } finally { Remove-PSSession $s }
         $type = (Get-VM $vm).CheckpointType
         try {
             Set-VM -Name $vm -CheckpointType Standard

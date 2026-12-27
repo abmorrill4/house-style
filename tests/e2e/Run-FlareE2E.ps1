@@ -24,6 +24,7 @@ param(
 $ErrorActionPreference = "Stop"
 if ($PSVersionTable.PSEdition -ne "Desktop") { throw "Run with Windows PowerShell 5.1 (powershell.exe): UI Automation needs .NET Framework." }
 Import-Module (Join-Path $PSScriptRoot "FlareE2E.psm1") -Force
+. (Join-Path $PSScriptRoot "vm\guest\flare-state.ps1")
 if (-not $OutDir) { $OutDir = Join-Path (Get-E2ERoot) ("results-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
 $repo = if ($RepoRoot) { Resolve-Path $RepoRoot } else { Resolve-Path (Join-Path $PSScriptRoot "..\..") }
 if (-not $Fixture) { $Fixture = Join-Path $repo "corpus\DigitalBanking" }
@@ -80,6 +81,8 @@ function Invoke-Once($f, $tag) {
     Reset-E2ETiming
     $body = $null
     try {
+        # On the test VM, each test starts from Flare's recorded settings, whatever the one before left behind.
+        if (Test-Path $script:FlareBaseline) { Restore-FlareState $script:FlareBaseline }
         & $f.FullName -Fixture $Fixture | Out-Host   # to the console, not into this function's result
         $misses = Get-E2EReplayMisses
         if ($misses) { throw "$misses AI request(s) had no recorded answer. Record again: vm.ps1 test -Test $($f.BaseName) -Record" }

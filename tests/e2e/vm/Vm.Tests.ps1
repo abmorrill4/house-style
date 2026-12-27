@@ -479,3 +479,27 @@ Describe "A look spec" {
         }
     }
 }
+
+Describe "docs-update and frame staleness" {
+    InModuleScope Vm {
+        $script:said = @()
+        Mock Say { $script:said += $Text }
+        Mock Invoke-Media { '[{"kind":"shot","name":"ribbon","reasons":["a changed"],"frameOnly":false},{"kind":"clip","name":"rewrite-ask-ai","reasons":["b changed"],"frameOnly":true}]' }
+        function Get-Said([bool]$Branch, [string[]]$Only = @()) {
+            $script:said = @(); $script:branch = $Branch
+            Mock Test-BranchChangesSource { $script:branch }
+            $null = Invoke-DocsUpdate @{ Only = $Only; DryRun = $true; NoPublish = $false }
+            $script:said -join "`n"
+        }
+
+        It "leaves a frame-only item for main on a branch that changes the plugin" {
+            $said = Get-Said $true
+            $said | Should Match "left for main after merge, only the frame is stale: rewrite-ask-ai"
+            $said | Should Not Match "would retake[^`n]*clips"
+        }
+        It "takes it on main's state, or when -Only names it" {
+            Get-Said $false | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
+            Get-Said $true @("rewrite-ask-ai") | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
+        }
+    }
+}

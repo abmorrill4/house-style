@@ -52,6 +52,8 @@ function New-ReleaseRepo {
     Copy-Item "$source\tests\e2e\vm" "$r\tests\e2e" -Recurse
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
+    New-Item -ItemType Directory -Force "$r\tests\e2e\media" | Out-Null
+    Set-Content "$r\tests\e2e\media\media.mjs" 'if (process.env.HS_FAKE_STALE) { console.log(`Retake shot ${process.env.HS_FAKE_STALE}. ${process.argv.slice(2).join(" ")}`); process.exit(1) }'
     New-Item -ItemType Directory -Force "$r\tests\e2e\tests" | Out-Null
     Set-Content "$r\tests\e2e\tests\toast.ps1" "# stand-in"
     Set-Content "$r\tests\e2e\tests\ai-fix.ps1" "# stand-in"
@@ -252,6 +254,18 @@ Describe 'release.ps1' {
         $script:output | Should Match 'BLOCKED: The test VM is in use'
         VmLog | Should BeNullOrEmpty
         $global:hsDispatched | Should BeNullOrEmpty
+    }
+    It 'blocks on stale docs media, frame-only included, in -Status and in a release' {
+        $env:HS_FAKE_STALE = 'ribbon'
+        try {
+            Run @{ Status = $true } | Should Be 1
+            $script:output | Should Match 'BLOCKED: Docs media is stale.*ribbon\. stale --strict'
+            Run | Should Be 1
+            $script:output | Should Match 'STOPPED.*Docs media is stale'
+            VmLog | Should BeNullOrEmpty
+            $global:hsDispatched | Should BeNullOrEmpty
+        }
+        finally { Remove-Item Env:HS_FAKE_STALE }
     }
     function FailOnce { $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail; $null = Run; Remove-Item $env:HS_FAKE_LOG; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk }
     function PassCheck { $null = Run @{ CheckOnly = $true }; Remove-Item $env:HS_FAKE_LOG }

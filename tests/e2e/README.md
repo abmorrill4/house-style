@@ -94,6 +94,10 @@ lost on `install`.
 verb; don't book the VM for a whole job. `-WaitMinutes 0` fails at once instead of waiting, and `status` shows the holder
 and who is waiting.
 
+**Flare's own settings** (registry key and AppData: saved layout, toolbars, Track Changes) go back to a recorded copy before
+each run and each test, so a crashed test leaves nothing on. The first run on a VM records it, and `checkpoint` records it
+again. After changing the VM's Flare by hand, `checkpoint`, or the change is undone.
+
 **Sessions** are leases. `start -As <name>` holds the VM under that name (default: the checkout, or `HOUSESTYLE_VM_AS`) and
 later verbs with the same name drive it. It ends at `stop`, after `-Minutes` (45) or after `-IdleMinutes` (10) without a
 command, and then the guest is cleaned. Start it when you are ready to drive, and `stop` before reading or fixing.

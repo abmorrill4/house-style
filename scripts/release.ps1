@@ -97,6 +97,17 @@ function Get-NoteProblems([string]$Commit) {
         ForEach-Object { "Release note changes/$_" }
 }
 
+# Every screenshot and clip that is out of date, the frame-only ones a pull request may leave too.
+function Get-StaleMedia {
+    $ErrorActionPreference = "Continue"
+    $global:LASTEXITCODE = 1   # no node is a blocker, not a pass
+    $said = @(node (Join-Path $repo "tests\e2e\media\media.mjs") stale --strict 2>&1 | ForEach-Object { "$_" })
+    if (-not $global:LASTEXITCODE) { return }
+    $items = @($said | Where-Object { $_ -match 'Retake ' } | ForEach-Object { $_ -replace '^.*?Retake ', '' })
+    if (-not $items.Count) { $items = $said }
+    "Docs media is stale (vm.ps1 docs-update on main): $($items -join ' ')"
+}
+
 # Reasons GitHub gives not to release $Commit.
 function Get-GitHubBlockers([string]$Commit) {
     $ci = Read-Gh run list --workflow build.yml --branch main --commit $Commit --limit 1 --json "status,conclusion,url"
@@ -223,7 +234,7 @@ $checks = @(Read-Checks)
 $mine = @($checks | Where-Object { $_.commit -eq $commit })
 
 if ($Status) {
-    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-GitHubBlockers $commit)
+    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)
     $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
     Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
@@ -242,7 +253,7 @@ if ($Status) {
 
 $problems = @(Get-NoteProblems $commit)
 if ($problems.Count) { Stop-Release ($problems -join [Environment]::NewLine) }
-foreach ($b in @(Get-GitHubBlockers $commit)) { Stop-Release $b }
+foreach ($b in @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)) { Stop-Release $b }
 $history = Get-History $mine
 $blocked = @(Get-Blocked $history)
 if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") }

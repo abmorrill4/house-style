@@ -184,11 +184,26 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     [pscustomobject]@{ Ok = $true; Lines = $lines }
 }
 
+# Whether this checkout changes what the plugin shows, against where it left main.
+function Test-BranchChangesSource {
+    $ErrorActionPreference = "Continue"
+    $base = git -C $script:Repo merge-base HEAD origin/main 2>$null
+    if (-not $base) { return $false }
+    git -C $script:Repo diff --quiet "$base" -- src styleguide 2>$null
+    $LASTEXITCODE -eq 1
+}
+
 # Every stale screenshot and clip, from retake to published video.
 function Invoke-DocsUpdate($Cli) {
     $arguments = @("stale", "--json")
     if ($Cli.Only.Count) { $arguments += "--only", ($Cli.Only -join ",") }
-    $stale = ConvertFrom-Json -InputObject ((Invoke-Media $arguments) -join "`n")
+    $stale = @(ConvertFrom-Json -InputObject ((Invoke-Media $arguments) -join "`n") | ForEach-Object { $_ })
+    # Frame-only staleness is retaken once, on main's state, not on every branch that causes it. -Only takes it anyway.
+    if (-not $Cli.Only.Count -and (Test-BranchChangesSource)) {
+        $later = @($stale | Where-Object { $_.frameOnly })
+        if ($later.Count) { Say "left for main after merge, only the frame is stale: $(@($later | ForEach-Object name) -join ', ')" }
+        $stale = @($stale | Where-Object { -not $_.frameOnly })
+    }
     $shots = @($stale | Where-Object { $_.kind -eq "shot" } | ForEach-Object name)
     $clips = @($stale | Where-Object { $_.kind -eq "clip" } | ForEach-Object name)
     if (-not ($shots.Count + $clips.Count)) { Say "every screenshot and clip asked for is current"; return 0 }

@@ -13,9 +13,9 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Build, the narrowest tests, then everything, on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
 | 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
-| 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
+| 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do, except for items whose only stale part is their frame (the ribbon around what they show), which are retaken on main after merge | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
 | 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. After merging, make the videos a retaken clip replaced Private. If the merge left frame-stale media, the next VM slot runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
 | 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
@@ -121,6 +121,9 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   - `tests/e2e/media/media.mjs stale` fails when a screenshot or clip is out of date. Run `vm.ps1 docs-update`. When
     only a source file changed and you compared the take with the product, `media.mjs accept <name>` keeps it
     (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so stale media on `main` does too.
+    Frame-only staleness (a file in an item's `frame`, not its `depends`) only warns, here and on `main`, where the build's
+    summary lists it. `release.ps1` still blocks on it. After merging a change that leaves it, the next VM slot runs
+    `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
   page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from

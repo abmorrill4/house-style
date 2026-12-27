@@ -194,9 +194,10 @@ function Remove-EmptyRoot($Session) {
 }
 
 # Takes everything this tool put on the guest away again. Only called by whoever holds the VM.
-function Clear-Guest($Session) {
-    Invoke-Command -Session $Session -ArgumentList $script:Guest, ${function:Get-FlareAppDir}.ToString() {
-        param($root, $find)
+function Clear-Guest($Session, [switch]$NewBaseline) {
+    $state = Get-Content (Join-Path $PSScriptRoot "guest\flare-state.ps1") -Raw
+    Invoke-Command -Session $Session -ArgumentList $script:Guest, ${function:Get-FlareAppDir}.ToString(), $state, ([bool]$NewBaseline) {
+        param($root, $find, $state, $newBaseline)
         Get-ScheduledTask -TaskName "hsvm-*" -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false -ErrorAction SilentlyContinue }
         Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*$root\*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
         # Flare stays listed, its DLLs still locked, for a moment after it exits: wait until it is gone.
@@ -206,6 +207,10 @@ function Clear-Guest($Session) {
             $left | Where-Object { -not $_.HasExited } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Milliseconds 500
         }
+        # Flare's own settings, with Flare closed: back to the recorded state, or record it when there is none yet.
+        . ([scriptblock]::Create($state))
+        if ($newBaseline -or -not (Test-Path $script:FlareBaseline)) { Save-FlareState $script:FlareBaseline }
+        else { Restore-FlareState $script:FlareBaseline }
         if ((Test-Path "$root\tree") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) { $ErrorActionPreference = "Continue"; dotnet build-server shutdown *> $null }
         $flare = & ([scriptblock]::Create($find))
         if ($flare -and (Test-Path "$flare\Plugins\FlareAI")) { Remove-Item "$flare\Plugins\FlareAI" -Recurse -Force }

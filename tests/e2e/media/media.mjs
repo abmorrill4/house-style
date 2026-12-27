@@ -101,7 +101,7 @@ export function validate(media, repo = REPO) {
   if (!Array.isArray(size) || size.length !== 2) problems.push('shots.json: screen is [width, height]');
   const depends = (where, item) => {
     if (!item.depends?.length) problems.push(`${where}: needs "depends", the source files it shows`);
-    for (const f of item.depends || []) if (!fs.existsSync(path.join(repo, f))) problems.push(`${where}: no file ${f}`);
+    for (const f of [...(item.depends || []), ...(item.frame || [])]) if (!fs.existsSync(path.join(repo, f))) problems.push(`${where}: no file ${f}`);
   };
   const setup = (where, item) => { if (!media.setups[item.setup]) problems.push(`${where}: unknown setup "${item.setup}"`); };
   for (const shot of media.shots) {
@@ -194,17 +194,21 @@ const ffmpeg = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'e
 // Line endings differ between a Windows checkout and CI's, so hashes are of the text with LF.
 const fileText = (repo, f) => fs.readFileSync(path.join(repo, f), 'utf8').replace(/\r\n/g, '\n');
 
+// "depends" is what a take is about. "frame" is what it only shows around that, such as the ribbon: staleness from a
+// frame file alone waits for one retake on main instead of one on every branch, and only release.ps1 insists (--strict).
+const sources = (item) => [...item.depends, ...(item.frame || [])];
+
 export function fingerprint(item, repo = REPO, media = null) {
   const files = {};
   const strings = {};
-  for (const f of [...item.depends].sort()) {
+  for (const f of sources(item).sort()) {
     if (!fs.existsSync(path.join(repo, f))) continue;
     const text = fileText(repo, f);
     files[f] = sha(text);
     if (f.endsWith('.cs')) strings[f] = sha(uiStrings(text).join('\n'));
   }
   // Narration is voiced over a finished take, so changing it doesn't make the take stale.
-  const { depends, narration, ...definition } = item;
+  const { depends, frame, narration, ...definition } = item;
   const setup = item.setup && media ? media.setups[item.setup] : null;
   return { definition: sha(JSON.stringify([definition, setup])), files, strings };
 }
@@ -215,7 +219,7 @@ export function staleReasons(recorded, now, item) {
   const reasons = [];
   if (recorded.definition !== now.definition) reasons.push('its script changed');
   const changed = new Set();
-  for (const f of item.depends) {
+  for (const f of sources(item)) {
     if (!now.files[f]) { reasons.push(`${f} is gone`); changed.add(f); }
     else if (recorded.strings?.[f] !== now.strings[f]) { reasons.push(`the text on screen changed in ${f}`); changed.add(f); }
     else if (recorded.files?.[f] !== now.files[f] && !changed.has(f)) reasons.push(`${f} changed`);
@@ -238,8 +242,12 @@ export function staleReport(media, manifest, repo = REPO) {
   const out = [];
   for (const [kind, items, recorded] of [['shot', media.shots, manifest.shots], ['clip', media.clips, manifest.clips]]) {
     for (const item of items) {
-      const reasons = staleReasons(recorded?.[item.name], fingerprint(item, repo, media), item);
-      if (reasons.length) out.push({ kind, name: item.name, reasons });
+      const was = recorded?.[item.name];
+      const now = fingerprint(item, repo, media);
+      const reasons = staleReasons(was, now, item);
+      if (!reasons.length) continue;
+      const frameOnly = !staleReasons(was, now, { depends: item.depends }).length;
+      out.push({ kind, name: item.name, reasons, frameOnly });
     }
   }
   return out;
@@ -254,7 +262,7 @@ export function selectStale(media, manifest, only, repo = REPO) {
 }
 
 // A source file that changed with the same text on screen and the same script may show nothing new. Anything else does.
-const plainChange = (item, reasons) => reasons.every((r) => item.depends.some((f) => r === `${f} changed`));
+const plainChange = (item, reasons) => reasons.every((r) => sources(item).some((f) => r === `${f} changed`));
 
 /** The stale names accept takes: every stale shot and clip of that name has only plain file changes. */
 export function acceptable(media, stale) {
@@ -363,16 +371,20 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
 
 // ---- command line
 
-function report(media, only) {
-  const stale = selectStale(media, readManifest(), only);
-  const ci = !!process.env.GITHUB_ACTIONS;
-  for (const s of stale) {
-    const line = `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`;
-    console.log(ci ? `::error title=Stale ${s.kind}::${line}` : line);
-  }
-  console.log(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking.`);
-  if (!stale.length) return 0;
-  const names = acceptable(media, stale).join(' ');
+/** What `stale` prints and its exit code. Frame staleness fails only with strict. */
+export function staleOutput(media, stale, { strict = false, ci = false } = {}) {
+  const lines = [];
+  const later = strict ? [] : stale.filter((s) => s.frameOnly);
+  const due = stale.filter((s) => !later.includes(s));
+  const say = (level, s, text) => lines.push(ci ? `::${level} title=Stale ${s.kind}::${text}` : text);
+  for (const s of due) say('error', s, `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`);
+  for (const s of later) say('warning', s, `Retake on main after merge: ${s.kind} ${s.name}. Only its frame is stale: ${s.reasons.join(', ')}.`);
+  lines.push(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking${later.length ? `, ${later.length} of them on main after merge` : ''}.`);
+  const summary = ci && later.length
+    ? `### Docs media to retake on main\n\n${later.map((s) => `- ${s.kind} ${s.name}: ${s.reasons.join(', ')}`).join('\n')}\n\nRun vm.ps1 docs-update on main's state. A release is blocked until then.\n`
+    : '';
+  if (!due.length) return { code: 0, lines, summary };
+  const names = acceptable(media, due).join(' ');
   const help = [
     'On the PC with the test VM, run this and commit what it changes.',
     '  powershell.exe -NoProfile -File tests\\e2e\\vm.ps1 docs-update',
@@ -381,8 +393,15 @@ function report(media, only) {
       `  node tests/e2e/media/media.mjs accept ${names}`,
     ] : []),
   ];
-  console.log(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
-  return 1;
+  lines.push(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
+  return { code: 1, lines, summary };
+}
+
+function report(media, only, strict) {
+  const out = staleOutput(media, selectStale(media, readManifest(), only), { strict, ci: !!process.env.GITHUB_ACTIONS });
+  out.lines.forEach((l) => console.log(l));
+  if (out.summary && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.summary);
+  return out.code;
 }
 
 function main(argv) {
@@ -406,7 +425,7 @@ function main(argv) {
       return 0;
     }
     case 'stale': {
-      if (!rest.includes('--json')) return report(media, only());
+      if (!rest.includes('--json')) return report(media, only(), rest.includes('--strict'));
       console.log(JSON.stringify(selectStale(media, readManifest(), only())));
       return 0;
     }

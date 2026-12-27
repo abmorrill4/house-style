@@ -38,6 +38,17 @@ Options
 - A shot that fails leaves `<name>-failed.png` in the `raw` folder the run prints.
 - If the YouTube login fails, see "Narrate a docs clip" in the `house-style-video` README.
 
+## Frame-stale media
+An item's `depends` lists the source files it is about, and its `frame` the ones it only shows around that, such as the
+ribbon in a clip about rewriting. When only `frame` files made an item stale, the pull request passes with a warning.
+
+1. Leave it out of your pull request. `docs-update` on a branch that changes `src` or `styleguide` skips it.
+2. After merging, the next VM slot runs `vm.ps1 docs-update` on main's state, on a new branch with nothing else, and
+   opens a small pull request. Do it once for all the merges waiting, not once per merge.
+3. Do steps 3 to 6 of "Update the docs media".
+
+Until then the `build` run on `main` lists the items in its summary, and `release.ps1` refuses to release.
+
 ## Nothing shown differs
 A clip or screenshot is stale when its script, a source file in its `depends` list or the text on screen in one of
 them has changed. A source file can change with nothing visible changing.
