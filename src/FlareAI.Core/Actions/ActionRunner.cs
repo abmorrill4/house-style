@@ -194,6 +194,7 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
                     Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }

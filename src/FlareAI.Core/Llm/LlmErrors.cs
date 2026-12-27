@@ -99,6 +99,14 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
+        /// <summary>A refused model in the few words the issues pane has room for (the exception's message is for dialogs).</summary>
+        public static string RefusedModel(string model, bool teamSetsIt)
+        {
+            return "Your key can't use " + model + (teamSetsIt
+                ? ", which your team sets. Ask your style guide owner."
+                : ". Pick another model in Settings.");
+        }
+
         /// <summary>An HTTP error from the provider, as a typed exception with a plain-language message.</summary>
         public static LlmException FromHttp(int status, string detail, bool gateway, string key, string provider = null, string retryAfter = null)
         {

@@ -88,7 +88,12 @@ namespace FlareAI.Core.Llm
             Source = fastModel == null && standardModel == null && deepModel == null ? "built-in" : "settings";
         }
 
-        /// <summary>The route of a tier: <see cref="Fast"/>, <see cref="Standard"/> or <see cref="Deep"/>.</summary>
+        private readonly HashSet<string> _teamModels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>True when the team's models.json names this model, so Settings can't change it. A gateway spells a bare Claude name with its provider.</summary>
+        public bool TeamSets(string model) { return model != null && _teamModels.Any(m => string.Equals(BifrostClient.ModelName(m), BifrostClient.ModelName(model), StringComparison.OrdinalIgnoreCase)); }
+
+        /// <summary>The route of a tier:<see cref="Fast"/>, <see cref="Standard"/> or <see cref="Deep"/>.</summary>
         public Route Tier(string tier) { return _tiers[tier]; }
 
         public Route For(string task)
@@ -122,7 +127,7 @@ namespace FlareAI.Core.Llm
                 {
                     Route r;
                     if (!_tiers.TryGetValue(t.Name, out r)) continue;
-                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
+                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) { r.Model = m; _teamModels.Add(m); } else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
                     if (t.Value["effort"] != null) { var e = (string)t.Value["effort"]; if (Efforts.Contains(e)) r.Effort = e; else Diagnostics.Log("models.json: ignored effort for tier " + t.Name); }
                 }
                 foreach (var t in (o["tasks"] as JObject ?? new JObject()).Properties())

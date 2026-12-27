@@ -144,8 +144,18 @@ namespace FlareAI.Core.Tests
                 Assert.Equal("openai/gpt-6-luna", gateway.For("review").Model);
                 Assert.Equal("claude-haiku-5-5", gateway.For("assist").Model);
                 Assert.Equal("claude-sonnet-5-5", new PluginSettings().Routing(root).For("review").Model);
+                Assert.True(gateway.TeamSets("openai/gpt-6-luna"));
+                Assert.False(gateway.TeamSets("anthropic/claude-haiku-5-5"));
             }
             finally { Directory.Delete(root, true); }
+        }
+
+        [Theory]
+        [InlineData(false, "Your key can't use openai/gpt-6-luna. Pick another model in Settings.")]
+        [InlineData(true, "Your key can't use openai/gpt-6-luna, which your team sets. Ask your style guide owner.")]
+        public void TheIssuesPaneNamesARefusedModel(bool teamSetsIt, string expected)
+        {
+            Assert.Equal(expected, LlmErrors.RefusedModel("openai/gpt-6-luna", teamSetsIt));
         }
     }
 }
