@@ -39,4 +39,4 @@ To remove the new topic, select **Undo** in the notice that appears. After you c
 
 ## What it costs
 
-The window shows the likely cost before you draft, and what the draft cost after. A second try to fix style issues is included. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
+The window shows the likely cost before you draft, and what the draft cost after. When the first draft has style issues, the AI drafts it once more, so the cost can be higher than the estimate. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).

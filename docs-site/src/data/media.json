@@ -70,52 +70,52 @@
     },
     "context-menu-rewrite": {
       "asset": "docs-site/src/assets/screenshots/context-menu-rewrite.png",
-      "commit": "0418904",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         433,
         87
       ],
       "definition": "46027e8c482a846a",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "f1ec42c38861b626",
+        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
         "src/FlareAI.Flare/EditorIntegration.cs": "67bf29cf6e98284f"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5",
+        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
         "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"
       }
     },
     "import-rules-notes": {
       "asset": "docs-site/src/assets/screenshots/import-rules-notes.png",
-      "commit": "e1d2ce3",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         926,
         533
       ],
       "definition": "e860205a61579886",
       "files": {
-        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "1ebe215b4e768102"
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "f8bb0f42e43366b0"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "371891cadec633d3"
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "c023eb5b0e042a32"
       }
     },
     "import-rules-results": {
       "asset": "docs-site/src/assets/screenshots/import-rules-results.png",
-      "commit": "e1d2ce3",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         986,
         653
       ],
       "definition": "a199c58c1c803581",
       "files": {
-        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "1ebe215b4e768102"
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "f8bb0f42e43366b0"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "371891cadec633d3"
+        "src/FlareAI.Flare/UI/BuildGuideForm.cs": "c023eb5b0e042a32"
       }
     },
     "lint-project-by-rule": {
@@ -156,18 +156,18 @@
     },
     "lint-topic-menu": {
       "asset": "docs-site/src/assets/screenshots/lint-topic-menu.png",
-      "commit": "0418904",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         167,
         68
       ],
       "definition": "d74ef666506c2465",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "f1ec42c38861b626"
+        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5"
+        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f"
       }
     },
     "margin-markers": {
@@ -188,18 +188,18 @@
     },
     "ribbon": {
       "asset": "docs-site/src/assets/screenshots/ribbon.png",
-      "commit": "0418904",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
-        889,
+        933,
         124
       ],
       "definition": "803a8913da6ab84f",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "f1ec42c38861b626"
+        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "24bc9098256482b5"
+        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f"
       }
     },
     "rule-decisions": {
@@ -320,15 +320,15 @@
     },
     "use-variable-after": {
       "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
-      "commit": "e1d2ce3",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         1366,
         383
       ],
       "definition": "12a11f252267c2cc",
       "files": {
-        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "0bbda03591a777a2",
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "218d578c7ccce404",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "a5f4833a7de02ad5"
       },
       "strings": {
@@ -338,8 +338,8 @@
     },
     "use-variable-before": {
       "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
-      "commit": "e1d2ce3",
-      "date": "2026-12-26",
+      "commit": "d957c0a",
+      "date": "2026-12-27",
       "size": [
         1366,
         368
