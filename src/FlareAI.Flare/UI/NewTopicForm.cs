@@ -385,7 +385,7 @@ namespace FlareAI.Flare.UI
             _draftButton.Enabled = !on && HasSource;
             _back.Enabled = _create.Enabled = !on;
             _again.Enabled = !on && _change.Text.Trim().Length > 0;
-            if (on) _status.Text = "Writing the draft…";
+            if (on) _status.Text = ActionRunner.WritingStage;
         }
 
         private void StartDraft(string change)
@@ -407,8 +407,10 @@ namespace FlareAI.Flare.UI
             }
             TopicChoices.Remember(_content, request.Type.Name, request.Template.Path == null ? "" : (string)_template.Items[_template.FindStringExact(_template.Text.Trim())]);
 
-            var worker = new BackgroundWorker();
+            var worker = new BackgroundWorker { WorkerReportsProgress = true };
+            request.Progress = stage => worker.ReportProgress(0, stage);
             worker.DoWork += (s, e) => e.Result = _runner.DraftTopic(request);
+            worker.ProgressChanged += (s, e) => { if (!IsDisposed && _busy) _status.Text = (string)e.UserState; };
             worker.RunWorkerCompleted += (s, e) => Drafted(e, change);
             Busy(true);
             worker.RunWorkerAsync();
@@ -471,68 +473,10 @@ namespace FlareAI.Flare.UI
 
         private void Render(TopicDraft draft)
         {
-            _preview.Clear();
-            var plain = _preview.Font;
-            var bold = new Font(plain, FontStyle.Bold);
-            var italic = new Font(plain, FontStyle.Italic);
-            var code = new Font("Consolas", plain.SizeInPoints);
-            var heading = new[] { new Font(plain.FontFamily, plain.SizeInPoints * 1.5f, FontStyle.Bold), new Font(plain.FontFamily, plain.SizeInPoints * 1.25f, FontStyle.Bold), bold, bold };
-            Action<string, Font> add = (text, font) =>
-            {
-                _preview.SelectionStart = _preview.TextLength;
-                _preview.SelectionFont = font;
-                _preview.SelectedText = text;
-            };
-            Action<XmlNode, Font> inline = null;
-            inline = (node, font) =>
-            {
-                var element = node as XmlElement;
-                if (element == null) { add(node.Value ?? "", font); return; }
-                if (element.LocalName == "variable")
-                {
-                    var name = element.GetAttribute("name");
-                    add(_variableValue(name) ?? name, font);
-                    return;
-                }
-                var next = element.Name == "strong" ? bold : element.Name == "em" ? italic : element.Name == "code" ? code : font;
-                foreach (XmlNode child in element.ChildNodes) if (child.Name != "ul") inline(child, next);
-            };
-            Action<XmlElement, int> list = null;
-            list = (element, depth) =>
-            {
-                var number = 0;
-                foreach (var li in element.ChildNodes.OfType<XmlElement>())
-                {
-                    add(new string(' ', 4 * depth + 2) + (element.Name == "ol" ? (++number) + ".  " : "•  "), plain);
-                    inline(li, plain);
-                    add("\n", plain);
-                    foreach (var nested in li.ChildNodes.OfType<XmlElement>().Where(c => c.Name == "ul")) list(nested, depth + 1);
-                }
-            };
-            foreach (var block in draft.Blocks)
-            {
-                if (block.Name == "ul" || block.Name == "ol") list(block, 0);
-                else if (block.Name == "table")
-                {
-                    foreach (XmlElement row in block.GetElementsByTagName("tr"))
-                    {
-                        var first = true;
-                        foreach (var cell in row.ChildNodes.OfType<XmlElement>())
-                        {
-                            if (!first) add("  |  ", plain);
-                            first = false;
-                            inline(cell, cell.Name == "th" ? bold : plain);
-                        }
-                        add("\n", plain);
-                    }
-                }
-                else
-                {
-                    inline(block, block.Name[0] == 'h' ? heading[block.Name[1] - '1'] : block.Name == "pre" ? code : plain);
-                    add("\n", plain);
-                }
-                add("\n", plain);
-            }
+            int dpi;
+            using (var g = _preview.CreateGraphics()) dpi = (int)g.DpiX;
+            var width = (_preview.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) * 1440 / dpi;
+            _preview.Rtf = DraftRtf.Of(draft.Blocks, _variableValue, _preview.Font.FontFamily.Name, _preview.Font.SizeInPoints, width);
             _preview.Select(0, 0);
             _preview.ScrollToCaret();
         }

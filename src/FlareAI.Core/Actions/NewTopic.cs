@@ -33,6 +33,8 @@ namespace FlareAI.Core.Actions
         /// <summary>What else the writer asked for, including changes asked for after a draft.</summary>
         public string Request { get; set; }
         public TopicFile.Template Template { get; set; }
+        /// <summary>Told what is happening each time the drafting moves on, on the thread that drafts.</summary>
+        public Action<string> Progress { get; set; }
     }
 
     /// <summary>One line of Things to check.</summary>
@@ -41,7 +43,7 @@ namespace FlareAI.Core.Actions
         public string Text { get; set; }
         /// <summary>Words to show in the draft when the line is selected; null when there is nowhere to go.</summary>
         public string Find { get; set; }
-        /// <summary>Text to read in full (source paragraphs that weren't used); null otherwise.</summary>
+        /// <summary>Text to read in full (source paragraphs the draft left out); null otherwise.</summary>
         public IList<string> Details { get; set; }
     }
 
@@ -88,18 +90,26 @@ namespace FlareAI.Core.Actions
         /// Drafts a topic from the source. One model call, plus one more when the draft breaks style rules or adds a web
         /// address. Nothing is written: <see cref="CreateTopic"/> does that when the writer agrees.
         /// </summary>
+        public const string WritingStage = "Writing the draft…";
+        public const string CheckingStage = "Checking the draft…";
+        public const string RewritingStage = "Writing the draft again to fix what the check found…";
+
         public TopicDraft DraftTopic(TopicRequest r)
         {
             if (r.Source == null || r.Source.IsEmpty) throw new InvalidOperationException("Paste your notes or add a file first.");
             var watch = Stopwatch.StartNew();
             var spent = new Spent();
             var scope = TopicScope(r);
+            var progress = r.Progress ?? (stage => { });
+            progress(WritingStage);
             var draft = DraftTopicOnce(r, r.Request, scope, spent);
+            progress(CheckingStage);
             var left = draft.Usable ? TopicLint(draft) : new List<StyleFinding>();
             var fix = Fixes(r, draft, left);
             if (fix.Length > 0)
             {
-                var again = DraftTopicOnce(r, (r.Request ?? "").Trim() + "\nAlso fix these, which your first version left in:\n" + fix, scope, spent);
+                progress(RewritingStage);
+                var again = DraftTopicOnce(r,(r.Request ?? "").Trim() + "\nAlso fix these, which your first version left in:\n" + fix, scope, spent);
                 var leftAfter = again.Usable ? TopicLint(again) : left;
                 if (again.Usable && (!draft.Usable || Addresses(r, again).Count == 0 && leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
             }
@@ -454,7 +464,7 @@ namespace FlareAI.Core.Actions
             if (unused.Count > 0)
                 items.Add(new CheckItem
                 {
-                    Text = unused.Count == 1 ? "1 source paragraph wasn't used." : unused.Count + " source paragraphs weren't used.",
+                    Text = "See what the draft left out (" + Plural.Of(unused.Count, "paragraph") + ")",
                     Details = unused.Select(n => r.Source.Paragraphs[n - 1]).ToList()
                 });
             if (!string.IsNullOrEmpty(draft.Note)) items.Add(new CheckItem { Text = draft.Note });

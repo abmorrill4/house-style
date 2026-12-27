@@ -27,7 +27,7 @@ The draft takes its structure and stylesheet from the topic you chose. The templ
 - Places the source doesn't cover. Each one reads **Add details here.** in the topic.
 - Style issues the draft still has. They also show in the House Style Issues pane.
 - The project variables the draft uses. A value that two variables share stays as text.
-- Parts of your source that the draft didn't use.
+- The parts of your source that the draft left out, in case one of them belongs in the topic.
 
 Select an item to see it. To ask for changes, type them in **Change the draft** and select **Draft Again**.
 

@@ -75,7 +75,7 @@ namespace FlareAI.Integration.Tests.NewTopic
                 Assert.True(draft.Usable, string.Join(" ", draft.Errors));
                 Assert.Equal(1, draft.Gaps);
                 Assert.Contains(draft.Checks, c => c.Text == "1 place to fill in. Look for Add details here.");
-                Assert.Contains(draft.Checks, c => c.Text == "1 source paragraph wasn't used." && c.Details.Single() == "Unrelated remark.");
+                Assert.Contains(draft.Checks, c => c.Text == "See what the draft left out (1 paragraph)" &&c.Details.Single() == "Unrelated remark.");
                 Assert.Contains(draft.Checks, c => c.Text.StartsWith("Variables used: ") && c.Text.Contains("ProductName 1 time") && c.Text.Contains("CompanyName 1 time"));
 
                 var content = s.Ws.ContentDir;
@@ -160,7 +160,11 @@ namespace FlareAI.Integration.Tests.NewTopic
             {
                 s.Llm.ThenText(Answer("Notes", Block("p", "Please click here to utilize the app.", 1)));
                 s.Llm.ThenText(Answer("Notes", Block("p", "Use the app.", 1)));
-                var draft = s.Runner.DraftTopic(s.Request("Use the app."));
+                var stages = new System.Collections.Generic.List<string>();
+                var request = s.Request("Use the app.");
+                request.Progress = stages.Add;
+                var draft = s.Runner.DraftTopic(request);
+                Assert.Equal(new[] { ActionRunner.WritingStage, ActionRunner.CheckingStage, ActionRunner.RewritingStage }, stages);
                 Assert.Equal(2, s.Llm.Calls);
                 Assert.Equal(2, draft.Calls);
                 Assert.Contains("Also fix these", s.Llm.Requests[1].User);
