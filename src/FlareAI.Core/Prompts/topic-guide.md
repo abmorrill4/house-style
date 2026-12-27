@@ -1,0 +1,1 @@
+A guide. It takes the reader through a larger subject that has several jobs or parts. Open with a short paragraph saying what the guide covers and who it is for. Give each job or part its own heading, in the order the reader meets them, with numbered steps where the reader does something.

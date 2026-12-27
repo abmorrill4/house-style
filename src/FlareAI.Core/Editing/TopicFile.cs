@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml;
+
+namespace FlareAI.Core.Editing
+{
+    /// <summary>
+    /// A new topic as a file: the template's <c>html</c> and <c>head</c>, a checked body, and a name that can only land in
+    /// the project's Content folder.
+    /// </summary>
+    public static class TopicFile
+    {
+        public const string NameTaken = "A topic with this name is already in the folder.";
+        public const string BadName = "This file name can't be used. Choose another name.";
+        public const string BadFolder = "Choose a folder inside the Content folder.";
+
+        /// <summary>The project's Content folder, for any path inside the project; null when there is none.</summary>
+        public static string ContentFolder(string pathInProject)
+        {
+            var project = ProjectAdapter.For(pathInProject);
+            if (project == null) return null;
+            var content = Path.Combine(Path.GetDirectoryName(project.SourcePath), "Content");
+            return Directory.Exists(content) ? content : null;
+        }
+
+        /// <summary>The folders a new topic can go in, relative to Content ("" is Content itself), without Resources.</summary>
+        public static List<string> Folders(string content)
+        {
+            var list = new List<string> { "" };
+            list.AddRange(Directory.GetDirectories(content, "*", SearchOption.AllDirectories)
+                .Select(d => d.Substring(content.Length).TrimStart('\\'))
+                .Where(d => !d.Split('\\')[0].Equals("Resources", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(d => d, StringComparer.OrdinalIgnoreCase));
+            return list;
+        }
+
+        /// <summary>The topics that can serve as a template, relative to Content, without Resources.</summary>
+        public static List<string> Topics(string content)
+        {
+            return TopicFiles.Under(content)
+                .Select(f => f.Substring(content.Length).TrimStart('\\'))
+                .Where(f => !f.Split('\\')[0].Equals("Resources", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>A file name made from a topic title: no characters Windows refuses, spaces as hyphens.</summary>
+        public static string FileNameFor(string title)
+        {
+            var name = Regex.Replace(title ?? "", @"[\\/:*?""<>|#%&\x00-\x1f]+", " ");
+            name = Regex.Replace(name.Trim(), @"\s+", "-");
+            name = Regex.Replace(name, @"\.{2,}", ".");
+            name = Regex.Replace(name, "-{2,}", "-");
+            if (name.Length > 80) name = name.Substring(0, 80);
+            name = name.Trim('.', '-', ' ');
+            return (name.Length == 0 ? "New-topic" : name) + ".htm";
+        }
+
+        /// <summary>
+        /// The full path for a new topic. <paramref name="folder"/> is relative to Content ("" for Content) and may name
+        /// folders that don't exist yet. Throws, in words for the writer, when the file can't be created there.
+        /// </summary>
+        public static string Target(string content, string folder, string fileName)
+        {
+            var name = (fileName ?? "").Trim();
+            if (name.Length == 0) throw new InvalidOperationException(BadName);
+            var ext = Path.GetExtension(name.IndexOfAny(Path.GetInvalidPathChars()) >= 0 ? "" : name);
+            if (!ext.Equals(".htm", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".html", StringComparison.OrdinalIgnoreCase)) name += ".htm";
+            if (!SafePath.IsSafeSegment(name) || Reserved(name)) throw new InvalidOperationException(BadName);
+            var full = content.TrimEnd('\\');
+            foreach (var part in (folder ?? "").Trim().Replace('/', '\\').Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!SafePath.IsSafeSegment(part) || Reserved(part)) throw new InvalidOperationException(BadFolder);
+                full = Path.Combine(full, part);
+            }
+            var rooted = (folder ?? "").Trim();
+            if (rooted.Length > 0 && (rooted[0] == '\\' || rooted[0] == '/' || rooted.IndexOf(':') >= 0)) throw new InvalidOperationException(BadFolder);
+            full = Path.Combine(full, name);
+            if (File.Exists(full) || Directory.Exists(full)) throw new InvalidOperationException(NameTaken);
+            return full;
+        }
+
+        private static bool Reserved(string segment)
+        {
+            return Regex.IsMatch(segment.Split('.')[0].Trim(), @"^(con|prn|aux|nul|com\d|lpt\d)$", RegexOptions.IgnoreCase);
+        }
+
+        // ---- template ----------------------------------------------------------------------------
+
+        /// <summary>A topic template: what a new topic copies from a topic, or the blank topic.</summary>
+        public sealed class Template
+        {
+            /// <summary>The template file; null for the blank topic.</summary>
+            public string Path;
+            /// <summary>The template document (the blank topic's when <see cref="Path"/> is null).</summary>
+            public XmlDocument Document;
+            /// <summary>Its headings below the title ("h2 Fixed issues"), the structure sent to the AI.</summary>
+            public List<string> Outline = new List<string>();
+        }
+
+        private const string Blank = "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><head></head><body></body></html>";
+
+        public static Template LoadTemplate(string path)
+        {
+            var t = new Template { Path = path, Document = path == null ? SafeXml.LoadXml(Blank) : SafeXml.Load(path) };
+            var body = BlockSelector.FindBody(t.Document);
+            if (body == null) throw new InvalidOperationException("This topic can't be used as a template because it has no body.");
+            foreach (XmlNode h in body.SelectNodes(".//*[local-name()='h2' or local-name()='h3' or local-name()='h4']"))
+            {
+                var text = Regex.Replace(h.InnerText, @"\s+", " ").Trim();
+                if (text.Length > 0 && t.Outline.Count < 40) t.Outline.Add(h.LocalName + " " + text);
+            }
+            return t;
+        }
+
+        /// <summary>
+        /// The new topic's whole document: the template's root and head, the title, and <paramref name="blocks"/> as the body.
+        /// Snippets and proxies directly in the template's body stay, before the new text when they came before the
+        /// template's own text and after it otherwise. Relative links in what is copied are corrected for the new folder.
+        /// </summary>
+        public static XmlDocument Build(Template template, IList<XmlElement> blocks, string title, string target, string content)
+        {
+            var doc = (XmlDocument)template.Document.CloneNode(true);
+            var body = (XmlElement)BlockSelector.FindBody(doc);
+            var head = doc.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(e => e.LocalName == "head");
+            if (head == null) head = (XmlElement)doc.DocumentElement.InsertBefore(doc.CreateElement("head"), doc.DocumentElement.FirstChild);
+
+            var before = new List<XmlNode>();
+            var after = new List<XmlNode>();
+            var own = false;
+            foreach (var child in body.ChildNodes.OfType<XmlElement>())
+            {
+                if (IsKept(child)) (own ? after : before).Add(child);
+                else own = true;
+            }
+            while (body.FirstChild != null) body.RemoveChild(body.FirstChild);
+            foreach (var n in before) body.AppendChild(n);
+            foreach (var b in blocks) body.AppendChild(doc.ImportNode(b, true));
+            foreach (var n in after) body.AppendChild(n);
+
+            var titleNode = head.ChildNodes.OfType<XmlElement>().FirstOrDefault(e => e.LocalName == "title");
+            if (titleNode != null) titleNode.InnerText = title ?? "";
+            // A description written for the template topic doesn't describe the new one.
+            foreach (var meta in head.ChildNodes.OfType<XmlElement>().Where(e => e.LocalName == "meta" && e.GetAttribute("name") == "description").ToList())
+                head.RemoveChild(meta);
+
+            DeclareMadCap(doc);
+            var folder = System.IO.Path.GetDirectoryName(target);
+            if (template.Path != null) Rebase(doc.DocumentElement, System.IO.Path.GetDirectoryName(template.Path), folder);
+            if (!head.ChildNodes.OfType<XmlElement>().Any(IsStylesheet))
+            {
+                var sheet = CommonStylesheet(content);
+                if (sheet != null)
+                {
+                    var link = doc.CreateElement("link", head.NamespaceURI);
+                    link.SetAttribute("href", Relative(folder, sheet));
+                    link.SetAttribute("rel", "stylesheet");
+                    link.SetAttribute("type", "text/css");
+                    head.AppendChild(link);
+                }
+            }
+            return doc;
+        }
+
+        private static bool IsKept(XmlElement e)
+        {
+            return e.NamespaceURI == BlockSelector.MadCapNs && (e.LocalName == "snippetBlock" || e.LocalName.EndsWith("Proxy", StringComparison.Ordinal));
+        }
+
+        // Variables are written into the body, so the root declares their namespace.
+        private static void DeclareMadCap(XmlDocument doc)
+        {
+            if (!doc.DocumentElement.HasAttribute("xmlns:MadCap")) doc.DocumentElement.SetAttribute("xmlns:MadCap", BlockSelector.MadCapNs);
+        }
+
+        private static bool IsStylesheet(XmlElement e)
+        {
+            return e.LocalName == "link" && e.GetAttribute("rel").IndexOf("stylesheet", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>The stylesheet most topics link to; null when most link to none. A project with a primary stylesheet has none.</summary>
+        public static string CommonStylesheet(string content)
+        {
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int total = 0, none = 0;
+            foreach (var relative in Topics(content).Take(300))
+            {
+                var file = System.IO.Path.Combine(content, relative);
+                try
+                {
+                    var doc = SafeXml.Load(file);
+                    var links = doc.SelectNodes("//*[local-name()='head']/*[local-name()='link']").OfType<XmlElement>().Where(IsStylesheet).ToList();
+                    total++;
+                    var sheet = links.Select(l => Resolve(System.IO.Path.GetDirectoryName(file), l.GetAttribute("href"))).FirstOrDefault(p => p != null && File.Exists(p));
+                    if (sheet == null) { none++; continue; }
+                    int n;
+                    counts.TryGetValue(sheet, out n);
+                    counts[sheet] = n + 1;
+                }
+                catch (Exception ex) { Diagnostics.Log("template stylesheet: " + ex.GetType().Name); }
+            }
+            if (counts.Count == 0 || none * 2 > total) return null;
+            return counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.OrdinalIgnoreCase).First().Key;
+        }
+
+        private static void Rebase(XmlElement e, string from, string to)
+        {
+            if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return;
+            foreach (var name in new[] { "href", "src" })
+            {
+                if (!e.HasAttribute(name)) continue;
+                var value = e.GetAttribute(name);
+                var full = Resolve(from, value);
+                if (full == null) continue;
+                var hash = value.IndexOf('#');
+                e.SetAttribute(name, Relative(to, full) + (hash < 0 ? "" : value.Substring(hash)));
+            }
+            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) Rebase(child, from, to);
+        }
+
+        /// <summary>The file a relative link names, or null for an address, a bookmark or anything that isn't a plain relative path.</summary>
+        private static string Resolve(string folder, string link)
+        {
+            var path = (link ?? "").Split('#')[0];
+            if (path.Length == 0 || path.IndexOf(':') >= 0 || path[0] == '/' || path[0] == '\\' || path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return null;
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(folder, path.Replace('/', '\\')));
+        }
+
+        private static string Relative(string folder, string file)
+        {
+            var from = new Uri(folder.TrimEnd('\\') + "\\");
+            return Uri.UnescapeDataString(from.MakeRelativeUri(new Uri(file)).ToString());
+        }
+
+        // ---- writing -----------------------------------------------------------------------------
+
+        private static readonly string[] Containers = { "html", "head", "body", "ul", "ol", "table", "thead", "tbody", "tr" };
+
+        /// <summary>
+        /// The document as Flare lays a topic out: block containers indented, everything else on one line, so no space is
+        /// added inside a sentence. The result is parsed again before it is returned.
+        /// </summary>
+        public static string Write(XmlDocument doc)
+        {
+            var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n");
+            Write(sb, doc.DocumentElement, 0);
+            var xml = sb.ToString();
+            SafeXml.LoadXml(xml);
+            return xml;
+        }
+
+        private static void Write(StringBuilder sb, XmlElement e, int depth)
+        {
+            var indent = new string(' ', depth * 4);
+            var children = e.ChildNodes.OfType<XmlElement>().ToList();
+            var mixed = e.ChildNodes.Cast<XmlNode>().Any(n => n.NodeType == XmlNodeType.Text && n.Value.Trim().Length > 0);
+            if (!Containers.Contains(e.LocalName) || mixed || children.Count == 0)
+            {
+                var one = e.OuterXml;
+                if (depth > 0) one = one.Replace(" xmlns:MadCap=\"" + BlockSelector.MadCapNs + "\"", "");
+                sb.Append(indent).Append(one).Append("\r\n");
+                return;
+            }
+            sb.Append(indent).Append('<').Append(e.Name);
+            foreach (XmlAttribute a in e.Attributes)
+                sb.Append(' ').Append(a.Name).Append("=\"").Append(Escape(a.Value)).Append('"');
+            sb.Append(">\r\n");
+            foreach (var c in children) Write(sb, c, depth + 1);
+            sb.Append(indent).Append("</").Append(e.Name).Append(">\r\n");
+        }
+
+        private static string Escape(string s)
+        {
+            return s.Replace("&", "&amp;").Replace("<", "&lt;").Replace("\"", "&quot;");
+        }
+    }
+}

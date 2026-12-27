@@ -48,9 +48,9 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Numbers and capitalized names (not at the start of a sentence) in <paramref name="draft"/> that appear nowhere in
-        /// <paramref name="known"/> (the topic text and the instruction). At most six.
+        /// <paramref name="known"/> (the topic text and the instruction). At most <paramref name="most"/>.
         /// </summary>
-        public static List<string> NewTerms(string known, string draft)
+        public static List<string> NewTerms(string known, string draft, int most = 6)
         {
             var seen = (known ?? "").ToLowerInvariant();
             var found = new List<string>();
@@ -60,7 +60,7 @@ namespace FlareAI.Core.Actions
                 if (term.Length == 0 || seen.Contains(term.ToLowerInvariant()) || found.Contains(term)) continue;
                 if (term == "Add" || term == "The") continue;
                 found.Add(term);
-                if (found.Count == 6) break;
+                if (found.Count == most) break;
             }
             return found;
         }

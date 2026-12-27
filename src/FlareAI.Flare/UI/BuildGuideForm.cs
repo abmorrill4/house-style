@@ -394,7 +394,7 @@ namespace FlareAI.Flare.UI
                 box.KeyDown += (s, e) => { if (e.Control && e.KeyCode == Keys.Return && ok.Enabled) { e.Handled = e.SuppressKeyPress = true; ok.PerformClick(); } };
                 load.Click += (s, e) =>
                 {
-                    using (var dlg = new OpenFileDialog { Multiselect = true, Filter = "Documents|*.docx;*.xlsx;*.csv;*.pptx;*.odt;*.rtf;*.txt;*.md;*.htm;*.html;*.pdf|All files|*.*" })
+                    using (var dlg = new OpenFileDialog { Multiselect = true, Filter = SourceFiles.Filter })
                     {
                         if (dlg.ShowDialog(form) != DialogResult.OK) return;
                         addFiles(dlg.FileNames);
@@ -419,25 +419,15 @@ namespace FlareAI.Flare.UI
                                     read.Add(new NoteSource { Name = Path.GetFileName(file), Rules = rules });
                                     continue;
                                 }
-                                var pdf = NoteText.ReadPdf(file);
-                                if (pdf != null)
-                                {
-                                    var settings = FlareAI.Core.Settings.PluginSettings.Load();
-                                    var provider = FlareAI.Core.Llm.Providers.Find(settings.CurrentProvider);
-                                    if (provider != null && !provider.TakesPdf)
-                                    {
-                                        problems.Add(Path.GetFileName(file) + ": " + FlareAI.Core.Llm.LlmErrors.NoPdf(provider.Name).Message);
-                                        continue;
-                                    }
-                                    read.Add(new NoteSource { Name = Path.GetFileName(file), Pdf = pdf });
-                                    continue;
-                                }
-                                read.Add(new NoteSource { Name = Path.GetFileName(file), Text = NoteText.ReadFile(file) });
+                                string problem;
+                                var source = SourceFiles.Read(file, "Build guide: load notes file", out problem);
+                                if (source != null) read.Add(source);
+                                else problems.Add(problem);
                             }
                             catch (Exception ex)
                             {
                                 Diagnostics.Log("Build guide: load notes file", ex);
-                                problems.Add(Path.GetFileName(file) + ": " + LoadProblem(ex));
+                                problems.Add(Path.GetFileName(file) + ": " + SourceFiles.Problem(ex));
                             }
                         }
                     };
@@ -447,7 +437,7 @@ namespace FlareAI.Flare.UI
                         reading = false; load.Enabled = true;
                         files.AddRange(read);
                         refresh();
-                        if (e.Error != null) { Diagnostics.Log("Build guide: load notes file", e.Error); problems.Add(LoadProblem(e.Error)); }
+                        if (e.Error != null) { Diagnostics.Log("Build guide: load notes file", e.Error); problems.Add(SourceFiles.Problem(e.Error)); }
                         if (problems.Count > 0) Notify.Warn(form, string.Join(Environment.NewLine + Environment.NewLine, problems.ToArray()), "Notes");
                     };
                     worker.RunWorkerAsync();
@@ -472,17 +462,6 @@ namespace FlareAI.Flare.UI
                 all.AddRange(files);
                 return all;
             }
-        }
-
-        private static string LoadProblem(Exception ex)
-        {
-            if (ex is IOException && !(ex is FileNotFoundException) && !(ex is DirectoryNotFoundException) && !(ex is InvalidDataException))
-            {
-                var code = System.Runtime.InteropServices.Marshal.GetHRForException(ex) & 0xFFFF;
-                if (code == 32 || code == 33) return "This file is open in another program (Word, for example) and can't be read. Close it there, or save a copy and load that.";
-            }
-            if (ex is UnauthorizedAccessException) return "House Style isn't allowed to read that file. Pick another file, or check its permissions.";
-            return "House Style couldn't read that file. " + ex.Message;
         }
     }
 }

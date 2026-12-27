@@ -161,7 +161,7 @@ namespace FlareAI.Core.Actions
             return new LlmRequest
             {
                 Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
-                CacheTtl = Routing.CacheFor(task),
+                CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
         }

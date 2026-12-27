@@ -1,0 +1,42 @@
+---
+title: Draft a new topic
+description: Turn notes, a transcript or documents into a release note, task, guide or overview, and check it before you create it.
+sidebar:
+  order: 6
+---
+
+::next-release[New Topic drafts a topic from your notes and files.]{version="0.3.24"}
+
+Select **House Style > New Topic** to draft a topic from notes or files. A project must be open.
+
+## Give it your material
+
+1. Type or paste into **Paste your notes or a transcript**. You can also select **Add Files…** to add Word, Excel, PowerPoint, PDF, OpenDocument, Rich Text, web page, text or Markdown files. Not every AI provider can read PDF files. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).
+2. In **Write**, choose **Release Note**, **Task**, **Guide** or **Overview**.
+3. In **Based on**, choose a topic to use as the template, or **Blank topic**. House Style remembers your choice for each type.
+4. To ask for something in particular, type it in **Anything else (optional)**.
+5. Select **Draft**.
+
+The draft takes its structure and stylesheet from the topic you chose. The template's text isn't copied. With **Blank topic**, the new topic links to the stylesheet that most topics in the project use.
+
+## Check the draft
+
+**Things to check** lists what to look at before you create the topic.
+
+- Names and numbers that aren't in your source.
+- Places the source doesn't cover. Each one reads **Add details here.** in the topic.
+- Style issues the draft still has. They also show in the House Style Issues pane.
+- The project variables the draft uses. A value that two variables share stays as text.
+- Parts of your source that the draft didn't use.
+
+Select an item to see it. To ask for changes, type them in **Change the draft** and select **Draft Again**.
+
+## Create the topic
+
+Enter the **Title**, **File name** and **Folder**, then select **Create Topic**. The topic is added to the project and opens in the XML Editor. House Style never replaces a file that's already there. The topic isn't added to a TOC.
+
+To remove the new topic, select **Undo** in the notice that appears. After you change the topic, delete it in Content Explorer instead.
+
+## What it costs
+
+The window shows the likely cost before you draft, and what the draft cost after. A second try to fix style issues is included. See [Models and cost](/docs/settings-and-privacy/models-and-cost/).

@@ -1,0 +1,1 @@
+A task. It gets the reader through one job from start to finish. Open with one sentence saying what the reader gets done and when to do it. Put what they need first, if anything. Give the steps as a numbered list, one action to a step, in the order the reader does them. Say what the reader sees when it has worked.

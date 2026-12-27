@@ -156,8 +156,8 @@ namespace FlareAI.Core.Llm
             http.Method = "POST";
             http.ContentType = "application/json";
             http.Accept = "application/json";
-            http.Timeout = _timeoutMs;
-            http.ReadWriteTimeout = _timeoutMs;
+            http.Timeout = Math.Max(_timeoutMs, request.TimeoutSeconds * 1000);
+            http.ReadWriteTimeout = http.Timeout;
             http.AllowAutoRedirect = false;
             http.UserAgent = "FlareAI/0.1 (MadCap Flare plugin)";
             FlareAI.Core.Update.LoopbackProxy.Apply(http);

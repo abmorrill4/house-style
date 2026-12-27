@@ -28,6 +28,20 @@ namespace FlareAI.Flare
             return Copy(_main, paths);
         }
 
+        /// <summary>Whether an editor holds changes to the file that aren't saved. Call on Flare's UI thread.</summary>
+        public bool IsUnsaved(string path)
+        {
+            var root = _main as B3.AppKit.Editor;
+            if (root == null) return false;
+            foreach (var editor in Editors(root))
+            {
+                if (!string.Equals(PathOf(editor), path, StringComparison.OrdinalIgnoreCase)) continue;
+                var view = editor.IsSplitViewEditorActive ? editor.SplitViewEditor : editor;
+                if (editor.Modified != 0 || view.Modified != 0) return true;
+            }
+            return false;
+        }
+
         /// <summary>Whether the writer has the file open as text, in a topic's Text Editor view or in the Internal Text Editor.</summary>
         public static TextView ViewOf(Control main, string path)
         {

@@ -81,6 +81,9 @@ namespace FlareAI.Flare
             _doc.Close();
         }
 
+        /// <summary>Closes the editor without saving: for a topic that has no unsaved changes.</summary>
+        public void Close() { _doc.Close(); }
+
         /// <summary>Saves as the writer's Ctrl+S does: not marked as the plugin's own save, so check-on-save runs (E2E hook only).</summary>
         internal bool SaveAsWriter() { return _doc.Save(); }
 

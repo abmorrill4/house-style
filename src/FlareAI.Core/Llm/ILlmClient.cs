@@ -23,6 +23,8 @@ namespace FlareAI.Core.Llm
         /// for the whole history once. Null or empty for a single-turn request.
         /// </summary>
         public List<LlmTurn> History { get; set; }
+        /// <summary>A longer wait for the answer than the writer's setting, for a task that writes a lot. 0 = the setting.</summary>
+        public int TimeoutSeconds { get; set; }
         /// <summary>A safety ceiling, not the control: output size is governed by <see cref="Schema"/>. 0 = route default.</summary>
         public int MaxTokens { get; set; }
         /// <summary>Model for this request; null = the client's default.</summary>
@@ -74,7 +76,7 @@ namespace FlareAI.Core.Llm
     }
 
     /// <summary>Why a request failed, so callers can react (retry with more room, tell the author, fall back).</summary>
-    public enum LlmFailure { Http, Network, Truncated, Refusal, Contract, Auth, ModelDenied, Budget }
+    public enum LlmFailure { Http, Network, Truncated, Refusal, Contract, Auth, ModelDenied, Budget, TooLong }
 
     public sealed class LlmException : Exception
     {

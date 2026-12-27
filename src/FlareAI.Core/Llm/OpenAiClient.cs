@@ -85,7 +85,7 @@ namespace FlareAI.Core.Llm
         public LlmResponse Complete(LlmRequest request)
         {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_def, _model, request));
-            var result = LlmHttp.Post(_baseUrl + "/chat/completions", payload, _timeoutMs, _baseUrl, _key, false, _def.Name, http =>
+            var result = LlmHttp.Post(_baseUrl + "/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _key, false, _def.Name, http =>
             {
                 if (string.IsNullOrEmpty(_key)) return;
                 if (_def.Auth == "api-key") http.Headers["api-key"] = _key;
