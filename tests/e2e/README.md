@@ -89,6 +89,19 @@ This needs the gateway key (1 to 3 above). Never point it at a server the key wa
 
 The docs' screenshots and clips are brought up to date with `docs-update` ([media/README.md](media/README.md)).
 
+## AI in the Flare on this PC
+
+For a quick check by hand in the Flare on this PC, with a dev build installed. It turns AI on through the gateway, with
+the gateway key kept on this PC (number 3 under "The AI key"). It runs no tests and never touches the VM.
+
+1. Run `powershell.exe -NoProfile -File tests\e2e\local-flare.ps1 -Test`.
+2. Restart Flare.
+
+`-Test` sends one request with the installed build. `-Model` picks the gateway model for a build that takes one
+(default `openai/gpt-6-luna`). The settings go to the real `%APPDATA%\FlareAI`, also when you run it from the Claude
+desktop app, which otherwise sees a private copy of that folder. To turn AI off again, select **AI On** on the House
+Style tab.
+
 ## Release
 
 Only when the owner asks. `scripts\release.ps1` runs in Windows PowerShell 5.1.
