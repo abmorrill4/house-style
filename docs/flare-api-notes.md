@@ -278,3 +278,56 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   Review tab of File > Options). On first start Flare takes the Windows user name and its first two letters.
 - They are the `UserName` and `Initials` values of `HKCU\Software\MadCap Software\Shared\Review`. Set them while Flare is
   closed. `tests/e2e/vm/guest/media.ps1` does this for the docs captures and puts the old values back.
+
+## Files written from outside an open editor (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+How it was tested: files written with plain file IO, by a separate process and by the plugin from Flare's process, while the
+project was open, then read from screenshots, `ContainedEditors` and the files (throwaway E2E hook verbs, not committed).
+- **A new topic** shows in the Content Explorer by itself (within 4 seconds, the first look), in an existing folder and in a
+  folder that did not exist. `MainRootEditor.Open` opens it in the XML Editor, and editing and saving it work. The project
+  file needs no entry.
+- **Save, close, rewrite, reopen.** After `IDocument.Save()` and `Close()`, a file rewritten on disk opens with the new text
+  and no prompt. Closing leaves the keyboard focus on the WinForms parking window, though another tab is shown.
+  `MainRootEditor.Open` then puts the focus in the reopened topic.
+- **A TOC (`.fltoc`)** edited on disk while closed opens with the change. Open and saved in the TOC Editor, it reloads by
+  itself, and the selection is lost. Open with unsaved changes, Flare asks "has been changed outside the editor. Do you
+  want to discard the changes and reload?". After No, the next save overwrites the outside edit. Flare rewrites the whole
+  file in its own layout when it saves.
+- **Unsaved TOC changes can be read.** `MainRootEditor.ContainedEditors` lists a `B3.CatapultTocEditorKit.CatapultTocEditor`
+  whose `Modified` is above 0. `MainRootEditor.Open` on a `.fltoc` opens the TOC Editor.
+
+## Topic descriptions (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+- Flare's Properties > Meta Tags writes `<meta name="description" content="…" />` in `<head>` (tested with no meta tag set).
+  A variable picked there is saved in the value as `[%=General.ProductName%]`.
+- Properties reads the file on disk, so it does not show a description that is not saved yet. After OK it writes the file,
+  and the open topic takes the new head.
+- `InsertDocumentNode(head, meta, n, false)` and `ReplaceDocumentNode(oldMeta, meta, false)` in one operation undo and redo
+  cleanly, leave one `<head>`, and after a save show in Properties > Meta Tags.
+- **Never track a head change.** With `trackChange: true` Flare writes `MadCap:changes` on the `meta` and an `AddChange` or
+  `AttributesChange` (old value) in `head/MadCap:changeData`, and Undo and Redo work. But Next Change says the topic contains
+  no changes, Accept All and Reject All leave the head change as it was (body changes in the same topic are rejected), and
+  Properties does not show the tracked tag. Adding a description there then writes a second `description` tag.
+- Not tested: a description that comes from a meta tag set.
+
+## Ribbon menu items can be replaced while Flare runs (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+- The object `AddRibbonSplitMenuButton` returns (`B3.PluginEngineKit.PluginRibbonMenu`) has public `Clear()`,
+  `AddMenuItem(label, command, parameter, imagePath)` and `AddSeparator()`. Clear and refill worked twice on Rewrite's menu,
+  before and after the menu had been opened, and the new items ran their commands.
+- `_` in a label is taken as an access key and disappears (`Probe_Two` shows as `ProbeTwo`). `&` shows as written.
+  `AddSeparator` after a `Clear` was not tried.
+
+## Template folders (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+- `B3.CatapultProjectTemplateKit.TemplateFolderManager.Shared.AllTemplateFolders` (by reflection, from the plugin) lists
+  `TemplateFolder` objects with `Name` and `Url`: "Factory Templates" (`Flare.app\Resources\English\Templates\`) and each
+  folder added in Tools > Manage Templates. A folder added there while Flare ran was listed at once.
+- The added folders are stored in `HKCU\Software\MadCap Software\Shared\TemplateFolders`. The list has no entry of its own
+  for the open project.
+
+## Condition tags in a build, and edits inside drop-downs and tables (verified Flare 22.0.9643, 2026-12-27, on the test VM)
+`madbuild` HTML5 builds of a topic written on disk, with one block per case.
+- A block with two tags (`Default.Print,Default.ScreenOnly`) is left out by `exclude` of either tag. It is **kept** when the
+  target includes one of its tags, even if it excludes the other: `include[Default.ScreenOnly] exclude[Default.Print]`.
+  Merging two paragraphs' tags onto one block therefore does not keep the stricter result.
+- Variables written on disk in a heading, a paragraph and a table cell open and build.
+- One tracked word change (`ReplaceSpan`) inside a `MadCap:dropDownBody` paragraph and inside a numbered step in a table
+  cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
+
