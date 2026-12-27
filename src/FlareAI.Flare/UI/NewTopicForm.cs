@@ -51,6 +51,8 @@ namespace FlareAI.Flare.UI
         private TopicDraft _draft;
         private bool _busy, _reading, _fileNameTyped, _settingFileName, _titleTyped, _settingTitle, _templatePicked, _settingTemplate;
         private int _renderedWidth;
+        /// <summary>The source of the draft on screen: what the writer typed as a title or file name belongs to it.</summary>
+        private string _draftSource = "", _askedSource;
         private CancellationTokenSource _cancelDraft;
 
         /// <summary>Asks whether to lose the draft. Tests answer it.</summary>
@@ -219,6 +221,7 @@ namespace FlareAI.Flare.UI
             _create.Click += (s, e) => CreateTopic();
             _title.TextChanged += (s, e) =>
             {
+                _create.Enabled = CanCreate;
                 if (!_settingTitle) { _titleTyped = _title.Text.Length > 0; if (_draft != null) Render(); }
                 if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text));
             };
@@ -299,6 +302,8 @@ namespace FlareAI.Flare.UI
             _template.SelectedIndex = Math.Max(0, at);
             _settingTemplate = false;
         }
+
+        private bool CanCreate { get { return !_busy && _title.Text.Trim().Length > 0; } }
 
         private bool HasSource { get { return _source.Text.Trim().Length > 0 || _added.Count > 0; } }
 
@@ -435,7 +440,8 @@ namespace FlareAI.Flare.UI
             _progress.Visible = on;
             _ask.Enabled = _review.Enabled = !on;
             _draftButton.Enabled = !on && HasSource;
-            _back.Enabled = _create.Enabled = !on;
+            _back.Enabled = !on;
+            _create.Enabled = CanCreate;
             _again.Enabled = !on && _change.Text.Trim().Length > 0;
             if (on) _status.Text = ActionRunner.WritingStage;
         }
@@ -464,6 +470,7 @@ namespace FlareAI.Flare.UI
             catch (Exception ex) { Diagnostics.Log("new topic estimate", ex); }
             TopicChoices.Remember(_content, request.Type.Name, request.Template.Path == null ? "" : (string)_template.Items[_template.FindStringExact(_template.Text.Trim())]);
 
+            _askedSource = _source.Text + "\n" + string.Join("\n", _added.Select(f => f.Name).ToArray());
             var cancel = _cancelDraft = new CancellationTokenSource();
             request.Cancel = cancel.Token;
             var worker = new BackgroundWorker { WorkerReportsProgress = true };
@@ -504,6 +511,9 @@ namespace FlareAI.Flare.UI
                 ShowCost();
                 return;
             }
+            // A title typed for other material would name this draft wrongly.
+            if (_draft != null && _askedSource != _draftSource) _titleTyped = _fileNameTyped = false;
+            _draftSource = _askedSource;
             _draft = draft;
             if (change != null) { _changes.Add(change); _change.Clear(); }
             else _changes.Clear();

@@ -149,7 +149,7 @@ namespace FlareAI.Flare.UI
         /// <summary>Puts the shown panel in the pane (or the floating window) and starts it.</summary>
         private static void Display(FindingsPanel panel, Form owner)
         {
-            // Every way of installing the pane comes through here (Show, Reopen, ShowExisting, a tab).
+            // Every way of installing the pane comes through here (Show, Reopen, ShowExisting).
             _showing++;
             try { Install(panel, owner); }
             finally { _showing--; }
@@ -230,7 +230,10 @@ namespace FlareAI.Flare.UI
             if (shown == null || shown.IsDisposed) return;
             if (Slots.IsOpen)
             {
-                SyncHost();
+                // Adding a panel to Flare's pane can handle waiting messages, as installing it does.
+                _showing++;
+                try { SyncHost(); }
+                finally { _showing--; }
                 // Focusing a tab while the other panel's tab is still handling its click locks the form up, so let the click finish first.
                 if (shown.IsHandleCreated) shown.BeginInvoke(new Action(() => { if (!shown.IsDisposed) shown.FocusAfterSwitch(); }));
                 else shown.FocusAfterSwitch();

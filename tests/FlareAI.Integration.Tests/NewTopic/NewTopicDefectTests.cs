@@ -53,7 +53,7 @@ namespace FlareAI.Integration.Tests.NewTopic
             using (var s = new Setup())
             {
                 var table = Block("table", "", 1);
-                ((Newtonsoft.Json.Linq.JArray)table["rows"]).Add(new Newtonsoft.Json.Linq.JArray("5", "10"));
+                ((Newtonsoft.Json.Linq.JArray)table["rows"]).Add((Newtonsoft.Json.Linq.JArray)Rows(new[] { "5", "10" })["rows"][0]);
                 s.Llm.ThenText(Answer("Limits", table));
                 var draft = s.Runner.DraftTopic(s.Request("The limits are 5 and 10."));
                 Assert.DoesNotContain(draft.Checks, c => c.Text.StartsWith("Not in your source"));
@@ -71,25 +71,6 @@ namespace FlareAI.Integration.Tests.NewTopic
                 Assert.True(draft.Usable, string.Join(" ", draft.Errors));
                 Assert.DoesNotContain("made.up", draft.Blocks.Last().InnerText);
                 Assert.NotEmpty(draft.RemainingLint);
-            }
-        }
-
-        [Fact]
-        public void AGapInTheTitleOrInCodeIsNeverWrittenAsAMarker()
-        {
-            using (var s = new Setup())
-            {
-                var answer = Answer("Set up {{GAP}}", Block("p", "Type `open {{GAP}}` to start.", 1), Block("pre", "run {{GAP}}", 1));
-                s.Llm.ThenText(answer).ThenText(answer);
-                var draft = s.Runner.DraftTopic(s.Request("Type open to start."));
-                var file = s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "alerts", "gap.htm");
-                var xml = File.ReadAllText(file.Path);
-                Assert.DoesNotContain("{{GAP}}", xml);
-                Assert.Contains("<h1>Set up</h1>", xml);
-                Assert.DoesNotContain("<code>", xml);
-                Assert.Contains("<pre>run Add details here</pre>", xml);
-                Assert.Equal(2, draft.Gaps);
-                Assert.Contains(draft.Checks, c => c.Text == "The source doesn't cover part of the title. Check Title.");
             }
         }
 

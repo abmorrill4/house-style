@@ -133,7 +133,7 @@ namespace FlareAI.Flare.Tests
             });
         }
 
-        private const string TableAnswer = "{\"title\":\"Alerts\",\"blocks\":[{\"type\":\"table\",\"text\":\"\",\"items\":[],\"rows\":[[\"Channel\",\"Arrival time\",\"Cost\"],[\"Email\",\"Within 15 minutes of the change to the balance of the account, and again the next morning when the balance is still under the amount that you set for the alert on that account\",\"Free\"]],\"sources\":[1]},{\"type\":\"p\",\"text\":\"Select Save.\",\"items\":[],\"rows\":[],\"sources\":[1]},{\"type\":\"p\",\"text\":\"{{GAP}}\",\"items\":[],\"rows\":[],\"sources\":[1]}],\"note\":\"\"}";
+        private const string TableAnswer = "{\"title\":\"Alerts\",\"blocks\":[{\"type\":\"table\",\"text\":\"\",\"items\":[],\"rows\":[[{\"text\":\"Channel\",\"gap\":false},{\"text\":\"Arrival time\",\"gap\":false},{\"text\":\"Cost\",\"gap\":false}],[{\"text\":\"Email\",\"gap\":false},{\"text\":\"Within 15 minutes of the change to the balance of the account, and again the next morning when the balance is still under the amount that you set for the alert on that account\",\"gap\":false},{\"text\":\"Free\",\"gap\":false}]],\"sources\":[1]},{\"type\":\"p\",\"text\":\"Select Save.\",\"items\":[],\"rows\":[],\"sources\":[1]},{\"type\":\"gap\",\"text\":\"\",\"items\":[],\"rows\":[],\"sources\":[1]}],\"note\":\"\"}";
 
         private static int TableRight(Window w)
         {
@@ -233,6 +233,58 @@ namespace FlareAI.Flare.Tests
                 FlareAI.Core.Settings.TopicChoices.RememberSourceFolder(Path.Combine(_root, "Content"), Path.GetTempPath());
                 Assert.Equal(Path.GetTempPath(), w.Form.StartFolder());
             });
+        }
+
+        [DesktopFact]
+        public void ATitleTheSourceDoesNotCoverHasToBeTypedBeforeTheTopicIsCreated()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(Answer("Set up {{GAP}}", "Turn on alerts."));
+                w.Llm.ThenText(Answer("Set up {{GAP}}", "Turn on alerts."));
+                w.Click("Draft");
+                Wait(() => w.Find<Button>("Create Topic").Visible);
+                Assert.Equal("", w.Find<TextBox>("Title").Text);
+                Assert.False(w.Find<Button>("Create Topic").Enabled);
+                w.Find<TextBox>("Title").Text = "Set up alerts";
+                Assert.True(w.Find<Button>("Create Topic").Enabled);
+            });
+        }
+
+        [DesktopFact]
+        public void ATypedTitleGoesWithItsSourceOnly()
+        {
+            Run(w =>
+            {
+                w.Llm.ThenText(Answer("Alerts", "Turn on alerts."));
+                w.Llm.ThenText(Answer("Alerts again", "Turn on alerts."));
+                w.Llm.ThenText(Answer("Payees", "Change a payee."));
+                w.Draft();
+                w.Find<TextBox>("Title").Text = "My title";
+                w.Find<TextBox>("File name").Text = "mine.htm";
+                w.Click("Back");
+                w.Draft();
+                Wait(() => w.Llm.Calls == 2 && w.Find<Button>("Create Topic").Enabled);
+                Assert.Equal("My title", w.Find<TextBox>("Title").Text);
+                w.Click("Back");
+                w.Find<TextBox>("Paste your notes or a transcript").Text = "Change a payee.";
+                w.Draft();
+                Wait(() => w.Llm.Calls == 3 && w.Find<Button>("Create Topic").Enabled);
+                Assert.Equal("Payees", w.Find<TextBox>("Title").Text);
+                Assert.Equal("Payees.htm", w.Find<TextBox>("File name").Text);
+            });
+        }
+
+        [Fact]
+        public void UndoSaysWhetherTheTopicWasRemoved()
+        {
+            var file = FlareAI.Core.Editing.NewFile.Create(Path.Combine(_root, @"Content\a.htm"), "<html />");
+            string message;
+            Assert.False(NewTopicUndo.Run(file, true, () => { }, out message));
+            Assert.Equal("a.htm has changed since it was created, so it wasn't removed. Delete it in Content Explorer.", message);
+            Assert.True(NewTopicUndo.Run(file, false, () => { }, out message));
+            Assert.Equal("Removed a.htm.", message);
+            Assert.False(File.Exists(file.Path));
         }
 
         [DesktopFact]

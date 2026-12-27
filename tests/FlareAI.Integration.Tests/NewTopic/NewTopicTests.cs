@@ -25,7 +25,7 @@ namespace FlareAI.Integration.Tests.NewTopic
         private static JObject Items(string type, params string[] items)
         {
             var b = Block(type, "", 1);
-            b["items"] = new JArray(items.Select(i => new JObject { ["text"] = i.TrimStart('>'), ["level"] = i.StartsWith(">") ? 2 : 1 }).ToArray());
+            b["items"] = new JArray(items.Select(i => new JObject { ["text"] = i.TrimStart('>') == "[gap]" ? "" : i.TrimStart('>'), ["level"] = i.StartsWith(">") ? 2 : 1, ["gap"] = i.TrimStart('>') == "[gap]" }).ToArray());
             return b;
         }
 
@@ -68,7 +68,7 @@ namespace FlareAI.Integration.Tests.NewTopic
                     Block("p", "Turn on alerts in Acme Online Banking so you know when money moves.", 1),
                     Items("ol", "Select **Alerts**.", ">Pick an account.", "Select `Save`."),
                     Block("h2", "Get help", 2),
-                    Block("p", "Acme Financial helps. {{GAP}}.", 2)));
+                    Block("p", "Acme Financial helps.", 2), Block("gap", "")));
                 var request = s.Request("Turn on alerts in Acme Online Banking.\nAcme Financial helps.\nUnrelated remark.");
                 var draft = s.Runner.DraftTopic(request);
 

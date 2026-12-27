@@ -77,9 +77,10 @@ namespace FlareAI.Core.Actions
         internal string Note;
         /// <summary>The answer the draft was built from, sent back when a change is asked for.</summary>
         internal JObject Answer;
-        /// <summary>Sentences and headings the model wrote a gap inside, as it wrote them. None of them is in the draft.</summary>
+        /// <summary>Parts the model wrote a placeholder inside, as it wrote them. None of them is in the draft.</summary>
         internal readonly List<string> MidGaps = new List<string>();
-        internal bool TitleHadGap;
+        /// <summary>The model's title, when it held a placeholder and so the writer has to type one.</summary>
+        internal string TitleWithGap;
         /// <summary>The source paragraphs the draft says it used.</summary>
         internal readonly HashSet<int> Used = new HashSet<int>();
         public bool Usable { get { return Errors.Count == 0; } }
@@ -134,8 +135,10 @@ namespace FlareAI.Core.Actions
             }
             if (draft.Usable)
             {
-                foreach (var address in Addresses(r, draft))
-                    if (r.Source.Documents.Count == 0) draft.Errors.Add("The draft has a web address that isn't in your source: " + address);
+                // With a PDF attached an address may come from it, so it is listed to check and not refused.
+                if (r.Source.Documents.Count == 0)
+                    foreach (var address in Addresses(r, draft))
+                        draft.Errors.Add("The draft has a web address that isn't in your source: " + address);
                 var variables = ApplyVariables(draft.Blocks, draft.Blocks);
                 draft.RemainingLint = TopicLint(draft);
                 draft.Checks = TopicChecks(r, draft, variables);
@@ -237,7 +240,7 @@ namespace FlareAI.Core.Actions
             {
                 Title = Regex.Replace(Clean((string)json["title"]).Replace("**", "").Replace("`", ""), @"\s+", " ").Trim(),
                 Blocks = new List<XmlElement>(), Errors = new List<string>(), Checks = new List<CheckItem>(),
-                RemainingLint = new List<StyleFinding>(), Template = r.Template, Note = Regex.Replace(Clean((string)json["note"]), @"\s+", " ").Trim()
+                RemainingLint = new List<StyleFinding>(), Template = r.Template, Note = Readable(Regex.Replace(Clean((string)json["note"]), @"\s+", " ").Trim())
             };
             Func<string, XmlElement> add = name =>
             {
@@ -245,14 +248,14 @@ namespace FlareAI.Core.Actions
                 draft.Blocks.Add(e);
                 return e;
             };
-            if (draft.Title.Contains(DraftFacts.GapToken))
-            {
-                // A title is a sentence of its own, so a gap can't stay in it.
-                draft.TitleHadGap = true;
-                draft.MidGaps.Add(draft.Title);
-                draft.Title = Regex.Replace(draft.Title.Replace(DraftFacts.GapToken, ""), @"\s+", " ").Trim();
-            }
             if (draft.Title.Length == 0) draft.Errors.Add("The draft has no title.");
+            else if (Holds(draft.Title))
+            {
+                // A title can't be left out and replaced, so the writer types it.
+                draft.TitleWithGap = draft.Title;
+                draft.MidGaps.Add(draft.Title);
+                draft.Title = "";
+            }
             var h1 = add("h1");
             h1.InnerText = draft.Title;
             var level = 1;
@@ -264,28 +267,19 @@ namespace FlareAI.Core.Actions
                 foreach (var n in block["sources"] as JArray ?? new JArray())
                     if (n.Type == JTokenType.Integer && (long)n >= 1 && (long)n <= r.Source.Paragraphs.Count) used.Add((int)n);
                 if (Array.IndexOf(Contracts.TopicBlocks, type) < 0) { draft.Errors.Add("The draft used a part that isn't allowed."); continue; }
-                if (type[0] == 'h')
+                if (type == "gap") Fill(draft, add("p"), text.Trim(), true);
+                else if (type == "table") Table(draft, add, block["rows"] as JArray);
+                else if (type == "ul" || type == "ol") List(draft, add, type, block["items"] as JArray);
+                else if (text.Trim().Length == 0) continue;
+                else if (Holds(text)) LeaveOut(draft, add("p"), text.Trim());
+                else if (type[0] == 'h')
                 {
-                    if (text.Trim().Length == 0) continue;
-                    if (text.Contains(DraftFacts.GapToken))
-                    {
-                        var part = GapPart.Whole(text);
-                        if (part.Dropped != null) draft.MidGaps.Add(part.Dropped);
-                        Marker(draft, add("p"), part.Dropped);
-                        continue;
-                    }
                     // A level is never skipped: a heading is at most one level below the one before it.
                     level = Math.Max(2, Math.Min(type[1] - '0', level + 1));
                     Inline(draft, add("h" + level), text.Replace("**", "").Trim());
                 }
-                else if (type == "p")
-                {
-                    if (text.Trim().Length == 0) continue;
-                    foreach (var part in GapPart.Split(text.Trim())) Fill(draft, add("p"), part);
-                }
-                else if (type == "pre") { if (text.Trim().Length > 0) add("pre").InnerText = FillLiteralGaps(draft, text.Trim('\n')); }
-                else if (type == "table") Table(draft, add, block["rows"] as JArray);
-                else List(draft, add, type, block["items"] as JArray);
+                else if (type == "p") Inline(draft, add("p"), text.Trim());
+                else add("pre").InnerText = text.Trim('\n');
             }
             if (draft.Blocks.Count == 1) draft.Errors.Add("The draft has no text.");
             var refusal = NewTopicCheck.Refusal(draft.Blocks);
@@ -293,20 +287,51 @@ namespace FlareAI.Core.Actions
             return draft;
         }
 
+        private static readonly Regex Placeholder = new Regex(@"\{\{\s*GAP\s*\}\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>Whether the model left a placeholder inside text, where it must never be.</summary>
+        private static bool Holds(string text) { return Placeholder.IsMatch(text); }
+
+        private static bool IsGap(JToken part)
+        {
+            return part["gap"] != null && part["gap"].Type == JTokenType.Boolean && (bool)part["gap"];
+        }
+
+        /// <summary>
+        /// The whole part goes, never a piece of it: no code can tell that the words left around a placeholder still read.
+        /// </summary>
+        private static void LeaveOut(TopicDraft draft, XmlElement parent, string text)
+        {
+            draft.MidGaps.Add(text);
+            Marker(draft, parent, text);
+        }
+
+        /// <summary>A step or cell as the model gave it: words, a gap of its own, or words with a placeholder inside.</summary>
+        private static void Fill(TopicDraft draft, XmlElement parent, string text, bool gap)
+        {
+            if (Holds(text)) LeaveOut(draft, parent, text);
+            else if (!gap) Inline(draft, parent, text);
+            // Words beside the gap flag would be lost, so they are reported like any other part that was left out.
+            else if (text.Length > 0) LeaveOut(draft, parent, text);
+            else Marker(draft, parent, null);
+        }
+
         private static void List(TopicDraft draft, Func<string, XmlElement> add, string type, JArray items)
         {
             var entries = (items ?? new JArray()).OfType<JObject>()
-                .Select(i => new { Text = Clean((string)i["text"]).Trim(), Level = i["level"] != null && i["level"].Type == JTokenType.Integer ? (int)i["level"] : 1 })
-                .Where(i => i.Text.Length > 0).ToList();
+                .Select(i => new { Text = Clean((string)i["text"]).Trim(), Gap = IsGap(i), Level = i["level"] != null && i["level"].Type == JTokenType.Integer ? (int)i["level"] : 1 })
+                .Where(i => i.Text.Length > 0 || i.Gap).ToList();
             if (entries.Count == 0) return;
             var list = add(type);
             XmlElement last = null, nested = null;
-            // A gap is a step of its own, after the text it was taken out of.
-            foreach (var entry in entries.SelectMany(e => GapPart.Split(e.Text).Select(p => new { Part = p, e.Level })))
+            var underGap = false;
+            foreach (var entry in entries)
             {
+                if (entry.Level == 1) underGap = entry.Gap || Holds(entry.Text);
                 var li = list.OwnerDocument.CreateElement("li");
-                Fill(draft, li, entry.Part);
-                if (entry.Level > 1 && last != null)
+                Fill(draft, li, entry.Text, entry.Gap);
+                // Nothing nests under a gap: its sub-steps belonged to words that aren't there, so they become steps.
+                if (entry.Level > 1 && last != null && !underGap)
                 {
                     if (nested == null) nested = (XmlElement)last.AppendChild(list.OwnerDocument.CreateElement("ul"));
                     nested.AppendChild(li);
@@ -317,7 +342,7 @@ namespace FlareAI.Core.Actions
 
         private static void Table(TopicDraft draft, Func<string, XmlElement> add, JArray rows)
         {
-            var cells = (rows ?? new JArray()).OfType<JArray>().Select(row => row.Select(c => Clean((string)c).Trim()).ToList()).Where(row => row.Count > 0).ToList();
+            var cells = (rows ?? new JArray()).OfType<JArray>().Select(row => row.OfType<JObject>().ToList()).Where(row => row.Count > 0).ToList();
             if (cells.Count == 0) return;
             var columns = cells.Max(row => row.Count);
             var table = add("table");
@@ -330,19 +355,9 @@ namespace FlareAI.Core.Actions
                 for (var c = 0; c < columns; c++)
                 {
                     var cell = (XmlElement)tr.AppendChild(doc.CreateElement(i == 0 ? "th" : "td"));
-                    var text = c < cells[i].Count ? cells[i][c] : "";
-                    // A cell with a gap in it is the gap: a cell is too short to keep part of.
-                    if (text.Contains(DraftFacts.GapToken)) Fill(draft, cell, GapPart.Whole(text));
-                    else Inline(draft, cell, text);
+                    if (c < cells[i].Count) Fill(draft, cell, Clean((string)cells[i][c]["text"]).Trim(), IsGap(cells[i][c]));
                 }
             }
-        }
-
-        private static void Fill(TopicDraft draft, XmlElement parent, GapPart part)
-        {
-            if (!part.Gap) { Inline(draft, parent, part.Text); return; }
-            if (part.Dropped != null) draft.MidGaps.Add(part.Dropped);
-            Marker(draft, parent, part.Dropped);
         }
 
         private const string GapAuthor = "House Style";
@@ -374,10 +389,10 @@ namespace FlareAI.Core.Actions
             parent.AppendChild(doc.CreateElement("strong")).AppendChild(note);
         }
 
-        /// <summary>The model's words as the writer reads them: no marks, and the gap as an ellipsis.</summary>
+        /// <summary>The model's words as the writer reads them: no marks, and a placeholder as an ellipsis.</summary>
         private static string Readable(string text)
         {
-            return text.Replace(DraftFacts.GapToken, "\u2026").Replace("**", "").Replace("`", "");
+            return Placeholder.Replace(text, "\u2026").Replace("**", "").Replace("`", "");
         }
 
         private static readonly Regex Marks = new Regex(@"\*\*(?<strong>.+?)\*\*|`(?<code>[^`]+)`|(?<![\w*])\*(?![\s*])(?<em>[^*]+?)(?<![\s*])\*(?![\w*])", RegexOptions.CultureInvariant);
@@ -394,7 +409,7 @@ namespace FlareAI.Core.Actions
                 if (m.Groups["code"].Success)
                 {
                     var code = doc.CreateElement("code");
-                    code.InnerText = FillLiteralGaps(draft, m.Groups["code"].Value);
+                    code.InnerText = m.Groups["code"].Value;
                     parent.AppendChild(code);
                 }
                 else
@@ -408,14 +423,6 @@ namespace FlareAI.Core.Actions
         }
 
         private const string GapWords = "Add details here";
-
-        /// <summary>A gap in code, where no markup can go: the words alone, counted as a place to fill in.</summary>
-        private static string FillLiteralGaps(TopicDraft draft, string text)
-        {
-            var parts = text.Split(new[] { DraftFacts.GapToken }, StringSplitOptions.None);
-            draft.Gaps += parts.Length - 1;
-            return string.Join(GapWords, parts);
-        }
 
         /// <summary>The text without the characters XML can't hold.</summary>
         private static string Clean(string s)
@@ -449,7 +456,7 @@ namespace FlareAI.Core.Actions
         private static string Fixes(TopicRequest r, TopicDraft draft, List<StyleFinding> left)
         {
             if (!draft.Usable) return string.Join("\n", draft.Errors.Select(e => "- " + e).ToArray());
-            var lines = draft.MidGaps.Select(s => "- Put " + DraftFacts.GapToken + " alone, as a whole paragraph, step or table cell, never inside a sentence, heading or title. You wrote \"" + s + "\"").ToList();
+            var lines = draft.MidGaps.Select(s => "- This part has a placeholder inside its text. Restate it with only what the source says, and make what is missing a gap of its own (a \"gap\" block, or a list item or table cell with \"gap\" true). A title and a heading must be complete. You wrote \"" + s + "\"").ToList();
             if (left.Count > 0) lines.Add(Summarize(left));
             if (r.Source.Documents.Count == 0)
                 lines.AddRange(Addresses(r, draft).Select(a => "- Remove the web address " + a + ". It isn't in the source."));
@@ -539,9 +546,15 @@ namespace FlareAI.Core.Actions
                 var terms = DraftFacts.NewTerms(known, text, 12);
                 if (terms.Count > 0) items.Add(new CheckItem { Text = "Not in your source: " + string.Join(", ", terms.ToArray()), Find = terms[0] });
             }
-            else items.Add(new CheckItem { Text = "Names and numbers weren't checked against your PDF files." });
+            else
+            {
+                items.Add(new CheckItem { Text = "Names and numbers weren't checked, because you added PDF files." });
+                foreach (var address in Addresses(r, draft))
+                    items.Add(new CheckItem { Text = "Check " + address + " against your PDF files. It isn't anywhere else in your source.", Find = address });
+            }
             items.AddRange(GapChecks(draft));
-            if (draft.TitleHadGap) items.Add(new CheckItem { Text = "The source doesn't cover part of the title. Check Title." });
+            if (draft.TitleWithGap != null)
+                items.Add(new CheckItem { Text = "Type a title. The source doesn't cover part of \u201C" + Readable(draft.TitleWithGap) + "\u201D" });
             if (draft.RemainingLint.Count > 0)
                 items.Add(new CheckItem
                 {

@@ -796,23 +796,23 @@ namespace FlareAI.Flare
         private void UndoNewTopic(NewFile file, string previous)
         {
             var title = Commands.NewTopic.Label;
-            var name = Path.GetFileName(file.Path);
             try
             {
-                var removed = file.Undo(OpenTopics().IsUnsaved(file.Path), () =>
+                string message;
+                var removed = UI.NewTopicUndo.Run(file, OpenTopics().IsUnsaved(file.Path), () =>
                 {
                     var doc = FindDocument(file.Path);
                     if (doc != null) new FlareDocumentAdapter(doc).Close();
-                });
+                }, out message);
                 if (!removed)
                 {
-                    Notify.Info(Owner, name + " has changed since it was created, so it wasn't removed. Delete it in Content Explorer.", title);
+                    Notify.Info(Owner, message, title);
                     return;
                 }
                 // Closing a topic from a plugin leaves the keyboard focus nowhere.
                 if (previous != null && File.Exists(previous)) OpenAdapter(previous);
                 else if (OwnerForm != null) OwnerForm.Activate();
-                UI.Toast.Show(OwnerForm, "Removed " + name + ".");
+                UI.Toast.Show(OwnerForm, message);
             }
             catch (Exception ex)
             {
