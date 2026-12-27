@@ -294,6 +294,7 @@ namespace FlareAI.Core.Actions
                     strong.InnerText = "Add details here.";
                     parent.AppendChild(strong);
                     parent.AppendChild(doc.CreateTextNode(" The source doesn't cover this."));
+                    while (at < text.Length && ".,;".IndexOf(text[at]) >= 0) at++;   // the sentence has its full stop
                 }
                 else if (m.Groups["code"].Success)
                 {

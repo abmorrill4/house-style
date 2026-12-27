@@ -247,6 +247,7 @@ namespace FlareAI.Flare.UI
             _back.Visible = _create.Visible = review;
             AcceptButton = review ? _create : _draftButton;
             ResumeLayout();
+            _folder.Select(0, 0);
             if (review) { _status.Text = CostLine(_draft); _title.Focus(); }
             else { ShowEstimate(); _source.Focus(); }
         }

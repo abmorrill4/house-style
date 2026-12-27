@@ -68,7 +68,7 @@ namespace FlareAI.Integration.Tests.NewTopic
                     Block("p", "Turn on alerts in Acme Online Banking so you know when money moves.", 1),
                     Items("ol", "Select **Alerts**.", ">Pick an account.", "Select `Save`."),
                     Block("h2", "Get help", 2),
-                    Block("p", "Acme Financial helps. {{GAP}}", 2)));
+                    Block("p", "Acme Financial helps. {{GAP}}.", 2)));
                 var request = s.Request("Turn on alerts in Acme Online Banking.\nAcme Financial helps.\nUnrelated remark.");
                 var draft = s.Runner.DraftTopic(request);
 
@@ -87,7 +87,7 @@ namespace FlareAI.Integration.Tests.NewTopic
                 Assert.Contains("<li><strong>Alerts</strong>", xml.Replace("Select <strong>", "<strong>"));
                 Assert.Contains("<li>Select <strong>Alerts</strong>.<ul><li>Pick an account.</li></ul></li>", xml);
                 Assert.Contains("<code>Save</code>", xml);
-                Assert.Contains("<strong>Add details here.</strong> The source doesn't cover this.", xml);
+                Assert.Contains("<strong>Add details here.</strong> The source doesn't cover this.</p>", xml);
                 Assert.DoesNotContain("[1]", xml);
                 Assert.DoesNotContain("sources", xml);
                 SafeXml.LoadXml(xml);
