@@ -123,6 +123,19 @@ namespace FlareAI.Core.Tests
             Assert.Equal(new[] { "Nested.flsnp", "Parent.flsnp" }, LintedSnippets("../In/Parent.flsnp"));
         }
 
+        [Fact]
+        public void AJunctionWhoseTargetCannotBeOpened_IsRefused()
+        {
+            var target = Path.Combine(_project, @"Content\Gone");
+            Directory.CreateDirectory(target);
+            var link = Path.Combine(_project, @"Content\Link");
+            Junctioned(link, target);
+            Assert.True(SafePath.IsInside(Path.Combine(link, "a.flsnp"), _project));
+            Directory.Delete(target);
+            Assert.False(SafePath.IsInside(Path.Combine(link, "a.flsnp"), _project));
+            Assert.False(SafePath.IsInside(link, _project));
+        }
+
         private void Junctioned(string link, string target)
         {
             Junction.Create(link, target);

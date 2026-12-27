@@ -150,15 +150,21 @@ namespace FlareAI.Core.Update
         /// <summary>The fully resolved path of an existing folder (all junctions followed), or null.</summary>
         public static string FinalPath(string path)
         {
+            try { return Directory.Exists(path) ? RealPath(path) ?? Path.GetFullPath(path) : null; }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Where a folder really is, or null when that can't be established (it, or a junction's target, won't open).</summary>
+        public static string RealPath(string path)
+        {
             try
             {
-                if (!Directory.Exists(path)) return null;
                 using (var h = CreateFile(path, 0, 7 /* share all */, IntPtr.Zero, 3 /* OPEN_EXISTING */, 0x02000000 /* BACKUP_SEMANTICS */, IntPtr.Zero))
                 {
-                    if (h.IsInvalid) return Path.GetFullPath(path);
+                    if (h.IsInvalid) return null;
                     var sb = new StringBuilder(1024);
                     var n = GetFinalPathNameByHandle(h, sb, sb.Capacity, 0);
-                    if (n == 0 || n > sb.Capacity) return Path.GetFullPath(path);
+                    if (n == 0 || n > sb.Capacity) return null;
                     var s = sb.ToString();
                     if (s.StartsWith(@"\\?\UNC\", StringComparison.Ordinal)) return @"\\" + s.Substring(8);
                     if (s.StartsWith(@"\\?\", StringComparison.Ordinal)) return s.Substring(4);

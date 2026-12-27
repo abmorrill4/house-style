@@ -94,8 +94,8 @@ namespace FlareAI.Core
                 if ((data.Attributes & FileAttributes.ReparsePoint) == 0) continue;
                 if (data.ReparseTag == 0xA000000C /* symbolic link: it can name a network path, so it is not opened */) return false;
                 if (data.ReparseTag != 0xA0000003 /* junction */) continue;   // cloud placeholders and the like stay where they are
-                realRoot = realRoot ?? Junction.FinalPath(folder);
-                var real = Junction.FinalPath(current);
+                realRoot = realRoot ?? Junction.RealPath(folder);
+                var real = Junction.RealPath(current);
                 if (realRoot == null || real == null || !Under(real, realRoot)) return false;
             }
             return true;
