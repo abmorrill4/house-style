@@ -88,6 +88,72 @@ namespace FlareAI.Core.Actions
             return inPlace && kept * 2 >= was.Count;
         }
 
+        /// <summary>
+        /// <paramref name="answer"/> with the spaces the run needs at its two ends. The model trims and adds them freely, so
+        /// they are decided from what now stands on each side: the old text's own spaces, none before punctuation that was
+        /// added, and a space where removing punctuation would join two words.
+        /// </summary>
+        /// <param name="before">The character before the run ('\0' = none), and <paramref name="after"/> the one after it.</param>
+        public static string Spaced(string old, string answer, char before, char after)
+        {
+            var core = old.Trim();
+            var lead = old.Substring(0, old.Length - old.TrimStart().Length);
+            var trail = old.Substring(old.TrimEnd().Length);
+            var text = KeepNoBreaks(core, answer.Trim());
+            if (text.Length == 0) return lead.Length > 0 ? lead : trail.Length > 0 ? trail : " ";   // a deleted run keeps one space
+
+            if (lead.Length > 0)
+            {
+                if (text[0] != core[0] && IsClosing(text, 0)) lead = "";
+            }
+            else if (char.IsLetterOrDigit(before) && char.IsLetterOrDigit(text[0]))
+            {
+                if (!char.IsLetterOrDigit(core[0])) lead = Between(Regex.Match(core, @"^([^\p{L}\p{N}\s]+)(\s*)"));
+                else if (char.IsWhiteSpace(answer[0])) lead = " ";
+            }
+
+            var last = text[text.Length - 1];
+            if (trail.Length > 0)
+            {
+                if (last != core[core.Length - 1] && "([{\u201C".IndexOf(last) >= 0) trail = "";
+            }
+            else if (char.IsLetterOrDigit(after) && char.IsLetterOrDigit(last))
+            {
+                if (!char.IsLetterOrDigit(core[core.Length - 1])) trail = Between(Regex.Match(core, @"(?<space>\s*)(?<marks>[^\p{L}\p{N}\s]+)$"));
+                else if (char.IsWhiteSpace(answer[answer.Length - 1])) trail = " ";
+            }
+            return lead + text + trail;
+        }
+
+        /// <summary>The space that goes where punctuation was: the one beside it, or one when the marks alone kept the words apart.</summary>
+        private static string Between(Match m)
+        {
+            if (!m.Success) return "";
+            var space = m.Groups["space"].Success ? m.Groups["space"].Value : m.Groups[2].Value;
+            var marks = m.Groups["marks"].Success ? m.Groups["marks"].Value : m.Groups[1].Value;
+            if (space.Length > 0) return space;
+            // A hyphen or an apostrophe joins one word: taking it out ("e-mail", "file's") must not split it.
+            return marks.IndexOfAny(new[] { ',', ';', ':', '.', '!', '?', '(', ')', '[', ']', '/', '\u2013', '\u2014' }) >= 0 ? " " : "";
+        }
+
+        private static bool IsClosing(string text, int i)
+        {
+            const string marks = ",.;:!?)]}";
+            return marks.IndexOf(text[i]) >= 0 && (i + 1 == text.Length || char.IsWhiteSpace(text[i + 1]) || marks.IndexOf(text[i + 1]) >= 0);
+        }
+
+        /// <summary>A non-breaking space the model turned into an ordinary one, between the same two words, is put back.</summary>
+        private static string KeepNoBreaks(string old, string text)
+        {
+            foreach (Match m in Regex.Matches(old, "(?<=(?<a>[^\\s]+))\u00A0(?=(?<b>[^\\s]+))"))
+            {
+                var plain = m.Groups["a"].Value + " " + m.Groups["b"].Value;
+                var at = text.IndexOf(plain, StringComparison.Ordinal);
+                if (at >= 0) text = text.Substring(0, at) + m.Groups["a"].Value + "\u00A0" + m.Groups["b"].Value + text.Substring(at + plain.Length);
+            }
+            return text;
+        }
+
         /// <summary>The same words or a corrected spelling of them: about one edit in three letters (swapped letters count once).</summary>
         public static bool Similar(string a, string b)
         {

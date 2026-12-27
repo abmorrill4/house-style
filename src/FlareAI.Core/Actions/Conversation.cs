@@ -169,7 +169,7 @@ namespace FlareAI.Core.Actions
             };
             foreach (var id in changes.Keys.ToList())
             {
-                var held = MeaningGuard.Check(map.Texts[id], changes[id], MeaningGuard.InCode(map.Runs[id]), "Kept a sentence as it was: the suggested wording");
+                var held = MeaningGuard.Check(map.Texts[id], changes[id], MeaningGuard.InCode(map.Runs[id]), ActionRunner.KeptLead);
                 if (held == null) continue;
                 changes.Remove(id);
                 proposal.Held.Add(held);

@@ -60,7 +60,7 @@ namespace FlareAI.Core.Actions
             var said = new List<string>();
             if (NeedsRestructure)
                 said.Add("The AI says this needs a structural change" + (string.IsNullOrEmpty(RestructureNote) ? "." : " (" + RestructureNote.TrimEnd('.') + ")."));
-            else if (!string.IsNullOrEmpty(RestructureNote)) said.Add("Note from the AI: " + RestructureNote);
+            else if (!string.IsNullOrEmpty(RestructureNote)) said.Add("The AI left a note for you. " + RestructureNote);
             said.AddRange(Held);
             said.AddRange(LeftOut.Values.Distinct());
             if (said.Count == 0 && Suggested) said.Add("The AI suggested changes to spacing only.");
@@ -1500,15 +1500,16 @@ namespace FlareAI.Core.Actions
                 var ask = correctsOnly ? "Your first version added these. Don't add them:\n" : "Also fix these, which your first version left in:\n";
                 var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task, correctsOnly);
                 var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
-                // A second version may take back a change only where the first one added an issue. Giving up the others adds
-                // no issues either, and isn't the better version.
+                // Correcting: a second version may take back a change only where the first one added an issue. Giving up the
+                // other corrections adds no issues either, and isn't the better version. A rewording may be taken back anywhere.
                 var faulty = new HashSet<string>(fix.Select(f => proposal.ProposedBlocks.ToList().FindIndex(b => Contains(b, f)) + "/"), StringComparer.Ordinal);
                 var dropped = proposal.Changed.Where(kv => !repaired.Changed.ContainsKey(kv.Key)).ToList();
-                var gaveUp = dropped.Any(kv => !faulty.Contains(kv.Key.Substring(0, kv.Key.IndexOf('/') + 1)));
+                var gaveUp = correctsOnly && dropped.Any(kv => !faulty.Contains(kv.Key.Substring(0, kv.Key.IndexOf('/') + 1)));
                 if (!gaveUp && Beyond(leftAfter, had, repaired.ProposedBlocks, blocks).Count < fix.Count)
                 {
                     foreach (var kv in proposal.LeftOut) if (!repaired.Changed.ContainsKey(kv.Key)) repaired.LeftOut[kv.Key] = kv.Value;
-                    foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
+                    // Said when the writer would otherwise read that there was nothing to change.
+                    if (correctsOnly || repaired.WordPlan.Count == 0) foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
                     if (string.IsNullOrEmpty(repaired.RestructureNote)) repaired.RestructureNote = proposal.RestructureNote;
                     repaired.Suggested |= proposal.Suggested;
                     repaired.Notes = notes; proposal = repaired; left = leftAfter;
@@ -1557,6 +1558,9 @@ namespace FlareAI.Core.Actions
             if (p.Held.Count > 0 || p.LeftOut.Count > 0) p.Notes = (p.Notes ?? new List<string>()).Concat(p.Held).Concat(p.LeftOut.Values.Distinct()).ToList();
             return p;
         }
+
+        /// <summary>How the reason starts when a sentence is left as it was (<see cref="MeaningGuard.Check"/>).</summary>
+        internal const string KeptLead = "House Style kept one sentence as it was because the suggested wording";
 
         /// <summary>The terms the guide's glossaries define, with their abbreviations.</summary>
         private List<string> GlossaryWords()
@@ -1629,7 +1633,7 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
-                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), "Kept a sentence as it was: the suggested wording", correctsOnly, terms);
+                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), KeptLead, correctsOnly, terms);
                     if (held == null) { proposal.Changed[i + "/" + id] = units[i].Map.Texts[id]; continue; }
                     changes[i].Remove(id);
                     proposal.Held.Add(held);
@@ -1720,7 +1724,7 @@ namespace FlareAI.Core.Actions
                 proposal.Validation = XhtmlValidator.Validate(view, proposal.ProposedBlocks);
                 if (proposal.Validation.IsValid)
                 {
-                    var held = MeaningGuard.Check(string.Join(" ", view.Select(b => b.InnerText).ToArray()), string.Join(" ", proposal.ProposedBlocks.Select(b => b.InnerText).ToArray()), false, "Check this edit: it");
+                    var held = MeaningGuard.Check(string.Join(" ", view.Select(b => b.InnerText).ToArray()), string.Join(" ", proposal.ProposedBlocks.Select(b => b.InnerText).ToArray()), false, "Check this edit, because it");
                     if (held != null) proposal.Validation.Warnings.Add(held.Replace(" Edit it yourself if that is meant.", ""));
                     proposal.WordPlan = WordDiff.Plan(view, proposal.ProposedBlocks, blocks);
                     if (proposal.WordPlan == null && TrackedChanges.HasPending(blocks))

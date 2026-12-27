@@ -132,7 +132,7 @@ namespace FlareAI.Integration.Tests.Review
         public void ANoteWithNoChangeIsShown()
         {
             using (var fx = ReviewFixture.Scratch("<p>Click the to continue.</p>", Answers(null, null, "A word is missing after \"the\".")))
-                Assert.Equal("No wording changes. Note from the AI: A word is missing after \"the\".", Run(fx, "fixgrammar").NothingToApply(true));
+                Assert.Equal("No wording changes. The AI left a note for you. A word is missing after \"the\".", Run(fx, "fixgrammar").NothingToApply(true));
         }
 
         [Fact]
@@ -167,6 +167,49 @@ namespace FlareAI.Integration.Tests.Review
         {
             using (var fx = ReviewFixture.Scratch("<p>" + before + "</p>", Answers("r1", after)))
                 Assert.Empty(Run(fx, "fixgrammar").Held);
+        }
+
+        [Theory]
+        [InlineData("You should've saved.", "You should have saved.")]
+        [InlineData("Enter up to 1000 rows.", "Enter up to 1,000 rows.")]
+        [InlineData("Wait twentyfive seconds.", "Wait twenty-five seconds.")]
+        [InlineData("It'll open, and they've seen it.", "It will open, and they have seen it.")]
+        public void WritingTheSameThingOutIsNotAChangeOfMeaning(string before, string after)
+        {
+            Assert.Null(MeaningGuard.Check(before, after, false, "x", true));
+        }
+
+        [Theory]
+        [InlineData("You can't undo this.", "You can undo this.")]
+        [InlineData("Enter 1000 rows.", "Enter 100 rows.")]
+        [InlineData("Wait twenty-five seconds.", "Wait twenty seconds.")]
+        public void AndTheseStillAre(string before, string after)
+        {
+            Assert.NotNull(MeaningGuard.Check(before, after, false, "x", true));
+        }
+
+        [Theory, MemberData(nameof(Presets))]
+        public void ASecondVersionThatTakesAChangeBack(string preset)
+        {
+            // The first version fixes one paragraph and adds an issue to the other; the second drops the fix.
+            var llm = new ScriptedLlmClient()
+                .When(r => r.User.Contains("The files is here.") && !r.User.Contains("first version"), ScriptedReview.RewriteRun("files is", "files are"))
+                .When(r => r.User.Contains("Open it.") && !r.User.Contains("first version"), ScriptedReview.RewriteRun("Open it.", "Simply open it."))
+                .WhenTask("rewrite", "{\"changes\":[],\"needs_restructure\":false,\"note\":\"\"}");
+            using (var fx = ReviewFixture.Scratch("<p>The files is here.</p><p>Open it.</p>", llm))
+            {
+                var p = Preset(preset);
+                var blocks = BlockSelector.FindBody(fx.Doc.Document).ChildNodes.OfType<XmlElement>().Cast<XmlNode>().ToList();
+                var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
+
+                // Fix Grammar keeps its correction. A rewording preset takes the second version, and says what it left out.
+                if (p.CorrectsOnly) Assert.NotEmpty(proposal.WordPlan);
+                else
+                {
+                    Assert.Empty(proposal.WordPlan);
+                    Assert.DoesNotContain("already follows", proposal.NothingToApply(false));
+                }
+            }
         }
 
         [Fact]

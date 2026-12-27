@@ -19,12 +19,17 @@ namespace FlareAI.Core.Actions
         public Dictionary<string, XmlText> Runs { get; private set; }
         /// <summary>Each run's text when the map was made: answers are checked against this, off the UI thread.</summary>
         public Dictionary<string, string> Texts { get; private set; }
+        /// <summary>The character the reader sees right before each run and right after it, across inline markup; '\0' at a block's edge.</summary>
+        public Dictionary<string, char> Before { get; private set; }
+        public Dictionary<string, char> After { get; private set; }
         /// <summary>The unit as XHTML with every editable run marked ⟦r3⟧text⟦/r3⟧ — context and addresses in one.</summary>
         public string Marked { get; private set; }
 
         public static RunMap Of(IList<XmlNode> blocks)
         {
-            var map = new RunMap { Ids = new List<string>(), Runs = new Dictionary<string, XmlText>(StringComparer.Ordinal), Texts = new Dictionary<string, string>(StringComparer.Ordinal) };
+            var map = new RunMap { Ids = new List<string>(), Runs = new Dictionary<string, XmlText>(StringComparer.Ordinal), Texts = new Dictionary<string, string>(StringComparer.Ordinal),
+                                   Before = new Dictionary<string, char>(StringComparer.Ordinal), After = new Dictionary<string, char>(StringComparer.Ordinal) };
+            var removed = TrackedChanges.RemoveIds(blocks.Count > 0 ? blocks[0].OwnerDocument : null);
             var live = TextRuns.Of(blocks).Where(r => r.Value.Trim().Length > 0).ToList();
             // Mark a clone so the live document is untouched: the clone's runs come in the same order.
             var clones = blocks.Select(b => b.CloneNode(true)).ToList();
@@ -35,11 +40,45 @@ namespace FlareAI.Core.Actions
                 map.Ids.Add(id);
                 map.Runs[id] = live[i];
                 map.Texts[id] = live[i].Value;
+                map.Before[id] = Neighbour(live[i], false, removed);
+                map.After[id] = Neighbour(live[i], true, removed);
                 cloneRuns[i].Value = "⟦" + id + "⟧" + cloneRuns[i].Value + "⟦/" + id + "⟧";
             }
             // As the author reads it: pending deletions gone, pending insertions plain text (runs map one-to-one).
             map.Marked = XhtmlFragment.Serialize(AcceptedView.Of(clones));
             return map;
+        }
+
+        private static readonly HashSet<string> BlockNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "body", "p", "div", "ul", "ol", "li", "dl", "dt", "dd", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption",
+            "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "br", "img", "snippetBlock"
+        };
+
+        private static char Neighbour(XmlNode run, bool forward, HashSet<string> removed)
+        {
+            var n = run;
+            while (true)
+            {
+                var next = forward ? n.NextSibling : n.PreviousSibling;
+                while (next == null)
+                {
+                    n = n.ParentNode;
+                    if (n == null || n.NodeType != XmlNodeType.Element || BlockNames.Contains(n.LocalName)) return '\0';
+                    next = forward ? n.NextSibling : n.PreviousSibling;
+                }
+                n = next;
+                if (n.NodeType == XmlNodeType.Comment || n.NodeType == XmlNodeType.ProcessingInstruction) continue;
+                if (n.NodeType == XmlNodeType.Element)
+                {
+                    if (TrackedChanges.IsDeleted(n, removed) || n.LocalName == "keyword" || n.LocalName == "concept") continue;   // nothing to read
+                    if (BlockNames.Contains(n.LocalName)) return '\0';
+                    // A variable or a snippet shows words the element doesn't hold.
+                    if (n.InnerText.Length == 0 && (n.LocalName == "variable" || n.LocalName == "snippetText")) return 'x';
+                }
+                var text = n.InnerText;
+                if (text.Length > 0) return forward ? text[0] : text[text.Length - 1];
+            }
         }
     }
 
@@ -224,6 +263,7 @@ namespace FlareAI.Core.Actions
                 string old;
                 if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); if (rejected != null) rejected.Add(id ?? ""); continue; }
                 if (changes.ContainsKey(id)) { errors.Add("Run " + id + " changed twice."); continue; }
+                if (text == old || text == old.Trim()) continue;   // handed back as it was, or trimmed
                 text = RunText.Unescape(text, old);
                 if (RunText.AddsMarkup(text, old)) { errors.Add("Run " + id + " contains markup or run markers; give plain text only."); if (rejected != null) rejected.Add(id); continue; }
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
@@ -238,11 +278,7 @@ namespace FlareAI.Core.Actions
                     if (more && t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0) text = head + " " + t;
                     else { errors.Add("Run " + id + " must still start with \"" + head + "\": it finishes the sentence begun before it."); if (rejected != null) rejected.Add(id); continue; }
                 }
-                // Keep the run's own leading/trailing space: it separates it from the markup around it.
-                var lead = old.Substring(0, old.Length - old.TrimStart().Length);
-                var trail = old.Substring(old.TrimEnd().Length);
-                text = lead + text.Trim() + trail;
-                if (text.Trim().Length == 0) text = lead.Length > 0 ? lead : (trail.Length > 0 ? trail : " "); // a deleted run keeps one space
+                text = RunText.Spaced(old, text, map.Before[id], map.After[id]);
                 if (text != old) changes[id] = text;
             }
             return changes;
