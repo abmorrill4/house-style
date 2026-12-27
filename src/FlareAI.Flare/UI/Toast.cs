@@ -68,7 +68,9 @@ namespace FlareAI.Flare.UI
 
         protected override CreateParams CreateParams
         {
-            get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000 /* WS_EX_NOACTIVATE */ | 0x80 /* WS_EX_TOOLWINDOW */; return cp; }
+            // Topmost comes from the window style: the TopMost property makes Show activate the form, and the notice then
+            // takes the keyboard from the editor.
+            get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000 /* WS_EX_NOACTIVATE */ | 0x80 /* WS_EX_TOOLWINDOW */ | 0x08 /* WS_EX_TOPMOST */; return cp; }
         }
 
         private Toast(string text, string actionLabel, Action action, string secondLabel, Action second)
@@ -77,7 +79,7 @@ namespace FlareAI.Flare.UI
             AccessibleRole = AccessibleRole.Alert;
             AccessibleName = "House Style notice";
             AccessibleDescription = text + (action != null ? ". " + actionLabel + " is also in the House Style Issues pane." : "");
-            FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; TopMost = true;
+            FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual;
             BackColor = Color.FromArgb(45, 45, 48); ForeColor = Color.White; Font = SystemFonts.MessageBoxFont; Padding = new Padding(12, 10, 12, 10);
             var label = new Label { Text = text, AutoSize = true, MaximumSize = new Size(340, 0), Left = 12, Top = 10, ForeColor = Color.White };
             Controls.Add(label);

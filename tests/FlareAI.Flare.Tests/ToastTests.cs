@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using FlareAI.Core.Settings;
 using FlareAI.Flare.UI;
@@ -33,6 +33,36 @@ namespace FlareAI.Flare.Tests
             var before = Toast.Last;
             Editor().OnCompileStart(() => { throw new System.InvalidOperationException("looked for the project"); });   // returns first
             Assert.Same(before, Toast.Last);
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
+
+        // A notice that became the active window kept Ctrl+Z from reaching the topic until it went away (#586).
+        [DesktopFact]
+        public void ShowingANotice_LeavesTheOwnerActive()
+        {
+            Exception failed = null;
+            var thread = new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    UiThread.Enter();
+                    using (var owner = new System.Windows.Forms.Form { ShowInTaskbar = false })
+                    {
+                        owner.Show(); owner.Activate(); System.Windows.Forms.Application.DoEvents();
+                        var active = GetActiveWindow();
+                        Toast.Show(owner, "A notice");
+                        System.Windows.Forms.Application.DoEvents();
+                        Assert.Equal(active, GetActiveWindow());
+                        Toast.E2EClose();
+                    }
+                }
+                catch (Exception ex) { failed = ex; }
+            });
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.True(failed == null, failed == null ? "" : failed.ToString());
         }
 
         [Fact] public void Esc_ClosesAShowingNotice_OnThePress() { Assert.True(Toast.EscapeDismisses(true, false, true, true)); }
