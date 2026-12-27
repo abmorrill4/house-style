@@ -99,9 +99,8 @@ namespace FlareAI.Core.Editing
         // The only attributes where "#name" alone is a link.
         private static readonly string[] BookmarkOnly = { "href", "src", "Link" };
 
-        private static readonly Regex CssUrl = new Regex(
-            "url\\(\\s*(?:\"(?<d>[^\"]*)\"|'(?<s>[^']*)'|(?<b>[^'\")\\s][^)]*?))\\s*\\)|@import\\s+(?:\"(?<d>[^\"]*)\"|'(?<s>[^']*)')",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        // Quoted strings in a script or an event attribute. A path in one is only reported.
+        private static readonly Regex Quoted = new Regex("\"(?<v>[^\"\\r\\n]+)\"|'(?<v>[^'\\r\\n]+)'|`(?<v>[^`\\r\\n]+)`", RegexOptions.CultureInvariant);
         private static readonly Regex Candidate = new Regex(@"(?:^|,)\s*(?<u>[^\s,][^\s]*?)(?=\s|,|$)", RegexOptions.CultureInvariant);
         private static readonly Regex Variable = new Regex(@"\[%=[^\]]*%\]", RegexOptions.CultureInvariant);
 
@@ -270,9 +269,7 @@ namespace FlareAI.Core.Editing
         {
             if (source.IsPlainText)
             {
-                // Comments are blanked, so nothing in one is found and every position stays.
-                var bare = Regex.Replace(source.Text, @"/\*.*?(\*/|$)", m => new string(' ', m.Length), RegexOptions.Singleline);
-                var text = new XmlSourceAttribute(null, bare, 0, '\0', false);
+                var text = new XmlSourceAttribute(null, source.Text, 0, '\0', false);
                 foreach (var slot in Css(null, text, null)) yield return slot;
                 yield break;
             }
@@ -282,6 +279,11 @@ namespace FlareAI.Core.Editing
                 foreach (var attribute in element.Attributes)
                 {
                     if (Prose.Contains(attribute.Name) || attribute.Name.StartsWith("xmlns", StringComparison.Ordinal)) continue;
+                    if (attribute.Name.StartsWith("on", StringComparison.Ordinal))
+                    {
+                        foreach (var slot in Script(element, attribute, attribute.Name)) yield return slot;
+                        continue;
+                    }
                     if (attribute.Name == "style")
                     {
                         foreach (var slot in Css(element, attribute, "style")) yield return slot;
@@ -300,30 +302,111 @@ namespace FlareAI.Core.Editing
                     {
                         var end = value.IndexOf('|', start);
                         if (end < 0) end = value.Length;
-                        if (end > start) yield return new Slot { Element = element, Text = attribute, Attribute = attribute.Name, Start = start, End = end, Link = link };
+                        // What Flare does with space around a link isn't known, so such a link is only reported.
+                        int from = start, to = end;
+                        while (from < to && char.IsWhiteSpace(value[from])) from++;
+                        while (to > from && char.IsWhiteSpace(value[to - 1])) to--;
+                        if (to > from) yield return new Slot { Element = element, Text = attribute, Attribute = attribute.Name, Start = from, End = to, Link = link && from == start && to == end };
                         start = end + 1;
                     }
                 }
                 if (element.IsEmpty || element.Children.Count > 0 || element.InnerEnd <= element.InnerStart) continue;
                 var style = element.Name == "style";
-                if (!style && !notTopic) continue;
+                var script = element.Name == "script";
+                if (!style && !script && !notTopic) continue;
                 var inner = new XmlSourceAttribute(null, source.Text.Substring(element.InnerStart, element.InnerEnd - element.InnerStart), element.InnerStart, '\0');
                 if (style)
                     foreach (var slot in Css(element, inner, null)) yield return slot;
+                else if (script)
+                    foreach (var slot in Script(element, inner, null)) yield return slot;
                 else if (inner.Value.Trim().Length > 0)
                     yield return new Slot { Element = element, Text = inner, Start = 0, End = inner.Value.Length };
             }
         }
 
+        private static IEnumerable<Slot> Script(XmlSourceElement element, XmlSourceAttribute text, string attribute)
+        {
+            foreach (Match m in Quoted.Matches(text.Value))
+            {
+                var g = m.Groups["v"];
+                yield return new Slot { Element = element, Text = text, Attribute = attribute, Start = g.Index, End = g.Index + g.Length };
+            }
+        }
+
+        // The paths of url() and @import, read the way CSS is: what is in a string or a comment is neither.
         private static IEnumerable<Slot> Css(XmlSourceElement element, XmlSourceAttribute text, string attribute)
         {
-            foreach (Match m in CssUrl.Matches(text.Value))
+            var css = text.Value;
+            var import = false;
+            for (var i = 0; i < css.Length;)
             {
-                var quoted = m.Groups["d"].Success ? '"' : m.Groups["s"].Success ? '\'' : '\0';
-                var g = quoted == '"' ? m.Groups["d"] : quoted == '\'' ? m.Groups["s"] : m.Groups["b"];
-                if (g.Length > 0)
-                    yield return new Slot { Element = element, Text = text, Attribute = attribute, Start = g.Index, End = g.Index + g.Length, Link = true, Css = true, CssQuote = quoted };
+                var c = css[i];
+                if (c == '/' && i + 1 < css.Length && css[i + 1] == '*')
+                {
+                    var close = css.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                    i = close < 0 ? css.Length : close + 2;
+                    continue;
+                }
+                if (char.IsWhiteSpace(c)) { i++; continue; }
+                if (c == '"' || c == '\'')
+                {
+                    var end = StringEnd(css, i);
+                    if (import && end > i + 1) yield return CssSlot(element, text, attribute, i + 1, end, c);
+                    import = false;
+                    i = end + 1;
+                    continue;
+                }
+                if (At(css, i, "@import")) { import = true; i += 7; continue; }
+                if (At(css, i, "url(") && (i == 0 || !IsName(css[i - 1])))
+                {
+                    var from = i + 4;
+                    while (from < css.Length && char.IsWhiteSpace(css[from])) from++;
+                    var quote = from < css.Length && (css[from] == '"' || css[from] == '\'') ? css[from] : '\0';
+                    int to;
+                    if (quote != '\0') { from++; to = StringEnd(css, from - 1); i = to + 1; }
+                    else
+                    {
+                        to = css.IndexOf(')', from);
+                        if (to < 0) to = css.Length;
+                        i = to + 1;
+                        while (to > from && char.IsWhiteSpace(css[to - 1])) to--;
+                    }
+                    if (to > from) yield return CssSlot(element, text, attribute, from, to, quote);
+                    import = false;
+                    continue;
+                }
+                import = false;
+                i += c == '\\' ? 2 : 1;
             }
+        }
+
+        // The closing quote, or where an unclosed string stops: the end of its line.
+        private static int StringEnd(string css, int open)
+        {
+            for (var i = open + 1; i < css.Length; i++)
+            {
+                if (css[i] == '\\') i++;
+                else if (css[i] == css[open] || css[i] == '\n') return i;
+            }
+            return css.Length;
+        }
+
+        private static bool At(string css, int i, string word)
+        {
+            return string.Compare(css, i, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0;
+        }
+
+        private static bool IsName(char c) { return char.IsLetterOrDigit(c) || c == '-' || c == '_'; }
+
+        private static Slot CssSlot(XmlSourceElement element, XmlSourceAttribute text, string attribute, int from, int to, char quote)
+        {
+            // A quoted path with space around it is as unknown as such a link in an attribute.
+            var start = from;
+            var end = to;
+            while (start < end && char.IsWhiteSpace(text.Value[start])) start++;
+            while (end > start && char.IsWhiteSpace(text.Value[end - 1])) end--;
+            if (end == start) { start = from; end = to; }
+            return new Slot { Element = element, Text = text, Attribute = attribute, Start = start, End = end, Link = start == from && end == to, Css = true, CssQuote = quote };
         }
 
         private static bool IsTopicFile(string path)

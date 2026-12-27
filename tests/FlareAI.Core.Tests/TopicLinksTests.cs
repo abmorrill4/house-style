@@ -276,6 +276,38 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void CssIsReadAsCss_SoWhatLooksLikeACommentInAStringIsNot()
+        {
+            Write("Content/b.png", "png");
+            var sheet = "a::after { content: \"/*\"; }\r\nb { background: url(b.png) }\r\n/* url(b.png) */\r\nc { content: \"url(b.png)\" }\r\n"
+                        + "d { content: '*/' } e { background: URL( 'b.png' ) }\r\n";
+            Write("Content/s.css", sheet);
+            var sources = Sources();
+            var result = TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/b.png"), Full("Content/z.png")) });
+            Assert.Equal(2, result.Changed.Count);
+            Assert.Equal(sheet.Replace("url(b.png) }", "url(z.png) }").Replace("URL( 'b.png' )", "URL( 'z.png' )"),
+                         Encoding.UTF8.GetString(sources.Edited.Single().ToBytes().Skip(3).ToArray()));
+        }
+
+        [Fact]
+        public void LinksThatCantBeRewritten_AreReportedRatherThanPassedOver()
+        {
+            Topic("Content/t.htm", "<p>T.</p>");
+            Topic("Content/x.htm", "<p><a href=\"t.htm \">space</a> <span onclick=\"window.open('t.htm')\">click</span></p>\r\n"
+                                   + "<script>var page = \"t.htm\";</script><p style=\"background: url('t.htm ')\">s</p>");
+            Write("Content/notes.md", "[x](t.htm)");
+            Write("Content/page.xhtml", "<html><body><a href=\"t.htm\">x</a></body></html>");
+            Write("Project/Glossaries/g.flglo", "<CatapultGlossary><GlossaryEntry><Definition Link=\"/Content/t.htm\">d</Definition></GlossaryEntry></CatapultGlossary>");
+            Write("Project/Advanced/r.flrtb", "<reltable><relrow><relcell><topicref href=\"../../Content/t.htm\" /></relcell></relrow></reltable>");
+
+            var result = TopicLinks.Repoint(Sources(), new[] { new LinkMove(Full("Content/t.htm"), Full("Content/u.htm")) });
+
+            Assert.Empty(result.Changed);
+            Assert.Equal(new[] { "g.flglo", "notes.md", "page.xhtml", "r.flrtb", "x.htm", "x.htm", "x.htm", "x.htm" },
+                         result.NotHandled.Select(l => Path.GetFileName(l.File)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray());
+        }
+
+        [Fact]
         public void SplittingATopic_KeepsBookmarkLinksWorkingBothWays()
         {
             var old = Topic("Content/guide.htm",

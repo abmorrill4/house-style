@@ -63,33 +63,45 @@ namespace FlareAI.Core.Tests
 
         // ---- the independent scan -----------------------------------------------------------------
 
-        private static readonly Regex Text = new Regex(@"\.(htm|html|xml|css|js|json|txt|fl[a-z]+|mc[a-z]+)$", RegexOptions.IgnoreCase);
-        private static readonly Regex Values = new Regex("[\\w:.\\-]+\\s*=\\s*(?:\"(?<v>[^\"<]*)\"|'(?<v>[^'<]*)')");
+        private static readonly Regex Text = new Regex(@"\.(htm|html|xml|css|js|json|txt|md|xhtml|fl[a-z]+|mc[a-z]+)$", RegexOptions.IgnoreCase);
+        private static readonly Regex Values = new Regex("(?<n>[\\w:.\\-]+)\\s*=\\s*(?:\"(?<v>[^\"<]*)\"|'(?<v>[^'<]*)')");
         private static readonly Regex Urls = new Regex("url\\(\\s*(?:\"(?<v>[^\"]*)\"|'(?<v>[^']*)'|(?<v>[^)\"'&]+))\\s*\\)|@import\\s+[\"'](?<v>[^\"']*)", RegexOptions.IgnoreCase);
 
-        /// <summary>Every value of the file in order, one list for attributes and one for url().</summary>
+        /// <summary>
+        /// Every value of the file in order: attributes, each half of "a||b" and each file of a srcset on its own, then
+        /// url() and @import. It cannot see a link in element text, in a script, in Markdown or other plain text, one built
+        /// from a variable or relative to anything but its own file, the project or Content, or one in a comment.
+        /// </summary>
         private static List<string> Scan(string file)
         {
             var text = File.ReadAllText(file);
             var found = new List<string>();
             if (!file.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
-                found.AddRange(Values.Matches(text).Cast<Match>().Select(m => m.Groups["v"].Value));
+                foreach (Match m in Values.Matches(text))
+                {
+                    var value = m.Groups["v"].Value;
+                    if (m.Groups["n"].Value == "srcset")
+                        found.AddRange(value.Split(',').Select(c => c.Trim().Split(' ')[0]));
+                    else found.AddRange(value.Split('|'));
+                }
             found.AddRange(Urls.Matches(text).Cast<Match>().Select(m => m.Groups["v"].Value));
             return found;
         }
 
-        // The file a value leads to, when it is one that exists in the project.
+        // The file a value leads to, when it is one that exists in the project: from the file's folder or, failing that,
+        // from the project or its Content folder.
         private static string Leads(string root, string from, string value)
         {
-            var path = value.Split('#', '?', '|')[0].Replace("&amp;", "&");
+            var path = value.Split('#', '?')[0].Replace("&amp;", "&");
             if (path.Length == 0 || path.Contains(":") || path.StartsWith("//")) return null;
-            foreach (var candidate in new[] { path, Uri.UnescapeDataString(path) })
-            {
-                if (candidate.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || candidate.IndexOfAny(new[] { '*', '?' }) >= 0) continue;
-                var local = candidate.Replace('/', '\\');
-                var full = Path.GetFullPath(local.StartsWith("\\") ? Path.Combine(root, local.TrimStart('\\')) : Path.Combine(Path.GetDirectoryName(from), local));
-                if (full.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) && File.Exists(full)) return full;
-            }
+            foreach (var folder in new[] { Path.GetDirectoryName(from), root, Path.Combine(root, "Content") })
+                foreach (var candidate in new[] { path, Uri.UnescapeDataString(path) })
+                {
+                    if (candidate.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || candidate.IndexOfAny(new[] { '*', '?' }) >= 0) continue;
+                    var local = candidate.Replace('/', '\\');
+                    var full = Path.GetFullPath(local.StartsWith("\\") ? Path.Combine(root, local.TrimStart('\\')) : Path.Combine(folder, local));
+                    if (full.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) && File.Exists(full)) return full;
+                }
             return null;
         }
 
@@ -137,14 +149,14 @@ namespace FlareAI.Core.Tests
 
                     var sources = new ProjectSources(folder);
                     var result = TopicLinks.Repoint(sources, map.Select(m => new LinkMove(m.Key, m.Value)).ToList());
-                    // The corpus keeps its own answer files (.json) in each project. They name topics, so they are reported.
-                    notHandled += result.NotHandled.Count(l => !l.File.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
-                    mentions += result.NotHandled.Where(l => l.File.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).Select(l => l.File).Distinct().Count();
+                    // The corpus keeps its own answer and note files (.json, .md) in its projects. They name topics, so they are reported.
+                    notHandled += result.NotHandled.Count(l => !AnswerFile(l.File));
+                    mentions += result.NotHandled.Where(l => AnswerFile(l.File)).Select(l => l.File).Distinct().Count();
                     foreach (var s in sources.Edited) File.WriteAllBytes(s.Path, s.ToBytes());
                     foreach (var pair in map)
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(pair.Value));
-                        if (!Text.IsMatch(pair.Key) || pair.Key.EndsWith(".js", StringComparison.OrdinalIgnoreCase)) { File.Copy(pair.Key, pair.Value); continue; }
+                        if (!Text.IsMatch(pair.Key) || pair.Key.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || AnswerFile(pair.Key)) { File.Copy(pair.Key, pair.Value); continue; }
                         var bytes = File.ReadAllBytes(pair.Key);
                         var source = pair.Key.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ? XmlSource.ParseText(bytes, pair.Value) : XmlSource.Parse(bytes, pair.Value);
                         notHandled += TopicLinks.Rebase(folder, source, pair.Key).NotHandled.Count;
@@ -178,12 +190,17 @@ namespace FlareAI.Core.Tests
                 try { Directory.Delete(temp, true); }
                 catch (IOException) { }
             }
-            var line = references + " references, " + moved + " files moved, " + broken.Count + " broken, " + notHandled + " links reported as not handled, " + mentions + " .json files reported as naming a moved file";
+            var line = references + " references, " + moved + " files moved, " + broken.Count + " broken, " + notHandled + " links reported as not handled, " + mentions + " .json and .md files reported as naming a moved file";
             _out.WriteLine(line);
             Report("independent", line + "\r\n" + string.Join("\r\n", broken.Take(40).ToArray()));
             Assert.True(broken.Count == 0, line + "\r\n" + string.Join("\r\n", broken.Take(40).ToArray()));
             Assert.Equal(0, notHandled);
             Assert.True(references > 5000, line);
+        }
+
+        private static bool AnswerFile(string file)
+        {
+            return file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".md", StringComparison.OrdinalIgnoreCase);
         }
 
         private static void Report(string name, string text)
