@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml;
+
 namespace FlareAI.Core.Editing
 {
     /// <summary>
@@ -8,7 +12,7 @@ namespace FlareAI.Core.Editing
     {
         private readonly IDocumentAdapter _doc;
         private readonly string _operation;
-        private string _before;   // what the topic had before the first write from this window
+        private IList<KeyValuePair<int, XmlElement>> _before;   // the tags there before the first write from this window
 
         public DescriptionEditor(IDocumentAdapter doc, string operationName) { _doc = doc; _operation = operationName; }
 
@@ -37,7 +41,7 @@ namespace FlareAI.Core.Editing
         /// <summary>Writes the description and returns what to tell the writer.</summary>
         public string Write(string text)
         {
-            var had = TopicDescription.Current(_doc.Document);
+            var had = TopicDescription.Snapshot(_doc.Document);
             TopicDescription.Write(_doc, text, _operation);
             if (!CanPutBack) _before = had;
             CanPutBack = true;
@@ -48,7 +52,7 @@ namespace FlareAI.Core.Editing
         {
             TopicDescription.PutBack(_doc, _before, _operation);
             CanPutBack = false;
-            return _before == null ? "The description is removed. Save the topic to keep the change."
+            return _before.All(kv => kv.Value.GetAttribute("content").Trim().Length == 0) ? "The description is removed. Save the topic to keep the change."
                                    : "The old description is back. Save the topic to keep the change.";
         }
     }

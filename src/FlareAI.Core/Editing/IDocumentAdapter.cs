@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Xml;
 
@@ -33,6 +34,22 @@ namespace FlareAI.Core.Editing
             var view = doc.TextView;
             if (view != TextView.None) throw new ChangeNotMadeException(Refusal(view));
         }
+    }
+
+    /// <summary>The node changes a topic's head takes.</summary>
+    public interface IHeadNodes
+    {
+        void Remove(XmlElement node);
+        void Replace(XmlElement old, XmlElement node);
+        void Insert(XmlElement head, XmlElement node, int index);
+    }
+
+    /// <summary>Plain DOM changes, for an editor that needs nothing more than its document changed.</summary>
+    public sealed class DomHeadNodes : IHeadNodes
+    {
+        public void Remove(XmlElement node) { node.ParentNode.RemoveChild(node); }
+        public void Replace(XmlElement old, XmlElement node) { old.ParentNode.ReplaceChild(node, old); }
+        public void Insert(XmlElement head, XmlElement node, int index) { head.InsertBefore(node, index < head.ChildNodes.Count ? head.ChildNodes[index] : null); }
     }
 
     /// <summary>
@@ -97,10 +114,10 @@ namespace FlareAI.Core.Editing
         bool ReplaceSpan(XmlText run, int start, int length, string replacement);
 
         /// <summary>
-        /// Sets the topic's description in its head as one undoable operation, never tracked. Null takes the description out.
-        /// Core calls it through <see cref="TopicDescription"/>, which checks the text first.
+        /// Changes the description tags in the topic's head as one undoable operation, never tracked. Core calls it through
+        /// <see cref="TopicDescription"/>, which decides the node changes; the editor makes each one its own way.
         /// </summary>
-        void SetDescription(string operationName, string content);
+        void ChangeDescription(string operationName, Action<IHeadNodes> change);
 
         /// <summary>Current value of a project variable ("Set.Name"), or null if unknown.</summary>
         string VariableValue(string qualifiedName);

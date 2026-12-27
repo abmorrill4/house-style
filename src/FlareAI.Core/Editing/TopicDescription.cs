@@ -59,23 +59,36 @@ namespace FlareAI.Core.Editing
             return null;
         }
 
-        /// <summary>True when <see cref="Set"/> would change the head.</summary>
-        public static bool Changes(XmlDocument doc, string content) { return content != null || FindAll(doc).Count > 0; }
-
-        /// <summary>
-        /// Leaves the head with exactly one description holding <paramref name="content"/>, or none when it is null. The
-        /// editor supplies the three node operations, so each editor makes them its own way inside one undo step.
-        /// </summary>
-        public static void Set(XmlDocument doc, string content, Action<XmlElement> remove, Action<XmlElement, XmlElement> replace,
-                               Action<XmlElement, XmlElement, int> insert)
+        /// <summary>The description tags as they are now, each with its place in the head, for <see cref="PutBack"/>.</summary>
+        public static IList<KeyValuePair<int, XmlElement>> Snapshot(XmlDocument doc)
         {
             var head = Head(doc);
-            if (head == null) throw new InvalidOperationException("The topic has no head element.");
+            var state = new List<KeyValuePair<int, XmlElement>>();
+            foreach (var meta in FindAll(doc))
+            {
+                var at = 0;
+                for (var n = head.FirstChild; n != meta; n = n.NextSibling) at++;
+                state.Add(new KeyValuePair<int, XmlElement>(at, (XmlElement)meta.CloneNode(true)));
+            }
+            return state;
+        }
+
+        /// <summary>Leaves the head with exactly one description holding <paramref name="content"/>.</summary>
+        private static void Set(XmlDocument doc, string content, IHeadNodes nodes)
+        {
             var all = FindAll(doc);
-            for (var i = all.Count - 1; i >= (content == null ? 0 : 1); i--) remove(all[i]);
-            if (content == null) return;
-            if (all.Count > 0) replace(all[0], Build(doc, all[0], content));
-            else insert(head, Build(doc, null, content), head.ChildNodes.Count);
+            for (var i = all.Count - 1; i >= 1; i--) nodes.Remove(all[i]);
+            if (all.Count > 0) nodes.Replace(all[0], Build(doc, all[0], content));
+            else nodes.Insert(Head(doc), Build(doc, null, content), Head(doc).ChildNodes.Count);
+        }
+
+        /// <summary>Takes out the description tags there are and puts the ones in <paramref name="state"/> back where they were.</summary>
+        private static void Restore(XmlDocument doc, IList<KeyValuePair<int, XmlElement>> state, IHeadNodes nodes)
+        {
+            var all = FindAll(doc);
+            for (var i = all.Count - 1; i >= 0; i--) nodes.Remove(all[i]);
+            foreach (var kv in state)
+                nodes.Insert(Head(doc), (XmlElement)kv.Value.CloneNode(true), Math.Min(kv.Key, Head(doc).ChildNodes.Count));
         }
 
         /// <summary>The element to write: a copy of the one there with the new text, or a new one.</summary>
@@ -168,14 +181,16 @@ namespace FlareAI.Core.Editing
             if (!CanWrite(doc)) throw new ChangeNotMadeException("House Style can't add a description to this file.");
             var problem = Problem(text, doc.VariableValue);
             if (problem != null) throw new ChangeNotMadeException(problem);
-            doc.SetDescription(operationName, Clean(text));
+            var content = Clean(text);
+            doc.ChangeDescription(operationName, nodes => Set(doc.Document, content, nodes));
         }
 
-        /// <summary>Puts back what <see cref="Current"/> returned before the write. Null takes the description out again.</summary>
-        public static void PutBack(IDocumentAdapter doc, string previous, string operationName)
+        /// <summary>Returns the head's description tags to what <see cref="Snapshot"/> saw, empty or repeated ones included.</summary>
+        public static void PutBack(IDocumentAdapter doc, IList<KeyValuePair<int, XmlElement>> before, string operationName)
         {
             TextViews.RequireWritable(doc);
-            doc.SetDescription(operationName, previous);
+            if (before.Count == 0 && FindAll(doc.Document).Count == 0) return;
+            doc.ChangeDescription(operationName, nodes => Restore(doc.Document, before, nodes));
         }
     }
 }

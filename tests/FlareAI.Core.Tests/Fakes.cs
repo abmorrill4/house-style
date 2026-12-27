@@ -69,12 +69,7 @@ namespace FlareAI.Core.Tests
         public List<string> TextOperations = new List<string>();
         public string LastSelected;
 
-        public void SetDescription(string operationName, string content)
-        {
-            if (!TopicDescription.Changes(Document, content)) return;
-            TopicDescription.Set(Document, content, old => old.ParentNode.RemoveChild(old),
-                (old, meta) => old.ParentNode.ReplaceChild(meta, old), (head, meta, index) => head.AppendChild(meta));
-        }
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change) { change(new DomHeadNodes()); }
 
         public System.Collections.Generic.List<string> InsertedVariables = new System.Collections.Generic.List<string>();
         public bool InsertVariableResult = true;

@@ -269,18 +269,11 @@ namespace FlareAI.TestKit.Editor
         }
 
         /// <summary>The untracked head write: no change markup, one undo step.</summary>
-        public void SetDescription(string operationName, string content)
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
         {
-            if (!TopicDescription.Changes(Document, content)) return;
             var joined = _current != null;
             if (!joined) Begin(operationName);
-            try
-            {
-                Internal(() => TopicDescription.Set(Document, content,
-                    old => old.ParentNode.RemoveChild(old),
-                    (old, meta) => old.ParentNode.ReplaceChild(meta, old),
-                    (head, meta, index) => head.AppendChild(meta)));
-            }
+            try { Internal(() => change(new DomHeadNodes())); }
             finally { if (!joined) End(); }
         }
 

@@ -208,23 +208,26 @@ namespace FlareAI.Flare
         /// Untracked on purpose: Flare's Next Change, Accept All and Reject All don't see a tracked change in the head, and
         /// Properties hides it, so a later add would write a second tag (flare-api-notes.md, "Topic descriptions").
         /// </summary>
-        public void SetDescription(string operationName, string content)
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
         {
             TextViews.RequireWritable(this);
-            if (!TopicDescription.Changes(Document, content)) return;
+            if (TopicDescription.Head(Document) == null) throw new InvalidOperationException("The topic has no head element.");
             _doc.StartOperation(operationName);
-            try
-            {
-                TopicDescription.Set(Document, content,
-                    old => _doc.RemoveDocumentNode(old, false),
-                    (old, meta) => _doc.ReplaceDocumentNode(old, meta, false),
-                    (head, meta, index) => _doc.InsertDocumentNode(head, meta, index, false));
-            }
+            try { change(new HeadNodes(_doc)); }
             finally
             {
                 _doc.EndOperation();
                 try { _doc.UpdateView(); } catch (Exception) { }
             }
+        }
+
+        private sealed class HeadNodes : IHeadNodes
+        {
+            private readonly IDocument _editor;
+            public HeadNodes(IDocument editor) { _editor = editor; }
+            public void Remove(XmlElement node) { _editor.RemoveDocumentNode(node, false); }
+            public void Replace(XmlElement old, XmlElement node) { _editor.ReplaceDocumentNode(old, node, false); }
+            public void Insert(XmlElement head, XmlElement node, int index) { _editor.InsertDocumentNode(head, node, index, false); }
         }
 
         /// <summary>For the E2E hook only: the same tracked insert without the refusal, to show that a refused insert really does crash Flare.</summary>

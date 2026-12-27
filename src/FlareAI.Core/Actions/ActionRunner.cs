@@ -1116,11 +1116,22 @@ namespace FlareAI.Core.Actions
             return holder.ChildNodes.Cast<XmlNode>().ToList();
         }
 
-        /// <summary>True when <paramref name="path"/> is under the Flare project of <paramref name="hostPath"/> (its folder when there is none).</summary>
-        private static bool InProject(string path, string hostPath)
+        /// <summary>
+        /// The full path of a referenced file, or null when it isn't read: it must be a relative path that stays in the
+        /// project. Rooted, UNC, device, drive and URL forms are refused by their text alone, before anything expands the
+        /// path, because expanding one can reach the network. Folds into SafePath.Resolve (branch snippet-paths).
+        /// </summary>
+        private static string Resolve(string projectRoot, string baseFolder, string reference)
         {
-            var root = StyleEngine.FlareProjectRoot(hostPath) ?? System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(hostPath));
-            return path.StartsWith(root.TrimEnd(System.IO.Path.DirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            var relative = reference.Replace('/', '\\');
+            if (relative.Length == 0 || relative[0] == '\\' || relative.IndexOfAny(new[] { ':', '?', '*' }) >= 0 ||
+                relative.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return null;
+            try
+            {
+                var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(baseFolder, relative));
+                return full.StartsWith(projectRoot.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) ? full : null;
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is System.IO.PathTooLongException) { return null; }
         }
 
         private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
@@ -1140,9 +1151,11 @@ namespace FlareAI.Core.Actions
             if (depth > 4 || string.IsNullOrEmpty(hostPath)) return;
             foreach (var s in holder.SelectNodes(".//MadCap:snippetBlock | .//MadCap:snippetText", ns).Cast<XmlElement>().ToList())
             {
-                var path = SnippetPaths(new List<XmlNode> { s }, hostPath).FirstOrDefault();
                 // Only the project's own snippets are read, and checked before the file system is touched.
-                if (path == null || !InProject(path, hostPath) || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
+                var folder = System.IO.Path.GetDirectoryName(hostPath) ?? "";
+                var root = StyleEngine.FlareProjectRoot(hostPath) ?? folder;
+                var path = Resolve(root, folder, s.GetAttribute("src"));
+                if (path == null || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
                 try
                 {
                     var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));

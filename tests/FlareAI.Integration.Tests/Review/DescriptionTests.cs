@@ -190,21 +190,53 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
-        [Fact]
-        public void PutBack_RestoresTheOldOne_OrTakesTheNewOneOut()
+        [Theory]
+        [InlineData("")]
+        [InlineData("<meta name=\"description\" content=\"Old.\" />")]
+        [InlineData("<meta name=\"description\" content=\"\" />")]
+        [InlineData("<meta name=\"description\" content=\"\" /><meta name=\"keywords\" content=\"k\" /><meta name=\"Description\" content=\"Second.\" data-x=\"1\" />")]
+        public void PutBack_ReturnsTheHeadToExactlyWhatItWas(string metas)
         {
             using (var fx = Fixture(Body, Model()))
             {
-                TopicDescription.Write(fx.Doc, "New.", "House Style: description");
-                TopicDescription.PutBack(fx.Doc, null, "House Style: description");
-                Assert.Null(TopicDescription.Current(fx.Doc.Document));
+                var head = TopicDescription.Head(fx.Doc.Document);
+                if (metas.Length > 0)
+                {
+                    var holder = new XmlDocument();
+                    holder.LoadXml("<head>" + metas + "</head>");
+                    foreach (XmlNode m in holder.DocumentElement.ChildNodes) head.AppendChild(fx.Doc.Document.ImportNode(m, true));
+                }
+                var was = head.OuterXml;
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
 
-                TopicDescription.Write(fx.Doc, "Old.", "House Style: description");
-                var before = TopicDescription.Current(fx.Doc.Document);
-                TopicDescription.Write(fx.Doc, "New.", "House Style: description");
-                TopicDescription.PutBack(fx.Doc, before, "House Style: description");
-                Assert.Equal("Old.", TopicDescription.Current(fx.Doc.Document));
-                Assert.Equal(1, Count(fx, "//meta[@name='description']"));
+                editor.Write("New.");
+                editor.Write("Newer.");
+                Assert.Equal(1, Count(fx, "//meta[@name='description' or @name='Description']"));
+                editor.PutBack();
+
+                Assert.Equal(was, TopicDescription.Head(fx.Doc.Document).OuterXml);
+                Assert.False(editor.CanPutBack);
+            }
+        }
+
+        [Theory]
+        [InlineData("absolute")]
+        [InlineData("\\\\?\\C:\\x.flsnp")]
+        [InlineData("//host~1/share/x.flsnp")]
+        public void ASnippetNamedByAnythingButARelativePathIsNotRead(string src)
+        {
+            var llm = Model("Short.");
+            using (var fx = Fixture(Body, llm))
+            {
+                var note = Path.Combine(Path.GetDirectoryName(fx.Doc.SourcePath), "Note.flsnp");
+                File.WriteAllText(note, string.Format(ReviewFixture.Wrapper, "<p>Named in full.</p>"));
+                var include = fx.Doc.Document.CreateElement("MadCap", "snippetBlock", BlockSelector.MadCapNs);
+                include.SetAttribute("src", src == "absolute" ? note : src);
+                BlockSelector.FindBody(fx.Doc.Document).AppendChild(include);
+
+                Draft(fx);
+
+                Assert.DoesNotContain(llm.Requests, r => r.User.Contains("Named in full."));
             }
         }
 
