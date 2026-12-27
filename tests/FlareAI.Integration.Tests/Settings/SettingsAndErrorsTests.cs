@@ -12,6 +12,7 @@ using FlareAI.Core.Style;
 using FlareAI.Integration.Tests.Support;
 using FlareAI.TestKit.Llm;
 using FlareAI.TestKit.Workspace;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace FlareAI.Integration.Tests.Settings
@@ -107,7 +108,7 @@ namespace FlareAI.Integration.Tests.Settings
                 var gw = provider == LlmProvider.Bifrost;
                 var who = gw ? "The gateway" : "Anthropic";
                 yield return new object[] { provider, "401", ConnectionOutcome.KeyRejected, who + " rejected the key: check the " + (gw ? "gateway key" : "API key") + " in Settings was pasted in full." };
-                yield return new object[] { provider, "403", ConnectionOutcome.ModelNotAllowed, gw ? "The gateway doesn't allow this model for your key. Ask your admin to add the Claude models" : "Your Anthropic key isn't allowed to use this model." };
+                yield return new object[] { provider, "403", ConnectionOutcome.ModelNotAllowed, gw ? "The gateway doesn't allow this model for your key. Ask your admin to add it" : "Your Anthropic key isn't allowed to use this model." };
                 yield return new object[] { provider, "429", ConnectionOutcome.BudgetExhausted, gw ? "The gateway says this key's budget or rate limit is used up." : "Anthropic says the rate limit or credit is used up." };
                 yield return new object[] { provider, "500", ConnectionOutcome.Other, "HTTP 500: " };
                 yield return new object[] { provider, "529", ConnectionOutcome.Other, "HTTP 529: Overloaded" };
@@ -197,6 +198,65 @@ namespace FlareAI.Integration.Tests.Settings
                 Assert.DoesNotContain("SECRETSECRET", diag);
                 foreach (var f in Directory.GetFiles(ws.AppData, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith("settings.json")))
                     Assert.DoesNotContain(Key, File.ReadAllText(f));
+            }
+        }
+
+        [Fact]
+        public void AGatewayWritersModel_IsTheOneAsked()
+        {
+            using (var server = new MockLlmServer())
+            {
+                server.Default = MockReply.Ok("OK");
+                var settings = new PluginSettings { BaseUrl = server.BaseUrl };
+                AiChoices.Apply(settings, AiChoice.Gateway);
+                settings.BaseUrl = server.BaseUrl;
+                settings.Model = "openai/gpt-6-luna";
+                settings.SetApiKey(Key);
+
+                Assert.True(ConnectionTest.Run(settings, Key).Ok);
+                var route = settings.Routing(null).For("review");
+                LlmClientFactory.Create(settings).Complete(new LlmRequest { User = "x", Model = route.Model });
+
+                // Test connection tries each tier's model once, then the review call asks for the standard one.
+                Assert.Equal(new[] { "openai/gpt-6-luna", "anthropic/claude-haiku-5-5", "anthropic/claude-opus-5-5", "openai/gpt-6-luna" },
+                             server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+            }
+        }
+
+        [Theory]
+        [InlineData(1, "fast", "anthropic/claude-haiku-5-5")]
+        [InlineData(2, "deep", "anthropic/claude-opus-5-5")]
+        public void TestConnection_NamesTheTierAndModelTheKeyRefuses(int accepted, string tier, string model)
+        {
+            using (var server = new MockLlmServer())
+            {
+                for (var i = 0; i < accepted; i++) server.Enqueue(MockReply.Ok("OK"));
+                server.Default = MockReply.ModelDenied();
+                var result = ConnectionTest.Run(new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl }, Key);
+
+                Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
+                Assert.StartsWith("The " + tier + " model, " + model + ", didn't pass. The gateway doesn't allow this model", result.Message);
+            }
+        }
+
+        [Fact]
+        public void ATeamFilesOlderClaudeModel_IsAskedAsNamed_AndTheRefusalSaysWhoCanChangeIt()
+        {
+            using (var ws = FakeWorkspace.Empty())
+            using (var server = new MockLlmServer())
+            {
+                var guide = Path.Combine(ws.Root, "Guide");
+                Directory.CreateDirectory(Path.Combine(guide, "FlareAI"));
+                File.WriteAllText(Path.Combine(guide, "FlareAI", "models.json"), "{\"tiers\":{\"standard\":{\"model\":\"claude-sonnet-4-5\"}}}");
+                server.Default = MockReply.Error(403, "model_blocked", "Model 'claude-sonnet-4-5' is not allowed for this virtual key");
+                var settings = new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+
+                var result = ConnectionTest.Run(settings, Key, guide);
+
+                Assert.Equal("anthropic/claude-sonnet-4-5", (string)JObject.Parse(server.Received.Single().Body)["model"]);
+                Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
+                Assert.Equal("The standard model, anthropic/claude-sonnet-4-5, didn't pass. The gateway doesn't allow this model for your key. " +
+                             "Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings. If your team sets the models, ask your style guide owner.", result.Message);
             }
         }
 

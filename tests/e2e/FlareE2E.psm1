@@ -91,6 +91,8 @@ function Start-FlareE2E {
         if (-not $Settings.ContainsKey('Provider')) {
             $Settings.Provider = 1   # LlmProvider.Bifrost
             if (-not $Settings.ContainsKey('BaseUrl')) { $Settings.BaseUrl = $env:HOUSESTYLE_TEST_BIFROST_URL }
+            # The tests run on Luna. One that asserts something about a Claude model names it in -Settings.
+            foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $Settings.ContainsKey($k)) { $Settings[$k] = 'openai/gpt-6-luna' } }
         }
     }
     $script:Run = $null

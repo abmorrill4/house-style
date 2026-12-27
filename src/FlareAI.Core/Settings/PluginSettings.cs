@@ -256,7 +256,7 @@ namespace FlareAI.Core.Settings
                 return new FlareAI.Core.Llm.Routing(ModelFor(FlareAI.Core.Llm.Routing.Fast), ModelFor(FlareAI.Core.Llm.Routing.Standard),
                                                     ModelFor(FlareAI.Core.Llm.Routing.Deep)).WithTeamFile(guideRoot, false);
             return new FlareAI.Core.Llm.Routing(string.IsNullOrEmpty(FastModel) ? null : FastModel, string.IsNullOrEmpty(Model) ? null : Model,
-                                                string.IsNullOrEmpty(DeepModel) ? null : DeepModel).WithTeamFile(guideRoot);
+                                                string.IsNullOrEmpty(DeepModel) ? null : DeepModel).WithTeamFile(guideRoot, true, Provider == LlmProvider.Bifrost);
         }
         /// <summary>
         /// Shared team feedback folder (a synced OneDrive/SharePoint folder, network share, or repo writers can push to);

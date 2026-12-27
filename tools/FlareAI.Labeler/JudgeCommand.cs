@@ -58,9 +58,6 @@ namespace FlareAI.Labeler
                 opt.Secret = key;
                 foreach (var j in judges)
                 {
-                    // the client rewrites model names to the Claude 5.5 family: refuse rather than ask a different model than named
-                    string sent = BifrostClient.GatewayModel(j.Model);
-                    if (sent != j.Model) throw new ArgumentException("BifrostClient would send " + sent + " for " + j.Model + " (src/FlareAI.Core/Llm/BifrostClient.cs, GatewayModel).");
                     j.Client = new BifrostClient(url, key, j.Model, 600);
                 }
             }

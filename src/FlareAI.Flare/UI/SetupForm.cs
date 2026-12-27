@@ -94,7 +94,7 @@ namespace FlareAI.Flare.UI
             _test = ai.Add(new Button { Text = "Test connection", AutoSize = true, Left = ai.FieldLeft, Top = ai.Y });
             _test.Click += (s, e) => TestConnection();
             var testW = _test.PreferredSize.Width + ai.S(10);
-            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 3, ForeColor = SystemColors.GrayText });
+            _testResult = ai.Add(new LiveLabel { AutoSize = false, Left = ai.FieldLeft + testW, Top = ai.Y + ai.S(4), Width = ai.FieldWidth - testW, Height = (Font.Height + 1) * 6, ForeColor = SystemColors.GrayText });
             ai.Y += Math.Max(_test.PreferredSize.Height + ai.S(4), _testResult.Height + ai.S(4)) + ai.S(4);
             ai.Note("The key is stored encrypted for your Windows account and never shown again.");
             _modelBlock = ai.Begin();
@@ -308,11 +308,11 @@ namespace FlareAI.Flare.UI
             _answers.Ai = AiChoices.All[Array.FindIndex(_aiChoices, r => r.Checked)];
             _answers.BaseUrl = _baseUrl.Text.Trim();
             _answers.Key = _key.Text.Trim();
-            var own = _answers.Ai == AiChoice.OwnKey;
+            var models = AiChoices.UsesModelPickers(_answers.Ai);
             _answers.ProviderId = ModelCombo.ProviderId(_provider);
-            _answers.Model = own ? ModelCombo.Value(_model) : null;
-            _answers.FastModel = own ? ModelCombo.Value(_fastModel) : null;
-            _answers.DeepModel = own ? ModelCombo.Value(_deepModel) : null;
+            _answers.Model = models ? ModelCombo.Value(_model) : null;
+            _answers.FastModel = models ? ModelCombo.Value(_fastModel) : null;
+            _answers.DeepModel = models ? ModelCombo.Value(_deepModel) : null;
             _answers.UseTeamGuide = _guideChoices[1].Checked;
             _answers.TeamGuideFolder = _folder.Text.Trim();
             if (!_answers.HadFeedbackFolder) _answers.FeedbackFolder = _feedback.Text.Trim();   // a folder already set is kept
@@ -381,7 +381,8 @@ namespace FlareAI.Flare.UI
             _keyLabel.Text = AiChoices.KeyLabel(choice);
             _urlHint.Text = choice == AiChoice.Gateway ? "The address your admin gave you, e.g. https://gateway.example.com" : ModelCombo.UrlHint(def);
             _providerNote.Text = own && def != null ? ModelCombo.ProviderNote(def) : "";
-            _modelNote.Text = own && def != null ? (def.ModelHint ?? "Leave a model as it is to use House Style's choice for this provider.") : "";
+            var models = AiChoices.UsesModelPickers(choice) ? ModelCombo.Models(_shownProvider) : null;
+            _modelNote.Text = models != null ? (models.ModelHint ?? "Leave a model as it is to use House Style's choice for this provider.") : "";
             RefreshKeyStatus();
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: the key is stored encrypted and never shown back.");
             _testResult.Text = ""; _aiError.Text = "";
@@ -421,7 +422,7 @@ namespace FlareAI.Flare.UI
             _draft.SelectProvider(id);
             _shownProvider = id;
             _baseUrl.Text = _draft.BaseUrl ?? "";
-            var def = Providers.Find(id);
+            var def = ModelCombo.Models(id);
             if (def == null) return;
             ModelCombo.Fill(_model, def, Routing.Standard, _draft.Model, null);
             ModelCombo.Fill(_fastModel, def, Routing.Fast, _draft.FastModel, null);
@@ -442,6 +443,9 @@ namespace FlareAI.Flare.UI
                 if (!LlmErrors.TryNormalizeBaseUrl(_baseUrl.Text, out url, out err)) { ShowTestResult(false, err); return; }
                 _baseUrl.Text = url;   // show what will be used
                 probe.SetAddress(url);
+                probe.Model = _answers.Model.Length > 0 ? _answers.Model : null;
+                probe.FastModel = _answers.FastModel.Length > 0 ? _answers.FastModel : null;
+                probe.DeepModel = _answers.DeepModel.Length > 0 ? _answers.DeepModel : null;
             }
             else
             {
@@ -467,7 +471,7 @@ namespace FlareAI.Flare.UI
             _testResult.ForeColor = SystemColors.GrayText;
             _testResult.Text = "Testing…";
             var w = new BackgroundWorker();
-            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key);
+            w.DoWork += (s, e) => e.Result = ConnectionTest.Run(probe, key, FlareAI.Core.Actions.Team.Current == null ? null : FlareAI.Core.Actions.Team.Current.GuideRoot);
             w.RunWorkerCompleted += (s, e) =>
             {
                 if (_closed) return;

@@ -12,7 +12,7 @@ The definitions (addresses, key header, default models, prices, effort values, P
 | Provider | Client | Request | PDF | Price known |
 |---|---|---|---|---|
 | Anthropic | `AnthropicClient` | `POST /v1/messages` | yes | yes |
-| Company gateway | `BifrostClient` | `POST /v1/chat/completions` | yes | Claude models |
+| Company gateway | `BifrostClient` | `POST /v1/chat/completions` | by model | models in `providers.json` |
 | Amazon Bedrock | `AnthropicClient` | `POST /anthropic/v1/messages` | yes | no |
 | Google Gemini | `GeminiClient` | `POST /models/{model}:generateContent` | yes | yes |
 | OpenAI | `OpenAiClient` | `POST /chat/completions` | yes | yes |
@@ -30,6 +30,27 @@ asked-for JSON) before anything reaches the document.
 
 Effort: the value asked for is sent if the model lists it, else the nearest lower one it lists, else its lowest. A model
 with no list (Azure names that aren't OpenAI model names, custom servers, typed names) gets no effort field.
+
+## Company gateway (Bifrost, read)
+
+- The OpenAI-compatible route takes every provider, named `provider/model`. A bare name is resolved from Bifrost's model
+  catalog (v1.5 and later) or refused. The `/openai` and `/anthropic` integration routes also take the prefix, so no
+  second client is needed for non-Claude models.
+- A bare `claude-*` name (built-in defaults, team `models.json`) is sent with `anthropic/`.
+- Request fields follow the provider in the name (`Providers.ThroughGateway`). Claude models keep Anthropic cache
+  markers.
+- Real calls (2026-12-27, `openai/gpt-6-luna` through `BifrostClient` and its body): the reply names `gpt-6-luna`.
+  Bifrost turns the request into a Responses call (`extra_fields.converted_request_type`). The top-level
+  `reasoning_effort` arrives as `reasoning.effort` (a made-up value is refused naming that field), and
+  `max_completion_tokens` caps the output.
+- A Luna answer cut off at the ceiling comes back with an empty `choices` list and zero usage, not
+  `finish_reason: length`, so House Style says the answer couldn't be read and can't price that call.
+- A virtual key without the provider answers 403 `provider_blocked`.
+- Sources: <https://docs.getbifrost.ai/integrations/openai-sdk/overview>,
+  <https://docs.getbifrost.ai/integrations/anthropic-sdk/overview>,
+  <https://docs.getbifrost.ai/quickstart/gateway/provider-configuration>,
+  <https://docs.getbifrost.ai/providers/provider-routing>,
+  <https://docs.getbifrost.ai/providers/supported-providers/openai>, <https://docs.getbifrost.ai/providers/reasoning>
 
 ## Anthropic
 
