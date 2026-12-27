@@ -31,6 +31,14 @@ namespace FlareAI.Core
             return last != '.' && last != ' ';
         }
 
+        private static readonly Regex ReservedPattern = new Regex(@"^(con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>A name Windows treats as a device (CON, NUL, COM1), with or without an extension.</summary>
+        public static bool IsReservedName(string name)
+        {
+            return name != null && ReservedPattern.IsMatch(name.Split('.')[0].TrimEnd(' '));
+        }
+
         /// <summary>A UNC path (<c>\\host\share</c>): looking at it makes Windows sign in to that host.</summary>
         public static bool IsNetworkPath(string path)
         {
