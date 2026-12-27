@@ -56,7 +56,7 @@ namespace FlareAI.Core.Llm
             return true;
         }
 
-        private const string TeamModels = " If your team sets models, ask the style guide owner to change the team's models file.";
+        private const string TeamModels = " If your team sets the models, ask your style guide owner.";
 
         /// <summary>A gateway model whose provider can't read PDF files was asked to read one.</summary>
         public static LlmException NoPdfModel(string model)

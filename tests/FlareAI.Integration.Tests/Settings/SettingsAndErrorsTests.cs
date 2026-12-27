@@ -256,7 +256,7 @@ namespace FlareAI.Integration.Tests.Settings
                 Assert.Equal("anthropic/claude-sonnet-4-5", (string)JObject.Parse(server.Received.Single().Body)["model"]);
                 Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
                 Assert.Equal("The standard model, anthropic/claude-sonnet-4-5, didn't pass. The gateway doesn't allow this model for your key. " +
-                             "Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings. If your team sets models, ask the style guide owner to change the team's models file.", result.Message);
+                             "Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings. If your team sets the models, ask your style guide owner.", result.Message);
             }
         }
 
