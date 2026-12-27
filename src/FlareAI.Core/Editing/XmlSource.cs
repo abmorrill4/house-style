@@ -21,7 +21,7 @@ namespace FlareAI.Core.Editing
         private byte[] _original;
         private bool _plain;
 
-        private sealed class Edit { public int Start, Length, Order; public string Text; }
+        private sealed class Edit { public int Start, Length; public string Text; }
 
         private XmlSource() { }
 
@@ -121,15 +121,41 @@ namespace FlareAI.Core.Editing
         public void Replace(int start, int length, string text)
         {
             if (start < 0 || length < 0 || start + length > Text.Length) throw new ArgumentOutOfRangeException("start");
-            if (_edits.Any(e => start < e.Start + e.Length && e.Start < start + length))
+            // The edits are in order and don't overlap, so only the two beside the new one can.
+            var at = IndexAfter(start, length > 0);
+            var before = at > 0 ? _edits[at - 1] : null;
+            var after = at < _edits.Count ? _edits[at] : null;
+            if (before != null && start < before.Start + before.Length && before.Start < start + length
+                || after != null && start < after.Start + after.Length && after.Start < start + length)
                 throw new InvalidOperationException("Two changes to the same text.");
-            _edits.Add(new Edit { Start = start, Length = length, Text = text, Order = _edits.Count });
+            _edits.Insert(at, new Edit { Start = start, Length = length, Text = text });
+        }
+
+        // Edits are kept by position, at one position insertions first in the order they were asked for.
+        private int IndexAfter(int start, bool replaces)
+        {
+            int low = 0, high = _edits.Count;
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                var e = _edits[middle];
+                if (e.Start < start || e.Start == start && (replaces || e.Length == 0)) low = middle + 1;
+                else high = middle;
+            }
+            return low;
         }
 
         /// <summary>Takes text out, along with any replacement already asked for inside it.</summary>
         public void Remove(int start, int length)
         {
-            _edits.RemoveAll(e => e.Start >= start && e.Start + e.Length <= start + length && (e.Length > 0 || e.Start > start && e.Start < start + length));
+            var end = start + length;
+            var i = IndexAfter(start - 1, true);
+            while (i < _edits.Count && _edits[i].Start <= end)
+            {
+                var e = _edits[i];
+                if (e.Start >= start && e.Start + e.Length <= end && (e.Length > 0 || e.Start > start && e.Start < end)) _edits.RemoveAt(i);
+                else i++;
+            }
             Replace(start, length, "");
         }
 
@@ -148,8 +174,7 @@ namespace FlareAI.Core.Editing
             if (_edits.Count == 0) return _original;
             var sb = new StringBuilder();
             var at = 0;
-            // At one position, insertions come first, in the order they were asked for.
-            foreach (var e in _edits.OrderBy(e => e.Start).ThenBy(e => e.Length > 0 ? 1 : 0).ThenBy(e => e.Order))
+            foreach (var e in _edits)
             {
                 sb.Append(Text, at, e.Start - at).Append(e.Text);
                 at = e.Start + e.Length;

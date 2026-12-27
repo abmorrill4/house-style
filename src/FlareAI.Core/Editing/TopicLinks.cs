@@ -111,6 +111,7 @@ namespace FlareAI.Core.Editing
 
         // Quoted strings in a script or an event attribute. A path in one is only reported.
         private static readonly Regex Quoted = new Regex("\"(?<v>[^\"\\r\\n]+)\"|'(?<v>[^'\\r\\n]+)'|`(?<v>[^`\\r\\n]+)`", RegexOptions.CultureInvariant);
+        private static readonly Regex CssEscape = new Regex(@"\\(?:(?<h>[0-9A-Fa-f]{1,6})[ \t\r\n]?|(?<c>.))", RegexOptions.CultureInvariant);
         private static readonly Regex Candidate = new Regex(@"(?:^|,)\s*(?<u>[^\s,][^\s]*?)(?=\s|,|$)", RegexOptions.CultureInvariant);
         private static readonly Regex Variable = new Regex(@"\[%=[^\]]*%\]", RegexOptions.CultureInvariant);
 
@@ -161,7 +162,8 @@ namespace FlareAI.Core.Editing
                 {
                     var move = moves.FirstOrDefault(m => Same(m.From, part.Target) && m.Bookmark != null && m.Bookmark == part.Bookmark)
                                ?? moves.FirstOrDefault(m => Same(m.From, part.Target) && m.Bookmark == null);
-                    if (move == null) continue;
+                    // "#name" travels with its file.
+                    if (move == null || part.Path.Length == 0 && move.Bookmark == null) continue;
                     var link = Describe(source, part);
                     if (!part.Handled) result.NotHandled.Add(link);
                     else if (Rewrite(sources.Folder, source, part, move)) result.Changed.Add(link);
@@ -196,9 +198,14 @@ namespace FlareAI.Core.Editing
                     string path = null, tail = null;
                     if (part.Path.Length == 0)
                     {
-                        if (came || !part.Handled || Same(old, source.Path)) continue;
+                        if (came || Same(old, source.Path)) continue;
                         if (stayed == null) stayed = BookmarksOf(folder, old);
                         if (!stayed.Contains(part.Bookmark)) continue;   // a broken link stays as it is
+                        if (!part.Handled)
+                        {
+                            result.NotHandled.Add(Describe(source, part));
+                            continue;
+                        }
                         path = Encode(Relative(here, old), "", slot.Attribute);
                     }
                     else if (part.Handled && itself && came)
@@ -352,6 +359,7 @@ namespace FlareAI.Core.Editing
         {
             var css = text.Value;
             var import = false;
+            var images = 0;   // how deep in image-set(), whose strings are addresses
             for (var i = 0; i < css.Length;)
             {
                 var c = css[i];
@@ -365,12 +373,13 @@ namespace FlareAI.Core.Editing
                 if (c == '"' || c == '\'')
                 {
                     var end = StringEnd(css, i);
-                    if (import && end > i + 1) yield return CssSlot(element, text, attribute, i + 1, end, c);
+                    if ((import || images == 1) && end > i + 1) yield return CssSlot(element, text, attribute, i + 1, end, c);
                     import = false;
                     i = end + 1;
                     continue;
                 }
                 if (At(css, i, "@import")) { import = true; i += 7; continue; }
+                if (At(css, i, "image-set(")) { images = 1; i += 10; continue; }
                 if (At(css, i, "url(") && (i == 0 || !IsName(css[i - 1])))
                 {
                     var from = i + 4;
@@ -389,6 +398,8 @@ namespace FlareAI.Core.Editing
                     import = false;
                     continue;
                 }
+                if (images > 0 && c == '(') images++;
+                else if (images > 0 && c == ')') images--;
                 import = false;
                 i += c == '\\' ? 2 : 1;
             }
@@ -470,10 +481,23 @@ namespace FlareAI.Core.Editing
 
             if (path.Length == 0)
             {
-                if (part.Bookmark == null || !slot.Link || !BookmarkOnly.Contains(slot.Attribute)) yield break;
+                if (part.Bookmark == null || !BookmarkOnly.Contains(slot.Attribute)) yield break;
                 part.Target = from;
                 if (wanted(from)) yield return part;
                 yield break;
+            }
+            // What a CSS escape stands for isn't rewritten, only reported.
+            if (slot.Css && value.IndexOf('\\', start, length) >= 0 && Target(folder, from, path, wanted) == null)
+            {
+                var plain = Unescape(value.Substring(start, length)).Split('#', '?')[0];
+                var meant = plain.Length == 0 ? null : Target(folder, from, plain, wanted);
+                if (meant != null)
+                {
+                    part.Target = meant;
+                    part.Handled = false;
+                    yield return part;
+                    yield break;
+                }
             }
             if (names != null && !Names(path, names) && !(path.IndexOf('%') >= 0 && Names(Decode(path), names))) yield break;
             var found = Target(folder, from, path, wanted);
@@ -503,6 +527,16 @@ namespace FlareAI.Core.Editing
             // A file really named with "%20" is what the link means.
             if (decoded == null || literal != null && folder.FileExists(literal) || !wanted(decoded)) return null;
             return decoded;
+        }
+
+        private static string Unescape(string css)
+        {
+            return CssEscape.Replace(css, m =>
+            {
+                if (!m.Groups["h"].Success) return m.Groups["c"].Value;
+                var code = Convert.ToInt32(m.Groups["h"].Value, 16);
+                return code > 0x10FFFF || code >= 0xD800 && code <= 0xDFFF ? "" : char.ConvertFromUtf32(code);
+            });
         }
 
         // Files that aren't read as XML or a style sheet can only be searched for the name.

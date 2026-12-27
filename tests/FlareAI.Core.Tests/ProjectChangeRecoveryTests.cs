@@ -178,6 +178,152 @@ namespace FlareAI.Core.Tests
             finally { ChangeStore.Retries = retries; }
         }
 
+        // How File.Replace can fail: the old file gone with the new one left beside it, both gone, or both still there.
+        private static void Failing(bool targetGone, bool tempGone, Action<string> then = null)
+        {
+            ChangeStore.AtStep = null;
+            ProjectChange.Swap = (temp, path) =>
+            {
+                if (targetGone) File.Delete(path);
+                if (tempGone) File.Delete(temp);
+                if (then != null) then(path);
+                throw new IOException("The replacement file could not be renamed.");
+            };
+        }
+
+        private static string[] SavedCopies() { return Directory.GetFiles(Paths.Changes, "*.before", SearchOption.AllDirectories); }
+
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        [InlineData(false, false)]
+        public void AFailedSwap_LosesNothing(bool targetGone, bool tempGone)
+        {
+            var swap = ProjectChange.Swap;
+            try
+            {
+                var change = Arrange();
+                Failing(targetGone, tempGone);
+                Assert.Equal(ProjectChange.Failed, Assert.Throws<ProjectChangeException>(() => change.Apply()).Message);
+                Assert.True(Is(_old), "apply");
+                ProjectChange.Swap = swap;
+                change.Apply();
+                Failing(targetGone, tempGone);
+                Assert.Equal(ProjectChange.Failed, Assert.Throws<ProjectChangeException>(() => change.Undo()).Message);
+                Assert.True(Is(_new), "undo");
+                ProjectChange.Swap = swap;
+                change.Undo();
+                Assert.True(Is(_old));
+            }
+            finally { ProjectChange.Swap = swap; }
+        }
+
+        [Fact]
+        public void AFileThatCantBeRestoredYet_KeepsTheRecordAndItsCopies()
+        {
+            var swap = ProjectChange.Swap;
+            try
+            {
+                var change = Arrange();
+                // Something else takes the name, so the copy can't be put back.
+                Failing(true, true, path => Directory.CreateDirectory(path));
+                var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
+                Assert.Equal(ProjectChange.HalfDone, ex.Message);
+                Assert.Equal(Full("Content/one.htm"), Assert.Single(ex.Files));
+                Assert.NotEmpty(SavedCopies());
+                ProjectChange.Swap = swap;
+                Directory.Delete(Full("Content/one.htm"));
+                var last = ProjectChange.Last(Project);
+                Assert.True(last.Interrupted);
+                last.Undo();
+                Assert.True(Is(_old));
+            }
+            finally { ProjectChange.Swap = swap; }
+        }
+
+        [Fact]
+        public void ALockedFileAfterAFailure_IsReportedAsLocked()
+        {
+            var change = Arrange();
+            FileStream held = null;
+            ChangeStore.AtStep = name =>
+            {
+                if (name != "file written" || held != null) return;
+                held = new FileStream(Full("Content/one.htm"), FileMode.Open, FileAccess.Read, FileShare.None);
+                throw new IOException("stop");
+            };
+            try { Assert.Equal(ProjectChange.Locked, Assert.Throws<ProjectChangeException>(() => change.Apply()).Message); }
+            finally { ChangeStore.AtStep = null; if (held != null) held.Dispose(); }
+            change.Undo();
+            Assert.True(Is(_old));
+        }
+
+        [Fact]
+        public void AnEditMadeWhileAChangeFails_IsNotWrittenOver()
+        {
+            var swap = ProjectChange.Swap;
+            try
+            {
+                var change = Arrange();
+                Failing(false, false, path => Write("Content/two.htm", "<p>someone's</p>"));
+                Assert.Equal(ProjectChange.HalfDone, Assert.Throws<ProjectChangeException>(() => change.Apply()).Message);
+                Assert.Equal("<p>someone's</p>", File.ReadAllText(Full("Content/two.htm")));
+                Assert.NotEmpty(SavedCopies());
+            }
+            finally { ProjectChange.Swap = swap; }
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [InlineData(true, true)]
+        public void UndoRefusesASavedCopyThatIsMissingOrWrong(bool missing, bool restarted)
+        {
+            var change = Arrange();
+            change.Apply();
+            var copy = SavedCopies().Single(f => File.ReadAllText(f).Contains("<p>2</p>"));
+            if (missing) File.Delete(copy);
+            else File.WriteAllText(copy, "<p>rot</p>");
+            var last = restarted ? ProjectChange.Last(Project) : change;
+
+            var ex = Assert.Throws<ProjectChangeException>(() => last.Undo());
+
+            Assert.Equal(ProjectChange.Damaged, ex.Message);
+            Assert.Equal(Full("Content/two.htm"), Assert.Single(ex.Files));
+            Assert.True(Is(_new));
+            Assert.NotNull(ProjectChange.Last(Project));
+        }
+
+        [Fact]
+        public void KeepingAnInterruptedChange_DoesNotOfferTheOneBeforeIt()
+        {
+            ProjectChange earlier = null, change = Arrange();
+            earlier = ProjectChange.Last(Project);
+            change.Apply();
+            var record = Directory.GetFiles(Paths.Changes, "applied.json", SearchOption.AllDirectories).Single();
+            File.Move(record, Path.Combine(Path.GetDirectoryName(record), "applying.json"));
+            File.Delete(Full("Content/new/deep/three.htm"));
+
+            ProjectChange.Last(Project).KeepFiles();
+
+            Assert.Null(ProjectChange.Last(Project));
+            Assert.Equal(ProjectChange.Superseded, Assert.Throws<ProjectChangeException>(() => earlier.Undo()).Message);
+            Assert.Equal("<p>e1</p>", File.ReadAllText(Full("Content/earlier.htm")));
+        }
+
+        [Fact]
+        public void AFolderThatIsNotARecord_IsIgnored()
+        {
+            var change = Arrange();
+            var other = Path.Combine(ChangeStore.For(Project), "9-old");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "applying.json"), "{\"title\":\"x\",\"files\":[],\"folders\":[]}");
+            Assert.Equal("Earlier", ProjectChange.Last(Project).Title);
+            change.Apply();
+            Assert.Equal("Split", ProjectChange.Last(Project).Title);
+        }
+
         [Fact]
         public void ASecondWindow_IsRefused_AndTouchesNothing()
         {

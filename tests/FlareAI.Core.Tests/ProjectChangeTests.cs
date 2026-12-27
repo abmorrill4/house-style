@@ -249,7 +249,7 @@ namespace FlareAI.Core.Tests
             {
                 var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
                 Assert.StartsWith(ProjectChange.Locked, ex.Message);
-                Assert.Contains("Content\\one.htm", ex.Message);
+                Assert.Equal(Full("Content/one.htm"), Assert.Single(ex.Files));
                 Assert.Contains("Content\\one.htm", Assert.Throws<ChangeNotMadeException>(() => Sources().Get(Full("Content/one.htm"))).Message);
             }
             Assert.Equal(before, Snapshot());
