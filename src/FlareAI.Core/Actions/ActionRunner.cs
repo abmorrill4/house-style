@@ -173,9 +173,10 @@ namespace FlareAI.Core.Actions
         /// One model call for a task (<see cref="Request"/>). The token ceiling is a safety net only; a cut-off answer is
         /// retried once with more room.
         /// </summary>
-        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
+        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
         {
             var req = Request(task, user, schema, images, scope, guide, history, documents);
+            req.Cancel = cancel;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;

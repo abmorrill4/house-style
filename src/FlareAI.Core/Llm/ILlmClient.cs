@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Llm
@@ -42,6 +43,8 @@ namespace FlareAI.Core.Llm
         public List<LlmImage> Images { get; set; }
         /// <summary>PDF files sent before the text; the model reads their text and pages itself.</summary>
         public List<LlmImage> Documents { get; set; }
+        /// <summary>Canceled when the writer no longer wants the answer: the connection is closed.</summary>
+        public CancellationToken Cancel { get; set; }
     }
 
     /// <summary>One earlier message of a conversation: "user" or "assistant", and its text (an assistant turn is the reply JSON as sent back).</summary>

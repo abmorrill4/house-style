@@ -15,7 +15,7 @@ Headings in the template, to use as the structure where the source supports them
 The author's request, which comes before the guidance above about the kind of topic:
 {{REQUEST}}
 
-Answer with "title", "blocks" and "note". The title is the only level 1 heading, so start the blocks with what follows it, and don't skip a heading level. Text is plain words. You may mark **bold** for names of buttons, menus and fields, `code` for code and values the reader types, and *italic*. Write no other markup, no links and no web addresses that aren't in the source. In each block's "sources", give the numbers of the source paragraphs its facts come from (none for a heading).
+{{CURRENT}}Answer with "title", "blocks" and "note". The title is the only level 1 heading, so start the blocks with what follows it, and don't skip a heading level. Text is plain words. You may mark **bold** for names of buttons, menus and fields, `code` for code and values the reader types, and *italic*. Write no other markup, no links and no web addresses that aren't in the source. In each block's "sources", give the numbers of the source paragraphs its facts come from (none for a heading).
 
 <source>
 {{SOURCE}}

@@ -55,6 +55,22 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.Message, error);
         }
 
+        // Installing the pane handles waiting messages, so every way of putting a panel up must say it is doing so.
+        [DesktopFact]
+        public void Showing_CoversReopenAndShowExisting()
+        {
+            Run((topicPanel, projectPanel) =>
+            {
+                var seen = new List<bool>();
+                PanelHost.Show(topicPanel, null);
+                PanelHost.BeginClose();
+                topicPanel.ParentChanged += (s, e) => { if (topicPanel.Parent != null) seen.Add(PanelHost.Showing); };
+                Assert.True(PanelHost.Reopen(null));
+                Assert.Equal(new[] { true }, seen);
+                Assert.False(PanelHost.Showing);
+            }, false);
+        }
+
         [DesktopFact]
         public void IsShown_IsTrueForBothTabsWhileOpen_AndFalseAfterClose()
         {

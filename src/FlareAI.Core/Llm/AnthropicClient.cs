@@ -167,6 +167,9 @@ namespace FlareAI.Core.Llm
             http.ContentLength = payload.Length;
 
             LlmResponse resp;
+            var cancel = request.Cancel;
+            cancel.ThrowIfCancellationRequested();
+            using (cancel.Register(http.Abort))
             try
             {
                 using (var s = http.GetRequestStream()) s.Write(payload, 0, payload.Length);
@@ -176,6 +179,7 @@ namespace FlareAI.Core.Llm
                     resp = Parse(ReadAll(r));
                 }
             }
+            catch (Exception) when (cancel.IsCancellationRequested) { throw new OperationCanceledException(cancel); }
             catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, false, _who); }
             catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, false, _baseUrl, _who); }
             catch (WebException wex)

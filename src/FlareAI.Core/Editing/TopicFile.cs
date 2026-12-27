@@ -78,14 +78,24 @@ namespace FlareAI.Core.Editing
             }
             var rooted = (folder ?? "").Trim();
             if (rooted.Length > 0 && (rooted[0] == '\\' || rooted[0] == '/' || rooted.IndexOf(':') >= 0)) throw new InvalidOperationException(BadFolder);
+            if (!IsInside(full, content)) throw new InvalidOperationException(BadFolder);
             full = Path.Combine(full, name);
             if (File.Exists(full) || Directory.Exists(full)) throw new InvalidOperationException(NameTaken);
             return full;
         }
 
+        // A junction under Content can lead anywhere, so the folder is compared where it really is.
+        private static bool IsInside(string folder, string content)
+        {
+            while (folder != null && !Directory.Exists(folder)) folder = Path.GetDirectoryName(folder);
+            var real = folder == null ? null : Update.Junction.FinalPath(folder);
+            var root = Update.Junction.FinalPath(content);
+            return real != null && root != null && (real.TrimEnd('\\') + "\\").StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
         private static bool Reserved(string segment)
         {
-            return Regex.IsMatch(segment.Split('.')[0].Trim(), @"^(con|prn|aux|nul|com\d|lpt\d)$", RegexOptions.IgnoreCase);
+            return Regex.IsMatch(segment.Split('.')[0].Trim(), @"^(con|prn|aux|nul|com\d|lpt\d|conin\$|conout\$)$", RegexOptions.IgnoreCase);
         }
 
         // ---- template ----------------------------------------------------------------------------
@@ -126,7 +136,7 @@ namespace FlareAI.Core.Editing
             var doc = (XmlDocument)template.Document.CloneNode(true);
             var body = (XmlElement)BlockSelector.FindBody(doc);
             var head = doc.DocumentElement.ChildNodes.OfType<XmlElement>().FirstOrDefault(e => e.LocalName == "head");
-            if (head == null) head = (XmlElement)doc.DocumentElement.InsertBefore(doc.CreateElement("head"), doc.DocumentElement.FirstChild);
+            if (head == null) head = (XmlElement)doc.DocumentElement.InsertBefore(doc.CreateElement("head", doc.DocumentElement.NamespaceURI), doc.DocumentElement.FirstChild);
 
             var before = new List<XmlNode>();
             var after = new List<XmlNode>();
@@ -138,7 +148,7 @@ namespace FlareAI.Core.Editing
             }
             while (body.FirstChild != null) body.RemoveChild(body.FirstChild);
             foreach (var n in before) body.AppendChild(n);
-            foreach (var b in blocks) body.AppendChild(doc.ImportNode(b, true));
+            foreach (var b in blocks) body.AppendChild(Import(doc, b, body.NamespaceURI));
             foreach (var n in after) body.AppendChild(n);
 
             var titleNode = head.ChildNodes.OfType<XmlElement>().FirstOrDefault(e => e.LocalName == "title");
@@ -163,6 +173,21 @@ namespace FlareAI.Core.Editing
                 }
             }
             return doc;
+        }
+
+        /// <summary>
+        /// A block as a node of <paramref name="doc"/>. Its elements take the body's namespace, so a template that declares
+        /// XHTML as its default namespace doesn't get <c>xmlns=""</c> on the new text.
+        /// </summary>
+        private static XmlNode Import(XmlDocument doc, XmlNode node, string ns)
+        {
+            var e = node as XmlElement;
+            if (e == null || ns.Length == 0) return doc.ImportNode(node, true);
+            var copy = e.NamespaceURI.Length == 0 ? doc.CreateElement(e.LocalName, ns) : (XmlElement)doc.ImportNode(e, false);
+            if (e.NamespaceURI.Length == 0)
+                foreach (XmlAttribute a in e.Attributes) copy.SetAttribute(a.Name, a.Value);
+            foreach (XmlNode child in e.ChildNodes) copy.AppendChild(Import(doc, child, ns));
+            return copy;
         }
 
         private static bool IsKept(XmlElement e)
@@ -246,21 +271,29 @@ namespace FlareAI.Core.Editing
         public static string Write(XmlDocument doc)
         {
             var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n");
-            Write(sb, doc.DocumentElement, 0);
+            var defaultNs = doc.DocumentElement.GetAttribute("xmlns");
+            foreach (XmlNode node in doc.ChildNodes)
+            {
+                var root = node as XmlElement;
+                if (root != null) Write(sb, root, 0, defaultNs);
+                else if (node.NodeType != XmlNodeType.XmlDeclaration && node.NodeType != XmlNodeType.Whitespace) sb.Append(node.OuterXml).Append("\r\n");
+            }
             var xml = sb.ToString();
             SafeXml.LoadXml(xml);
             return xml;
         }
 
-        private static void Write(StringBuilder sb, XmlElement e, int depth)
+        private static void Write(StringBuilder sb, XmlElement e, int depth, string defaultNs)
         {
             var indent = new string(' ', depth * 4);
-            var children = e.ChildNodes.OfType<XmlElement>().ToList();
-            var mixed = e.ChildNodes.Cast<XmlNode>().Any(n => n.NodeType == XmlNodeType.Text && n.Value.Trim().Length > 0);
+            var children = e.ChildNodes.Cast<XmlNode>().Where(n => n.NodeType != XmlNodeType.Whitespace && n.NodeType != XmlNodeType.SignificantWhitespace).ToList();
+            var mixed = e.ChildNodes.Cast<XmlNode>().Any(n => (n.NodeType == XmlNodeType.Text || n.NodeType == XmlNodeType.CDATA) && n.Value.Trim().Length > 0);
             if (!Containers.Contains(e.LocalName) || mixed || children.Count == 0)
             {
                 var one = e.OuterXml;
+                // The root already declares these.
                 if (depth > 0) one = one.Replace(" xmlns:MadCap=\"" + BlockSelector.MadCapNs + "\"", "");
+                if (depth > 0 && defaultNs.Length > 0) one = one.Replace(" xmlns=\"" + defaultNs + "\"", "");
                 sb.Append(indent).Append(one).Append("\r\n");
                 return;
             }
@@ -268,7 +301,11 @@ namespace FlareAI.Core.Editing
             foreach (XmlAttribute a in e.Attributes)
                 sb.Append(' ').Append(a.Name).Append("=\"").Append(Escape(a.Value)).Append('"');
             sb.Append(">\r\n");
-            foreach (var c in children) Write(sb, c, depth + 1);
+            foreach (var c in children)
+            {
+                if (c is XmlElement) Write(sb, (XmlElement)c, depth + 1, defaultNs);
+                else sb.Append(indent).Append("    ").Append(c.OuterXml).Append("\r\n");
+            }
             sb.Append(indent).Append("</").Append(e.Name).Append(">\r\n");
         }
 

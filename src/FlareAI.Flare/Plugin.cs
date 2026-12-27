@@ -799,14 +799,16 @@ namespace FlareAI.Flare
             var name = Path.GetFileName(file.Path);
             try
             {
-                if (file.Changed() || OpenTopics().IsUnsaved(file.Path))
+                var removed = file.Undo(OpenTopics().IsUnsaved(file.Path), () =>
+                {
+                    var doc = FindDocument(file.Path);
+                    if (doc != null) new FlareDocumentAdapter(doc).Close();
+                });
+                if (!removed)
                 {
                     Notify.Info(Owner, name + " has changed since it was created, so it wasn't removed. Delete it in Content Explorer.", title);
                     return;
                 }
-                var doc = FindDocument(file.Path);
-                if (doc != null) new FlareDocumentAdapter(doc).Close();
-                file.Undo();
                 // Closing a topic from a plugin leaves the keyboard focus nowhere.
                 if (previous != null && File.Exists(previous)) OpenAdapter(previous);
                 else if (OwnerForm != null) OwnerForm.Activate();

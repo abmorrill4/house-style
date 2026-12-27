@@ -15,7 +15,7 @@ using Xunit;
 namespace FlareAI.Integration.Tests.NewTopic
 {
     /// <summary>New Topic end to end: a scripted draft, the checks, the written file and Undo.</summary>
-    public class NewTopicTests
+    public partial class NewTopicTests
     {
         private static JObject Block(string type, string text, params int[] sources)
         {

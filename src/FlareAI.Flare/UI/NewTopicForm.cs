@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using CancellationTokenSource = System.Threading.CancellationTokenSource;
 using System.Windows.Forms;
 using System.Xml;
 using FlareAI.Core;
@@ -46,7 +47,11 @@ namespace FlareAI.Flare.UI
         private readonly List<string> _changes = new List<string>();
 
         private TopicDraft _draft;
-        private bool _busy, _reading, _fileNameTyped, _settingFileName;
+        private bool _busy, _reading, _fileNameTyped, _settingFileName, _titleTyped, _settingTitle;
+        private CancellationTokenSource _cancelDraft;
+
+        /// <summary>Asks whether to lose the draft. Tests answer it.</summary>
+        internal Func<bool> ConfirmClose;
 
         /// <summary>After OK: the file that was created, so the caller can open it and offer Undo.</summary>
         public NewFile CreatedFile { get; private set; }
@@ -54,6 +59,7 @@ namespace FlareAI.Flare.UI
         public NewTopicForm(ActionRunner runner, string content, string folder, string provider, Func<string, string> variableValue)
         {
             _runner = runner; _content = content; _provider = provider; _variableValue = variableValue;
+            ConfirmClose = () => Notify.Confirm(this, "Close without creating the topic? The draft will be lost.", "New Topic");
 
             Text = Notify.Caption("New Topic");
             StartPosition = FormStartPosition.CenterParent;
@@ -149,7 +155,7 @@ namespace FlareAI.Flare.UI
             _draftButton = Push("Draft"); _draftButton.Enabled = false;
             _back = Push("Back"); _back.Visible = false;
             _create = Push("Create Topic"); _create.Visible = false;
-            _cancel = Push("Cancel"); _cancel.DialogResult = DialogResult.Cancel;
+            _cancel = Push("Cancel");
             var bar = Grid(6, 1);
             bar.Dock = DockStyle.Bottom; bar.AutoSize = true; bar.Padding = new Padding(9, 6, 9, 9);
             bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -161,6 +167,9 @@ namespace FlareAI.Flare.UI
             Controls.Add(_review);
             Controls.Add(bar);
             CancelButton = _cancel;
+            // CancelButton gives the button a DialogResult, which closes without saying who asked. Close() does say.
+            _cancel.DialogResult = DialogResult.None;
+            _cancel.Click += (s, e) => Close();
             AcceptButton = _draftButton;
 
             A11y.Name(_source, "Paste your notes or a transcript", "Control+Enter drafts the topic.");
@@ -196,11 +205,12 @@ namespace FlareAI.Flare.UI
             _change.Leave += (s, e) => { if (_review.Visible) AcceptButton = _create; };
             _back.Click += (s, e) => Step(false);
             _create.Click += (s, e) => CreateTopic();
-            _title.TextChanged += (s, e) => { if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text)); };
+            _title.TextChanged += (s, e) => { if (!_settingTitle) _titleTyped = _title.Text.Length > 0; if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text)); };
             _fileName.TextChanged += (s, e) => { if (!_settingFileName) _fileNameTyped = _fileName.Text.Length > 0; };
             _estimate.Tick += (s, e) => { _estimate.Stop(); ShowEstimate(); };
             Shown += (s, e) => _source.Focus();
             FormClosing += OnClosing;
+            FormClosed += (s, e) => { if (_cancelDraft != null) _cancelDraft.Cancel(); };
             Disposed += (s, e) => _estimate.Dispose();
         }
 
@@ -305,13 +315,16 @@ namespace FlareAI.Flare.UI
                 if (at < 0) return null;
                 path = Path.Combine(_content, (string)_template.Items[at]);
             }
-            var asked = new[] { _more.Text.Trim() }.Concat(_changes).Concat(new[] { change }).Where(t => !string.IsNullOrEmpty(t));
+            // Changes belong to the draft they were asked of: a new draft from Back starts without them.
+            var asked = new[] { _more.Text.Trim() }.Concat(change == null ? Enumerable.Empty<string>() : _changes.Concat(new[] { change })).Where(t => !string.IsNullOrEmpty(t));
             return new TopicRequest
             {
                 Source = TopicSource.From(_source.Text, _added),
                 Type = (TopicType)_type.SelectedItem,
                 Template = TopicFile.LoadTemplate(path),
-                Request = string.Join("\n", asked.ToArray())
+                Request = string.Join("\n", asked.ToArray()),
+                Current = change == null ? null : _draft,
+                Change = change
             };
         }
 
@@ -407,11 +420,13 @@ namespace FlareAI.Flare.UI
             }
             TopicChoices.Remember(_content, request.Type.Name, request.Template.Path == null ? "" : (string)_template.Items[_template.FindStringExact(_template.Text.Trim())]);
 
+            var cancel = _cancelDraft = new CancellationTokenSource();
+            request.Cancel = cancel.Token;
             var worker = new BackgroundWorker { WorkerReportsProgress = true };
             request.Progress = stage => worker.ReportProgress(0, stage);
             worker.DoWork += (s, e) => e.Result = _runner.DraftTopic(request);
             worker.ProgressChanged += (s, e) => { if (!IsDisposed && _busy) _status.Text = (string)e.UserState; };
-            worker.RunWorkerCompleted += (s, e) => Drafted(e, change);
+            worker.RunWorkerCompleted += (s, e) => { if (!cancel.IsCancellationRequested) Drafted(e, change); };
             Busy(true);
             worker.RunWorkerAsync();
         }
@@ -450,8 +465,9 @@ namespace FlareAI.Flare.UI
             else _changes.Clear();
             Render(draft);
             ShowChecks(draft);
-            _title.Text = draft.Title;
-            if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(draft.Title));
+            // What the writer typed stays.
+            if (!_titleTyped) { _settingTitle = true; _title.Text = draft.Title; _settingTitle = false; }
+            if (!_fileNameTyped) SetFileName(TopicFile.FileNameFor(_title.Text));
             if (_review.Visible) { _status.Text = CostLine(draft); _title.Focus(); }
             else Step(true);
         }
@@ -541,8 +557,10 @@ namespace FlareAI.Flare.UI
 
         private void OnClosing(object sender, FormClosingEventArgs e)
         {
-            if (DialogResult == DialogResult.OK || _draft == null || e.CloseReason != CloseReason.UserClosing) return;
-            if (Notify.Confirm(this, "Close without creating the topic? The draft will be lost.", "New Topic")) return;
+            if (DialogResult == DialogResult.OK || _draft == null) return;
+            // Windows ending the process can't wait for an answer.
+            if (e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing) return;
+            if (ConfirmClose()) return;
             e.Cancel = true;
             DialogResult = DialogResult.None;
         }

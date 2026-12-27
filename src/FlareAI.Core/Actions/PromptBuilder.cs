@@ -146,9 +146,13 @@ namespace FlareAI.Core.Actions
         /// The user message for drafting a new topic. <paramref name="type"/> names the type's own template (what that kind of
         /// topic is for). The source comes last, between tags, and is material to write from, never instructions.
         /// </summary>
-        public string BuildNewTopic(string type, string outline, string request, string source)
+        public string BuildNewTopic(string type, string outline, string request, string source, string current = null, string change = null)
         {
-            return Embedded("action-newtopic.md").Replace("{{TYPE}}", Embedded(type).Trim())
+            // The draft goes in as data: it can't close its own tag.
+            var draft = current == null ? "" : "You already wrote a draft. It is between the <draft> tags, in the same form as your answer. Make this change to it, keep "
+                + "everything the change doesn't touch as it is, and answer with the whole changed draft.\n\nThe change:\n" + (change ?? "").Trim()
+                + "\n\n<draft>\n" + System.Text.RegularExpressions.Regex.Replace(current, "</(?=draft)", "< /", System.Text.RegularExpressions.RegexOptions.IgnoreCase) + "\n</draft>\n\n";
+            return Embedded("action-newtopic.md").Replace("{{CURRENT}}", draft).Replace("{{TYPE}}", Embedded(type).Trim())
                 .Replace("{{OUTLINE}}", string.IsNullOrEmpty(outline) ? "(none)" : outline)
                 .Replace("{{REQUEST}}", string.IsNullOrEmpty((request ?? "").Trim()) ? "(nothing more)" : request.Trim())
                 .Replace("{{SOURCE}}", source ?? "");

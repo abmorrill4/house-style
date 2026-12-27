@@ -58,6 +58,17 @@ namespace FlareAI.Core.Editing
             return true;
         }
 
+        /// <summary>
+        /// <see cref="Undo()"/> for a file that is open: <paramref name="close"/> runs first, and the file stays when it has
+        /// unsaved changes or closing it changed it.
+        /// </summary>
+        public bool Undo(bool unsaved, Action close)
+        {
+            if (unsaved || Changed()) return false;
+            close();
+            return Undo();
+        }
+
         private void RemoveFolders()
         {
             for (var i = _folders.Count - 1; i >= 0; i--)

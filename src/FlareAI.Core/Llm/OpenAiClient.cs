@@ -90,7 +90,7 @@ namespace FlareAI.Core.Llm
                 if (string.IsNullOrEmpty(_key)) return;
                 if (_def.Auth == "api-key") http.Headers["api-key"] = _key;
                 else http.Headers["Authorization"] = "Bearer " + _key;
-            }, json => { LlmErrors.ThrowIfErrorReply(json, false, _key, _def.Name); return Parse(json); });
+            }, json => { LlmErrors.ThrowIfErrorReply(json, false, _key, _def.Name); return Parse(json); }, request.Cancel);
             result.Provider = _def.Id;
             return AnthropicClient.Check(result, request);
         }

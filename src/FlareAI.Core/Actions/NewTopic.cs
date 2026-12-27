@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Xml;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Llm;
@@ -35,6 +36,12 @@ namespace FlareAI.Core.Actions
         public TopicFile.Template Template { get; set; }
         /// <summary>Told what is happening each time the drafting moves on, on the thread that drafts.</summary>
         public Action<string> Progress { get; set; }
+        /// <summary>The draft on screen, when the writer asks for a change to it; null for a first draft.</summary>
+        public TopicDraft Current { get; set; }
+        /// <summary>The change asked for to <see cref="Current"/>. <see cref="Request"/> holds it too.</summary>
+        public string Change { get; set; }
+        /// <summary>Canceled when the writer closes the window: the request is aborted.</summary>
+        public CancellationToken Cancel { get; set; }
     }
 
     /// <summary>One line of Things to check.</summary>
@@ -66,6 +73,8 @@ namespace FlareAI.Core.Actions
         public int Calls { get; set; }
         internal TopicFile.Template Template;
         internal string Note;
+        /// <summary>The answer the draft was built from, sent back when a change is asked for.</summary>
+        internal JObject Answer;
         /// <summary>The source paragraphs the draft says it used.</summary>
         internal readonly HashSet<int> Used = new HashSet<int>();
         public bool Usable { get { return Errors.Count == 0; } }
@@ -102,16 +111,17 @@ namespace FlareAI.Core.Actions
             var scope = TopicScope(r);
             var progress = r.Progress ?? (stage => { });
             progress(WritingStage);
-            var draft = DraftTopicOnce(r, r.Request, scope, spent);
+            var draft = DraftTopicOnce(r, r.Current == null ? null : r.Current.Answer, r.Change, scope, spent);
             progress(CheckingStage);
             var left = draft.Usable ? TopicLint(draft) : new List<StyleFinding>();
             var fix = Fixes(r, draft, left);
             if (fix.Length > 0)
             {
                 progress(RewritingStage);
-                var again = DraftTopicOnce(r,(r.Request ?? "").Trim() + "\nAlso fix these, which your first version left in:\n" + fix, scope, spent);
+                var again = DraftTopicOnce(r, draft.Answer, "Also fix these, which your first version left in:\n" + fix, scope, spent);
                 var leftAfter = again.Usable ? TopicLint(again) : left;
-                if (again.Usable && (!draft.Usable || Addresses(r, again).Count == 0 && leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
+                // A draft that would be refused is never preferred to one that would be accepted.
+                if (!Refused(r, again) && (Refused(r, draft) || leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
             }
             if (draft.Usable)
             {
@@ -132,7 +142,7 @@ namespace FlareAI.Core.Actions
         {
             var system = _prompts.BuildSystemParts(TopicScope(r));
             long guide = system.Sum(p => (p ?? "").Length) / 4;
-            long user = TopicPrompt(r, r.Request).Length / 4 + r.Source.Documents.Sum(d => d.Base64.Length) / 40;
+            long user = TopicPrompt(r, null, null).Length / 4 + r.Source.Documents.Sum(d => d.Base64.Length) / 40;
             var price = Providers.Price(provider, Routing.For(NewTopicTask).Model);
             return new DraftEstimate
             {
@@ -178,9 +188,10 @@ namespace FlareAI.Core.Actions
             public double Usd; public long Tokens; public int Calls; public bool Priced = true; public string Model;
         }
 
-        private string TopicPrompt(TopicRequest r, string request)
+        private string TopicPrompt(TopicRequest r, JObject current, string change)
         {
-            return _prompts.BuildNewTopic(r.Type.Prompt, string.Join("\n", r.Template.Outline.ToArray()), request, r.Source.Numbered());
+            return _prompts.BuildNewTopic(r.Type.Prompt, string.Join("\n", r.Template.Outline.ToArray()), r.Request, r.Source.Numbered(),
+                current == null ? null : current.ToString(Newtonsoft.Json.Formatting.None), change);
         }
 
         private static GuideScope TopicScope(TopicRequest r)
@@ -188,9 +199,10 @@ namespace FlareAI.Core.Actions
             return GuideScope.Of(new[] { "Tables" }, r.Source.Text + " " + r.Request);
         }
 
-        private TopicDraft DraftTopicOnce(TopicRequest r, string request, GuideScope scope, Spent spent)
+        private TopicDraft DraftTopicOnce(TopicRequest r, JObject current, string change, GuideScope scope, Spent spent)
         {
-            var resp = Ask(NewTopicTask, TopicPrompt(r, request), Contracts.Topic(), null, scope, true, null, r.Source.Documents.Count == 0 ? null : r.Source.Documents);
+            r.Cancel.ThrowIfCancellationRequested();
+            var resp = Ask(NewTopicTask, TopicPrompt(r, current, change), Contracts.Topic(), null, scope, true, null, r.Source.Documents.Count == 0 ? null : r.Source.Documents, r.Cancel);
             var model = Routing.For(NewTopicTask).Model;
             bool priced;
             spent.Usd += Usage.Usd(model, resp, out priced);
@@ -198,7 +210,9 @@ namespace FlareAI.Core.Actions
             spent.Tokens += resp.InputTokens + resp.CacheReadTokens + resp.CacheWriteTokens + resp.OutputTokens;
             spent.Calls++;
             spent.Model = string.IsNullOrEmpty(resp.Model) ? model : resp.Model;
-            return ReadTopic(resp.Json, r);
+            var draft = ReadTopic(resp.Json, r);
+            draft.Answer = resp.Json;
+            return draft;
         }
 
         /// <summary>The answer as XHTML built here: the model gives words and structure, never markup.</summary>
@@ -218,6 +232,7 @@ namespace FlareAI.Core.Actions
                 draft.Blocks.Add(e);
                 return e;
             };
+            draft.Title = FillLiteralGaps(draft, draft.Title);
             if (draft.Title.Length == 0) draft.Errors.Add("The draft has no title.");
             var h1 = add("h1");
             h1.InnerText = draft.Title;
@@ -238,7 +253,7 @@ namespace FlareAI.Core.Actions
                     Inline(draft, add("h" + level), text.Replace("**", "").Trim());
                 }
                 else if (type == "p") { if (text.Trim().Length > 0) Inline(draft, add("p"), text.Trim()); }
-                else if (type == "pre") { if (text.Trim().Length > 0) add("pre").InnerText = text.Trim('\n'); }
+                else if (type == "pre") { if (text.Trim().Length > 0) add("pre").InnerText = FillLiteralGaps(draft, text.Trim('\n')); }
                 else if (type == "table") Table(draft, add, block["rows"] as JArray);
                 else List(draft, add, type, block["items"] as JArray);
             }
@@ -309,7 +324,7 @@ namespace FlareAI.Core.Actions
                 else if (m.Groups["code"].Success)
                 {
                     var code = doc.CreateElement("code");
-                    code.InnerText = m.Groups["code"].Value;
+                    code.InnerText = FillLiteralGaps(draft, m.Groups["code"].Value);
                     parent.AppendChild(code);
                 }
                 else
@@ -320,6 +335,16 @@ namespace FlareAI.Core.Actions
                 }
             }
             if (at < text.Length) parent.AppendChild(doc.CreateTextNode(text.Substring(at)));
+        }
+
+        private const string GapWords = "Add details here";
+
+        /// <summary>A gap in the title or in code, where no markup can go: the words alone, counted as a place to fill in.</summary>
+        private static string FillLiteralGaps(TopicDraft draft, string text)
+        {
+            var parts = text.Split(new[] { DraftFacts.GapToken }, StringSplitOptions.None);
+            draft.Gaps += parts.Length - 1;
+            return string.Join(GapWords, parts);
         }
 
         /// <summary>The text without the characters XML can't hold.</summary>
@@ -341,8 +366,14 @@ namespace FlareAI.Core.Actions
         private static List<string> Addresses(TopicRequest r, TopicDraft draft)
         {
             var known = (r.Source.Text + " " + r.Request).ToLowerInvariant();
-            return draft.Blocks.SelectMany(b => Regex.Matches(b.InnerText, @"(?:https?://|www\.)[^\s""'<>()]+", RegexOptions.IgnoreCase).Cast<Match>())
+            return draft.Blocks.SelectMany(b => Regex.Matches(TextLines.BlockTextOf(b), @"(?:https?://|www\.)[^\s""'<>()]+", RegexOptions.IgnoreCase).Cast<Match>())
                 .Select(m => m.Value.TrimEnd('.', ',', ';', ':')).Where(a => !known.Contains(a.ToLowerInvariant())).Distinct().ToList();
+        }
+
+        /// <summary>Whether the draft can't be offered to the writer.</summary>
+        private static bool Refused(TopicRequest r, TopicDraft draft)
+        {
+            return !draft.Usable || r.Source.Documents.Count == 0 && Addresses(r, draft).Count > 0;
         }
 
         private static string Fixes(TopicRequest r, TopicDraft draft, List<StyleFinding> left)
@@ -431,7 +462,7 @@ namespace FlareAI.Core.Actions
         private static List<CheckItem> TopicChecks(TopicRequest r, TopicDraft draft, VariableUse variables)
         {
             var items = new List<CheckItem>();
-            var text = string.Join("\n", draft.Blocks.Select(b => TextLines.InnerTextOf(b)).ToArray());
+            var text = string.Join("\n", draft.Blocks.Select(b => TextLines.BlockTextOf(b)).ToArray());
             if (r.Source.Documents.Count == 0)
             {
                 var known = r.Source.Text + " " + r.Request + " " + string.Join(" ", r.Template.Outline.ToArray()) + " " + string.Join(" ", variables.Values.Values.ToArray());
@@ -440,7 +471,7 @@ namespace FlareAI.Core.Actions
             }
             else items.Add(new CheckItem { Text = "Names and numbers weren't checked against your PDF files." });
             if (draft.Gaps > 0)
-                items.Add(new CheckItem { Text = Plural.Of(draft.Gaps, "place") + " to fill in. Look for Add details here.", Find = "Add details here." });
+                items.Add(new CheckItem { Text = Plural.Of(draft.Gaps, "place") + " to fill in. Look for Add details here.", Find = GapWords });
             if (draft.RemainingLint.Count > 0)
                 items.Add(new CheckItem
                 {

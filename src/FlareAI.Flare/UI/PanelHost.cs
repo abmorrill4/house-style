@@ -140,7 +140,7 @@ namespace FlareAI.Flare.UI
         private static int _showing;
 
         /// <summary>
-        /// True while <see cref="Show(FindingsPanel, Form, bool)"/> is putting a panel on screen. Installing Flare's pane
+        /// True while a panel is being put on screen. Installing Flare's pane
         /// handles waiting messages, so timers and editor events run inside it. The pane already counts as open then, and
         /// whatever replaced the panel would dispose it before it is shown.
         /// </summary>
@@ -148,6 +148,14 @@ namespace FlareAI.Flare.UI
 
         /// <summary>Puts the shown panel in the pane (or the floating window) and starts it.</summary>
         private static void Display(FindingsPanel panel, Form owner)
+        {
+            // Every way of installing the pane comes through here (Show, Reopen, ShowExisting, a tab).
+            _showing++;
+            try { Install(panel, owner); }
+            finally { _showing--; }
+        }
+
+        private static void Install(FindingsPanel panel, Form owner)
         {
             foreach (var p in Slots.Both())
             {

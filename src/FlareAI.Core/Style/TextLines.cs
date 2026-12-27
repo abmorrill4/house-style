@@ -224,6 +224,21 @@ namespace FlareAI.Core.Style
             return sb.ToString();
         }
 
+        /// <summary>
+        /// <see cref="InnerTextOf"/> for a whole block: each list item, cell and paragraph is on its own line, so the last
+        /// word of one never joins the first word of the next.
+        /// </summary>
+        public static string BlockTextOf(XmlNode n)
+        {
+            if (n is XmlCharacterData) return n is XmlComment ? "" : n.Value;
+            var madcap = n.NamespaceURI == BlockSelector.MadCapNs;
+            if (!madcap && IsBreak(n.LocalName)) return " ";
+            var sb = new StringBuilder();
+            foreach (XmlNode c in n.ChildNodes) sb.Append(BlockTextOf(c));
+            var line = madcap ? MadCapLines.Contains(n.LocalName) : LineElements.Contains(n.LocalName) || n.LocalName == "tr" || n.LocalName == "ul" || n.LocalName == "ol";
+            return line ? "\n" + sb + "\n" : sb.ToString();
+        }
+
         private static TextLine NewLine(XmlNode at, bool heading)
         {
             var line = new TextLine { IsHeading = heading, Context = LineOf(at) | (heading ? TextContext.Heading : TextContext.None) };

@@ -17,7 +17,7 @@ Select **House Style > New Topic** to draft a topic from notes or files. A proje
 4. To ask for something in particular, type it in **Anything else (optional)**.
 5. Select **Draft**.
 
-The draft takes its structure and stylesheet from the topic you chose. The template's text isn't copied. With **Blank topic**, the new topic links to the stylesheet that most topics in the project use.
+As with a new topic from a template in Flare, the new topic keeps the stylesheet, file settings, snippets and proxies of the topic you chose. Snippets and proxies inside other content aren't kept. The draft follows its headings and replaces its typed text. With **Blank topic**, the new topic links to the stylesheet that most topics in the project use.
 
 ## Check the draft
 
@@ -29,7 +29,7 @@ The draft takes its structure and stylesheet from the topic you chose. The templ
 - The project variables the draft uses. A value that two variables share stays as text.
 - The parts of your source that the draft left out, in case one of them belongs in the topic.
 
-Select an item to see it. To ask for changes, type them in **Change the draft** and select **Draft Again**.
+Select an item to see it. To ask for changes, type them in **Change the draft** and select **Draft Again**. The changes apply to the draft you're reading. What you typed in **Title** or **File name** stays.
 
 ## Create the topic
 
