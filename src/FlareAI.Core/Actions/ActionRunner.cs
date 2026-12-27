@@ -194,6 +194,7 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
                     Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }
@@ -338,14 +339,14 @@ namespace FlareAI.Core.Actions
             var findings = new List<StyleFinding>();
             if (_style == null || string.IsNullOrEmpty(topicPath)) return findings;
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { System.IO.Path.GetFullPath(topicPath) };
-            LintSnippetsOf(blocks, topicPath, seen, findings, 0);
+            LintSnippetsOf(blocks, topicPath, SafePath.ProjectRoot(topicPath), seen, findings, 0);
             return findings;
         }
 
-        private void LintSnippetsOf(IList<XmlNode> blocks, string hostPath, HashSet<string> seen, List<StyleFinding> findings, int depth)
+        private void LintSnippetsOf(IList<XmlNode> blocks, string hostPath, string root, HashSet<string> seen, List<StyleFinding> findings, int depth)
         {
             if (depth > 4) return;
-            foreach (var path in SnippetPaths(blocks, hostPath))
+            foreach (var path in SnippetPaths(blocks, hostPath, root))
             {
                 if (!seen.Add(path) || !System.IO.File.Exists(path)) continue;
                 XmlDocument snippet;
@@ -362,11 +363,12 @@ namespace FlareAI.Core.Actions
                     if (f.Place != null) f.Place.Detach();
                     findings.Add(f);
                 }
-                LintSnippetsOf(inner, path, seen, findings, depth + 1);
+                LintSnippetsOf(inner, path, root, seen, findings, depth + 1);
             }
         }
 
-        private static IEnumerable<string> SnippetPaths(IList<XmlNode> blocks, string hostPath)
+        /// <summary>The snippets these blocks include. Snippets are read only from inside the project (<paramref name="root"/>).</summary>
+        private static IEnumerable<string> SnippetPaths(IList<XmlNode> blocks, string hostPath, string root)
         {
             var dir = System.IO.Path.GetDirectoryName(hostPath) ?? "";
             var removed = TrackedChanges.RemoveIds(blocks.Count > 0 ? blocks[0].OwnerDocument : null);
@@ -378,10 +380,8 @@ namespace FlareAI.Core.Actions
                 {
                     var src = s.GetAttribute("src");
                     if (src.Length == 0 || TrackedChanges.IsDeleted(s, removed)) continue;
-                    string full;
-                    try { full = System.IO.Path.GetFullPath(System.IO.Path.Combine(dir, src.Replace('/', System.IO.Path.DirectorySeparatorChar))); }
-                    catch (Exception) { continue; }
-                    yield return full;
+                    var full = SafePath.Resolve(root, dir, src);
+                    if (full != null) yield return full;
                 }
             }
         }

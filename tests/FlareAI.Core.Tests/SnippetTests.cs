@@ -15,6 +15,7 @@ namespace FlareAI.Core.Tests
         {
             Directory.CreateDirectory(Path.Combine(_root, "Content"));
             Directory.CreateDirectory(Path.Combine(_root, @"Resources\Snippets"));
+            File.WriteAllText(Path.Combine(_root, "Test.flprj"), "<CatapultProject />");
             _topic = Path.Combine(_root, @"Content\Topic.htm");
             _snippet = Path.Combine(_root, @"Resources\Snippets\Warn.flsnp");
             _nested = Path.Combine(_root, @"Resources\Snippets\Inner.flsnp");
