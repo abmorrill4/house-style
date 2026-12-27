@@ -98,7 +98,7 @@ Describe "Every verb without -VM" {
     InModuleScope Vm {
         $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
             open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health"
-            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia"; "docs-update" = "Invoke-DocsUpdate" }
+            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia"; "docs-update" = "Invoke-DocsUpdate"; look = "Invoke-Look" }
         foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
         It "has a case here for each verb" {
             (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
@@ -365,6 +365,7 @@ Describe "Where the AI key comes from" {
 Describe "A test run" {
     InModuleScope Vm {
         $script:LockDir = Join-Path $TestDrive "locks"
+        $script:OutRoot = Join-Path $TestDrive "root"
         $script:Repo = Join-Path $TestDrive "repo"
         New-Item -ItemType Directory -Force (Join-Path $script:Repo "tests\e2e\tests") | Out-Null
         foreach ($n in "a", "b", "c") { Set-Content (Join-Path $script:Repo "tests\e2e\tests\$n.ps1") "" }
@@ -397,6 +398,17 @@ Describe "A test run" {
             ($script:said -join "`n") | Should Match ([regex]::Escape((Join-Path $TestDrive "out\b")))
             Get-VmLock "HSFACTORY" | Should BeNullOrEmpty
         }
+        It "writes each job's host time and the setup phases" {
+            $null = Run @("a")
+            (Get-Content (Join-Path $TestDrive "out\results.json") -Raw) | Should Match '"jobSeconds"'
+            (Get-Content (Join-Path $script:OutRoot "timings.jsonl") -Raw) | Should Match "buildSeconds"
+        }
+        It "only lists the tests with -DryRun, and takes no lock" {
+            $script:ran = @(); $script:said = @()
+            Invoke-Test @{ VM = "HSFACTORY"; All = $false; Test = @("a", "c"); NoAi = $false; DryRun = $true; Out = "" } | Should Be 0
+            @($script:ran).Count | Should Be 0
+            ($script:said -join "`n") | Should Match "would run 2 tests: a, c"
+        }
         It "stops at once on a VM failure and records the rest as not run" {
             Run @("b", "a", "c") "vm" | Should Be 200
             ($script:ran -join ",") | Should Be "b"
@@ -409,6 +421,61 @@ Describe "A test run" {
             function Copy-Item { param($Path, $Destination, $FromSession, [switch]$Recurse, [switch]$Force) Set-Content (Join-Path $Destination "b.png") ""; Set-Content (Join-Path $Destination "b-retry.png") "" }
             $null = Run @("b") "test" $true
             ($script:said -join "`n") | Should Match "b-retry\.png"
+        }
+    }
+}
+
+# The repo's own areas.json against its own tests and source.
+Describe "Tests picked for a change" {
+    InModuleScope Vm {
+        $repo = (Resolve-Path (Join-Path (Get-Module Vm).ModuleBase "..\..\..")).Path   # an earlier block moves $script:Repo
+        $map = Get-Content (Join-Path $repo "tests\e2e\areas.json") -Raw | ConvertFrom-Json
+        $all = @(Get-ChildItem (Join-Path $repo "tests\e2e\tests") -Filter *.ps1 | ForEach-Object BaseName)
+        function Pick([string[]]$Files) { Select-ChangedTests $Files $all $map }
+        It "names only tests and source paths that exist" {
+            foreach ($t in @($map.smoke) + @($map.areas | ForEach-Object { $_.tests })) { "$t $(@($all -like $t).Count -gt 0)" | Should Be "$t True" }
+            foreach ($p in @($map.areas | ForEach-Object { $_.paths })) { "$p $(Test-Path (Join-Path $repo $p))" | Should Be "$p True" }
+        }
+        It "runs a changed test, its recording too, with the smoke set" {
+            $r = Pick "tests/e2e/tests/toast.ps1", "tests/e2e/tests/ai-conversation.recording/x.0.body"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) + "toast" + "ai-conversation" | Sort-Object) -join ",")
+        }
+        It "runs an area's tests for its source" {
+            $r = Pick "src/FlareAI.Flare/UI/Toast.cs"
+            $r.All | Should Be $false
+            ($r.Tests -contains "toast") | Should Be $true
+            $r.Tests.Count | Should Be (@($map.smoke).Count + 1)
+        }
+        It "runs everything when the harness, the fixture or a project file changes" {
+            foreach ($f in "tests/e2e/FlareE2E.psm1", "tests/e2e/vm/guest/test.ps1", "src/FlareAI.Flare/FlareAI.Flare.csproj", "corpus/DigitalBanking/x.flprj") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "names a file no area has, and runs the smoke set for it" {
+            $r = Pick "src/FlareAI.Flare/E2EHook.cs", "src/New/README.md"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) | Sort-Object) -join ",")
+            $r.Unmapped.Count | Should Be 2
+        }
+        It "runs nothing for docs, notes and unit tests" {
+            $r = Pick "docs-site/src/a.md", "changes/x.md", "tests/FlareAI.Core.Tests/ATests.cs", "src/FlareAI.Flare/CLAUDE.md", "tests/e2e/vm/Vm.Tests.ps1"
+            $r.All | Should Be $false
+            @($r.Tests).Count | Should Be 0
+        }
+    }
+}
+
+Describe "A look spec" {
+    InModuleScope Vm {
+        It "passes every spec in the repo" {
+            $repo = (Resolve-Path (Join-Path (Get-Module Vm).ModuleBase "..\..\..")).Path
+            foreach ($f in Get-ChildItem (Join-Path $repo "tests\e2e\looks") -Filter *.json) { Test-LookSpec (Get-Content $f.FullName -Raw) | Should BeNullOrEmpty }
+        }
+        It "says what is wrong" {
+            Test-LookSpec "{" | Should Match "not JSON"
+            Test-LookSpec '{}' | Should Match "needs 'open'"
+            Test-LookSpec '{"open":[{"do":"clik"}]}' | Should Match "unknown step"
+            Test-LookSpec '{"open":[],"state":[]}' | Should Match "unknown field"
+            Test-LookSpec '{"open":[],"states":[{"name":"A B","steps":[]}]}' | Should Match "lower-case"
         }
     }
 }

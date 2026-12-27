@@ -31,6 +31,12 @@ Each `results.json` row also has `installSeconds` (empty without `-Install`), `f
 every run. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
+`timing` says where a row's `seconds` went: `launches` (Flare starts), `readySeconds` (start of Flare.exe to the plugin
+ready), `projectSeconds` (then to the project open), `maximizeSeconds`, `stepSeconds` (the test's own steps),
+`teardownSeconds`, and `waitSeconds` and `waits` (time inside `Wait-Until`, the starts' waits included). Through
+`vm.ps1 test` a row also has `jobSeconds`, the time the host waited for it. `start`, `install`, `test`, `look` and the
+docs runs add a line each to `E:\HouseStyle\e2e\vm\timings.jsonl`.
+
 The summary line counts both kinds.
 
 ## The Flare VM (`vm.ps1`)
@@ -52,12 +58,30 @@ and passes back output and the exit code. The credential and lock files are in `
 | Screenshot | `shot` (`-Window`, `-Out`) |
 | Read and drive Flare's UI | `ui tree\|find\|click\|type\|key` with `-Name`, `-Type`, `-Id`, `-InWindow` |
 | End the session and clean the VM | `stop` |
-| Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
+| Run tests | `test -Changed` (below), `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
+| Screenshot a window's states | `look -File tests\e2e\looks\add-rule.json` (below) |
 | Save or restore the clean checkpoint | `checkpoint`, `reset` (`-WhatIf` to preview) |
 
 `test` runs tests in the order `-Test` names them. A test failure does not stop the run, since each test gets its own
 Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
 retried), or its results folder when there is none.
+
+### Only what the branch changed
+
+`test -Changed` runs the tests this branch added or edited, the tests of the areas its source files are in
+([areas.json](areas.json)) and the smoke tests. A change to the harness, the fixture or a project file runs every test.
+A source file no area names is listed, so you can name more tests or use `-All`. `-DryRun` only prints the selection and
+uses no VM. Add a path to `areas.json` when a new area has its own tests. `release.ps1` always runs every test.
+
+### Looking through a window
+
+`look` takes a session (`start` first) and a spec, and saves to `E:\HouseStyle\e2e\vm\look-<spec>-<time>` the window as
+it opens, each state, the window after every Tab press until the focus comes round, and the window at its smallest
+size, with `look.json` listing the sizes and the Tab order. A spec has `open` (the steps that bring the window up),
+`title` (part of the window's title, or leave it out for Flare's main window), `states` (each a `name` and `steps`),
+`after` (steps to close it), `tabs` (most presses, 40 unless said, 0 for none) and `minSize` (`false` to skip). The
+steps are the ones the docs media uses ([media/README.md](media/README.md)). Copy `looks\add-rule.json`. It captures at
+the session's 1920x1080 and 100% scale. It can't change the scale, which needs a sign-out on the VM.
 
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
 Version** in it on the VM, then run `checkpoint` again.
@@ -83,8 +107,12 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
-`ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
-and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+Some tests check what the plugin does with an answer, not what a live model says, so they replay recorded answers from
+`tests/<name>.recording` (`Start-FlareE2E -Recording`). `vm.ps1 test -Test <names> -Record` records them through the
+gateway and, for each test that passes, puts the recording in the checkout. Read the new files and commit them. Record
+again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails the test. A test
+that names a recording that isn't there yet calls the model. `ai-twin-rewrite` replays its own recording, and its first
+lines say how to record it again. Every other `ai-*` test calls the AI.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example

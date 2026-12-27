@@ -3,7 +3,7 @@
 # placed over the pending tracked changes (real Flare garbled the sentence when it was), and the topic is left as it was. One Undo takes
 # the applied reply out and restores the original sentence.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-conversation-earlier-reply.recording")
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
 Start-Sleep -Seconds 2

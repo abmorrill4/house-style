@@ -2,7 +2,7 @@
 # The reply arrives, a second message refines it, and Apply makes the latest proposed change as one tracked change that one Undo removes
 # exactly. An answer-only first message changes nothing.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-conversation.recording")
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
 Start-Sleep -Seconds 2

@@ -52,6 +52,7 @@ function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
     try {
         Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
         Say "vm: $vm"
+        $total = [Diagnostics.Stopwatch]::StartNew()
         $s = Wait-Guest $vm
         Clear-Guest $s
         $manifest = Get-TreeManifest
@@ -61,12 +62,15 @@ function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
             Invoke-Command -Session $s -ArgumentList "$script:Guest\tools" { param($d) New-Item -ItemType Directory -Force $d | Out-Null }
             Copy-Item $ffmpeg -Destination "$script:Guest\tools\ffmpeg.exe" -ToSession $s -Force
         }
+        Add-Timing "docs setup" (Get-Seconds $total)
         foreach ($take in $Takes) {
+            $taking = [Diagnostics.Stopwatch]::StartNew()
             $raw = Join-Path $take.Work "raw"
             New-Item -ItemType Directory -Force $raw | Out-Null
             Say "taking $($take.Items -join ', '), captures in $($take.Work)"
             $job = Invoke-GuestJob $s (Get-GuestCall "media" @{ mode = $take.Mode; plan = $take.Json; record = $Record }) 3600 -Env $aiEnv
             $take.Code = $job.Code
+            Add-Timing "docs $($take.Mode) $($take.Items -join ',')" (Get-Seconds $taking)
             Say $job.Out.TrimEnd()
             if ($job.Err) { Note $job.Err.TrimEnd() }
             if (Invoke-Command -Session $s -ArgumentList "$script:Guest\out\media" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
@@ -152,7 +156,12 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
         Complete-Clip $Take
         $steps = "make", "upload", "link"
         if (-not $NoPublish) { $steps += "publish" }
-        foreach ($step in $steps) { Say "${name}: $step"; Invoke-Narrate $Narrate $step $name $Take.Work }
+        foreach ($step in $steps) {
+            Say "${name}: $step"
+            $doing = [Diagnostics.Stopwatch]::StartNew()
+            Invoke-Narrate $Narrate $step $name $Take.Work
+            Add-Timing "narrate $step $name" (Get-Seconds $doing)
+        }
         $done = $true
     }
     catch { $why = $_.Exception.Message }

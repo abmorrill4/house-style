@@ -77,8 +77,12 @@ function Invoke-Once($f, $tag) {
     $dog = Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile", "-EncodedCommand", ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)))
     $r = [ordered]@{ passed = $false; kind = $null; seconds = 0; error = $null; version = $null; artifacts = @(); flareStartSeconds = $null; windowState = $null; paneWidth = $null; paneHeight = $null }
     (Get-Module FlareE2E).Invoke({ $script:Run = $null })   # no state from the test before
+    Reset-E2ETiming
+    $body = $null
     try {
         & $f.FullName -Fixture $Fixture | Out-Host   # to the console, not into this function's result
+        $misses = Get-E2EReplayMisses
+        if ($misses) { throw "$misses AI request(s) had no recorded answer. Record again: vm.ps1 test -Test $($f.BaseName) -Record" }
         $r.passed = $true
     } catch {
         $r.error = $_.Exception.Message
@@ -96,13 +100,21 @@ function Invoke-Once($f, $tag) {
             $bmp.Save((Join-Path $out "$tag.png")); $r.artifacts += "$tag.png"
         } catch { }
     } finally {
+        $body = ((Get-Date) - $start).TotalSeconds
         Stop-Process -Id $dog.Id -Force -ErrorAction SilentlyContinue
         try { $r.version = (Get-Module FlareE2E).Invoke({ $script:Run.Version }) } catch { }
         foreach ($p in "FlareStartSeconds", "WindowState", "PaneWidth", "PaneHeight") {   # StrictMode: only present once Flare was launched
             try { $r[($p.Substring(0, 1).ToLower() + $p.Substring(1))] = (Get-Module FlareE2E).Invoke({ param($n) if ($script:Run -and $script:Run.PSObject.Properties[$n]) { $script:Run.$n } }, $p) } catch { }
         }
         Stop-FlareE2E
-        $r.seconds = [int]((Get-Date) - $start).TotalSeconds
+        Stop-E2EReplay
+        $total = ((Get-Date) - $start).TotalSeconds
+        $r.seconds = [int]$total
+        $t = Get-E2ETiming
+        # The test's own steps: what is left of the try after Flare's starts. waitSeconds includes the waits of the starts.
+        $t.stepSeconds = [Math]::Round([Math]::Max(0, $body - $t.readySeconds - $t.projectSeconds - $t.maximizeSeconds), 1)
+        $t.teardownSeconds = [Math]::Round($total - $body, 1)
+        $r.timing = $t
     }
     $r
 }

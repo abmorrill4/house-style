@@ -25,6 +25,27 @@ $script:Run = $null
 # A Flare UI thread blocked this long counts as hung (the plugin's E2E hook writes heartbeat.json from it every second).
 $script:HeartbeatSeconds = 60
 
+# Where a test's time goes, for results.json: Flare's starts by phase, and the time spent in Wait-Until (the outermost
+# wait only, so a wait inside a wait counts once). Run-FlareE2E resets it before each test.
+$script:Timing = $null
+$script:WaitDepth = 0
+$script:Replaying = $false
+
+function Reset-E2ETiming {
+    $script:Timing = [ordered]@{ launches = 0; readySeconds = 0.0; projectSeconds = 0.0; maximizeSeconds = 0.0; waitSeconds = 0.0; waits = 0 }
+    $script:WaitDepth = 0
+}
+Reset-E2ETiming
+
+function Get-E2ETiming {
+    $t = [ordered]@{}
+    foreach ($k in $script:Timing.Keys) { $t[$k] = [Math]::Round($script:Timing[$k], 1) }
+    $t
+}
+
+# Requests the run's recorded AI answers didn't have. 0 when the run isn't replaying.
+function Get-E2EReplayMisses { if ($script:Replaying) { [ReplayGateway]::Misses } else { 0 } }
+
 <# Where runs go: E:\HouseStyle\e2e on the dev PC, C:\HouseStyle\e2e in a test VM (no E: there). #>
 function Get-E2ERoot { if (Test-Path "E:\") { "E:\HouseStyle\e2e" } else { "$env:SystemDrive\HouseStyle\e2e" } }
 
@@ -43,6 +64,9 @@ function Assert-Heartbeat {
 function Wait-Until([scriptblock]$Test, [int]$Seconds = 60, [string]$What = "condition") {
     $deadline = (Get-Date).AddSeconds($Seconds)
     $last = $null
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $script:WaitDepth++
+    try {
     while ((Get-Date) -lt $deadline) {
         Assert-Heartbeat
         # A UI Automation call that times out or finds its element gone is "not yet", not a failure.
@@ -57,6 +81,11 @@ function Wait-Until([scriptblock]$Test, [int]$Seconds = 60, [string]$What = "con
         Start-Sleep -Milliseconds 300
     }
     throw "Timed out after ${Seconds}s waiting for $What$(if ($last) { " (last UI Automation error: $last)" })"
+    }
+    finally {
+        $script:WaitDepth--
+        if ($script:WaitDepth -eq 0) { $script:Timing.waitSeconds += $watch.Elapsed.TotalSeconds; $script:Timing.waits++ }
+    }
 }
 
 function Get-FlareWindow([string]$Name) {
@@ -78,11 +107,21 @@ function Get-FlareWindow([string]$Name) {
 .PARAMETER RunDir   The run's folder instead of a new one under the E2E root, for a short path that can show in a screenshot. It
                     must not hold an earlier run.
 .PARAMETER Settings More plugin settings for this run (for example StyleLayers, to point at a team guide).
+.PARAMETER Recording A folder of recorded AI answers for this test. When it exists the run replays it and calls no model. When
+                    HOUSESTYLE_E2E_RECORD is set (vm.ps1 test -Record) the answers are recorded again, through the gateway. With
+                    neither, the run calls the live model.
 #>
 function Start-FlareE2E {
-    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes)
+    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes, [string]$Recording = "")
+    Stop-E2EReplay
+    $replayKey = $null
+    if ($Ai -and $Recording -and ($env:HOUSESTYLE_E2E_RECORD -or (Test-Path -LiteralPath $Recording))) {
+        $Settings = Start-E2EReplay $Recording $Settings
+        $replayKey = if ($env:HOUSESTYLE_E2E_RECORD) { $env:HOUSESTYLE_TEST_BIFROST_KEY } else { "sk-replay-not-a-real-key" }
+    }
+    elseif ($Recording) { Write-Host "   (no recorded AI answers yet, so this run calls the model: vm.ps1 test -Test <name> -Record)" }
     # A run with only the Bifrost key (a factory branch on the Flare VM) sends every AI test through the gateway.
-    $Bifrost = $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
+    $Bifrost = -not $replayKey -and $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
     if ($Bifrost) {
         if (-not $env:HOUSESTYLE_TEST_BIFROST_URL -or -not $env:HOUSESTYLE_TEST_BIFROST_KEY) { throw "-Bifrost needs HOUSESTYLE_TEST_BIFROST_URL and HOUSESTYLE_TEST_BIFROST_KEY." }
         $Ai = $true
@@ -118,7 +157,8 @@ function Start-FlareE2E {
     # The AI key the run needs. It goes into the settings file below, protected the way Settings protects it:
     # the plugin reads no key from anywhere else.
     $aiKey = $null
-    if ($Bifrost) { $aiKey = $env:HOUSESTYLE_TEST_BIFROST_KEY }
+    if ($replayKey) { $aiKey = $replayKey }
+    elseif ($Bifrost) { $aiKey = $env:HOUSESTYLE_TEST_BIFROST_KEY }
     elseif ($Ai) {
         $aiKey = $env:ANTHROPIC_API_KEY
         if (-not $aiKey) {
@@ -173,9 +213,13 @@ function Start-FlareE2E {
     }
     $ready = Wait-Until { Test-Path (Join-Path $hook "ready.json") } 120 "House Style to start in Flare (is the plugin installed and turned on?)"
     $script:Run | Add-Member PluginReady (Get-Date)   # Run-FlareE2E: after this, every failure is the plugin's (a test failure)
+    $script:Timing.launches++
+    $script:Timing.readySeconds += ($script:Run.PluginReady - $launched).TotalSeconds
     $script:Run | Add-Member Version ((Get-Content (Join-Path $hook "ready.json") | ConvertFrom-Json).version)
     Wait-Until { $w = Get-FlareWindow; $w -and $w.Name -like "$($flprj.Name)*" } 120 "the project to open" | Out-Null
     $script:Run | Add-Member FlareStartSeconds ([int]((Get-Date) - $launched).TotalSeconds)
+    $script:Timing.projectSeconds += ((Get-Date) - $script:Run.PluginReady).TotalSeconds
+    $maximizing = [Diagnostics.Stopwatch]::StartNew()
     # Writers work with Flare maximized: do the same, and wait until it reads Maximized. A modal notice of Flare's own
     # (an update offer) refuses the call while it is up, so ask again until it is gone.
     $script:windowState = $null
@@ -192,6 +236,7 @@ function Start-FlareE2E {
             }
         } 30 "Flare to be maximized" | Out-Null
     } catch { throw "Flare didn't maximize within 30 seconds (window state: $script:windowState)." }
+    $script:Timing.maximizeSeconds += $maximizing.Elapsed.TotalSeconds
     $script:Run | Add-Member WindowState $(try { "$((Get-FlareWindow).Patterns.Window.Pattern.WindowVisualState.Value)" } catch { $null })
     # The size this 5.1 process sees: it is DPI-unaware, so a scaled desktop reports the scaled size.
     $resolution = try { Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; "$($b.Width)x$($b.Height)" } catch { $null }
@@ -199,8 +244,37 @@ function Start-FlareE2E {
     # The House Style pane opens on the first lint: Wait-PaneDone fills in its size.
     $script:Run | Add-Member -MemberType NoteProperty -Name PaneWidth -Value $null -Force
     $script:Run | Add-Member -MemberType NoteProperty -Name PaneHeight -Value $null -Force
+    $script:Run | Add-Member Replay ([bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD))
     $script:Run | Add-Member ProjectOpen (Get-Date)   # the heartbeat is checked from here: opening a project may block the UI thread
     return $script:Run
+}
+
+function Stop-E2EReplay {
+    if ($script:Replaying) { [ReplayGateway]::Stop(); $script:Replaying = $false }
+}
+
+# Serves a copy of the recording (the request log stays out of the checkout), or records into that copy.
+function Start-E2EReplay([string]$Recording, [hashtable]$Settings) {
+    $served = Join-Path $(if ($env:HOUSESTYLE_E2E_OUT) { $env:HOUSESTYLE_E2E_OUT } else { Get-E2ERoot }) "recording"
+    $mode = "replay"; $upstream = ""
+    # A second Flare start in the same test keeps what the first recorded.
+    if ($env:HOUSESTYLE_E2E_RECORD) {
+        if (-not $env:HOUSESTYLE_TEST_BIFROST_URL -or -not $env:HOUSESTYLE_TEST_BIFROST_KEY) { throw "Recording needs the gateway key." }
+        $mode = "record"; $upstream = $env:HOUSESTYLE_TEST_BIFROST_URL
+    }
+    else {
+        Remove-Item $served -Recurse -Force -ErrorAction SilentlyContinue
+        Copy-Item -LiteralPath $Recording $served -Recurse
+    }
+    if (-not ("ReplayGateway" -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot "media\ReplayGateway.cs") -ReferencedAssemblies System, System.Web.Extensions }
+    [ReplayGateway]::Stop()
+    [ReplayGateway]::MaxDelayMs = 1000   # a test checks the plugin, not how long the model took
+    [ReplayGateway]::Start(18081, $mode, $served, $upstream)
+    $script:Replaying = $true
+    $s = $Settings.Clone()
+    $s.Provider = 1; $s.BaseUrl = "http://127.0.0.1:18081"
+    foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $s.ContainsKey($k)) { $s[$k] = 'openai/gpt-6-luna' } }   # part of each request
+    $s
 }
 
 # One results.json row: the test's own fields first (their order is unchanged), then the run-level values.
@@ -361,5 +435,5 @@ function Assert-E2E([object]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }
 }
 
-Export-ModuleMember -Function Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Save-E2EScreenshot, Get-FlareWindow
+Export-ModuleMember -Function Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Save-E2EScreenshot, Get-FlareWindow
 

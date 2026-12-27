@@ -8,7 +8,8 @@
   vm.ps1 ui     tree|find|click|type|key [-Name x] [-Type t] [-Id a] [-Text s] [-Keys k] [-At x,y] [-InWindow title] [-Depth n] [-Index n] [-Mouse]
   vm.ps1 install
   vm.ps1 open   (-Topic rel | -Project folder|flprj)
-  vm.ps1 test   (-Test a,b | -All) [-NoAi] [-Out folder]
+  vm.ps1 test   (-Test a,b | -All | -Changed) [-NoAi] [-Record] [-DryRun] [-Out folder]
+  vm.ps1 look   -File spec.json [-Out folder]
   vm.ps1 stop
   vm.ps1 checkpoint [-WhatIf]
   vm.ps1 reset  [-WhatIf]
@@ -18,6 +19,9 @@
   vm.ps1 docs-update [-Only a,b] [-VM name] [-Record] [-DryRun] [-NoPublish]
 
   The VM is HSFACTORY. -VM HSFACTORY is accepted on every verb.
+  test -Changed runs the tests tests\e2e\areas.json picks for what the branch changed (-DryRun only lists them).
+  test -Record records the AI answers of the tests that replay them, and copies them into tests\e2e\tests.
+  look drives one window of a live session through the states in spec.json and saves a screenshot of each.
   test runs the tests in the order -Test names them. A test failure does not stop the run. A VM or install failure does.
 
   A caller without Hyper-V access (not elevated and not in Hyper-V Administrators) runs itself elevated (no prompt on
@@ -31,7 +35,7 @@ param(
     [string]$Command, [string]$File, [int]$TimeoutSec = 120,
     [string]$Out, [switch]$Json,
     [string]$Name, [string]$Type, [string]$Id, [string]$Text, [string]$Keys, [string]$At, [switch]$Window, [string]$InWindow, [int]$Depth = 8, [int]$Index = -1, [switch]$Mouse,
-    [string[]]$Test, [switch]$All, [switch]$NoAi,
+    [string[]]$Test, [switch]$All, [switch]$NoAi, [switch]$Changed,
     [switch]$WhatIf, [switch]$Install, [switch]$Uninstall,
     [string[]]$Only, [switch]$Record, [switch]$DryRun, [switch]$NoPublish,
     [string]$Relay   # internal: the folder an elevated run reads its arguments from and writes its output to
@@ -58,7 +62,7 @@ if ($Relay) {
 $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = $Topic; Command = $Command; File = $File; TimeoutSec = $TimeoutSec
     Out = $Out; Json = [bool]$Json; Name = $Name; Type = $Type; Id = $Id; Text = $Text; Keys = $Keys; At = $At; Window = [bool]$Window; InWindow = $InWindow; Depth = $Depth
     Index = $Index; Mouse = [bool]$Mouse; Test = @($Test | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); All = [bool]$All
-    NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
+    Changed = [bool]$Changed; NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
     Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); Record = [bool]$Record; DryRun = [bool]$DryRun; NoPublish = [bool]$NoPublish }
 
 $problem = Test-VmArgs $cli

@@ -88,6 +88,7 @@ function Invoke-Start($Cli) {
         $ok = $true
         Say "plugin: $($run.version)"
         Say "project: $($run.project)"
+        Add-Timing "start" ([ordered]@{ total = (Get-Seconds $total); flareStartSeconds = $run.flareStartSeconds })
         Say ("session up on {0} in {1:N1}s. Stop it with: vm.ps1 stop" -f $vm, $total.Elapsed.TotalSeconds)
         0
     }
@@ -168,6 +169,28 @@ function Invoke-Ui($Cli) {
     finally { Remove-PSSession $s }
 }
 
+# One window of the live session through its states, a screenshot of each (guest\look.ps1).
+function Invoke-Look($Cli) {
+    $null = Get-MySession $Cli.VM
+    $spec = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $Cli.File).ProviderPath)
+    $out = if ($Cli.Out) { $Cli.Out } else { Join-Path $script:OutRoot ("look-{0}-{1}" -f [IO.Path]::GetFileNameWithoutExtension($Cli.File), (Get-Date -Format "yyyyMMdd-HHmmss")) }
+    New-Item -ItemType Directory -Force $out | Out-Null
+    $total = [Diagnostics.Stopwatch]::StartNew()
+    $s = Connect-Guest $Cli.VM
+    try {
+        $r = Invoke-GuestJob $s (Get-GuestCall "look" @{ spec = $spec }) 900
+        [Console]::Out.Write($r.Out)
+        [Console]::Error.Write($r.Err)
+        if (Invoke-Command -Session $s -ArgumentList "$script:Guest\out\look" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
+            Copy-Item "$script:Guest\out\look\*" -Destination $out -FromSession $s -Force
+        }
+        Add-Timing "look" (Get-Seconds $total)
+        Say ("screenshots in {0} after {1:N0}s" -f $out, $total.Elapsed.TotalSeconds)
+        if ($null -eq $r.Code) { 1 } else { $r.Code }
+    }
+    finally { Remove-PSSession $s }
+}
+
 function Invoke-Install($Cli) {
     $vm = $Cli.VM
     $state = Get-MySession $vm
@@ -194,6 +217,7 @@ function Invoke-Install($Cli) {
         Save-State $vm $state
         Say "plugin: $($run.version)"
         if ($run.topic) { Say "topic: $($run.topic)" }
+        Add-Timing "install" ([ordered]@{ total = (Get-Seconds $total); flareStartSeconds = $run.flareStartSeconds })
         Say ("installed in {0:N1}s" -f $total.Elapsed.TotalSeconds)
         0
     }

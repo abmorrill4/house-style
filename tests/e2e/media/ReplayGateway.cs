@@ -27,6 +27,8 @@ public static class ReplayGateway
     static readonly object gate = new object();
     static readonly Dictionary<string, int> served = new Dictionary<string, int>();
     public static int Requests, Misses;
+    // The longest a replay waits before answering. Docs clips keep the recorded wait; live tests cap it.
+    public static int MaxDelayMs = int.MaxValue;
 
     public static void Start(int port, string mode, string dir, string upstream)
     {
@@ -164,7 +166,7 @@ public static class ReplayGateway
         var meta = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".meta")).Split(' ');
         status = int.Parse(meta[0]); ms = long.Parse(meta[1]);
         text = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".body"), Encoding.UTF8);
-        Thread.Sleep((int)ms);
+        Thread.Sleep((int)Math.Min(ms, MaxDelayMs));
     }
 
     static void Respond(Stream stream, int status, string text)

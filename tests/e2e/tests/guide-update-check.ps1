@@ -72,8 +72,8 @@ Run-Git "commit -q --allow-empty -m two"
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $p = Lint
 Assert-E2E ($watch.Elapsed.TotalSeconds -lt 15) "the lint didn't wait for the server ($([int]$watch.Elapsed.TotalSeconds) s)"
-Start-Sleep -Seconds 30
-$p = Lint
+# The answer arrives behind a lint, once git has given up: lint until the pane names it.
+$p = Lint-Until "because the Git server"
 Assert-E2E ($p.guideLine -match "Couldn't check team-guide for updates because (the Git server couldn't be reached|the Git server took too long to answer)\.") "a server that doesn't answer is named (guide line: $($p.guideLine))"
 Save-E2EScreenshot "guide-update-unreachable"
 $log = Get-Content (Join-Path $run.AppData "diag.log") -ErrorAction SilentlyContinue

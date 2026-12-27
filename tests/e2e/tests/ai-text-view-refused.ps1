@@ -2,7 +2,7 @@
 # what was typed and not saved is still there. Lint Topic and a question still work on the typed text. Covers the Text Editor
 # view and the Internal Text Editor. Nothing is saved.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-text-view-refused.recording")
 $topic = Join-Path $run.Project "Content\billpay\troubleshoot.htm"
 $disk = @(Get-Content -Path $topic)
 $h1 = 0; while ($disk[$h1] -notmatch "</h1>") { $h1++ }

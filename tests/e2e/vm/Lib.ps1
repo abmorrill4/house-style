@@ -9,7 +9,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
-    if (($Cli.Record -or $Cli.DryRun) -and "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with docs-shots, docs-video and docs-update" }
+    if (($Cli.Record -or $Cli.DryRun) -and "test", "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with test, docs-shots, docs-video and docs-update" }
+    if ($Cli["Changed"] -and $verb -ne "test") { return "-Changed only works with test" }
     if ($Cli.Only -and "docs-shots", "docs-update" -notcontains $verb) { return "-Only only works with docs-shots and docs-update" }
     if ($Cli.NoPublish -and $verb -ne "docs-update") { return "-NoPublish only works with docs-update" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
@@ -28,10 +29,46 @@ function Test-VmArgs($Cli) {
             if ($Cli.Action -eq "type" -and -not $Cli.Text) { return "ui type needs -Text" }
             if ($Cli.Action -eq "key" -and -not $Cli.Keys) { return "ui key needs -Keys (SendKeys syntax, such as {ESC} or ^s)" }
         }
-        "test" { if (-not $Cli.Test.Count -eq -not $Cli.All) { return "test needs -Test names or -All (one of them)" } }
+        "test" {
+            if (@(@(($Cli.Test.Count -gt 0), [bool]$Cli.All, [bool]$Cli["Changed"]) | Where-Object { $_ }).Count -ne 1) { return "test needs -Test names or -All or -Changed (one of them)" }
+        }
+        "look" {
+            if (-not $Cli.File) { return "look needs -File, a spec of the window and its states (tests\e2e\README.md)" }
+            if (-not (Test-Path -LiteralPath $Cli.File -PathType Leaf)) { return "no file $($Cli.File)" }
+            $problem = Test-LookSpec ([IO.File]::ReadAllText((Resolve-Path -LiteralPath $Cli.File).ProviderPath))
+            if ($problem) { return "$($Cli.File): $problem" }
+        }
         "docs-video" { if (-not $Cli.Name) { return "docs-video needs -Name, a clip in tests\e2e\media\clips" } }
     }
     if ($Cli.Project -and -not (Test-Path -LiteralPath $Cli.Project)) { return "no project $($Cli.Project)" }
+    $null
+}
+
+# What is wrong with a look spec, or $null. Its steps are the ones the docs media scripts use (tests\e2e\media\README.md).
+function Test-LookSpec([string]$Json) {
+    try { $spec = ConvertFrom-Json -InputObject $Json } catch { return "not JSON: $($_.Exception.Message)" }
+    $steps = "open", "click", "hover", "type", "keys", "select", "command", "hook", "waitPane", "waitDialog", "waitBox", "close", "pause", "sizeDialog", "widenPane", "trackChanges"
+    $known = "title", "open", "states", "tabs", "minSize", "after"
+    foreach ($p in @($spec.PSObject.Properties | ForEach-Object Name)) { if ($known -notcontains $p) { return "unknown field '$p' (fields: $($known -join ', '))" } }
+    if (-not $spec.PSObject.Properties["open"]) { return "needs 'open', the steps that bring up the window" }
+    $lists = @(, @($spec.open))
+    if ($spec.PSObject.Properties["after"]) { $lists += , @($spec.after) }
+    $names = @()
+    if ($spec.PSObject.Properties["states"]) {
+        foreach ($state in @($spec.states)) {
+            if (-not $state.PSObject.Properties["name"] -or $state.name -notmatch '^[a-z0-9-]+$') { return "each state has a name of lower-case letters, digits and dashes" }
+            if ($names -contains $state.name) { return "state '$($state.name)' is listed twice" }
+            if (-not $state.PSObject.Properties["steps"]) { return "state '$($state.name)' has no steps" }
+            $names += $state.name
+            $lists += , @($state.steps)
+        }
+    }
+    foreach ($list in $lists) {
+        foreach ($step in @($list)) {
+            if (-not $step.PSObject.Properties["do"] -or $steps -notcontains $step.do) { return "unknown step $(ConvertTo-Json -InputObject $step -Compress -Depth 4)" }
+        }
+    }
+    if ($spec.PSObject.Properties["tabs"] -and -not ($spec.tabs -ge 0 -and $spec.tabs -le 100)) { return "tabs is the most Tab presses to follow, 0 to 100" }
     $null
 }
 
@@ -175,6 +212,44 @@ function Get-WindowsExpiry($Minutes, $Status) {
     }
     [pscustomobject]@{ DaysLeft = $days; Fault = $fault }
 }
+
+# The live tests a change calls for, from tests\e2e\areas.json: the branch's own tests (a test or recording it changed),
+# the tests of the areas its source files are in, and the smoke tests. A change under "everything" runs them all. A source
+# file no area names is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
+function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
+    $picked = New-Object System.Collections.Generic.List[string]
+    $unmapped = @()
+    $live = $false
+    foreach ($f in @($Changed | Where-Object { $_ } | ForEach-Object { $_.Replace('\', '/') })) {
+        if ($f -match '^tests/e2e/tests/([^/]+?)(\.ps1$|\.recording/)') {
+            if ($AllTests -contains $Matches[1]) { $picked.Add($Matches[1]); $live = $true }
+            continue
+        }
+        if (@($Map.everything | Where-Object { $f -like $_ }).Count) { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
+        $areas = @($Map.areas | Where-Object { @($_.paths | Where-Object { $f -like $_ }).Count })
+        if ($areas.Count) {
+            foreach ($pattern in @($areas | ForEach-Object { $_.tests })) { foreach ($t in @($AllTests | Where-Object { $_ -like $pattern })) { $picked.Add($t) } }
+        }
+        # Plugin source is never "no effect": a README-like pattern must not swallow it.
+        elseif (($f -notmatch '^src/' -or $f -like "*/CLAUDE.md") -and @($Map.noLiveTests | Where-Object { $f -like $_ }).Count) { continue }
+        else { $unmapped += $f }
+        $live = $true
+    }
+    if ($live) { foreach ($t in @($Map.smoke)) { $picked.Add($t) } }
+    [pscustomobject]@{ All = $false; Tests = @($AllTests | Where-Object { $picked -contains $_ }); Because = $null; Unmapped = $unmapped }
+}
+
+# One line per VM job in timings.jsonl, so where the time goes is read, not guessed. Never fails the job.
+function Add-Timing([string]$What, $Seconds) {
+    try {
+        $row = [ordered]@{ at = (Get-Date -Format s); what = $What; seconds = $Seconds }
+        New-Item -ItemType Directory -Force $script:OutRoot | Out-Null
+        Add-Content -LiteralPath (Join-Path $script:OutRoot "timings.jsonl") (ConvertTo-Json -InputObject $row -Compress -Depth 4)
+    }
+    catch { Note "vm: timing not written: $($_.Exception.Message)" }
+}
+
+function Get-Seconds([Diagnostics.Stopwatch]$Watch) { [Math]::Round($Watch.Elapsed.TotalSeconds, 1) }
 
 # What goes to the guest: the tree without what a build and the live tests never read.
 function Test-ShipPath([string]$Rel) {
