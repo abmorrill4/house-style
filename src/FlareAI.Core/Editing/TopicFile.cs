@@ -241,18 +241,37 @@ namespace FlareAI.Core.Editing
                 if (path.Length == 0 || Regex.IsMatch(path, @"^(https?|mailto|tel):", RegexOptions.IgnoreCase)) continue;
                 var inProject = SafePath.IsInside(from, project);
                 var full = SafePath.Resolve(project, inProject ? from : to, path);
-                if (full != null && inProject)
-                {
-                    var hash = value.IndexOf('#');
-                    e.SetAttribute(name, Relative(to, full) + (hash < 0 ? "" : value.Substring(hash)));
-                }
-                else if (full == null || !File.Exists(full))
+                if (full != null && inProject) continue;   // corrected by Relink
+                if (full == null || !File.Exists(full))
                 {
                     if (e.LocalName == "a") e.RemoveAttribute(name);
                     else { e.ParentNode.RemoveChild(e); return; }
                 }
             }
             foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) Rebase(child, from, to, project);
+        }
+
+        /// <summary>
+        /// The new topic as XML, with the links copied from its template corrected for the new folder. A template from
+        /// outside the project is copied to be read from the new topic's folder, so its links are left as written.
+        /// </summary>
+        public static byte[] Relink(Template template, XmlDocument doc, string target, string project, out LinkChanges links)
+        {
+            var source = XmlSource.Parse(new UTF8Encoding(false).GetBytes(Write(doc)), target);
+            var from = template.Path != null && SafePath.IsInside(template.Path, project) ? template.Path : target;
+            links = TopicLinks.Rebase(new ProjectFolder(project), source, from);
+            return source.ToBytes();
+        }
+
+        /// <summary>The links in a template that can't be corrected for another folder, as the template writes them.</summary>
+        public static IList<string> UncorrectedLinks(Template template)
+        {
+            var folder = template.Path == null ? null : ProjectFolder.For(template.Path);
+            if (folder == null || !folder.Holds(template.Path)) return new string[0];
+            // Which links can't be corrected doesn't depend on which other folder the topic goes to.
+            var elsewhere = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(template.Path), @"new\new.htm");
+            var source = XmlSource.Parse(File.ReadAllBytes(template.Path), elsewhere);
+            return TopicLinks.Rebase(folder, source, template.Path).NotHandled.Select(l => l.Value).Distinct().ToList();
         }
 
         private static string Relative(string folder, string file)

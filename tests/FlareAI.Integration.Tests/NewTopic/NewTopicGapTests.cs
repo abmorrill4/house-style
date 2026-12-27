@@ -175,6 +175,52 @@ namespace FlareAI.Integration.Tests.NewTopic
             }
         }
 
+        private const string Head = "<?xml version=\"1.0\" encoding=\"utf-8\"?><html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"";
+
+        private static string FromTemplate(Setup s, string html)
+        {
+            s.Ws.WriteFile(@"Content\templates\t.htm", Head + html);
+            s.Llm.ThenText(Answer("Notes", Block("p", "Text.", 1)));
+            var draft = s.Runner.DraftTopic(s.Request("Text.", @"Content\templates\t.htm"));
+            return File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "a\\b", "t").Path);
+        }
+
+        [Fact]
+        public void TheMasterPageInATemplatesStyleIsCorrectedForTheNewFolder()
+        {
+            using (var s = new Setup())
+            {
+                s.Ws.WriteFile(@"Content\Resources\TemplatePages\Popups.flmsp", "<html />");
+                var xml = FromTemplate(s, " style=\"mc-master-page: url('../Resources/TemplatePages/Popups.flmsp');\"><head></head><body><h1>Old</h1></body></html>");
+                Assert.Contains("url('../../Resources/TemplatePages/Popups.flmsp')", xml);
+            }
+        }
+
+        [Fact]
+        public void ATemplateLinkThatCannotBeCorrectedIsListedToCheck()
+        {
+            using (var s = new Setup())
+            {
+                s.Ws.WriteFile(@"Content\templates\run.js", "x");
+                s.Ws.WriteFile(@"Content\templates\t.htm", Head + "><head></head><body onload=\"load('run.js')\"><h1>Old</h1></body></html>");
+                s.Llm.ThenText(Answer("Notes", Block("p", "Text.", 1)));
+                var draft = s.Runner.DraftTopic(s.Request("Text.", @"Content\templates\t.htm"));
+                Assert.Contains(draft.Checks, c => c.Text == "Check the link run.js from the template. House Style can't correct it for another folder.");
+            }
+        }
+
+        // Needs TopicLinks to report or drop such links, see the pull request.
+        [Fact(Skip = "Needs TopicLinks to report or drop links that lead outside the project.")]
+        public void AUrlInAStyleNeverLeadsOutOfTheProjectOrToANetworkPath()
+        {
+            using (var s = new Setup())
+            {
+                var xml = FromTemplate(s, " style=\"mc-master-page: url('//server/share/m.flmsp'); background: url('../../../../out.png');\"><head></head><body><h1>Old</h1></body></html>");
+                Assert.DoesNotContain("server", xml);
+                Assert.DoesNotContain("out.png", xml);
+            }
+        }
+
         [Fact]
         public void ATemplatesLinksNeverLeadOutOfTheProject()
         {

@@ -192,7 +192,9 @@ namespace FlareAI.Core.Actions
             var refusal = NewTopicCheck.Refusal(blocks);
             if (refusal != null) throw new InvalidOperationException(refusal);
             var doc = TopicFile.Build(draft.Template, blocks, title, target, content);
-            var file = NewFile.Create(target, TopicFile.Write(doc));
+            LinkChanges links;
+            var project = Path.GetDirectoryName(content.TrimEnd('\\'));
+            var file = NewFile.Create(target, System.Text.Encoding.UTF8.GetString(TopicFile.Relink(draft.Template, doc, target, project, out links)));
             Diagnostics.Log("New topic: " + Diagnostics.Path(file.Path) + ", " + blocks.Count + " blocks");
             return file;
         }
@@ -553,6 +555,8 @@ namespace FlareAI.Core.Actions
                     items.Add(new CheckItem { Text = "Check " + address + " against your PDF files. It isn't anywhere else in your source.", Find = address });
             }
             items.AddRange(GapChecks(draft));
+            foreach (var link in TopicFile.UncorrectedLinks(r.Template))
+                items.Add(new CheckItem { Text = "Check the link " + link + " from the template. House Style can't correct it for another folder." });
             if (draft.TitleWithGap != null)
                 items.Add(new CheckItem { Text = "Type a title. The source doesn't cover part of \u201C" + Readable(draft.TitleWithGap) + "\u201D" });
             if (draft.RemainingLint.Count > 0)
