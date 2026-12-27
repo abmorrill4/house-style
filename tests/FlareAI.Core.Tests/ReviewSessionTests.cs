@@ -234,7 +234,12 @@ namespace FlareAI.Core.Tests
             var changes = 0;
             s.ListChanged += () => changes++;
             var atWriting = -1; var aFixedAtWriting = false;
-            Action<string> probe = path => { atWriting = changes; aFixedAtWriting = a.FixedByEdit; };
+            var me = System.Threading.Thread.CurrentThread.ManagedThreadId;   // the event is static: other tests write too
+            Action<string> probe = path =>
+            {
+                if (System.Threading.Thread.CurrentThread.ManagedThreadId != me) return;
+                atWriting = changes; aFixedAtWriting = a.FixedByEdit;
+            };
             s.WatchWrites(true);
             ActionRunner.Writing += probe;
             try
