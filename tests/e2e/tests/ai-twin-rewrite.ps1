@@ -20,7 +20,8 @@ Invoke-Ribbon "Lint Topic"
 Send-E2E click "Lint Again" -NoWait
 Wait-PaneDone 300 | Out-Null
 $rows = @((Get-E2EState).pane.panel.rows)
-$at = @(0..($rows.Count - 1) | Where-Object { $rows[$_].text -like '*Rewrite "It is important*' })
+# The model chooses which of the step's words the issue quotes, so only the kind of issue counts.
+$at = @(0..($rows.Count - 1) | Where-Object { $rows[$_].layer -eq 'ai' -and $rows[$_].text -like '*Rewrite "*' })
 Assert-E2E ($at.Count -eq 2) "each step has an issue that needs a rewrite (rows: $(($rows.text) -join ' | '))"
 Send-E2E rowMenu "(select only)" -Extra @{ index = $at[1] } | Out-Null
 Start-Sleep -Seconds 1
