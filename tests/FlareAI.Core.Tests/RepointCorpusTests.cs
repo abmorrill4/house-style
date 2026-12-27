@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using FlareAI.Core.Editing;
 using Xunit;
 using Xunit.Abstractions;
@@ -9,9 +11,10 @@ using Xunit.Abstractions;
 namespace FlareAI.Core.Tests
 {
     /// <summary>
-    /// Every topic and snippet of every corpus project is moved to another folder under a new name, and moved back. No
-    /// link may be lost on the way, and every file must end byte for byte as it began. All in memory.
+    /// Link moving over every corpus project. References are found here by a scan of its own, of every attribute value and
+    /// every url(), not by <see cref="TopicLinks"/>, so a link form that the code ignores fails.
     /// </summary>
+    [Collection("Core statics")]
     public class RepointCorpusTests
     {
         private readonly ITestOutputHelper _out;
@@ -45,16 +48,148 @@ namespace FlareAI.Core.Tests
                     foreach (var s in sources.Edited) s.Accept();
                     var back = TopicLinks.Repoint(sources, new[] { new LinkMove(moved, topic) });
                     foreach (var s in sources.Edited) s.Accept();
-                    Assert.True(there.Count == back.Count, "Links lost when moving " + topic + ": " + there.Count + " then " + back.Count);
+                    Assert.True(there.Changed.Count == back.Changed.Count, "Links lost when moving " + topic + ": " + there.Changed.Count + " then " + back.Changed.Count);
                     topics++;
-                    links += there.Count;
+                    links += there.Changed.Count;
                 }
                 var different = all.Where(s => !s.Original.SequenceEqual(original[s.Path])).Select(s => s.Path).ToList();
                 Assert.Empty(different);
                 Assert.Empty(sources.Unreadable);
             }
-            _out.WriteLine(projects + " projects, " + files + " XML files, " + topics + " topics and snippets moved and moved back, " + links + " links.");
+            _out.WriteLine(projects + " projects, " + files + " XML files and style sheets, " + topics + " topics and snippets moved and moved back, " + links + " links.");
+            Report("round", projects + " projects, " + files + " files, " + topics + " topics and snippets, " + links + " links");
             Assert.True(topics > 1200 && links > 4000, topics + " topics, " + links + " links");
+        }
+
+        // ---- the independent scan -----------------------------------------------------------------
+
+        private static readonly Regex Text = new Regex(@"\.(htm|html|xml|css|js|json|txt|fl[a-z]+|mc[a-z]+)$", RegexOptions.IgnoreCase);
+        private static readonly Regex Values = new Regex("[\\w:.\\-]+\\s*=\\s*(?:\"(?<v>[^\"<]*)\"|'(?<v>[^'<]*)')");
+        private static readonly Regex Urls = new Regex("url\\(\\s*(?:\"(?<v>[^\"]*)\"|'(?<v>[^']*)'|(?<v>[^)\"'&]+))\\s*\\)|@import\\s+[\"'](?<v>[^\"']*)", RegexOptions.IgnoreCase);
+
+        /// <summary>Every value of the file in order, one list for attributes and one for url().</summary>
+        private static List<string> Scan(string file)
+        {
+            var text = File.ReadAllText(file);
+            var found = new List<string>();
+            if (!file.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
+                found.AddRange(Values.Matches(text).Cast<Match>().Select(m => m.Groups["v"].Value));
+            found.AddRange(Urls.Matches(text).Cast<Match>().Select(m => m.Groups["v"].Value));
+            return found;
+        }
+
+        // The file a value leads to, when it is one that exists in the project.
+        private static string Leads(string root, string from, string value)
+        {
+            var path = value.Split('#', '?', '|')[0].Replace("&amp;", "&");
+            if (path.Length == 0 || path.Contains(":") || path.StartsWith("//")) return null;
+            foreach (var candidate in new[] { path, Uri.UnescapeDataString(path) })
+            {
+                if (candidate.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || candidate.IndexOfAny(new[] { '*', '?' }) >= 0) continue;
+                var local = candidate.Replace('/', '\\');
+                var full = Path.GetFullPath(local.StartsWith("\\") ? Path.Combine(root, local.TrimStart('\\')) : Path.Combine(Path.GetDirectoryName(from), local));
+                if (full.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) && File.Exists(full)) return full;
+            }
+            return null;
+        }
+
+        private static void Copy(string from, string to)
+        {
+            foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+            {
+                var target = to + file.Substring(from.Length);
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
+                File.Copy(file, target);
+            }
+        }
+
+        [Fact]
+        public void MovingEveryReferencedFile_KeepsEveryReferenceResolving()
+        {
+            int references = 0, moved = 0, notHandled = 0, mentions = 0;
+            var broken = new List<string>();
+            var temp = Path.Combine(Path.GetTempPath(), "flareai-corpus-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            try
+            {
+                var number = 0;
+                foreach (var project in Projects())
+                {
+                    var root = Path.Combine(temp, (number++).ToString());
+                    Copy(Path.GetFullPath(project), root);
+                    var folder = new ProjectFolder(root);
+
+                    // Before: what each file refers to.
+                    var before = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var file in Directory.GetFiles(root, "*", SearchOption.AllDirectories).Where(f => Text.IsMatch(f)))
+                        before[file] = Scan(file).Select(v => Leads(folder.Root, file, v)).ToList();
+                    var targets = before.Values.SelectMany(v => v).Where(t => t != null && !t.EndsWith(".flprj", StringComparison.OrdinalIgnoreCase))
+                        .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t, StringComparer.OrdinalIgnoreCase).ToList();
+
+                    // Every one gets a new name, with a space, in a folder at another depth.
+                    var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    for (var i = 0; i < targets.Count; i++)
+                    {
+                        var relative = folder.Relative(targets[i]);
+                        var top = relative.Split('\\')[0];
+                        var depth = i % 3 == 0 ? "" : i % 3 == 1 ? @"deeper\" : @"deeper\still\";
+                        map[targets[i]] = Path.Combine(folder.Root, top, "moved", depth + Path.GetDirectoryName(relative.Substring(top.Length + 1)), "r " + Path.GetFileName(relative));
+                    }
+
+                    var sources = new ProjectSources(folder);
+                    var result = TopicLinks.Repoint(sources, map.Select(m => new LinkMove(m.Key, m.Value)).ToList());
+                    // The corpus keeps its own answer files (.json) in each project. They name topics, so they are reported.
+                    notHandled += result.NotHandled.Count(l => !l.File.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
+                    mentions += result.NotHandled.Where(l => l.File.EndsWith(".json", StringComparison.OrdinalIgnoreCase)).Select(l => l.File).Distinct().Count();
+                    foreach (var s in sources.Edited) File.WriteAllBytes(s.Path, s.ToBytes());
+                    foreach (var pair in map)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(pair.Value));
+                        if (!Text.IsMatch(pair.Key) || pair.Key.EndsWith(".js", StringComparison.OrdinalIgnoreCase)) { File.Copy(pair.Key, pair.Value); continue; }
+                        var bytes = File.ReadAllBytes(pair.Key);
+                        var source = pair.Key.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ? XmlSource.ParseText(bytes, pair.Value) : XmlSource.Parse(bytes, pair.Value);
+                        notHandled += TopicLinks.Rebase(folder, source, pair.Key).NotHandled.Count;
+                        File.WriteAllBytes(pair.Value, source.ToBytes());
+                    }
+                    foreach (var old in map.Keys) File.Delete(old);
+                    moved += map.Count;
+
+                    foreach (var pair in before)
+                    {
+                        string now;
+                        if (!map.TryGetValue(pair.Key, out now)) now = pair.Key;
+                        var after = Scan(now);
+                        Assert.Equal(pair.Value.Count, after.Count);
+                        for (var i = 0; i < after.Count; i++)
+                        {
+                            var was = pair.Value[i];
+                            if (was == null) continue;
+                            references++;
+                            string expected;
+                            if (!map.TryGetValue(was, out expected)) expected = was;
+                            var leads = Leads(folder.Root, now, after[i]);
+                            if (!string.Equals(expected, leads, StringComparison.OrdinalIgnoreCase))
+                                broken.Add(folder.Relative(now) + ": " + after[i] + " should lead to " + folder.Relative(expected));
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                try { Directory.Delete(temp, true); }
+                catch (IOException) { }
+            }
+            var line = references + " references, " + moved + " files moved, " + broken.Count + " broken, " + notHandled + " links reported as not handled, " + mentions + " .json files reported as naming a moved file";
+            _out.WriteLine(line);
+            Report("independent", line + "\r\n" + string.Join("\r\n", broken.Take(40).ToArray()));
+            Assert.True(broken.Count == 0, line + "\r\n" + string.Join("\r\n", broken.Take(40).ToArray()));
+            Assert.Equal(0, notHandled);
+            Assert.True(references > 5000, line);
+        }
+
+        private static void Report(string name, string text)
+        {
+            var at = Environment.GetEnvironmentVariable("HS_LINK_REPORT");
+            if (at != null) File.WriteAllText(at + "." + name, text);
         }
     }
 }

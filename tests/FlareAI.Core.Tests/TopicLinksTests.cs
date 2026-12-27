@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using FlareAI.Core.Editing;
 using Xunit;
@@ -79,7 +81,7 @@ namespace FlareAI.Core.Tests
             Topic("Content/x.htm",
                 "<p MadCap:conditions=\"Default.Print\"><a href=\"a/old.htm\">link</a></p>\r\n"
                 + "<p><MadCap:xref href=\"a/old.htm#step\">see <span MadCap:conditions=\"Default.Web\">this</span></MadCap:xref></p>\r\n"
-                + "<MadCap:relatedTopics><MadCap:link href=\"a/old.htm\" /></MadCap:relatedTopics>\r\n"
+                + "<MadCap:relatedTopics><MadCap:relatedTopic href=\"a/old.htm\" /></MadCap:relatedTopics>\r\n"
                 + "<p><MadCap:popup><a href='a/old.htm'>popup</a></MadCap:popup></p>\r\n"
                 + "<!-- <a href=\"a/old.htm\">commented out</a> -->\r\n"
                 + "<p><a href=\"http://example.com/a/old.htm\">web</a> <a href=\"../../a/old.htm\">outside</a> <a href=\"//server/a/old.htm\">share</a> <img src=\"a/old.png\" alt=\"a/old.htm\" /></p>");
@@ -132,7 +134,7 @@ namespace FlareAI.Core.Tests
             sources.AddTo(change);
             change.Apply();
 
-            Assert.Equal(2, changed.Count);
+            Assert.Equal(2, changed.Changed.Count);
             Assert.Contains("href=\"install.htm\">a</a> <a href=\"../guide.htm#use\">b</a> <a href=\"../guide.htm\">c", Read("Content/b/x.htm"));
             Assert.Contains("href=\"b/install.htm\">below</a> <a href=\"#use\">use", Read("Content/guide.htm"));
         }
@@ -197,6 +199,160 @@ namespace FlareAI.Core.Tests
             var expected = encoding.GetPreamble().Concat(encoding.GetBytes(text.Replace("href = 'old.htm'", "href = 'new.htm'"))).ToArray();
             Assert.Equal(expected, after);
             Assert.Equal(before, File.ReadAllBytes(path));
+        }
+
+        [Fact]
+        public void OnlyLinksAreRewritten_WhateverElseNamesAFile()
+        {
+            // Folders beside the topic with the names that attributes hold.
+            Write("Content/a/note/x.txt", "x");
+            Write("Content/a/Images/p.png", "png");
+            Topic("Content/a/other.htm", "<p>Other.</p>");
+            var old = Topic("Content/a/old.htm",
+                "<p class=\"note\" id=\"Images\"><a name=\"note\"></a><MadCap:keyword term=\"note\" /><img src=\"Images/p.png\" alt=\"note\" /> <a href=\"other.htm\">o</a></p>");
+            var moved = XmlSource.Parse(File.ReadAllBytes(old), Full("Content/b/old.htm"));
+
+            var result = TopicLinks.Rebase(Project, moved, old);
+
+            var expected = File.ReadAllText(old).Replace("src=\"Images/p.png\"", "src=\"../a/Images/p.png\"").Replace("href=\"other.htm\"", "href=\"../a/other.htm\"");
+            Assert.Equal(expected, Encoding.UTF8.GetString(moved.ToBytes().Skip(3).ToArray()));
+            Assert.Equal(2, result.Changed.Count);
+            Assert.Empty(result.NotHandled);
+        }
+
+        [Fact]
+        public void AnAttributeThatIsNotAKnownLink_IsReportedAndLeft()
+        {
+            Topic("Content/old.htm", "<p>Old.</p>");
+            var x = Topic("Content/x.htm", "<p data-see=\"old.htm\" title=\"old.htm\" data-from-content=\"old.htm#a\">x</p>");
+            var result = TopicLinks.Repoint(Sources(), new[] { new LinkMove(Full("Content/old.htm"), Full("Content/new.htm")) });
+            Assert.Empty(result.Changed);
+            Assert.Equal(new[] { "data-see", "data-from-content" }, result.NotHandled.Select(l => l.Attribute).ToArray());
+            Assert.All(TopicLinks.Find(Sources(), Full("Content/old.htm")), l => Assert.False(l.Handled));
+        }
+
+        [Fact]
+        public void UrlsInStylesAndStyleSheets_AndSrcsets_FollowTheFile()
+        {
+            Write("Content/Resources/Images/old.png", "png");
+            Write("Content/Resources/Images/keep.png", "png");
+            var sheet = "/* url('../Images/old.png') */\r\n@import \"old.png\";\r\np { background: url(../Images/old.png); }\r\n"
+                        + "h1 { background: url( \"../Images/old.png\" ) } h2 { background: url('../Images/keep.png') }\r\n";
+            Write("Content/Resources/Stylesheets/s.css", sheet);
+            Topic("Content/x.htm", "<style>p { background: url('Resources/Images/old.png'); }</style>"
+                + "<p style=\"background: url('Resources/Images/old.png')\">x</p><p style=\"b: url(&quot;Resources/Images/old.png&quot;)\">y</p>"
+                + "<img srcset=\"Resources/Images/keep.png 1x, Resources/Images/old.png 2x\" />");
+            var sources = Sources();
+
+            var result = TopicLinks.Repoint(sources, new[] { new LinkMove(Full("Content/Resources/Images/old.png"), Full("Content/Resources/Images/new one.png")) });
+
+            Assert.Empty(result.NotHandled);
+            Assert.Equal(6, result.Changed.Count);
+            var change = new ProjectChange(Project, "test");
+            sources.AddTo(change);
+            change.Apply();
+            Assert.Equal(sheet.Replace("url(../Images/old.png)", "url(../Images/new%20one.png)").Replace("( \"../Images/old.png\" )", "( \"../Images/new one.png\" )"),
+                         Read("Content/Resources/Stylesheets/s.css"));
+            var topic = Read("Content/x.htm");
+            Assert.DoesNotContain("old.png", topic);
+            Assert.Contains("keep.png 1x, Resources/Images/new%20one.png 2x", topic);
+            Assert.Contains("url(&quot;Resources/Images/new one.png&quot;)", topic);
+        }
+
+        [Fact]
+        public void FormsThatAreNotRewritten_AreReported()
+        {
+            Topic("Content/a/old.htm", "<p>Old.</p>");
+            Topic("Content/x.htm", "<p><a href=\"[%=General.Folder%]/old.htm\">v</a> <a href=\"a/[%=General.Name%].htm\">w</a></p>");
+            Write("Content/Resources/Scripts/go.js", "location = 'a/old.htm';");
+            Write("Project/VariableSets/General.flvar", "<CatapultVariableSet><Variable Name=\"Start\">/Content/a/old.htm</Variable></CatapultVariableSet>");
+            Write("Project/Advanced/words.mcsyns", "<MadCapSynonyms><Directional Source=\"a/old.htm\" /></MadCapSynonyms>");
+
+            var result = TopicLinks.Repoint(Sources(), new[] { new LinkMove(Full("Content/a/old.htm"), Full("Content/a/new.htm")) });
+
+            Assert.Empty(result.Changed);
+            Assert.Equal(new[] { "General.flvar", "go.js", "words.mcsyns", "x.htm", "x.htm" },
+                         result.NotHandled.Select(l => Path.GetFileName(l.File)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray());
+        }
+
+        [Fact]
+        public void SplittingATopic_KeepsBookmarkLinksWorkingBothWays()
+        {
+            var old = Topic("Content/guide.htm",
+                "<p><a href=\"#install\">went</a> <a href=\"#use\">stayed</a></p>\r\n"
+                + "<h2><a name=\"use\"></a>Use</h2>\r\n<h2><a name=\"install\"></a>Install</h2><p><a href=\"#use\">back</a> <a href=\"#install\">here</a> "
+                + "<a href=\"guide.htm#install\">named</a> <a href=\"guide.htm#use\">other</a> <a href=\"#nowhere\">broken</a></p>");
+            var part = "<html><body><h2><a name=\"install\"></a>Install</h2><p><a href=\"#use\">back</a> <a href=\"#install\">here</a> "
+                       + "<a href=\"guide.htm#install\">named</a> <a href=\"guide.htm#use\">other</a> <a href=\"#nowhere\">broken</a></p></body></html>";
+            var sources = Sources();
+
+            var staying = TopicLinks.Repoint(sources, new[] { new LinkMove(old, "install", Full("Content/parts/install.htm"), "install") });
+            var moved = XmlSource.Parse(Encoding.UTF8.GetBytes(part), Full("Content/parts/install.htm"));
+            var going = TopicLinks.Rebase(Project, moved, old);
+
+            var stayed = Encoding.UTF8.GetString(sources.Edited.Single().ToBytes());
+            Assert.Contains("href=\"parts/install.htm#install\">went</a> <a href=\"#use\">stayed", stayed);
+            Assert.Empty(staying.NotHandled);
+            Assert.Contains("<a href=\"../guide.htm#use\">back</a> <a href=\"#install\">here</a> <a href=\"#install\">named</a> "
+                            + "<a href=\"../guide.htm#use\">other</a> <a href=\"#nowhere\">broken</a>", Encoding.UTF8.GetString(moved.ToBytes()));
+            Assert.Empty(going.NotHandled);
+
+            // The same folder, where only the bare bookmarks need it.
+            var beside = XmlSource.Parse(Encoding.UTF8.GetBytes(part), Full("Content/install.htm"));
+            TopicLinks.Rebase(Project, beside, old);
+            Assert.Contains("href=\"guide.htm#use\">back</a> <a href=\"#install\">here</a> <a href=\"#install\">named</a>", Encoding.UTF8.GetString(beside.ToBytes()));
+        }
+
+        [Fact]
+        public void APathFromAFileNeverNamesAnotherHostOrLeavesTheProject()
+        {
+            var share = new ProjectFolder(@"\\hs-no-such-host\share\Project");
+            Assert.Null(share.TryRequire(@"\\hs-other-host\share\x.htm"));
+            Assert.Null(share.TryRequire("//hs-other-host/share/Project/x.htm"));
+            Assert.Null(share.TryRequire(@"\\hs-no-such-host\share\Project\..\x.htm"));
+            Assert.Null(Project.TryRequire(@"\\hs-no-such-host\share\x.htm"));
+            Assert.Null(Project.TryRequire(Full("Content/../../x.htm")));
+        }
+
+        [Fact]
+        public void AJunctionOutOfTheProject_IsNotEnteredAndIsNamed()
+        {
+            var outside = Path.Combine(Temp, "outside");
+            Directory.CreateDirectory(outside);
+            File.WriteAllText(Path.Combine(outside, "x.htm"), "<html />");
+            Directory.CreateDirectory(Full("Content"));
+            FlareAI.Core.Update.Junction.Create(Full("Content/out"), outside);
+            try
+            {
+                Assert.Null(Project.TryRequire(Full("Content/out/x.htm")));
+                var sources = Sources();
+                Assert.DoesNotContain(sources.All(), s => s.Path.EndsWith("x.htm"));
+                Assert.Equal(Full("Content/out"), sources.Unreadable.Single());
+            }
+            finally { FlareAI.Core.Update.Junction.Remove(Full("Content/out")); }
+        }
+
+        [Fact]
+        public void AFolderThatMayNotBeOpened_IsNamedRatherThanThrown()
+        {
+            Topic("Content/closed/x.htm", "<p>x</p>");
+            var folder = new DirectoryInfo(Full("Content/closed"));
+            var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User, FileSystemRights.ListDirectory, AccessControlType.Deny);
+            var security = folder.GetAccessControl();
+            security.AddAccessRule(rule);
+            folder.SetAccessControl(security);
+            try
+            {
+                var sources = Sources();
+                sources.All();
+                Assert.Equal(folder.FullName, sources.Unreadable.Single());
+                Assert.Empty(TocFile.Files(Project));
+            }
+            finally
+            {
+                security.RemoveAccessRule(rule);
+                folder.SetAccessControl(security);
+            }
         }
 
         [Fact]

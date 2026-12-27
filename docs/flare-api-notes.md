@@ -362,16 +362,24 @@ Read from files that ship with Flare 2026 (`Flare.app\Resources\English\Template
   carries its condition as `conditions="Default.A"`. A bookmark is `<a name="A1"></a>`, often inside the heading.
 - A target names topics in `DefaultUrl` and TOCs in `MasterToc`, both from the project root with a leading "/".
 - Entries in one TOC are separated by tabs or spaces as the writer or Flare left them.
+- TOCs write a space in a link as `%20` (`Link="/Content/Getting%20Started/getting-started.htm"`).
+- `MadCapSchema.xsd` gives `href` on `MadCap:xref` and `src` on `MadCap:snippetBlock`, `MadCap:snippetText` and
+  `MadCap:relatedTopic`. Targets, projects and TOC entries name pages, skins, style sheets and page layouts in their own
+  attributes, master pages and search proxies use `data-mc-skin`, and a topic names its master page in
+  `style="mc-master-page: url('...')"`.
 
 Assumed, and to be verified in real Flare:
 - A link with a leading "/" is from the project folder; any other is from the folder of the file that holds it.
 - Flare reads a TOC that keeps its layout after House Style added or removed entries, including `Title` with
-  `[%=System.LinkedTitle%]` and a `Link` with plain spaces.
-- Flare writes spaces in topic links as `%20` (the corpus does) and in project files as plain spaces (not observed).
+  `[%=System.LinkedTitle%]`.
+- A TOC link writes `#` in a file name as `%23` and `%` as `%25`, so that `#` after the path is the bookmark (only `%20`
+  was seen in Flare's own files).
 - `conditions` added to an entry that moved up from a removed book publishes as the book's condition did.
-- The forms of alias entries, `a.htm||b.htm` lists, togglers, concept links, relationship tables and global glossary links.
-  Any attribute whose path leads to the file is repointed, so a new form needs no code, but a form that names a topic in
-  element text, or relative to some other folder, would be missed.
+- Alias entries are `<Map Link="...">` in a `.flali` (the shipped ones are empty), and a relatedTopic may use `href`.
+- Only the attributes listed in `TopicLinks`, `url()` in styles and style sheets, and `@import` are repointed. Any other
+  attribute, element text in Flare's project files, a path with a variable, and other text files that name a moved file are
+  reported as found but not handled. The forms of `a.htm||b.htm` lists, togglers, concept links, relationship tables,
+  global glossary links and variables inside paths are not known.
 - Flare notices files that were changed, created or deleted while they are open (see "Files written from outside an open
   editor" above for what is known).
 

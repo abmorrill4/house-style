@@ -181,7 +181,7 @@ namespace FlareAI.Core.Actions
             try
             {
                 var full = Path.GetFullPath(Path.Combine(content, topic));
-                if (!full.StartsWith(content, StringComparison.OrdinalIgnoreCase) || full.StartsWith(@"\\", StringComparison.Ordinal)) return missing;
+                if (!full.StartsWith(content, StringComparison.OrdinalIgnoreCase) || full.StartsWith(@"\\", StringComparison.Ordinal) || !SafePath.IsInside(full, content)) return missing;
                 if (!File.Exists(full)) return missing;
                 using (var stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 using (var bytes = new MemoryStream())

@@ -7,7 +7,7 @@ using System.Xml;
 namespace FlareAI.Core.Editing
 {
     /// <summary>
-    /// The XML files of one project, each read once, so that every edit one job makes to a file lands in the same copy.
+    /// The XML files and style sheets of one project, each read once, so that every edit one job makes to a file lands in the same copy.
     /// </summary>
     public sealed class ProjectSources
     {
@@ -19,6 +19,7 @@ namespace FlareAI.Core.Editing
         {
             Folder = folder;
             Unreadable = new List<string>();
+            OtherText = new List<string>();
         }
 
         public ProjectFolder Folder { get; private set; }
@@ -36,13 +37,25 @@ namespace FlareAI.Core.Editing
         /// </summary>
         public IList<string> Unreadable { get; private set; }
 
+        /// <summary>
+        /// After <see cref="All"/>: text files that aren't read as XML or a style sheet. A link in one is only reported.
+        /// </summary>
+        internal IList<string> OtherText { get; private set; }
+
         /// <summary>One file. Throws when it is outside the project or can't be read as XML.</summary>
         public XmlSource Get(string path)
         {
             var full = Folder.Require(path);
             XmlSource source;
-            if (!_read.TryGetValue(full, out source)) _read[full] = source = XmlSource.Read(full);
-            return source;
+            if (_read.TryGetValue(full, out source)) return source;
+            try { source = XmlSource.Read(full); }
+            catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && File.Exists(full))
+            {
+                Diagnostics.Log("project files: open " + ex.GetType().Name);
+                throw new ChangeNotMadeException("House Style couldn't open this file. Close the programs that are using it, and then try again."
+                                                 + Environment.NewLine + Folder.Relative(full));
+            }
+            return _read[full] = source;
         }
 
         /// <summary>Every XML file of the project.</summary>
@@ -50,16 +63,19 @@ namespace FlareAI.Core.Editing
         {
             if (_all != null) return _all;
             var all = new List<XmlSource>();
-            foreach (var file in Folder.XmlFiles(Unreadable))
+            foreach (var file in Folder.Files(Folder.Root, f => ProjectFolder.IsProjectFile(f) || ProjectFolder.IsOtherTextFile(f), Unreadable, null))
             {
                 try
                 {
                     XmlSource source;
                     if (!_read.TryGetValue(file, out source))
                     {
+                        if (ProjectFolder.IsOtherTextFile(file)) { OtherText.Add(file); continue; }
                         var bytes = File.ReadAllBytes(file);
-                        if (!XmlSource.LooksLikeXml(bytes)) continue;
-                        _read[file] = source = XmlSource.Parse(bytes, file);
+                        if (file.EndsWith(".css", StringComparison.OrdinalIgnoreCase)) source = XmlSource.ParseText(bytes, file);
+                        else if (XmlSource.LooksLikeXml(bytes)) source = XmlSource.Parse(bytes, file);
+                        else { OtherText.Add(file); continue; }
+                        _read[file] = source;
                     }
                     all.Add(source);
                 }

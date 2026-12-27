@@ -69,7 +69,7 @@ namespace FlareAI.Core.Editing
         }
 
         public string FilePath { get { return _source.Path; } }
-        /// <summary>The top level entries, as the file was when read.</summary>
+        /// <summary>The top level entries. <see cref="Remove"/> takes entries out of it.</summary>
         public IList<TocEntry> Entries { get; private set; }
 
         public static TocFile Read(ProjectSources sources, string path)
@@ -84,10 +84,8 @@ namespace FlareAI.Core.Editing
         {
             var extension = browseSequences ? ".flbrs" : ".fltoc";
             var project = Path.Combine(folder.Root, "Project");
-            if (!Directory.Exists(project)) return new List<string>();
-            return Directory.GetFiles(project, "*", SearchOption.AllDirectories)
-                .Where(f => Path.GetExtension(f).Equals(extension, StringComparison.OrdinalIgnoreCase) && folder.TryRequire(f) != null)
-                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+            if (folder.TryRequire(project) == null || !Directory.Exists(project)) return new List<string>();
+            return folder.Files(project, f => Path.GetExtension(f).Equals(extension, StringComparison.OrdinalIgnoreCase), null, null);
         }
 
         /// <summary>Every entry, parents before their children.</summary>
@@ -176,9 +174,13 @@ namespace FlareAI.Core.Editing
         public void Remove(TocEntry entry)
         {
             var element = entry.Element;
+            var siblings = entry.Parent == null ? Entries : entry.Parent.Children;
+            var at = siblings.IndexOf(entry);
+            if (at < 0) return;   // already taken out
             if (entry.Children.Count == 0)
             {
                 Cut(element.Start, element.End);
+                siblings.RemoveAt(at);
                 return;
             }
             if (entry.Conditions != null)
@@ -186,10 +188,19 @@ namespace FlareAI.Core.Editing
                 if (entry.Children.Any(c => c.Conditions != null)) throw new ChangeNotMadeException(ConditionsUnder);
                 var name = element.Attribute("conditions") != null ? "conditions" : "MadCap:conditions";
                 foreach (var child in entry.Children)
+                {
                     _source.Replace(child.Element.NameEnd, 0, " " + name + "=\"" + XmlSource.EscapeAttribute(entry.Conditions, '"') + "\"");
+                    child.Conditions = entry.Conditions;
+                }
             }
             Cut(element.Start, element.InnerStart);
             Cut(element.InnerEnd, element.End);
+            siblings.RemoveAt(at);
+            foreach (var child in entry.Children)
+            {
+                child.Parent = entry.Parent;
+                siblings.Insert(at++, child);
+            }
         }
 
         // With its line, when nothing else is on it.
@@ -204,7 +215,7 @@ namespace FlareAI.Core.Editing
                 start = line;
                 end = after + 1;
             }
-            _source.Replace(start, end - start, "");
+            _source.Remove(start, end - start);
         }
 
         private int LineStart(int at)
@@ -221,7 +232,9 @@ namespace FlareAI.Core.Editing
 
         private string Tag(NewTocEntry entry)
         {
-            var link = "/" + _folder.Relative(_folder.Require(entry.Target)).Replace('\\', '/') + (entry.Bookmark == null ? "" : "#" + entry.Bookmark);
+            // Spaces as %20, as the TOCs that ship with Flare have them, so that "#" in a file name isn't read as a bookmark.
+            var path = _folder.Relative(_folder.Require(entry.Target)).Replace('\\', '/').Replace("%", "%25").Replace("#", "%23").Replace(" ", "%20");
+            var link = "/" + path + (entry.Bookmark == null ? "" : "#" + entry.Bookmark);
             var sb = new StringBuilder("<TocEntry Title=\"").Append(XmlSource.EscapeAttribute(entry.Title ?? LinkedTitle, '"'))
                 .Append("\" Link=\"").Append(XmlSource.EscapeAttribute(link, '"')).Append('"');
             if (entry.Conditions != null) sb.Append(" conditions=\"").Append(XmlSource.EscapeAttribute(entry.Conditions, '"')).Append('"');

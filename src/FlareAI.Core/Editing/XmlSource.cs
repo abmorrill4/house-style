@@ -18,6 +18,7 @@ namespace FlareAI.Core.Editing
         private Encoding _encoding;
         private byte[] _preamble;
         private byte[] _original;
+        private bool _plain;
 
         private sealed class Edit { public int Start, Length, Order; public string Text; }
 
@@ -45,6 +46,17 @@ namespace FlareAI.Core.Editing
             return s;
         }
 
+        /// <summary>A file of plain text, a style sheet, edited the same way. It has no elements.</summary>
+        public static XmlSource ParseText(byte[] bytes, string path)
+        {
+            var s = new XmlSource { Path = path, _plain = true };
+            s.Load(bytes);
+            return s;
+        }
+
+        /// <summary>True for a file read with <see cref="ParseText"/>.</summary>
+        public bool IsPlainText { get { return _plain; } }
+
         /// <summary>True when the bytes look like XML, so a file that then fails to parse is worth reporting.</summary>
         public static bool LooksLikeXml(byte[] bytes)
         {
@@ -58,20 +70,20 @@ namespace FlareAI.Core.Editing
         private void Load(byte[] bytes)
         {
             _original = bytes;
-            _encoding = Detect(bytes, out _preamble);
+            _encoding = Detect(bytes, _plain, out _preamble);
             try { Text = _encoding.GetString(bytes, _preamble.Length, bytes.Length - _preamble.Length); }
             catch (DecoderFallbackException) { throw new XmlException("The file's text doesn't match its encoding."); }
             if (!Encode(Text).SequenceEqual(bytes)) throw new XmlException("The file can't be written back exactly.");
-            Verify(Text);
+            if (!_plain) Verify(Text);
             var newline = Text.IndexOf('\n');
             NewLine = newline < 0 || newline > 0 && Text[newline - 1] == '\r' ? "\r\n" : "\n";
             Elements = new List<XmlSourceElement>();
             Root = null;
-            Scan();
+            if (!_plain) Scan();
             _edits.Clear();
         }
 
-        private static Encoding Detect(byte[] b, out byte[] preamble)
+        private static Encoding Detect(byte[] b, bool plain, out byte[] preamble)
         {
             Func<string, Encoding> strict = name => Encoding.GetEncoding(name, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
             preamble = new byte[0];
@@ -81,7 +93,7 @@ namespace FlareAI.Core.Editing
             if (b.Length > 1 && b[0] == '<' && b[1] == 0) return strict("utf-16");
             if (b.Length > 1 && b[0] == 0 && b[1] == '<') return strict("utf-16BE");
             var head = Encoding.ASCII.GetString(b, 0, Math.Min(b.Length, 200));
-            var declared = Regex.Match(head, "^<\\?xml[^>]*?encoding\\s*=\\s*[\"']([A-Za-z0-9._-]+)[\"']");
+            var declared = Regex.Match(head, plain ? "^@charset \"([A-Za-z0-9._-]+)\"" : "^<\\?xml[^>]*?encoding\\s*=\\s*[\"']([A-Za-z0-9._-]+)[\"']");
             if (!declared.Success) return strict("utf-8");
             try { return strict(declared.Groups[1].Value); }
             catch (ArgumentException) { throw new XmlException("The file names an encoding Windows doesn't have."); }
@@ -112,6 +124,13 @@ namespace FlareAI.Core.Editing
             _edits.Add(new Edit { Start = start, Length = length, Text = text, Order = _edits.Count });
         }
 
+        /// <summary>Takes text out, along with any replacement already asked for inside it.</summary>
+        public void Remove(int start, int length)
+        {
+            _edits.RemoveAll(e => e.Start >= start && e.Start + e.Length <= start + length && (e.Length > 0 || e.Start > start && e.Start < start + length));
+            Replace(start, length, "");
+        }
+
         /// <summary>The file with the replacements made. Without any, the bytes that were read.</summary>
         public byte[] ToBytes()
         {
@@ -126,7 +145,7 @@ namespace FlareAI.Core.Editing
             }
             sb.Append(Text, at, Text.Length - at);
             var result = sb.ToString();
-            Verify(result);
+            if (!_plain) Verify(result);
             try { return Encode(result); }
             catch (EncoderFallbackException) { throw new ChangeNotMadeException("This file's encoding can't hold the new text: " + System.IO.Path.GetFileName(Path)); }
         }
@@ -248,7 +267,8 @@ namespace FlareAI.Core.Editing
     {
         private readonly int[] _map;   // where each character of Value starts in the raw text
 
-        internal XmlSourceAttribute(string name, string raw, int start, char quote)
+        /// <param name="entities">False for plain text, where "&amp;amp;" means itself.</param>
+        internal XmlSourceAttribute(string name, string raw, int start, char quote, bool entities = true)
         {
             Name = name; ValueStart = start; ValueLength = raw.Length; Quote = quote;
             var sb = new StringBuilder(raw.Length);
@@ -257,7 +277,7 @@ namespace FlareAI.Core.Editing
             {
                 var next = i + 1;
                 var text = raw[i].ToString();
-                var semi = raw[i] == '&' ? raw.IndexOf(';', i) : -1;
+                var semi = entities && raw[i] == '&' ? raw.IndexOf(';', i) : -1;
                 if (semi > 0)
                 {
                     var read = Entity(raw.Substring(i + 1, semi - i - 1));

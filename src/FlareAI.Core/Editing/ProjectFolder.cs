@@ -7,8 +7,13 @@ namespace FlareAI.Core.Editing
 {
     /// <summary>
     /// A Flare project's folder, and the one check every path read or written for a project change goes through: it must
-    /// be inside the folder where it really is, so no junction or link leads out, and no part of it may be a device name.
+    /// be inside the folder by name and on disk (<see cref="SafePath.IsInside"/>), and no part of it may be a device name.
     /// </summary>
+    /// <remarks>
+    /// The network rule: the root is wherever the writer's open project is, a share included. A path that comes from file
+    /// content may never name another host or leave the root, and it is refused by name before anything looks at it,
+    /// because looking at a UNC path makes Windows sign in to its host.
+    /// </remarks>
     public sealed class ProjectFolder
     {
         public const string Outside = "House Style only changes files inside the project folder.";
@@ -16,12 +21,9 @@ namespace FlareAI.Core.Editing
         // Flare's own folders of generated and per-user files. A folder of the same name under Content is the writer's.
         private static readonly string[] Skipped = { "Output", "Analyzer", "Reports", "Users", @"Project\Users", @"Project\Reports" };
 
-        private readonly string _real;
-
         public ProjectFolder(string root)
         {
             Root = Path.GetFullPath(root).TrimEnd('\\');
-            _real = (Junction.FinalPath(Root) ?? Root).TrimEnd('\\');
         }
 
         /// <summary>The folder that holds the .flprj, without a trailing backslash.</summary>
@@ -60,56 +62,85 @@ namespace FlareAI.Core.Editing
             try
             {
                 if (string.IsNullOrEmpty(path)) return null;
-                // A UNC path is looked at only when the writer's own project is on that share.
-                if (SafePath.IsNetworkPath(path) && !SafePath.IsNetworkPath(Root)) return null;
+                // Another host is refused before GetFullPath, which can look at the disk.
+                if (SafePath.IsNetworkPath(path) && !Holds(path.Replace('/', '\\'))) return null;
                 var full = Path.GetFullPath(path);
                 if (!Holds(full)) return null;
                 foreach (var part in full.Substring(Root.Length + 1).Split('\\'))
                     if (part.Length == 0 || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.EndsWith(".") || part.EndsWith(" ")
                         || SafePath.IsReservedName(part))
                         return null;
-                return ReallyInside(full) ? full : null;
+                return SafePath.IsInside(full, Root) ? full : null;
             }
             catch (ArgumentException) { return null; }
             catch (NotSupportedException) { return null; }
             catch (IOException) { return null; }
         }
 
-        // The deepest part that exists says where the whole path really is.
-        private bool ReallyInside(string full)
+        /// <summary>True for a file that is there and may be touched.</summary>
+        public bool FileExists(string path)
         {
-            var existing = full;
-            while (existing != null && !File.Exists(existing) && !Directory.Exists(existing)) existing = Path.GetDirectoryName(existing);
-            if (existing == null) return false;
-            var real = Junction.FinalPath(existing);
-            return real != null && (real.TrimEnd('\\') + "\\").StartsWith(_real + "\\", StringComparison.OrdinalIgnoreCase);
+            var full = TryRequire(path);
+            return full != null && File.Exists(full);
         }
 
         /// <summary>
-        /// Every file of the project that can hold XML: topics, snippets and Flare's own files. A folder that leads out of
-        /// the project is not entered, and is added to <paramref name="skipped"/>.
+        /// Every file of the project that can hold XML or a link: topics, snippets, style sheets and Flare's own files. A
+        /// folder or file that can't be opened or leads out of the project is added to <paramref name="skipped"/>.
         /// </summary>
         public List<string> XmlFiles(IList<string> skipped = null)
+        {
+            return Files(Root, IsProjectFile, skipped, null);
+        }
+
+        internal static bool IsProjectFile(string file)
+        {
+            var ext = Path.GetExtension(file).ToLowerInvariant();
+            return ext == ".htm" || ext == ".html" || ext == ".xml" || ext == ".css"
+                   || ext.StartsWith(".fl", StringComparison.Ordinal) || ext.StartsWith(".mc", StringComparison.Ordinal);
+        }
+
+        // Files that can name a topic but aren't read as XML or a style sheet. A link found in one is only reported.
+        internal static bool IsOtherTextFile(string file)
+        {
+            var ext = Path.GetExtension(file).ToLowerInvariant();
+            return ext == ".js" || ext == ".json" || ext == ".txt" || ext == ".props" || ext == ".csv";
+        }
+
+        /// <summary>The wanted files below <paramref name="start"/>, sorted. <paramref name="cancelled"/> stops the walk.</summary>
+        internal List<string> Files(string start, Func<string, bool> wanted, IList<string> skipped, Func<bool> cancelled)
         {
             var files = new List<string>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var folders = new Stack<string>();
-            folders.Push(Root);
+            folders.Push(start);
             while (folders.Count > 0)
             {
+                if (cancelled != null && cancelled()) throw new OperationCanceledException();
                 var folder = folders.Pop();
-                if (!seen.Add((Junction.FinalPath(folder) ?? folder).TrimEnd('\\'))) continue;   // a junction back into the project
-                foreach (var sub in Directory.GetDirectories(folder))
+                if (!seen.Add((Junction.RealPath(folder) ?? folder).TrimEnd('\\'))) continue;   // a junction back into the project
+                string[] subfolders, names;
+                try
+                {
+                    subfolders = Directory.GetDirectories(folder);
+                    names = Directory.GetFiles(folder);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Diagnostics.Log("project folder: " + ex.GetType().Name);
+                    if (skipped != null) skipped.Add(folder);
+                    continue;
+                }
+                foreach (var sub in subfolders)
                 {
                     var relative = Relative(sub);
                     if (Path.GetFileName(sub).StartsWith(".") || Array.Exists(Skipped, s => s.Equals(relative, StringComparison.OrdinalIgnoreCase))) continue;
                     if (TryRequire(sub) != null) folders.Push(sub);
                     else if (skipped != null) skipped.Add(sub);
                 }
-                foreach (var file in Directory.GetFiles(folder))
+                foreach (var file in names)
                 {
-                    var ext = Path.GetExtension(file).ToLowerInvariant();
-                    if (ext != ".htm" && ext != ".html" && ext != ".xml" && !ext.StartsWith(".fl", StringComparison.Ordinal)) continue;
+                    if (!wanted(file)) continue;
                     if (TryRequire(file) != null) files.Add(file);
                     else if (skipped != null) skipped.Add(file);
                 }
