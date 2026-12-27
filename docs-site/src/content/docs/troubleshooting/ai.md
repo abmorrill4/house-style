@@ -17,8 +17,8 @@ Paste the whole API key or gateway key again, with no spaces, on the **AI** tab 
 
 ## "Isn't allowed to use this model" or "doesn't allow this model"
 
-- With your own Anthropic key, pick another model on the **Advanced** tab of Settings, or check the key's permissions.
-- With a gateway, ask your gateway admin to allow the Claude models (Haiku, Sonnet and Opus) for your key.
+- With your own key, pick another model on the **AI** tab of Settings, or check the key's permissions.
+- With a gateway, ask your gateway admin to allow the model for your key, or pick another model on the **AI** tab of Settings.
 
 ## "Rate limit or credit is used up" or "budget or rate limit is used up"
 

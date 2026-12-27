@@ -357,7 +357,8 @@ namespace FlareAI.Flare.UI
             _keyLabel.Text = AiChoices.KeyLabel(choice);
             _urlHint.Text = choice == AiChoice.Gateway ? GatewayHint : ModelCombo.UrlHint(def);
             _providerNote.Text = own && def != null ? ModelCombo.ProviderNote(def) : "";
-            _modelNote.Text = own && def != null ? ModelCombo.ModelNote(def) : "";
+            var models = AiChoices.UsesModelPickers(choice) ? ModelCombo.Models(_shownProvider) : null;
+            _modelNote.Text = models != null ? ModelCombo.ModelNote(models) : "";
             A11y.Name(_key, AiChoices.KeyLabel(choice), "Write only: a stored key is never shown back. Leave blank to keep the stored key.");
             _testResult.Text = "";
             _ai.Reflow();
@@ -372,7 +373,7 @@ namespace FlareAI.Flare.UI
             if (_shownProvider != null)
             {
                 _draft.BaseUrl = _baseUrl.Text.Trim();
-                if (_shownProvider != Providers.Gateway) KeepModels(_draft);
+                KeepModels(_draft);
                 _key.Text = "";   // a typed key belongs to the provider it was typed for
             }
             _draft.SelectProvider(id);
@@ -381,7 +382,7 @@ namespace FlareAI.Flare.UI
             _loadSeq++;   // a list still loading is another provider's
             _models = new ModelInfo[0];
             _modelStatus.Text = "";
-            var def = Providers.Find(id);
+            var def = ModelCombo.Models(id);
             if (def == null) return;
             ShowModels(def, _draft.Model, _draft.FastModel, _draft.DeepModel);
             if (IsHandleCreated) LoadModels();
@@ -429,7 +430,7 @@ namespace FlareAI.Flare.UI
             if (string.IsNullOrEmpty(key) && NeedsNewKey(url) && (def == null || !def.KeyOptional)) { ShowTestResult(false, NewAddressMessage()); return; }
             var probe = _draft.Clone();
             probe.BaseUrl = url;
-            if (!Gateway) KeepModels(probe);
+            KeepModels(probe);
             int timeout;
             if (!int.TryParse(_timeout.Text, out timeout)) timeout = 30;
             probe.TimeoutSeconds = timeout;
@@ -658,11 +659,8 @@ namespace FlareAI.Flare.UI
             if (choice != AiChoice.None)
             {
                 _settings.SetAddress(cleanUrl);
-                if (choice == AiChoice.OwnKey)   // the gateway's models are fixed
-                {
-                    KeepModels(_settings);
-                    if (_settings.Provider == LlmProvider.AnthropicDirect && _settings.Model == null) _settings.Model = PluginSettings.DefaultModel;
-                }
+                KeepModels(_settings);
+                if (_settings.Provider == LlmProvider.AnthropicDirect && _settings.Model == null) _settings.Model = PluginSettings.DefaultModel;
             }
             _settings.TimeoutSeconds = timeout;
             _settings.WriteDiagnostics = _diag.Checked;

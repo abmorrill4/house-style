@@ -101,9 +101,13 @@ namespace FlareAI.Core.Llm
         /// <summary>A model name as the API spells it: letters, digits and . _ : - only, up to 100 characters.</summary>
         public static bool IsModelName(string m) { return !string.IsNullOrEmpty(m) && m.Length <= 100 && System.Text.RegularExpressions.Regex.IsMatch(m, @"^[A-Za-z0-9][A-Za-z0-9._:\-]*$"); }
 
+        /// <summary>A model name as a gateway spells it: <see cref="IsModelName"/> parts joined by slashes ("openai/gpt-6-luna").</summary>
+        public static bool IsGatewayModelName(string m) { return !string.IsNullOrEmpty(m) && m.Length <= 100 && m.Split('/').All(IsModelName); }
+
         /// <summary>Applies the team's FlareAI\models.json from the style guide, if present (team settings win).</summary>
-        /// <param name="models">False keeps the writer's models: a team file names Claude models, which another provider doesn't have.</param>
-        public Routing WithTeamFile(string guideRoot, bool models = true)
+        /// <param name="models">False keeps the writer's models: a team file names Claude or gateway models, which another provider doesn't have.</param>
+        /// <param name="gateway">True accepts names in the gateway's provider/model form.</param>
+        public Routing WithTeamFile(string guideRoot, bool models = true, bool gateway = false)
         {
             if (string.IsNullOrEmpty(guideRoot)) return this;
             var path = Path.Combine(guideRoot, Path.Combine("FlareAI", "models.json"));
@@ -115,7 +119,7 @@ namespace FlareAI.Core.Llm
                 {
                     Route r;
                     if (!_tiers.TryGetValue(t.Name, out r)) continue;
-                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
+                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) r.Model = m; else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
                     if (t.Value["effort"] != null) { var e = (string)t.Value["effort"]; if (Efforts.Contains(e)) r.Effort = e; else Diagnostics.Log("models.json: ignored effort for tier " + t.Name); }
                 }
                 foreach (var t in (o["tasks"] as JObject ?? new JObject()).Properties())

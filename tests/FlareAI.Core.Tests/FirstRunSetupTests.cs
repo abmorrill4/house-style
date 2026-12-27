@@ -32,7 +32,7 @@ namespace FlareAI.Core.Tests
 
             Assert.True(AiChoices.UsesKey(AiChoice.Gateway));
             Assert.True(AiChoices.UsesBaseUrl(AiChoice.Gateway));
-            Assert.False(AiChoices.UsesModelPickers(AiChoice.Gateway));
+            Assert.True(AiChoices.UsesModelPickers(AiChoice.Gateway));
             Assert.Equal("Gateway key", AiChoices.KeyLabel(AiChoice.Gateway));
         }
 

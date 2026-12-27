@@ -12,6 +12,7 @@ using FlareAI.Core.Style;
 using FlareAI.Integration.Tests.Support;
 using FlareAI.TestKit.Llm;
 using FlareAI.TestKit.Workspace;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace FlareAI.Integration.Tests.Settings
@@ -107,7 +108,7 @@ namespace FlareAI.Integration.Tests.Settings
                 var gw = provider == LlmProvider.Bifrost;
                 var who = gw ? "The gateway" : "Anthropic";
                 yield return new object[] { provider, "401", ConnectionOutcome.KeyRejected, who + " rejected the key: check the " + (gw ? "gateway key" : "API key") + " in Settings was pasted in full." };
-                yield return new object[] { provider, "403", ConnectionOutcome.ModelNotAllowed, gw ? "The gateway doesn't allow this model for your key. Ask your admin to add the Claude models" : "Your Anthropic key isn't allowed to use this model." };
+                yield return new object[] { provider, "403", ConnectionOutcome.ModelNotAllowed, gw ? "The gateway doesn't allow this model for your key. Ask your admin to add it" : "Your Anthropic key isn't allowed to use this model." };
                 yield return new object[] { provider, "429", ConnectionOutcome.BudgetExhausted, gw ? "The gateway says this key's budget or rate limit is used up." : "Anthropic says the rate limit or credit is used up." };
                 yield return new object[] { provider, "500", ConnectionOutcome.Other, "HTTP 500: " };
                 yield return new object[] { provider, "529", ConnectionOutcome.Other, "HTTP 529: Overloaded" };
@@ -197,6 +198,27 @@ namespace FlareAI.Integration.Tests.Settings
                 Assert.DoesNotContain("SECRETSECRET", diag);
                 foreach (var f in Directory.GetFiles(ws.AppData, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith("settings.json")))
                     Assert.DoesNotContain(Key, File.ReadAllText(f));
+            }
+        }
+
+        [Fact]
+        public void AGatewayWritersModel_IsTheOneAsked()
+        {
+            using (var server = new MockLlmServer())
+            {
+                server.Default = MockReply.Ok("OK");
+                var settings = new PluginSettings { BaseUrl = server.BaseUrl };
+                AiChoices.Apply(settings, AiChoice.Gateway);
+                settings.BaseUrl = server.BaseUrl;
+                settings.Model = "openai/gpt-6-luna";
+                settings.SetApiKey(Key);
+
+                Assert.True(ConnectionTest.Run(settings, Key).Ok);
+                var route = settings.Routing(null).For("review");
+                LlmClientFactory.Create(settings).Complete(new LlmRequest { User = "x", Model = route.Model });
+
+                Assert.All(server.Received, r => Assert.Equal("openai/gpt-6-luna", (string)JObject.Parse(r.Body)["model"]));
+                Assert.Equal(2, server.Received.Count);
             }
         }
 

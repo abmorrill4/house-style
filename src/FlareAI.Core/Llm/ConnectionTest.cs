@@ -45,7 +45,8 @@ namespace FlareAI.Core.Llm
             if (!gateway && string.IsNullOrEmpty((baseUrl ?? "").Trim())) baseUrl = PluginSettings.DefaultAnthropicBaseUrl;
             if (!LlmErrors.TryNormalizeBaseUrl(baseUrl, out url, out err)) return Fail(ConnectionOutcome.Other, err);
             var timeout = Math.Min(Math.Max(10, timeoutSeconds), 30);
-            return Send(() => gateway ? (ILlmClient)new BifrostClient(url, key, model, timeout) : new AnthropicClient(url, key, model, timeout), key, 16);
+            // A gateway model may be a reasoning model, which spends part of the ceiling before the first word.
+            return Send(() => gateway ? (ILlmClient)new BifrostClient(url, key, model, timeout) : new AnthropicClient(url, key, model, timeout), key, gateway ? 512 : 16);
         }
 
         private static ConnectionResult Send(Func<ILlmClient> client, string key, int maxTokens)

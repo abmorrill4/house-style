@@ -108,7 +108,7 @@ namespace FlareAI.Core.Llm
             var refused = gateway && (d.Contains("no keys found") || d.Contains("model") && (d.Contains("not allowed") || d.Contains("not permitted")));
             if (refused || status == 403 && !d.Contains("budget"))
                 return new LlmException(gateway
-                    ? "The gateway doesn't allow this model for your key. Ask your admin to add the Claude models (Haiku, Sonnet, Opus 5.5) to the virtual key's allow-list."
+                    ? "The gateway doesn't allow this model for your key. Ask your admin to add it to the virtual key's allow-list, or pick another model in Settings."
                     : "Your " + who + " key isn't allowed to use this model. Pick another model in Settings or check the key's permissions.", status, null, LlmFailure.ModelDenied);
             if (status == 402 || status == 429 || d.Contains("budget") || d.Contains("rate limit") || d.Contains("quota") || d.Contains("credit balance"))
             {
