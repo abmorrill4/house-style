@@ -1489,6 +1489,7 @@ namespace FlareAI.Flare
             {
                 var current = PanelHost.TopicPanel;
                 if (current == null || !PanelHost.IsOpen) return;
+                if (PanelHost.Showing) { Diagnostics.Log("topic watch: the pane is still being shown"); return; }
                 path = ActiveEditorPath();
                 var modal = false;
                 foreach (Form f in Application.OpenForms) if (f.Modal && f.Visible) modal = true;   // follow once it closes

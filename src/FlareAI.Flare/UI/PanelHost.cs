@@ -127,10 +127,24 @@ namespace FlareAI.Flare.UI
             }
 
             panel.WatchWrites(true);
-            if (front) Display(panel, flareMainForm);
-            else { SyncHost(); panel.Begin(); }   // a hidden panel still lints
+            _showing++;
+            try
+            {
+                if (front) Display(panel, flareMainForm);
+                else { SyncHost(); panel.Begin(); }   // a hidden panel still lints
+            }
+            finally { _showing--; }
             PushCounts();
         }
+
+        private static int _showing;
+
+        /// <summary>
+        /// True while <see cref="Show(FindingsPanel, Form, bool)"/> is putting a panel on screen. Installing Flare's pane
+        /// handles waiting messages, so timers and editor events run inside it. The pane already counts as open then, and
+        /// whatever replaced the panel would dispose it before it is shown.
+        /// </summary>
+        internal static bool Showing { get { return _showing > 0; } }
 
         /// <summary>Puts the shown panel in the pane (or the floating window) and starts it.</summary>
         private static void Display(FindingsPanel panel, Form owner)

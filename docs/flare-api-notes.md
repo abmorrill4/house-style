@@ -187,6 +187,10 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
   only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+- `InstallPane` handles waiting messages before it returns, so `WinForms.Timer` ticks and editor events run inside it.
+  Code that reacts to "the pane is open" must wait until the panel is on screen (`PanelHost.Showing`). Without that,
+  following the active topic replaced and disposed the panel mid-install, and Flare showed its own crash dialog. Seen
+  when a topic had just been opened before the first lint.
 - `IPaneDock.PinPane` means auto-hide (the pane collapses when the editor gets focus); `InstallPane` alone docks it.
 
 ## Verified write behavior (Flare 22, tested live 2026-10-08)
