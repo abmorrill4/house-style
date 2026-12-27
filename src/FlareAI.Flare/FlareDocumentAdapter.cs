@@ -232,8 +232,11 @@ namespace FlareAI.Flare
                 // Put the caret at the start of the run's own element, then search until the selection is the wanted match
                 // inside this run. Select(element) selects the whole element and Select(string) goes on from the end of a
                 // selection, so the selection is collapsed first. If that misses, TextSearch starts again from the top (#550).
+                // A paragraph that starts with a variable and holds a tracked change gives no selection to collapse (Flare 22
+                // throws): the search then starts at the top of the topic.
                 _doc.Select(run.ParentNode);
-                _doc.Selection.SetSelectionLength(0);
+                try { _doc.Selection.SetSelectionLength(0); }
+                catch (NullReferenceException) { _doc.SetCursorPosition(0); }
                 var found = TextSearch.Select(() =>
                 {
                     _doc.Select(target);

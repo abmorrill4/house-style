@@ -213,6 +213,13 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - One `StartOperation/EndOperation` around many edits = one Ctrl+Z. Flare assigns one Add/Remove change id
   pair per operation.
 
+- **A paragraph that starts with a variable** (verified Flare 22, 2026-12-27, tests/e2e/tests/variable-first-fix.ps1). Once it
+  holds a tracked change, `Select(XmlNode)` on the `p` leaves no selection, and `Selection.SetSelectionLength(0)` throws
+  `NullReferenceException`. `SelectText` then puts the caret at the start of the topic and searches from there.
+- **A topmost notice and focus** (same day). A WinForms form with the `TopMost` property set became the active window on
+  `Show`, despite `ShowWithoutActivation` and `WS_EX_NOACTIVATE`, and Ctrl+Z didn't reach the editor until it closed. The
+  notice gets `WS_EX_TOPMOST` in `CreateParams` instead.
+
 ## Selecting an element, then searching (#550, verified Flare 22, tested live 2026-12-25)
 - `Select(XmlNode)` on a `p` (also in a table cell or drop-down body) or an `li` (also nested) selects the element's whole text,
   replacing any selection. `GetCursorPosition()` then returns the element's start.
