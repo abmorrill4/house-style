@@ -374,3 +374,6 @@ Assumed, and to be verified in real Flare:
   element text, or relative to some other folder, would be missed.
 - Flare notices files that were changed, created or deleted while they are open (see "Files written from outside an open
   editor" above for what is known).
+
+## The topic list (2026-12-27, not yet tested in real Flare)
+- The TOC view reads `Project/TOCs/*.fltoc`, follows a `TocEntry` that links another TOC, and labels `System.LinkedTitle` with the topic `title` and `System.LinkedHeader` with its first heading. Unverified that the labels match the TOC editor, and that a modal WinForms list of check boxes behaves in Flare with the keyboard and a screen reader.
