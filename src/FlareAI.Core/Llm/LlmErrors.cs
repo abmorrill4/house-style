@@ -186,6 +186,10 @@ namespace FlareAI.Core.Llm
         /// <summary>A failure with no HTTP response: DNS, connection, TLS, timeout.</summary>
         public static LlmException FromNetwork(WebException ex, bool gateway, string baseUrl, string provider = null)
         {
+            // The connection opened and closed before the answer arrived. Which of the two statuses or an IOException reports
+            // that depends on how far the reading got, so they all say the same thing.
+            if (ex.Status == WebExceptionStatus.ReceiveFailure || ex.Status == WebExceptionStatus.ConnectionClosed)
+                return Dropped(ex, gateway, baseUrl, provider);
             var where = gateway ? "the gateway" : provider ?? "Anthropic";
             string why;
             switch (ex.Status)
@@ -209,6 +213,11 @@ namespace FlareAI.Core.Llm
 
         /// <summary>The connection dropped while the answer was still arriving.</summary>
         public static LlmException FromDropped(IOException ex, bool gateway, string baseUrl, string provider = null)
+        {
+            return Dropped(ex, gateway, baseUrl, provider);
+        }
+
+        private static LlmException Dropped(Exception ex, bool gateway, string baseUrl, string provider)
         {
             var where = gateway ? "the gateway" : provider ?? "Anthropic";
             return new LlmException("The connection to " + where + (string.IsNullOrEmpty(baseUrl) ? "" : " at " + baseUrl) + " dropped before the answer finished. Check your network or VPN and try again.", 0, ex, LlmFailure.Network);
