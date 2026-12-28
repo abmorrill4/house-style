@@ -89,6 +89,16 @@ namespace FlareAI.Core.Style
             Gerunds[v.Gerund] = v;
         }
 
+        /// <summary>Words the documentation the checks were built on writes often, so a near miss of one is a typo of it.</summary>
+        public static readonly HashSet<string> Common = Words("common-words.txt");
+
+        private static HashSet<string> Words(string name)
+        {
+            using (var stream = typeof(GrammarLexicon).Assembly.GetManifestResourceStream("FlareAI.Core.Style." + name))
+            using (var reader = new System.IO.StreamReader(stream))
+                return Set(reader.ReadToEnd().Replace('\r', ' ').Replace('\n', ' '));
+        }
+
         public static HashSet<string> Set(string words)
         {
             return new HashSet<string>(words.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);

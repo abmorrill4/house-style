@@ -100,6 +100,31 @@ namespace FlareAI.Bench.Grammar
             return b.ToString();
         }
 
+        /// <summary>One line a variant: each part's means over the runs, and how often the runs gave the same text.</summary>
+        public static string Line(List<List<Outcome>> runs, string model, string variant)
+        {
+            var b = new StringBuilder(variant);
+            foreach (var part in new[] { "test", "dev", "analysis", "sealed" })
+            {
+                var parted = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0).ToList();
+                if (parted.Count == 0) continue;
+                var s = parted.Select(r => Summarize(r, model, variant)).ToList();
+                Func<string, double> mean = path => s.Average(x => (double)x.SelectToken(path));
+                var texts = parted.Select(r => r.Select(o => ChangeScore.Apply(o.Passage.Input, o.Offered)).ToList()).ToList();
+                var same = Enumerable.Range(0, texts[0].Count).Count(i => texts.All(t => t[i] == texts[0][i]));
+                Func<string, double> clean = path => 100.0 * mean(path) / Math.Max(1, mean("cleanPassages"));
+                var made = parted.Average(r => 100.0 * r.Count(o => o.Passage.Clean && o.Corrections.All(c => c.Class == "optional")) / Math.Max(1, r.Count(o => o.Passage.Clean)));
+                b.AppendFormat(" | {0}: clean {1:0.0}/{2:0.0}/{3:0.0} unasked {4:0.0}/{5:0.0}/{6:0.0} harm {7:0.0}/{8:0.0}/{9:0.0} fixed {10:0.0}/{11:0.0}/{12:0.0} same {13:0} calls {14:0.00} usd {15:0.000000} ms {16:0}",
+                    part, clean("cleanUntouched"), clean("cleanUnchangedOffered"), made,
+                    mean("proposed.unaskedPer100"), mean("offered.unaskedPer100"), mean("changeAll.unaskedPer100"),
+                    mean("proposed.harmfulPer100"), mean("offered.harmfulPer100"), mean("changeAll.harmfulPer100"),
+                    mean("recall"), mean("recallOffered"), mean("recallChangeAll"),
+                    100.0 * same / texts[0].Count, mean("callsPerPassage"), mean("usdPerPassage"), mean("msPerPassage"));
+                b.Append(" kinds ").Append(string.Join(",", ((JObject)s[0]["byKind"]).Properties().Select(k => k.Name + ":" + Math.Round(s.Average(x => (double)x["byKind"][k.Name]["offered"]), 1) + "/" + k.Value["planted"]).ToArray()));
+            }
+            return b.ToString();
+        }
+
         private static double FalseAlarms(List<Outcome> some)
         {
             return Round(100.0 * some.Sum(o => o.Proposed.Count(c => c.Class != "fix" && c.Class != "optional")) / Math.Max(1, some.Count));
@@ -139,7 +164,8 @@ namespace FlareAI.Bench.Grammar
         {
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "summary.json"), summary.ToString(Formatting.Indented));
-            var lines = all.Select(o => new JObject
+            // The test part is only ever scored: its failures are written nowhere.
+            var lines = all.Where(o => o.Passage.Part != "test").Select(o => new JObject
             {
                 ["id"] = o.Passage.Id,
                 ["input"] = o.Passage.Input,
@@ -149,7 +175,7 @@ namespace FlareAI.Bench.Grammar
                 ["missed"] = new JArray(o.Passage.Errors.Where(e => !e.Optional && !o.FixedProposed.Contains(e)).Select(e => (object)(e.Kind + " " + e.Wrong + " -> " + e.Right[0] + " @" + e.Start)).ToArray()),
                 ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error,
                 ["missedAt"] = new JArray(o.MissedAt.OrderBy(m => m.Key.Start).Select(m => (object)new JObject { ["kind"] = m.Key.Kind, ["start"] = m.Key.Start, ["was"] = m.Key.Wrong, ["stage"] = m.Value }).ToArray()),
-                ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value)))
+                ["asked"] = o.Asked, ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value)))
             }.ToString(Formatting.None));
             File.WriteAllLines(Path.Combine(dir, "passages.jsonl"), lines.ToArray());
         }

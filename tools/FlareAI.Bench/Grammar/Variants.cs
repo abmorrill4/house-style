@@ -26,19 +26,21 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "ev-place" };
 
         public static Variant Named(string name)
         {
             if (name == "product") return Variant.Product;
             var parts = new HashSet<string>(name.Split('+'));
-            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p));
+            var precise = new HashSet<string>(parts.Where(p => Precise.Parts.Contains(p)));
+            parts.ExceptWith(precise);
+            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p) && !Small.RecallParts.Contains(p));
             if (unknown != null) throw new ArgumentException("No variant part named " + unknown + ".");
-            return new Small(parts);
+            return precise.Count == 0 ? (Variant)new Small(parts) : new Precise(new Small(parts), precise);
         }
     }
 
-    internal sealed class Small : Variant
+    internal sealed partial class Small : Variant
     {
         private readonly HashSet<string> _parts;
         public Small(HashSet<string> parts) { _parts = parts; }
@@ -124,6 +126,8 @@ namespace FlareAI.Bench.Grammar
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
             if (_parts.Contains("det")) Check(context, map, text, done);
+            // The runner asks again when a correction brings in a style issue, and the last round is the one judged.
+            context.Steps.Clear();
             context.Step(Stages.Checks, map, text);
             var answered = new LlmResponse { StopReason = "stop" };
             if (!_parts.Contains("none"))
@@ -133,7 +137,8 @@ namespace FlareAI.Bench.Grammar
                 foreach (var sentence in pieces.Where(p => p.Text.Trim().Length > 0).Select(p => p.Sentence).Distinct().OrderBy(s => s).ToList())
                 {
                     var editable = pieces.Where(p => p.Sentence == sentence && p.Text.Trim().Length > 0).ToList();
-                    answered = Ask(request, context, map, pieces, editable, done);
+                    answered = Ask(request, context, map, pieces, editable, done, First(request, context, map, pieces, editable));
+                    answered = After(request, context, map, pieces, editable, done) ?? answered;
                 }
                 context.Step(Stages.Model, map, map.Ids.ToDictionary(id => id, id => string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Said).ToArray())));
                 foreach (var id in map.Ids) text[id] = string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Text).ToArray());
@@ -215,13 +220,17 @@ namespace FlareAI.Bench.Grammar
             return Regex.Replace(marked, @" xmlns(?::\w+)?=""[^""]*""", "");
         }
 
-        private LlmResponse Ask(LlmRequest request, VariantContext context, RunMap map, List<Piece> all, List<Piece> editable, List<string> done)
+        private LlmResponse Ask(LlmRequest request, VariantContext context, RunMap map, List<Piece> all, List<Piece> editable, List<string> done, Job job)
         {
             var masks = new List<string>();
             var shown = editable.ToDictionary(p => p, p => _parts.Contains("mask") ? Mask(p, map, context, masks) : p.Text);
-            var system = new StringBuilder(Base);
-            foreach (var w in Wordings.Where(w => _parts.Contains(w.Key))) system.Append(w.Value);
-            if (_parts.Contains("kinds")) system.Append(Missed);
+            var system = new StringBuilder(job.Narrow ?? Base);
+            if (job.Narrow == null)
+            {
+                foreach (var w in Wordings.Where(w => _parts.Contains(w.Key))) system.Append(w.Value);
+                if (_parts.Contains("kinds")) system.Append(Missed);
+            }
+            system.Append(job.System);
             var edits = _parts.Contains("edits");
             system.Append(edits
                 ? "\n\nAnswer with one edit for each mistake: the piece's id, the kind of mistake, the original words copied exactly from the piece, " +
@@ -235,17 +244,35 @@ namespace FlareAI.Bench.Grammar
             if (done.Count > 0) user.Append("These are already corrected, so leave them: " + string.Join("; ", done.ToArray()) + ".\n");
             if (_parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0)) user.Append("Only the marked sentence is yours to correct. The rest is there to read.\n");
             else if (masks.Count == 0 && done.Count == 0 && map.Ids.Count > 1) { var heads = Contracts.DescribeContinuations(map); if (heads.Length > 0) user.Append(heads + "\n"); }
-            user.Append("Text:\n" + Marked(map, all, editable, p => shown[p]));
+            user.Append(job.User);
+            var marked = Marked(map, all, editable, p => shown[p]);
+            // Without tags the sentence reads as the writer sees it.
+            if (_parts.Contains("plain")) marked = Regex.Replace(marked, "<[^>]*>", "");
+            user.Append("Text:\n" + marked);
 
-            var response = context.Model.Complete(new LlmRequest
+            if (job.Narrow == null) context.Asked = string.Join(" ", editable.Select(p => shown[p]).ToArray());
+            var asked = new LlmRequest
             {
-                System = system.ToString(), User = user.ToString(), Schema = edits ? EditsSchema : ChangesSchema, Task = "rewrite",
-                Model = request.Model, MaxTokens = request.MaxTokens, Effort = _parts.Contains("low") ? "low" : request.Effort,
+                System = system.ToString(), User = user.ToString(), Schema = edits ? EditsSchema : job.Schema ?? ChangesSchema, Task = "rewrite",
+                Model = request.Model, MaxTokens = request.MaxTokens, Effort = job.Effort ?? (_parts.Contains("low") ? "low" : request.Effort),
                 Temperature = _parts.Contains("temp0") ? 0 : (double?)null
-            });
+            };
+            var response = context.Model.Complete(asked);
+            var partial = _parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0);
+            var made = Read(response, job, edits, editable, shown, masks, partial);
+            // Stage attribution is told what the first answer said.
+            var said = editable.ToDictionary(p => p, p => p.Said);
+            foreach (var p in editable) { p.Text = made[p]; p.Said = said[p]; }
+            return response;
+        }
+
+        // Each piece as one answer leaves it.
+        private Dictionary<Piece, string> Read(LlmResponse response, Job job, bool edits, List<Piece> editable, Dictionary<Piece, string> shown, List<string> masks, bool partial)
+        {
+            var result = editable.ToDictionary(p => p, p => p.Text);
             JObject json;
             try { json = JObject.Parse(response.Text); }
-            catch (JsonException) { return response; }
+            catch (JsonException) { return result; }
 
             var after = editable.ToDictionary(p => p, p => shown[p]);
             Func<JToken, Piece> piece = t =>
@@ -273,9 +300,8 @@ namespace FlareAI.Bench.Grammar
                     var now = RunText.Unescape((string)c["text"] ?? "", shown[p]);
                     p.Said = Unmask(now, masks);
                     if (now.Trim().Length == 0 || RunText.AddsMarkup(now, shown[p])) continue;
-                    after[p] = now;
+                    after[p] = job.Allow == null ? now : Allowed(shown[p], now, job.Allow);
                 }
-            var partial = _parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0);
             foreach (var p in editable)
             {
                 var now = after[p];
@@ -291,9 +317,9 @@ namespace FlareAI.Bench.Grammar
                 }
                 // A piece that ended in a space before the next sentence keeps it.
                 if (partial && p.Text.Length > p.Text.TrimEnd().Length) now = now.TrimEnd() + p.Text.Substring(p.Text.TrimEnd().Length);
-                p.Text = now;
+                result[p] = now;
             }
-            return response;
+            return result;
         }
 
         private static string Unmask(string s, List<string> masks)

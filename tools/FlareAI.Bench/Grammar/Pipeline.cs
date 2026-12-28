@@ -23,7 +23,7 @@ namespace FlareAI.Bench.Grammar
         public List<Change> Proposed = new List<Change>(), Corrections = new List<Change>(), Offered = new List<Change>();
         public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
         public int Rows, Held;
-        public string Error;
+        public string Error, Asked;
         /// <summary>The text after each step, and which step each missed error and each bad change comes from.</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
         public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
@@ -44,6 +44,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Whether the runner asks its second question about split sentences.</summary>
         public virtual bool Splits { get { return false; } }
 
+        /// <summary>What the runner asks, run by run, to leave only the changes that stay corrections; null to leave it be.</summary>
+        public virtual Func<RunMap, XmlNode, string, string, string, string> Prover(VariantContext context) { return null; }
+
         /// <summary>The variant's parts, among them the evidence a correction needs.</summary>
         public virtual HashSet<string> Proofs { get { return null; } }
 
@@ -61,6 +64,12 @@ namespace FlareAI.Bench.Grammar
         public ISpelling Spelling;
         public List<string> Glossary;
         public CorrectionContext Judge;
+        /// <summary>The text the model was shown, with its markers.</summary>
+        public string Asked;
+        /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
+        public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
+        /// <summary>Words a change may be offered for and not made: "was>now".</summary>
+        public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
         public void Step(string name, RunMap map, IDictionary<string, string> text) { Steps.Add(new KeyValuePair<string, string>(name, Stages.Text(Paragraph, map, text))); }
@@ -167,6 +176,13 @@ namespace FlareAI.Bench.Grammar
                 runner.SplitSentences = variant.Splits;
                 if (variant.Proofs != null && Evidence.Wanted(variant.Proofs))
                     runner.Prove = new Evidence(variant.Proofs, context, model.Complete, _settings.Model, _settings.MaxTokens).Keep;
+                var prover = variant.Prover(context);
+                if (prover != null)
+                {
+                    // What the second call demoted is no correction, whatever evidence there is for the rest.
+                    var evidence = runner.Prove;
+                    runner.Prove = evidence == null ? prover : (m, block, id, old, made) => prover(m, block, id, old, evidence(m, block, id, old, made));
+                }
                 var proposal = FixGrammar(runner, path, topic, paragraph);
 
                 var seen = new HashSet<string>();
@@ -177,8 +193,9 @@ namespace FlareAI.Bench.Grammar
                 var offered = corrections.Concat(proposal.Suggestions.SelectMany(s => s.Edits).Where(e => e.Element == paragraph)).ToList();
                 o.Corrections = ChangeScore.Diff(before, Edited(before, corrections));
                 o.Offered = ChangeScore.Diff(before, Edited(before, offered));
+                o.Asked = context.Asked;
                 o.Steps.AddRange(context.Steps);
-                o.Steps.Add(new KeyValuePair<string, string>(Stages.Read, client.Answers.Count > 0 ? Asked(paragraph, client.Answers[0]) : before));
+                o.Steps.Add(new KeyValuePair<string, string>(Stages.Read, client.Answers.Any(a => a["changes"] != null) ? Asked(paragraph, client.Answers.Last(a => a["changes"] != null)) : before));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.Offered, Edited(before, offered)));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.ChangeAll, Edited(before, corrections)));
                 o.Rows = proposal.Suggestions.Count;

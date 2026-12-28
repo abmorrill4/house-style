@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using FlareAI.Core.Actions;
@@ -43,7 +43,7 @@ namespace FlareAI.Core.Tests
         [InlineData("The setting can be find in the file.", "The setting can be found in the file.")]
         [InlineData("You cant save the file.", "You can't save the file.")]
         [InlineData("Press  Save and close the file ( the second one ).", "Press Save and close the file (the second one).")]
-        [InlineData("Run the update than select the file.", "Run the update than select the file.")]
+        [InlineData("Run the update than select the file.", "Run the update then select the file.")]
         [InlineData("Run the update, and than select the file.", "Run the update, and then select the file.")]
         public void AnErrorItIsSureOfIsCorrected(string typed, string corrected)
         {
@@ -71,6 +71,86 @@ namespace FlareAI.Core.Tests
             const string typed = "Select Save and the app is ready to open";
             Assert.Equal(typed + ".", Corrected(typed, true));
             Assert.Equal(typed, Corrected(typed));
+        }
+
+        // A spell checker that knows every word but the ones a test names, so a check's own decision is what is tested.
+        private sealed class AllWords : ISpelling
+        {
+            public bool? IsWord(string word, string language) { return !new[] { "serch", "linkifiers", "restic", "strace" }.Contains(word.ToLowerInvariant()); }
+            public IList<string> Suggest(string word, string language) { return word == "serch" ? new[] { "search" } : new string[0]; }
+        }
+
+        private static string Checked(string text)
+        {
+            var found = GrammarCheck.Of(text, new GrammarContext { Spelling = new AllWords(), Language = "en-US" });
+            foreach (var f in found.OrderByDescending(f => f.Start)) text = text.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement);
+            return text;
+        }
+
+        [Fact]
+        public void EveryFindingHasALevelAndAMessage()
+        {
+            var found = GrammarCheck.Of("The the file are locked.", new GrammarContext { Spelling = new AllWords(), Language = "en-US" });
+            Assert.NotEmpty(found);
+            Assert.All(found, f => { Assert.False(string.IsNullOrEmpty(f.Message)); Assert.Contains(f.Level, new[] { "Error", "Warning" }); });
+        }
+
+        [Theory]
+        [InlineData("The host must admits each user.", "The host must admit each user.")]
+        [InlineData("The palette does not opened here.", "The palette does not open here.")]
+        [InlineData("You can restoring the contact.", "You can restore the contact.")]
+        [InlineData("The setting can be use by anyone.", "The setting can be used by anyone.")]
+        [InlineData("After you have ran the command, restart.", "After you have run the command, restart.")]
+        [InlineData("The file are locked.", "The file is locked.")]
+        [InlineData("The files has a new name.", "The files have a new name.")]
+        [InlineData("If it have a key, select Save.", "If it has a key, select Save.")]
+        [InlineData("If they requires access, add them.", "If they require access, add them.")]
+        [InlineData("The link appear in the message.", "The link appears in the message.")]
+        [InlineData("Restart so that its checked on each request.", "Restart so that it's checked on each request.")]
+        [InlineData("Click you're profile picture.", "Click your profile picture.")]
+        [InlineData("Wait until the file is to long to open.", "Wait until the file is too long to open.")]
+        [InlineData("The change has no affect on the file.", "The change has no effect on the file.")]
+        [InlineData("You might loose your settings.", "You might lose your settings.")]
+        [InlineData("Type a word in the serch field.", "Type a word in the search field.")]
+        [InlineData("The key can used by any client.", "The key can be used by any client.")]
+        [InlineData("There are several reason why it fails.", "There are several reasons why it fails.")]
+        [InlineData("Each boards is checked.", "Each board is checked.")]
+        [InlineData("The form asks you to changing your code.", "The form asks you to change your code.")]
+        [InlineData("You must be able access the content.", "You must be able to access the content.")]
+        [InlineData("Choose one your personal files.", "Choose one of your personal files.")]
+        public void AnErrorOfFormIsCorrected(string typed, string corrected)
+        {
+            Assert.Equal(corrected, Checked(typed));
+        }
+
+        [Theory]
+        [InlineData("Can users sign in without a password?")]
+        [InlineData("What you can do is restart the server.")]
+        [InlineData("The file can be open in another app.")]
+        [InlineData("Run restic and strace to find the file.")]
+        [InlineData("Make sure that the user has access to the page.")]
+        [InlineData("We recommend that each user have one account.")]
+        [InlineData("The software and this guide are protected.")]
+        [InlineData("The building block for anything is a widget.")]
+        [InlineData("The number of files in the folder is shown.")]
+        [InlineData("The following are some examples.")]
+        [InlineData("You can use an image of your choosing.")]
+        [InlineData("Press it down until it's secure.")]
+        [InlineData("For ten or more people, then such a notice is sent.")]
+        [InlineData("Click the ? icon to open help.")]
+        [InlineData("Open the linkifiers page and select one.")]
+        [InlineData("Set up Sales Sales work in the app.")]
+        [InlineData("Both options are present.")]
+        [InlineData("Open a settings page and select several user accounts.")]
+        [InlineData("This steps through the code, and a password changes in the background.")]
+        [InlineData("Restart prior to installing the update, or switch to using the new app.")]
+        [InlineData("You need access to the server, and no one the wiser.")]
+        [InlineData("It runs on an x64 device with an RJ45 port and an HTML5 player.")]
+        [InlineData("The hub supplies 1.6 A of power.")]
+        [InlineData("It is done.  Changes follow in the next release.")]
+        public void WhatIsCorrectStays(string typed)
+        {
+            Assert.Equal(typed, Checked(typed));
         }
     }
 }

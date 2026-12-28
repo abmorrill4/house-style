@@ -75,6 +75,7 @@ namespace FlareAI.Bench.Grammar
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
+            if (o.Variant.IndexOf(',') >= 0) return Compare(o, passages);
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var measured = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
@@ -92,6 +93,7 @@ namespace FlareAI.Bench.Grammar
             Console.Write(Report.Text(summary));
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
             Console.Write(Report.Spread(runs, o.Model, o.Variant));
+            Console.WriteLine(Report.Line(runs, o.Model, o.Variant));
             for (var run = 2; run <= runs.Count; run++)
                 Report.Write(Path.Combine(o.Out, "r" + run), runs[run - 1], Report.Summarize(runs[run - 1], o.Model, o.Variant));
 
@@ -109,6 +111,39 @@ namespace FlareAI.Bench.Grammar
             return worse.Count == 0 ? 0 : 1;
         }
 
+        // Several variants in one process, so that each project is read once: one line for each. A run's recording is shared
+        // by the variants, so two that ask the same get the same answer and only what differs between them shows.
+        private static int Compare(Options o, List<Passage> passages)
+        {
+            var names = o.Variant.Split(',');
+            string url = null, key = null;
+            if (o.Live) Key(o.KeyConfig, out url, out key);
+            var pipeline = new Pipeline(o.Repo, o.Model, url);
+            var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
+            var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
+            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
+            var recordings = Enumerable.Range(1, o.Runs).Select(run => new Recording(
+                run == 1 ? o.Replies : o.Shared == null ? Path.Combine(o.Out, "replies.r" + run + ".jsonl") : o.Shared + ".r" + run)).ToArray();
+            var variants = names.Select(Variants.Named).ToArray();
+            var outcomes = names.Select(n => recordings.Select(r => new Outcome[passages.Count]).ToArray()).ToArray();
+            var jobs = (from i in Enumerable.Range(0, passages.Count) from r in Enumerable.Range(0, o.Runs) from v in Enumerable.Range(0, names.Length) select new { i, r, v }).ToList();
+            Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(jobs, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering),
+                new ParallelOptions { MaxDegreeOfParallelism = o.Parallel },
+                j => outcomes[j.v][j.r][j.i] = pipeline.Run(passages[j.i], new RecordedClient(recordings[j.r], live, wire), variants[j.v], spelling, o.Verify));
+            if (o.Live) spelling.Save();
+            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls");
+            for (var v = 0; v < names.Length; v++)
+            {
+                var runs = outcomes[v].Select(r => r.ToList()).ToList();
+                Console.WriteLine(Report.Line(runs, o.Model, names[v]));
+                for (var run = 0; run < runs.Count; run++)
+                    Report.Write(Path.Combine(o.Out, names[v].Replace('+', '-'), "r" + (run + 1)), runs[run], Report.Summarize(runs[run], o.Model, names[v]));
+                var failed = runs.SelectMany(r => r).Where(x => x.Error != null).ToList();
+                if (failed.Count > 0) Console.WriteLine(failed.Count + " failed, first: " + failed[0].Passage.Id + " " + failed[0].Error);
+            }
+            return 0;
+        }
+
         internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null)
         {
             string url = null, key = null;
@@ -123,7 +158,11 @@ namespace FlareAI.Bench.Grammar
             var done = 0;
             Action<int> one = i =>
             {
-                outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify);
+                // A computer busy with other work can push a match past the product's two seconds. The answers are recorded, so
+                // the passage is run again and costs no call.
+                for (var attempt = 0; ; attempt++)
+                    try { outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify); break; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) when (attempt < 20) { Thread.Sleep(1000); }
                 if (o.Live && Interlocked.Increment(ref done) % 50 == 0) Console.WriteLine(done + " of " + passages.Count);
             };
             if (passages.Count > 0) one(0);   // the first call writes the provider's cache for the rest

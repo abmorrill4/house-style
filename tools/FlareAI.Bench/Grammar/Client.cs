@@ -69,6 +69,18 @@ namespace FlareAI.Bench.Grammar
 
         private static string Lines(string s) { return (s ?? "").Replace("\r\n", "\n"); }
 
+        private readonly Dictionary<string, object> _asking = new Dictionary<string, object>(StringComparer.Ordinal);
+
+        public object Asking(string key)
+        {
+            lock (_gate)
+            {
+                object o;
+                if (!_asking.TryGetValue(key, out o)) _asking[key] = o = new object();
+                return o;
+            }
+        }
+
         public Reply Find(string key)
         {
             lock (_gate)
@@ -128,8 +140,10 @@ namespace FlareAI.Bench.Grammar
         public LlmResponse Complete(LlmRequest request)
         {
             var key = Recording.KeyOf(request);
-            var reply = _recording.Find(key);
-            if (reply == null)
+            Reply reply;
+            // Two variants asking the same at once share the one answer.
+            lock (_recording.Asking(key))
+            if ((reply = _recording.Find(key)) == null)
             {
                 if (_live == null) throw new LlmException("No recorded reply for this request. Run the grammar bench with --live.", 0, null, LlmFailure.Contract);
                 var watch = Stopwatch.StartNew();
