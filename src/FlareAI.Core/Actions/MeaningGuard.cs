@@ -53,7 +53,7 @@ namespace FlareAI.Core.Actions
             before = before ?? ""; after = after ?? "";
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
-            if (correctsOnly) before = Undoubled(before, after);
+            if (correctsOnly) before = AsGlossaryWrites(Undoubled(before, after), after, terms);
             var was = Count(before);
             var now = Count(after);
             // A modal gained is the danger ("should" → "must", or a new "must"). One only dropped is usually the style fix
@@ -162,6 +162,21 @@ namespace FlareAI.Core.Actions
                     m = Doubled.Match(before);
                 }
                 else m = m.NextMatch();
+            }
+            return before;
+        }
+
+        /// <summary>
+        /// <paramref name="before"/> with a term the change writes exactly as the glossary has it already written that way.
+        /// Correcting toward the glossary's case changes no term, so no check may hold it. Any other form stays as it was.
+        /// </summary>
+        private static string AsGlossaryWrites(string before, string after, IEnumerable<string> terms)
+        {
+            foreach (var term in (terms ?? new string[0]).Where(t => !string.IsNullOrEmpty(t)))
+            {
+                var whole = @"(?<!\w)" + Regex.Escape(term) + @"(?=(?:e?s)?(?!\w))";
+                if (Regex.Matches(after, whole).Count > Regex.Matches(before, whole).Count)
+                    before = Regex.Replace(before, whole, m => term, RegexOptions.IgnoreCase);
             }
             return before;
         }

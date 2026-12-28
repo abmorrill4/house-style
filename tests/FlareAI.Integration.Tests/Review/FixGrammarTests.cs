@@ -27,6 +27,10 @@ namespace FlareAI.Integration.Tests.Review
                     "You receive 10 emails each month.", "changes a number")]
         [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
                     "The files are ready but the page are not open.", "removes a \"not\"")]
+        // Writing a term as the glossary has it is a correction. Writing it any other way is not.
+        [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID Connect.",
+                    "The page sends users to it, which uses OpenID Connect.", null)]
+        [InlineData("It use OpenID Connect.", "It uses OpenId Connect.", "It uses OpenID Connect.", "drops the term \"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
         [InlineData("Enter up to 10 10 characters.", "Enter up to 10 characters.", "Enter up to 10 characters.", null)]
