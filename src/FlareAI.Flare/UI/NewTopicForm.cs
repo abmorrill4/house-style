@@ -55,8 +55,10 @@ namespace FlareAI.Flare.UI
         private string _draftSource = "", _askedSource;
         private CancellationTokenSource _cancelDraft;
 
-        /// <summary>Asks whether to lose the draft. Tests answer it.</summary>
+        /// <summary>Asks whether to lose the draft or the notes. Tests answer it.</summary>
         internal Func<bool> ConfirmClose;
+        /// <summary>Shows a warning. Tests read it.</summary>
+        internal Action<string> Warn;
 
         /// <summary>After OK: the file that was created, so the caller can open it and offer Undo.</summary>
         public NewFile CreatedFile { get; private set; }
@@ -66,7 +68,10 @@ namespace FlareAI.Flare.UI
             IList<KeyValuePair<string, string>> templateFolders = null)
         {
             _runner = runner; _content = content; _provider = provider; _variableValue = variableValue;
-            ConfirmClose = () => Notify.Confirm(this, "Close without creating the topic? The draft will be lost.", "New Topic");
+            ConfirmClose = () => Notify.Confirm(this, _draft != null
+                ? "Close without creating the topic? The draft will be lost."
+                : "Close without creating the topic? Your notes will be lost.", "New Topic");
+            Warn = message => Notify.Warn(this, message, "New Topic");
 
             Text = Notify.Caption("New Topic");
             StartPosition = FormStartPosition.CenterParent;
@@ -494,11 +499,11 @@ namespace FlareAI.Flare.UI
                 var llm = e.Error as LlmException;
                 var web = llm == null ? null : llm.InnerException as WebException;
                 if (llm != null && llm.Failure == LlmFailure.TooLong)
-                    Notify.Warn(this, TooLong, "New Topic");
+                    Warn(TooLong);
                 else if (web != null && web.Status == WebExceptionStatus.Timeout)
-                    Notify.Warn(this, "The draft took too long. Nothing was created.", "New Topic");
+                    Warn("The draft took too long. Nothing was created.");
                 else if (llm != null || e.Error is InvalidOperationException)
-                    Notify.Warn(this, e.Error.Message, "New Topic");
+                    Warn(e.Error.Message);
                 else ErrorReporter.Background(this, "House Style couldn't finish \"New Topic\".", e.Error);
                 ShowCost();
                 return;
@@ -508,7 +513,7 @@ namespace FlareAI.Flare.UI
             {
                 Diagnostics.Log("New topic: draft refused, " + draft.Errors.Count + " problem(s)");
                 _status.Text = "";
-                Notify.Warn(this, "The AI's draft couldn't be used. Nothing was created." + Environment.NewLine + Environment.NewLine + draft.Errors[0], "New Topic");
+                Warn("The AI's draft couldn't be used. Nothing was created." + Environment.NewLine + Environment.NewLine + draft.Errors[0]);
                 ShowCost();
                 return;
             }
@@ -631,7 +636,11 @@ namespace FlareAI.Flare.UI
                 CreatedFile = _runner.CreateTopic(_draft, _title.Text, _content, PickedFolder(), _fileName.Text);
                 DialogResult = DialogResult.OK;
             }
-            catch (InvalidOperationException ex) { Notify.Warn(this, ex.Message, "New Topic"); }
+            catch (InvalidOperationException ex)
+            {
+                ShowChecks(_draft);   // creating can add lines
+                Warn(ex.Message);
+            }
             catch (Exception ex)
             {
                 Diagnostics.Log("New topic: create", ex);
@@ -641,7 +650,7 @@ namespace FlareAI.Flare.UI
 
         private void OnClosing(object sender, FormClosingEventArgs e)
         {
-            if (DialogResult == DialogResult.OK || _draft == null) return;
+            if (DialogResult == DialogResult.OK || _draft == null && _source.Text.Trim().Length == 0) return;
             // Windows ending the process can't wait for an answer.
             if (e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing) return;
             if (ConfirmClose()) return;

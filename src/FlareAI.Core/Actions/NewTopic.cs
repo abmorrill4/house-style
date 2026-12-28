@@ -125,15 +125,29 @@ namespace FlareAI.Core.Actions
             progress(CheckingStage);
             var left = draft.Usable ? TopicLint(draft) : new List<StyleFinding>();
             var fix = Fixes(r, draft, left);
+            string noSecond = null;
             if (fix.Length > 0)
             {
                 progress(RewritingStage);
-                var again = DraftTopicOnce(r, draft.Answer, "Also fix these, which your first version left in:\n" + fix, scope, spent);
-                var leftAfter = again.Usable ? TopicLint(again) : left;
-                // A draft that would be refused is never preferred to one that would be accepted.
-                // A sentence left out for its gap loses more than a style issue, so fewer of those wins first.
-                if (!Refused(r, again) && (Refused(r, draft) || again.MidGaps.Count < draft.MidGaps.Count
-                    || again.MidGaps.Count == draft.MidGaps.Count && leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
+                TopicDraft again = null;
+                try { again = DraftTopicOnce(r, draft.Answer, "Also fix these, which your first version left in:\n" + fix, scope, spent); }
+                catch (Exception ex) when (!(ex is OperationCanceledException) && !r.Cancel.IsCancellationRequested && !Refused(r, draft))
+                {
+                    // The first draft is paid for and can be used, so it is kept.
+                    Diagnostics.Log("new topic second draft", ex);
+                    noSecond = "House Style couldn't get a second draft to fix what the check found, so this is the first one." +
+                               (ex is LlmException ? " " + ex.Message : "");
+                }
+                if (again != null)
+                {
+                    var leftAfter = again.Usable ? TopicLint(again) : left;
+                    // A draft that would be refused is never preferred to one that would be accepted.
+                    // A sentence left out for its gap loses more than a style issue, so fewer of those wins first.
+                    if (!Refused(r, again) && (Refused(r, draft) || again.MidGaps.Count < draft.MidGaps.Count
+                        || again.MidGaps.Count == draft.MidGaps.Count && leftAfter.Count <= left.Count)) { draft = again; left = leftAfter; }
+                    else if (Refused(r, again))
+                        noSecond = "The second draft, asked for to fix what the check found, couldn't be used, so this is the first one.";
+                }
             }
             if (draft.Usable)
             {
@@ -144,6 +158,7 @@ namespace FlareAI.Core.Actions
                 var variables = ApplyVariables(draft.Blocks, draft.Blocks);
                 draft.RemainingLint = TopicLint(draft);
                 draft.Checks = TopicChecks(r, draft, variables);
+                if (noSecond != null) draft.Checks.Insert(0, new CheckItem { Text = noSecond });
             }
             draft.Seconds = watch.Elapsed.TotalSeconds;
             draft.Usd = spent.Usd; draft.Priced = spent.Priced; draft.Tokens = spent.Tokens; draft.Calls = spent.Calls;
@@ -193,7 +208,16 @@ namespace FlareAI.Core.Actions
             }
             var refusal = NewTopicCheck.Refusal(blocks);
             if (refusal != null) throw new InvalidOperationException(refusal);
-            var doc = TopicFile.Build(draft.Template, blocks, title, target, content);
+            var links = new TopicFile.TemplateLinks();
+            var doc = TopicFile.Build(draft.Template, blocks, title, target, content, links);
+            // A link of a template from outside the project is read from the topic's folder, so another folder can
+            // take out other links than the ones listed. Nothing is written until the writer has been told.
+            var unlisted = TemplateChecks(links).Where(item => draft.Checks.All(c => c.Text != item.Text)).ToList();
+            if (unlisted.Count > 0)
+            {
+                draft.Checks.AddRange(unlisted);
+                throw new InvalidOperationException("Things to check has new lines for this folder. Read them, then select Create Topic again.");
+            }
             var file = NewFile.Create(target, TopicFile.Write(doc));
             Diagnostics.Log("New topic: " + Diagnostics.Path(file.Path) + ", " + blocks.Count + " blocks");
             return file;
@@ -544,6 +568,8 @@ namespace FlareAI.Core.Actions
                 yield return new CheckItem { Text = "Removed the link " + link + " from the template. It leads to a network path." };
             foreach (var link in links.Outside.Distinct())
                 yield return new CheckItem { Text = "Removed the link " + link + " from the template. It leads outside the project." };
+            foreach (var link in links.Missing.Distinct())
+                yield return new CheckItem { Text = "Removed the link " + link + " from the template. The file isn't in your project." };
             if (links.StyleChanged)
                 yield return new CheckItem { Text = "Check the template's styles. A style declaration with a removed link was taken out." };
             foreach (var empty in links.Empty)

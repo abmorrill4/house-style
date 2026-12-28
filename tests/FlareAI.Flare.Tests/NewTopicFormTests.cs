@@ -287,6 +287,50 @@ namespace FlareAI.Flare.Tests
             Assert.False(File.Exists(file.Path));
         }
 
+        [Fact]
+        public void UndoWithTheFileLockedLeavesItAndSaysWhy()
+        {
+            var file = FlareAI.Core.Editing.NewFile.Create(Path.Combine(_root, @"Content\locked.htm"), "<html />");
+            string message;
+            using (new FileStream(file.Path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.ThrowsAny<IOException>(() => NewTopicUndo.Run(file, false, () => { }, out message));
+            Assert.True(File.Exists(file.Path));
+        }
+
+        [DesktopFact]
+        public void ClosingAsksWhenThereAreNotesAndNotWithoutThem()
+        {
+            Run(w =>
+            {
+                w.Click("Cancel");
+                Assert.Equal(1, w.Asked);
+                Assert.True(w.Form.Visible);
+                w.Find<TextBox>("Paste your notes or a transcript").Text = " ";
+                w.Click("Cancel");
+                Assert.Equal(1, w.Asked);
+                Assert.False(w.Form.Visible);
+            });
+        }
+
+        [DesktopTheory]
+        [InlineData(FlareAI.Core.Llm.LlmFailure.Auth, "rejected the key")]
+        [InlineData(FlareAI.Core.Llm.LlmFailure.Refusal, "")]
+        [InlineData(FlareAI.Core.Llm.LlmFailure.Network, "Network error")]
+        public void AnAiErrorIsShownAndTheNotesStay(FlareAI.Core.Llm.LlmFailure failure, string expected)
+        {
+            Run(w =>
+            {
+                string shown = null;
+                w.Form.Warn = m => shown = m;
+                w.Llm.ThenFail(failure);
+                w.Click("Draft");
+                Wait(() => shown != null);
+                Assert.Contains(expected, shown);
+                Assert.Equal("Turn on alerts.", w.Find<TextBox>("Paste your notes or a transcript").Text);
+                Assert.True(w.Find<Button>("Draft").Enabled);
+            });
+        }
+
         [DesktopFact]
         public void TheSecondPassIsShownWhileItRuns()
         {
@@ -317,6 +361,10 @@ namespace FlareAI.Flare.Tests
                 });
                 w.Click("Draft");
                 Assert.True(started.Wait(10000));
+                w.Click("Cancel");
+                Assert.Equal(1, w.Asked);   // the notes would be lost
+                Assert.False(aborted.IsSet);
+                w.Close = true;
                 w.Click("Cancel");
                 Assert.True(aborted.Wait(10000), "the request was not canceled");
             });

@@ -702,6 +702,39 @@ namespace FlareAI.Core.Editing
             }
         }
 
+        /// <summary>
+        /// Links to a file that would be inside the project and isn't there, for <see cref="Drop(XmlSource, IList{TopicLink})"/>.
+        /// Web, mail and data: addresses, "//" addresses, bookmarks and links that leave the project aren't among them.
+        /// </summary>
+        internal static IList<TopicLink> Missing(ProjectFolder folder, XmlSource source)
+        {
+            var missing = new List<TopicLink>();
+            foreach (var slot in Slots(source).Where(IsReference))
+            {
+                var value = slot.Text.Value.Substring(slot.Start, slot.End - slot.Start);
+                var address = (slot.Css ? Unescape(value) : value).Trim();
+                if (Scheme.IsMatch(address) || address.StartsWith("//") || address.Contains("[%=")
+                    || Leaves(folder, source.Path, address) != null) continue;
+                var mark = address.IndexOfAny(new[] { '#', '?' });
+                var path = mark < 0 ? address : address.Substring(0, mark);
+                if (path.Length == 0) continue;
+                var full = Resolve(folder, source.Path, path);
+                if (full == null || Exists(folder, full)) continue;
+                if (path.IndexOf('%') >= 0 && Exists(folder, Resolve(folder, source.Path, Decode(path)))) continue;
+                missing.Add(new TopicLink
+                {
+                    File = source.Path, Element = Name(slot), Attribute = slot.Attribute, Value = value, Handled = slot.Link,
+                    At = slot.Text.Position(slot.Start)
+                });
+            }
+            return missing;
+        }
+
+        private static bool Exists(ProjectFolder folder, string full)
+        {
+            return full != null && (folder.FileExists(full) || Directory.Exists(full));
+        }
+
         // ---- taking a link out --------------------------------------------------------------------
 
         // Elements that are there to load a file.

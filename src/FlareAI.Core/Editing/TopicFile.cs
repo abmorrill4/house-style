@@ -31,11 +31,19 @@ namespace FlareAI.Core.Editing
         public static List<string> Folders(string content)
         {
             var list = new List<string> { "" };
-            list.AddRange(Directory.GetDirectories(content, "*", SearchOption.AllDirectories)
+            list.AddRange(Below(content)
                 .Select(d => d.Substring(content.Length).TrimStart('\\'))
                 .Where(d => !d.Split('\\')[0].Equals("Resources", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(d => d, StringComparer.OrdinalIgnoreCase));
             return list;
+        }
+
+        // A junction or symbolic link leads somewhere else, maybe to another computer, so it isn't followed.
+        private static IEnumerable<string> Below(string folder)
+        {
+            return Directory.GetDirectories(folder)
+                .Where(d => !SafePath.IsLinkedFolder(d))
+                .SelectMany(d => new[] { d }.Concat(Below(d)));
         }
 
         /// <summary>The topics that can serve as a template, relative to Content, without Resources.</summary>
@@ -125,6 +133,8 @@ namespace FlareAI.Core.Editing
             public List<string> Network = new List<string>();
             /// <summary>Links taken out because they lead outside the project.</summary>
             public List<string> Outside = new List<string>();
+            /// <summary>Links of a template from outside the project that were taken out: no such file in the project.</summary>
+            public List<string> Missing = new List<string>();
             /// <summary>Addresses starting "//", kept as written.</summary>
             public List<string> ProtocolRelative = new List<string>();
             /// <summary>Links that can't be corrected for another folder.</summary>
@@ -157,7 +167,7 @@ namespace FlareAI.Core.Editing
             return Build(template, blocks, title, target, content, new TemplateLinks());
         }
 
-        private static XmlDocument Build(Template template, IList<XmlElement> blocks, string title, string target, string content, TemplateLinks links)
+        public static XmlDocument Build(Template template, IList<XmlElement> blocks, string title, string target, string content, TemplateLinks links)
         {
             var doc = (XmlDocument)template.Document.CloneNode(true);
             var body = (XmlElement)BlockSelector.FindBody(doc);
@@ -278,26 +288,15 @@ namespace FlareAI.Core.Editing
                 (link.Kind == OutsideKind.NetworkPath ? notes.Network : link.Kind == OutsideKind.OutsideProject ? notes.Outside : notes.ProtocolRelative).Add(link.Value);
             notes.Uncorrected.AddRange(links.NotHandled.Select(l => l.Value));
             var gone = links.Outside.Where(l => l.Kind != OutsideKind.ProtocolRelative).ToList();
+            if (!inProject)
+            {
+                var missing = TopicLinks.Missing(new ProjectFolder(project), source);
+                notes.Missing.AddRange(missing.Select(l => l.Value));
+                gone.AddRange(missing);
+            }
             notes.StyleChanged = gone.Any(l => l.Attribute == "style" || l.Element == "style");
             if (gone.Count > 0) notes.Empty.AddRange(TopicLinks.Drop(source, gone));
-            var result = SafeXml.LoadXml(Encoding.UTF8.GetString(source.ToBytes()).TrimStart('\uFEFF'));
-            if (!inProject) DropMissing(result.DocumentElement, System.IO.Path.GetDirectoryName(target), project);
-            return result;
-        }
-
-        private static void DropMissing(XmlElement e, string folder, string project)
-        {
-            foreach (var name in new[] { "href", "src" })
-            {
-                var path = e.GetAttribute(name).Split('#')[0];
-                // A bookmark or a web address is not a file.
-                if (path.Length == 0 || Regex.IsMatch(path, @"^(https?|mailto|tel):", RegexOptions.IgnoreCase)) continue;
-                var full = SafePath.Resolve(project, folder, path);
-                if (full != null && File.Exists(full)) continue;
-                if (e.LocalName == "a") e.RemoveAttribute(name);
-                else { e.ParentNode.RemoveChild(e); return; }
-            }
-            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) DropMissing(child, folder, project);
+            return SafeXml.LoadXml(Encoding.UTF8.GetString(source.ToBytes()).TrimStart('\uFEFF'));
         }
 
         private static string Relative(string folder, string file)

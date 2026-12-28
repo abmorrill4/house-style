@@ -7,6 +7,7 @@ joins are listed apart.
 
 - `Blank topic`
 - `Close without creating the topic? The draft will be lost.`
+- `Close without creating the topic? Your notes will be lost.`
 - `New Topic`
 - `Add Files…`
 - `Remove`
@@ -81,9 +82,12 @@ joins are listed apart.
 - `Writing the draft again to fix what the check found…`
 - `Paste your notes or add a file first.`
 - `Also fix these, which your first version left in:\n`
+- `House Style couldn't get a second draft to fix what the check found, so this is the first one.`
+- `The second draft, asked for to fix what the check found, couldn't be used, so this is the first one.`
 - `The draft has a web address that isn't in your source: `
 - `The draft can't be used.`
 - `Type a title for the topic.`
+- `Things to check has new lines for this folder. Read them, then select Create Topic again.`
 - `Tables`
 - `The draft has no title.`
 - `The draft used a part that isn't allowed.`
@@ -101,6 +105,7 @@ joins are listed apart.
 - `Removed the link `
 - ` from the template. It leads to a network path.`
 - ` from the template. It leads outside the project.`
+- ` from the template. The file isn't in your project.`
 - `Check the template's styles. A style declaration with a removed link was taken out.`
 - `Check the `
 - ` element from the template. Its file link was removed.`

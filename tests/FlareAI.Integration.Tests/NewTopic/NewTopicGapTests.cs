@@ -291,6 +291,145 @@ namespace FlareAI.Integration.Tests.NewTopic
             finally { try { Directory.Delete(factory, true); } catch (IOException) { } }
         }
 
+        /// <summary>A template folder outside the project, as one of Flare's, with one topic.</summary>
+        private static void WithFactoryTemplate(string head, string body, Action<Setup, TopicRequest> test)
+        {
+            var factory = Path.Combine(Path.GetTempPath(), "hs-factory-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(factory);
+                var path = Path.Combine(factory, "t.htm");
+                File.WriteAllText(path, Head + "><head>" + head + "</head><body><h1>Old</h1>" + body + "</body></html>");
+                using (var s = new Setup())
+                {
+                    s.Llm.ThenText(Answer("Notes", Block("p", "Text.", 1)));
+                    var request = s.Request("Text.");
+                    request.Template = TopicFile.LoadTemplate(path);
+                    test(s, request);
+                }
+            }
+            finally { try { Directory.Delete(factory, true); } catch (IOException) { } }
+        }
+
+        [Theory]
+        [InlineData("//fonts.example.com/css")]
+        [InlineData("http://example.com/a.css")]
+        [InlineData("https://example.com/a.css")]
+        [InlineData("mailto:a@example.com")]
+        [InlineData("tel:+15550100")]
+        [InlineData("data:text/css,p")]
+        [InlineData("ftp://example.com/a.css")]
+        [InlineData("#top")]
+        public void AFactoryTemplatesAddressThatIsNotAProjectFileIsKept(string address)
+        {
+            WithFactoryTemplate("<link href=\"" + address + "\" rel=\"stylesheet\" />", "<MadCap:snippetBlock src=\"" + address + "\" />", (s, request) =>
+            {
+                var draft = s.Runner.DraftTopic(request);
+                Assert.DoesNotContain(draft.Checks, c => c.Text.StartsWith("Removed the link"));
+                var xml = File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "", "kept").Path);
+                Assert.Contains("href=\"" + address + "\"", xml);
+                Assert.Contains("src=\"" + address + "\"", xml);
+            });
+        }
+
+        [Fact]
+        public void AFactoryTemplatesMissingFilesAreRemovedAndNamed()
+        {
+            WithFactoryTemplate("<link href=\"Styles/gone.css\" rel=\"stylesheet\" />", "<MadCap:snippetBlock src=\"gone.flsnp\" />", (s, request) =>
+            {
+                var draft = s.Runner.DraftTopic(request);
+                Assert.Contains(draft.Checks, c => c.Text == "Removed the link Styles/gone.css from the template. The file isn't in your project.");
+                Assert.Contains(draft.Checks, c => c.Text == "Removed the link gone.flsnp from the template. The file isn't in your project.");
+                var xml = File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "", "removed").Path);
+                Assert.DoesNotContain("gone", xml);
+            });
+        }
+
+        // The draft's lines are read from the Content folder, and "here.css" is there but not beside a topic one folder down.
+        [Fact]
+        public void AFolderThatLosesAnotherLinkIsSaidBeforeAnythingIsWritten()
+        {
+            WithFactoryTemplate("<link href=\"../here.css\" rel=\"stylesheet\" />", "", (s, request) =>
+            {
+                s.Ws.WriteFile(@"Content\here.css", "p {}");
+                var draft = s.Runner.DraftTopic(request);
+                Assert.DoesNotContain(draft.Checks, c => c.Text.Contains("here.css"));
+                var error = Assert.Throws<InvalidOperationException>(() => s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, @"a\b", "moved"));
+                Assert.Equal("Things to check has new lines for this folder. Read them, then select Create Topic again.", error.Message);
+                Assert.Contains(draft.Checks, c => c.Text == "Removed the link ../here.css from the template. The file isn't in your project.");
+                Assert.False(File.Exists(Path.Combine(s.Ws.ContentDir, @"a\b\moved.htm")));
+                s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, @"a\b", "moved");
+            });
+        }
+
+        [Fact]
+        public void AFailingSecondCallKeepsTheFirstDraftAndSaysSo()
+        {
+            using (var s = new Setup())
+            {
+                s.Llm.ThenText(Answer("Alerts", Block("p", "Turn on alerts.", 1), Block("p", "The fee is {{GAP}}.", 1))).ThenFail(LlmFailure.Network);
+                var draft = s.Runner.DraftTopic(s.Request("Turn on alerts."));
+                Assert.True(draft.Usable);
+                Assert.StartsWith("House Style couldn't get a second draft to fix what the check found, so this is the first one. Network error", draft.Checks[0].Text);
+                Assert.Contains("Turn on alerts.", draft.Blocks.Select(b => b.InnerText));
+            }
+        }
+
+        [Fact]
+        public void ARefusedSecondDraftKeepsTheFirstAndSaysSo()
+        {
+            using (var s = new Setup())
+            {
+                s.Llm.ThenText(Answer("Alerts", Block("p", "The fee is {{GAP}}.", 1))).ThenText(Answer("Alerts"));
+                var draft = s.Runner.DraftTopic(s.Request("Turn on alerts."));
+                Assert.True(draft.Usable);
+                Assert.Equal("The second draft, asked for to fix what the check found, couldn't be used, so this is the first one.", draft.Checks[0].Text);
+            }
+        }
+
+        [Theory]
+        [InlineData("utf-16", true)]
+        [InlineData("utf-8", true)]
+        [InlineData("utf-8", false)]
+        public void ATemplateInUtf16OrWithAByteOrderMarkIsRead(string name, bool mark)
+        {
+            using (var s = new Setup())
+            {
+                s.Ws.WriteFile(@"Content\StyleSheets\s.css", "p {}");
+                var path = Path.Combine(s.Ws.ContentDir, "enc.htm");
+                var encoding = name == "utf-16" ? (System.Text.Encoding)new System.Text.UnicodeEncoding(false, mark) : new System.Text.UTF8Encoding(mark);
+                File.WriteAllText(path, "<?xml version=\"1.0\" encoding=\"" + name + "\"?><html><head><link href=\"StyleSheets/s.css\" rel=\"stylesheet\" /></head><body><h1>Caf\u00e9</h1><h2>Steps \u2013 short</h2></body></html>", encoding);
+                s.Llm.ThenText(Answer("Notes", Block("p", "Text.", 1)));
+                var draft = s.Runner.DraftTopic(s.Request("Text.", @"Content\enc.htm"));
+                var xml = File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "sub", "enc").Path);
+                Assert.Contains("href=\"../StyleSheets/s.css\"", xml);
+                Assert.Contains("Steps \u2013 short", s.Llm.Requests[0].User);
+            }
+        }
+
+        [Fact]
+        public void LinkedFoldersUnderContentAreNotListed()
+        {
+            var elsewhere = Path.Combine(Path.GetTempPath(), "hs-linked-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(elsewhere, "inside"));
+                using (var s = new Setup())
+                {
+                    Directory.CreateDirectory(Path.Combine(s.Ws.ContentDir, @"real\deeper"));
+                    var junction = Path.Combine(s.Ws.ContentDir, "linked");
+                    using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c mklink /J \"" + junction + "\" \"" + elsewhere + "\"") { CreateNoWindow = true, UseShellExecute = false }))
+                        p.WaitForExit();
+                    Assert.True(Directory.Exists(Path.Combine(junction, "inside")));
+                    var folders = TopicFile.Folders(s.Ws.ContentDir);
+                    Assert.Contains(@"real\deeper", folders);
+                    Assert.DoesNotContain(folders, f => f.StartsWith("linked"));
+                    Directory.Delete(junction);
+                }
+            }
+            finally { try { Directory.Delete(elsewhere, true); } catch (IOException) { } }
+        }
+
         [Fact]
         public void ASourceTooLongForTheModelIsKnownBeforeItIsSent()
         {
