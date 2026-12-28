@@ -231,14 +231,11 @@ namespace FlareAI.Integration.Tests.Review
 
         // What Fix Grammar isn't sure of: offered or named, and Change All writes none of it.
         [Theory]
-        [InlineData("Open the log file.", "Open the log files.")]
-        [InlineData("The screen show the menu.", "The screen shows the menu.")]
+        [InlineData("The signature are locked.", "The signatures are locked.")]
         [InlineData("He said that that works.", "He said that works.")]
         [InlineData("He had had enough.", "He had enough.")]
         [InlineData("What it is is a file.", "What it is a file.")]
-        [InlineData("Then open it.", "Then, open it.")]
         [InlineData("First, open it.", "First open it.")]
-        [InlineData("Save it, then close it.", "Save it. Then close it.")]
         [InlineData("Install it. nginx starts.", "Install it. Nginx starts.")]
         [InlineData("Use a tool, e.g. make.", "Use a tool, e.g. Make.")]
         [InlineData("You want go.", "You want to go.")]
@@ -263,6 +260,9 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         [InlineData("You recieve teh mail.", "You receive the mail.")]
+        [InlineData("The screen show the menu.", "The screen shows the menu.")]
+        [InlineData("Then open it.", "Then, open it.")]
+        [InlineData("Save it, then close it.", "Save it. Then close it.")]
         [InlineData("It was seperate untill now.", "It was separate until now.")]
         [InlineData("The the file is open.", "The file is open.")]
         [InlineData("Close the  window", "Close the window.")]

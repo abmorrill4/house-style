@@ -112,7 +112,7 @@ namespace FlareAI.Core.Actions
             var a = WordDiff.Tokens(before);
             var b = WordDiff.Tokens(after);
             if ((long)a.Count * b.Count > WordDiff.MaxCells) return before;   // too long to separate
-            var chunks = Together(a, b, WordDiff.Chunks(a, b));
+            var chunks = WordDiff.Chunks(a, b);
             var made = new bool[chunks.Count];
             var why = new string[chunks.Count];
             // Half of a move reads as an added article or a removed duplicate, so neither half is made.
@@ -148,8 +148,28 @@ namespace FlareAI.Core.Actions
                 if (Check(before, both, false, lead, true, terms, context) == null) kept = both;
                 else foreach (var i in halves) made[i] = false;
             }
-            reasons = why.Where((w, i) => !made[i]).Distinct().ToList();
+            // "a" or "an" goes with the word after it: where that word stays as it was, so does the article.
+            for (var i = chunks.Count - 2; i >= 0; i--)
+                if (made[i] && !made[i + 1] && Article(a, b, chunks[i]) && !HasWord(a, chunks[i][1], chunks[i + 1][0]))
+                {
+                    made[i] = false;
+                    why[i] = why[i + 1];
+                    kept = Join(a, b, chunks, made);
+                }
+            reasons = why.Where((w, i) => !made[i] && w != null).Distinct().ToList();
             return kept;
+        }
+
+        private static bool Article(List<string> a, List<string> b, int[] chunk)
+        {
+            var words = b.GetRange(chunk[2], chunk[3] - chunk[2]).Where(t => t.Any(char.IsLetterOrDigit)).ToList();
+            var last = words.LastOrDefault();
+            return last != null && (string.Equals(last, "a", StringComparison.OrdinalIgnoreCase) || string.Equals(last, "an", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool HasWord(List<string> tokens, int from, int to)
+        {
+            return tokens.GetRange(from, to - from).Any(t => t.Any(char.IsLetterOrDigit));
         }
 
         private static bool PairMarks(List<string> a, List<string> b, int[] chunk)

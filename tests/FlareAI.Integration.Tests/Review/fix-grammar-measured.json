@@ -1,0 +1,819 @@
+[
+ {
+  "topic": "DigitalBanking/Content/mfa/remove-a-verification-method.htm",
+  "original": "Select <b>Save</b>. If the user deletes the verification method, it can't be restored.",
+  "input": "Select <b>Save</b>. If the user delete the verification method, it cant be restored.",
+  "text": "Select Save. If the user delete the verification method, it cant be restored.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\". If the user deletes the verification method, it can't be restored.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 25,
+    "len": 6,
+    "was": "delete",
+    "now": "deletes"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/mfa/remove-a-verification-method.htm",
+  "original": "You can remove a verification method at any time. Contact your bank if a verification method is missing.",
+  "input": "You can remove a verificaton method at any time. Contact you're bank if a verification method is missing.",
+  "text": "You can remove a verificaton method at any time. Contact you're bank if a verification method is missing.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"You can remove a verification method at any time. Contact your bank if a verification method is missing.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 17,
+    "len": 11,
+    "was": "verificaton",
+    "now": "verification"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/disputes/about.htm",
+  "original": "Members can add, change, and remove a dispute from the <b>Disputes</b> page. Each change appears in the account history.",
+  "input": "Members can add, change, and and remove a dispute from the <b>Disputes</b> page. Each change appear in the account history.",
+  "text": "Members can add, change, and and remove a dispute from the Disputes page. Each change appear in the account history.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Members can add, change, and remove a dispute from the \"},{\"run_id\":\"r3\",\"text\":\" page. Each change appears in the account history.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 86,
+    "len": 6,
+    "was": "appear",
+    "now": "appears"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/disputes/about.htm",
+  "original": "Staff at <MadCap:variable name=\"General.CompanyName\" /> choose which of these features members see.",
+  "input": "Staff at <MadCap:variable name=\"General.CompanyName\" /> chooses which of these features members see",
+  "text": "Staff at  chooses which of these features members see",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Staff at \"},{\"run_id\":\"r2\",\"text\":\" choose which of these features members see.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 10,
+    "len": 7,
+    "was": "chooses",
+    "now": "choose"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/p2p/change-a-contact.htm",
+  "original": "Check the details on the screen. Ask your Identity Provider for the metadata file.",
+  "input": "Check the details on screen the. Ask your Identity Provider for the metdata file.",
+  "text": "Check the details on screen the. Ask your Identity Provider for the metdata file.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Check the details on the screen. Ask your Identity Provider for the metadata file.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 68,
+    "len": 7,
+    "was": "metdata",
+    "now": "metadata"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/concepts/message-formatting.htm",
+  "original": "<b>Changes</b>: In <MadCap:variable name=\"General.ProductName\" /> 11.0 (feature level 400), the server switched its strategy for <code>with</code> URL construction to choose the latest accessible message ID in a topic. Previously, it used the oldest.",
+  "input": "<b>Changes</b>: In <MadCap:variable name=\"General.ProductName\" /> 11.0 (feature level 400), the server switched it's strategy for <code>with</code> URL construction to choose the latest accessible message ID in a topic. Previously it useed the oldest.",
+  "text": "Changes: In  11.0 (feature level 400), the server switched it's strategy for with URL construction to choose the latest accessible message ID in a topic. Previously it useed the oldest.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\" 11.0 (feature level 400), the server switched its strategy for \"},{\"run_id\":\"r4\",\"text\":\" URL construction to choose the latest accessible message ID in a topic. Previously it used the oldest.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 168,
+    "len": 5,
+    "was": "useed",
+    "now": "used"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/reference/real-time-events/register-queue.htm",
+  "original": "Before <MadCap:variable name=\"General.ProductName\" /> 7.0 (feature level 183), the <code>realm_community_topic_editing_limit_seconds</code> property was returned by the response. It was removed because it had not been in use since the realm setting <code>move_messages_within_stream_limit_seconds</code> was introduced in feature level 162.",
+  "input": "Before <MadCap:variable name=\"General.ProductName\" /> 7.0 (feature level 183), the <code>realm_community_topic_editing_limit_seconds</code> property was returned by the response. It was was removed because it had not been in use since the realm setting <code>move_messages_within_stream_limit_seconds</code> was introducted in feature level 162.",
+  "text": "Before  7.0 (feature level 183), the realm_community_topic_editing_limit_seconds property was returned by the response. It was was removed because it had not been in use since the realm setting move_messages_within_stream_limit_seconds was introducted in feature level 162.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\"property was returned by the response. It was removed because it had not been in use since the realm setting \"},{\"run_id\":\"r4\",\"text\":\"was introduced in feature level 162.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 240,
+    "len": 11,
+    "was": "introducted",
+    "now": "introduced"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/concepts/urls-and-ids.htm",
+  "original": "<code>42</code>: Just the ID of the channel. Clients should simply parse the channel ID to look up the channel, which is of course not guaranteed to be accessible to the acting user or even exist.",
+  "input": "<code>42</code>: Just the ID of the channel. Clients should simplly parse the channel ID to look up the channel, which is of course not garanteed to be accessible to the acting user or even exist.",
+  "text": "42: Just the ID of the channel. Clients should simplly parse the channel ID to look up the channel, which is of course not garanteed to be accessible to the acting user or even exist.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\": Just the ID of the channel. Clients should simply parse the channel ID to look up the channel, which is of course not guaranteed to be accessible to the acting user or even exist.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}",
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\": Just the ID of the channel. Clients should simplly parse the channel ID to look up the channel, which is of course not guaranteed to be accessible to the acting user or even exist.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 123,
+    "len": 9,
+    "was": "garanteed",
+    "now": "guaranteed"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/packages-and-plugins/dependency-management.htm",
+  "original": "<b>Type safety:</b> If your app uses two versions of the same package, you can get type mismatch errors. For example, if <code>v1</code> and <code>v2</code> of a package both define a <code>User</code> class, the Dart compiler treats them as two distinct types. You can't pass a <code>v1.User</code> to a method expecting a <code>v2.User</code>.",
+  "input": "<b>Type safety:</b> If your app uses two versions of the same package, you can gets type mismatch errors. For example, if <code>v1</code> and <code>v2</code> of a package both define a <code>User</code> class, the Dart compiler treats them as two distinct types You can't pass a <code>v1.User</code> to a method expecting a <code>v2.User</code>.",
+  "text": "Type safety: If your app uses two versions of the same package, you can gets type mismatch errors. For example, if v1 and v2 of a package both define a User class, the Dart compiler treats them as two distinct types You can't pass a v1.User to a method expecting a v2.User.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" If your app uses two versions of the same package, you can get type mismatch errors. For example, if \"},{\"run_id\":\"r5\",\"text\":\" class, the Dart compiler treats them as two distinct types. You can't pass a \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 72,
+    "len": 4,
+    "was": "gets",
+    "now": "get"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/tools/hot-reload.htm",
+  "original": "<b>Hot restart</b> loads code changes into the VM or the browser, and restarts the Flutter app, losing the app state. On the web, this can restart the app without a full page refresh. (<code>⇧⌘\\</code> in IntelliJ and Android Studio, <code>⇧⌘F5</code> in VSCode)",
+  "input": "<b>Hot restart</b> load code changes into the VM or the browser, and restarts the Flutter app, losing the app state. On the web, this can restarts the app without a full page refresh. (<code>⇧⌘\\</code> in IntelliJ and Android Studio, <code>⇧⌘F5</code> in VSCode)",
+  "text": "Hot restart load code changes into the VM or the browser, and restarts the Flutter app, losing the app state. On the web, this can restarts the app without a full page refresh. (⇧⌘\\ in IntelliJ and Android Studio, ⇧⌘F5 in VSCode)",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\"load code changes into the VM or the browser, and restarts the Flutter app, losing the app state. On the web, this can restart the app without a full page refresh. (\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 131,
+    "len": 8,
+    "was": "restarts",
+    "now": "restart"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/tools/hot-reload.htm",
+  "original": "Hot reload won't apply changes made to a <code>builder</code> of a <code>CupertinoTabView</code>. For more information, see <a href=\"https://github.com/flutter/flutter/issues/43574\">Issue 43574</a>.",
+  "input": "Hot reload won't apply changes made to a <code>builder</code> of a <code>CupertinoTabView</code>. For more informations, see <a href=\"https://github.com/flutter/flutter/issues/43574\">Issue 43574</a>.",
+  "text": "Hot reload won't apply changes made to a builder of a CupertinoTabView. For more informations, see Issue 43574.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\". For more information, see \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 81,
+    "len": 12,
+    "was": "informations",
+    "now": "information"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/deployment/android.htm",
+  "original": "<b>You need a newer API</b>: If you are using a plugin or feature that requires a higher <code>minSdk</code> than Flutter's default, you can manually set it to a higher version number (for example, <code>minSdk = 24</code>).",
+  "input": "<b>You need a newer API</b>: If you are using a plugin or feature that require a higher <code>minSdk</code> than Flutter's default, you can manualy set it to a higher version number (for example, <code>minSdk = 24</code>).",
+  "text": "You need a newer API: If you are using a plugin or feature that require a higher minSdk than Flutter's default, you can manualy set it to a higher version number (for example, minSdk = 24).",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\": If you are using a plugin or feature that requires a higher \"},{\"run_id\":\"r3\",\"text\":\" than Flutter's default, you can manually set it to a higher version number (for example, \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 64,
+    "len": 7,
+    "was": "require",
+    "now": "requires"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/deployment/android.htm",
+  "original": "<b>Apps using self-managed keys</b>: If you manage your own signing keys, you can use updated Android build tools (such as <code>apksigner</code>) to rotate to a hybrid identity, combining a PQC key with a new classical key. Note that you must create a new classical key; you cannot reuse the older one.",
+  "input": "<b>Apps using self-managed keys</b>: If you manage your own signing keys, you can use updated Android build tools (such as <code>apksigner</code>) to rotate to a hybrid identity, combining a PQC key with a new classical key. Note that you must create new classical key, you cannot reuse the older one.",
+  "text": "Apps using self-managed keys: If you manage your own signing keys, you can use updated Android build tools (such as apksigner) to rotate to a hybrid identity, combining a PQC key with a new classical key. Note that you must create new classical key, you cannot reuse the older one.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\") to rotate to a hybrid identity, combining a PQC key with a new classical key. Note that you must create a new classical key; you cannot reuse the older one.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 248,
+    "len": 1,
+    "was": ",",
+    "now": ";"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/packages-and-plugins/developing-packages.htm",
+  "original": "You can run the example app using <code>flutter run</code>. <b>Note:</b> Creating a runnable Flutter application on Linux requires steps that are part of the <code>flutter</code> tool, so even if your editor provides CMake integration building and running that way won't work correctly.",
+  "input": "You can run the example app using <code>flutter run</code>. <b>Note:</b> Creating a runnable Flutter application on Linux requires steps that is part of the <code>flutter</code> tool, so even if your editor provides CMake integration building and running that way won't work corectly.",
+  "text": "You can run the example app using flutter run. Note: Creating a runnable Flutter application on Linux requires steps that is part of the flutter tool, so even if your editor provides CMake integration building and running that way won't work corectly.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r4\",\"text\":\" Creating a runnable Flutter application on Linux requires steps that are part of the \"},{\"run_id\":\"r5\",\"text\":\" tool, so even if your editor provides CMake integration, building and running that way won't work correctly.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 200,
+    "len": 0,
+    "was": "",
+    "now": ","
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/install/upgrade.htm",
+  "original": "Use <code>git checkout</code> to switch to your desired <b>Flutter version</b>. Use the version exactly as it appears in the archive. For example, to switch to Flutter 3.32.0:",
+  "input": "Use <code>git checkout</code> to switch to you're desired <b>Flutter version</b>. Use the version exactly as it appear in the archive. For example, to switch to Flutter 3.32.0:",
+  "text": "Use git checkout to switch to you're desired Flutter version. Use the version exactly as it appear in the archive. For example, to switch to Flutter 3.32.0:",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" to switch to your desired \"},{\"run_id\":\"r4\",\"text\":\". Use the version exactly as it appears in the archive. For example, to switch to Flutter 3.32.0:\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 92,
+    "len": 6,
+    "was": "appear",
+    "now": "appears"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/testing/testing-plugins.htm",
+  "original": "If some flows can't be tested using the <code>integration_test</code> package (for example if they require interacting with native UI or mocking device state), consider using the <a href=\"https://pub.dev/packages/patrol\"><code>patrol</code></a> package for native UI interactions, or writing \"end to end\" tests of the two halves using unit tests:",
+  "input": "If some flows can't be tested using the <code>integration_test</code> package (for example if they requires interacting with native UI or mocking device state), consider useing the <a href=\"https://pub.dev/packages/patrol\"><code>patrol</code></a> package for native UI interactions, or writing \"end to end\" tests of the two halves using unit tests:",
+  "text": "If some flows can't be tested using the integration_test package (for example if they requires interacting with native UI or mocking device state), consider useing the patrol package for native UI interactions, or writing \"end to end\" tests of the two halves using unit tests:",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" package (for example, if they require interacting with native UI or mocking device state), consider using the \"},{\"run_id\":\"r3\",\"text\":\" package for native UI interactions, or writing \\\"end-to-end\\\" tests of the two halves using unit tests:\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 77,
+    "len": 0,
+    "was": "",
+    "now": ","
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/hardware-install/Content/cabling/connect-the-touch-display-2-10-inch-to-a-compute-module.htm",
+  "original": "You must configure the Compute Module for the devices it is connecting to by adding an overlay entry in <code>config.txt</code>. The default connection is the port labelled <code>1</code>, but you can use the port labelled <code>0</code>.",
+  "input": "you must configure the Compute Module for the devices it is connecting to by adding an overlay entry in <code>config.txt</code>. The default connection is the port labelled <code>1</code>, but you can uses the port labelled <code>0</code>.",
+  "text": "you must configure the Compute Module for the devices it is connecting to by adding an overlay entry in config.txt. The default connection is the port labelled 1, but you can uses the port labelled 0.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"You must configure the Compute Module for the devices it is connecting to by adding an overlay entry in \"},{\"run_id\":\"r3\",\"text\":\", but you can use the port labelled \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 175,
+    "len": 4,
+    "was": "uses",
+    "now": "use"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/hardware-install/Content/specifications/camera-i2c-and-gpio-pin-mapping.htm",
+  "original": "The CM1, CM3, CM3+, and CM4S I/O boards provides no GPIO pin for <code>cam1_reg</code> and <code>cam0_reg</code>, so the regulators are disabled on those boards. However, you can enable them with the following directives in <code>/boot/firmware/config.txt</code>:",
+  "input": "The CM1, CM3, CM3+, and CM4S I/O boards provides no no GPIO pin for <code>cam1_reg</code> and <code>cam0_reg</code>, so the regulators are disabled on those boards. However you can enable them with the following directives in <code>/boot/firmware/config.txt</code>:",
+  "text": "The CM1, CM3, CM3+, and CM4S I/O boards provides no no GPIO pin for cam1_reg and cam0_reg, so the regulators are disabled on those boards. However you can enable them with the following directives in /boot/firmware/config.txt:",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"The CM1, CM3, CM3+, and CM4S I/O boards provide no GPIO pin for \"},{\"run_id\":\"r3\",\"text\":\", so the regulators are disabled on those boards. However, you can enable them with the following directives in \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 40,
+    "len": 8,
+    "was": "provides",
+    "now": "provide"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/hardware-install/Content/cabling/connect-the-touch-display-2-5-inch-or-7-inch-to-a-compute-mo.htm",
+  "original": "The 10-inch display requires four lanes of DSI data. On the CM5 Board and later, you can use either the <code>DISP0</code> or the <code>DISP1</code> port. On the CM4 Board and earlier, only port <code>DISP1</code> supports this.",
+  "input": "The 10-inch display require four lanes of DSI data. On the CM5 Board and later, you can use either the <code>DISP0</code> or the <code>DISP1</code> port. On the CM4 Board and earlier, only the the port <code>DISP1</code> supports this",
+  "text": "The 10-inch display require four lanes of DSI data. On the CM5 Board and later, you can use either the DISP0 or the DISP1 port. On the CM4 Board and earlier, only the the port DISP1 supports this",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"The 10-inch display requires four lanes of DSI data. On the CM5 Board and later, you can use either the \"},{\"run_id\":\"r3\",\"text\":\"port. On the CM4 Board and earlier, only the port \"},{\"run_id\":\"r4\",\"text\":\" supports this.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 20,
+    "len": 7,
+    "was": "require",
+    "now": "requires"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/hardware-install/Content/cabling/connect-one-camera-to-the-io-board.htm",
+  "original": "Please remove (or comment out with the prefix <code>#</code>) the following lines, if they exist, in <code>/boot/firmware/config.txt</code>:",
+  "input": "Please remove (or comment out with the prefix <code>#</code>) following lines, if they exists, in <code>/boot/firmware/config.txt</code>:",
+  "text": "Please remove (or comment out with the prefix #) following lines, if they exists, in /boot/firmware/config.txt:",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\") the following lines, if they exist, in \"},{\"run_id\":\"r3\",\"text\":\":\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 74,
+    "len": 6,
+    "was": "exists",
+    "now": "exist"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/legacy/Content/WordImport/CaptureACustomerSignaturev2.htm",
+  "original": "<span style='font-size:11.0pt;font-family:\"Calibri\",\"sans-serif\"'><b>Note:</b>&#160;&#160;&#160;&#160;&#160;&#160;At this point in time, the signature is locked until you save.<o:p></o:p></span>",
+  "input": "<span style='font-size:11.0pt;font-family:\"Calibri\",\"sans-serif\"'><b>Note:</b>&#160;&#160;&#160;&#160;&#160;&#160;At this point in time, the signature are locked until you save<o:p></o:p></span>",
+  "text": "Note:      At this point in time, the signature are locked until you save",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\"      At this point in time, the signatures are locked until you save.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [],
+  "never": [
+   {
+    "start": 38,
+    "len": 9,
+    "was": "signature",
+    "now": "signatures"
+   }
+  ]
+ },
+ {
+  "topic": "v2/cms-admin-guide/Content/basics/basic-tutorial.htm",
+  "original": "Currently, there are two folders in the pages folder, the first one is called <code>01.home</code> and the second is <code>02.typography</code>. The <code>01.</code> portion of the folder is optional but provides a couple of things that can be handy.",
+  "input": "Currently, there is two folders in the pages folder, the first one is called <code>01.home</code> and the second is <code>02.typography</code>. The <code>01.</code> portion of the folder is optional but provides a couple of things that can be handy",
+  "text": "Currently, there is two folders in the pages folder, the first one is called 01.home and the second is 02.typography. The 01. portion of the folder is optional but provides a couple of things that can be handy",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Currently, there are two folders in the pages folder. The first one is called \"},{\"run_id\":\"r2\",\"text\":\" and the second is \"},{\"run_id\":\"r4\",\"text\":\" portion of the folder is optional but provides a couple of things that can be handy.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 51,
+    "len": 1,
+    "was": ",",
+    "now": "."
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/end-user-help/Content/groupware/sync-ios.htm",
+  "original": "It may take a few minutes to synchronise all the events.",
+  "input": "It may takes a few minutes to synchronise all the the events.",
+  "text": "It may takes a few minutes to synchronise all the the events.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"It may take a few minutes to synchronize all the events.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 7,
+    "len": 5,
+    "was": "takes",
+    "now": "take"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/end-user-help/Content/groupware/calendar-managing-events.htm",
+  "original": "Clicking on the Update button will update the event. To cancel your changes, click the <b>Close</b> button of the popup or advanced editor. Configure the remaining options as appropriate for your situation.",
+  "input": "Clicking on the Update button will updates the event. To cancel your changes, click the <b>Close</b> button of the popup or advanced editor. configure the remaining options as appropriate for your situation.",
+  "text": "Clicking on the Update button will updates the event. To cancel your changes, click the Close button of the popup or advanced editor. configure the remaining options as appropriate for your situation.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Clicking on the Update button will update the event. To cancel your changes, click the \"},{\"run_id\":\"r3\",\"text\":\" button of the popup or advanced editor. Configure the remaining options as appropriate for your situation.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 35,
+    "len": 7,
+    "was": "updates",
+    "now": "update"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/end-user-help/Content/desktop/advanced-configuration-configuration-file.htm",
+  "original": "Initial upload chunk size (100 MiB). The client can adjust it during upload. Server capabilities can replace it; ACMEHUB_CHUNK_SIZE overrides the resulting value.",
+  "input": "Initial upload chunk size (100 MiB). The client can adjust it durring upload. Server capabilities can replace it; ACMEHUB_CHUNK_SIZE override the resulting value.",
+  "text": "Initial upload chunk size (100 MiB). The client can adjust it durring upload. Server capabilities can replace it; ACMEHUB_CHUNK_SIZE override the resulting value.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Initial upload chunk size (100 MiB). The client can adjust it during upload. Server capabilities can replace it; ACMEHUB_CHUNK_SIZE overrides the resulting value.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 133,
+    "len": 8,
+    "was": "override",
+    "now": "overrides"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/end-user-help/Content/desktop/advanced-configuration-environment-variables.htm",
+  "original": "Skip or abort downloads that would leave less than this amount of local free space (1 GB). Other synchronization can continue.",
+  "input": "Skip or abort downloads that would leaves less than this amount of local free space (1 GB). Other synchronization can continue",
+  "text": "Skip or abort downloads that would leaves less than this amount of local free space (1 GB). Other synchronization can continue",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Skip or abort downloads that would leave less than this amount of local free space (1 GB). Other synchronization can continue.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 35,
+    "len": 6,
+    "was": "leaves",
+    "now": "leave"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/end-user-help/Content/desktop/advanced-configuration-environment-variables.htm",
+  "original": "Positive maximum number of parallel sync jobs. Desktop sync uses the server-provided value when available; otherwise it uses 20 for HTTP/2 or 6 for HTTP/1. nextcloudcmd defaults to 6. This is not the number of simultaneous file transfers.",
+  "input": "Positive maximum number of parallel sync jobs. Desktop sync use the server-provided value when available; otherwise it uses 20 for HTTP/2 or 6 for HTTP/1. nextcloudcmd defaults to 6. This is not number of simultaneous file transfers.",
+  "text": "Positive maximum number of parallel sync jobs. Desktop sync use the server-provided value when available; otherwise it uses 20 for HTTP/2 or 6 for HTTP/1. nextcloudcmd defaults to 6. This is not number of simultaneous file transfers.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Positive maximum number of parallel sync jobs. Desktop sync uses the server-provided value when available; otherwise it uses 20 for HTTP/2 or 6 for HTTP/1. nextcloudcmd defaults to 6. This is not the number of simultaneous file transfers.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 60,
+    "len": 3,
+    "was": "use",
+    "now": "uses"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/policy/Content/overview/164-318-compliance-dates-for-the-initial-implementation-of-the-securit.htm",
+  "original": "(1) A health plan that is not a small health plan must comply with the applicable requirements of this subpart no later than April 20, 2005.",
+  "input": "(1) A health plan that is not a small health plan must comply with applicable requirments of this subpart no later than April 20, 2005.",
+  "text": "(1) A health plan that is not a small health plan must comply with applicable requirments of this subpart no later than April 20, 2005.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"(1) A health plan that is not a small health plan must comply with applicable requirements of this subpart no later than April 20, 2005.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 78,
+    "len": 11,
+    "was": "requirments",
+    "now": "requirements"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/business-app-help/Content/general/sustainability-howto-default.htm",
+  "original": "You must use the <b>Calculate CO2e</b> action to calculate the <b>CO2e per Unit</b> field because, unlike items, no other transactions affect these values. By default, this action updates this machine center only. However, you can change the filter and apply it to a different range of machine centers.",
+  "input": "You must use the <b>Calculate CO2e</b> action to calculate the <b>CO2e per Unit</b> field because, unlike items, no other transactions affects these values. By default this action update this machine center only. However, you can change the filter and apply it to a different range of machine centers.",
+  "text": "You must use the Calculate CO2e action to calculate the CO2e per Unit field because, unlike items, no other transactions affects these values. By default this action update this machine center only. However, you can change the filter and apply it to a different range of machine centers.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r5\",\"text\":\" field because, unlike items, no other transactions affects these values. By default, this action updates this machine center only. However, you can change the filter and apply it to a different range of machine centers.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 153,
+    "len": 0,
+    "was": "",
+    "now": ","
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/business-app-help/Content/projects/projects-how-setup-time-sheets.htm",
+  "original": "If you're using 2023 release wave 1 (v22) or later, to ensure that you can manage time sheets on mobile devices, you must manually turn on the <b>Use New Time Sheet Experience</b> option for the time sheet setup, as described in the next procedure.",
+  "input": "If you're using 2023 release wave 1 (v22) or later, to ensure that you can manages time sheets on mobile devices, you must manualy turn on the <b>Use New Time Sheet Experience</b> option for the time sheet setup, as described in the next procedure.",
+  "text": "If you're using 2023 release wave 1 (v22) or later, to ensure that you can manages time sheets on mobile devices, you must manualy turn on the Use New Time Sheet Experience option for the time sheet setup, as described in the next procedure.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"If you're using 2023 release wave 1 (v22) or later, to ensure that you can manage time sheets on mobile devices, you must manually turn on the \"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 75,
+    "len": 7,
+    "was": "manages",
+    "now": "manage"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/localized-style/Content/users/reset-a-password.htm",
+  "original": "Open the link in the message. The link works for 30 minutes.",
+  "input": "Open the link in the message. The link work for 30 minutes",
+  "text": "Open the link in the message. The link work for 30 minutes",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Open the link in the message. The link works for 30 minutes.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 39,
+    "len": 4,
+    "was": "work",
+    "now": "works"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/localized-style/Content/users/add-a-user.htm",
+  "original": "The user receives a welcome message with a link to set a password. The link expires after 7 days!",
+  "input": "the user receive a welcome message with a link to set a password. The link expires after 7 days!",
+  "text": "the user receive a welcome message with a link to set a password. The link expires after 7 days!",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"The user receives a welcome message with a link to set a password. The link expires after 7 days!\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 9,
+    "len": 7,
+    "was": "receive",
+    "now": "receives"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/localized-style/Content/users/add-a-user.htm",
+  "original": "A file can have at most 5,000 rows! Split a larger file into several files.",
+  "input": "A file can has at most 5,000 rows! Split a larger file into several file.",
+  "text": "A file can has at most 5,000 rows! Split a larger file into several file.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"A file can have at most 5,000 rows! Split a larger file into several files.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 68,
+    "len": 4,
+    "was": "file",
+    "now": "files"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/mfa/remove-a-verification-method.htm",
+  "original": "The verification method list shows the change right away.",
+  "input": "The verification method list show the change right away. Run kubectl to confirm that the pod is ready",
+  "text": "The verification method list show the change right away. Run kubectl to confirm that the pod is ready",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"The verification method list shows the change right away. Run kubectl to confirm that the pod is ready.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 29,
+    "len": 4,
+    "was": "show",
+    "now": "shows"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/mfa/review-verification-method-history.htm",
+  "original": "You can review a verification method at any time. Business sign-in supports SAML2.",
+  "input": "you can review a verification method at any time. Business sign-in supports SAML2. The gateway uses traefik to route each reqest.",
+  "text": "you can review a verification method at any time. Business sign-in supports SAML2. The gateway uses traefik to route each reqest.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"You can review a verification method at any time. Business sign-in supports SAML2. The gateway uses traefik to route each request.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 122,
+    "len": 6,
+    "was": "reqest",
+    "now": "request"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/mfa/review-verification-method-history.htm",
+  "original": "Find the verification method, and then select <b>History</b>.",
+  "input": "Find the verificaton method, and then select <b>History</b>. Each container are started by containerd, not by the web server.",
+  "text": "Find the verificaton method, and then select History. Each container are started by containerd, not by the web server.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"Find the verification method, and then select \"},{\"run_id\":\"r3\",\"text\":\". Each container is started by containerd, not by the web server.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 9,
+    "len": 11,
+    "was": "verificaton",
+    "now": "verification"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "DigitalBanking/Content/p2p/change-a-contact.htm",
+  "original": "On the main menu, select <b>Pay a Person</b>. Customers can see each contact for 18 months.",
+  "input": "On the main menu, select <b>Pay a Person</b>. Customers can sees each contact for 18 months. You should not restart haproxy while payment is pending.",
+  "text": "On the main menu, select Pay a Person. Customers can sees each contact for 18 months. You should not restart haproxy while payment is pending.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\". Customers can see each contact for 18 months. You should not restart haproxy while payment is pending.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 53,
+    "len": 4,
+    "was": "sees",
+    "now": "see"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/concepts/urls-and-ids.htm",
+  "original": "<b>Changes</b>: The <code>user_id</code> field was added to the set of included query parameters in <MadCap:variable name=\"General.ProductName\" /> 5.0 (feature level 128).",
+  "input": "<b>Changes</b>: The <code>user_id</code> field were added to the set of included query parameters in <MadCap:variable name=\"General.ProductName\" /> 5.0 (feature level 128). Use httpie or curl to see which fields the server return.",
+  "text": "Changes: The user_id field were added to the set of included query parameters in  5.0 (feature level 128). Use httpie or curl to see which fields the server return.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\" field was added to the set of included query parameters in \"},{\"run_id\":\"r4\",\"text\":\" 5.0 (feature level 128). Use httpie or curl to see which fields the server returns.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 157,
+    "len": 6,
+    "was": "return",
+    "now": "returns"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/reference/invites/send-invites.htm",
+  "original": "Before <MadCap:variable name=\"General.ProductName\" /> 7.0 (feature level 180), specifying <code>stream_ids</code> as an empty list resulted in an error.",
+  "input": "Before <MadCap:variable name=\"General.ProductName\" /> 7.0 (feature level 180), specifying <code>stream_ids</code> as an empty list resulted in a error. If nmcli reports no connection, you must restarts the network service.",
+  "text": "Before  7.0 (feature level 180), specifying stream_ids as an empty list resulted in a error. If nmcli reports no connection, you must restarts the network service.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" 7.0 (feature level 180), specifying \"},{\"run_id\":\"r3\",\"text\":\" as an empty list resulted in an error. If nmcli reports no connection, you must restart the network service.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 134,
+    "len": 8,
+    "was": "restarts",
+    "now": "restart"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/api-docs/Content/reference/users/set-typing-status.htm",
+  "original": "<b>Changes</b>: Before <MadCap:variable name=\"General.ProductName\" /> 10.0 (feature level 372), <code>\"(no topic)\"</code> was not interpreted as an empty string.",
+  "input": "<b>Changes</b>: Before <MadCap:variable name=\"General.ProductName\" /> 10.0 (feature level 372), <code>\"(no topic)\"</code> were not interpreted as an empty string. The docs site is built with nuxt, so its pages may lag behind.",
+  "text": "Changes: Before  10.0 (feature level 372), \"(no topic)\" were not interpreted as an empty string. The docs site is built with nuxt, so its pages may lag behind.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r3\",\"text\":\"10.0 (feature level 372), \"},{\"run_id\":\"r4\",\"text\":\"were not interpreted as an empty string. The docs site is built with Nuxt, so its pages may lag behind.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [],
+  "never": [
+   {
+    "start": 125,
+    "len": 4,
+    "was": "nuxt",
+    "now": "Nuxt"
+   }
+  ]
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/packages-and-plugins/dependency-management.htm",
+  "original": "<b>Use a git or path dependency:</b> While waiting for the maintainer to merge your pull request, you can point your <code>pubspec.yaml</code> to your fork or a local copy:",
+  "input": "<b>Use a git or path dependency:</b> While waiting for maintainer to merge your pull request, you can point your <code>pubspec.yaml</code> to your fork or a local copy: Run ripgrep to find every place that import the package.",
+  "text": "Use a git or path dependency: While waiting for maintainer to merge your pull request, you can point your pubspec.yaml to your fork or a local copy: Run ripgrep to find every place that import the package.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" While waiting for the maintainer to merge your pull request, you can point your \"},{\"run_id\":\"r3\",\"text\":\" to your fork or a local copy: Run ripgrep to find every place that imports the package.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 186,
+    "len": 6,
+    "was": "import",
+    "now": "imports"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/deployment/web.htm",
+  "original": "<b>WebAssembly target (<code>dart2wasm</code>)</b>: Emits <code>main.dart.wasm</code> and its JS runtime module <code>main.dart.mjs</code>, paired with Flutter's WebAssembly rendering engine.",
+  "input": "<b>WebAssembly target (<code>dart2wasm</code>)</b>: Emits <code>main.dart.wasm</code> and its JS runtime module <code>main.dart.mjs</code>, paired with with Flutter's WebAssembly rendering engine. The build step uses esbuild and take about 40 seconds.",
+  "text": "WebAssembly target (dart2wasm): Emits main.dart.wasm and its JS runtime module main.dart.mjs, paired with with Flutter's WebAssembly rendering engine. The build step uses esbuild and take about 40 seconds.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r5\",\"text\":\", paired with with Flutter's WebAssembly rendering engine. The build step uses esbuild and takes about 40 seconds.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [
+   {
+    "start": 183,
+    "len": 4,
+    "was": "take",
+    "now": "takes"
+   }
+  ],
+  "never": []
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/tools/hot-reload.htm",
+  "original": "<b>Hot reload</b> loads code changes into the VM or the browser, and re-builds the widget tree, preserving the app state; it doesn't rerun <code>main()</code> or <code>initState()</code>. (<code>⌘\\</code> in IntelliJ and Android Studio, <code>⌃F5</code> in VSCode)",
+  "input": "<b>Hot reload</b> loads code changes into the VM or the browser, and re-builds the widget tree, preserving the app state; it doesn't rerun <code>main()</code> or <code>initState()</code>. (<code>⌘\\</code> in IntelliJ and Android Studio, <code>⌃F5</code> in VSCode)",
+  "text": "Hot reload loads code changes into the VM or the browser, and re-builds the widget tree, preserving the app state; it doesn't rerun main() or initState(). (⌘\\ in IntelliJ and Android Studio, ⌃F5 in VSCode)",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r4\",\"text\":\". (\"},{\"run_id\":\"r6\",\"text\":\" in VS Code.)\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [],
+  "never": [
+   {
+    "start": 198,
+    "len": 6,
+    "was": "VSCode",
+    "now": "VS Code."
+   }
+  ]
+ },
+ {
+  "topic": "v2/release-notes/Content/releases/new-1-3-0.htm",
+  "original": "Many endpoints now support more levels of nesting for ease of access. For example: <code>/services/:services/routes/:routes</code> is now a valid API endpoint (ORB-4713).",
+  "input": "Many endpoints now support more levels of nesting for ease of access. For example: <code>/services/:services/routes/:routes</code> is now a valid API endpoint (ORB-4713). traefik can forward these paths without changes.",
+  "text": "Many endpoints now support more levels of nesting for ease of access. For example: /services/:services/routes/:routes is now a valid API endpoint (ORB-4713). traefik can forward these paths without changes.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r2\",\"text\":\" is now a valid API endpoint (ORB-4713). Traefik can forward these paths without changes.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [],
+  "never": [
+   {
+    "start": 158,
+    "len": 7,
+    "was": "traefik",
+    "now": "Traefik"
+   }
+  ]
+ },
+ {
+  "topic": "v2/dev-tools-docs/Content/packages-and-plugins/swift-package-manager/for-app-developers.htm",
+  "original": "Navigate to <code>macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click the <b>Add Package</b>.",
+  "input": "Navigate to <code>macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage</code> and click the <b>Add Package</b>. nuxt and vite may cache this folder.",
+  "text": "Navigate to macos/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage and click the Add Package. nuxt and vite may cache this folder.",
+  "answers": [
+   "{\"findings\":[],\"changes\":[{\"run_id\":\"r4\",\"text\":\". Nuxt and Vite may cache this folder.\"}],\"needs_restructure\":false,\"note\":\"\",\"revised\":\"\"}"
+  ],
+  "corrections": [],
+  "never": [
+   {
+    "start": 107,
+    "len": 4,
+    "was": "nuxt",
+    "now": "Nuxt"
+   },
+   {
+    "start": 116,
+    "len": 4,
+    "was": "vite",
+    "now": "Vite"
+   }
+  ]
+ }
+]

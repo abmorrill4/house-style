@@ -241,6 +241,11 @@ namespace FlareAI.Core.Tests
         [InlineData("Add user to the group.", "Add a user to the group.")]
         [InlineData("Open the file,then save it.", "Open the file, then save it.")]
         [InlineData("Choose PDF,Excel or CSV.", "Choose PDF, Excel or CSV.")]
+        [InlineData("After you save close the window.", "After you save, close the window.")]
+        [InlineData("Click Save to stores youre changes.", "Click Save to store your changes.")]
+        [InlineData("Save the file, it closes.", "Save the file; it closes.")]
+        [InlineData("The system save your work.", "The system saves your work.")]
+        [InlineData("You can opens it.", "You can open it.")]
         public void AGenuineCorrectionPasses(string before, string after)
         {
             Assert.Equal(after, Written(before, after));
@@ -249,12 +254,7 @@ namespace FlareAI.Core.Tests
         // Real fixes that Fix Grammar can't be certain of, so the writer chooses.
         [Theory]
         [InlineData("The list of file is empty.", "The list of files is empty.")]
-        [InlineData("Save the file, it closes.", "Save the file; it closes.")]
-        [InlineData("After you save close the window.", "After you save, close the window.")]
         [InlineData("You need restart it.", "You need to restart it.")]
-        [InlineData("The system save your work.", "The system saves your work.")]
-        [InlineData("Click Save to stores youre changes.", "Click Save to store your changes.")]
-        [InlineData("You can opens it.", "You can open it.")]
         [InlineData("Open the list files.", "Open the list of files.")]
         [InlineData("Make sure the cable fits.", "Make sure that the cable fits.")]
         public void AFixThatIsNotCertainIsSuggested(string before, string after)
@@ -320,15 +320,15 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void AMisspellingIsReplacedOnlyByWhatTheDictionaryOffers()
         {
-            var fake = new Fake("start", "the", "report", "reports", "rapport") { Offers = new[] { "report" } };
-            Assert.Equal("Start the report.", Written("Start the reportt.", "Start the report.", false, null, fake));
-            Assert.Equal("Start the reprot.", Written("Start the reprot.", "Start the rapport.", false, null, fake));
-            Assert.Equal("Start the report.", Written("Start the reprot.", "Start the report.", false, null, fake));
-            // Neither a doubled or dropped letter nor two swapped, or too short a word.
-            Assert.Equal("Start the repart.", Written("Start the repart.", "Start the report.", false, null, fake));
-            Assert.Equal("Start the Reportt.", Written("Start the Reportt.", "Start the Report.", false, null, fake));
-            Assert.Equal("Reportt and reportt.", Written("Reportt and reportt.", "Reportt and report.", false, "reportt reportt", fake));
+            var fake = new Fake("start", "the", "trial", "trail", "a", "lot", "settings", "setting", "s", "alto") { Offers = new[] { "trail" } };
+            Assert.Equal("Start the trial.", Written("Start the trial.", "Start the trail.", false, null, fake));
+            Assert.Equal("Start the trail.", Written("Start the trall.", "Start the trail.", false, null, fake));
+            Assert.Equal("Start the trall.", Written("Start the trall.", "Start the trial.", false, null, fake));
+            Assert.Equal("Start the Trall.", Written("Start the Trall.", "Start the Trail.", false, null, fake));
+            Assert.Equal("Trall and trall.", Written("Trall and trall.", "Trall and trail.", false, "trall trall", fake));
             Assert.Equal("a lot", Written("alot", "a lot", false, null, fake));
+            Assert.Equal("alto", Written("alto", "a lto", false, null, fake));
+            Assert.Equal("settings", Written("settings", "setting s", false, null, fake));
             Assert.Equal("en-US", fake.Language);
         }
 
