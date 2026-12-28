@@ -317,7 +317,12 @@ namespace FlareAI.Bench.Grammar
                         if (id != null) spans.Add(Tuple.Create(id, readable.Length, c.Value.Length));
                         readable.Append(c.Value);
                     }
-                    else if (c.NodeType == XmlNodeType.Element) walk(c);
+                    else if (c.NodeType == XmlNodeType.Element)
+                    {
+                        // A variable or an image shows as something the checks can't read: a place no correction touches.
+                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        else walk(c);
+                    }
             };
             walk(context.Paragraph);
             var all = readable.ToString();

@@ -33,10 +33,11 @@ namespace FlareAI.Core.Style
     /// The grammar checks that need no AI, each a rule with an id like the structure checks. A check is here only where it
     /// can be nearly sure, so what it can't tell apart it leaves alone. Not part of Lint Topic yet.
     /// </summary>
-    public static class GrammarCheck
+    public static partial class GrammarCheck
     {
         public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing", Capital = "grammar:capital",
-            EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word";
+            EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word",
+            Agreement = "grammar:agreement", VerbForm = "grammar:verb-form";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -114,6 +115,10 @@ namespace FlareAI.Core.Style
                 if (near != null && close.Contains(Regex.Replace(word, "is(e|ed|es|ing|ation)$", "iz$1")) && Regex.IsMatch(word, "is(e|ed|es|ing|ation)$")) continue;
                 if (near != null) add(Spelling, m.Index, m.Length, Cased(word, near));
             }
+
+            var words = new GrammarText(text, context.IsProtected);
+            Verbs(words, add);
+            Agreements(words, context, add);
 
             // A text that opens with a space has something before it, such as a variable.
             foreach (Match m in SentenceStart.Matches(text))
