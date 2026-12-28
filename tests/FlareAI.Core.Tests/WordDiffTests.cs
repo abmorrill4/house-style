@@ -70,6 +70,8 @@ namespace FlareAI.Core.Tests
         // A rewording may change most of the words after a bold label, as long as it carries on the same sentence.
         [InlineData(" button, the system will effectuate the persistence of your modifications.", " button, your changes are saved.")]
         [InlineData(", the system will effectuate the persistence of your modifications.", ", your changes are saved.")]
+        [InlineData(" in order to utilize the feature, click OK.", " to use the feature, click OK.")]
+        [InlineData(" in order to utilize the feature, click OK. Then close it.", " to use the feature, click OK. Then close it.")]
         public void RunRewrite_ARewordingAfterMarkup_IsKept(string tail, string answer)
         {
             var doc = new FakeDocumentAdapter("sample-topic.htm");

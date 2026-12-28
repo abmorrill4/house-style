@@ -1567,6 +1567,27 @@ namespace FlareAI.Core.Actions
         /// <summary>How the reason starts when the rest of a sentence is still corrected.</summary>
         internal const string LeftOutLead = "House Style left out one change because the suggested wording";
 
+        /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
+        private static string NotAfter(XmlNode element, string was, string now)
+        {
+            string what;
+            switch (element.NodeType == XmlNodeType.Comment ? "comment" : element.LocalName)
+            {
+                case "a": case "xref": what = "a link"; break;
+                case "variable": what = "a variable"; break;
+                case "img": what = "an image"; break;
+                case "br": what = "a line break"; break;
+                case "comment": what = "a comment"; break;
+                case "change": what = "a tracked change"; break;
+                case "b": case "i": case "u": case "em": case "strong": case "span": case "code": case "sub": case "sup": what = "formatted text"; break;
+                default: what = "other markup"; break;
+            }
+            var word = was.Trim();
+            var spaceOnly = now.Length > 0 && char.IsWhiteSpace(now[0]) && now.Trim() == word;
+            return "House Style left out a change" + (word.Length == 0 ? "" : " at \"" + (word.Length > 40 ? word.Substring(0, 37) + "…" : word) + "\"") +
+                   " because Flare can't make a tracked change directly after " + what + ". " + (spaceOnly ? "Add the space yourself." : "Make that change yourself.");
+        }
+
         /// <summary>The terms the guide's glossaries define, with their abbreviations.</summary>
         private List<string> GlossaryWords()
         {
@@ -1593,7 +1614,7 @@ namespace FlareAI.Core.Actions
             var units = blocks.Select(b => new { Block = b, Map = RunMap.Of(new List<XmlNode> { b }), Scope = WordingScope(new List<XmlNode> { b }) }).ToList();
             ShareScope(units.Select(u => u.Scope).ToList());
             var prompts = units.Select(u => _prompts.BuildRunRewrite(instruction, u.Map.Marked, Summarize(lint.Where(f => f.DocumentPath == null && Contains(u.Block, f)).ToList()),
-                                                                     Contracts.DescribeContinuations(u.Map))).ToList();
+                                                                     Contracts.DescribeContinuations(u.Map, correctsOnly))).ToList();
             var changes = new Dictionary<string, string>[units.Count];
             var restructure = new bool[units.Count];
             var restructureNotes = new string[units.Count];
@@ -1657,6 +1678,22 @@ namespace FlareAI.Core.Actions
                     }
                     changes[i].Remove(id);
                     proposal.Held.Add(held);
+                }
+
+            // Flare can't write a change at the start of text that follows an element, so it isn't offered.
+            for (var i = 0; i < units.Count; i++)
+                foreach (var id in changes[i].Keys.ToList())
+                {
+                    var run = units[i].Map.Runs[id];
+                    if (!TextRuns.SplitsBlockAtStart(run)) continue;
+                    var old = units[i].Map.Texts[id];
+                    string was, now;
+                    var rest = WordDiff.WithoutStartChange(old, changes[i][id], out was, out now);
+                    if (rest == changes[i][id]) continue;
+                    proposal.Held.Add(NotAfter(run.PreviousSibling, was, now));
+                    // What is left must still pass on its own.
+                    if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms) == null) changes[i][id] = rest;
+                    else { changes[i].Remove(id); proposal.Changed.Remove(i + "/" + id); }
                 }
 
             var proposed = new List<XmlNode>();

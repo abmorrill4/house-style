@@ -56,28 +56,36 @@ namespace FlareAI.Integration.Tests.Review
                 ["changes"] = new JArray(new JObject { ["run_id"] = c[1], ["text"] = c[2] }), ["needs_restructure"] = false, ["note"] = ""
             };
             var llm = new ScriptedLlmClient().WhenTask("rewrite", answer.ToString());
-            using (var fx = ReviewFixture.Scratch(c[0], llm))
+            using (var fx = ReviewFixture.Scratch("<ul>" + c[0].Replace("<p>", "<li>").Replace("</p>", "</li>") + "</ul>", llm))
             {
-                var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild };
+                var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild.FirstChild };
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
                 Assert.Equal(c[3], proposal.ProposedBlocks[0].InnerText);
             }
         }
 
-        /// <summary>A space added where the markup meets the words is written to the topic, even as the only change.</summary>
-        [Fact]
-        public void AMissingSpaceAfterALinkIsAdded()
+        /// <summary>
+        /// Flare puts a paragraph inside the paragraph for a change at the start of text that follows an element, so a missing
+        /// space after a link is left to the writer. A list item takes it.
+        /// </summary>
+        [Theory]
+        [InlineData("<p>{0}</p>", "and choose your account.", "payments pageand choose your account.", "Add the space yourself.")]
+        [InlineData("<p>{0}</p>", "and choose you account.", "payments pageand choose your account.", "Add the space yourself.")]
+        [InlineData("<ul><li>{0}</li></ul>", "and choose you account.", "payments page and choose your account.", null)]
+        public void AMissingSpaceAfterALink(string block, string tail, string reads, string why)
         {
             var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[{\"run_id\":\"r3\",\"text\":\" and choose your account.\"}],\"needs_restructure\":false,\"note\":\"\"}");
-            using (var fx = ReviewFixture.Scratch("<p>Open the <a href=\"a.htm\">payments page</a>and choose your account.</p>", llm))
+            using (var fx = ReviewFixture.Scratch(string.Format(block, "Open the <a href=\"a.htm\">payments page</a>" + tail), llm))
             {
-                var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild };
+                var at = BlockSelector.FindBody(fx.Doc.Document).FirstChild;
+                var blocks = new List<XmlNode> { at.LocalName == "ul" ? at.FirstChild : at };
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
-                Assert.Single(proposal.WordPlan);
-                fx.Runner.Apply(fx.Doc, proposal, "x");
+                if (proposal.WordPlan.Count > 0) Assert.StartsWith("Applied as", fx.Runner.Apply(fx.Doc, proposal, "x"));   // nothing offered that Flare refuses
 
-                Assert.Contains("payments page and choose your account.", fx.AcceptedText);
+                Assert.Contains(reads, fx.AcceptedText);
+                if (why == null) Assert.Empty(proposal.Held);
+                else Assert.Equal("House Style left out a change at \"and\" because Flare can't make a tracked change directly after a link. " + why, Assert.Single(proposal.Held));
             }
         }
 

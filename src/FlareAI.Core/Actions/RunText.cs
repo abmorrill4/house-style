@@ -79,8 +79,9 @@ namespace FlareAI.Core.Actions
                 var rest = Words(old.TrimStart().Substring(head.Length));
                 if (rest.Count > 0 && string.Equals(rest[0], was[0], StringComparison.OrdinalIgnoreCase)) return false;
             }
-            // A rewording that carries on in mid-sentence from the same word, or the same comma, still finishes it.
-            if (rewording && !char.IsUpper(t[0]) && (Similar(was[0], now[0]) || ",;:".IndexOf(head[0]) >= 0 && t[0] == head[0])) return true;
+            // What has to stay is the markup before the run, which the model can't change. A rewording may open differently as
+            // long as it carries on in mid-sentence and still says something the old words said.
+            if (rewording && !char.IsUpper(t[0]) && was.Any(w => now.Any(n => SameWord(w, n)))) return true;
             var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1]);
             var left = now.ToList();
             var kept = 0;
@@ -90,6 +91,20 @@ namespace FlareAI.Core.Actions
                 if (i >= 0) { left.RemoveAt(i); kept++; }
             }
             return inPlace && kept * 2 >= was.Count;
+        }
+
+        /// <summary>The two texts open with the same word, spelling corrected or not.</summary>
+        public static bool StartsAlike(string a, string b)
+        {
+            var x = Words(a);
+            var y = Words(b);
+            return x.Count > 0 && y.Count > 0 && SameWord(x[0], y[0]);
+        }
+
+        /// <summary>Short words have to match: nearly any two are one letter apart.</summary>
+        private static bool SameWord(string a, string b)
+        {
+            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase) || a.Length > 3 && b.Length > 3 && Similar(a, b);
         }
 
         /// <summary>

@@ -88,6 +88,45 @@ namespace FlareAI.Core.Editing
 
             var ta = Tokens(before);
             var tb = Tokens(after);
+            var widened = Widened(ta, tb);
+            if (widened == null) return false;
+            foreach (var c in widened)
+                if (!Emit(runs, Offset(ta, c[0]), Offset(ta, c[1]), Join(tb, c[2], c[3]), liveBlock, edits)) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// <paramref name="after"/> without the change <see cref="PlanRun"/> would make at the very start of
+        /// <paramref name="before"/>: that text stays, and every change past it is kept.
+        /// </summary>
+        /// <param name="was">The text at the start that would have changed (empty when nothing there did).</param>
+        /// <param name="now">What it would have become.</param>
+        internal static string WithoutStartChange(string before, string after, out string was, out string now)
+        {
+            was = now = "";
+            if (Same(before, after) && SameEnds(before, after)) return after;
+            var ta = Tokens(before);
+            var tb = Tokens(after);
+            var widened = Widened(ta, tb);
+            if (widened == null || widened.Count == 0) return before;   // a text with no word to widen over changes at its start
+            var first = widened[0];
+            if (first[0] != 0) return after;
+            was = Join(ta, first[0], first[1]);
+            now = Join(tb, first[2], first[3]);
+            var rest = Join(ta, 0, first[1]);
+            var at = first[1];
+            for (var i = 1; i < widened.Count; i++)
+            {
+                var c = widened[i];
+                rest += Join(ta, at, c[0]) + Join(tb, c[2], c[3]);
+                at = c[1];
+            }
+            return rest + Join(ta, at, ta.Count);
+        }
+
+        /// <summary>The changed token ranges [oa,ob,pa,pb] as they are written; null when there is no word to select.</summary>
+        private static List<int[]> Widened(List<string> ta, List<string> tb)
+        {
             var chunks = (long)ta.Count * tb.Count <= MaxCells ? Chunks(ta, tb) : new List<int[]> { new[] { 0, ta.Count, 0, tb.Count } };
 
             var widened = new List<int[]>();
@@ -104,7 +143,7 @@ namespace FlareAI.Core.Editing
                     {
                         k = ob;
                         while (k < ta.Count && IsSpace(ta[k])) k++;
-                        if (k >= ta.Count) return false; // empty slot: cannot be edited in place
+                        if (k >= ta.Count) return null; // empty slot: cannot be edited in place
                         pb += k + 1 - ob; ob = k + 1;
                     }
                 }
@@ -113,9 +152,7 @@ namespace FlareAI.Core.Editing
                 if (last != null && OnlySpace(ta, last[1], oa)) { last[1] = Math.Max(last[1], ob); last[3] = Math.Max(last[3], pb); }
                 else widened.Add(new[] { oa, ob, pa, pb });
             }
-            foreach (var c in widened)
-                if (!Emit(runs, Offset(ta, c[0]), Offset(ta, c[1]), Join(tb, c[2], c[3]), liveBlock, edits)) return false;
-            return true;
+            return widened;
         }
 
         /// <summary>Maps [start,end) in the slot onto its runs; the first run piece carries the replacement.</summary>

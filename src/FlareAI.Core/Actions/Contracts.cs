@@ -275,7 +275,8 @@ namespace FlareAI.Core.Actions
                     // one ("Each change…" for " page. Each change…"). Put them back rather than spend a retry.
                     var t = text.TrimStart();
                     var more = old.TrimStart().Length > head.Length;   // there is a next sentence the model could have kept alone
-                    if (more && t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0) text = head + " " + t;
+                    if (more && t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0 &&
+                        RunText.StartsAlike(t, old.TrimStart().Substring(head.Length))) text = head + " " + t;
                     else { errors.Add("Run " + id + " must still start with \"" + head + "\": it finishes the sentence begun before it."); if (rejected != null) rejected.Add(id); continue; }
                 }
                 text = RunText.Spaced(old, text, map.Before[id], map.After[id]);
@@ -301,11 +302,13 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>One line per continuing run, for the rewrite prompt ("" when none).</summary>
-        public static string DescribeContinuations(RunMap map)
+        public static string DescribeContinuations(RunMap map, bool correctsOnly = false)
         {
             var heads = ContinuationHeads(map);
             if (heads.Count == 0) return "";
-            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must still finish that sentence. Keep these words at its start, changing only what the task needs, and don't start a new sentence in their place:");
+            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must still finish that sentence. " +
+                (correctsOnly ? "Keep these words at its start, changing only what the task needs, and don't start a new sentence in their place:"
+                              : "Don't start a new sentence in its place. You may reword these words, but keep the one that belongs to the markup before them, such as \"page\" after a page name:"));
             foreach (var kv in heads) sb.Append("\n- ").Append(kv.Key).Append(": \"").Append(kv.Value).Append('"');
             return sb.ToString();
         }
