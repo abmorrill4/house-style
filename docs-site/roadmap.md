@@ -9,11 +9,6 @@ Now is being built, Next is planned to start after that, and Later is being cons
 
 ## Next
 
-### Team style guide
-- Get the latest team style guide from inside House Style.
-- Describe a rule in a sentence and have House Style write the rule for you to check.
-- Filter issues by style guide, and see how many issues each rule finds.
-
 ### AI
 - Save an instruction you use often and run it from the Rewrite menu. ([#575](https://github.com/abmorrill4/house-style/issues/575)) <!-- issue: 575 -->
 - Rewrite topics by folder or TOC, and review the changes before anything is written. ([#577](https://github.com/abmorrill4/house-style/issues/577)) <!-- issue: 577 -->
@@ -30,6 +25,9 @@ Now is being built, Next is planned to start after that, and Later is being cons
 
 ### Team style guide
 - Add rules to your style guide from an AI app such as Claude Desktop.
+- Get the latest team style guide from inside House Style.
+- Describe a rule in a sentence and have House Style write the rule for you to check.
+- Filter issues by style guide.
 
 ### Lint
 - Skip text that is in another language.
