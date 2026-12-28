@@ -16,6 +16,8 @@ namespace FlareAI.Bench.Grammar
         public string Kind;
         public int Start, Length;
         public string Wrong;
+        /// <summary>The error was in the source text already, and nobody planted it.</summary>
+        public bool Natural;
         public List<string> Right;
         /// <summary>
         /// A change a reader would take either way: making it is neither credit nor fault. One whose typed text is itself
@@ -51,6 +53,9 @@ namespace FlareAI.Bench.Grammar
         public string Part;
         /// <summary>The element the text is the content of: p, li, td or h2.</summary>
         public string Tag = "p";
+        /// <summary>Every block of the topic is in the set, so the topic can be scored whole.</summary>
+        public bool Whole;
+        public int Words { get { return Input.Split(new[] { ' ', '\t', '\n', '\r', '\u00A0' }, StringSplitOptions.RemoveEmptyEntries).Length; } }
 
         public static List<Passage> Load(string file)
         {
@@ -61,7 +66,7 @@ namespace FlareAI.Bench.Grammar
         {
             var p = new Passage
             {
-                Id = (string)o["id"], Part = (string)o["part"], Topic = (string)o["topic"], Tag = (string)o["element"] ?? "p", Markup = (string)o["text"],
+                Id = (string)o["id"], Part = (string)o["part"], Topic = (string)o["topic"], Tag = (string)o["element"] ?? "p", Markup = (string)o["text"], Whole = (bool?)o["whole"] ?? false,
                 Protected = o["protected"].Select(t => (string)t).ToList()
             };
             p.InputMarkup = Mark.Replace(p.Markup, m => m.Groups[2].Value);
@@ -71,16 +76,17 @@ namespace FlareAI.Bench.Grammar
             var text = new StringBuilder();
             var starts = new Stack<int>();
             var at = 0;
+            var natural = new HashSet<int>((o["natural"] ?? new JArray()).Select(i => (int)i));
             foreach (var c in marked)
             {
                 if (c == '\uE000') starts.Push(text.Length);
                 else if (c == '\uE001')
                 {
-                    var m = marks[at++];
+                    var m = marks[at];
                     var start = starts.Pop();
                     p.Errors.Add(new Planted
                     {
-                        Kind = m.Groups[1].Value, Start = start, Length = text.Length - start, Wrong = text.ToString(start, text.Length - start),
+                        Kind = m.Groups[1].Value, Natural = p.Part == "natural" | natural.Contains(at++), Start = start, Length = text.Length - start, Wrong = text.ToString(start, text.Length - start),
                         Right = m.Groups[3].Value.Split('~').Select(r => WebUtility.HtmlDecode(Tags.Replace(r, ""))).ToList()
                     });
                 }

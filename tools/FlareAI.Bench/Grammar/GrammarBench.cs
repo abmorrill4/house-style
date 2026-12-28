@@ -43,7 +43,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"); }
+        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split == "natural" ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"); }
 
         public static string Judgments(Options o) { return Path.Combine(o.Data, "judgments.jsonl"); }
 
@@ -76,9 +76,10 @@ namespace FlareAI.Bench.Grammar
             ThreadPool.SetMinThreads(96, 96);
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
-            // The analysis part may be read failure by failure; the validation part is only ever scored. It has been used to
+            // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
+            // be read failure by failure; the validation part is only ever scored. It has been used to
             // choose rules, so it is no exam.
-            var large = o.Split == "analysis" || o.Split == "validation";
+            var large = o.Split == "analysis" || o.Split == "validation" || o.Split == "natural";
             var passages = Passage.Load(File_(o));
             ChangeScore.Load(Judgments(o));
             if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
@@ -114,7 +115,7 @@ namespace FlareAI.Bench.Grammar
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
             Console.Write(Report.Spread(runs, o.Model, o.Variant));
             Console.WriteLine(Report.Line(runs, o.Model, o.Variant));
-            if (o.Variant.Split('+').Contains("det")) Console.Write(CheckTable.Text(o.Repo, passages, spelling));
+            if (o.Variant.Split('+').Contains("det")) Console.Write(CheckTable.Text(o.Repo, passages, spelling, new Pipeline(o.Repo, o.Model, null)));
             for (var run = 2; run <= runs.Count; run++)
                 Report.Write(Path.Combine(results, o.Variant.Replace('+', '-'), "r" + run), runs[run - 1], Counted(Report.Summarize(runs[run - 1], o.Model, o.Variant), tries[run - 1]),
                              Stamp.Of(commit, o.Variant, o.Model, labels, o.Split, run, runs[run - 1]));
