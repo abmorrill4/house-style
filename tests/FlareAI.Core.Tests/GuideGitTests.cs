@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using FlareAI.Core.Actions;
 using Xunit;
 
@@ -369,8 +370,9 @@ namespace FlareAI.Core.Tests
             {
                 try
                 {
-                    remote.EndAcceptTcpClient(ar).Close();   // hang up: the check reports it can't reach the server
-                    contacted++;
+                    var client = remote.EndAcceptTcpClient(ar);
+                    Interlocked.Increment(ref contacted);   // counted before the hang-up: git can exit as soon as it sees it
+                    client.Close();   // hang up: the check reports it can't reach the server
                     remote.BeginAcceptTcpClient(accept, null);
                 }
                 catch (Exception) { }
