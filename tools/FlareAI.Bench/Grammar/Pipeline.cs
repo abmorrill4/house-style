@@ -25,6 +25,10 @@ namespace FlareAI.Bench.Grammar
         public int Rows, Held;
         /// <summary>What the guard said of each change it held or left out, and what the runner could not use.</summary>
         public List<string> Why = new List<string>();
+        /// <summary>The suggestion rows with a fix in them and nothing unasked or harmful.</summary>
+        public int RowsWorth;
+        /// <summary>Each row's edits, as the changes they make.</summary>
+        public List<List<Change>> RowChanges = new List<List<Change>>();
         public string Error, Asked;
         /// <summary>The text after each step, and which step each missed error and each bad change comes from.</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
@@ -212,6 +216,7 @@ namespace FlareAI.Bench.Grammar
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.Offered, Edited(before, offered)));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.ChangeAll, Edited(before, corrections)));
                 o.Rows = proposal.Suggestions.Count;
+                foreach (var s in proposal.Suggestions) o.RowChanges.Add(ChangeScore.Diff(before, Edited(before, s.Edits.Where(e => e.Element == paragraph).ToList())));
                 o.Held = proposal.Held.Count + proposal.LeftOut.Count;
                 o.Why.AddRange(proposal.Held.Concat(proposal.LeftOut.Values));
             }
@@ -219,6 +224,12 @@ namespace FlareAI.Bench.Grammar
             o.FixedProposed = ChangeScore.Score(p, o.Proposed);
             o.FixedCorrections = ChangeScore.Score(p, o.Corrections);
             o.FixedOffered = ChangeScore.Score(p, o.Offered);
+            // A row is judged with the corrections made, since a fix can take both.
+            foreach (var row in o.RowChanges)
+            {
+                ChangeScore.Score(p, o.Corrections.Select(c => new Change { Start = c.Start, End = c.End, Text = c.Text }).Where(c => row.All(r => r.Key != c.Key)).Concat(row).OrderBy(c => c.Start).ToList());
+                if (row.Any(c => c.Class == "fix") && row.All(c => c.Class == "fix" || c.Class == "optional")) o.RowsWorth++;
+            }
             Stages.Attribute(o);
             if (o.Error == null) o.Types = EditType.Count(o, spelling);
             if (verify)
