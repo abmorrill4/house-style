@@ -14,6 +14,20 @@ namespace FlareAI.Bench.Grammar
             "- A wrong word that is spelled right: \"Check weather the file exists.\" becomes \"Check whether the file exists.\"\n" +
             "- A space missing or doubled: \"the file.Then\" becomes \"the file. Then\".";
 
+        // In place of w1: what a proofreader marks, which is more than a checker underlines.
+        public const string Proofreader =
+            "\n\nCorrect every error that a professional proofreader would mark, including the ones a spelling checker passes: a sentence " +
+            "that runs into the next, a comma where a period belongs, a missing article, a wrong word that is spelled right. Anything a " +
+            "careful writer could have meant stays exactly as written. In particular, leave alone:\n- politeness words such as please\n" +
+            "- words such as simply, just, very, now, and also\n- exclamation marks and the writer's tone\n- commas that are optional\n" +
+            "- the capitals of product, tool, and command names, including names written all in lowercase, even at the start of a sentence\n" +
+            "- how numbers and units are written";
+
+        // Added to w1, against its "would underline".
+        public const string Underline =
+            "\n\nBefore you answer, check each sentence once more: that it has the articles English requires, that its verb agrees with " +
+            "its subject, and that it ends where the next one begins.";
+
         public const string Walk =
             "\n\nRead the text once for each of these, in turn, before you answer: sentences run together or joined by a comma; " +
             "sentence fragments; missing a, an, or the; possessive apostrophes; subject and verb agreement; verb forms; a and an; " +

@@ -28,7 +28,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal sealed partial class Small
     {
-        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx" };
+        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx", "w4", "w5", "plain", "two" };
 
         /// <summary>What one call adds to the small request.</summary>
         private sealed class Job
@@ -45,6 +45,8 @@ namespace FlareAI.Bench.Grammar
         {
             var job = new Job();
             if (_parts.Contains("examples")) job.System += Prompts.Kinds;
+            if (_parts.Contains("w4")) job.System += Prompts.Proofreader;
+            if (_parts.Contains("w5")) job.System += Prompts.Underline;
             if (_parts.Contains("walk")) job.System += Prompts.Walk;
             if (_parts.Contains("list")) { job.System += Prompts.List; job.Schema = ListSchema; }
             if (_parts.Contains("high")) job.Effort = "high";

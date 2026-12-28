@@ -233,7 +233,10 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0)) user.Append("Only the marked sentence is yours to correct. The rest is there to read.\n");
             else if (masks.Count == 0 && done.Count == 0 && map.Ids.Count > 1) { var heads = Contracts.DescribeContinuations(map); if (heads.Length > 0) user.Append(heads + "\n"); }
             user.Append(job.User);
-            user.Append("Text:\n" + Marked(map, all, editable, p => shown[p]));
+            var marked = Marked(map, all, editable, p => shown[p]);
+            // Without tags the sentence reads as the writer sees it.
+            if (_parts.Contains("plain")) marked = Regex.Replace(marked, "<[^>]*>", "");
+            user.Append("Text:\n" + marked);
 
             var response = context.Model.Complete(new LlmRequest
             {
