@@ -21,6 +21,12 @@
   <ItemGroup>
     <Reference Include="System.Net" />
     <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The gateway the live tests replay recorded AI answers through, so RecordedAiTests matches requests the same way. -->
+    <Compile Include="..\e2e\media\ReplayGateway.cs" Link="Support\ReplayGateway.cs" />
   </ItemGroup>
 
 </Project>
