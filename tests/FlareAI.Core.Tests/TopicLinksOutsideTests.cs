@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using FlareAI.Core.Editing;
 using Xunit;
 
@@ -240,6 +241,102 @@ namespace FlareAI.Core.Tests
         {
             var link = Rebase(Source("<body><img src=\"//x/a.png\" /></body></html>")).Outside.Single();
             Assert.Throws<ArgumentException>(() => TopicLinks.Drop(Source("<body></body></html>", @"Content\other.htm"), link));
+        }
+
+        [Theory]
+        [InlineData("content: url(//x/a.png) url(//x/b.png) url(c.png)", "content: url(c.png)")]
+        [InlineData("b: url(//x/a) url(//x/b) url(c), url(d)", "b: url(c), url(d)")]
+        [InlineData("b: cross-fade(url(//x/a.png), url(a.png), 50%)", "b: cross-fade(url(a.png), 50%)")]
+        [InlineData("b: -webkit-cross-fade(url(//x/a.png), url(a.png), 50%); c: 1", "c: 1")]
+        [InlineData("b: url(a) !important, url(//x/b)", "b: url(a) !important")]
+        [InlineData("b: url(a), url(//x/b) !important", "b: url(a) !important")]
+        public void CssListsKeepOneSeparator(string before, string after)
+        {
+            Assert.Equal("<body style=\"" + after + "\"></body></html>", Dropped("<body style=\"" + before + "\"></body></html>"));
+        }
+
+        // One to six addresses, inside and outside, every subset of the outside ones dropped as a list and one by one.
+        [Fact]
+        public void AnySubsetOfAnyListCanBeDropped()
+        {
+            var random = new Random(1);
+            Func<string[], string> any = choices => choices[random.Next(choices.Length)];
+            for (var run = 0; run < 240; run++)
+            {
+                var count = 1 + run % 6;
+                var addresses = Enumerable.Range(0, count).Select(n => random.Next(3) == 0 ? "in-" + n + ".png" : "//x/o" + n + ".png").ToList();
+                var set = run % 5 == 4;
+                var value = new StringBuilder(set ? "b: image-set(" : "b: ");
+                for (var n = 0; n < count; n++)
+                {
+                    if (n > 0) value.Append(set ? any(new[] { ", ", ",", " , ", ", /* c */ " }) : any(new[] { " ", ", ", ",", "  /* c */ ", " , ", " 'a, (b' ", " red, " }));
+                    value.Append("url(").Append(addresses[n]).Append(')');
+                    if (set) value.Append(" 1x");
+                }
+                value.Append(set ? ")" : any(new[] { "", " none", ", red", " !important", " /* c */" })).Append("; c: 1");
+                var kind = run % 3;
+                var css = kind == 1 ? "p { " + value + " }\r\nq { d: url(in-q.png) }" : value.ToString();
+                if (kind == 2) css = "p { " + value + " }\r\nq { d: url(in-q.png) }";
+                Func<XmlSource> read = () => kind == 2 ? XmlSource.ParseText(Encoding.UTF8.GetBytes(css), Full("Content/s.css"))
+                    : Source(kind == 0 ? "<body style=\"" + css + "\"></body></html>" : "<head><style>" + css + "</style></head></html>");
+                var before = Encoding.UTF8.GetString(read().Original);
+                var outside = TopicLinks.Rebase(Project, read(), read().Path).Outside.Count;
+                for (var subset = 1; subset < 1 << outside; subset++)
+                {
+                    var whole = read();
+                    var links = TopicLinks.Rebase(Project, whole, whole.Path).Outside.Where((l, n) => (subset & 1 << n) != 0).ToList();
+                    TopicLinks.Drop(whole, links);
+                    var after = Encoding.UTF8.GetString(whole.ToBytes());   // throws unless it is well-formed
+
+                    var single = read();
+                    foreach (var link in TopicLinks.Rebase(Project, single, single.Path).Outside.Where((l, n) => (subset & 1 << n) != 0)
+                             .OrderBy(l => random.Next()).ToList())
+                        TopicLinks.Drop(single, link);
+                    Assert.Equal(after, Encoding.UTF8.GetString(single.ToBytes()));
+
+                    var at = 0;
+                    foreach (var c in after) { at = before.IndexOf(c, at) + 1; Assert.True(at > 0, before + " => " + after); }
+                    foreach (var link in links) Assert.DoesNotContain(link.Value, after);
+                    foreach (var address in addresses.Where(a => links.All(l => l.Value != a))) Assert.Contains("url(" + address + ")", after);
+                    var bare = Regex.Replace(after, @"/\*.*?\*/|'[^']*'", "s");
+                    Assert.DoesNotMatch(@"[:(,]\s*,|,\s*[;)}""]|,\s*$|image-set\(\s*\)", bare);
+                    Assert.Equal(bare.Count(c => c == '('), bare.Count(c => c == ')'));
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData(@"file:\/host/x")]
+        [InlineData(@"file://\host\x")]
+        [InlineData(@"file:/\host\x")]
+        [InlineData("file:%2F%2Fhost/x")]
+        [InlineData("%66ile://host/x")]
+        public void AFileAddressToAHost_IsANetworkPathHoweverItIsWritten(string value)
+        {
+            Assert.Equal(OutsideKind.NetworkPath, Assert.Single(Rebase(Source("<body><img src=\"" + value + "\" /></body></html>")).Outside).Kind);
+        }
+
+        [Theory]
+        [InlineData("/\t/host/x")]
+        [InlineData("/&#9;/host/x")]
+        public void ControlCharactersDontHideAnAddress(string value)
+        {
+            Assert.Single(Rebase(Source("<body><img src=\"" + value + "\" /></body></html>")).Outside);
+        }
+
+        [Theory]
+        [InlineData("<img src=\"//x/a.png\" alt=\"Logo\" />", "img:Logo")]
+        [InlineData("<p><a href=\"//x/a.htm\">text</a></p>", "a:text")]
+        [InlineData("<video><source src=\"//x/a.mp4\" /></video>", "video:")]
+        [InlineData("<picture><source srcset=\"//x/a.png\" /></picture>", "picture:")]
+        [InlineData("<video src=\"//x/a.mp4\"><source src=\"ok.mp4\" /></video>", "")]
+        [InlineData("<img src=\"//x/a.png\" srcset=\"ok.png 2x\" />", "")]
+        [InlineData("<p><img src=\"//x/a.png\" /></p>", "")]
+        public void WhatIsLeftWithoutItsFileIsListed(string body, string expected)
+        {
+            var source = Source("<body>" + body + "</body></html>");
+            var left = TopicLinks.Drop(source, Rebase(source).Outside);
+            Assert.Equal(expected, string.Join(",", left.Select(l => l.Element + ":" + l.Text)));
         }
     }
 }

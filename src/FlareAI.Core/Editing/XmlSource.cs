@@ -145,10 +145,18 @@ namespace FlareAI.Core.Editing
             return low;
         }
 
-        /// <summary>Takes text out, along with any replacement already asked for inside it.</summary>
+        /// <summary>
+        /// Takes text out, along with any replacement already asked for inside it. Removals that overlap become one.
+        /// </summary>
         public void Remove(int start, int length)
         {
             var end = start + length;
+            foreach (var e in _edits.Where(e => e.Text.Length == 0 && e.Start < end && start < e.Start + e.Length))
+            {
+                start = Math.Min(start, e.Start);
+                end = Math.Max(end, e.Start + e.Length);
+            }
+            length = end - start;
             var i = IndexAfter(start - 1, true);
             while (i < _edits.Count && _edits[i].Start <= end)
             {

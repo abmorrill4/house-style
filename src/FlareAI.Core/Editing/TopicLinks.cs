@@ -42,6 +42,15 @@ namespace FlareAI.Core.Editing
         ProtocolRelative
     }
 
+    /// <summary>An element that stays after <see cref="TopicLinks.Drop(XmlSource, IList{TopicLink})"/> with nothing to load.</summary>
+    public sealed class LeftEmpty
+    {
+        public string File { get; internal set; }
+        public string Element { get; internal set; }
+        /// <summary>Its alt text or the words inside it; empty when it has neither.</summary>
+        public string Text { get; internal set; }
+    }
+
     /// <summary>A link found in a project file.</summary>
     public sealed class TopicLink
     {
@@ -630,13 +639,14 @@ namespace FlareAI.Core.Editing
             }
         }
 
-        private static readonly Regex FileHost = new Regex(@"^file:(//(?!localhost[/\\])(?![A-Za-z][:|])[^/\\]|////|\\\\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
         // Null for a link that stays in the project, and for a web or mail address, which leads nowhere on this computer.
         private static OutsideKind? Leaves(ProjectFolder folder, string from, string value)
         {
-            if (value.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
-                return FileHost.IsMatch(value) ? OutsideKind.NetworkPath : OutsideKind.OutsideProject;
+            value = WithoutControls(value);
+            // A file: address is told apart by its text alone, however its slashes and letters are written.
+            var flat = WithoutControls(Decode(value)).Replace('\\', '/').Trim();
+            if (flat.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                return NamesAHost(flat.Substring(5)) ? OutsideKind.NetworkPath : OutsideKind.OutsideProject;
             if (Scheme.IsMatch(value)) return null;
             var network = SafePath.IsNetworkPath(value);
             var mark = network ? -1 : value.IndexOfAny(new[] { '#', '?' });
@@ -647,6 +657,22 @@ namespace FlareAI.Core.Editing
             // "//" written with escapes is no web address.
             kind = PathLeaves(folder, from, Decode(path));
             return kind == OutsideKind.ProtocolRelative ? OutsideKind.NetworkPath : kind;
+        }
+
+        private static string WithoutControls(string s)
+        {
+            return s.Any(char.IsControl) ? new string(s.Where(c => !char.IsControl(c)).ToArray()) : s;
+        }
+
+        // What follows "file:", with forward slashes. A drive letter or localhost is this computer.
+        private static bool NamesAHost(string rest)
+        {
+            var path = rest.TrimStart('/');
+            var slashes = rest.Length - path.Length;
+            if (path.StartsWith("localhost/", StringComparison.OrdinalIgnoreCase))
+                return path.Substring("localhost/".Length).StartsWith("/", StringComparison.Ordinal);
+            if (path.Length > 1 && char.IsLetter(path[0]) && (path[1] == ':' || path[1] == '|')) return false;
+            return slashes >= 2;
         }
 
         // By name first, so another host is never looked at. Only a path already below the project is checked on disk, for a
@@ -694,10 +720,10 @@ namespace FlareAI.Core.Editing
         };
 
         /// <summary>Takes one link out of the file it was found in, as <see cref="Drop(XmlSource, IList{TopicLink})"/> does.</summary>
-        public static void Drop(XmlSource source, TopicLink link)
+        public static IList<LeftEmpty> Drop(XmlSource source, TopicLink link)
         {
             if (link == null) throw new ArgumentNullException("link");
-            Drop(source, new[] { link });
+            return Drop(source, new[] { link });
         }
 
         /// <summary>
@@ -706,10 +732,14 @@ namespace FlareAI.Core.Editing
         /// that holds it. A link in an attribute takes the attribute with it, and the element too when it is one of
         /// <see cref="LoadsAFile"/> that is empty and has no attribute left that means anything without the file. An xref
         /// loses its tags and keeps its words. The result doesn't depend on the order of the links, and a link whose text is
-        /// already being taken out is passed over.
+        /// already being taken out is passed over. A CSS declaration that can't do without an address goes whole.
         /// </summary>
         /// <param name="source">The source the links were read from, not yet <see cref="XmlSource.Accept"/>ed.</param>
-        public static void Drop(XmlSource source, IList<TopicLink> links)
+        /// <returns>
+        /// The elements that stay without the file they loaded or linked to, such as an img with only its alt text, after
+        /// everything dropped from this source so far.
+        /// </returns>
+        public static IList<LeftEmpty> Drop(XmlSource source, IList<TopicLink> links)
         {
             if (source == null) throw new ArgumentNullException("source");
             if (links == null) throw new ArgumentNullException("links");
@@ -727,6 +757,37 @@ namespace FlareAI.Core.Editing
                 if (slot.Css) DropFromCss(source, slot, slots);
                 else DropFromAttribute(source, slot, slots);
             }
+            return Left(source, slots);
+        }
+
+        private static readonly string[] SourceAttributes = { "src", "srcset", "href", "data", "Link" };
+
+        // Elements that load through the elements inside them.
+        private static readonly string[] LoadsThroughChildren = { "picture", "video", "audio", "object" };
+
+        private static IList<LeftEmpty> Left(XmlSource source, IList<Slot> slots)
+        {
+            var changed = new HashSet<XmlSourceElement>();
+            foreach (var slot in slots.Where(s => !s.Css && SourceAttributes.Contains(s.Attribute) && source.Dropped.Contains(s.Text.Position(s.Start))))
+            {
+                changed.Add(slot.Element);
+                for (var parent = slot.Element.Parent; parent != null && IsGone(source, slot.Element); parent = parent.Parent)
+                    if (LoadsThroughChildren.Contains(parent.Name)) changed.Add(parent);
+            }
+            return changed.Where(e => !IsGone(source, e) && !HasSource(source, e)).OrderBy(e => e.Start).Select(e =>
+            {
+                var alt = e.Attributes.FirstOrDefault(a => a.Name == "alt" && !source.IsRemoved(a.ValueStart, a.ValueLength));
+                var inner = e.IsEmpty ? "" : Regex.Replace(source.Text.Substring(e.InnerStart, e.InnerEnd - e.InnerStart), "<[^>]*>", "").Trim();
+                return new LeftEmpty { File = source.Path, Element = e.Name, Text = alt != null ? alt.Value : inner };
+            }).ToList();
+        }
+
+        private static bool HasSource(XmlSource source, XmlSourceElement element)
+        {
+            if (element.Attributes.Any(a => a.Name != "poster" && IsLink(element.Name, a.Name) && !source.IsRemoved(a.ValueStart, a.ValueLength)))
+                return true;
+            return LoadsThroughChildren.Contains(element.Name)
+                   && element.Children.Any(c => !IsGone(source, c) && c.Name != "track" && HasSource(source, c));
         }
 
         // The element or, for an xref that was unwrapped, its start tag.
@@ -772,17 +833,26 @@ namespace FlareAI.Core.Editing
             if (to > from) items.Add(new KeyValuePair<int, int>(from, to));
         }
 
-        // Each run of items that go takes the separator after it, or before it at the end of the list.
         private static void RemoveItems(XmlSource source, XmlSourceAttribute text, IList<KeyValuePair<int, int>> items, IList<bool> gone)
+        {
+            foreach (var span in Spans(items, gone))
+            {
+                var from = text.Position(span.Key);
+                source.Remove(from, text.Position(span.Value) - from);
+            }
+        }
+
+        // What to take out so that the items that stay keep one separator between them: each run of items that go takes the
+        // separator after it, or before it at the end of the list. No two runs overlap. When all go, the items themselves.
+        private static IEnumerable<KeyValuePair<int, int>> Spans(IList<KeyValuePair<int, int>> items, IList<bool> gone)
         {
             for (var i = 0; i < items.Count; i++)
             {
                 if (!gone[i]) continue;
                 var j = i;
                 while (j + 1 < items.Count && gone[j + 1]) j++;
-                var from = text.Position(j + 1 < items.Count ? items[i].Key : items[i - 1].Value);
-                var to = text.Position(j + 1 < items.Count ? items[j + 1].Key : items[j].Value);
-                source.Remove(from, to - from);
+                if (j + 1 < items.Count) yield return new KeyValuePair<int, int>(items[i].Key, items[j + 1].Key);
+                else yield return new KeyValuePair<int, int>(i > 0 ? items[i - 1].Value : items[i].Key, items[j].Value);
                 i = j;
             }
         }
@@ -797,26 +867,42 @@ namespace FlareAI.Core.Editing
             var here = slots.Where(s => s.Css && s.Element == slot.Element && s.Attribute == slot.Attribute).ToList();
             Func<int, int, List<Slot>> within = (a, b) => here.Where(s => s.Start >= a && s.Start < b).ToList();
             Func<Slot, bool> dropped = s => source.Dropped.Contains(s.Text.Position(s.Start));
-            // A declaration goes when each item of its list does; "red" in "url(x), red" is one that stays.
-            Func<KeyValuePair<int, int>, bool> goes = d =>
+            Action<IEnumerable<KeyValuePair<int, int>>> remove = spans =>
             {
+                foreach (var span in spans)
+                {
+                    var position = slot.Text.Position(span.Key);
+                    source.Remove(position, slot.Text.Position(span.Value) - position);
+                }
+            };
+
+            // What goes from inside a declaration that stays, or null when the whole declaration has to go.
+            Func<KeyValuePair<int, int>, List<KeyValuePair<int, int>>> plan = d =>
+            {
+                var references = within(d.Key, d.Value);
+                var spans = new List<KeyValuePair<int, int>>();
+                if (!references.Any(dropped)) return spans;
                 var colon = css[d.Key] == '@' ? -1 : css.IndexOf(':', d.Key, d.Value - d.Key);
-                var items = colon < 0 ? new List<KeyValuePair<int, int>> { d } : CommaItems(css, colon + 1, d.Value);
-                return items.All(i => { var r = within(i.Key, i.Value); return r.Count > 0 && r.All(dropped); });
+                if (colon < 0) return null;
+                var important = Important.Match(css, colon + 1, d.Value - colon - 1);
+                var arguments = Arguments(css, colon + 1, important.Success ? important.Index : d.Value);
+                return Prune(css, arguments, true, within, dropped, spans) ? spans : null;
             };
 
             if (slot.Attribute == "style")
             {
-                var gone = declarations.Select(goes).ToList();
+                var plans = declarations.Select(plan).ToList();
+                var gone = plans.Select(p => p == null).ToList();
                 if (gone.All(g => g)) { DropAttribute(source, slot.Element, slot.Text); return; }
-                if (gone[at]) { RemoveItems(source, slot.Text, declarations, gone); return; }
-                DropFromValue(source, slot.Text, declarations[at], within, dropped);
+                remove(Spans(declarations, gone));
+                foreach (var spans in plans.Where(p => p != null)) remove(spans);
                 return;
             }
 
+            var inside = plan(declarations[at]);
+            if (inside != null) { remove(inside); return; }
             var from = declarations[at].Key;
             var to = declarations[at].Value;
-            if (!goes(declarations[at])) { DropFromValue(source, slot.Text, declarations[at], within, dropped); return; }
             var next = to;
             while (next < css.Length && char.IsWhiteSpace(css[next])) next++;
             if (next < css.Length && css[next] == ';')
@@ -824,50 +910,93 @@ namespace FlareAI.Core.Editing
                 to = next + 1;
                 while (to < css.Length && char.IsWhiteSpace(css[to])) to++;
             }
-            var start = slot.Text.Position(from);
-            source.Remove(start, slot.Text.Position(to) - start);
+            remove(new[] { new KeyValuePair<int, int>(from, to) });
         }
 
-        // A declaration that keeps something: the dropped items of its value's list go.
-        private static void DropFromValue(XmlSource source, XmlSourceAttribute text, KeyValuePair<int, int> declaration,
-                                          Func<int, int, List<Slot>> within, Func<Slot, bool> dropped)
-        {
-            var colon = text.Value.IndexOf(':', declaration.Key, declaration.Value - declaration.Key);
-            if (colon >= 0) DropFromList(source, text, colon + 1, declaration.Value, within, dropped);
-        }
+        private static readonly Regex Important = new Regex(@"!\s*important\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        private static void DropFromList(XmlSource source, XmlSourceAttribute text, int from, int to,
-                                         Func<int, int, List<Slot>> within, Func<Slot, bool> dropped)
+        // Functions that still mean something with one argument fewer.
+        private static readonly string[] TakesFewer = { "image-set", "-webkit-image-set", "image", "cross-fade" };
+
+        // Adds what goes from a list of arguments, each a sequence of components. An argument goes when every address in it
+        // does. False when what is left wouldn't be valid.
+        private static bool Prune(string css, List<List<KeyValuePair<int, int>>> arguments, bool mayLose, Func<int, int, List<Slot>> within,
+                                  Func<Slot, bool> dropped, List<KeyValuePair<int, int>> spans)
         {
-            var css = text.Value;
-            var items = CommaItems(css, from, to);
-            var gone = items.Select(i => { var r = within(i.Key, i.Value); return r.Count > 0 && r.All(dropped); }).ToList();
-            if (gone.Any(g => g) && !gone.All(g => g)) RemoveItems(source, text, items, gone);
-            for (var n = 0; n < items.Count; n++)
+            Func<KeyValuePair<int, int>, bool> goes = range =>
             {
-                var item = items[n];
-                var references = within(item.Key, item.Value);
-                if (gone[n] || !references.Any(dropped)) continue;
-                // The item holds something that stays: an image-set() of several, or addresses side by side.
-                var set = css.IndexOf("image-set(", item.Key, item.Value - item.Key, StringComparison.OrdinalIgnoreCase);
-                if (set >= 0)
+                var references = within(range.Key, range.Value);
+                return references.Count > 0 && references.All(dropped);
+            };
+            var ranges = arguments.Select(a => new KeyValuePair<int, int>(a[0].Key, a[a.Count - 1].Value)).ToList();
+            var gone = ranges.Select(goes).ToList();
+            if (gone.Any(g => g) && (!mayLose || gone.All(g => g))) return false;
+            spans.AddRange(Spans(ranges, gone));
+            for (var i = 0; i < arguments.Count; i++)
+            {
+                if (gone[i] || !within(ranges[i].Key, ranges[i].Value).Any(dropped)) continue;
+                var components = arguments[i];
+                var out_ = components.Select(goes).ToList();
+                spans.AddRange(Spans(components, out_));
+                for (var j = 0; j < components.Count; j++)
                 {
-                    var open = set + "image-set(".Length;
-                    DropFromList(source, text, open, Closing(css, open, item.Value), within, dropped);
-                    continue;
-                }
-                foreach (var reference in references.Where(dropped))
-                {
-                    var start = css.LastIndexOf("url(", reference.Start, reference.Start - item.Key + 1, StringComparison.OrdinalIgnoreCase);
-                    if (start < 0) continue;
-                    var end = Math.Min(Closing(css, start + 4, item.Value) + 1, item.Value);
-                    // The space before it, or after it when it comes first, staying inside the item.
-                    if (start > item.Key) while (start > item.Key && char.IsWhiteSpace(css[start - 1])) start--;
-                    else while (end < item.Value && char.IsWhiteSpace(css[end])) end++;
-                    var position = text.Position(start);
-                    source.Remove(position, text.Position(end) - position);
+                    var c = components[j];
+                    if (out_[j] || !within(c.Key, c.Value).Any(dropped)) continue;
+                    var open = css.IndexOf('(', c.Key, c.Value - c.Key);
+                    if (open < 0) return false;
+                    var name = css.Substring(c.Key, open - c.Key).ToLowerInvariant();
+                    var end = css[c.Value - 1] == ')' ? c.Value - 1 : c.Value;
+                    if (!Prune(css, Arguments(css, open + 1, end), TakesFewer.Contains(name), within, dropped, spans)) return false;
                 }
             }
+            return true;
+        }
+
+        // The arguments between commas, each as its components: what stands between spaces and comments, a function with its
+        // brackets and a string with its quotes being one.
+        private static List<List<KeyValuePair<int, int>>> Arguments(string css, int from, int to)
+        {
+            var arguments = new List<List<KeyValuePair<int, int>>>();
+            var components = new List<KeyValuePair<int, int>>();
+            for (var i = from; i < to;)
+            {
+                if (char.IsWhiteSpace(css[i])) { i++; continue; }
+                if (At(css, i, "/*")) { i = CommentEnd(css, i); continue; }
+                if (css[i] == ',')
+                {
+                    if (components.Count > 0) arguments.Add(components);
+                    components = new List<KeyValuePair<int, int>>();
+                    i++;
+                    continue;
+                }
+                var start = i;
+                while (i < to && !char.IsWhiteSpace(css[i]) && css[i] != ',' && !At(css, i, "/*"))
+                {
+                    if (css[i] == '"' || css[i] == '\'') i = StringEnd(css, i) + 1;
+                    else if (css[i] == '(')
+                    {
+                        var first = i + 1;
+                        while (first < to && char.IsWhiteSpace(css[first])) first++;
+                        // An address without quotes may hold quotes, commas and "/*".
+                        var bare = i - start == 3 && string.Compare(css, start, "url", 0, 3, StringComparison.OrdinalIgnoreCase) == 0
+                                   && first < to && css[first] != '"' && css[first] != '\'';
+                        var close = bare ? css.IndexOf(')', first, to - first) : Closing(css, i + 1, to);
+                        i = (close < 0 ? to : close) + 1;
+                        break;
+                    }
+                    else i += css[i] == '\\' ? 2 : 1;
+                }
+                i = Math.Min(i, to);
+                components.Add(new KeyValuePair<int, int>(start, i));
+            }
+            if (components.Count > 0) arguments.Add(components);
+            return arguments;
+        }
+
+        private static int CommentEnd(string css, int start)
+        {
+            var close = css.IndexOf("*/", start + 2, StringComparison.Ordinal);
+            return close < 0 ? css.Length : close + 2;
         }
 
         // Where the bracket opened just before "from" closes, or "to".
@@ -877,25 +1006,11 @@ namespace FlareAI.Core.Editing
             for (var i = from; i < to; i++)
             {
                 if (css[i] == '"' || css[i] == '\'') i = StringEnd(css, i);
+                else if (At(css, i, "/*")) i = CommentEnd(css, i) - 1;
                 else if (css[i] == '(') depth++;
                 else if (css[i] == ')' && depth-- == 0) return i;
             }
             return to;
-        }
-
-        private static List<KeyValuePair<int, int>> CommaItems(string css, int from, int to)
-        {
-            var items = new List<KeyValuePair<int, int>>();
-            int start = from, depth = 0;
-            for (var i = from; i < to; i++)
-            {
-                if (css[i] == '"' || css[i] == '\'') i = StringEnd(css, i);
-                else if (css[i] == '(') depth++;
-                else if (css[i] == ')') depth--;
-                else if (css[i] == ',' && depth == 0) { Add(items, css, start, i); start = i + 1; }
-            }
-            Add(items, css, start, to);
-            return items;
         }
 
         private static readonly string[] Wrappers = { "<![CDATA[", "]]>", "<!--", "-->" };
