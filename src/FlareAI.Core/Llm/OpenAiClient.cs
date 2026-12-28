@@ -54,6 +54,7 @@ namespace FlareAI.Core.Llm
             };
             var effort = Providers.Effort(def, model, req.Effort);
             if (effort != null) body["reasoning_effort"] = effort;
+            if (req.Temperature != null) body["temperature"] = req.Temperature.Value;
             if (req.Schema != null)
                 body["response_format"] = new JObject
                 {

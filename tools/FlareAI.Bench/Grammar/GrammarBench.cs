@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using FlareAI.Core.Llm;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace FlareAI.Bench.Grammar
+{
+    /// <summary>
+    /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
+    ///
+    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|held] [--live]
+    ///                         [--check | --update-baseline] [--parallel 6] [--repo .] [--out bench-out\grammar]
+    ///
+    /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
+    /// is asked of the gateway and recorded, with the gateway key kept on this PC (--key-config, tests/e2e/README.md
+    /// "The AI key").
+    /// </summary>
+    internal static class GrammarBench
+    {
+        internal sealed class Options
+        {
+            public string Repo = ".", Model = "openai/gpt-6-luna", Variant = "product", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
+            public bool Live, Check, UpdateBaseline;
+            public int Parallel = 6, Limit;
+
+            public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
+            public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
+            public string Replies { get { return Path.Combine(Data, "replies", Name + ".jsonl"); } }
+            public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
+        }
+
+        public static int Run(string[] args)
+        {
+            var o = new Options();
+            for (var i = 0; i < args.Length; i++)
+                switch (args[i])
+                {
+                    case "--repo": o.Repo = args[++i]; break;
+                    case "--model": o.Model = args[++i]; break;
+                    case "--variant": o.Variant = args[++i]; break;
+                    case "--split": o.Split = args[++i]; break;
+                    case "--out": o.Out = args[++i]; break;
+                    case "--key-config": o.KeyConfig = args[++i]; break;
+                    case "--parallel": o.Parallel = int.Parse(args[++i]); break;
+                    case "--limit": o.Limit = int.Parse(args[++i]); break;
+                    case "--live": o.Live = true; break;
+                    case "--check": o.Check = true; break;
+                    case "--update-baseline": o.UpdateBaseline = true; break;
+                    default: throw new ArgumentException("Unknown option " + args[i]);
+                }
+            o.Repo = Path.GetFullPath(o.Repo);
+            if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
+
+            var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
+            if (o.Split != "all") passages = passages.Where(p => p.Held == (o.Split == "held")).ToList();
+            if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
+            var outcomes = Measure(o, passages);
+            var summary = Report.Summarize(outcomes, o.Model, o.Variant);
+            Report.Write(o.Out, outcomes, summary);
+            Console.Write(Report.Text(summary));
+
+            var failed = outcomes.Count(x => x.Error != null);
+            if (failed > 0) Console.WriteLine(failed + " passage(s) failed, the first: " + outcomes.First(x => x.Error != null).Passage.Id + " " + outcomes.First(x => x.Error != null).Error);
+            if (o.UpdateBaseline)
+            {
+                if (failed > 0 || o.Split != "all" || o.Limit > 0) { Console.Error.WriteLine("A baseline needs every passage answered."); return 1; }
+                File.WriteAllText(o.Baseline, summary.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
+            }
+            if (!o.Check) return 0;
+            var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
+            if (failed > 0) worse.Add(failed + " passage(s) have no recorded reply. The request changed, so record again with --live and update the baseline.");
+            foreach (var line in worse) Console.WriteLine("WORSE " + line);
+            return worse.Count == 0 ? 0 : 1;
+        }
+
+        internal static List<Outcome> Measure(Options o, List<Passage> passages)
+        {
+            string url = null, key = null;
+            if (o.Live) Key(o.KeyConfig, out url, out key);
+            var pipeline = new Pipeline(o.Repo, o.Model, url);
+            var recording = new Recording(o.Replies);
+            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
+            var variant = Variants.Named(o.Variant);
+            var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
+            var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
+            var outcomes = new Outcome[passages.Count];
+            var done = 0;
+            Action<int> one = i =>
+            {
+                outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling);
+                if (o.Live && Interlocked.Increment(ref done) % 50 == 0) Console.WriteLine(done + " of " + passages.Count);
+            };
+            if (passages.Count > 0) one(0);   // the first call writes the provider's cache for the rest
+            Parallel.For(1, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = o.Parallel }, one);
+            if (o.Live)
+            {
+                spelling.Save();
+                if (o.Split == "all" && o.Limit == 0) recording.Prune();
+                Console.WriteLine(outcomes.Sum(x => x.Calls.Count) + " model answers used");
+            }
+            return outcomes.ToList();
+        }
+
+        /// <summary>The gateway's address and the key kept on this PC. Neither is ever printed.</summary>
+        private static void Key(string config, out string url, out string key)
+        {
+            var ai = JObject.Parse(File.ReadAllText(config))["ai"];
+            url = (string)ai["url"];
+            // Written with ConvertFrom-SecureString: the text protected for this Windows user, as hex.
+            var hex = File.ReadAllText((string)ai["keyFile"]).Trim();
+            var bytes = Enumerable.Range(0, hex.Length / 2).Select(i => byte.Parse(hex.Substring(2 * i, 2), NumberStyles.HexNumber)).ToArray();
+            key = Encoding.Unicode.GetString(ProtectedData.Unprotect(bytes, null, DataProtectionScope.CurrentUser));
+        }
+    }
+}

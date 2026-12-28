@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml;
+using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
+using FlareAI.Core.Llm;
+using FlareAI.Core.Settings;
+using FlareAI.Core.Style;
+using FlareAI.Scoring;
+using Newtonsoft.Json.Linq;
+
+namespace FlareAI.Bench.Grammar
+{
+    /// <summary>What the feature made of one passage.</summary>
+    internal sealed class Outcome
+    {
+        public Passage Passage;
+        /// <summary>The changes every answer asked for, those made as corrections, and those with the suggestions too.</summary>
+        public List<Change> Proposed = new List<Change>(), Corrections = new List<Change>(), Offered = new List<Change>();
+        public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
+        public int Rows, Held;
+        public string Error;
+        public List<Reply> Calls = new List<Reply>();
+        public double Usd;
+    }
+
+    /// <summary>One way of putting Fix Grammar's request to the model. The plugin's own is <see cref="Variant.Product"/>.</summary>
+    internal abstract class Variant
+    {
+        public static readonly Variant Product = new AsBuilt();
+
+        /// <summary>Answers one request of the runner, calling the context's model as often as it needs.</summary>
+        public abstract LlmResponse Complete(LlmRequest request, VariantContext context);
+
+        private sealed class AsBuilt : Variant
+        {
+            public override LlmResponse Complete(LlmRequest request, VariantContext context) { return context.Model.Complete(request); }
+        }
+    }
+
+    /// <summary>The passage a request is about, and the model the request goes to.</summary>
+    internal sealed class VariantContext
+    {
+        public ILlmClient Model;
+        public XmlElement Paragraph;
+        public ISpelling Spelling;
+        public List<string> Glossary;
+        public CorrectionContext Judge;
+    }
+
+    /// <summary>
+    /// Runs Fix Grammar as the plugin does: the paragraph in its topic and project, the bundled style guide, the plugin's
+    /// settings for a gateway connection and its ActionRunner. A variant stands between the runner and the model.
+    /// </summary>
+    internal sealed class Pipeline
+    {
+        private readonly string _root;
+        private readonly StyleEngine _style;
+        private readonly PluginSettings _settings;
+        private readonly Dictionary<string, Dictionary<string, string>> _variables = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+
+        public Pipeline(string repo, string model, string gatewayUrl = null)
+        {
+            // Without it a request quietly loses the effort and the name of the limit field, and measures another product.
+            if (Providers.Find("openai") == null) throw new InvalidOperationException("providers.json isn't beside FlareAI.Core.dll. Build the bench again.");
+            _root = repo;
+            var guide = Path.Combine(repo, "styleguide");
+            _style = new StyleEngine(new[] { guide }, guide);
+            _settings = new PluginSettings { Provider = LlmProvider.Bifrost, Model = model, FastModel = model, DeepModel = model, BaseUrl = gatewayUrl };
+        }
+
+        public PluginSettings Settings { get { return _settings; } }
+
+        public string PathOf(Passage p) { return Path.Combine(_root, "corpus", p.Topic.Replace('/', '\\')); }
+
+        /// <summary>The passage's topic with the paragraph as typed in it.</summary>
+        public XmlDocument Topic(Passage p, out XmlElement paragraph)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+            doc.Load(PathOf(p));
+            var body = BlockSelector.FindBody(doc);
+            var source = (XmlElement)doc.ImportNode(Passage.Element(p.InputMarkup), true);
+            paragraph = doc.CreateElement("p", body.NamespaceURI);
+            while (source.HasChildNodes) paragraph.AppendChild(source.FirstChild);
+            // Where the topic has the sentence, the passage takes its place, so the topic's words are those of the real one.
+            var expected = Flat(p.Expected);
+            var at = body.SelectNodes(".//*[local-name()='p']").Cast<XmlElement>().FirstOrDefault(e => Flat(Passage.Readable(e)) == expected);
+            if (at != null) at.ParentNode.ReplaceChild(paragraph, at);
+            else body.AppendChild(paragraph);
+            return doc;
+        }
+
+        private static string Flat(string s) { return Regex.Replace(s, @"\s+", " ").Trim(); }
+
+        private Dictionary<string, string> Variables(string topic)
+        {
+            var dir = Path.GetDirectoryName(topic);
+            while (dir != null && Directory.GetFiles(dir, "*.flprj").Length == 0) dir = Path.GetDirectoryName(dir);
+            if (dir == null) return new Dictionary<string, string>();
+            lock (_variables)
+            {
+                Dictionary<string, string> v;
+                if (!_variables.TryGetValue(dir, out v)) _variables[dir] = v = FlareVariables.Load(dir);
+                return v;
+            }
+        }
+
+        /// <summary>The runner over a topic, with <paramref name="llm"/> as its model.</summary>
+        public ActionRunner Runner(ILlmClient llm, string path, ISpelling spelling)
+        {
+            var runner = new ActionRunner(llm, PromptBuilder.For(_style, path), _settings.MaxTokens, _style, path, _settings.Routing(Path.Combine(_root, "styleguide"))) { Parallelism = 1 };
+            var variables = Variables(path);
+            runner.VariableValue = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
+            if (spelling != null) runner.Spelling = spelling;
+            return runner;
+        }
+
+        /// <summary>Fix Grammar on the paragraph, as the plugin's command calls it.</summary>
+        public RewriteProposal FixGrammar(ActionRunner runner, string path, XmlDocument topic, XmlElement paragraph)
+        {
+            var doc = new FileDoc(path, Variables(path), topic);
+            return runner.Rewrite(doc, new List<XmlNode> { paragraph }, runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
+        }
+
+        public Outcome Run(Passage p, RecordedClient model, Variant variant, ISpelling spelling)
+        {
+            var o = new Outcome { Passage = p };
+            try
+            {
+                XmlElement paragraph;
+                var topic = Topic(p, out paragraph);
+                var path = PathOf(p);
+                var before = Passage.Readable(paragraph);
+                var context = new VariantContext { Model = model, Paragraph = paragraph, Spelling = spelling };
+                context.Glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
+                var variables = Variables(path);
+                Func<string, string> value = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
+                var text = string.Join("\u2029", TextLines.Of(new List<XmlNode> { BlockSelector.FindBody(topic) }, value).Select(l => l.Text).ToArray());
+                context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };
+
+                var client = new Watched(r => variant.Complete(r, context), model);
+                var proposal = FixGrammar(Runner(client, path, spelling), path, topic, paragraph);
+
+                var seen = new HashSet<string>();
+                foreach (var answer in client.Answers)
+                    foreach (var c in ChangeScore.Diff(before, Asked(paragraph, answer)))
+                        if (seen.Add(c.Key)) o.Proposed.Add(c);
+                var corrections = proposal.Corrections.Where(e => e.Element == paragraph).ToList();
+                var offered = corrections.Concat(proposal.Suggestions.SelectMany(s => s.Edits).Where(e => e.Element == paragraph)).ToList();
+                o.Corrections = ChangeScore.Diff(before, Edited(before, corrections));
+                o.Offered = ChangeScore.Diff(before, Edited(before, offered));
+                o.Rows = proposal.Suggestions.Count;
+                o.Held = proposal.Held.Count + proposal.LeftOut.Count;
+            }
+            catch (LlmException ex) { o.Error = ex.Message; }
+            o.FixedProposed = ChangeScore.Score(p, o.Proposed);
+            o.FixedCorrections = ChangeScore.Score(p, o.Corrections);
+            o.FixedOffered = ChangeScore.Score(p, o.Offered);
+            o.Calls = model.Calls.ToList();
+            foreach (var call in o.Calls) { bool priced; o.Usd += Usage.Usd(_settings.Model, call.Response(), out priced); }
+            return o;
+        }
+
+        private static string Edited(string text, IEnumerable<TextEdit> edits)
+        {
+            var sb = new StringBuilder(text);
+            foreach (var e in edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.Length)) sb.Remove(e.Start, e.Length).Insert(e.Start, e.Text);
+            return sb.ToString();
+        }
+
+        // The paragraph's text with every run an answer asked to change, before any guard.
+        private static string Asked(XmlElement paragraph, JObject answer)
+        {
+            var map = RunMap.Of(new List<XmlNode> { paragraph });
+            bool restructure;
+            string note;
+            var changes = Contracts.ReadRewrite(answer, map, new List<string>(), out restructure, out note, null, true);
+            var sb = new StringBuilder();
+            Action<XmlNode> walk = null;
+            walk = n =>
+            {
+                foreach (XmlNode c in n.ChildNodes)
+                    if (c is XmlCharacterData)
+                    {
+                        if (c.NodeType == XmlNodeType.Comment) continue;
+                        var id = map.Ids.FirstOrDefault(i => map.Runs[i] == c);
+                        string text;
+                        sb.Append(id != null && changes.TryGetValue(id, out text) ? text : c.Value);
+                    }
+                    else if (c.NodeType == XmlNodeType.Element) walk(c);
+            };
+            walk(paragraph);
+            return sb.ToString();
+        }
+
+        private sealed class Watched : ILlmClient
+        {
+            private readonly Func<LlmRequest, LlmResponse> _answer;
+            private readonly ILlmClient _wire;
+            public readonly List<JObject> Answers = new List<JObject>();
+            public Watched(Func<LlmRequest, LlmResponse> answer, ILlmClient wire) { _answer = answer; _wire = wire; }
+            public string Wire(LlmRequest request) { return _wire.Wire(request); }
+
+            public LlmResponse Complete(LlmRequest request)
+            {
+                var response = _answer(request);
+                try { Answers.Add(response.Json ?? JObject.Parse(response.Text)); }
+                catch (Newtonsoft.Json.JsonException) { }
+                return response;
+            }
+        }
+    }
+}

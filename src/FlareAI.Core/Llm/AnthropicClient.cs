@@ -67,6 +67,7 @@ namespace FlareAI.Core.Llm
             };
             var system = SystemBlocks(req);
             if (system != null) body["system"] = system;
+            if (req.Temperature != null) body["temperature"] = req.Temperature.Value;
             var output = new JObject();
             if (!string.IsNullOrEmpty(req.Effort)) output["effort"] = req.Effort;
             if (req.Schema != null) output["format"] = new JObject { ["type"] = "json_schema", ["schema"] = req.Schema };

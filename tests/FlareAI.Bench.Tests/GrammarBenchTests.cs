@@ -1,0 +1,73 @@
+using System.IO;
+using System.Linq;
+using FlareAI.Bench.Grammar;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace FlareAI.Bench.Tests
+{
+    public class GrammarBenchTests
+    {
+        private static Passage One(string input, params Planted[] errors)
+        {
+            return new Passage { Id = "a1", Input = input, Markup = input, Protected = new System.Collections.Generic.List<string> { "git" }, Errors = errors.ToList() };
+        }
+
+        private static Planted Error(string input, string wrong, params string[] right)
+        {
+            return new Planted { Kind = "spacing", Start = input.IndexOf(wrong, System.StringComparison.Ordinal), Length = wrong.Length, Wrong = wrong, Right = right.ToList() };
+        }
+
+        [Theory]
+        [InlineData("Teh app starts.", "The app starts.", "fix")]
+        [InlineData("Teh app starts.", "The app launches.", "fix,replaced")]
+        [InlineData("Please open teh app.", "Open teh app.", "unasked")]
+        [InlineData("Run git in teh folder.", "Run Git in teh folder.", "protected")]
+        [InlineData("You must not open teh app.", "You should open teh app.", "meaning")]
+        [InlineData("Wait 60000 ms for teh app.", "Wait 60,000 ms for teh app.", "number")]
+        public void AChangeIsClassedByRule(string input, string output, string classes)
+        {
+            var at = input.IndexOf("Teh", System.StringComparison.Ordinal);
+            var p = at < 0 ? One(input) : One(input, Error(input, "Teh", "The"));
+            var changes = ChangeScore.Diff(input, output);
+            ChangeScore.Score(p, changes);
+            Assert.Equal(classes, string.Join(",", changes.Select(c => c.Class).ToArray()));
+        }
+
+        [Fact]
+        public void ASpaceMovedAcrossAWordIsOneChange()
+        {
+            const string input = "Select Archiveto open it.";
+            var changes = ChangeScore.Diff(input, "Select Archive to open it.");
+            Assert.Equal(" ", Assert.Single(changes).Text);
+            Assert.Equal("Select Archive to open it.", ChangeScore.Apply(input, changes));
+        }
+
+        [Fact]
+        public void EveryPassageReadsAndEachKindHasEnoughCases()
+        {
+            var passages = Passage.Load(Path.Combine(GrammarRequestTests.Repo(), "tests", "grammar", "passages.jsonl"));
+            Assert.True(passages.Count >= 300);
+            Assert.True(passages.Count(p => p.Clean) >= 60);
+            Assert.True(passages.Count(p => p.Technical) >= 100);
+            var kinds = passages.SelectMany(p => p.Errors).GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
+            foreach (var kind in "misspelling doubled-word a-an missing-article agreement verb-form confusable comma-splice run-on end-mark capital spacing apostrophe fragment".Split(' '))
+                Assert.True(kinds.ContainsKey(kind) && kinds[kind] >= 15, kind);
+        }
+
+        /// <summary>The ratchet: the recorded replies replayed through today's code do no worse than the baselines.</summary>
+        [Theory]
+        [InlineData("openai/gpt-6-luna")]
+        [InlineData("anthropic/claude-sonnet-5-5")]
+        public void FixGrammarDoesNoWorseThanItsBaseline(string model)
+        {
+            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model };
+            var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
+            var outcomes = GrammarBench.Measure(o, passages);
+            var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), Report.Summarize(outcomes, o.Model, o.Variant));
+            var unrecorded = outcomes.Count(x => x.Error != null);
+            Assert.True(unrecorded == 0, unrecorded + " passages have no recorded reply. Record again (docs/testing/GRAMMAR.md).");
+            Assert.True(worse.Count == 0, string.Join("\n", worse.ToArray()));
+        }
+    }
+}

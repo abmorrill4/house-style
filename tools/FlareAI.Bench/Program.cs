@@ -46,7 +46,8 @@ namespace FlareAI.Bench
             RegexLimit.Apply();
             try
             {
-                if (args.Length > 0 && args[0] == "summarize") { Console.Write(Summarize(args.Length > 1 ? args[1] : "bench-out")); return 0; }
+                if (args.Length > 0 && args[0] == "grammar") return Grammar.GrammarBench.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "summarize"){ Console.Write(Summarize(args.Length > 1 ? args[1] : "bench-out")); return 0; }
                 if (args.Length > 0 && args[0] == "baseline-diff")
                 {
                     foreach (var r in LabelScoring.ChangedRules(JObject.Parse(File.ReadAllText(args[1])), JObject.Parse(File.ReadAllText(args[2])))) Console.WriteLine(r);
@@ -138,11 +139,12 @@ namespace FlareAI.Bench
     {
         private readonly Dictionary<string, string> _vars;
         public TextView TextView { get { return TextView.None; } }
-        public FileDoc(string path, Dictionary<string, string> vars)
+        /// <param name="document">The topic already in memory; null reads the file.</param>
+        public FileDoc(string path, Dictionary<string, string> vars, XmlDocument document = null)
         {
             SourcePath = path; _vars = vars;
-            Document = new XmlDocument { PreserveWhitespace = true };
-            Document.Load(path);
+            Document = document ?? new XmlDocument { PreserveWhitespace = true };
+            if (document == null) Document.Load(path);
             SelectionNodes = new List<XmlNode>();
             SelectionText = "";
         }

@@ -1,0 +1,160 @@
+{
+  "model": "anthropic/claude-sonnet-5-5",
+  "variant": "product",
+  "passages": 313,
+  "planted": 369,
+  "recall": 79.1,
+  "recallOffered": 75.9,
+  "recallChangeAll": 60.2,
+  "proposed": {
+    "changes": 369,
+    "precision": 85.6,
+    "unasked": 43,
+    "unaskedPer100": 13.7,
+    "harmfulCount": 9,
+    "harmfulPer100": 2.9,
+    "harmful": {
+      "dropped": 1,
+      "protected": 5,
+      "replaced": 1,
+      "wrong-correction": 2
+    }
+  },
+  "offered": {
+    "changes": 342,
+    "precision": 88.1,
+    "unasked": 32,
+    "unaskedPer100": 10.2,
+    "harmfulCount": 8,
+    "harmfulPer100": 2.6,
+    "harmful": {
+      "dropped": 1,
+      "protected": 4,
+      "replaced": 1,
+      "wrong-correction": 2
+    }
+  },
+  "changeAll": {
+    "changes": 257,
+    "precision": 91.3,
+    "unasked": 20,
+    "unaskedPer100": 6.4,
+    "harmfulCount": 2,
+    "harmfulPer100": 0.6,
+    "harmful": {
+      "wrong-correction": 2
+    }
+  },
+  "cleanPassages": 79,
+  "cleanUntouched": 70,
+  "cleanUnchangedOffered": 73,
+  "changedPassages": 214,
+  "changeAllAlone": 68.7,
+  "rowsPerPassage": 0.214,
+  "calls": 316,
+  "callsPerPassage": 1.01,
+  "inputTokens": 41116,
+  "cachedTokens": 35622,
+  "outputTokens": 71,
+  "msPerPassage": 1500,
+  "medianCallMs": 1304,
+  "usdPerPassage": 0.01997,
+  "byKind": {
+    "a-an": {
+      "planted": 28,
+      "proposed": 21,
+      "offered": 21,
+      "changeAll": 21
+    },
+    "agreement": {
+      "planted": 64,
+      "proposed": 52,
+      "offered": 52,
+      "changeAll": 52
+    },
+    "apostrophe": {
+      "planted": 18,
+      "proposed": 14,
+      "offered": 14,
+      "changeAll": 8
+    },
+    "capital": {
+      "planted": 18,
+      "proposed": 16,
+      "offered": 15,
+      "changeAll": 12
+    },
+    "comma-splice": {
+      "planted": 21,
+      "proposed": 17,
+      "offered": 15,
+      "changeAll": 9
+    },
+    "confusable": {
+      "planted": 30,
+      "proposed": 26,
+      "offered": 25,
+      "changeAll": 25
+    },
+    "doubled-word": {
+      "planted": 17,
+      "proposed": 10,
+      "offered": 10,
+      "changeAll": 9
+    },
+    "end-mark": {
+      "planted": 19,
+      "proposed": 17,
+      "offered": 17,
+      "changeAll": 13
+    },
+    "fragment": {
+      "planted": 16,
+      "proposed": 14,
+      "offered": 13,
+      "changeAll": 8
+    },
+    "missing-article": {
+      "planted": 31,
+      "proposed": 13,
+      "offered": 12,
+      "changeAll": 10
+    },
+    "missing-word": {
+      "planted": 1,
+      "proposed": 1,
+      "offered": 1,
+      "changeAll": 0
+    },
+    "misspelling": {
+      "planted": 46,
+      "proposed": 45,
+      "offered": 43,
+      "changeAll": 37
+    },
+    "noun-number": {
+      "planted": 4,
+      "proposed": 4,
+      "offered": 4,
+      "changeAll": 4
+    },
+    "run-on": {
+      "planted": 16,
+      "proposed": 11,
+      "offered": 11,
+      "changeAll": 0
+    },
+    "spacing": {
+      "planted": 20,
+      "proposed": 15,
+      "offered": 11,
+      "changeAll": 11
+    },
+    "verb-form": {
+      "planted": 20,
+      "proposed": 16,
+      "offered": 16,
+      "changeAll": 3
+    }
+  }
+}

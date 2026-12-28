@@ -1,0 +1,64 @@
+# Fix Grammar bench
+
+Runs Fix Grammar over a fixed set of passages and scores every change by rule, so two runs compare.
+
+## The set
+`tests/grammar/passages.jsonl`, one passage a line. `text` is the paragraph's inner markup, taken from the corpus topic
+in `topic`, with each planted error written as `[[kind|typed|fixed~other fix]]`. `protected` lists text that must not
+change. The kinds `optional` and `comma` mark changes a reader would take either way, and they score neither way.
+A third of the set (every passage whose number leaves 2 when divided by 3) is held apart from tuning.
+
+## Run it
+```powershell
+dotnet build tools/FlareAI.Bench -c Release
+$bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
+& $bench grammar --model openai/gpt-6-luna           # replay the recorded replies, no calls
+& $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
+```
+Other options are `--variant <name>`, `--split dev|held|all`, `--limit <n>`, `--parallel <n>`, `--check` and
+`--update-baseline`. Each run writes `summary.json` and `passages.jsonl` (every change and its class) to
+`bench-out/grammar/<name>`. A live run uses the gateway key kept on this PC (`tests/e2e/README.md`).
+
+The bench runs the plugin's own `ActionRunner` with the plugin's gateway settings. `GrammarRequestTests` checks that the
+request it sends is the one the plugin sent in the live test `ai-fix-grammar-suggestions`.
+
+## What is counted
+A change is a **fix** when it, with its neighbours, turns a planted error into an accepted text. Otherwise it is one of
+the harms below, or **unasked**.
+
+| Harm | Rule |
+|---|---|
+| protected | touches text the passage says must not change |
+| wrong-correction | changes a planted error into something that isn't accepted |
+| meaning | adds or removes a negation or a modal verb |
+| number | changes a number |
+| dropped, replaced | loses a word, or puts an unlike word in its place |
+
+- **Proposed** is every change the model's answers asked for. **Offered** is what reaches the window, as corrections and
+  suggestions. **Change All** is the corrections alone.
+- Recall, precision and the unasked and harmful counts per 100 passages are given for each.
+- **Change All alone** is the share of changed passages with no suggestion rows.
+
+## The ratchet
+`tests/baselines/grammar-<model>.json` is the baseline and `tests/grammar/replies/<model>.jsonl` the replies it was
+measured on. `GrammarBenchTests` replays them, so `pwsh scripts/test.ps1` fails when a number gets worse.
+
+A change to the prompt, the schema or the request settings leaves passages with no recorded reply, and the test says so.
+Run with `--live --update-baseline`, read the new numbers and commit both files. A change to a style rule keeps the
+recording, because the key leaves out the guide's rules. A change to the scoring or the passages needs
+`--update-baseline` only.
+
+## Baselines
+On the current feature code, 313 passages with 369 planted errors, one run each.
+
+| | Luna | Sonnet 5.5 |
+|---|---|---|
+| Planted errors fixed (proposed / offered / Change All), % | 71.3 / 68.0 / 54.7 | 79.1 / 75.9 / 60.2 |
+| Unasked changes per 100 passages | 26.2 | 13.7 |
+| Harmful changes per 100 (proposed / Change All) | 13.1 / 1.6 | 2.9 / 0.6 |
+| Precision, proposed, % | 70.1 | 85.6 |
+| Clean passages untouched, of 79 | 56 | 70 |
+| Change All alone, % of changed passages | 55.6 | 68.7 |
+| Suggestion rows per passage | 0.31 | 0.21 |
+| Median seconds a call | 2.5 | 1.3 |
+| US$ per passage | 0.0030 | 0.0200 |
