@@ -63,7 +63,6 @@ namespace FlareAI.Bench.Grammar
                     default: throw new ArgumentException("Unknown option " + args[i]);
                 }
             o.Repo = Path.GetFullPath(o.Repo);
-            Faster();
             // By default .NET lets two calls at a time reach one host and grows the thread pool slowly.
             System.Net.ServicePointManager.DefaultConnectionLimit = 128;
             ThreadPool.SetMinThreads(96, 96);
@@ -108,17 +107,6 @@ namespace FlareAI.Bench.Grammar
             if (failed > 0) worse.Add(failed + " passage(s) have no recorded reply. The request changed, so record again with --live and update the baseline.");
             foreach (var line in worse) Console.WriteLine("WORSE " + line);
             return worse.Count == 0 ? 0 : 1;
-        }
-
-        // Core looks for an abbreviation before every word by matching an end-anchored pattern from the start of the topic, which
-        // takes twenty seconds on a long one and times out when runs share the processor. Matched from the end it answers the
-        // same at once. Until Core does so itself.
-        private static void Faster()
-        {
-            var field = typeof(FlareAI.Core.Actions.CorrectionContext).Assembly.GetType("FlareAI.Core.Actions.Corrections")
-                .GetField("Abbreviation", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            var regex = (System.Text.RegularExpressions.Regex)field.GetValue(null);
-            field.SetValue(null, new System.Text.RegularExpressions.Regex(regex.ToString(), regex.Options | System.Text.RegularExpressions.RegexOptions.RightToLeft));
         }
 
         // Several variants in one process, so that each project is read once: one line for each. A run's recording is shared

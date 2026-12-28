@@ -41,6 +41,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Whether the runner asks its second question about split sentences.</summary>
         public virtual bool Splits { get { return false; } }
 
+        /// <summary>What the runner asks, run by run, to leave only the changes that stay corrections; null to leave it be.</summary>
+        public virtual Func<RunMap, XmlNode, string, string, string, string> Prover(VariantContext context) { return null; }
+
         /// <summary>The variant's parts, among them the evidence a correction needs.</summary>
         public virtual HashSet<string> Proofs { get { return null; } }
 
@@ -58,6 +61,8 @@ namespace FlareAI.Bench.Grammar
         public ISpelling Spelling;
         public List<string> Glossary;
         public CorrectionContext Judge;
+        /// <summary>Words a change may be offered for and not made: "was>now".</summary>
+        public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -155,6 +160,7 @@ namespace FlareAI.Bench.Grammar
                 runner.SplitSentences = variant.Splits;
                 if (variant.Proofs != null && Evidence.Wanted(variant.Proofs))
                     runner.Prove = new Evidence(variant.Proofs, context, model.Complete, _settings.Model, _settings.MaxTokens).Keep;
+                if (variant.Prover(context) != null) runner.Prove = variant.Prover(context);
                 var proposal = FixGrammar(runner, path, topic, paragraph);
 
                 var seen = new HashSet<string>();
