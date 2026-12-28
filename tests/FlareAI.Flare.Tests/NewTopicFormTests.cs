@@ -312,6 +312,23 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        [DesktopFact]
+        public void ClosingAsksWhenThereAreOnlyAddedFiles()
+        {
+            Run(w =>
+            {
+                w.Find<TextBox>("Paste your notes or a transcript").Text = "";
+                var notes = Path.Combine(_root, "notes.txt");
+                File.WriteAllText(notes, "Turn on alerts.");
+                var add = typeof(NewTopicForm).GetMethod("AddFiles", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                add.Invoke(w.Form, new object[] { new[] { notes } });
+                Wait(() => w.Find<ListBox>("Files added").Items.Count == 1);
+                w.Click("Cancel");
+                Assert.Equal(1, w.Asked);
+                Assert.True(w.Form.Visible);
+            });
+        }
+
         [DesktopTheory]
         [InlineData(FlareAI.Core.Llm.LlmFailure.Auth, "rejected the key")]
         [InlineData(FlareAI.Core.Llm.LlmFailure.Refusal, "")]

@@ -7,7 +7,7 @@ joins are listed apart.
 
 - `Blank topic`
 - `Close without creating the topic? The draft will be lost.`
-- `Close without creating the topic? Your notes will be lost.`
+- `Close without creating the topic? What you added will be lost.`
 - `New Topic`
 - `Add Files…`
 - `Remove`
@@ -87,7 +87,7 @@ joins are listed apart.
 - `The draft has a web address that isn't in your source: `
 - `The draft can't be used.`
 - `Type a title for the topic.`
-- `Things to check has new lines for this folder. Read them, then select Create Topic again.`
+- `Things to check has changed for this folder. Read it, then select Create Topic again.`
 - `Tables`
 - `The draft has no title.`
 - `The draft used a part that isn't allowed.`

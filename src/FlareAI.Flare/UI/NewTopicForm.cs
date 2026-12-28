@@ -70,7 +70,7 @@ namespace FlareAI.Flare.UI
             _runner = runner; _content = content; _provider = provider; _variableValue = variableValue;
             ConfirmClose = () => Notify.Confirm(this, _draft != null
                 ? "Close without creating the topic? The draft will be lost."
-                : "Close without creating the topic? Your notes will be lost.", "New Topic");
+                : "Close without creating the topic? What you added will be lost.", "New Topic");
             Warn = message => Notify.Warn(this, message, "New Topic");
 
             Text = Notify.Caption("New Topic");
@@ -650,7 +650,8 @@ namespace FlareAI.Flare.UI
 
         private void OnClosing(object sender, FormClosingEventArgs e)
         {
-            if (DialogResult == DialogResult.OK || _draft == null && _source.Text.Trim().Length == 0) return;
+            var nothingToLose = _draft == null && !_busy && _source.Text.Trim().Length == 0 && _added.Count == 0;
+            if (DialogResult == DialogResult.OK || nothingToLose) return;
             // Windows ending the process can't wait for an answer.
             if (e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing) return;
             if (ConfirmClose()) return;

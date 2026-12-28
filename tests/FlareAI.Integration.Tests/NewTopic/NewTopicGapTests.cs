@@ -355,11 +355,60 @@ namespace FlareAI.Integration.Tests.NewTopic
                 var draft = s.Runner.DraftTopic(request);
                 Assert.DoesNotContain(draft.Checks, c => c.Text.Contains("here.css"));
                 var error = Assert.Throws<InvalidOperationException>(() => s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, @"a\b", "moved"));
-                Assert.Equal("Things to check has new lines for this folder. Read them, then select Create Topic again.", error.Message);
+                Assert.Equal("Things to check has changed for this folder. Read it, then select Create Topic again.", error.Message);
                 Assert.Contains(draft.Checks, c => c.Text == "Removed the link ../here.css from the template. The file isn't in your project.");
                 Assert.False(File.Exists(Path.Combine(s.Ws.ContentDir, @"a\b\moved.htm")));
                 s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, @"a\b", "moved");
             });
+        }
+
+        // The picture is only beside the folder the topic goes to, so the line read from the Content folder is withdrawn.
+        [Fact]
+        public void ALineThatDoesNotHoldForTheFolderIsWithdrawn()
+        {
+            WithFactoryTemplate("", "<MadCap:snippetBlock src=\"zzpic.png\" />", (s, request) =>
+            {
+                s.Ws.WriteFile(@"Content\Sub\zzpic.png", "x");
+                var draft = s.Runner.DraftTopic(request);
+                var line = "Removed the link zzpic.png from the template. The file isn't in your project.";
+                Assert.Contains(draft.Checks, c => c.Text == line);
+                Assert.Throws<InvalidOperationException>(() => s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "Sub", "kept"));
+                Assert.DoesNotContain(draft.Checks, c => c.Text == line);
+                Assert.Contains("zzpic.png", File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "Sub", "kept").Path));
+                Assert.Throws<InvalidOperationException>(() => s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "", "again"));
+                Assert.Single(draft.Checks, c => c.Text == line);
+            });
+        }
+
+        [Fact]
+        public void AFolderThatCannotBeReadIsLeftOutOfTheLists()
+        {
+            using (var s = new Setup())
+            {
+                s.Ws.WriteFile(@"Content\locked\a.htm", "<html />");
+                s.Ws.WriteFile(@"Content\open\b.htm", "<html />");
+                var locked = new DirectoryInfo(Path.Combine(s.Ws.ContentDir, "locked"));
+                var deny = new System.Security.AccessControl.FileSystemAccessRule(System.Security.Principal.WindowsIdentity.GetCurrent().User,
+                    System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+                var rules = locked.GetAccessControl();
+                rules.AddAccessRule(deny);
+                locked.SetAccessControl(rules);
+                try
+                {
+                    Assert.Throws<UnauthorizedAccessException>(() => locked.GetFiles());
+                    var folders = TopicFile.Folders(s.Ws.ContentDir);
+                    Assert.Contains("open", folders);
+                    Assert.DoesNotContain("locked", folders);
+                    var topics = TopicFile.Topics(s.Ws.ContentDir);
+                    Assert.Contains(@"open\b.htm", topics);
+                    Assert.DoesNotContain(@"locked\a.htm", topics);
+                }
+                finally
+                {
+                    rules.RemoveAccessRule(deny);
+                    locked.SetAccessControl(rules);
+                }
+            }
         }
 
         [Fact]

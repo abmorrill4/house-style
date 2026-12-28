@@ -39,17 +39,28 @@ namespace FlareAI.Core.Editing
         }
 
         // A junction or symbolic link leads somewhere else, maybe to another computer, so it isn't followed.
-        private static IEnumerable<string> Below(string folder)
+        // A folder that can't be read is left out, so the lists still open.
+        private static List<string> Below(string folder)
         {
-            return Directory.GetDirectories(folder)
-                .Where(d => !SafePath.IsLinkedFolder(d))
-                .SelectMany(d => new[] { d }.Concat(Below(d)));
+            var found = new List<string>();
+            foreach (var sub in Directory.GetDirectories(folder).Where(d => !SafePath.IsLinkedFolder(d)))
+            {
+                try
+                {
+                    var under = Below(sub);
+                    found.Add(sub);
+                    found.AddRange(under);
+                }
+                catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException) { Diagnostics.Log("new topic folders: " + ex.GetType().Name); }
+            }
+            return found;
         }
 
         /// <summary>The topics that can serve as a template, relative to Content, without Resources.</summary>
         public static List<string> Topics(string content)
         {
-            return TopicFiles.Under(content)
+            return new[] { content }.Concat(Below(content))
+                .SelectMany(d => TopicFiles.In(d))
                 .Where(f => SafePath.IsInside(f, content))
                 .Select(f => f.Substring(content.Length).TrimStart('\\'))
                 .Where(f => !f.Split('\\')[0].Equals("Resources", StringComparison.OrdinalIgnoreCase))

@@ -83,6 +83,8 @@ namespace FlareAI.Core.Actions
         internal readonly List<string> MidGaps = new List<string>();
         /// <summary>The model's title, when it held a placeholder and so the writer has to type one.</summary>
         internal string TitleWithGap;
+        /// <summary>The lines of <see cref="Checks"/> about the template's links, for the folder they were last worked out for.</summary>
+        internal List<CheckItem> TemplateLines = new List<CheckItem>();
         /// <summary>The source paragraphs the draft says it used.</summary>
         internal readonly HashSet<int> Used = new HashSet<int>();
         public bool Usable { get { return Errors.Count == 0; } }
@@ -212,11 +214,14 @@ namespace FlareAI.Core.Actions
             var doc = TopicFile.Build(draft.Template, blocks, title, target, content, links);
             // A link of a template from outside the project is read from the topic's folder, so another folder can
             // take out other links than the ones listed. Nothing is written until the writer has been told.
-            var unlisted = TemplateChecks(links).Where(item => draft.Checks.All(c => c.Text != item.Text)).ToList();
-            if (unlisted.Count > 0)
+            var lines = TemplateChecks(links).ToList();
+            if (!lines.Select(l => l.Text).SequenceEqual(draft.TemplateLines.Select(l => l.Text)))
             {
-                draft.Checks.AddRange(unlisted);
-                throw new InvalidOperationException("Things to check has new lines for this folder. Read them, then select Create Topic again.");
+                var at = draft.TemplateLines.Count > 0 ? draft.Checks.IndexOf(draft.TemplateLines[0]) : draft.Checks.Count;
+                draft.Checks.RemoveAll(draft.TemplateLines.Contains);
+                draft.Checks.InsertRange(at, lines);
+                draft.TemplateLines = lines;
+                throw new InvalidOperationException("Things to check has changed for this folder. Read it, then select Create Topic again.");
             }
             var file = NewFile.Create(target, TopicFile.Write(doc));
             Diagnostics.Log("New topic: " + Diagnostics.Path(file.Path) + ", " + blocks.Count + " blocks");
@@ -601,7 +606,8 @@ namespace FlareAI.Core.Actions
                     items.Add(new CheckItem { Text = "Check " + address + " against your PDF files. It isn't anywhere else in your source.", Find = address });
             }
             items.AddRange(GapChecks(draft));
-            if (r.Content != null) items.AddRange(TemplateChecks(TopicFile.CheckTemplate(r.Template, r.Content)));
+            if (r.Content != null) draft.TemplateLines = TemplateChecks(TopicFile.CheckTemplate(r.Template, r.Content)).ToList();
+            items.AddRange(draft.TemplateLines);
             if (draft.TitleWithGap != null)
                 items.Add(new CheckItem { Text = "Type a title. The source doesn't cover part of \u201C" + Readable(draft.TitleWithGap) + "\u201D" });
             if (draft.RemainingLint.Count > 0)
