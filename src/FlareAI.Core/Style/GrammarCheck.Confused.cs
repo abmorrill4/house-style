@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Token = FlareAI.Core.Style.GrammarText.Token;
+
+namespace FlareAI.Core.Style
+{
+    // Words that sound or look alike, told apart by the kind of word each position takes.
+    public static partial class GrammarCheck
+    {
+        // What can follow "it is" or "you are" and can't follow "its" or "your".
+        private const string Predicative = " a an the not been also still already only just now going ready able sure done welcome possible important " +
+            "recommended required safe best better easy available optional necessary because unable unsure about logged signed ";
+        private const string Objects = " of in on to with from for by at about click send enter keep select open save check contact release releases " +
+            "show shows update change copy paste review reset confirm verify add remove set get use upload download ";
+        private const string Comparatives = " more less fewer rather other else different differently better worse sooner later earlier newer older larger smaller " +
+            "higher lower greater faster slower longer shorter easier harder cheaper safer stronger weaker bigger simpler quicker closer further farther " +
+            "wider narrower deeper brighter darker heavier lighter prefer ";
+
+        private static bool Verbish(Token t)
+        {
+            return t != null && t.Word && !t.Opaque && (GrammarLexicon.Bases.ContainsKey(t.Low) || GrammarLexicon.Thirds.ContainsKey(t.Low) || GrammarLexicon.Pasts.ContainsKey(t.Low));
+        }
+
+        private static bool Stops(Token t) { return t == null || t.Raw == "." || t.Raw == "," || t.Raw == ";" || t.Raw == ":" || t.Raw == "!" || t.Raw == "?" || t.Raw == ")"; }
+
+        // A word that could be the noun "its" or "your" belongs to.
+        private static bool Nounish(Token t)
+        {
+            return t != null && t.Word && !t.Opaque && !t.Is(Predicative) && !t.Is(Determiners) && !t.Is(Modals) && !t.Is(Forms_Be) && !t.Is(Adverbs) && !t.Is(Openers)
+                && !t.Is(" to in on at of for with from by or here there empty full secure safe ready open closed clear correct valid active available visible hidden own ") && !t.Low.EndsWith("ed", StringComparison.Ordinal)
+                && !t.Low.EndsWith("ing", StringComparison.Ordinal) && !t.Low.EndsWith("ly", StringComparison.Ordinal);
+        }
+
+        private static void ConfusedWords(GrammarText text, Action<string, int, int, string> add)
+        {
+            var t = text.Tokens;
+            var from = 0;
+            for (var i = 0; i < t.Count; i++)
+            {
+                var w = t[i];
+                if (GrammarText.EndsSentence(w)) from = i + 1;
+                if (!w.Word || w.Opaque) continue;
+                Token prev = text[i - 1], next = text[i + 1], after = text[i + 2];
+                Action<string> put = right => add(Confused, w.At, w.Raw.Length, Cased(w.Raw, right));
+                Func<bool> ending = () => next != null && next.Word && !next.Opaque && next.Low.EndsWith("ed", StringComparison.Ordinal)
+                    && (Stops(after) || after.Is(" by on when in to with for at automatically "));
+                // "your editing, then save it", and not "your editing tools".
+                Func<bool> doing = () => next != null && next.Word && !next.Opaque && next.Low.EndsWith("ing", StringComparison.Ordinal) && next.Low != "setting"
+                    && !(next.Is(" choosing liking own being ") || prev != null && prev.Is(" of to for "))
+                    && (Stops(after) || after.Is(" a an the this to than then "));
+                switch (w.Low)
+                {
+                    case "its":
+                        if (next != null && (next.Is(Predicative) && !next.Is(" best better only safe available required recommended optional logged signed ") || ending() || doing())) put("it's");
+                        break;
+                    case "it's":
+                        if (next != null && next.Low == "own" || Nounish(next) && prev != null && (prev.Is(Objects) || prev.Is(" releases switched changed keeps has gets ")) ) put("its");
+                        break;
+                    case "you're":
+                        if (next != null && next.Low == "own" || Nounish(next) && prev != null && prev.Is(Objects)) put("your");
+                        break;
+                    case "your":
+                        if (next != null && (next.Is(" going not sure able ready done welcome a an the ") && !(next.Low == "ready" && Nounish(after)) || doing())) put("you're");
+                        break;
+                    case "their":
+                        if (next != null && next.Is(" is are was were isn't aren't will ")) put("there");
+                        break;
+                    case "there":
+                        if (Nounish(next) && prev != null && prev.Is(" of in on with for until at by about ") && !next.Is(" now today once first instead too as is are ")) put("their");
+                        break;
+                    case "then":
+                        // "Ten or more people, then ..." counts, and compares nothing.
+                        if (Enumerable.Range(Math.Max(from, i - 4), i - Math.Max(from, i - 4)).Any(k => t[k].Is(Comparatives) && !(text[k - 1] != null && text[k - 1].Low == "or")
+                            && !Enumerable.Range(k, i - k).Any(j => t[j].Raw == ","))) put("than");
+                        break;
+                    case "than":
+                        if (!Enumerable.Range(from, i - from).Any(k => t[k].Is(Comparatives) || t[k].Low.EndsWith("er", StringComparison.Ordinal) && !t[k].Is(" server user container ")
+                            || t[k].Is(" as no "))) put("then");
+                        break;
+                    case "too":
+                        if (next != null && GrammarLexicon.Bases.ContainsKey(next.Low) && !next.Is(" many much long large small few open close clean clear ") && after != null && (after.Opaque || after.Is(Determiners))) put("to");
+                        break;
+                    case "to":
+                        if (next != null && next.Is(" large small long short slow fast big high low late early complex old new ") && prev != null && prev.Is(" is are be was were it's ")
+                            && (Stops(after) || after.Is(" to for "))) put("too");
+                        break;
+                    case "affect":
+                    case "affects":
+                        if (prev != null && (prev.Is(" the an no any this that side same takes take has have in into ") && !prev.Is(" that this ") || prev.Is(" the an no side takes "))) put(w.Low == "affect" ? "effect" : "effects");
+                        break;
+                    case "effect":
+                    case "effects":
+                        if (prev != null && next != null && (prev.Is(Modals) || prev.Is(" not to ") && !(text[i - 2] != null && text[i - 2].Is(" due prior ")) || prev.Is(" it which also ") || prev.Opaque && w.Low == "effects")
+                            && (next.Is(" the your only all how this these a an its their other ") || next.Opaque) && !next.Is(" a ")) put(w.Low == "effect" ? "affect" : "affects");
+                        break;
+                    case "loose":
+                        if (prev != null && (prev.Is(Modals) || prev.Is(" to not you will we they "))) put("lose");
+                        break;
+                    case "of":
+                        if (prev != null && prev.Is(" turn turns turned shut shuts ") && (Stops(next) || next.Is(" the a your this "))) put("off");
+                        break;
+                    case "form":
+                        if (prev != null && next != null && next.Is(" the a an your this scratch ") && (prev.Is(" copied removed imported deleted restored downloaded copy remove import delete restore download data message away ") )) put("from");
+                        break;
+                    case "weather":
+                        if (prev != null && !prev.Is(" the ") && (prev.Is(" check checks determine determines see ask decide shows show indicates know verify choose ") || next != null && next.Is(" the you it to or ")))
+                            put("whether");
+                        break;
+                    case "quiet":
+                        if (next != null && next.Is(" a an large small long few some different ") && prev != null && prev.Is(" is are be was can ")) put("quite");
+                        break;
+                    case "accept":
+                        if (next != null && next.Is(" for when ") && prev != null && !prev.Is(Modals) && !prev.Is(" to not ")) put("except");
+                        break;
+                    case "advice":
+                        if (prev != null && (prev.Is(Modals) || prev.Is(" to we "))) put("advise");
+                        break;
+                    case "advise":
+                        if (prev != null && prev.Is(" the an this some more ")) put("advice");
+                        break;
+                    case "whose":
+                        if (next != null && next.Is(" a an the not been going ")) put("who's");
+                        break;
+                    case "who's":
+                        if (Nounish(next) && after != null && after.Is(" is are it they ")) put("whose");
+                        break;
+                    case "setup":
+                    case "login":
+                    case "backup":
+                        if (prev != null && (prev.Is(Modals) || prev.Low == "to" || prev.Is(" you we ")) && next != null && (next.Opaque || next.Is(Determiners) || w.Low == "login" && (Stops(next) || next.Is(" to with "))))
+                            put(w.Low == "setup" ? "set up" : w.Low == "login" ? "log in" : "back up");
+                        break;
+                }
+            }
+        }
+    }
+}

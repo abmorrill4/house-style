@@ -63,6 +63,8 @@ namespace FlareAI.Bench.Grammar
         public CorrectionContext Judge;
         /// <summary>The text the model was shown, with its markers.</summary>
         public string Asked;
+        /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
+        public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
         /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
         public void Step(string name, RunMap map, IDictionary<string, string> text) { Steps.Add(new KeyValuePair<string, string>(name, Stages.Text(Paragraph, map, text))); }

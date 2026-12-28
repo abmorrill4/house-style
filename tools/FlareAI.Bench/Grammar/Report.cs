@@ -100,6 +100,26 @@ namespace FlareAI.Bench.Grammar
             return b.ToString();
         }
 
+        /// <summary>One line a variant: each part's means over the runs, and how often the runs gave the same text.</summary>
+        public static string Line(List<List<Outcome>> runs, string model, string variant)
+        {
+            var b = new StringBuilder(variant);
+            foreach (var part in new[] { "test", "dev" })
+            {
+                var parted = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0).ToList();
+                if (parted.Count == 0) continue;
+                var s = parted.Select(r => Summarize(r, model, variant)).ToList();
+                Func<string, double> mean = path => s.Average(x => (double)x.SelectToken(path));
+                var texts = parted.Select(r => r.Select(o => ChangeScore.Apply(o.Passage.Input, o.Offered)).ToList()).ToList();
+                var same = Enumerable.Range(0, texts[0].Count).Count(i => texts.All(t => t[i] == texts[0][i]));
+                b.AppendFormat(" | {0}: clean {1:0.0}% unasked {2:0.0}/{3:0.0} harm {4:0.0}/{5:0.0} fixed {6:0.0}/{7:0.0} same {8:0} calls {9:0.00} $ {10:0.000000} ms {11:0}",
+                    part, 100.0 * mean("cleanUntouched") / Math.Max(1, mean("cleanPassages")), mean("proposed.unaskedPer100"), mean("offered.unaskedPer100"),
+                    mean("proposed.harmfulPer100"), mean("offered.harmfulPer100"), mean("recall"), mean("recallOffered"),
+                    100.0 * same / texts[0].Count, mean("callsPerPassage"), mean("usdPerPassage"), mean("msPerPassage"));
+            }
+            return b.ToString();
+        }
+
         private static double FalseAlarms(List<Outcome> some)
         {
             return Round(100.0 * some.Sum(o => o.Proposed.Count(c => c.Class != "fix" && c.Class != "optional")) / Math.Max(1, some.Count));
@@ -139,7 +159,8 @@ namespace FlareAI.Bench.Grammar
         {
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "summary.json"), summary.ToString(Formatting.Indented));
-            var lines = all.Select(o => new JObject
+            // The test part is only ever scored: its failures are written nowhere.
+            var lines = all.Where(o => o.Passage.Part != "test").Select(o => new JObject
             {
                 ["id"] = o.Passage.Id,
                 ["input"] = o.Passage.Input,
