@@ -70,6 +70,7 @@ namespace FlareAI.Bench.Grammar
         public string Id;
         /// <summary>Right and wrong changes by where they stand, type and source.</summary>
         public Dictionary<string, int[]> Types;
+        public int Words, Wrong, WrongHarm, WrongTaste, WrongChangeAll, Shown, Worth;
         public int Errors, Fixed, FixedOffered, FixedChangeAll, Unasked, UnaskedChangeAll, Harm, HarmChangeAll, Clean, Untouched;
 
         public static Score Of(Outcome o)
@@ -77,6 +78,13 @@ namespace FlareAI.Bench.Grammar
             return new Score
             {
                 Id = o.Passage.Id,
+                Words = o.Passage.Words,
+                Wrong = o.Offered.Count(c => c.Class != "fix" && c.Class != "optional"),
+                WrongHarm = o.Offered.Count(c => c.Judged && c.Harm),
+                WrongTaste = o.Offered.Count(c => c.Judged && c.Class == "unasked"),
+                WrongChangeAll = o.Corrections.Count(c => c.Class != "fix" && c.Class != "optional"),
+                Shown = o.Corrections.Count + o.Rows,
+                Worth = o.Corrections.Count(c => c.Class == "fix") + o.RowsWorth,
                 Types = o.Types,
                 Errors = o.Passage.Errors.Count(e => !e.Optional),
                 Fixed = o.FixedProposed.Count(e => !e.Optional),
@@ -106,6 +114,7 @@ namespace FlareAI.Bench.Grammar
             public Func<Score, int> Top;
             /// <summary>What the count is out of; null counts per 100 passages.</summary>
             public Func<Score, int> Of;
+            public double Per = 100;
         }
 
         private static readonly Metric[] Metrics =
@@ -117,7 +126,10 @@ namespace FlareAI.Bench.Grammar
             new Metric { Name = "harmful /100", Top = s => s.Harm },
             new Metric { Name = "unasked in Change All /100", Top = s => s.UnaskedChangeAll },
             new Metric { Name = "harmful in Change All /100", Top = s => s.HarmChangeAll },
-            new Metric { Name = "clean untouched %", Top = s => s.Untouched, Of = s => s.Clean }
+            new Metric { Name = "clean untouched %", Top = s => s.Untouched, Of = s => s.Clean },
+            new Metric { Name = "wrong /1000 words", Top = s => s.Wrong, Of = s => s.Words, Per = 1000 },
+            new Metric { Name = "wrong in Change All /1000", Top = s => s.WrongChangeAll, Of = s => s.Words, Per = 1000 },
+            new Metric { Name = "worth showing %", Top = s => s.Worth, Of = s => s.Shown }
         };
 
         private const int Draws = 3000;
@@ -165,15 +177,16 @@ namespace FlareAI.Bench.Grammar
                 var x = ids.Select(id => a[id][m]).ToArray();
                 var y = ids.Select(id => b[id][m]).ToArray();
                 var of = ids.Select(id => metric.Of == null ? 1.0 : a[id][Metrics.Length + m]).ToArray();
-                Func<double[], IEnumerable<int>, double> value = (side, picked) =>
+                var other = ids.Select(id => metric.Of == null ? 1.0 : b[id][Metrics.Length + m]).ToArray();
+                Func<double[], double[], IEnumerable<int>, double> ratio = (side, out_, picked) =>
                 {
                     double top = 0, bottom = 0;
-                    foreach (var i in picked) { top += side[i]; bottom += of[i]; }
-                    return 100.0 * top / Math.Max(1e-9, bottom);
+                    foreach (var i in picked) { top += side[i]; bottom += out_[i]; }
+                    return metric.Per * top / Math.Max(1e-9, bottom);
                 };
                 var all = Enumerable.Range(0, ids.Count).ToArray();
-                double was = value(x, all), now = value(y, all);
-                var differences = draws.Select(d => value(y, d) - value(x, d)).OrderBy(v => v).ToArray();
+                double was = ratio(x, of, all), now = ratio(y, other, all);
+                var differences = draws.Select(d => ratio(y, other, d) - ratio(x, of, d)).OrderBy(v => v).ToArray();
                 double low = differences[(int)(0.025 * Draws)], high = differences[(int)(0.975 * Draws) - 1];
                 text.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0,-28}{1,6:0.0} -> {2,6:0.0}  {3,6:+0.0;-0.0;0.0} [{4:+0.0;-0.0;0.0}, {5:+0.0;-0.0;0.0}]{6}",
                     metric.Name, was, now, now - was, low, high, low <= 0 && high >= 0 ? "  no difference" : ""));
