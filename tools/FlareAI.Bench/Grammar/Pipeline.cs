@@ -38,6 +38,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Answers one request of the runner, calling the context's model as often as it needs.</summary>
         public abstract LlmResponse Complete(LlmRequest request, VariantContext context);
 
+        /// <summary>Whether the runner asks its second question about split sentences.</summary>
+        public virtual bool Splits { get { return false; } }
+
         private sealed class AsBuilt : Variant
         {
             public override LlmResponse Complete(LlmRequest request, VariantContext context) { return context.Model.Complete(request); }
@@ -145,7 +148,9 @@ namespace FlareAI.Bench.Grammar
                 context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };
 
                 var client = new Watched(r => variant.Complete(r, context), model);
-                var proposal = FixGrammar(Runner(client, path, spelling), path, topic, paragraph);
+                var runner = Runner(client, path, spelling);
+                runner.SplitSentences = variant.Splits;
+                var proposal = FixGrammar(runner, path, topic, paragraph);
 
                 var seen = new HashSet<string>();
                 foreach (var answer in client.Answers)

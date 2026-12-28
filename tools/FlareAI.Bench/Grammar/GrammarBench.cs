@@ -17,7 +17,7 @@ namespace FlareAI.Bench.Grammar
     /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
     ///
     ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|test|screen] [--runs 1] [--live]
-    ///                         [--check | --update-baseline] [--parallel 6] [--repo .] [--out bench-out\grammar]
+    ///                         [--check | --update-baseline] [--parallel 24] [--repo .] [--out bench-out\grammar]
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
     /// is asked of the gateway and recorded, with the gateway key kept on this PC (--key-config, tests/e2e/README.md
@@ -31,6 +31,7 @@ namespace FlareAI.Bench.Grammar
             public bool Live, Check, UpdateBaseline, Verify;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
+            /// <summary>Calls in flight in each run; the runs of --runs go at once.</summary>
             public int Parallel = 24, Limit, Runs = 1;
 
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
@@ -62,6 +63,9 @@ namespace FlareAI.Bench.Grammar
                     default: throw new ArgumentException("Unknown option " + args[i]);
                 }
             o.Repo = Path.GetFullPath(o.Repo);
+            // By default .NET lets two calls at a time reach one host and grows the thread pool slowly.
+            System.Net.ServicePointManager.DefaultConnectionLimit = 128;
+            ThreadPool.SetMinThreads(96, 96);
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
@@ -69,18 +73,17 @@ namespace FlareAI.Bench.Grammar
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
-            // Calls wait on the network far longer than they use this computer, so many are in flight at once.
-            System.Net.ServicePointManager.DefaultConnectionLimit = 128;
-            ThreadPool.SetMinThreads(128, 128);
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
-            var each = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
-            for (var i = 0; i < each.Length; i++)
+            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
+            var measured = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
+            for (var i = 0; i < measured.Length; i++)
             {
                 var replies = i == 0 ? o.Replies : o.Shared == null ? Path.Combine(o.Out, "replies.r" + (i + 1) + ".jsonl") : o.Shared + ".r" + (i + 1);
-                each[i] = Task.Factory.StartNew(() => Measure(o, passages, replies), TaskCreationOptions.LongRunning);
+                measured[i] = Task.Factory.StartNew(() => Measure(o, passages, replies, spelling), TaskCreationOptions.LongRunning);
             }
-            Task.WaitAll(each);
-            var runs = each.Select(t => t.Result).ToList();
+            Task.WaitAll(measured);
+            if (o.Live) spelling.Save();
+            var runs = measured.Select(t => t.Result).ToList();
             var outcomes = runs[0];
             var summary = Report.Summarize(outcomes, o.Model, o.Variant);
             Report.Write(o.Out, outcomes, summary);
@@ -104,15 +107,13 @@ namespace FlareAI.Bench.Grammar
             return worse.Count == 0 ? 0 : 1;
         }
 
-        private static readonly object Saving = new object();
-
-        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies)
+        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
             var pipeline = new Pipeline(o.Repo, o.Model, url);
             var recording = new Recording(replies);
-            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
+            if (spelling == null) spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var variant = Variants.Named(o.Variant);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
             var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
@@ -127,7 +128,6 @@ namespace FlareAI.Bench.Grammar
             Parallel.For(1, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = o.Parallel }, one);
             if (o.Live)
             {
-                lock (Saving) spelling.Save();
                 if (o.Split == "all" && o.Limit == 0 && o.Shared == null) recording.Prune();
                 Console.WriteLine(recording.Added + " live calls, " + outcomes.Sum(x => x.Calls.Count) + " answers used");
             }

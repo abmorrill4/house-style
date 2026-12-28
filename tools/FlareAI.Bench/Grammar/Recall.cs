@@ -15,7 +15,7 @@ namespace FlareAI.Bench.Grammar
     /// The experiments on finding the errors the model misses, as parts of a variant's name. Their words are in
     /// RecallPrompts.cs.
     ///
-    ///   kinds      the missed kinds of error, each with one example
+    ///   examples   the missed kinds of error, each with one example
     ///   walk       a list of kinds the model checks in turn
     ///   list       the answer lists the errors first, then the corrected pieces
     ///   find       a first call finds the errors, the correction call is given them
@@ -28,7 +28,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal sealed partial class Small
     {
-        internal static readonly string[] RecallParts = { "kinds", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx" };
+        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx" };
 
         /// <summary>What one call adds to the small request.</summary>
         private sealed class Job
@@ -44,7 +44,7 @@ namespace FlareAI.Bench.Grammar
         private Job First(LlmRequest request, VariantContext context, RunMap map, List<Piece> all, List<Piece> editable)
         {
             var job = new Job();
-            if (_parts.Contains("kinds")) job.System += Prompts.Kinds;
+            if (_parts.Contains("examples")) job.System += Prompts.Kinds;
             if (_parts.Contains("walk")) job.System += Prompts.Walk;
             if (_parts.Contains("list")) { job.System += Prompts.List; job.Schema = ListSchema; }
             if (_parts.Contains("high")) job.Effort = "high";

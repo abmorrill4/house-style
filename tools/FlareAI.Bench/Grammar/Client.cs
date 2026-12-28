@@ -142,8 +142,6 @@ namespace FlareAI.Bench.Grammar
             return reply.Response();
         }
 
-        private readonly Random _jitter = new Random(Guid.NewGuid().GetHashCode());
-
         // The gateway limits how fast a key may call, and a measurement should wait and not lose the passage.
         private LlmResponse Send(LlmRequest request)
         {
@@ -152,7 +150,9 @@ namespace FlareAI.Bench.Grammar
                 try { return _live.Complete(request); }
                 catch (LlmException ex) when (attempt < 8 && (ex.Failure == LlmFailure.Network || ex.StatusCode == 429 || ex.StatusCode >= 500))
                 {
-                    System.Threading.Thread.Sleep(2000 * (attempt + 1) + _jitter.Next(2000));
+                    // Longer each time, and spread out so that the waiting calls don't come back together.
+                    var wait = Math.Min(30000, 1000 << attempt);
+                    System.Threading.Thread.Sleep(wait + Math.Abs(Guid.NewGuid().GetHashCode() % wait));
                 }
             }
         }
