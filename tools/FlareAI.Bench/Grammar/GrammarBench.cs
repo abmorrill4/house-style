@@ -31,7 +31,7 @@ namespace FlareAI.Bench.Grammar
             public bool Live, Check, UpdateBaseline, Verify;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
-            public int Parallel = 6, Limit, Runs = 1;
+            public int Parallel = 24, Limit, Runs = 1;
 
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
@@ -69,11 +69,19 @@ namespace FlareAI.Bench.Grammar
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
-            var outcomes = Measure(o, passages, o.Replies);
-            var runs = new List<List<Outcome>> { outcomes };
+            // Calls wait on the network far longer than they use this computer, so many are in flight at once.
+            System.Net.ServicePointManager.DefaultConnectionLimit = 128;
+            ThreadPool.SetMinThreads(128, 128);
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
-            for (var run = 2; run <= o.Runs; run++)
-                runs.Add(Measure(o, passages, o.Shared == null ? Path.Combine(o.Out, "replies.r" + run + ".jsonl") : o.Shared + ".r" + run));
+            var each = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
+            for (var i = 0; i < each.Length; i++)
+            {
+                var replies = i == 0 ? o.Replies : o.Shared == null ? Path.Combine(o.Out, "replies.r" + (i + 1) + ".jsonl") : o.Shared + ".r" + (i + 1);
+                each[i] = Task.Factory.StartNew(() => Measure(o, passages, replies), TaskCreationOptions.LongRunning);
+            }
+            Task.WaitAll(each);
+            var runs = each.Select(t => t.Result).ToList();
+            var outcomes = runs[0];
             var summary = Report.Summarize(outcomes, o.Model, o.Variant);
             Report.Write(o.Out, outcomes, summary);
             Console.Write(Report.Text(summary));
@@ -96,6 +104,8 @@ namespace FlareAI.Bench.Grammar
             return worse.Count == 0 ? 0 : 1;
         }
 
+        private static readonly object Saving = new object();
+
         internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies)
         {
             string url = null, key = null;
@@ -117,7 +127,7 @@ namespace FlareAI.Bench.Grammar
             Parallel.For(1, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = o.Parallel }, one);
             if (o.Live)
             {
-                spelling.Save();
+                lock (Saving) spelling.Save();
                 if (o.Split == "all" && o.Limit == 0 && o.Shared == null) recording.Prune();
                 Console.WriteLine(recording.Added + " live calls, " + outcomes.Sum(x => x.Calls.Count) + " answers used");
             }
