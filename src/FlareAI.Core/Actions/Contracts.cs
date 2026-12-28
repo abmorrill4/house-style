@@ -264,7 +264,8 @@ namespace FlareAI.Core.Actions
                 string old;
                 if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); if (rejected != null) rejected.Add(id ?? ""); continue; }
                 if (changes.ContainsKey(id)) { errors.Add("Run " + id + " changed twice."); continue; }
-                if (text == old || text == old.Trim()) continue;   // handed back as it was, or trimmed
+                // Handed back as it was, or trimmed. A trim that takes the space out of "code , and" is a correction.
+                if (text == old || text == old.Trim() && RunText.Spaced(old, text, map.Before[id], map.After[id]) == old) continue;
                 // Spaces added around the same words are a correction, not a rewording: "<b>setting</b>s" must stay one word.
                 if (!correctsOnly && text.Trim() == old.Trim()) continue;
                 text = RunText.Unescape(text, old);

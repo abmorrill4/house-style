@@ -119,7 +119,10 @@ namespace FlareAI.Core.Actions
 
             if (lead.Length > 0)
             {
-                if (text[0] != core[0] && IsClosing(text, 0)) lead = "";
+                // A space before a mark that closes a sentence or a clause goes when the mark is new, or when the answer
+                // itself took the space out of "code , and". A trimmed ellipsis keeps its space.
+                if (IsClosing(text, 0) && !text.StartsWith("..", StringComparison.Ordinal)
+                    && (text[0] != core[0] || !char.IsWhiteSpace(answer[0]) && (char.IsLetterOrDigit(before) || Closers.IndexOf(before) >= 0))) lead = "";
             }
             else if ((char.IsLetterOrDigit(before) || Closers.IndexOf(before) >= 0) && char.IsLetterOrDigit(text[0]))
             {

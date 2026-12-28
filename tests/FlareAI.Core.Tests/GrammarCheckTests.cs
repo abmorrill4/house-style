@@ -36,6 +36,15 @@ namespace FlareAI.Core.Tests
         [InlineData("Select Save. open the page.", "Select Save. Open the page.")]
         [InlineData("You recieve the update.", "You receive the update.")]
         [InlineData("The app is newer then the file.", "The app is newer than the file.")]
+        [InlineData("You can opens the file.", "You can open the file.")]
+        [InlineData("If you saves the file, it is ready.", "If you save the file, it is ready.")]
+        [InlineData("The page are ready.", "The page is ready.")]
+        [InlineData("The file that control the page is ready.", "The file that controls the page is ready.")]
+        [InlineData("The setting can be find in the file.", "The setting can be found in the file.")]
+        [InlineData("You cant save the file.", "You can't save the file.")]
+        [InlineData("Press  Save and close the file ( the second one ).", "Press Save and close the file (the second one).")]
+        [InlineData("Run the update than select the file.", "Run the update than select the file.")]
+        [InlineData("Run the update, and than select the file.", "Run the update, and then select the file.")]
         public void AnErrorItIsSureOfIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Corrected(typed));
@@ -47,6 +56,10 @@ namespace FlareAI.Core.Tests
         [InlineData("Open the .htaccess file and the app.config file.")]
         [InlineData("Wait an hour and open the page.")]
         [InlineData("Select an HTTPS page.")]
+        [InlineData("Can updates be saved in the file?")]
+        [InlineData("The server and client are ready.")]
+        [InlineData("The two are ready.")]
+        [InlineData("Ask the user, and they will save the file for you.")]
         public void WhatItCannotTellApartIsLeftAlone(string typed)
         {
             Assert.Equal(typed, Corrected(typed));

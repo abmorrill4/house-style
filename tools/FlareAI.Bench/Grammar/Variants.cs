@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,10 +21,12 @@ namespace FlareAI.Bench.Grammar
     ///   det        the no-AI checks first        none   no model at all (with det)
     ///   temp0      temperature 0                 low    low effort
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
+    ///   kinds      the prompt names run-ons, comma splices, missing articles and possessives, with an example each
+    ///   split      a second question for a sentence the answer split and the guard held
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split" };
 
         public static Variant Named(string name)
         {
@@ -102,8 +104,19 @@ namespace FlareAI.Bench.Grammar
             public int Sentence;
         }
 
+        public override bool Splits { get { return _parts.Contains("split"); } }
+
+        private const string Missed =
+            "\n\nLook in particular for these, which are easy to read past:\n" +
+            "- two sentences run together with no mark: \"Turn off the light the door locks.\" needs a period after \"light\"\n" +
+            "- two sentences joined by only a comma: \"The report is ready, we sent it.\" needs \"The report is ready. We sent it.\"\n" +
+            "- a missing article: \"Plug in cable.\" needs \"Plug in the cable.\"\n" +
+            "- a missing possessive apostrophe: \"the drivers seat\" needs \"the driver's seat\"";
+
         public override LlmResponse Complete(LlmRequest request, VariantContext context)
         {
+            // The yes or no question about a split sentence goes as it is.
+            if (request.Schema != null && request.Schema["properties"]["both_complete"] != null) return context.Model.Complete(request);
             var map = RunMap.Of(new List<XmlNode> { context.Paragraph });
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
@@ -200,6 +213,7 @@ namespace FlareAI.Bench.Grammar
             var shown = editable.ToDictionary(p => p, p => _parts.Contains("mask") ? Mask(p, map, context, masks) : p.Text);
             var system = new StringBuilder(Base);
             foreach (var w in Wordings.Where(w => _parts.Contains(w.Key))) system.Append(w.Value);
+            if (_parts.Contains("kinds")) system.Append(Missed);
             var edits = _parts.Contains("edits");
             system.Append(edits
                 ? "\n\nAnswer with one edit for each mistake: the piece's id, the kind of mistake, the original words copied exactly from the piece, " +

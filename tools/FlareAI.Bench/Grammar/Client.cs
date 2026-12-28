@@ -148,9 +148,11 @@ namespace FlareAI.Bench.Grammar
             for (var attempt = 0; ; attempt++)
             {
                 try { return _live.Complete(request); }
-                catch (LlmException ex) when (attempt < 4 && (ex.Failure == LlmFailure.Network || ex.StatusCode == 429 || ex.StatusCode >= 500))
+                catch (LlmException ex) when (attempt < 8 && (ex.Failure == LlmFailure.Network || ex.StatusCode == 429 || ex.StatusCode >= 500))
                 {
-                    System.Threading.Thread.Sleep(5000 * (attempt + 1));
+                    // Longer each time, and spread out so that the waiting calls don't come back together.
+                    var wait = Math.Min(30000, 1000 << attempt);
+                    System.Threading.Thread.Sleep(wait + Math.Abs(Guid.NewGuid().GetHashCode() % wait));
                 }
             }
         }
