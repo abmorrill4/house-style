@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Bench.Grammar
 {
@@ -13,6 +15,8 @@ namespace FlareAI.Bench.Grammar
         public string Text;
         /// <summary>fix, optional, unasked, or a harm: wrong-correction, protected, meaning, number, dropped, replaced, inflected, doubled, spaced, half-split.</summary>
         public string Class;
+        /// <summary>Two readers agreed on a change the key does not list (<see cref="ChangeScore.Judgments"/>).</summary>
+        public bool Judged;
         /// <summary>For a change nobody planted, the step it comes from (<see cref="Stages"/>).</summary>
         public string Stage;
         public bool Harm { get { return Class != "fix" && Class != "optional" && Class != "unasked"; } }
@@ -26,6 +30,32 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class ChangeScore
     {
+        /// <summary>Raised with every change to how a change is classed. Results of two versions are not compared.</summary>
+        public const int Version = 2;
+
+        /// <summary>
+        /// The readers' verdicts on changes the key does not list, by <see cref="KeyOf"/>: each reader's "ok" or "harm".
+        /// Where two more readers say one thing than the other, that is the change's class. Otherwise the rule's class
+        /// stands, unjudged.
+        /// </summary>
+        public static Dictionary<string, Dictionary<string, string>> Judgments = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
+        public static string KeyOf(Passage p, Change c) { return Stamp.Hash(p.Input + "\n" + c.Start + ":" + c.End + ":" + c.Text); }
+
+        public static void Load(string file)
+        {
+            var all = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            if (File.Exists(file))
+                foreach (var line in File.ReadAllLines(file, Encoding.UTF8).Where(l => l.Trim().Length > 0))
+                {
+                    var o = JObject.Parse(line);
+                    Dictionary<string, string> readers;
+                    if (!all.TryGetValue((string)o["key"], out readers)) all[(string)o["key"]] = readers = new Dictionary<string, string>(StringComparer.Ordinal);
+                    readers[(string)o["reader"]] = (string)o["verdict"];
+                }
+            Judgments = all;
+        }
+
         private static readonly Regex Token = new Regex(@"\p{L}+(?:['’]\p{L}+)*|\d+(?:[.,:]\d+)*|\s|.", RegexOptions.Singleline);
         private static readonly Regex Word = new Regex(@"[\p{L}\p{N}]+(?:['’.,:]?[\p{L}\p{N}]+)*");
         // Words whose removal changes the tone and not the meaning.
@@ -81,7 +111,10 @@ namespace FlareAI.Bench.Grammar
                 var now = a.Text + gap + b.Text;
                 // A word dropped from the start of a sentence, and the next one given its capital, is one change.
                 var recapitalized = a.Text.Length == 0 && b.End > b.Start && string.Equals(before.Substring(b.Start, b.End - b.Start), b.Text, StringComparison.OrdinalIgnoreCase);
-                if (!recapitalized && Regex.Replace(was, @"\s", "") != Regex.Replace(now, @"\s", "")) continue;
+                // A word put in before another, which loses its capital: "Can" to "It can" is one change.
+                var demoted = a.Start == a.End && b.End > b.Start && b.Text.Length > 0 && char.IsUpper(before[b.Start]) && char.IsLower(b.Text[0]) &&
+                              string.Equals(before.Substring(b.Start, b.End - b.Start), b.Text, StringComparison.OrdinalIgnoreCase);
+                if (!recapitalized && !demoted && Regex.Replace(was, @"\s", "") != Regex.Replace(now, @"\s", "")) continue;
                 int head = 0, tail = 0;
                 while (head < was.Length && head < now.Length && was[head] == now[head]) head++;
                 while (tail < was.Length - head && tail < now.Length - head && was[was.Length - 1 - tail] == now[now.Length - 1 - tail]) tail++;
@@ -113,7 +146,7 @@ namespace FlareAI.Bench.Grammar
         public static List<Planted> Score(Passage p, List<Change> changes)
         {
             var fixedOnes = new List<Planted>();
-            foreach (var c in changes) c.Class = null;
+            foreach (var c in changes) { c.Class = null; c.Judged = false; }
             foreach (var cluster in Clusters(p, changes))
             {
                 var errors = cluster.Item1;
@@ -125,7 +158,17 @@ namespace FlareAI.Bench.Grammar
                 var credit = found.Item1.Any(e => !e.Optional);
                 foreach (var c in found.Item2) c.Class = credit ? "fix" : "optional";
             }
-            foreach (var c in changes.Where(c => c.Class == null)) c.Class = Harm(p, c, fixedOnes) ?? "unasked";
+            foreach (var c in changes.Where(c => c.Class == null))
+            {
+                c.Class = Harm(p, c, fixedOnes) ?? "unasked";
+                Dictionary<string, string> readers;
+                if (!Judgments.TryGetValue(KeyOf(p, c), out readers)) continue;
+                var margin = readers.Values.Count(v => v == "harm") - readers.Values.Count(v => v == "ok");
+                if (Math.Abs(margin) < 2) continue;
+                c.Judged = true;
+                if (margin < 0) c.Class = "optional";
+                else if (!c.Harm) c.Class = "judged";
+            }
             return fixedOnes;
         }
 

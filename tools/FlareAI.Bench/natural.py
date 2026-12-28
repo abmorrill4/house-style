@@ -1,115 +1,70 @@
-"""Scores only the errors nobody planted (tests/grammar/natural.json), from runs of `grammar --split natural`.
+"""Recall on the errors nobody planted against changes shown on correct text, from `grammar --split natural`.
 
-  python natural.py RUN                    what RUN fixes of them, and the stage that loses each miss
-  python natural.py BASE VARIANT [...]     each VARIANT against BASE, paired by passage, with a 95% interval
-  python natural.py --list RUN             every natural error of the analysis part that RUN misses
+  python natural.py BASE [VARIANT ...]     each a results variant folder (it holds r1, r2, r3)
+  python natural.py --list RUN             also every natural error of the analysis part that RUN misses
 
-RUN is a run's --out folder; its r2 and r3 are averaged in. Sealed passages are only ever counted.
+Reads scores.jsonl, which holds counts only. VARIANT is paired with BASE by passage, with a 95% interval.
 """
-import collections, html, json, math, os, re, sys
+import collections, glob, json, math, os, sys
 
-MARK = re.compile(r'\[\[([a-z-]+)\|(.*?)\|(.*?)\]\]', re.S)
-DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'tests', 'grammar')
-
-
-def errors():
-    ids = json.load(open(os.path.join(DATA, 'natural.json'), encoding='utf-8'))
-    found = {}
-    for part in ('analysis', 'sealed'):
-        for line in open(os.path.join(DATA, 'passages-%s.jsonl' % part), encoding='utf-8'):
-            p = json.loads(line)
-            if p['id'] not in ids:
-                continue
-            marks, text, at = [], '', 0
-            for m in MARK.finditer(p['text']):
-                text += p['text'][at:m.start()]
-                start = len(html.unescape(re.sub(r'<[^>]*>', '', text)))
-                marks.append((m[1], start, m[2], m[3].split('~')))
-                text += m[2]
-                at = m.end()
-            whole = html.unescape(re.sub(r'<[^>]*>', '', MARK.sub(lambda m: m[2], p['text'])))
-            found[p['id']] = dict(part=part, element=p['element'], text=whole, errors=[marks[i] for i in ids[p['id']]])
-    return found
+# Errors per 1,000 words that real documentation holds, for the share of shown changes that are worth showing.
+RATE = 3.5
 
 
-def runs(folder):
-    for sub in ('', 'r2', 'r3'):
-        path = os.path.join(folder, sub, 'passages.jsonl')
-        if os.path.exists(path):
-            yield {r['id']: r for r in map(json.loads, open(path, encoding='utf-8'))}
-
-
-def stage(row, error):
-    """fixed (in Change All), or the stage that lost it."""
-    for m in row['missedAt']:
-        if m['kind'] == error[0] and abs(m['start'] - error[1]) <= 1:
-            return m['stage']
-    return 'fixed'
-
-
-def score(folder, truth):
-    """passage -> [offered, proposed, change all], each the mean count over the runs"""
-    total = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
-    n = 0
-    for run in runs(folder):
+def load(folder):
+    """passage -> counts, each the mean over the runs"""
+    total, n = {}, 0
+    for path in glob.glob(os.path.join(folder, 'r*', 'scores.jsonl')):
         n += 1
-        for i, p in truth.items():
-            row = run[i]
-            if row.get('error'):
-                raise SystemExit('failed passage %s in %s' % (i, folder))
-            missed = collections.Counter(x.split()[0] + '@' + x.rsplit('@', 1)[1] for x in row['missed'])
-            for e in p['errors']:
-                s = stage(row, e)
-                total[i][0] += s in ('fixed', 'held')
-                total[i][1] += not any(missed['%s@%d' % (e[0], e[1] + d)] for d in (0, -1, 1))
-                total[i][2] += s == 'fixed'
-    return {i: [v / n for v in total[i]] for i in truth}, n
+        for r in map(json.loads, open(path, encoding='utf-8')):
+            t = total.setdefault(r['Id'], collections.Counter())
+            for k, v in r.items():
+                if isinstance(v, int):
+                    t[k] += v
+    if not n:
+        raise SystemExit('no runs in ' + folder)
+    return {i: {k: v / n for k, v in t.items()} for i, t in total.items()}, n
+
+
+def interval(d):
+    mean = sum(d) / len(d)
+    half = 1.96 * math.sqrt(sum((x - mean) ** 2 for x in d) / (len(d) - 1) * len(d))
+    return sum(d), sum(d) - half, sum(d) + half
 
 
 def main():
-    truth = errors()
     args = sys.argv[1:]
     listing = args[0] == '--list'
     if listing:
         args = args[1:]
-    count = sum(len(p['errors']) for p in truth.values())
-    base, n = score(args[0], truth)
-    print('%d natural errors in %d passages, %s: offered %.1f%%, proposed %.1f%%, Change All %.1f%% (%d runs)' % (
-        (count, len(truth), os.path.basename(args[0])) + tuple(100 * sum(v[k] for v in base.values()) / count for k in range(3)) + (n,)))
-    for other in args[1:]:
-        new, n = score(other, truth)
-        for k, name in enumerate(('offered', 'proposed', 'Change All')):
-            d = [new[i][k] - base[i][k] for i in truth]
-            mean = sum(d) / len(d)
-            half = 1.96 * math.sqrt(sum((x - mean) ** 2 for x in d) / (len(d) - 1) * len(d))
-            print('  %-10s %-60s %+.1f points [%+.1f, %+.1f]' % (name, os.path.basename(other)[-60:], 100 * sum(d) / count,
-                  100 * (sum(d) - half) / count, 100 * (sum(d) + half) / count))
-    if len(args) > 1:
-        return
-    stages, kinds, first = collections.Counter(), collections.defaultdict(collections.Counter), next(runs(args[0]))
-    for run in runs(args[0]):
-        for i, p in truth.items():
-            for e in p['errors']:
-                s = stage(run[i], e)
-                stages[s] += 1.0 / n
-                kinds[s][e[0]] += 1.0 / n
-    print('stages: ' + ', '.join('%s %.1f' % x for x in stages.most_common()))
-    for s, c in kinds.items():
-        if s != 'fixed':
-            print('  %s: %s' % (s, ', '.join('%s %.1f' % x for x in c.most_common(9))))
-    print('by element, share offered: ' + ', '.join('%s %.0f%% of %d' % (t, 100 * sum(base[i][0] for i in truth if truth[i]['element'] == t) / k, k)
-          for t, k in collections.Counter(p['element'] for p in truth.values() for _ in p['errors']).most_common()))
+    base, _ = load(args[0])
+    natural = [i for i, r in base.items() if r.get('Errors')]
+    clean = [i for i, r in base.items() if r.get('Clean')]
+    count = sum(base[i]['Errors'] for i in natural)
+    words = sum(base[i]['Words'] for i in clean)
+    print('%d natural errors in %d passages; %d passages with no error, %d words' % (count, len(natural), len(clean), words))
+    for folder in args:
+        new, n = load(folder)
+        offered = sum(new[i].get('FixedOffered', 0) for i in natural) / count
+        false = 1000 * sum(new[i].get('Shown', 0) for i in clean) / words
+        right = RATE * offered
+        print('%s (%d runs)' % (os.path.basename(folder), n))
+        print('  offered %.1f%%  proposed %.1f%%  Change All %.1f%%  false per 1,000 words %.2f  worth showing %.0f%%' % (
+            100 * offered, 100 * sum(new[i].get('Fixed', 0) for i in natural) / count,
+            100 * sum(new[i].get('FixedChangeAll', 0) for i in natural) / count, false, 100 * right / (right + false)))
+        if folder == args[0]:
+            continue
+        for name, key, ids, scale in (('offered', 'FixedOffered', natural, 100 / count), ('false', 'Shown', clean, 1000 / words)):
+            d = [new[i].get(key, 0) - base[i].get(key, 0) for i in ids]
+            now, low, high = interval(d)
+            print('  %-8s %+.2f [%+.2f, %+.2f]%s' % (name, now * scale, low * scale, high * scale, '' if low > 0 or high < 0 else '  no difference'))
     if not listing:
         return
-    for i, p in truth.items():
-        if p['part'] != 'analysis':
-            continue
-        for e in p['errors']:
-            s = stage(first[i], e)
-            if s != 'fixed':
-                a, w = e[1], e[2]
-                print('%s %s %-13s %-15s %s[%s -> %s]%s' % (i, p['element'], s, e[0], p['text'][max(0, a - 55):a].replace('\n', ' '),
-                      w, e[3][0], p['text'][a + len(w):a + len(w) + 35].replace('\n', ' ')))
+    path = sorted(glob.glob(os.path.join(args[0], 'r1', 'passages.jsonl')))[0]
+    for row in map(json.loads, open(path, encoding='utf-8')):
+        for m in row['missedAt']:
+            a, w = m['start'], m['was']
+            print('%s %-13s %-15s %s[%s]%s' % (row['id'], m['stage'], m['kind'], row['input'][max(0, a - 55):a], w, row['input'][a + len(w):a + len(w) + 35]))
 
 
 if __name__ == '__main__':
