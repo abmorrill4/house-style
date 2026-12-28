@@ -1,6 +1,7 @@
 # With AI on, Lint Topic on a topic with "the user": the issue is listed once, not twice (0.3.4, reports #7).
+# No saved answers: the model (luna, 2026-12-27) did not repeat the lint row in two recording runs, so this one calls it live.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-no-double.recording")
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
 Invoke-Ribbon "Lint Topic"
 $p = (Wait-PaneDone 300).pane.panel
