@@ -74,6 +74,6 @@ $madbuild = Join-Path (Split-Path (Get-Process Flare | Select-Object -First 1).P
 $log = & $madbuild -project (Join-Path $copy "DigitalBanking.flprj") -target HTML5 | Out-String
 Assert-E2E ($log -like "*Output generated*") "the project builds (madbuild: $log)"
 $page = Get-ChildItem (Join-Path $copy "Output") -Recurse -Filter description.htm | Select-Object -First 1
-Assert-E2E ($page) "the topic is in the output"
+Assert-E2E ($null -ne $page) "the topic is in the output"
 Assert-E2E ([IO.File]::ReadAllText($page.FullName) -match "Get a message from Acme Online Banking when your balance is low\.") "the output has the description"
 Remove-Item $copy -Recurse -Force -ErrorAction SilentlyContinue

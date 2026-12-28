@@ -69,7 +69,18 @@ namespace FlareAI.Core.Tests
         public List<string> TextOperations = new List<string>();
         public string LastSelected;
 
-        public void ChangeDescription(string operationName, Action<IHeadNodes> change) { change(new DomHeadNodes()); }
+        /// <summary>
+        /// What the DOM reported as added during description changes. Flare records each as a change to redo, and redoing an
+        /// attribute or text on its own crashes it, so only whole elements may show up here.
+        /// </summary>
+        public System.Collections.Generic.List<XmlNodeType> AddedByDescriptionChanges = new System.Collections.Generic.List<XmlNodeType>();
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
+        {
+            XmlNodeChangedEventHandler added = (s, e) => AddedByDescriptionChanges.Add(e.Node.NodeType);
+            Document.NodeInserted += added;
+            try { change(new DomHeadNodes()); }
+            finally { Document.NodeInserted -= added; }
+        }
 
         public System.Collections.Generic.List<string> InsertedVariables = new System.Collections.Generic.List<string>();
         public bool InsertVariableResult = true;

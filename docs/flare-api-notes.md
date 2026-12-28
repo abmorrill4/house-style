@@ -307,6 +307,11 @@ Ctrl+Z, Ctrl+Y, Next Change, Accept All, Reject All and Properties driven with `
   and the open topic takes the new head.
 - `InsertDocumentNode(head, meta, n, false)` and `ReplaceDocumentNode(oldMeta, meta, false)` in one operation undo and redo
   cleanly, leave one `<head>`, and after a save show in Properties > Meta Tags.
+- **Make every new element before `StartOperation`.** A `CreateElement` followed by `SetAttribute` (or a `CloneNode`) inside
+  an operation is recorded as its own insert of the attribute. Undo works, and Ctrl+Y then crashes Flare with
+  "The specified node cannot be inserted as the valid child of this node" (`XmlNodeWrapper.InsertChildAt`). It crashed for
+  a new tag and for a replaced one, with the plugin's window or without it. The same insert with the element made first
+  redoes cleanly.
 - **Never track a head change.** With `trackChange: true` Flare writes `MadCap:changes` on the `meta` and an `AddChange` or
   `AttributesChange` (old value) in `head/MadCap:changeData`, and Undo and Redo work. But Next Change says the topic contains
   no changes, Accept All and Reject All leave the head change as it was (body changes in the same topic are rejected), and

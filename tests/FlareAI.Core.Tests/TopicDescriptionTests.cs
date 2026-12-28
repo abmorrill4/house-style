@@ -75,5 +75,26 @@ namespace FlareAI.Core.Tests
             doc.LoadXml("<html><head/><body><meta name=\"description\" content=\"no\"/></body></html>");
             Assert.Null(TopicDescription.Current(doc));
         }
+
+        /// <summary>A new element's attributes set inside the operation are recorded on their own, and Redo then crashes Flare.</summary>
+        [Fact]
+        public void EveryNewElementIsMadeBeforeTheOperation()
+        {
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".htm");
+            System.IO.File.WriteAllText(path, "<html><head><meta name=\"description\" content=\"Old\"/><meta name=\"description\" content=\"Extra\"/></head><body><p>a</p></body></html>");
+            try
+            {
+                var doc = new FakeDocumentAdapter(path, true);
+                var before = TopicDescription.Snapshot(doc.Document);
+                TopicDescription.Write(doc, "New.", "op");                                  // replaces one and removes one
+                TopicDescription.PutBack(doc, before, "op");                                // inserts both again
+                TopicDescription.PutBack(doc, TopicDescription.Snapshot(new XmlDocument()), "op");
+                TopicDescription.Write(doc, "Added.", "op");                                // adds the first one
+                Assert.Equal("Added.", TopicDescription.Current(doc.Document));
+                Assert.NotEmpty(doc.AddedByDescriptionChanges);
+                Assert.All(doc.AddedByDescriptionChanges, type => Assert.Equal(XmlNodeType.Element, type));
+            }
+            finally { System.IO.File.Delete(path); }
+        }
     }
 }

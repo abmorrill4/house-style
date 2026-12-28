@@ -73,13 +73,13 @@ namespace FlareAI.Core.Editing
             return state;
         }
 
-        /// <summary>Leaves the head with exactly one description holding <paramref name="content"/>.</summary>
-        private static void Set(XmlDocument doc, string content, IHeadNodes nodes)
+        /// <summary>Leaves the head with exactly one description, <paramref name="meta"/>.</summary>
+        private static void Set(XmlDocument doc, XmlElement meta, IHeadNodes nodes)
         {
             var all = FindAll(doc);
             for (var i = all.Count - 1; i >= 1; i--) nodes.Remove(all[i]);
-            if (all.Count > 0) nodes.Replace(all[0], Build(doc, all[0], content));
-            else nodes.Insert(Head(doc), Build(doc, null, content), Head(doc).ChildNodes.Count);
+            if (all.Count > 0) nodes.Replace(all[0], meta);
+            else nodes.Insert(Head(doc), meta, Head(doc).ChildNodes.Count);
         }
 
         /// <summary>Takes out the description tags there are and puts the ones in <paramref name="state"/> back where they were.</summary>
@@ -88,7 +88,7 @@ namespace FlareAI.Core.Editing
             var all = FindAll(doc);
             for (var i = all.Count - 1; i >= 0; i--) nodes.Remove(all[i]);
             foreach (var kv in state)
-                nodes.Insert(Head(doc), (XmlElement)kv.Value.CloneNode(true), Math.Min(kv.Key, Head(doc).ChildNodes.Count));
+                nodes.Insert(Head(doc), kv.Value, Math.Min(kv.Key, Head(doc).ChildNodes.Count));
         }
 
         /// <summary>The element to write: a copy of the one there with the new text, or a new one.</summary>
@@ -181,8 +181,9 @@ namespace FlareAI.Core.Editing
             if (!CanWrite(doc)) throw new ChangeNotMadeException("House Style can't add a description to this file.");
             var problem = Problem(text, doc.VariableValue);
             if (problem != null) throw new ChangeNotMadeException(problem);
-            var content = Clean(text);
-            doc.ChangeDescription(operationName, nodes => Set(doc.Document, content, nodes));
+            var all = FindAll(doc.Document);
+            var meta = Build(doc.Document, all.Count > 0 ? all[0] : null, Clean(text));
+            doc.ChangeDescription(operationName, nodes => Set(doc.Document, meta, nodes));
         }
 
         /// <summary>Returns the head's description tags to what <see cref="Snapshot"/> saw, empty or repeated ones included.</summary>
@@ -190,7 +191,11 @@ namespace FlareAI.Core.Editing
         {
             TextViews.RequireWritable(doc);
             if (before.Count == 0 && FindAll(doc.Document).Count == 0) return;
-            doc.ChangeDescription(operationName, nodes => Restore(doc.Document, before, nodes));
+            // Every element is made before the operation starts. Flare records a new element's attributes as changes of their
+            // own when they are set inside one, and its Redo then crashes Flare.
+            var copies = new List<KeyValuePair<int, XmlElement>>();
+            foreach (var kv in before) copies.Add(new KeyValuePair<int, XmlElement>(kv.Key, (XmlElement)kv.Value.CloneNode(true)));
+            doc.ChangeDescription(operationName, nodes => Restore(doc.Document, copies, nodes));
         }
     }
 }
