@@ -143,13 +143,20 @@ namespace FlareAI.Core.Style
                 // A British spelling is a style choice.
                 if (close.Count > 0 && British(word, close[0])) continue;
                 var near = close.FirstOrDefault(s => Corrections.IsListedMisspelling(word, s));
-                var slips = word.Length < 4 ? new List<string>() : close.Where(s => Slip(word.ToLowerInvariant(), s.ToLowerInvariant())).ToList();
-                // Another word one letter away ("choose" beside "chose" for "chosse") leaves it open which was meant.
-                if (near == null && slips.Count == 1 && close.Count(s => RunText.Distance(word.ToLowerInvariant(), s.ToLowerInvariant()) <= 1) == 1) near = slips[0];
-                // A British spelling is a style choice.
-                if (near != null && close.Contains(Regex.Replace(word, "is(e|ed|es|ing|ation)$", "iz$1")) && Regex.IsMatch(word, "is(e|ed|es|ing|ation)$")) continue;
-                // An extra letter may as well be a wrong one, and then another word is meant ("choose" for "chosse").
-                if (near != null && near.Length < word.Length && !Corrections.IsListedMisspelling(word, near) && AnotherWordOneLetterAway(word, near, context)) continue;
+                if (near == null && (word.Length >= 4 || word == "wil"))
+                {
+                    // The one common word a single slip away. A tool's name is near none ("restic" and "rustic"), and a slip
+                    // rarely takes the first letter ("strace" isn't "trace").
+                    var low = word.ToLowerInvariant();
+                    var common = GrammarLexicon.Common.Where(c => c[0] == low[0] && Math.Abs(c.Length - low.Length) <= 1 && RunText.Distance(low, c) == 1
+                        // Another form of a word the dictionary lacks is a term ("linkifiers", "timezones", "namespaced").
+                        && c + "s" != low && c + "d" != low && c != low + "s" && !(c.Length == low.Length && c.Substring(0, c.Length - 1) == low.Substring(0, low.Length - 1))).ToList();
+                    // Swapped letters and a letter doubled or undoubled are the slips typing makes most.
+                    var slips = common.Where(c => c.Length >= low.Length && Slip(low, c)).ToList();
+                    if (slips.Count > 0) common = slips;
+                    // One letter for another in four is as often another word ("jank" and "jack").
+                    if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (low.Length >= 6 || close.Contains(common[0]))) near = common[0];
+                }
                 if (near != null) add(Spelling, m.Index, m.Length, Cased(word, near));
             }
 
@@ -216,17 +223,6 @@ namespace FlareAI.Core.Style
             if (v.EndsWith("ss", StringComparison.Ordinal) || v.EndsWith("ch", StringComparison.Ordinal) || v.EndsWith("sh", StringComparison.Ordinal) || v.EndsWith("x", StringComparison.Ordinal)) return v + "es";
             if (v.Length > 1 && v.EndsWith("y", StringComparison.Ordinal) && "aeiou".IndexOf(v[v.Length - 2]) < 0) return v.Substring(0, v.Length - 1) + "ies";
             return v + "s";
-        }
-
-        private static bool AnotherWordOneLetterAway(string word, string near, GrammarContext context)
-        {
-            for (var i = 0; i < word.Length; i++)
-                for (var c = 'a'; c <= 'z'; c++)
-                {
-                    var other = word.Substring(0, i) + c + word.Substring(i + 1);
-                    if (c != word[i] && other != near && context.Spelling.IsWord(other, context.Language) == true) return true;
-                }
-            return false;
         }
 
         /// <summary>Whether a word is said with a vowel sound first; null when the spelling doesn't settle it.</summary>
