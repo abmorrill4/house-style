@@ -320,26 +320,26 @@
     },
     "use-variable-after": {
       "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
-      "commit": "086bf09",
-      "date": "2026-12-27",
+      "commit": "e635d66",
+      "date": "2026-12-28",
       "size": [
         1366,
         383
       ],
       "definition": "12a11f252267c2cc",
       "files": {
-        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "0bbda03591a777a2",
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "390dca67636a2eaa",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064"
       },
       "strings": {
-        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "ae0ab80a0f1f0caf",
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "b4adb69b6e253f3e",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "use-variable-before": {
       "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
-      "commit": "086bf09",
-      "date": "2026-12-27",
+      "commit": "e635d66",
+      "date": "2026-12-28",
       "size": [
         1366,
         368
