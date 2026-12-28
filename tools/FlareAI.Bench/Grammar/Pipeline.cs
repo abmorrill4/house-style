@@ -41,6 +41,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Whether the runner asks its second question about split sentences.</summary>
         public virtual bool Splits { get { return false; } }
 
+        /// <summary>The variant's parts, among them the evidence a correction needs.</summary>
+        public virtual HashSet<string> Proofs { get { return null; } }
+
         private sealed class AsBuilt : Variant
         {
             public override LlmResponse Complete(LlmRequest request, VariantContext context) { return context.Model.Complete(request); }
@@ -150,6 +153,8 @@ namespace FlareAI.Bench.Grammar
                 var client = new Watched(r => variant.Complete(r, context), model);
                 var runner = Runner(client, path, spelling);
                 runner.SplitSentences = variant.Splits;
+                if (variant.Proofs != null && Evidence.Wanted(variant.Proofs))
+                    runner.Prove = new Evidence(variant.Proofs, context, model.Complete, _settings.Model, _settings.MaxTokens).Keep;
                 var proposal = FixGrammar(runner, path, topic, paragraph);
 
                 var seen = new HashSet<string>();

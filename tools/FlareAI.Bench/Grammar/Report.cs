@@ -74,7 +74,7 @@ namespace FlareAI.Bench.Grammar
         {
             "recall", "recallOffered", "recallChangeAll", "proposed.unaskedPer100", "proposed.harmfulPer100", "changeAll.harmfulCount",
             "cleanUntouched", "cleanUnchangedOffered", "cleanPassages", "falsePer100Clean", "falsePer100Technical", "changeAllAlone",
-            "callsPerPassage", "usdPerPassage", "medianCallMs"
+            "rowsPerPassage", "changeAll.unaskedPer100", "callsPerPassage", "usdPerPassage", "medianCallMs"
         };
 
         /// <summary>The headline numbers of every run, for each part of the set: the mean, and the lowest and highest run.</summary>
@@ -90,7 +90,7 @@ namespace FlareAI.Bench.Grammar
                 foreach (var name in Headline)
                 {
                     var values = summaries.Select(s => (double)s.SelectToken(name)).ToList();
-                    b.AppendLine("  " + name.PadRight(24) + Math.Round(values.Average(), name.StartsWith("usd") ? 6 : 1) + "  [" + values.Min() + " to " + values.Max() + "]");
+                    b.AppendLine("  " + name.PadRight(24) + Math.Round(values.Average(), name.StartsWith("usd") ? 6 : name == "rowsPerPassage" ? 3 : 1) + "  [" + values.Min() + " to " + values.Max() + "]");
                 }
                 var kinds = ((JObject)summaries[0]["byKind"]).Properties().Select(k => k.Name).ToList();
                 b.AppendLine("  offered by kind         " + string.Join(", ", kinds.Select(k =>
