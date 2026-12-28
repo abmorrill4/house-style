@@ -32,10 +32,11 @@ namespace FlareAI.Flare.UI
             box.Clear();
             foreach (var line in lines)
             {
+                // Between lines only: an empty last line is content the box would scroll to.
+                if (box.TextLength > 0) box.AppendText("\n");
                 var dim = dimUnchanged && !line.Changed;
                 Append(box, line.Prefix, dim ? SystemColors.GrayText : SystemColors.ControlDarkDark, box.BackColor, FontStyle.Regular, box.Font);
                 Segments(box, line.Segments, dim);
-                box.AppendText("\n");
             }
             box.Select(0, 0);
         }

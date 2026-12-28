@@ -208,12 +208,12 @@ namespace FlareAI.Flare.UI
                 var diff = ReadableDiff.Of(_proposal.View ?? _proposal.OriginalBlocks, _proposal.ProposedBlocks);
                 DiffView.Render(_diff, diff, true);
                 if (_proposal.RemainingLint.Count > 0)
-                    _diff.AppendText("\nIssues the rules still find:\n" + ActionRunner.Summarize(_proposal.RemainingLint));
+                    _diff.AppendText("\n\nIssues the rules still find:\n" + ActionRunner.Summarize(_proposal.RemainingLint));
                 _output.Visible = false; _diff.Visible = true; _showXml.Visible = true;
                 _apply.Enabled = true;
                 if (CorrectsOnly)
                 {
-                    _apply.Text = _apply.AccessibleName = "Change All";
+                    _apply.Text = "Change All";
                     _tips.SetToolTip(_apply, "Make all the corrections in the topic as tracked changes.");
                 }
                 if (_proposal.NeedsRestructure)
@@ -395,7 +395,11 @@ namespace FlareAI.Flare.UI
                 AppliedSummary = "Applied.";
                 _close.Text = "Close";
             }
-            if (_leftOut != null && !_proposal.CorrectionsLeft) _apply.Visible = _apply.Enabled = false;
+            if (_corrections && !_proposal.CorrectionsLeft)
+            {
+                _apply.Visible = _apply.Enabled = false;
+                _correctionsHeading.Text = "Corrections made";
+            }
             Refill(made, at);
         }
 
@@ -406,15 +410,18 @@ namespace FlareAI.Flare.UI
             Refill(false, at);
         }
 
+        /// <summary>What was left out is still there to read, so the window stays for the writer to close.</summary>
+        private bool HasLeftOut { get { return _leftOut != null && _leftOut.Controls.Count > 0; } }
+
         /// <summary>
         /// Redraws the list after a suggestion was made or ignored, moves to the next one, and closes once nothing is left
-        /// to do.
+        /// to do or to read.
         /// </summary>
         private void Refill(bool made, int at)
         {
             _suggestions.Fill(_proposal.Suggestions);
             var done = _proposal.Suggestions.Count == 0 && !_apply.Enabled;
-            if (done && made && _proposal.Shortfall == null) { Close(); return; }
+            if (done && made && _proposal.Shortfall == null && !HasLeftOut) { Close(); return; }
             LayoutGroups();
             if (!_suggestions.FocusRow(at)) _close.Select();
         }
@@ -424,7 +431,7 @@ namespace FlareAI.Flare.UI
             Write(() =>
             {
                 AppliedSummary = _runner.Apply(_doc, _proposal, "House Style: " + _title);
-                if (_suggestions == null || _proposal.Suggestions.Count == 0)
+                if (_suggestions == null || (_proposal.Suggestions.Count == 0 && !HasLeftOut))
                 {
                     DialogResult = DialogResult.OK;
                     Close();

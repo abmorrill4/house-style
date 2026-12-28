@@ -96,7 +96,7 @@ namespace FlareAI.Flare.UI
             return rows.Count == 0 ? _empty.Height + 8 : rows.Sum(r => r.Height + gap) + gap;
         }
 
-        private int RowGap { get { return Math.Max(2, Font.Height / 4); } }
+        private int RowGap { get { return Math.Max(4, Font.Height / 2); } }
 
         private Row NewRow(Suggestion s)
         {
@@ -112,7 +112,7 @@ namespace FlareAI.Flare.UI
             row.Ignore.Click += (o, e) => { var h = IgnoreClicked; if (h != null) h(s); };
             _tips.SetToolTip(row.Change, "Make the change in the topic as a tracked change.");
             _tips.SetToolTip(row.Ignore, "Leave the text as it is.");
-            row.Buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = Padding.Empty };
+            row.Buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = Padding.Empty };
             row.Buttons.Controls.AddRange(new Control[] { row.Change, row.Ignore });
             row.Controls.AddRange(new Control[] { row.Text, row.Reason, row.Buttons });
             var handle = row.Text.Handle;   // the marks and the height need the box's own handle
@@ -166,15 +166,17 @@ namespace FlareAI.Flare.UI
                 var top = gap;
                 foreach (var row in Rows)
                 {
-                    row.Text.SetBounds(0, 0, width, Font.Height + 4);
-                    row.Text.RightMargin = Math.Max(1, width - 4);   // a box made narrower doesn't wrap again by itself
+                    // The sentence over its reason, with Change and Ignore to their right.
+                    var buttons = row.Buttons.PreferredSize;
+                    var column = Math.Max(1, width - buttons.Width - gap);
+                    row.Text.SetBounds(0, 0, column, Font.Height + 4);
+                    row.Text.RightMargin = Math.Max(1, column - 4);   // a box made narrower doesn't wrap again by itself
                     var text = Math.Max(Font.Height + 4, row.Text.ContentHeight());
                     row.Text.Height = text;
-                    var reason = TextRenderer.MeasureText(row.Reason.Text, row.Reason.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 2;
-                    row.Reason.SetBounds(0, text, width, reason);
-                    row.Buttons.MaximumSize = new Size(width, 0);
-                    row.Buttons.Location = new Point(0, text + reason);
-                    var height = text + reason + row.Buttons.PreferredSize.Height;
+                    var reason = TextRenderer.MeasureText(row.Reason.Text, row.Reason.Font, new Size(column, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 2;
+                    row.Reason.SetBounds(0, text, column, reason);
+                    var height = Math.Max(text + reason, buttons.Height);
+                    row.Buttons.Location = new Point(width - buttons.Width, (height - buttons.Height) / 2);
                     row.SetBounds(gap, top, width, height);
                     top += height + gap;
                 }

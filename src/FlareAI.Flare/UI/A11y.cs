@@ -112,6 +112,7 @@ namespace FlareAI.Flare.UI
                 {
                     c.AccessibleName = n;
                     if (string.IsNullOrEmpty(c.AccessibleDescription) && desc != null) c.AccessibleDescription = desc;
+                    Follow(c);
                 }
             }
             else if (c is GroupBox) { c.AccessibleName = Clean(c.Text); }
@@ -120,6 +121,18 @@ namespace FlareAI.Flare.UI
                 var label = LabelFor(c, siblings);
                 if (label != null) c.AccessibleName = Clean(label.Text);
             }
+        }
+
+        /// <summary>A name taken from the text changes with the text, unless the window gives the control a name of its own.</summary>
+        private static void Follow(Control c)
+        {
+            var given = c.AccessibleName;
+            c.TextChanged += (s, e) =>
+            {
+                if (c.AccessibleName != given) return;
+                var n = Clean(c.Text);
+                if (n.Length > 0) c.AccessibleName = given = n;
+            };
         }
 
         private static Label LabelFor(Control c, List<Control> siblings)

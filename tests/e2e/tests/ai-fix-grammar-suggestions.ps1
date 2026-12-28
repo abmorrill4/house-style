@@ -56,17 +56,33 @@ Wait-Until { (Body) -ne $corrected } 30 "the suggestion" | Out-Null
 Assert-E2E (Reads "You must see and receive a balance. The list is empty. Select Save in 5 minutes.") "the first suggestion is made"
 Assert-E2E ((Dialog).focus -eq "Change, suggestion 1 of 1") "the focus moves to the next suggestion (focus: $((Dialog).focus))"
 $suggested = Body
-Click "Ignore"
-Start-Sleep -Seconds 1
-Assert-E2E ((Body) -eq $suggested) "the ignored suggestion changes nothing"
+Click "Change"   # the last suggestion
+Wait-Until { (Body) -ne $suggested } 30 "the last suggestion" | Out-Null
+Assert-E2E (@((Dialog).text) -contains "Left out") "the window stays open with what was left out after the last suggestion"
 Assert-E2E ((Buttons) -notcontains "Change All" -and (Dialog).focus -eq "Close") "with no suggestions left the focus is on Close (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-suggestions-done"
 Click "Close"
 
 [System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $corrected } 30 "undo to take the suggestion back" | Out-Null
+Wait-Until { (Body) -eq $suggested } 30 "undo to take the last suggestion back" | Out-Null
+[System.Windows.Forms.SendKeys]::SendWait("^z")
+Wait-Until { (Body) -eq $corrected } 30 "undo to take the first suggestion back" | Out-Null
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
+
+# Again, with a suggestion's Change first: it makes the only correction with it, and the other one is ignored.
+Send-E2E select $sentence | Out-Null
+Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
+Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 "the suggestions again" | Out-Null
+Click "Change, suggestion 1 of 2"
+Wait-Until { (Body) -ne $before } 30 "the suggestion" | Out-Null
+Assert-E2E (@((Dialog).text) -contains "Corrections made" -and (Buttons) -notcontains "Change All") "the heading says the corrections are made (labels: $(((Dialog).text) -join ' | '))"
+Click "Ignore"
+Assert-E2E ((Dialog).focus -eq "Close") "after the last Ignore the focus is on Close (focus: $((Dialog).focus))"
+Click "Close"
+[System.Windows.Forms.SendKeys]::SendWait("^z")
+Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion and its correction back" | Out-Null
+
 $unused = [ReplayGateway]::Misses
 [ReplayGateway]::Stop()
 Assert-E2E ($unused -eq 0) "the answer came from the recording ($unused unanswered requests)"
