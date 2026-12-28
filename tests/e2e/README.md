@@ -187,6 +187,8 @@ A `tests\*.ps1` file takes `-Fixture` and throws on failure. Use the module's fu
 A verb that fails answers `ok = false` with the message shown, so `Send-E2E` throws it. Verbs named `dialog*` answer at
 once. The rest run on Flare's UI thread and answer when they return.
 
+- **`open`** (`arg` a full path) opens a topic or snippet. `Send-E2E` returns once it is Flare's active one, so the next verb
+  works on it.
 - **`paneFocus`** brings the pane's window forward and puts the focus in the issues list, selecting the first row when
   none is. It returns `focused`, false while a modal dialog is open. Then send keys yourself with SendKeys, so they go
   through Flare's dock as a writer's do.
