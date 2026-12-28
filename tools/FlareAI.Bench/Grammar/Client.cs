@@ -16,6 +16,8 @@ namespace FlareAI.Bench.Grammar
     /// <summary>One reply, as it is kept in tests/grammar/replies: the model's text and what it cost. Never the request.</summary>
     internal sealed class Reply
     {
+        [JsonIgnore]
+        public string Prompt;
         public string Key, Text, Model, Stop;
         public int Input, Output, CacheRead, CacheWrite, CacheWrite1h, Ms;
 
@@ -49,6 +51,15 @@ namespace FlareAI.Bench.Grammar
                 var r = JsonConvert.DeserializeObject<Reply>(line);
                 _replies[r.Key] = r;
             }
+        }
+
+        /// <summary>The request without the passage: the model, effort, instructions, schema and temperature.</summary>
+        public static string PromptOf(LlmRequest request)
+        {
+            var system = request.System ?? "";
+            var guide = system.IndexOf("Style guide:", StringComparison.Ordinal);
+            return Stamp.Hash(request.Model + "\n" + request.Effort + "\n" + Lines(guide < 0 ? system : system.Substring(0, guide)) + "\n" +
+                              (request.Schema == null ? "" : request.Schema.ToString()) + "\n" + request.Temperature);
         }
 
         public static string KeyOf(LlmRequest request)
@@ -159,6 +170,7 @@ namespace FlareAI.Bench.Grammar
                 };
                 _recording.Add(reply);
             }
+            reply.Prompt = Recording.PromptOf(request);
             lock (Calls) Calls.Add(reply);
             return reply.Response();
         }
