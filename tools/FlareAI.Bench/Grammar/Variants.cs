@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -414,7 +414,7 @@ namespace FlareAI.Bench.Grammar
                     else if (c.NodeType == XmlNodeType.Element)
                     {
                         // A variable or an image shows as something the checks can't read: a place no correction touches.
-                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        if (GrammarCheck.StandsForSomething((XmlElement)c)) readable.Append('\uFFFC');
                         else walk(c);
                     }
             };
@@ -422,7 +422,7 @@ namespace FlareAI.Bench.Grammar
             var all = readable.ToString();
             var found = GrammarCheck.Of(all, new GrammarContext
             {
-                Spelling = context.Spelling, Language = "en-US", IsParagraph = context.Paragraph.LocalName == "p",
+                Spelling = context.Spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(context.Paragraph),
                 IsName = w => context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || context.Judge.InProject != null && context.Judge.InProject(w),
                 // Code, labels and variables: whatever isn't in a run a correction may write to.
                 IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1])),

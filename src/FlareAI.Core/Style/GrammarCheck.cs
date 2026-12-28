@@ -236,7 +236,9 @@ namespace FlareAI.Core.Style
             if (context.IsParagraph && end.Length > 0 && char.IsLetterOrDigit(end[end.Length - 1]) && Regex.Matches(end, @"\S+").Count >= 7
                 && Regex.IsMatch(end, @"^\s*\p{Lu}") && !IsTitle(end) && !Regex.IsMatch(end, @"(?:^\s*(?:Figure|Table)\b|\b(?:and|or)$)")
                 // A file name or address takes no period after it, and a line with no verb is a heading or a label.
-                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && SaysSomething.IsMatch(end))
+                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && SaysSomething.IsMatch(end)
+                // A line that leads into what follows it, such as "by running" or "the following".
+                && !Regex.IsMatch(end, @"\b(?:to|from|by|with|of|for|as|at|the|a|an|is|are|run|enter|running|entering|following|follows)$", RegexOptions.IgnoreCase))
                 add(EndMark, end.Length, 0, ".");
             return found.OrderBy(f => f.Start).ToList();
         }
