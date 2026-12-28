@@ -97,7 +97,7 @@ function Start-Share([string]$folder, [string]$name) {
 }
 function Try-Share([string]$label) {
     Send-E2E dialogClick "Share" -Extra @{ title = "Share with My Team" } -NoWait
-    Wait-Until { (Test-MessageBox "Share with My Team") -or @((Get-E2EState).dialogs | Where-Object { @($_.buttons | ForEach-Object { $_.text }) -contains "OK" }).Count } 60 "Share to answer" | Out-Null
+    Wait-Until { (Test-MessageBox "Share with My Team") -or @((Get-E2EState).dialogs | Where-Object { @($_.buttons | ForEach-Object { $_.text }) -contains "OK" -or "$($_.text)" -like "*couldn't*" }).Count } 60 "Share to answer" | Out-Null
     $all = @((Get-E2EState).dialogs)
     $all | ForEach-Object { Write-Host "   $label -> $(Say $_)"; if ($_.boxes) { $_.boxes | ForEach-Object { Write-Host "      box $($_.name): $($_.text)" } } }
     $box = Read-Box "Share with My Team"
