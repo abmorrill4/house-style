@@ -578,3 +578,23 @@ Describe "The weekly run and the daily check" {
         }
     }
 }
+
+Describe "the guest's test job" {
+    $guest = "$here\guest\test.ps1"
+    function Get-RunnerArgs([bool]$Fresh) {
+        $seen = New-Object System.Collections.ArrayList
+        function powershell.exe { foreach ($x in $args) { [void]$seen.Add($x) }; $global:LASTEXITCODE = 0 }
+        $a = [pscustomobject]@{ test = "toast"; fresh = $Fresh }
+        $Tree = "C:\tree"; $HsRoot = "C:\hsvm"
+        & $guest
+        $seen.ToArray()
+    }
+    It "passes -FreshEach to the runner whole" {
+        (Get-RunnerArgs $true)[-1] | Should Be "-FreshEach"
+    }
+    It "passes the kept file otherwise" {
+        $got = Get-RunnerArgs $false
+        $got[-2] | Should Be "-KeptFile"
+        $got[-1] | Should Be "C:\hsvm\kept.json"
+    }
+}
