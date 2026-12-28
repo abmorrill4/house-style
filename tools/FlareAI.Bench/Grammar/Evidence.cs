@@ -72,8 +72,9 @@ namespace FlareAI.Bench.Grammar
         private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
-            // A choice the model made between a few texts at a place found without it.
-            if (_parts.Contains("ev-place") && _context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return true;
+            // A choice the model made between a few texts at a place found without it is offered and never made: nothing
+            // tells its wrong choices from its right ones.
+            if (_context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return false;
             if (_parts.Contains("ev-nosp") && was != now && Squeeze(was) == Squeeze(now)) return false;
             if (_parts.Contains("ev-d") && !(checks != null && checks.Contains(only) || _parts.Contains("ev-b") && Lists(was, now) || _parts.Contains("ev-c") && Mechanical(map, id, made, was, now, after)))
                 return Closed(was, now, !_parts.Contains("ev-nostem")) && Agrees(before + was + after, only) || Split(was, now);
@@ -85,6 +86,13 @@ namespace FlareAI.Bench.Grammar
             if (families && !found) return false;
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
         }
+
+        // The checks that did no harm on the analysis and sealed parts (grammar-checks). The rest are offered.
+        private static readonly HashSet<string> Admitted = new HashSet<string>
+        {
+            GrammarCheck.Article, GrammarCheck.Capital, GrammarCheck.Doubled, GrammarCheck.EndMark, GrammarCheck.MissingWord,
+            GrammarCheck.NounNumber, GrammarCheck.Spacing
+        };
 
         // The run as each finding of the checks, and each pair of them, would leave it.
         private List<string> Checks(RunMap map, XmlNode block, string id)
@@ -120,7 +128,7 @@ namespace FlareAI.Bench.Grammar
                 Spelling = _context.Spelling, Language = "en-US", IsParagraph = block.LocalName == "p",
                 IsName = w => _context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || _context.Judge.InProject != null && _context.Judge.InProject(w),
                 IsProtected = i => spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && MeaningGuard.InCode((XmlText)(s.Item1 as XmlText ?? run)))
-            }).Where(f => f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
+            }).Where(f => Admitted.Contains(f.RuleId) && f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
             for (var i = 0; i < found.Count; i++)
                 for (var j = i; j < found.Count; j++)
                 {

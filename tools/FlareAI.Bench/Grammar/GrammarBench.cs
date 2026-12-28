@@ -79,34 +79,35 @@ namespace FlareAI.Bench.Grammar
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var measured = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
+            var tries = new Recording[measured.Length];
             for (var i = 0; i < measured.Length; i++)
             {
                 var replies = i == 0 ? o.Replies : o.Shared == null ? Path.Combine(o.Out, "replies.r" + (i + 1) + ".jsonl") : o.Shared + ".r" + (i + 1);
-                measured[i] = Task.Factory.StartNew(() => Measure(o, passages, replies, spelling), TaskCreationOptions.LongRunning);
+                var run = i;
+                measured[i] = Task.Factory.StartNew(() => Measure(o, passages, replies, spelling, r => tries[run] = r), TaskCreationOptions.LongRunning);
             }
             Task.WaitAll(measured);
             if (o.Live) spelling.Save();
             var runs = measured.Select(t => t.Result).ToList();
             var outcomes = runs[0];
-            var summary = Report.Summarize(outcomes, o.Model, o.Variant);
+            if (Unanswered(runs.SelectMany(r => r), tries)) return 1;
+            var summary = Counted(Report.Summarize(outcomes, o.Model, o.Variant), tries[0]);
             Report.Write(o.Out, outcomes, summary);
             Console.Write(Report.Text(summary));
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
             Console.Write(Report.Spread(runs, o.Model, o.Variant));
             Console.WriteLine(Report.Line(runs, o.Model, o.Variant));
+            if (o.Variant.Split('+').Contains("det")) Console.Write(CheckTable.Text(o.Repo, passages, spelling));
             for (var run = 2; run <= runs.Count; run++)
-                Report.Write(Path.Combine(o.Out, "r" + run), runs[run - 1], Report.Summarize(runs[run - 1], o.Model, o.Variant));
-
-            var failed = outcomes.Count(x => x.Error != null);
-            if (failed > 0) Console.WriteLine(failed + " passage(s) failed, the first: " + outcomes.First(x => x.Error != null).Passage.Id + " " + outcomes.First(x => x.Error != null).Error);
+                Report.Write(Path.Combine(o.Out, "r" + run), runs[run - 1], Counted(Report.Summarize(runs[run - 1], o.Model, o.Variant), tries[run - 1]));
+            Console.WriteLine("calls tried again " + tries.Sum(t => t.Retries) + ", never answered 0");
             if (o.UpdateBaseline)
             {
-                if (failed > 0 || o.Split != "all" || o.Limit > 0) { Console.Error.WriteLine("A baseline needs every passage answered."); return 1; }
+                if (o.Split != "all" || o.Limit > 0) { Console.Error.WriteLine("A baseline needs every passage."); return 1; }
                 File.WriteAllText(o.Baseline, summary.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
             }
             if (!o.Check) return 0;
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
-            if (failed > 0) worse.Add(failed + " passage(s) have no recorded reply. The request changed, so record again with --live and update the baseline.");
             foreach (var line in worse) Console.WriteLine("WORSE " + line);
             return worse.Count == 0 ? 0 : 1;
         }
@@ -131,25 +132,42 @@ namespace FlareAI.Bench.Grammar
                 new ParallelOptions { MaxDegreeOfParallelism = o.Parallel },
                 j => outcomes[j.v][j.r][j.i] = pipeline.Run(passages[j.i], new RecordedClient(recordings[j.r], live, wire), variants[j.v], spelling, o.Verify));
             if (o.Live) spelling.Save();
-            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls");
+            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls, tried again " + recordings.Sum(r => r.Retries) + ", never answered " + recordings.Sum(r => r.Unresolved));
+            if (Unanswered(outcomes.SelectMany(v => v).SelectMany(r => r), recordings)) return 1;
             for (var v = 0; v < names.Length; v++)
             {
                 var runs = outcomes[v].Select(r => r.ToList()).ToList();
                 Console.WriteLine(Report.Line(runs, o.Model, names[v]));
                 for (var run = 0; run < runs.Count; run++)
-                    Report.Write(Path.Combine(o.Out, names[v].Replace('+', '-'), "r" + (run + 1)), runs[run], Report.Summarize(runs[run], o.Model, names[v]));
-                var failed = runs.SelectMany(r => r).Where(x => x.Error != null).ToList();
-                if (failed.Count > 0) Console.WriteLine(failed.Count + " failed, first: " + failed[0].Passage.Id + " " + failed[0].Error);
+                    Report.Write(Path.Combine(o.Out, names[v].Replace('+', '-'), "r" + (run + 1)), runs[run], Counted(Report.Summarize(runs[run], o.Model, names[v]), recordings[run]));
             }
             return 0;
         }
 
-        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null)
+        // A passage with no answer scores as one the model left alone, so no number is written while there is one.
+        private static bool Unanswered(IEnumerable<Outcome> outcomes, IEnumerable<Recording> recordings)
+        {
+            var failed = outcomes.Where(x => x.Error != null).ToList();
+            if (failed.Count == 0) return false;
+            Console.WriteLine("NO SUMMARY: " + failed.Count + " passage(s) failed (" + recordings.Sum(r => r.Unresolved) + " calls never answered, " +
+                              recordings.Sum(r => r.Retries) + " tried again), the first: " + failed[0].Passage.Id + " " + failed[0].Error);
+            return true;
+        }
+
+        private static JObject Counted(JObject summary, Recording recording)
+        {
+            summary["retries"] = recording.Retries;
+            summary["unresolvedCalls"] = recording.Unresolved;
+            return summary;
+        }
+
+        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null, Action<Recording> recorded = null)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
             var pipeline = new Pipeline(o.Repo, o.Model, url);
             var recording = new Recording(replies);
+            recorded?.Invoke(recording);
             if (spelling == null) spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var variant = Variants.Named(o.Variant);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;

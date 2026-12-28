@@ -26,7 +26,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "ev-place" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "elem", "tell" };
 
         public static Variant Named(string name)
         {
@@ -145,6 +145,7 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Markers, map, text);
             }
             if (_parts.Contains("keep")) Keep(map, text);
+            if (_parts.Contains("elem") && context.Paragraph.LocalName != "p") Fragments(map, text);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -152,6 +153,29 @@ namespace FlareAI.Bench.Grammar
                 Text = new JObject { ["findings"] = new JArray(), ["changes"] = changes, ["needs_restructure"] = false, ["note"] = "", ["revised"] = "" }.ToString(Newtonsoft.Json.Formatting.None),
                 StopReason = answered.StopReason, Model = answered.Model
             };
+        }
+
+        // A cell, a list item, a heading or a label need not be a sentence: no mark, capital, join or word is put on one.
+        private static void Fragments(RunMap map, Dictionary<string, string> text)
+        {
+            foreach (var id in map.Ids)
+            {
+                var old = map.Texts[id];
+                var changes = ChangeScore.Diff(old, text[id]);
+                var kept = changes.Where(c =>
+                {
+                    var was = old.Substring(c.Start, c.End - c.Start);
+                    var mark = c.Text.Trim();
+                    // An end mark put in, or one that ends or joins sentences.
+                    if ((was.Trim().Length == 0 || was == ",") && (mark == "." || mark == ";" || mark == "?" || mark == "!")) return false;
+                    if ((was == "." || was == ";") && (mark.Length == 0 || mark == ",")) return false;
+                    // The capital that starts it.
+                    if (c.Start == 0 && map.Before[id] == '\0' && was.Length > 0 && c.Text.Length > 0 && was != c.Text && c.Text == char.ToUpperInvariant(was[0]) + was.Substring(1)) return false;
+                    // A word put in.
+                    return !(was.Trim().Length == 0 && mark.Any(char.IsLetter));
+                }).ToList();
+                if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
+            }
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
@@ -231,6 +255,10 @@ namespace FlareAI.Bench.Grammar
                 if (_parts.Contains("kinds")) system.Append(Missed);
             }
             system.Append(job.System);
+            var element = context.Paragraph.LocalName;
+            if (_parts.Contains("tell") && element != "p")
+                system.Append("\n\nThe text is " + (element == "td" || element == "th" ? "one table cell" : element == "li" ? "one list item" : "a heading") +
+                              ". It need not be a sentence, so leave its end punctuation and its wording as they are.");
             var edits = _parts.Contains("edits");
             system.Append(edits
                 ? "\n\nAnswer with one edit for each mistake: the piece's id, the kind of mistake, the original words copied exactly from the piece, " +
@@ -358,6 +386,18 @@ namespace FlareAI.Bench.Grammar
         // The no-AI checks over the paragraph, put into its runs.
         private static void Check(VariantContext context, RunMap map, Dictionary<string, string> text, List<string> done)
         {
+            foreach (var found in Findings(context, map))
+            {
+                var old = text[found.Item1];
+                var f = found.Item2;
+                text[found.Item1] = old.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement);
+                if (f.Length > 0 && f.Replacement.Length > 0) done.Add(old.Substring(f.Start, f.Length) + " to " + f.Replacement);
+            }
+        }
+
+        /// <summary>What the no-AI checks find in the paragraph: the run, and the finding placed within it, last first.</summary>
+        internal static List<Tuple<string, GrammarFinding>> Findings(VariantContext context, RunMap map)
+        {
             var spans = new List<Tuple<string, int, int>>();
             var readable = new StringBuilder();
             Action<XmlNode> walk = null;
@@ -385,20 +425,19 @@ namespace FlareAI.Bench.Grammar
                 Spelling = context.Spelling, Language = "en-US", IsParagraph = context.Paragraph.LocalName == "p",
                 IsName = w => context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || context.Judge.InProject != null && context.Judge.InProject(w),
                 // Code, labels and variables: whatever isn't in a run a correction may write to.
-                IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1]))
+                IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1])),
+                IsBoundary = i => i > 0 && i < all.Length && spans.Any(s => s.Item2 == i || s.Item2 + s.Item3 == i)
             });
+            var placed = new List<Tuple<string, GrammarFinding>>();
             foreach (var f in found.OrderByDescending(f => f.Start))
             {
                 var span = spans.FirstOrDefault(s => f.Start >= s.Item2 && f.Start + f.Length <= s.Item2 + s.Item3);
-                if (span == null) continue;
-                var old = text[span.Item1];
-                var at = f.Start - span.Item2;
-                text[span.Item1] = old.Remove(at, f.Length).Insert(at, f.Replacement);
-                if (f.Length > 0 && f.Replacement.Length > 0) done.Add(old.Substring(at, f.Length) + " to " + f.Replacement);
+                if (span != null) placed.Add(Tuple.Create(span.Item1, new GrammarFinding { RuleId = f.RuleId, Start = f.Start - span.Item2, Length = f.Length, Replacement = f.Replacement }));
             }
+            return placed;
         }
 
-        private static bool InLabel(XmlNode run)
+        internal static bool InLabel(XmlNode run)
         {
             for (var n = run.ParentNode; n != null; n = n.ParentNode)
                 if (n.LocalName == "b" || n.Attributes != null && n.Attributes["class"] != null && n.Attributes["class"].Value.IndexOf("uicontrol", StringComparison.OrdinalIgnoreCase) >= 0) return true;
