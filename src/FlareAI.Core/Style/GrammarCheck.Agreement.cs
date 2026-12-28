@@ -165,7 +165,7 @@ namespace FlareAI.Core.Style
                 var next = text[v + 1];
                 if (!be && !bare && !third) continue;
                 // A lexical verb has to be followed as a verb is, not as one noun of a compound.
-                var asVerb = next != null && (next.Opaque || next.Is(" a an the no all any your its their this these more some one two three four five "))
+                var asVerb = next != null && (next.Opaque || next.Is(" a an the no all any you us your its their this these more some one two three four five "))
                     || next != null && SureVerbs.Contains(verb.Low) && next.Is(" to for in on at over ");
                 var determinerNext = next != null && (next.Opaque || next.Is(" a an the this these your no all "));
                 // Whether the noun is one or several, from the noun itself.

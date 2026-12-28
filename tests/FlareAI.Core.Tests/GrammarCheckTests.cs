@@ -108,6 +108,8 @@ namespace FlareAI.Core.Tests
         [InlineData("There are several reason why it fails.", "There are several reasons why it fails.")]
         [InlineData("Each boards is checked.", "Each board is checked.")]
         [InlineData("The form asks you to changing your code.", "The form asks you to change your code.")]
+        [InlineData("You must be able access the content.", "You must be able to access the content.")]
+        [InlineData("Choose one your personal files.", "Choose one of your personal files.")]
         public void AnErrorOfFormIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Checked(typed));
@@ -134,6 +136,7 @@ namespace FlareAI.Core.Tests
         [InlineData("Open a settings page and select several user accounts.")]
         [InlineData("This steps through the code, and a password changes in the background.")]
         [InlineData("Restart prior to installing the update, or switch to using the new app.")]
+        [InlineData("You need access to the server, and no one the wiser.")]
         [InlineData("It runs on an x64 device with an RJ45 port and an HTML5 player.")]
         [InlineData("The hub supplies 1.6 A of power.")]
         [InlineData("It is done.  Changes follow in the next release.")]

@@ -52,7 +52,7 @@ namespace FlareAI.Core.Style
                     {
                         // "The key can used by any client" has lost "be", and "can restored the contact" has the wrong form.
                         var passive = v.Participle == w.Low && v.Participle != v.Base && !GrammarLexicon.Bases.ContainsKey(w.Low)
-                            && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by for as in on with to from at if when after before until automatically "));
+                            && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by for as in on with to from at if when after before until ") || follower.Word && follower.Low.EndsWith("ly", StringComparison.Ordinal));
                         if (passive) add(VerbForm, w.At, 0, "be ");
                         else add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                     }
