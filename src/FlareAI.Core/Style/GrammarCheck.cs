@@ -143,7 +143,7 @@ namespace FlareAI.Core.Style
                 // A British spelling is a style choice.
                 if (close.Count > 0 && British(word, close[0])) continue;
                 var near = close.FirstOrDefault(s => Corrections.IsListedMisspelling(word, s));
-                if (near == null && (word.Length >= 4 || word == "wil"))
+                if (near == null && (word.Length >= 4 || word == "wil") && !GrammarLexicon.Common.Contains(word.ToLowerInvariant()))
                 {
                     // The one common word a single slip away. A tool's name is near none ("restic" and "rustic"), and a slip
                     // rarely takes the first letter ("strace" isn't "trace").
@@ -162,6 +162,7 @@ namespace FlareAI.Core.Style
 
             var words = new GrammarText(text, context.IsProtected);
             Verbs(words, add);
+            ConfusedWords(words, add);
             Agreements(words, context, add);
 
             // A text that opens with a space has something before it, such as a variable.

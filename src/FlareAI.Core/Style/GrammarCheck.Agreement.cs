@@ -176,7 +176,7 @@ namespace FlareAI.Core.Style
                 {
                     var subject = determined && head.Index > i;
                     if (!subject) { if (be) return; continue; }
-                    if (be) { if (ForOne(verb.Low) != null) put(verb, ForOne(verb.Low)); return; }
+                    if (be) { if (ForOne(verb.Low) != null && !(subjunctive && verb.Low == "have")) put(verb, ForOne(verb.Low)); return; }
                     if (bare && !subjunctive && (asVerb || next != null && next.Is(" code ")) && (!NounVerbs.Contains(verb.Low) || determinerNext))
                     {
                         put(verb, ForOne(verb.Low));
