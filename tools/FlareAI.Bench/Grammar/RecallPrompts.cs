@@ -28,6 +28,19 @@ namespace FlareAI.Bench.Grammar
             "\n\nBefore you answer, check each sentence once more: that it has the articles English requires, that its verb agrees with " +
             "its subject, and that it ends where the next one begins.";
 
+        public const string Places =
+            "You check numbered places in one paragraph of US English technical documentation. A mark such as ‹1› stands just before " +
+            "the place it numbers and is not part of the text. Each place has choices, and the first is the text as written. For each " +
+            "place pick the choice that correct English requires there, judging the whole sentence. Keep the first choice unless it is " +
+            "an error. Product names, commands, code, and interface labels take no article. Answer only for the places you change.";
+
+        public const string EachPlace =
+            "You check numbered places in one paragraph of US English technical documentation. A mark such as ‹1› stands just before " +
+            "the place it numbers and is not part of the text. Each place has choices. For every place, in order, find the subject or " +
+            "owner the word belongs to and pick the choice that correct English requires. Most places are already right, and then the " +
+            "choice is the first one, which is the text as written. Product names, commands, code, and interface labels may be the " +
+            "subject. Answer every place.";
+
         public const string Walk =
             "\n\nRead the text once for each of these, in turn, before you answer: sentences run together or joined by a comma; " +
             "sentence fragments; missing a, an, or the; possessive apostrophes; subject and verb agreement; verb forms; a and an; " +
