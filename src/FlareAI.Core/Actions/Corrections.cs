@@ -73,14 +73,21 @@ namespace FlareAI.Core.Actions
         /// </summary>
         internal bool Misspelling(Corrections.Token from, Corrections.Token to)
         {
-            if (!HasDictionary || from.Key.Length <= 3 || Correct(from) || !Correct(to)) return false;
-            if (char.IsUpper(from.Raw[0]) && !from.Start) return false;
-            if (Corrections.IsTechnicalName(from.Key)) return false;
-            // A word written twice here, or anywhere else in the project, is how this project writes something.
-            if (_topic.Count(t => string.Equals(t.Raw, from.Raw, StringComparison.OrdinalIgnoreCase)) > 1) return false;
-            if (InProject != null && InProject(from.Raw)) return false;
+            if (!HasDictionary || from.Key.Length <= 3 || Correct(from) || !Correct(to) || IsName(from)) return false;
             var first = _spelling.Suggest(AsWritten(from), _language).FirstOrDefault();
             return first != null && Corrections.Key(first.TrimEnd('.')) == to.Key;
+        }
+
+        /// <summary>
+        /// A technical name, a capitalized word inside a sentence, or a word written twice here or anywhere else in the
+        /// project, which is how this project writes something.
+        /// </summary>
+        internal bool IsName(Corrections.Token word)
+        {
+            if (char.IsUpper(word.Raw[0]) && !word.Start) return true;
+            if (Corrections.IsTechnicalName(word.Key)) return true;
+            if (_topic.Count(t => string.Equals(t.Raw, word.Raw, StringComparison.OrdinalIgnoreCase)) > 1) return true;
+            return InProject != null && InProject(word.Raw);
         }
 
         // As written, so that apostrophes count; a part of a contraction by itself.
@@ -108,9 +115,12 @@ namespace FlareAI.Core.Actions
         private static readonly Regex Word = new Regex(@"[\p{L}\p{N}]+(?:[.,:]\d+)*(?:['’‘ʼ`]\p{L}+)*", RegexOptions.Compiled);
         // Letters and apostrophes, with one opening quote or bracket and one closing mark (which may be doubled by mistake).
         private static readonly Regex Prose = new Regex(@"^[(""'“‘]?[\p{L}'’‘ʼ`]*(?:([.,;:?!)""'”’])\1*)?$", RegexOptions.Compiled);
+        private static readonly Regex Abbreviation = new Regex(@"(?<![\p{L}.])(?:e\.g|i\.e|etc|vs)\.$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private const string Marks = ",;:()[]{}\"“”—–";
         private const string Pairs = "()\"“”'‘’";
-        private static readonly string[] Missable = { "a", "an", "the", "to", "of", "that" };
+        private static readonly string[] Missable = { "a", "an", "the" };
+        // Written twice, these can be what the writer means ("had had").
+        private static readonly string[] MeantTwice = { "had", "that", "is", "do" };
         private static readonly string[][] Agreement =
         {
             new[] { "is", "are" }, new[] { "was", "were" }, new[] { "has", "have" }, new[] { "do", "does" },
@@ -128,8 +138,7 @@ namespace FlareAI.Core.Actions
         private static readonly string[][] ConfusedWithEndings = KeyPairs("confusedWithEndings");
         private static readonly string[][] Splits = Table["splits"].Select(p => new[] { (string)p[0], (string)p[1] }).ToArray();
         private static readonly string[][] Apostrophes = Table["apostrophes"].Select(p => new[] { (string)p[0], (string)p[1] }).ToArray();
-        private static readonly HashSet<string> NotPlurals = Words("notPlurals");
-        private static readonly HashSet<string> NumberWords = Words("numberWords");
+        private static readonly Dictionary<string, string> Misspellings = InPairs("misspellings");
         private static readonly HashSet<string> TechnicalNames = Words("technicalNames");
         private static readonly HashSet<string> FixedNumbers = Words("fixedNumbers");
 
@@ -145,6 +154,41 @@ namespace FlareAI.Core.Actions
         private static HashSet<string> Words(string name)
         {
             return new HashSet<string>(((string)Table[name]).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+        }
+
+        private static Dictionary<string, string> InPairs(string name)
+        {
+            var words = ((string)Table[name]).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return Enumerable.Range(0, words.Length / 2).ToDictionary(i => words[2 * i], i => words[2 * i + 1], StringComparer.Ordinal);
+        }
+
+        internal static bool IsDuplicateToKeep(string word)
+        {
+            var key = Key(word);
+            return MeantTwice.Contains(key) || FixedNumbers.Contains(key) || key.Any(char.IsDigit);
+        }
+
+        /// <summary>A well-known misspelling and the word it stands for.</summary>
+        internal static bool IsListedMisspelling(string from, string to)
+        {
+            string right;
+            return Misspellings.TryGetValue(from, out right) && right == to;
+        }
+
+        /// <summary>A letter doubled, a doubled letter dropped, or two neighbouring letters swapped.</summary>
+        internal static bool IsTypingSlip(string from, string to)
+        {
+            if (Math.Abs(from.Length - to.Length) == 1)
+            {
+                var longer = from.Length > to.Length ? from : to;
+                var shorter = from.Length > to.Length ? to : from;
+                return Enumerable.Range(1, longer.Length - 1).Any(i => longer[i] == longer[i - 1] && longer.Remove(i, 1) == shorter);
+            }
+            if (from.Length != to.Length) return false;
+            var at = 0;
+            while (at < from.Length && from[at] == to[at]) at++;
+            return at + 1 < from.Length && from[at] == to[at + 1] && from[at + 1] == to[at] &&
+                   string.CompareOrdinal(from, at + 2, to, at + 2, from.Length - at - 2) == 0;
         }
 
         internal static bool IsTechnicalName(string key) { return TechnicalNames.Contains(key); }
@@ -182,6 +226,8 @@ namespace FlareAI.Core.Actions
         {
             var i = at - 1;
             while (i >= 0 && text[i] != '\u2029' && (char.IsWhiteSpace(text[i]) || "([{\"'“‘".IndexOf(text[i]) >= 0)) i--;
+            // The period of an abbreviation ends no sentence.
+            if (i >= 0 && Abbreviation.IsMatch(text.Substring(0, i + 1))) return false;
             // Text that opens with a space carries on from what is before it.
             if (i < 0) return text.Length == 0 || !char.IsWhiteSpace(text[0]);
             return ".!?\u2029".IndexOf(text[i]) >= 0;
@@ -196,26 +242,23 @@ namespace FlareAI.Core.Actions
             var was = TechnicalTokens(before);
             var now = TechnicalTokens(after);
             string token = null;
-            if (!was.SequenceEqual(now))
-            {
-                var at = 0;
-                while (at < was.Count && at < now.Count && was[at] == now[at]) at++;
-                token = at < was.Count ? was[at] : now[at];
-            }
+            if (!was.SequenceEqual(now)) token = FirstDifference(was, now);
             else
             {
-                // Those words stay as they are. Capitals a correction adds to a plain word are judged like any other.
-                var kept = InnerCapitals(after);
-                var next = 0;
-                foreach (var word in InnerCapitals(before))
-                {
-                    next = kept.IndexOf(word, next) + 1;
-                    if (next == 0) { token = word; break; }
-                }
+                var kept = InnerCapitals(before);
+                var written = InnerCapitals(after);
+                if (!kept.SequenceEqual(written)) token = FirstDifference(kept, written);
             }
             if (token == null) return null;
             var what = FixedNumbers.Contains(token) || Regex.IsMatch(token, @"^\P{L}*\d\P{L}*$") ? "a number" : "\"" + Short(token) + "\"";
             return lead + " changes " + what + ". Edit it yourself if that is meant.";
+        }
+
+        private static string FirstDifference(List<string> was, List<string> now)
+        {
+            var at = 0;
+            while (at < was.Count && at < now.Count && was[at] == now[at]) at++;
+            return at < was.Count ? was[at] : now[at];
         }
 
         /// <summary>Anything that isn't plain prose, and the number words.</summary>
@@ -303,16 +346,16 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// The changes to marks that may be made: the closing mark at the paragraph's end, a comma for a period or semicolon
-        /// or back, one comma added or removed, a pair of quotes or brackets, a doubled mark. Spacing isn't a mark.
+        /// The changes to marks that may be made: the closing mark at the paragraph's end, a pair of quotes or brackets, a
+        /// doubled mark. Spacing isn't a mark, and every comma added or taken away is the writer's call.
         /// </summary>
         private static string CheckMarks(string before, string after, List<Token> a, List<Token> b, List<int[]> matched,
                                          CorrectionContext context, string lead)
         {
             var refused = lead + " changes the punctuation. Edit it yourself if that is meant.";
             var segments = Segments(before, after, a, b, matched);
-            bool added = false, removed = false;
             var pairs = new Dictionary<char, int>();
+            bool added = false, removed = false;
             for (var k = 0; k < segments.Count; k++)
             {
                 string was = segments[k][0], now = segments[k][1];
@@ -328,9 +371,6 @@ namespace FlareAI.Core.Actions
                 was = new string(was.Where(c => Pairs.IndexOf(c) < 0).ToArray());
                 now = new string(now.Where(c => Pairs.IndexOf(c) < 0).ToArray());
                 if (was == now || IsDoubled(was, now)) continue;
-                if (IsSwap(was, now)) continue;
-                if (IsOneMore(was, now, ",")) { added = true; continue; }
-                if (IsOneMore(now, was, ",")) { removed = true; continue; }
                 if (k == segments.Count - 1 && context.AtBlockEnd && !was.Any(c => ".!?".IndexOf(c) >= 0) && IsOneMore(was, now, ".!?"))
                 { added = true; continue; }
                 return refused;
@@ -353,22 +393,10 @@ namespace FlareAI.Core.Actions
             return was.Length == now.Length + 1 && Enumerable.Range(1, Math.Max(0, was.Length - 1)).Any(i => was[i] == was[i - 1] && was.Remove(i, 1) == now);
         }
 
-        /// <summary>A comma for a period or a semicolon, or back.</summary>
-        private static bool IsSwap(string was, string now)
-        {
-            if (was.Length != now.Length) return false;
-            var different = Enumerable.Range(0, was.Length).Where(i => was[i] != now[i]).ToList();
-            if (different.Count != 1) return false;
-            var x = was[different[0]];
-            var y = now[different[0]];
-            return x == ',' && (y == '.' || y == ';') || y == ',' && (x == '.' || x == ';');
-        }
-
         /// <summary>The words that match but are written differently: a capital, an apostrophe, a contraction written out.</summary>
         private static string CheckSpelledAlike(string before, string after, List<Token> a, List<Token> b, List<int[]> matched,
                                                 CorrectionContext context, string lead)
         {
-            var segments = Segments(before, after, a, b, matched);
             for (var k = 0; k < matched.Count;)
             {
                 // The words one contraction stands for go together.
@@ -383,11 +411,9 @@ namespace FlareAI.Core.Actions
                 {
                     var respelled = Lower(was) != Lower(now);
                     var allowed = !respelled || Respelled(Lower(was), Lower(now));
-                    // A period become a comma takes the next word's capital with it.
-                    var joined = segments[k][0].Contains(".") && (segments[k][1].Contains(",") || segments[k][1].Contains(";"));
                     if (!allowed)
                         return lead + " replaces \"" + Short(was) + "\" with \"" + Short(now) + "\". Edit it yourself if that is meant.";
-                    var capitals = respelled ? SameCapital(a[at], b[at2]) : CapitalsAllowed(a, at, was, b[at2], now, joined, context);
+                    var capitals = respelled ? SameCapital(a[at], b[at2]) : CapitalsAllowed(a, at, was, b[at2], now, context);
                     if (!capitals)
                         return lead + " changes the capitals in \"" + Short(was) + "\". Edit it yourself if that is meant.";
                 }
@@ -410,10 +436,10 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// A capital is added at the start of a sentence, to "i", or where the topic writes the word with it elsewhere. It
-        /// is taken away only after a period became a comma.
+        /// A capital is added at the start of a sentence to a word the spell checker knows, to "i", or where the topic writes
+        /// the word with it elsewhere. None is taken away.
         /// </summary>
-        private static bool CapitalsAllowed(List<Token> a, int at, string was, Token to, string now, bool joined, CorrectionContext context)
+        private static bool CapitalsAllowed(List<Token> a, int at, string was, Token to, string now, CorrectionContext context)
         {
             var x = Regex.Replace(was.Split(' ')[0], "['’‘ʼ`]", "");
             var y = Regex.Replace(now.Split(' ')[0], "['’‘ʼ`]", "");
@@ -425,9 +451,9 @@ namespace FlareAI.Core.Actions
                 if (char.IsUpper(y[0]))
                 {
                     if (!raised || at > 0 && a[at - 1].Key.Any(char.IsDigit)) return false;
-                    return to.Start || x == "i" || context.Writes(y);
+                    return to.Start && !IsTechnicalName(Key(x)) && context.Correct(new Token { Raw = x, Key = Key(x) }) || x == "i" || context.Writes(y);
                 }
-                return joined && x != "I" && !context.Writes(x) && context.Correct(new Token { Raw = y, Key = Key(y) });
+                return false;
             }
             // All capitals ("api" to "API") only when the topic writes it that way elsewhere.
             return raised && string.Equals(x, y, StringComparison.OrdinalIgnoreCase) && y == y.ToUpperInvariant() && context.WritesAnywhere(y);
@@ -522,7 +548,7 @@ namespace FlareAI.Core.Actions
                     if (i + 1 < n && j < m && Compound(b[y], a[x], a[x + 1])) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
                     if (j < m && Missable.Contains(b[y].Key) && !b[y].Identifier && (b[y].Start || b[y].Raw == b[y].Key)) done[i, j + 1] = true;
-                    if (i < n && (x > 0 && Twice(a[x - 1], a[x]) || x + 1 < a.Count && Twice(a[x + 1], a[x]))) done[i + 1, j] = true;
+                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && (x > 0 && Twice(a[x - 1], a[x]) || x + 1 < a.Count && Twice(a[x + 1], a[x]))) done[i + 1, j] = true;
                 }
             return done[n, m];
         }
@@ -551,16 +577,14 @@ namespace FlareAI.Core.Actions
             if (Listed(Confused, x, y) || ListedWithEnding(x, y) || ConfusedOneWay.Any(p => p[0] == x && p[1] == y)) return true;
             if (Listed(NegatedForms, Lower(from.Raw), Lower(to.Raw))) return true;
             // Possessives and contractions are never re-formed, and without a dictionary nothing else can be told apart.
-            if (from.Raw.Any(IsApostrophe) || to.Raw.Any(IsApostrophe) || !context.HasDictionary) return false;
-            if (Agreement.Any(f => f.Contains(x) && f.Contains(y)) || Plural(x, y))
-            {
-                if (!context.Correct(to)) return false;
-                if (char.IsUpper(from.Raw[0]) && !from.Start) return false;   // a name
-                // "1 minute" and "two files": the number says which it is.
-                return !(Plural(x, y) && at > 0 && (a[at - 1].Raw.Any(char.IsDigit) || NumberWords.Contains(a[at - 1].Key)));
-            }
+            if (from.Raw.Any(IsApostrophe) || to.Raw.Any(IsApostrophe)) return false;
+            if (IsListedMisspelling(x, y)) return !context.IsName(from);
+            if (!context.HasDictionary) return false;
+            if (Agreement.Any(f => f.Contains(x) && f.Contains(y)))
+                return context.Correct(to) && (!char.IsUpper(from.Raw[0]) || from.Start);   // not a name
             if (Opposites.Any(p => y == p + x || x == p + y)) return false;
-            return context.Misspelling(from, to);
+            // Only a slip of the fingers in a longer word is sure enough; any other spelling is the writer's call.
+            return x.Length >= 6 && x.Any(c => "aeiouy".IndexOf(c) >= 0) && IsTypingSlip(x, y) && context.Misspelling(from, to);
         }
 
         private static bool IsApostrophe(char c) { return "'’‘ʼ`".IndexOf(c) >= 0; }
@@ -579,17 +603,6 @@ namespace FlareAI.Core.Actions
             if (ending == "ing" && e) return word.Substring(0, word.Length - 1) + ending;
             if (ending == "ed" && e || ending == "d" && !e) return word;
             return word + ending;
-        }
-
-        /// <summary>One word is the plural of the other, spelled exactly by the rules.</summary>
-        private static bool Plural(string x, string y)
-        {
-            var one = x.Length < y.Length ? x : y;
-            var many = x.Length < y.Length ? y : x;
-            if (one.Length < 2 || NotPlurals.Contains(one)) return false;
-            if (many == one + "s") return true;
-            if (many == one + "es") return Regex.IsMatch(one, "(?:s|x|z|ch|sh)$");
-            return Regex.IsMatch(one, "[b-df-hj-np-tv-z]y$") && many == one.Substring(0, one.Length - 1) + "ies";
         }
     }
 }

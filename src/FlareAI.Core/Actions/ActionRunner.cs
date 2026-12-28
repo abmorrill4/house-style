@@ -52,6 +52,10 @@ namespace FlareAI.Core.Actions
         public List<Suggestion> Suggestions { get; set; } = new List<Suggestion>();
         /// <summary>The changes in <see cref="WordPlan"/>, placed so they can still be made after a suggestion is applied.</summary>
         internal List<TextEdit> Corrections { get; } = new List<TextEdit>();
+        /// <summary>Those already in the topic.</summary>
+        internal HashSet<TextEdit> Made { get; } = new HashSet<TextEdit>();
+        /// <summary>Fix Grammar has corrections that aren't in the topic yet.</summary>
+        public bool CorrectionsLeft { get { return !Corrections.All(Made.Contains); } }
         internal bool SuggestionApplied { get; set; }
 
         /// <summary>The window's line over the corrections and suggestions.</summary>
@@ -2097,7 +2101,7 @@ namespace FlareAI.Core.Actions
                 if (locatable)
                 {
                     var n = ApplyFixes(doc, plan, operationName);
-                    if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+                    if (n == plan.Count) { Written(proposal, proposal.Corrections); return "Applied as " + Plural.Of(n, "word-level tracked change") + "."; }
                     Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
                     if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
                     return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
@@ -2115,22 +2119,25 @@ namespace FlareAI.Core.Actions
 
         private string ApplyAfterSuggestion(IDocumentAdapter doc, RewriteProposal proposal, string operationName)
         {
-            var plan = Actions.Suggestions.Plan(doc.Document, proposal.Corrections);
+            var left = proposal.Corrections.Where(c => !proposal.Made.Contains(c)).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, left);
             var n = plan == null ? 0 : ApplyFixes(doc, plan, operationName);
             if (n == 0) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
-            if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
-            return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+            if (n < plan.Count) return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+            Written(proposal, left);
+            return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
         }
 
         /// <summary>
-        /// Makes one of Fix Grammar's suggestions as a tracked change and takes it off the list. False, with nothing written,
-        /// when the text it changes is no longer there.
+        /// Makes one of Fix Grammar's suggestions, with any correction still to be made in its sentence, as one tracked
+        /// change and takes it off the list. Nothing is written when the text it changes is no longer there.
         /// </summary>
-        public bool Apply(IDocumentAdapter doc, RewriteProposal proposal, Suggestion suggestion, string operationName)
+        public void Apply(IDocumentAdapter doc, RewriteProposal proposal, Suggestion suggestion, string operationName)
         {
             TextViews.RequireWritable(doc);
-            var plan = Actions.Suggestions.Plan(doc.Document, suggestion.Edits);
-            if (plan == null) { proposal.Suggestions.Remove(suggestion); return false; }
+            var edits = suggestion.Edits.Concat(suggestion.Corrections.Where(c => !proposal.Made.Contains(c))).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, edits);
+            if (plan == null) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
             foreach (var f in plan)
             {
                 XmlText run; int start;
@@ -2142,19 +2149,15 @@ namespace FlareAI.Core.Actions
             if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
             proposal.SuggestionApplied = true;
             proposal.Suggestions.Remove(suggestion);
-            Prune(doc, proposal);
             if (n < plan.Count) throw new ChangeNotMadeException("Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.");
-            return true;
+            Written(proposal, edits.Where(proposal.Corrections.Contains));
         }
 
-        /// <summary>
-        /// Takes off the list the suggestions whose text is no longer there, and shows the others in their sentence as it
-        /// reads now.
-        /// </summary>
-        public void Prune(IDocumentAdapter doc, RewriteProposal proposal)
+        /// <summary>Records corrections now in the topic and shows the rows that are left as their sentences read.</summary>
+        private static void Written(RewriteProposal proposal, IEnumerable<TextEdit> corrections)
         {
-            proposal.Suggestions.RemoveAll(s => Actions.Suggestions.Plan(doc.Document, s.Edits) == null);
-            foreach (var s in proposal.Suggestions) s.Context = Actions.Suggestions.Context(s.Edits);
+            foreach (var c in corrections.ToList()) proposal.Made.Add(c);
+            foreach (var s in proposal.Suggestions) s.Context = Actions.Suggestions.Context(s, proposal.Made);
         }
 
         // ---- helpers -----------------------------------------------------------------------------

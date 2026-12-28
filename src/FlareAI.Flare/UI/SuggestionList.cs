@@ -44,7 +44,6 @@ namespace FlareAI.Flare.UI
         /// <summary>Shows these suggestions. Rows already there stay, so the place in the list is kept.</summary>
         public void Fill(IList<Suggestion> suggestions)
         {
-            var focused = Rows.ToList().FindIndex(r => r.ContainsFocus);
             SuspendLayout();
             foreach (var row in Rows.Where(r => !suggestions.Contains(r.Suggestion)).ToList())
             {
@@ -66,9 +65,38 @@ namespace FlareAI.Flare.UI
             }
             ResumeLayout();
             Arrange();
-            var next = Rows.ElementAtOrDefault(Math.Min(Math.Max(focused, 0), suggestions.Count - 1));
-            if (focused >= 0 && next != null) next.Change.Focus();
         }
+
+        /// <summary>Each row's Change and Ignore, in the order they are read.</summary>
+        public IEnumerable<Button> RowButtons { get { return Rows.SelectMany(r => new[] { r.Change, r.Ignore }); } }
+
+        public int IndexOf(Suggestion s) { return Rows.ToList().FindIndex(r => r.Suggestion == s); }
+
+        /// <summary>
+        /// Puts the focus on the Change of the row now at <paramref name="index"/>, or of the last row when there is none
+        /// there. False when no rows are left.
+        /// </summary>
+        public bool FocusRow(int index)
+        {
+            var rows = Rows.ToList();
+            if (rows.Count == 0) return false;
+            var row = rows[Math.Max(0, Math.Min(index, rows.Count - 1))];
+            row.Change.Select();
+            ScrollControlIntoView(row);
+            return true;
+        }
+
+        /// <summary>The height that shows every row at <paramref name="width"/>.</summary>
+        public int HeightFor(int width)
+        {
+            Width = width;
+            Arrange();
+            var gap = RowGap;
+            var rows = Rows.ToList();
+            return rows.Count == 0 ? _empty.Height + 8 : rows.Sum(r => r.Height + gap) + gap;
+        }
+
+        private int RowGap { get { return Math.Max(2, Font.Height / 4); } }
 
         private Row NewRow(Suggestion s)
         {
@@ -76,8 +104,10 @@ namespace FlareAI.Flare.UI
             row.Text = DiffView.CreateFull();
             row.Text.TabStop = false;
             row.Reason = new Label { Text = s.Reason, ForeColor = SystemColors.GrayText, AutoSize = false, UseMnemonic = false };
-            row.Change = new Button { Text = "Change", AutoSize = true, TabIndex = 0 };
-            row.Ignore = new Button { Text = "Ignore", AutoSize = true, TabIndex = 1 };
+            // The size and spacing of Change and Ignore in the House Style Issues pane.
+            var size = new Size(Font.Height * 4 + 3, Font.Height + 6);
+            row.Change = new Button { Text = "Change", Size = size, Margin = new Padding(0, 0, 6, 0), TabIndex = 0 };
+            row.Ignore = new Button { Text = "Ignore", Size = size, Margin = Padding.Empty, TabIndex = 1 };
             row.Change.Click += (o, e) => { var h = ChangeClicked; if (h != null) h(s); };
             row.Ignore.Click += (o, e) => { var h = IgnoreClicked; if (h != null) h(s); };
             _tips.SetToolTip(row.Change, "Make the change in the topic as a tracked change.");
@@ -127,12 +157,17 @@ namespace FlareAI.Flare.UI
             _arranging = true;
             try
             {
-                var gap = Font.Height / 2;
-                var width = Math.Max(1, ClientSize.Width - SystemInformation.VerticalScrollBarWidth - gap);
-                var top = AutoScrollPosition.Y + gap / 2;
+                // Measured from the panel's own width, and with scrolling off while the rows move, so that rows left wide
+                // from before can't bring up a sideways scroll bar.
+                var scrolled = -AutoScrollPosition.Y;
+                AutoScroll = false;
+                var gap = RowGap;
+                var width = Math.Max(1, Width - SystemInformation.VerticalScrollBarWidth - gap * 2);
+                var top = gap;
                 foreach (var row in Rows)
                 {
                     row.Text.SetBounds(0, 0, width, Font.Height + 4);
+                    row.Text.RightMargin = Math.Max(1, width - 4);   // a box made narrower doesn't wrap again by itself
                     var text = Math.Max(Font.Height + 4, row.Text.ContentHeight());
                     row.Text.Height = text;
                     var reason = TextRenderer.MeasureText(row.Reason.Text, row.Reason.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 2;
@@ -140,9 +175,11 @@ namespace FlareAI.Flare.UI
                     row.Buttons.MaximumSize = new Size(width, 0);
                     row.Buttons.Location = new Point(0, text + reason);
                     var height = text + reason + row.Buttons.PreferredSize.Height;
-                    row.SetBounds(gap / 2, top, width, height);
+                    row.SetBounds(gap, top, width, height);
                     top += height + gap;
                 }
+                AutoScroll = true;
+                AutoScrollPosition = new Point(0, scrolled);
             }
             finally { _arranging = false; }
         }

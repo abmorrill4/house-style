@@ -21,16 +21,16 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         // Only the change that needs the author is left out.
-        [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID connect.",
-                    "The page sends users to it, which uses OpenId connect.", "changes \"OpenId\"")]
-        [InlineData("You receives 10 emails each months.", "You receive 12 emails each month.",
-                    "You receive 10 emails each month.", "changes a number")]
+        [InlineData("This are the page, and it have the OpenId connect.", "This is the page, and it has the OpenID connect.",
+                    "This is the page, and it has the OpenId connect.", "changes \"OpenId\"")]
+        [InlineData("This are 10 files in teh month.", "These are 12 files in the month.",
+                    "These are 10 files in the month.", "changes a number")]
         [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
                     "The files are ready but the page are not open.", "removes a \"not\"")]
         // Writing a term as the glossary has it is a correction. Writing it any other way is not.
-        [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID Connect.",
-                    "The page sends users to it, which uses OpenID Connect.", null)]
-        [InlineData("It use OpenID Connect.", "It uses OpenId Connect.", "It uses OpenID Connect.", "changes \"OpenID\"")]
+        [InlineData("This are the page, and it have the OpenId connect.", "This is the page, and it has the OpenID Connect.",
+                    "This is the page, and it has the OpenID Connect.", null)]
+        [InlineData("This are the OpenID Connect page.", "This is the OpenId Connect page.", "This is the OpenID Connect page.", "changes \"OpenID\"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
         public void OnlyTheChangeThatNeedsTheAuthorIsLeftOut(string before, string answer, string result, string why)
@@ -56,14 +56,14 @@ namespace FlareAI.Integration.Tests.Review
         [Fact]
         public void AnErrorIsCorrected_AsOneTrackedChange()
         {
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("screen show", "screen shows"));
-            using (var fx = ReviewFixture.Scratch("<p>The screen show the balance.</p>", llm))
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("This are", "This is"));
+            using (var fx = ReviewFixture.Scratch("<p>This are the balance.</p>", llm))
             {
                 var proposal = Fix(fx);
                 fx.Runner.Apply(fx.Doc, proposal, "House Style: Fix Grammar");
 
                 Assert.Contains("change nothing else", llm.Requests[0].User);
-                Assert.Contains("The screen shows the balance.", fx.AcceptedText);
+                Assert.Contains("This is the balance.", fx.AcceptedText);
                 Assert.Equal(1, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
             }
@@ -102,9 +102,9 @@ namespace FlareAI.Integration.Tests.Review
         public void AnIssueTheCorrectionAddsGetsASecondTry()
         {
             var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Do it in order save.", "Do it in order to save."))
-                .Then(ScriptedReview.RewriteRun("Do it in order save.", "Do it in order save."));
-            using (var fx = ReviewFixture.Scratch("<p>Do it in order save.</p>", llm))
+                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in order to save."))
+                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in ordder to save."));
+            using (var fx = ReviewFixture.Scratch("<p>Do it in ordder to save.</p>", llm))
             {
                 var proposal = Fix(fx);
 

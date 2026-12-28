@@ -123,7 +123,7 @@ namespace FlareAI.Integration.Tests.Llm
                     // What the live test clicks through: one correction and two suggestions.
                     Assert.Single(proposal.WordPlan);
                     Assert.Equal(2, proposal.Suggestions.Count);
-                    Assert.Empty(proposal.Held);
+                    Assert.Single(proposal.Held);   // the number
                 }
             }
             finally

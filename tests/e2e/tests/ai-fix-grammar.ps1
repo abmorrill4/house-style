@@ -9,8 +9,8 @@ $topic = Join-Path $run.Project "Content\alerts\fix-grammar.htm"
     <head><title>Fix grammar</title></head>
     <body>
         <h1>Fix grammar</h1>
-        <p>The screen show your account balance.</p>
-        <p>The list contain the recent payments.</p>
+        <p>You will recieve your account balance.</p>
+        <p>This are the recent payments.</p>
     </body>
 </html>
 "@, (New-Object Text.UTF8Encoding $true))
@@ -48,15 +48,15 @@ function Approve-Change([string]$Expected) {
 
 Send-E2E open $topic | Out-Null
 
-$first = "The screen show your account balance."
+$first = "You will recieve your account balance."
 Send-E2E select $first | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
-Approve-Change "screen shows"
+Approve-Change "will receive"
 
-$second = "The list contain the recent payments."
+$second = "This are the recent payments."
 Send-E2E select $second | Out-Null
 [System.Windows.Forms.SendKeys]::SendWait("+{F10}")
 (Find-MenuItem "House Style: Rewrite").Click()
 (Find-MenuItem "Fix Grammar").Click()
-Approve-Change "list contains"
+Approve-Change "These are"
 Save-E2EScreenshot "ai-fix-grammar"

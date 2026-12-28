@@ -29,6 +29,10 @@ namespace FlareAI.Core.Actions
     {
         /// <summary>The changes in one sentence, made or ignored together.</summary>
         public List<TextEdit> Edits { get; set; }
+        /// <summary>The corrections in the same sentence, made with the suggestion if they haven't been yet.</summary>
+        internal List<TextEdit> Corrections { get; set; }
+        /// <summary>The variables in the element, by their place in its text as it was.</summary>
+        internal SortedDictionary<int, string> Variables { get; set; }
         /// <summary>Why it is the writer's call.</summary>
         public string Reason { get; set; }
         /// <summary>The sentence as it reads now, with the changes marked.</summary>
@@ -155,7 +159,13 @@ namespace FlareAI.Core.Actions
                 var reasons = sentence.OrderBy(g => g.Min(h => h.Edit.Start)).Select(g => Reason(g, terms)).Distinct().ToList();
                 var reason = string.Join(" ", reasons.Take(2).ToArray());
                 if (reasons.Count > 2) reason += " And " + Plural.Of(reasons.Count - 2, "more change") + ".";
-                proposal.Suggestions.Add(new Suggestion { Edits = edits, Reason = reason, Context = Context(edits) });
+                var suggestion = new Suggestion
+                {
+                    Edits = edits, Reason = reason, Variables = Variables(edits[0].Element),
+                    Corrections = InSentences(proposal.Corrections, edits)
+                };
+                suggestion.Context = Context(suggestion, new List<TextEdit>());
+                proposal.Suggestions.Add(suggestion);
             }
         }
 
@@ -172,8 +182,8 @@ namespace FlareAI.Core.Actions
                 foreach (var g in element.Select(g => new
                          {
                              Group = g,
-                             From = g.Min(h => starts.Count(x => x <= h.Edit.Start)),
-                             To = g.Max(h => starts.Count(x => x <= h.Edit.Start + Math.Max(0, h.Edit.Length - 1)))
+                             From = g.Min(h => SentenceFrom(starts, h.Edit)),
+                             To = g.Max(h => SentenceTo(starts, h.Edit))
                          }).OrderBy(g => g.From))
                 {
                     if (together != null && g.From <= last) together.Add(g.Group);
@@ -187,6 +197,19 @@ namespace FlareAI.Core.Actions
                 if (together != null) yield return together;
             }
         }
+
+        /// <summary>The corrections in the sentences the edits are in.</summary>
+        private static List<TextEdit> InSentences(List<TextEdit> corrections, List<TextEdit> edits)
+        {
+            var starts = SentenceStarts(edits[0].Original);
+            var from = SentenceFrom(starts, edits[0]);
+            var to = edits.Max(e => SentenceTo(starts, e));
+            return corrections.Where(c => c.Element == edits[0].Element && SentenceTo(starts, c) >= from && SentenceFrom(starts, c) <= to).ToList();
+        }
+
+        private static int SentenceFrom(List<int> starts, TextEdit e) { return starts.Count(x => x <= e.Start); }
+
+        private static int SentenceTo(List<int> starts, TextEdit e) { return starts.Count(x => x <= e.Start + Math.Max(0, e.Length - 1)); }
 
         private static List<int> SentenceStarts(string text)
         {
@@ -265,17 +288,18 @@ namespace FlareAI.Core.Actions
         // ---- placing ------------------------------------------------------------------------------
 
         /// <summary>The element's text nodes as the writer reads them: deleted text left out.</summary>
-        private static List<XmlText> Readable(XmlElement element)
+        private static List<XmlCharacterData> Readable(XmlElement element)
         {
             var removed = TrackedChanges.RemoveIds(element.OwnerDocument);
-            var nodes = new List<XmlText>();
+            var nodes = new List<XmlCharacterData>();
             Action<XmlNode> walk = null;
             walk = n =>
             {
                 foreach (XmlNode c in n.ChildNodes)
                 {
-                    var text = c as XmlText;
-                    if (text != null) nodes.Add(text);
+                    // Flare keeps some spaces as CDATA, so XmlText alone loses them.
+                    var text = c as XmlCharacterData;
+                    if (text != null && c.NodeType != XmlNodeType.Comment) nodes.Add(text);
                     else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed)) walk(c);
                 }
             };
@@ -283,7 +307,7 @@ namespace FlareAI.Core.Actions
             return nodes;
         }
 
-        private static string Text(List<XmlText> nodes) { return string.Concat(nodes.Select(n => n.Data).ToArray()); }
+        private static string Text(List<XmlCharacterData> nodes) { return string.Concat(nodes.Select(n => n.Data).ToArray()); }
 
         /// <summary>A run's place in its element's text, before anything is written.</summary>
         private sealed class Place
@@ -308,17 +332,11 @@ namespace FlareAI.Core.Actions
             }
         }
 
-        /// <summary>
-        /// The edits marked in their sentence as the topic reads now, a variable shown by its name. Null when the text one of
-        /// them changes is no longer there.
-        /// </summary>
-        internal static List<DiffSegment> Context(List<TextEdit> edits)
+        /// <summary>The variables in an element by their place in its readable text.</summary>
+        private static SortedDictionary<int, string> Variables(XmlElement element)
         {
-            var found = Locate(edits[0].Element, edits);
-            if (found == null) return null;
-            var text = Text(found.Nodes);
             var names = new SortedDictionary<int, string>();
-            var removed = TrackedChanges.RemoveIds(edits[0].Element.OwnerDocument);
+            var removed = TrackedChanges.RemoveIds(element.OwnerDocument);
             var at = 0;
             Action<XmlNode> walk = null;
             walk = n =>
@@ -326,7 +344,7 @@ namespace FlareAI.Core.Actions
                 foreach (XmlNode c in n.ChildNodes)
                 {
                     var e = c as XmlElement;
-                    if (c is XmlText) at += c.Value.Length;
+                    if (c is XmlCharacterData && c.NodeType != XmlNodeType.Comment) at += c.Value.Length;
                     else if (e == null || TrackedChanges.IsDeleted(e, removed)) continue;
                     else if (e.LocalName == "variable" && e.NamespaceURI == BlockSelector.MadCapNs)
                     {
@@ -336,12 +354,30 @@ namespace FlareAI.Core.Actions
                     else walk(e);
                 }
             };
-            walk(edits[0].Element);
+            walk(element);
+            return names;
+        }
+
+        /// <summary>
+        /// The suggestion marked in its sentence as it reads once <paramref name="made"/> are in, a variable shown by its
+        /// name. Built from what was written, not read back from the topic, which lists a tracked deletion only later.
+        /// </summary>
+        internal static List<DiffSegment> Context(Suggestion suggestion, ICollection<TextEdit> made)
+        {
+            var element = suggestion.Edits[0].Element;
+            var original = suggestion.Edits[0].Original;
+            var done = made.Where(m => m.Element == element).ToList();
+            var marks = suggestion.Edits.Concat(suggestion.Corrections.Where(c => !made.Contains(c)))
+                                  .OrderBy(e => e.Start).ThenBy(e => e.Length).ToList();
+            var text = Apply(original, done);
+            Func<int, int> now = at => at + done.Where(m => m.Start + m.Length <= at).Sum(m => m.Text.Length - m.Length);
+            var names = suggestion.Variables.ToDictionary(kv => now(kv.Key), kv => kv.Value);
+
             Func<int, int, string> slice = (from, to) =>
             {
                 var sb = new StringBuilder();
                 var x = from;
-                foreach (var kv in names.Where(k => k.Key >= from && (k.Key < to || k.Key == text.Length && to == text.Length)))
+                foreach (var kv in names.OrderBy(k => k.Key).Where(k => k.Key >= from && (k.Key < to || k.Key == text.Length && to == text.Length)))
                 {
                     sb.Append(text, x, kv.Key - x).Append(kv.Value);
                     x = kv.Key;
@@ -350,8 +386,8 @@ namespace FlareAI.Core.Actions
             };
 
             var starts = SentenceStarts(text);
-            var first = found.Ranges[0][0];
-            var lastTo = found.Ranges[found.Ranges.Count - 1][1];
+            var first = now(marks[0].Start);
+            var lastTo = marks.Max(e => now(e.Start) + e.Length);
             var start = starts.LastOrDefault(x => x <= first);
             var end = starts.Any(x => x > lastTo) ? starts.First(x => x > lastTo) : text.Length;
             while (end > lastTo && char.IsWhiteSpace(text[end - 1])) end--;
@@ -359,13 +395,14 @@ namespace FlareAI.Core.Actions
             var segments = new List<DiffSegment>();
             Action<DiffKind, string> add = (kind, value) => { if (value.Length > 0) segments.Add(new DiffSegment { Kind = kind, Text = value }); };
             var at2 = start;
-            for (var i = 0; i < edits.Count; i++)
+            foreach (var e in marks)
             {
-                var range = found.Ranges[i];
-                add(DiffKind.Same, slice(at2, range[0]));
-                add(DiffKind.Deleted, text.Substring(range[0], range[1] - range[0]));
-                add(DiffKind.Inserted, edits[i].Text);
-                at2 = range[1];
+                var from = now(e.Start);
+                if (from < at2) continue;
+                add(DiffKind.Same, slice(at2, from));
+                add(DiffKind.Deleted, text.Substring(from, e.Length));
+                add(DiffKind.Inserted, e.Text);
+                at2 = from + e.Length;
             }
             add(DiffKind.Same, slice(at2, end));
             return segments;
@@ -373,7 +410,7 @@ namespace FlareAI.Core.Actions
 
         private sealed class Located
         {
-            public List<XmlText> Nodes;
+            public List<XmlCharacterData> Nodes;
             public List<int[]> Ranges;           // where each edit's [from, to) is in the text now
         }
 
@@ -435,8 +472,15 @@ namespace FlareAI.Core.Actions
                     foreach (var t in found.Nodes)
                     {
                         var stop = at + t.Data.Length;
-                        // An insertion goes at the end of the node with the word before it.
-                        if (from >= at && to <= stop && (from != to ? from < stop : from > at || from == 0)) { node = t; inside = from - at; break; }
+                        var text = t as XmlText;
+                        if (text != null && from >= at && to <= stop && (from != to ? from < stop : true))
+                        {
+                            node = text;
+                            inside = from - at;
+                            // An insertion goes at the end of the node with the word before it, where there is one.
+                            if (from != to || from > at) break;
+                        }
+                        if (at > from) break;
                         at = stop;
                     }
                     if (node == null) return null;

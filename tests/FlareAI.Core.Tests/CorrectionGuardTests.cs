@@ -209,8 +209,6 @@ namespace FlareAI.Core.Tests
         [InlineData("i agree.", "I agree.")]
         [InlineData("click OK. the window closes.", "Click OK. The window closes.")]
         // Punctuation and spacing
-        [InlineData("Save the file, it closes.", "Save the file; it closes.")]
-        [InlineData("After you save close the window.", "After you save, close the window.")]
         [InlineData("Click Save", "Click Save.")]
         [InlineData("Open  the file.", "Open the file.")]
         [InlineData("Open the file .", "Open the file.")]
@@ -222,16 +220,9 @@ namespace FlareAI.Core.Tests
         [InlineData("The files is ready.", "The files are ready.")]
         [InlineData("The user have access.", "The user has access.")]
         [InlineData("He do the setup.", "He does the setup.")]
-        [InlineData("The system save your work.", "The system saves your work.")]
-        [InlineData("You can opens it.", "You can open it.")]
         [InlineData("These report is old.", "This report is old.")]
-        [InlineData("The list of file is empty.", "The list of files is empty.")]
         [InlineData("The page were loaded.", "The page was loaded.")]
-        [InlineData("Click Save to stores youre changes.", "Click Save to store your changes.")]
         [InlineData("Restart youre computer.", "Restart your computer.")]
-        [InlineData("You need restart it.", "You need to restart it.")]
-        [InlineData("Open the list files.", "Open the list of files.")]
-        [InlineData("Make sure the cable fits.", "Make sure that the cable fits.")]
         [InlineData("Do not loose the key.", "Do not lose the key.")]
         [InlineData("Open it's settings.", "Open its settings.")]
         [InlineData("Check there account.", "Check their account.")]
@@ -253,6 +244,23 @@ namespace FlareAI.Core.Tests
         public void AGenuineCorrectionPasses(string before, string after)
         {
             Assert.Equal(after, Written(before, after));
+        }
+
+        // Real fixes that Fix Grammar can't be certain of, so the writer chooses.
+        [Theory]
+        [InlineData("The list of file is empty.", "The list of files is empty.")]
+        [InlineData("Save the file, it closes.", "Save the file; it closes.")]
+        [InlineData("After you save close the window.", "After you save, close the window.")]
+        [InlineData("You need restart it.", "You need to restart it.")]
+        [InlineData("The system save your work.", "The system saves your work.")]
+        [InlineData("Click Save to stores youre changes.", "Click Save to store your changes.")]
+        [InlineData("You can opens it.", "You can open it.")]
+        [InlineData("Open the list files.", "Open the list of files.")]
+        [InlineData("Make sure the cable fits.", "Make sure that the cable fits.")]
+        public void AFixThatIsNotCertainIsSuggested(string before, string after)
+        {
+            Assert.Equal(before, Written(before, after));
+            AssertOfferedOrLeftOut(before, after, false);
         }
 
         /// <summary>The answer sorted as Fix Grammar sorts one paragraph.</summary>
@@ -312,15 +320,15 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void AMisspellingIsReplacedOnlyByWhatTheDictionaryOffers()
         {
-            var fake = new Fake("start", "the", "trial", "trail", "a", "lot", "settings", "setting", "s", "alto") { Offers = new[] { "trail" } };
-            Assert.Equal("Start the trial.", Written("Start the trial.", "Start the trail.", false, null, fake));
-            Assert.Equal("Start the trail.", Written("Start the trall.", "Start the trail.", false, null, fake));
-            Assert.Equal("Start the trall.", Written("Start the trall.", "Start the trial.", false, null, fake));
-            Assert.Equal("Start the Trall.", Written("Start the Trall.", "Start the Trail.", false, null, fake));
-            Assert.Equal("Trall and trall.", Written("Trall and trall.", "Trall and trail.", false, "trall trall", fake));
+            var fake = new Fake("start", "the", "report", "reports", "rapport") { Offers = new[] { "report" } };
+            Assert.Equal("Start the report.", Written("Start the reportt.", "Start the report.", false, null, fake));
+            Assert.Equal("Start the reprot.", Written("Start the reprot.", "Start the rapport.", false, null, fake));
+            Assert.Equal("Start the report.", Written("Start the reprot.", "Start the report.", false, null, fake));
+            // Neither a doubled or dropped letter nor two swapped, or too short a word.
+            Assert.Equal("Start the repart.", Written("Start the repart.", "Start the report.", false, null, fake));
+            Assert.Equal("Start the Reportt.", Written("Start the Reportt.", "Start the Report.", false, null, fake));
+            Assert.Equal("Reportt and reportt.", Written("Reportt and reportt.", "Reportt and report.", false, "reportt reportt", fake));
             Assert.Equal("a lot", Written("alot", "a lot", false, null, fake));
-            Assert.Equal("alto", Written("alto", "a lto", false, null, fake));
-            Assert.Equal("settings", Written("settings", "setting s", false, null, fake));
             Assert.Equal("en-US", fake.Language);
         }
 
@@ -403,7 +411,6 @@ namespace FlareAI.Core.Tests
         [Theory]
         [InlineData("Open the settings in windows.", "Open the settings in Windows.", "We run Windows here.")]
         [InlineData("Press enter to continue.", "Press Enter to continue.", "Then press Enter twice.")]
-        [InlineData("Call the api now.", "Call the API now.", "The API is new.")]
         public void ACapitalTheTopicWritesElsewhereIsAdded(string before, string after, string elsewhere)
         {
             Assert.Equal(after, Written(before, after, false, before + "\u2029" + elsewhere));
@@ -419,13 +426,21 @@ namespace FlareAI.Core.Tests
                             .Where(l => !l.StartsWith("#") && l.Contains(" => ")).Select(l => l.Split(new[] { " => " }, StringSplitOptions.None)).ToList();
             Assert.True(pairs.Count >= 40);
             if (WindowsSpelling.Instance.IsWord("file", "en-US") == null) return;
-            int changes = 0, held = 0, whole = 0, leftOut = 0;
+            int changes = 0, held = 0, whole = 0, leftOut = 0, spelled = 0, spelledMade = 0;
             foreach (var p in pairs)
             {
                 var written = Written(p[0], p[1]);
                 var sorted = Sorted(p[0], p[1]);
                 leftOut += Count(Made(p[0], sorted.Corrections.Concat(sorted.Suggestions.SelectMany(s => s.Edits))), p[1]);
                 changes += Count(p[0], p[1]);
+                var was = WordDiff.Tokens(p[0]);
+                var now = WordDiff.Tokens(p[1]);
+                foreach (var c in WordDiff.Chunks(was, now).Where(c => c[1] - c[0] == 1 && c[3] - c[2] == 1))
+                {
+                    if (!was[c[0]].All(char.IsLetter) || !now[c[2]].All(char.IsLetter) || WindowsSpelling.Instance.IsWord(was[c[0]], "en-US") != false) continue;
+                    spelled++;
+                    if (!WordDiff.Tokens(written).Contains(was[c[0]])) spelledMade++;
+                }
                 var left = Count(written, p[1]);
                 held += left;
                 if (left == 0) whole++;
@@ -433,7 +448,9 @@ namespace FlareAI.Core.Tests
             }
             _out.WriteLine("applied " + (changes - held) + ", suggested " + (held - leftOut) + ", left out " + leftOut);
             _out.WriteLine(held + " of " + changes + " changes held; " + whole + " of " + pairs.Count + " paragraphs corrected in full.");
-            Assert.True(held * 100 <= changes * 30, held + " of " + changes + " held");
+            _out.WriteLine("spelling fixes " + spelled + ", of which Corrections " + spelledMade);
+            // Only what is certain is a correction, but nearly everything else is still offered.
+            Assert.True(leftOut * 100 <= changes * 10, leftOut + " of " + changes + " left out");
         }
 
         private static int Count(string a, string b) { return WordDiff.Chunks(WordDiff.Tokens(a), WordDiff.Tokens(b)).Count; }

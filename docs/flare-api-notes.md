@@ -231,6 +231,10 @@ registering the same `name` twice.
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
   only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+- Flare's live DOM keeps some whitespace beside inline elements as `XmlCDataSection` (`<a>page</a><![CDATA[ ]]>`). Read text as
+  `XmlCharacterData` (not comments), never `XmlText` alone, or the space is lost.
+- A tracked `ReplaceText` of a word that starts a text node after an element and a space leaves an empty `<![CDATA[]]>` between
+  the inserted and the deleted `MadCap:change`, and saves it. Lint Change does the same as Fix Grammar. It holds no characters.
 - `InstallPane` handles waiting messages before it returns, so `WinForms.Timer` ticks and editor events run inside it.
   Code that reacts to "the pane is open" must wait until the panel is on screen (`PanelHost.Showing`). Without that,
   following the active topic replaced and disposed the panel mid-install, and Flare showed its own crash dialog. Seen

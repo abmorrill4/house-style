@@ -491,6 +491,8 @@ namespace FlareAI.Flare
                     text = All(f).OfType<Label>().Where(l => l.Visible && l.Text.Length > 0).Select(l => l.Text).ToList(),
                     items = All(f).OfType<ListBox>().SelectMany(l => l.Items.Cast<object>().Select(i => i.ToString())).ToList(),
                     rows = All(f).OfType<ListView>().SelectMany(l => l.Items.Cast<ListViewItem>().Select(i => new { text = i.Text, tip = i.ToolTipText, selected = i.Selected })).ToList(),
+                    // Text shown with marks, such as a suggestion's sentence: deleted and inserted words both read.
+                    marked = All(f).OfType<RichTextBox>().Where(x => x.Visible).Select(x => x.Text).ToList(),
                     // Never a password box: an API key must not reach the results.
                     boxes = All(f).Where(x => x.Visible && (x is TextBox || x is ComboBox) && !string.IsNullOrEmpty(x.AccessibleName) &&
                                               !(x is TextBox && (((TextBox)x).UseSystemPasswordChar || ((TextBox)x).PasswordChar != '\0')))

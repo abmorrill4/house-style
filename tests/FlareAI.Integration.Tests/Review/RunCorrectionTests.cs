@@ -44,12 +44,12 @@ namespace FlareAI.Integration.Tests.Review
             return new ScriptedLlmClient().WhenTask("rewrite", json.ToString());
         }
 
-        private const string AfterBold = "<p>Click <b>Save</b> to stores youre changes.</p>";
+        private const string AfterBold = "<p>Click <b>Save</b> to recieve teh changes.</p>";
 
         [Theory, MemberData(nameof(Presets))]
         public void OnlyFixGrammarCorrectsTheWordsAfterBold(string preset)
         {
-            var llm = Answers("r3", " to store your changes.");
+            var llm = Answers("r3", " to receive the changes.");
             using (var fx = ReviewFixture.Scratch(AfterBold, llm))
             {
                 var proposal = Run(fx, preset);
@@ -63,7 +63,7 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Runner.Apply(fx.Doc, proposal, "x");
 
                 Assert.Equal(1, llm.Calls);
-                Assert.Contains("Click Save to store your changes.", fx.AcceptedText);
+                Assert.Contains("Click Save to receive the changes.", fx.AcceptedText);
                 Assert.Empty(proposal.LeftOut);
             }
         }
@@ -77,7 +77,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal(fx.Original, fx.Doc.Xml);
-                Assert.Equal("No wording changes. House Style didn't make a suggested change to \"to stores youre changes.\". Check that text yourself.",
+                Assert.Equal("No wording changes. House Style didn't make a suggested change to \"to recieve teh changes.\". Check that text yourself.",
                              proposal.NothingToApply(Preset(preset).CorrectsOnly));
             }
         }
@@ -109,12 +109,12 @@ namespace FlareAI.Integration.Tests.Review
         [Theory, MemberData(nameof(Presets))]
         public void AnEscapeTheModelCopiedIsNotWrittenOnThePage(string preset)
         {
-            using (var fx = ReviewFixture.Scratch("<p>Read the terms &amp; condition.</p>", Answers("r1", "Read the terms &amp; conditions.")))
+            using (var fx = ReviewFixture.Scratch("<p>Read the terms &amp; teh conditions.</p>", Answers("r1", "Read the terms &amp; the conditions.")))
             {
                 var proposal = Run(fx, preset);
                 fx.Runner.Apply(fx.Doc, proposal, "x");
 
-                Assert.Contains("Read the terms & conditions.", fx.AcceptedText);
+                Assert.Contains("Read the terms & the conditions.", fx.AcceptedText);
                 Assert.DoesNotContain("&amp;amp;", fx.Doc.Xml);
             }
         }

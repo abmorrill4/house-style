@@ -13,7 +13,7 @@ if (-not ("ReplayGateway" -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot
 [ReplayGateway]::Start(18081, "replay", $served, "")
 $model = "openai/gpt-6-luna"   # part of each request, so the recording is for this model
 $run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model }
-$sentence = "The screen show your balance. The list is empty. Select Save to finish."
+$sentence = "You can see and recieve a balance. The list is empty. Select Save in 5 minutes."
 $topic = Join-Path $run.Project "Content\alerts\fix-grammar-suggestions.htm"
 [IO.File]::WriteAllText($topic, @"
 <?xml version="1.0" encoding="utf-8"?>
@@ -27,6 +27,8 @@ $topic = Join-Path $run.Project "Content\alerts\fix-grammar-suggestions.htm"
 "@, (New-Object Text.UTF8Encoding $true))
 function Body { (Send-E2E bodyXml).value.xml }
 function Reads([string]$Expected) { (Send-E2E acceptedText $Expected).value -like "*$Expected*" }
+function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" } }
+function Buttons { @((Dialog).buttons | ForEach-Object { $_.text }) }
 function Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Fix Grammar" } | Out-Null }
 
 Send-E2E open $topic | Out-Null
@@ -37,19 +39,27 @@ Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object {
 Save-E2EScreenshot "ai-fix-grammar-suggestions"
 Assert-E2E ((Body) -eq $before) "nothing is changed before the writer chooses"
 
+Assert-E2E (@((Dialog).text) -contains "Left out") "what was left out has its own group"
+
 Click "Change All"   # the corrections
 Wait-Until { (Body) -ne $before } 30 "the correction" | Out-Null
-Assert-E2E (Reads "The screen shows your balance. The list is empty.") "only the correction is made"
+Assert-E2E (Reads "You can see and receive a balance. The list is empty. Select Save in 5 minutes.") "only the correction is made"
 $corrected = Body
+# Each row shows its sentence as it now reads, the replaced word right before the new one.
+$rows = @((Dialog).marked)
+Assert-E2E ($rows -contains "You canmust see and receive a balance.") "the row reads the corrected sentence (rows: $($rows -join ' | '))"
+Assert-E2E ((Dialog).focus -eq "Change, suggestion 1 of 2") "the focus is on the first suggestion (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-suggestions-corrected"
 
 Click "Change"   # the first suggestion, now that the corrections are made
 Wait-Until { (Body) -ne $corrected } 30 "the suggestion" | Out-Null
-Assert-E2E (Reads "The screen shows your balance. The list was empty. Select Save to finish.") "the first suggestion is made"
+Assert-E2E (Reads "You must see and receive a balance. The list is empty. Select Save in 5 minutes.") "the first suggestion is made"
+Assert-E2E ((Dialog).focus -eq "Change, suggestion 1 of 1") "the focus moves to the next suggestion (focus: $((Dialog).focus))"
 $suggested = Body
 Click "Ignore"
 Start-Sleep -Seconds 1
 Assert-E2E ((Body) -eq $suggested) "the ignored suggestion changes nothing"
+Assert-E2E ((Buttons) -notcontains "Change All" -and (Dialog).focus -eq "Close") "with no suggestions left the focus is on Close (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-suggestions-done"
 Click "Close"
 

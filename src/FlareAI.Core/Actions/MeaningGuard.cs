@@ -72,6 +72,8 @@ namespace FlareAI.Core.Actions
             var gained = Modals.Where(m => Get(now, m) > Get(was, m)).ToList();
             if (gained.Count > 0)
             {
+                // The words the new one takes the place of, where nothing else was said to be lost.
+                if (lost.Count == 0) lost = Replaced(before, after, gained);
                 var what = lost.Count > 0 ? "changes " + Quote(lost) + " to " + Quote(gained) : "adds " + Quote(gained);
                 return lead + " " + what + ", which changes what the text requires or allows. Edit it yourself if that is meant.";
             }
@@ -172,28 +174,20 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>
-        /// Changes to neighbouring words go together ("may be" to "is"), unless each one only respells or re-forms its own
-        /// word ("use OpenId" to "uses OpenID").
+        /// Changes with no word between them are one: each can depend on the other, as "a" does on the word after it.
         /// </summary>
         internal static List<int[]> Together(List<string> a, List<string> b, List<int[]> chunks)
         {
-            Func<int[], bool> ownWord = c => c[1] - c[0] == 1 && c[3] - c[2] == 1 && RunText.Similar(a[c[0]], b[c[2]]);
             var groups = new List<int[]>();
-            var alone = false;
             foreach (var c in chunks)
             {
                 var last = groups.Count > 0 ? groups[groups.Count - 1] : null;
-                if (last != null && !(alone && ownWord(c)) && a.GetRange(last[1], c[0] - last[1]).All(WordDiff.IsSpace))
+                if (last != null && !a.GetRange(last[1], c[0] - last[1]).Any(t => t.Any(char.IsLetterOrDigit)))
                 {
                     last[1] = c[1];
                     last[3] = c[3];
-                    alone = false;
                 }
-                else
-                {
-                    groups.Add((int[])c.Clone());
-                    alone = ownWord(c);
-                }
+                else groups.Add((int[])c.Clone());
             }
             return groups;
         }
@@ -223,7 +217,7 @@ namespace FlareAI.Core.Actions
             for (var m = Doubled.Match(before); m.Success;)
             {
                 var pair = m.Value;
-                if (Times(after, pair) < Times(before, pair))
+                if (!Corrections.IsDuplicateToKeep(m.Groups["w"].Value) && Times(after, pair) < Times(before, pair))
                 {
                     before = before.Remove(m.Index + m.Groups["w"].Length, m.Length - m.Groups["w"].Length);
                     m = Doubled.Match(before);
@@ -261,6 +255,16 @@ namespace FlareAI.Core.Actions
             var lost = (terms ?? new string[0]).Where(t => !string.IsNullOrEmpty(t) && Uses(after, t) < Uses(before, t)).Distinct().ToList();
             if (lost.Count > 0) return lead + " changes the glossary term " + Quote(lost) + ". Edit it yourself if that is meant.";
             return Corrections.Check(before, after, lead, context);
+        }
+
+        /// <summary>The words that one of <paramref name="gained"/> stands in the place of.</summary>
+        private static List<string> Replaced(string before, string after, List<string> gained)
+        {
+            var a = Words(before).ToList();
+            var b = Words(after).ToList();
+            if ((long)a.Count * b.Count > WordDiff.MaxCells) return new List<string>();
+            return WordDiff.Chunks(a, b).Where(c => b.GetRange(c[2], c[3] - c[2]).Any(gained.Contains))
+                           .SelectMany(c => a.GetRange(c[0], c[1] - c[0])).ToList();
         }
 
         /// <summary>The words in lower case, each contraction written out.</summary>
