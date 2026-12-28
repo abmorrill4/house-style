@@ -32,10 +32,11 @@ namespace FlareAI.Bench.Grammar
     ///   confx   rules only on changes no rule can vouch for           conflow the check at low effort
     ///   confdem a rejected one-word agreement, verb, article or apostrophe change is offered as a suggestion
     ///   confs   sentence breaks are not ruled on                      confk   nor are swaps between listed confusable words
+    ///   confi   nor is one small word put in: an article, "to" or "be"
     ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -213,7 +214,8 @@ namespace FlareAI.Bench.Grammar
             {
                 var parts = _v._parts;
                 var asked = Enumerable.Range(0, changes.Count).Where(i => !(parts.Contains("confx") && Vouched(was, changes[i]) || parts.Contains("confs") && Break(was, changes, i)
-                                                               || parts.Contains("confk") && Confused(was, changes[i]))).ToList();
+                                                               || parts.Contains("confk") && Confused(was, changes[i])
+                                                               || parts.Contains("confi") && changes[i].Start == changes[i].End && Small.Contains(changes[i].Text.Trim()))).ToList();
                 if (asked.Count == 0) return ChangeScore.Apply(was, changes);
                 var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
                 foreach (var i in asked)
@@ -264,7 +266,8 @@ namespace FlareAI.Bench.Grammar
                 catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return new HashSet<int>(); }
             }
 
-            // A sentence ended where two ran together or a comma joined them, and the capital that then starts the next.
+            // A sentence ended where two ran together or a comma joined them, or a fragment joined back to its sentence, with the
+            // capital that changes with it.
             private static bool Break(string was, List<Change> changes, int i)
             {
                 var c = changes[i];
@@ -272,11 +275,12 @@ namespace FlareAI.Bench.Grammar
                 {
                     var x = was.Substring(e.Start, e.End - e.Start).Trim();
                     var y = e.Text.Trim();
-                    return (y == "." || y == ";") && (x.Length == 0 || x == ",") && was.Substring(e.End).Trim().Length > 0;
+                    if (was.Substring(e.End).Trim().Length == 0) return false;
+                    return (y == "." || y == ";") && (x.Length == 0 || x == ",") || x == "." && (y == "," || y.Length == 0);
                 };
                 if (ends(c)) return true;
                 var old = was.Substring(c.Start, c.End - c.Start);
-                return old.Length > 0 && c.Text == char.ToUpperInvariant(old[0]) + old.Substring(1) && c.Text != old
+                return old.Length > 0 && c.Text != old && string.Equals(c.Text, old, StringComparison.OrdinalIgnoreCase)
                        && changes.Any(e => e != c && ends(e) && e.End <= c.Start && was.Substring(e.End, c.Start - e.End).Trim().Length == 0);
             }
 
@@ -384,6 +388,8 @@ namespace FlareAI.Bench.Grammar
                 return false;
             }
         }
+
+        private static readonly HashSet<string> Small = new HashSet<string>(new[] { "a", "an", "the", "to", "be" });
 
         private static readonly HashSet<string> Articles = new HashSet<string>(new[] { "a", "an", "the" });
 

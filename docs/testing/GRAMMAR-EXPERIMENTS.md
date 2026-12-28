@@ -170,3 +170,25 @@ passages, three runs, on `+kinds+split`. The rows above the line were measured b
 The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
+
+## Precision (track D), recovering the recall the ruling call cost, three runs
+`+conf` rules on every change in a second call. Old labels, test: `+confdem` (offer a rejected one-word change) added
+1.8 unasked for 0.2 of recall, `+confq` and `+conf2` (narrower question, errors named) gave the recall back with most of
+the unasked and harm, `+conf3` (two of three) changed nothing at 1.8 calls, `+union` cost 2.3 calls, `+conflow` changed
+little. The ruling mostly rejected run-ons, comma splices and fragment joins (`+confs` passes those without a ruling).
+
+Corrected labels. Clean untouched %, unasked and harmful per 100, planted errors fixed %. `keep` is
+`e0+w1+det+mask+keep`.
+
+| Variant | Part | Clean | Unasked | Harmful | Fixed | Calls |
+|---|---|---|---|---|---|---|
+| keep | test | 96.5 | 5.2 | 2.9 | 86.1 | 1.01 |
+| +frame | test | 97.5 | 4.7 | 2.7 | 86.8 | 1.00 |
+| +frame+conf | test | 98.7 | 1.9 | 0.7 | 81.5 | 1.31 |
+| +frame+conf+confs | test | 98.7 | 2.8 | 0.7 | 84.5 | 1.27 |
+| +frame+conf+confs+confx+confk | test | 98.7 | 2.8 | 0.8 | 84.5 | 1.20 |
+| +frame+conf+confs+confx+confk+confi | test | 98.7 | 3.2 | 1.2 | 84.5 | 1.17 |
+| keep | sealed | 92.0 | 8.9 | 2.2 | 86.7 | 1.01 |
+| +frame | sealed | 92.9 | 8.0 | 1.9 | 87.4 | 1.00 |
+| +frame+conf | sealed | 95.0 | 5.4 | 1.2 | 77.0 | 1.53 |
+
