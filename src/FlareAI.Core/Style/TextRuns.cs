@@ -50,6 +50,20 @@ namespace FlareAI.Core.Style
             foreach (XmlNode c in n.ChildNodes) Walk(c, removed, runs);
         }
 
+        /// <summary>
+        /// True when Flare can't write a tracked change at the start of this run: in a paragraph, heading, cell or div,
+        /// replacing text that begins right after an element (a link, variable, image, bold, an earlier tracked change)
+        /// puts a paragraph inside the paragraph. List items and definitions take the change as it should be
+        /// (verified Flare 2026, docs/flare-api-notes.md).
+        /// </summary>
+        public static bool SplitsBlockAtStart(XmlNode run)
+        {
+            var parent = run.ParentNode;
+            if (parent == null || parent.LocalName == "li" || parent.LocalName == "dd") return false;
+            var before = run.PreviousSibling;
+            return before != null && (before.NodeType == XmlNodeType.Element || before.NodeType == XmlNodeType.Comment);
+        }
+
         /// <summary>True when the run sits in an h1–h6 (heading-only rules such as sentence case apply).</summary>
         public static bool IsHeading(XmlNode run)
         {

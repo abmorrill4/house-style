@@ -205,6 +205,12 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
 - `ISelection.ReplaceText` with `TrackChange = true` after `Select(...)` gives native word-level changes that
   undo **and redo** cleanly. It leaves `<SelectionMarker/>` (and Start/End) elements in the DOM — remove them
   untracked after each edit or they are saved into the topic and misplace the next replacement.
+- **A tracked `ReplaceText` at the start of a text node that follows an element corrupts the block** (verified Flare 2026,
+  2026-12-27). The new text lands in a `<p MadCap:changes>` nested in the `p`, `h2`, `td` or `div`. It happened after
+  `MadCap:xref`, `MadCap:variable`, `MadCap:keyword`, `img`, `br`, `i`, `b` and a comment, with or without a leading
+  space in the replacement, and in a `p` inside an `li`. Text directly in an `li` or `dd` was written correctly. A
+  collapsed selection writes nothing, and only an untracked replacement adds a space there. `ReplaceSpan` refuses
+  (`TextRuns.SplitsBlockAtStart`). A space before an element, at the end of a run, works.
 - `Select(string)` selects the first match; checking `Selection.GetXmlNodeList()` contains the intended text node
   only pins the node, not the offset. Search on until the wanted match inside the node (`TextSearch.Occurrence` counts the
   earlier ones), or "you" will hit the "you" inside "your". Every edit splits text nodes: re-locate before each edit, right-most

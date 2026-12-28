@@ -366,6 +366,11 @@ namespace FlareAI.Flare
             int s = start, l = length;
             TextSearch.Occurrence(text, ref s, ref l);
             replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
+            if (s == 0 && TextRuns.SplitsBlockAtStart(run))
+            {
+                Diagnostics.Log("ReplaceSpan: not made, Flare would split the paragraph at this place");
+                return false;
+            }
             if (!SelectText(run, start, length)) return false;
             var sel = _doc.Selection;
             var wasTracking = sel.TrackChange;
