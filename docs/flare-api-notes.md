@@ -307,6 +307,9 @@ Ctrl+Z, Ctrl+Y, Next Change, Accept All, Reject All and Properties driven with `
   and the open topic takes the new head.
 - `InsertDocumentNode(head, meta, n, false)` and `ReplaceDocumentNode(oldMeta, meta, false)` in one operation undo and redo
   cleanly, leave one `<head>`, and after a save show in Properties > Meta Tags.
+- Confirmed the same day through Topic Metadata: `RemoveDocumentNode` on a `meta` in `head` works and undoes and redoes,
+  a second `description` tag can be removed and put back in one operation each, the write marks the topic modified without
+  saving it, and an HTML5 build fills a `[%=Set.Name%]` in the value.
 - **Make every new element before `StartOperation`.** A `CreateElement` followed by `SetAttribute` (or a `CloneNode`) inside
   an operation is recorded as its own insert of the attribute. Undo works, and Ctrl+Y then crashes Flare with
   "The specified node cannot be inserted as the valid child of this node" (`XmlNodeWrapper.InsertChildAt`). It crashed for
