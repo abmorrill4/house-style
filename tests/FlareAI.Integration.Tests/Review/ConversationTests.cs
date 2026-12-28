@@ -36,23 +36,29 @@ namespace FlareAI.Integration.Tests.Review
         private static string FirstRunText(IList<XmlNode> blocks) { var m = RunMap.Of(blocks); return m.Texts[m.Ids[0]]; }
 
         [Theory]
-        [InlineData(" and choose your account.", false)]   // only the change Flare can't make
-        [InlineData(" and choose you account.", true)]     // and one it can
-        public void AChangeRightAfterALink_IsNotOffered(string tail, bool somethingLeft)
+        [InlineData("", false)]                 // only the change Flare can't make
+        [InlineData(" Then you is done.", true)]  // and one it can, further on
+        public void AChangeRightAfterALink_IsNotOffered(string more, bool somethingLeft)
         {
-            var more = somethingLeft ? " Then you are done." : "";
-            var ai = new ScriptedLlmClient().ThenText(Reply("change", "Fixed.", "r3", " and choose your account." + more));
-            var old = "and choose your account." + (somethingLeft ? " Then you is done." : "");
-            using (var fx = ReviewFixture.Scratch("<p>Open the <a href=\"a.htm\">payments page</a>" + old + "</p>", ai))
+            // The first answer rewords the start of the text after the link, the second text after the bold word.
+            var changes = new JArray(new JObject { ["run_id"] = "r3", ["text"] = "then choose your account " });
+            if (somethingLeft) changes.Add(new JObject { ["run_id"] = "r5", ["text"] = " Then you are done." });
+            var reply = new JObject
+            {
+                ["kind"] = "change", ["answer"] = "Fixed.", ["rule_ids"] = new JArray(), ["changes"] = changes, ["needs_restructure"] = false, ["note"] = ""
+            };
+            var ai = new ScriptedLlmClient().ThenText(reply.ToString());
+            var body = "<p>Open the <a href=\"a.htm\">payments page</a>and choose your account <b>Save</b>" + more + "</p>";
+            using (var fx = ReviewFixture.Scratch(body, ai))
             {
                 var conv = new Conversation(new List<XmlNode> { FirstParagraph(fx) });
                 var turn = fx.Runner.Converse(fx.Doc, conv, "Fix it.");
 
                 if (!somethingLeft) Assert.StartsWith("No wording changes. ", turn.Answer);
-                Assert.Contains("Flare can't make a tracked change directly after a link. Add the space yourself.", turn.Answer);
+                Assert.Contains("Flare can't make a tracked change directly after a link. Make that change yourself.", turn.Answer);
                 Assert.Equal(somethingLeft, turn.IsChange);
                 if (somethingLeft) Assert.StartsWith("Applied as", fx.Runner.ApplyTurn(fx.Doc, conv, turn, "x"));
-                Assert.Contains("payments pageand choose your account." + more, fx.AcceptedText);
+                Assert.Contains("payments pageand choose your account Save" + (somethingLeft ? " Then you are done." : ""), fx.AcceptedText);
             }
         }
 

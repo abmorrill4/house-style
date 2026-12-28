@@ -18,14 +18,18 @@ namespace FlareAI.Core.Actions
     {
         // Only the modal verbs: "required" or "optional" as adjectives change too often in honest rewording to hold.
         private static readonly string[] Modals = { "must", "shall", "should", "may", "might" };
-        private static readonly Regex Word = new Regex(@"[A-Za-z]+(?:['’][a-z]+)?", RegexOptions.Compiled);
+        private static readonly Regex Word = new Regex(@"[A-Za-z]+(?:['’‘ʼ][a-z]+)?", RegexOptions.Compiled);
+        // How a rewording's modal verbs are counted: a curly or missing apostrophe leaves "mustn’t" uncounted, so turning it
+        // into "must" is held. A correction counts the words contractions stand for instead, and checks negatives too.
+        private static readonly Regex AsWritten = new Regex(@"[A-Za-z]+(?:'[a-z]+)?", RegexOptions.Compiled);
         private static readonly Regex Number = new Regex(@"\d+(?:[.,:]\d+)*|\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ]?(?:one|two|three|four|five|six|seven|eight|nine))?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundred|thousand)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex Grouped = new Regex(@"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", RegexOptions.Compiled);
         // Contractions, with and without the apostrophe people leave out, are counted as the words they stand for, so writing
         // them out or adding the apostrophe changes nothing here.
         private static readonly Dictionary<string, string> Contractions = new Dictionary<string, string>
         {
-            { "cannot", "can not" }, { "can't", "can not" }, { "cant", "can not" }, { "won't", "will not" }, { "wont", "will not" }, { "shan't", "shall not" },
+            { "cannot", "can not" }, { "can't", "can not" }, { "cant", "can not" }, { "won't", "will not" }, { "wont", "will not" }, { "shan't", "shall not" }, { "shant", "shall not" },
+            { "ain't", "is not" }, { "aint", "is not" }, { "neednt", "need not" }, { "oughtnt", "ought not" },
             { "dont", "do not" }, { "doesnt", "does not" }, { "didnt", "did not" }, { "isnt", "is not" }, { "arent", "are not" }, { "wasnt", "was not" },
             { "werent", "were not" }, { "wouldnt", "would not" }, { "couldnt", "could not" }, { "shouldnt", "should not" }, { "mustnt", "must not" },
             { "mightnt", "might not" }, { "hasnt", "has not" }, { "havent", "have not" }, { "hadnt", "had not" }
@@ -54,8 +58,8 @@ namespace FlareAI.Core.Actions
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
             if (correctsOnly) before = AsGlossaryWrites(Undoubled(before, after), after, terms);
-            var was = Count(before);
-            var now = Count(after);
+            var was = correctsOnly ? Count(before) : CountAsWritten(before);
+            var now = correctsOnly ? Count(after) : CountAsWritten(after);
             // A modal gained is the danger ("should" → "must", or a new "must"). One only dropped is usually the style fix
             // itself ("You should click Save" → "Click Save"), so that passes.
             var lost = Modals.Where(m => Get(now, m) < Get(was, m)).ToList();
@@ -201,7 +205,7 @@ namespace FlareAI.Core.Actions
         {
             foreach (Match m in Word.Matches(text))
             {
-                var w = m.Value.ToLowerInvariant().Replace('’', '\'');
+                var w = m.Value.ToLowerInvariant().Replace('’', '\'').Replace('‘', '\'').Replace('ʼ', '\'');
                 string full;
                 if (Contractions.TryGetValue(w, out full)) { }
                 else if (w.EndsWith("n't", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " not";
@@ -242,6 +246,20 @@ namespace FlareAI.Core.Actions
             var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var w in Words(text))
                 if (Array.IndexOf(Modals, w) >= 0) d[w] = Get(d, w) + 1;
+            return d;
+        }
+
+        private static Dictionary<string, int> CountAsWritten(string text)
+        {
+            var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (Match m in AsWritten.Matches(text))
+            {
+                var w = m.Value.ToLowerInvariant();
+                if (w == "mustn't") w = "must";
+                else if (w == "shouldn't") w = "should";
+                else if (w == "mightn't") w = "might";
+                if (Array.IndexOf(Modals, w) >= 0) d[w] = Get(d, w) + 1;
+            }
             return d;
         }
 

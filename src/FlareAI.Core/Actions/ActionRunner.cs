@@ -1663,7 +1663,8 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Takes out of <paramref name="changes"/> what Flare can't write, a change at the start of text that follows inline
-        /// markup, so it isn't offered, and says so in <paramref name="held"/>. Returns the runs left with no change.
+        /// markup, so it isn't offered, and says so in <paramref name="held"/>. A rewording loses the run's whole change.
+        /// Returns the runs left with no change.
         /// </summary>
         private List<string> LeaveOutUnwritable(RunMap map, Dictionary<string, string> changes, List<string> held, bool correctsOnly, List<string> terms)
         {
@@ -1676,6 +1677,15 @@ namespace FlareAI.Core.Actions
                 string was, now;
                 var rest = WordDiff.WithoutStartChange(old, changes[id], out was, out now);
                 if (rest == changes[id]) continue;
+                // A rewording is written whole or not at all: part of it would be text nobody wrote. Fix Grammar's changes
+                // are separate corrections, so the others can go ahead.
+                if (!correctsOnly)
+                {
+                    held.Add(NotAfter(before, old, changes[id]));
+                    changes.Remove(id);
+                    dropped.Add(id);
+                    continue;
+                }
                 held.Add(NotAfter(before, was, now));
                 // What is left must still pass on its own.
                 if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms) == null) changes[id] = rest;

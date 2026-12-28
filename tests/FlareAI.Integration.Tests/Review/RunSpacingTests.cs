@@ -40,8 +40,11 @@ namespace FlareAI.Integration.Tests.Review
             new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose your account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
         };
 
-        /// <summary>Cases whose answer changes the words finishing the sentence begun before the markup. Only Fix Grammar may.</summary>
-        private static readonly int[] ChangesTheOpening = { 0, 1, 2, 3, 5, 6, 7, 11, 13, 14, 15, 16 };
+        /// <summary>
+        /// Cases only Fix Grammar may make: the answer changes the words finishing the sentence begun before the markup, or
+        /// only adds a space (8 and 17).
+        /// </summary>
+        private static readonly int[] OnlyCorrections = { 0, 1, 2, 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 17 };
 
         public static IEnumerable<object[]> Table()
         {
@@ -65,7 +68,7 @@ namespace FlareAI.Integration.Tests.Review
                 var before = blocks[0].InnerText;
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
-                Assert.Equal(!p.CorrectsOnly && ChangesTheOpening.Contains(i) ? before : c[3], proposal.ProposedBlocks[0].InnerText);
+                Assert.Equal(!p.CorrectsOnly && OnlyCorrections.Contains(i) ? before : c[3], proposal.ProposedBlocks[0].InnerText);
             }
         }
 
@@ -93,6 +96,50 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        public static IEnumerable<object[]> PartlyWritable()
+        {
+            foreach (var command in new[] { "shorten", "simplify", "custom", "ask" })
+            {
+                yield return new object[] { command, "<p>Back up <b>data</b>, or you will lose the files when you reset</p>", "; you keep files when you reset" };
+                yield return new object[] { command, "<p>Press <b>OK</b>, but do not close the window</p>", "; keep the window open" };
+            }
+        }
+
+        /// <summary>Flare can't write the start of these, so none of the rewording is written: the rest alone says something else.</summary>
+        [Theory]
+        [MemberData(nameof(PartlyWritable))]
+        public void ARewordingFlareCanOnlyWritePartOf_IsLeftOutWhole(string command, string body, string answer)
+        {
+            const string left = "because Flare can't make a tracked change directly after formatted text.";
+            var json = new JObject
+            {
+                ["kind"] = "change", ["answer"] = "Done.", ["rule_ids"] = new JArray(),
+                ["changes"] = new JArray(new JObject { ["run_id"] = "r3", ["text"] = answer }), ["needs_restructure"] = false, ["note"] = ""
+            }.ToString();
+            var llm = new ScriptedLlmClient().WhenTask(command == "ask" ? "converse" : "rewrite", json);
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var blocks = RewriteProbe.Blocks(fx);
+                var before = fx.Doc.Xml;
+                if (command == "ask")
+                {
+                    var turn = fx.Runner.Converse(fx.Doc, new Conversation(blocks), "Change it.");
+                    Assert.False(turn.IsChange);
+                    Assert.Contains(left, turn.Answer);
+                }
+                else
+                {
+                    var instruction = command == "shorten" ? fx.Runner.PresetInstruction(RewritePresets.Shorten)
+                                    : command == "simplify" ? fx.Runner.PresetInstruction(RewritePresets.Simplify)
+                                    : "Make it friendlier.";
+                    var proposal = fx.Runner.Rewrite(fx.Doc, blocks, instruction, true, "rewrite", false);
+                    Assert.Empty(proposal.WordPlan);
+                    Assert.Contains(left, Assert.Single(proposal.Held));
+                }
+                Assert.Equal(before, fx.Doc.Xml);
+            }
+        }
+
         public static IEnumerable<object[]> DroppedOpenings()
         {
             var cases = new[]
@@ -105,6 +152,7 @@ namespace FlareAI.Integration.Tests.Review
                 new[] { "<p>Open the <b>Users</b> page, then select Add.</p>", "r3", " and then select Add." },
                 new[] { "<p>Open the <b>Payments</b> page to view payments.</p>", "r3", " menu to view payments." },
                 new[] { "<p><b>cloud</b>-based tools help teams work.</p>", "r2", "based tools help teams work." },
+                new[] { "<p>Open <b>setting</b>s before you start.</p>", "r3", " before you start." },
             };
             foreach (var c in cases)
                 foreach (var command in new[] { "shorten", "simplify", "custom", "ask" })

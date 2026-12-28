@@ -265,6 +265,8 @@ namespace FlareAI.Core.Actions
                 if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); if (rejected != null) rejected.Add(id ?? ""); continue; }
                 if (changes.ContainsKey(id)) { errors.Add("Run " + id + " changed twice."); continue; }
                 if (text == old || text == old.Trim()) continue;   // handed back as it was, or trimmed
+                // Spaces added around the same words are a correction, not a rewording: "<b>setting</b>s" must stay one word.
+                if (!correctsOnly && text.Trim() == old.Trim()) continue;
                 text = RunText.Unescape(text, old);
                 if (RunText.AddsMarkup(text, old)) { errors.Add("Run " + id + " contains markup or run markers; give plain text only."); if (rejected != null) rejected.Add(id); continue; }
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
