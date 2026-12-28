@@ -259,7 +259,9 @@ namespace FlareAI.Bench.Grammar
             foreach (var p in picked.OrderByDescending(p => spots[p.Key].At))
             {
                 var s = spots[p.Key];
-                if (s.At + s.Length <= s.Piece.Text.Length) s.Piece.Text = s.Piece.Text.Remove(s.At, s.Length).Insert(s.At, p.Value);
+                if (s.At + s.Length > s.Piece.Text.Length) continue;
+                context.Chosen.Add(Tuple.Create(s.Piece.Run, Evidence.LastWord(s.Piece.Text.Substring(0, s.At)), p.Value.Trim()));
+                s.Piece.Text = s.Piece.Text.Remove(s.At, s.Length).Insert(s.At, p.Value);
             }
             return response;
         }
