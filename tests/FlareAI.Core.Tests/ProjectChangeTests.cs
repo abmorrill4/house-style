@@ -96,7 +96,7 @@ namespace FlareAI.Core.Tests
             using (new FileStream(Full(names[locked]), FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
-                Assert.Equal(ProjectChange.Failed, ex.Message);
+                Assert.Equal(ProjectChange.Locked, ex.Message);
                 Assert.Equal(new[] { Full(names[locked]) }, ex.Files.ToArray());
             }
             Assert.Equal(before, Snapshot());
