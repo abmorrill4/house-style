@@ -147,3 +147,26 @@ passages, three runs, on `+kinds+split`. The rows above the line were measured b
 The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
+
+## Precision (track D), test part of 250 passages (135 clean), three runs
+Each on `e0+w1+det+mask+keep`. Clean untouched %, unasked and harmful per 100 (proposed), planted errors fixed %.
+
+| Variant | Clean | Unasked | Harmful | Fixed | Calls |
+|---|---|---|---|---|---|
+| base | 94.1 | 7.7 | 4.7 | 83.5 | 1.01 |
+| `+frame` what the text is | 93.6 | 7.5 | 4.1 | 84.9 | 1.00 |
+| `+frame+conf` a second call rules on each change | 97.5 | 3.1 | 1.2 | 80.1 | 1.33 |
+| `+frame+agree` two calls must agree | 95.8 | 5.3 | 2.1 | 81.3 | 2.01 |
+| `+frame+double` agree only on commas and new words | 94.6 | 5.7 | 3.5 | 84.9 | 2.01 |
+| `+gate` yes or no call first | 95.8 | 6.4 | 4.3 | 82.2 | 1.38 |
+| `+gatel` the same, listing errors | 95.3 | 6.7 | 4.5 | 82.4 | 1.42 |
+| `+fsyn` no unrelated word swaps | 94.1 | 7.7 | 3.6 | 82.2 | 1.01 |
+| `+fins` no insertion of two or more words | 94.1 | 6.9 | 4.5 | 83.5 | 1.01 |
+| `+fdel`, `+fpunct`, `+fname`, `+fcomma` | 94.1 to 94.3 | 7.6 to 7.7 | 4.4 to 4.7 | 83.5 | 1.01 |
+| `+frame+fsyn+fpunct` | 93.6 | 7.5 | 2.9 | 83.6 | 1.00 |
+| `+frame+low` low effort | 93.3 | 7.9 | 4.5 | 84.2 | 1.01 |
+| `+kinds` | 91.4 | 9.6 | 4.1 | 84.2 | 1.01 |
+| `+ex` counter-examples | 91.4 | 9.1 | 4.9 | 84.2 | 1.01 |
+| `+noerr` says first whether there is an error | 92.1 | 8.1 | 5.1 | 84.5 | 1.01 |
+| `+listed` errors listed before the changes | 91.6 | 9.2 | 3.9 | 84.7 | 1.01 |
+
