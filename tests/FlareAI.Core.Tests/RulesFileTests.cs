@@ -1,4 +1,5 @@
 ﻿using System;
+using FlareAI.TestKit;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -193,11 +194,11 @@ namespace FlareAI.Core.Tests
         {
             var sb = new StringBuilder(Header);
             for (var i = 0; i < 100000; i++) sb.Append("Word,w").Append(i).Append(",x\n");
-            var clock = Stopwatch.StartNew();
-            var r = RulesFile.TryReadText(sb.ToString());
+            RulesFileResult r = null;
+            var cpu = CpuTime.Of(() => r = RulesFile.TryReadText(sb.ToString()));
             Assert.Equal(RulesFile.MaxRules, r.Rules.Count);
             Assert.Contains(r.Notes, n => n.Contains("Only the first 2000 rules"));
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60));
+            Assert.True(cpu < TimeSpan.FromSeconds(60), cpu.ToString());
         }
 
         [Fact]

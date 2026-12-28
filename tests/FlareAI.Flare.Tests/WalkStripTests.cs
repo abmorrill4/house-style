@@ -20,8 +20,9 @@ namespace FlareAI.Flare.Tests
     {
         // The writer's data folder (onboarding notes, checklist) is a temp folder: a pane test never writes to %APPDATA%.
         private readonly string _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hs-strip-" + Guid.NewGuid().ToString("N"));
+        private readonly string _prevRoot = FlareAI.Core.Paths.Root;   // the test run's redirected folder, put back on Dispose
         public WalkStripTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; FlareAI.Core.Settings.GuidedTour.Stop(); }
-        public void Dispose() { FlareAI.Core.Paths.Root = null; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
+        public void Dispose() { FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
 
         private const string LongReason = "Contractions read as friendly and spoken, which is the tone this guide asks for. Spelling out every word makes " +
                                           "the sentence stiff, slower to read and harder to scan, so use the short form unless the sentence needs to stress a word " +

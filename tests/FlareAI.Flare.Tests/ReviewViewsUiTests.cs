@@ -20,8 +20,9 @@ namespace FlareAI.Flare.Tests
     {
         // The remembered choice is a file under the data folder: a temp folder, never the real settings.
         private readonly string _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hs-views-" + Guid.NewGuid().ToString("N"));
+        private readonly string _prevRoot = FlareAI.Core.Paths.Root;   // the test run's redirected folder, put back on Dispose
         public ReviewViewsUiTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; FlareAI.Core.Settings.GuidedTour.Stop(); }
-        public void Dispose() { FlareAI.Core.Paths.Root = null; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
+        public void Dispose() { FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
 
         private const string TwoParagraphs = "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><h1>Transfers</h1>" +
                                              "<p>Please note that the fee is waived for members who move money between their own accounts.</p>" +
