@@ -155,6 +155,19 @@ namespace FlareAI.Bench.Grammar
             return runner.Rewrite(doc, new List<XmlNode> { paragraph }, runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
         }
 
+        /// <summary>What a variant is told of a passage.</summary>
+        public VariantContext Context(Passage p, XmlDocument topic, XmlElement paragraph, ILlmClient model, ISpelling spelling)
+        {
+            var path = PathOf(p);
+            var context = new VariantContext { Model = model, Paragraph = paragraph, Spelling = spelling };
+            context.Glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
+            var variables = Variables(path);
+            Func<string, string> value = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
+            var text = string.Join("\u2029", TextLines.Of(new List<XmlNode> { BlockSelector.FindBody(topic) }, value).Select(l => l.Text).ToArray());
+            context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };
+            return context;
+        }
+
         public Outcome Run(Passage p, RecordedClient model, Variant variant, ISpelling spelling, bool verify = false)
         {
             var o = new Outcome { Passage = p };
@@ -164,12 +177,8 @@ namespace FlareAI.Bench.Grammar
                 var topic = Topic(p, out paragraph);
                 var path = PathOf(p);
                 var before = Passage.Readable(paragraph);
-                var context = new VariantContext { Model = model, Paragraph = paragraph, Spelling = spelling };
-                context.Glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
+                var context = Context(p, topic, paragraph, model, spelling);
                 var variables = Variables(path);
-                Func<string, string> value = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
-                var text = string.Join("\u2029", TextLines.Of(new List<XmlNode> { BlockSelector.FindBody(topic) }, value).Select(l => l.Text).ToArray());
-                context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };
 
                 var client = new Watched(r => variant.Complete(r, context), model);
                 var runner = Runner(client, path, spelling);
