@@ -62,15 +62,16 @@ and passes back output and the exit code. The credential and lock files are in `
 | Screenshot a window's states | `look -File tests\e2e\looks\add-rule.json` (below) |
 | Save or restore the clean checkpoint | `checkpoint`, `reset` (`-WhatIf` to preview) |
 
-`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since each test gets its own
-Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
+`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since the next test after a failed one starts its
+own Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
 retried), or its results folder when there is none.
 
 ### Only what the branch changed
 
 `test -Changed` runs the tests this branch added or edited, the tests of the areas its source files are in
 ([areas.json](areas.json)) and the smoke tests. A change to the harness, the fixture or a project file runs every test.
-A source file no area names is listed, so you can name more tests or use `-All`. `-DryRun` only prints the selection and
+A file under `src` or `tests/e2e` that no area names runs every test too, and another
+unmapped file is listed. `-DryRun` only prints the selection and
 uses no VM. Add a path to `areas.json` when a new area has its own tests. `release.ps1` always runs every test.
 
 ### Looking through a window
@@ -86,28 +87,41 @@ the session's 1920x1080 and 100% scale. It can't change the scale, which needs a
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
 Version** in it on the VM, then run `checkpoint` again.
 
-Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
+Loop: `start -As <name>` once, with the same `-As` on every verb after it,, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
 lost on `install`.
+
+**Screenshots and older checkouts.** `shot` while someone else holds the VM returns Hyper-V's thumbnail of the screen at
+once. A checkout from before turn-taking does not queue: it takes the VM the moment it is free, ahead of those waiting.
 
 **Taking turns.** Every verb that uses the VM waits its turn, first come first served, and says who holds it. Just run the
 verb; don't book the VM for a whole job. `-WaitMinutes 0` fails at once instead of waiting, and `status` shows the holder
 and who is waiting.
 
 **One Flare across tests.** `test` keeps Flare and its project open from one test to the next. Before each, the harness
-saves and closes topics, puts changed project files back from the fixture, writes the test's settings and has the plugin
-forget what it remembers (the hook's `reset`, there only for the harness). It checks the result, and starts Flare again if
-anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, floating or resized
-windows, anything that can crash Flare). Each row in `results.json` says `flare` (`reused` or `started`), `restartReason`
-and `mode`. `-FreshEach` starts Flare for every test. `release.ps1` runs both and lets `-FreshEach` decide until three full
-checks matched test by test; after that the health check runs `-FreshEach` on Sundays (`vm.ps1 health -Install` again, for
-the longer time limit).
+saves and closes topics, puts changed project files back from the fixture, writes the test's settings, turns Track Changes
+off and has the plugin forget what it remembers (the hook's `reset`, there only for the harness). It starts Flare again
+when anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, switching views,
+floating or resized windows, a second Flare, anything that can crash Flare). Each row in `results.json` says `flare`
+(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. `Project\Users` in the
+project copy is left alone between tests: it is Flare's own record of what was open, written from its memory, and a test
+that changes a view asks for `-Fresh`.
+
+`release.ps1` runs both ways and lets `-FreshEach` decide until three full checks of three commits matched, with the ai-*
+tests included and every test passing in both. After that the health check runs both ways on Sundays, after the daily
+check. A difference there puts `release.ps1` back to running both, and `release.ps1 -Status` says so. Run
+`vm.ps1 health -Install` once, for the longer time limit.
+
+A test that expects nothing to change waits for the plugin to finish the work rather than for a fixed time: read
+`Get-E2EDone edits|saves|watches` before the action, then `Wait-E2EDone`.
 
 **Flare's own settings** (registry key and AppData: saved layout, toolbars, Track Changes) go back to a recorded copy before
 each run and each test, so a crashed test leaves nothing on. The first run on a VM records it, and `checkpoint` records it
-again. After changing the VM's Flare by hand, `checkpoint`, or the change is undone.
+again. To keep a change made to the VM's Flare by hand, run `checkpoint -As <name>` while your session is still
+up, after closing Flare. It takes the VM straight from your session. `stop`, a lease running out and any other run undo
+the change.
 
-**Sessions** are leases. `start -As <name>` holds the VM under that name (default: the checkout, or `HOUSESTYLE_VM_AS`) and
+**Sessions** are leases. `start -As <name>` (or `HOUSESTYLE_VM_AS`) holds the VM under that name, which no other chat uses, and
 later verbs with the same name drive it. It ends at `stop`, after `-Minutes` (45) or after `-IdleMinutes` (10) without a
 command, and then the guest is cleaned. Start it when you are ready to drive, and `stop` before reading or fixing.
 

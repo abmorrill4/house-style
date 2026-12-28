@@ -194,23 +194,26 @@ const ffmpeg = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'e
 // Line endings differ between a Windows checkout and CI's, so hashes are of the text with LF.
 const fileText = (repo, f) => fs.readFileSync(path.join(repo, f), 'utf8').replace(/\r\n/g, '\n');
 
-// "depends" is what a take is about. "frame" is what it only shows around that, such as the ribbon: staleness from a
-// frame file alone waits for one retake on main instead of one on every branch, and only release.ps1 insists (--strict).
+// "depends" is what a take is about. "frame" is what it only shows around that, such as the ribbon: when such a file only
+// gained or reordered text (a new button), the retake waits for main instead of happening on every branch, and only
+// release.ps1 insists (--strict). Text that was removed or changed may be a label the take shows, so it counts in full.
 const sources = (item) => [...item.depends, ...(item.frame || [])];
 
 export function fingerprint(item, repo = REPO, media = null) {
   const files = {};
   const strings = {};
+  const labels = {};
   for (const f of sources(item).sort()) {
     if (!fs.existsSync(path.join(repo, f))) continue;
     const text = fileText(repo, f);
     files[f] = sha(text);
     if (f.endsWith('.cs')) strings[f] = sha(uiStrings(text).join('\n'));
+    if (item.frame?.includes(f)) labels[f] = uiStrings(text).map((t) => sha(t).slice(0, 8)).sort();
   }
   // Narration is voiced over a finished take, so changing it doesn't make the take stale.
   const { depends, frame, narration, ...definition } = item;
   const setup = item.setup && media ? media.setups[item.setup] : null;
-  return { definition: sha(JSON.stringify([definition, setup])), files, strings };
+  return { definition: sha(JSON.stringify([definition, setup])), files, strings, ...(item.frame ? { labels } : {}) };
 }
 
 /** Why one item needs taking again, most telling reason first; empty when it's current. */
@@ -225,6 +228,14 @@ export function staleReasons(recorded, now, item) {
     else if (recorded.files?.[f] !== now.files[f] && !changed.has(f)) reasons.push(`${f} changed`);
   }
   return reasons;
+}
+
+/** Whether every piece of text a take recorded in a frame file is still there, as many times. */
+export function onlyAdded(before, after) {
+  if (!before || !after) return false;
+  const have = new Map();
+  for (const h of after) have.set(h, (have.get(h) || 0) + 1);
+  return before.every((h) => { const n = have.get(h) || 0; have.set(h, n - 1); return n > 0; });
 }
 
 export function readManifest(repo = REPO) {
@@ -246,7 +257,8 @@ export function staleReport(media, manifest, repo = REPO) {
       const now = fingerprint(item, repo, media);
       const reasons = staleReasons(was, now, item);
       if (!reasons.length) continue;
-      const frameOnly = !staleReasons(was, now, { depends: item.depends }).length;
+      const frameOnly = !staleReasons(was, now, { depends: item.depends }).length
+        && (item.frame || []).every((f) => now.files[f] && onlyAdded(was.labels?.[f], now.labels?.[f]));
       out.push({ kind, name: item.name, reasons, frameOnly });
     }
   }

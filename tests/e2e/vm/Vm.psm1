@@ -48,4 +48,4 @@ function Invoke-VmVerb($Cli) {
     }
 }
 
-Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, Get-CheckpointRepair, Get-FlareAppDir, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta
+Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, Get-CheckpointRepair, Get-FlareAppDir, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Move-VmLock, Unlock-Vm, Test-ShipPath, Get-ManifestDelta

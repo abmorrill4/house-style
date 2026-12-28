@@ -97,7 +97,7 @@ $madbuild = Join-Path (Split-Path (Get-Process Flare | Select-Object -First 1).P
 $log = & $madbuild -project (Join-Path $copy "StyleGuide.flprj") -target HTML5 | Out-String
 Assert-E2E ($log -like "*Output generated*") "the new guide builds (madbuild: $log)"
 $run = Start-FlareE2E -Fixture $guide -Force
-Start-Sleep 5
+Wait-E2EDone watches (Get-E2EDone watches) 4
 Save-E2EScreenshot "new-guide-opened"
 Assert-E2E (@((Get-E2EState).dialogs).Count -eq 0) "the guide opens in Flare with no message"
 Remove-Item $copy -Recurse -Force -ErrorAction SilentlyContinue

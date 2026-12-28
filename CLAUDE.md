@@ -12,7 +12,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Build, the narrowest tests, then everything, on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
-| 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
+| 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start -As <name>`, see below |
 | 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do, except for items whose only stale part is their frame (the ribbon around what they show), which are retaken on main after merge | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
 | 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
 | 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. After merging, make the videos a retaken clip replaced Private. If the merge left frame-stale media, the next VM slot runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
@@ -21,7 +21,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
 Run `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`: `status`, `start`, then `shot`, `ui`, `run`, `open` and
-`install`, and `stop` when done. `test -Test lint-menu,toast` or `test -All -NoAi` runs the live
+`install`, and `stop` when done. A session has a name of your own (`-As <name>` on every verb of it). `test -Test lint-menu,toast` or `test -All -NoAi` runs the live
 tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit codes are in `tests/e2e/README.md`.
 
 ## Start of every session
@@ -161,8 +161,8 @@ pwsh scripts/test.ps1                                                        # t
 
 ### Releases
 - **Releases run only when the owner asks.** Start one with `powershell.exe -NoProfile -File scripts\release.ps1` from a clean, current `main`. It prints what will ship, runs every live test on the VM and starts `release.yml` only if they all pass. `-CheckOnly` runs the same check without releasing. Never start `release.yml` directly.
-- **One kept Flare.** Live tests share one Flare (`tests/e2e/README.md`). Until three full checks match a run with a Flare
-  per test, `release.ps1` runs both, the per-test run decides, and a check takes nearly twice as long.
+- **One kept Flare.** Live tests share one Flare (`tests/e2e/README.md`). Until three full checks of three commits, AI tests included,
+  match a run with a Flare per test with every test passing in both, `release.ps1` runs both, the per-test run decides, and a check takes nearly twice as long.
 - **What is waiting.** `release.ps1 -Status` lists the changes since the last release, draft advisories and anything blocking, without the VM.
 - **A failed check** names every failed test. A test gets one rerun per commit (`-Rerun` runs only what has not passed). Two failures block the release until a new commit. A test that passed only on its rerun is flaky: file it with the printed `gh issue create` command and find why. Details are in `tests/e2e/README.md`.
 - **The VM health check** (`tests\e2e\vm.ps1 health`) runs daily from the `HouseStyleVmHealth` task on the owner's PC and tells the owner through Den Den. After a Flare renewal, update `G:\HouseStyle\vm\health.json`.

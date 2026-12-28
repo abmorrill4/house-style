@@ -56,22 +56,68 @@ namespace FlareAI.Flare
 
         /// <summary>
         /// Puts the plugin back to how it starts, for a runner that keeps one Flare open across tests. Set by the plugin;
-        /// reachable only through this hook, so never in a writer's Flare.
+        /// reachable only through this hook, which runs when Flare was started with HOUSESTYLE_E2E_DIR set.
         /// </summary>
         internal static Func<object> Reset;
 
         /// <summary>
-        /// The pane's memory that lasts as long as Flare runs. By name, so the pane needs no member for the runner; a test
-        /// checks the names.
+        /// What the plugin remembers for as long as Flare runs, as (type, field, what it is at start). By name, so no type
+        /// needs a member for the runner; a test checks the names. A collection marked Emptied is
+        /// emptied, anything else is set.
         /// </summary>
-        internal static void ResetPaneMemory()
+        private static readonly object Emptied = new object();
+        private static readonly object[][] Memory =
         {
-            foreach (var f in new[] { "_dismissed", "_dismissedPath", "_widthTipShown", "_drawerOpen", "_drawerWriterLogical" })
+            new object[] { typeof(FindingsPanel), "_dismissed", null },
+            new object[] { typeof(FindingsPanel), "_dismissedPath", null },
+            new object[] { typeof(FindingsPanel), "_widthTipShown", false },
+            new object[] { typeof(FindingsPanel), "_drawerOpen", true },
+            new object[] { typeof(FindingsPanel), "_drawerWriterLogical", 0 },
+            new object[] { typeof(Toast), "<Last>k__BackingField", null },
+            new object[] { typeof(FlareAI.Core.Style.GuideSeed), "Failed", Emptied },     // guides whose upgrade failed
+            new object[] { typeof(FlareAI.Core.Editing.SelfSaves), "Marked", Emptied },   // the reset's own saves
+        };
+
+        private static System.Reflection.FieldInfo MemoryField(object[] m)
+        {
+            return ((System.Type)m[0]).GetField((string)m[1], System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        }
+
+        internal static void ForgetPluginMemory()
+        {
+            Toast.E2EClose();
+            _savePath = null;
+            foreach (var m in Memory)
             {
-                var field = typeof(FindingsPanel).GetField(f, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-                field.SetValue(null, f == "_drawerOpen" ? true : field.FieldType.IsValueType ? Activator.CreateInstance(field.FieldType) : null);
+                var field = MemoryField(m);
+                if (!ReferenceEquals(m[2], Emptied)) { field.SetValue(null, m[2]); continue; }
+                var value = field.GetValue(null);
+                value.GetType().GetMethod("Clear", System.Type.EmptyTypes).Invoke(value, null);
             }
         }
+
+        /// <summary>The names in <see cref="ForgetPluginMemory"/> that are not as at start, for the runner's leak check.</summary>
+        internal static List<string> Leftovers()
+        {
+            var left = new List<string>();
+            foreach (var m in Memory)
+            {
+                var value = MemoryField(m).GetValue(null);
+                var atStart = ReferenceEquals(m[2], Emptied) ? (int)value.GetType().GetProperty("Count").GetValue(value, null) == 0 : Equals(value, m[2]);
+                if (!atStart) left.Add(((System.Type)m[0]).Name + "." + m[1]);
+            }
+            return left;
+        }
+
+        /// <summary>
+        /// Counts of background work finished, in the state: a test that expects nothing to change waits for the count to
+        /// move instead of waiting a fixed time. Counted only while the hook is on.
+        /// </summary>
+        private static bool _on;
+        private static int _edits, _saves, _watches;
+        internal static void EditChecked() { if (_on) _edits++; }
+        internal static void SaveChecked() { if (_on) _saves++; }
+        internal static void TopicWatched() { if (_on) _watches++; }
 
         private E2EHook(string dir, Func<string, Action> command, Func<string, bool> open, Func<Form> main, Func<FlareDocumentAdapter> active)
         {
@@ -114,6 +160,7 @@ namespace FlareAI.Flare
             var dir = Environment.GetEnvironmentVariable(EnvVar);
             if (string.IsNullOrEmpty(dir)) return;
             Directory.CreateDirectory(dir);
+            _on = true;
             new E2EHook(dir, command, open, main, active)._timer.Start();
             var build = (System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(E2EHook).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
             File.WriteAllText(Path.Combine(dir, "ready.json"), JsonConvert.SerializeObject(new { version = build == null ? Plugin.Version : build.InformationalVersion }));
@@ -152,7 +199,7 @@ namespace FlareAI.Flare
             switch (verb)
             {
                 case "state": return null;
-                case "reset": _savePath = null; return Reset();
+                case "reset": return Reset();
                 case "command": _command(arg)(); return null;                       // a ribbon command by Commands id
                 case "open": if (!_open(arg)) throw new InvalidOperationException("Flare didn't open " + arg); return null;
                 case "click": Click(Pane(), arg); return null;                        // a button in the issues pane
@@ -501,6 +548,7 @@ namespace FlareAI.Flare
             {
                 pane = pane == null ? null : new { panel = pane.E2EState(), buttons = Buttons(pane), size = new { width = pane.ClientSize.Width, height = pane.ClientSize.Height } },
                 editor = Editor(),
+                done = new { edits = _edits, saves = _saves, watches = _watches },
                 clipped = Clipped(pane),
                 dialogs = Application.OpenForms.Cast<Form>().Where(IsOurs).Select(f => new
                 {

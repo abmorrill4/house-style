@@ -26,7 +26,6 @@ param(
 $ErrorActionPreference = "Stop"
 if ($PSVersionTable.PSEdition -ne "Desktop") { throw "Run with Windows PowerShell 5.1 (powershell.exe): UI Automation needs .NET Framework." }
 Import-Module (Join-Path $PSScriptRoot "FlareE2E.psm1") -Force
-. (Join-Path $PSScriptRoot "vm\guest\flare-state.ps1")
 if (-not $OutDir) { $OutDir = Join-Path (Get-E2ERoot) ("results-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
 $repo = if ($RepoRoot) { Resolve-Path $RepoRoot } else { Resolve-Path (Join-Path $PSScriptRoot "..\..") }
 if (-not $Fixture) { $Fixture = Join-Path $repo "corpus\DigitalBanking" }
@@ -50,6 +49,8 @@ if (-not @($files).Count) { throw "No tests to run (check -Test names)." }   # a
 $out = $OutDir
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:HOUSESTYLE_E2E_OUT = $out   # Save-E2EScreenshot puts its screenshots here
+# The test VM has a recorded copy of Flare's own settings (vm\guest\flare-state.ps1); no other machine does.
+$env:HOUSESTYLE_E2E_BASELINE = if (Test-Path "C:\HouseStyle\flare-baseline") { "C:\HouseStyle\flare-baseline" }
 # One Flare across tests. With -KeptFile the caller ends it (vm.ps1 cleans the guest), else this run does.
 $env:HOUSESTYLE_E2E_KEPT = if ($FreshEach) { $null } elseif ($KeptFile) { $KeptFile } else { Join-Path (Get-E2ERoot) "kept.json" }
 if ($env:HOUSESTYLE_E2E_KEPT -and -not $KeptFile) { Remove-Item -LiteralPath $env:HOUSESTYLE_E2E_KEPT -ErrorAction SilentlyContinue }
@@ -86,11 +87,11 @@ function Invoke-Once($f, $tag) {
     Reset-E2ETiming
     $body = $null
     try {
-        # On the test VM, each test starts from Flare's recorded settings, whatever the one before left behind.
-        if (Test-Path $script:FlareBaseline) { Restore-FlareState $script:FlareBaseline }
         & $f.FullName -Fixture $Fixture | Out-Host   # to the console, not into this function's result
         $misses = Get-E2EReplayMisses
         if ($misses) { throw "$misses AI request(s) had no recorded answer. Record again: vm.ps1 test -Test $($f.BaseName) -Record" }
+        $unused = @(Get-E2EReplayUnused)
+        if ($unused.Count) { throw "$($unused.Count) recorded AI answer(s) were never asked for. Record again: vm.ps1 test -Test $($f.BaseName) -Record" }
         $r.passed = $true
     } catch {
         $r.error = $_.Exception.Message

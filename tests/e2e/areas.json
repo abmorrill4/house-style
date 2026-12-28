@@ -1,6 +1,10 @@
 {
   "smoke": ["lint-menu", "one-go-to", "setup-team-guide"],
-  "everything": ["tests/e2e/FlareE2E.psm1", "tests/e2e/Run-FlareE2E.ps1", "tests/e2e/vm/guest/*", "scripts/install-plugin.ps1", "*.csproj", "corpus/DigitalBanking/*"],
+  "everything": ["tests/e2e/FlareE2E.psm1", "tests/e2e/Run-FlareE2E.ps1", "tests/e2e/vm/guest/*", "scripts/install-plugin.ps1", "*.csproj", "corpus/DigitalBanking/*",
+    "tests/e2e/Reuse.ps1", "tests/e2e/vm.ps1", "tests/e2e/vm/*.ps1",
+    "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/E2EHook.cs", "src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/UI/PanelHost.cs",
+    "src/FlareAI.Core/Actions/ActionRunner.cs", "src/FlareAI.Core/Settings/*", "src/FlareAI.Core/Paths.cs", "src/FlareAI.Core/Diagnostics.cs",
+    "src/FlareAI.Core/Feedback/*", "src/FlareAI.Core/Logging/*", "src/FlareAI.Core/Output/*", "src/FlareAI.Core/Update/*", "src/FlareAI.Flare/Logging/*"],
   "areas": [
     { "paths": ["src/FlareAI.Flare/FlareDocumentAdapter.cs", "src/FlareAI.Core/Editing/*"],
       "tests": ["ai-conversation*", "ai-insert-at-cursor", "ai-rewrite-selected-text", "ai-twin-rewrite", "ai-write-introduction", "alt-text-tracked", "fix-by-hand", "insert-spike", "space-*", "twin-*", "variable-insert", "walk-rule"] },

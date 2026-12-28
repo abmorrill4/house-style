@@ -31,6 +31,7 @@ $script:HeartbeatSeconds = 60
 $script:Timing = $null
 $script:WaitDepth = 0
 $script:Replaying = $false
+$script:Recording = $null
 
 # Keeping one Flare across tests is on when the runner names the note file ($env:HOUSESTYLE_E2E_KEPT). Per test: how
 # often it started Flare, whether its Flare may be kept, whether it got the kept one, and why not.
@@ -40,7 +41,11 @@ $script:Reused = $false
 $script:RestartReason = $null
 $script:KeptFixture = $null
 
+# Recorded AI requests this test asked for, over all its Flare starts.
+$script:Asked = @{}
+
 function Reset-E2ETiming {
+    $script:Asked = @{}
     $script:Timing = [ordered]@{ launches = 0; readySeconds = 0.0; projectSeconds = 0.0; maximizeSeconds = 0.0; resetSeconds = 0.0; waitSeconds = 0.0; waits = 0 }
     $script:WaitDepth = 0
     $script:Starts = 0
@@ -49,6 +54,7 @@ function Reset-E2ETiming {
     $script:RestartReason = $null
 }
 Reset-E2ETiming
+. (Join-Path $PSScriptRoot "vm\guest\flare-state.ps1")
 
 function Get-E2ETiming {
     $t = [ordered]@{}
@@ -133,11 +139,13 @@ function Start-FlareE2E {
     # A test that starts Flare a second time wants a restart, and what it leaves isn't kept.
     $script:Keepable = [bool]($env:HOUSESTYLE_E2E_KEPT -and $script:Starts -eq 1 -and -not $Fresh -and $Folder -eq "project" -and -not $RunDir)
     $replayKey = $null
-    if ($Ai -and $Recording -and ($env:HOUSESTYLE_E2E_RECORD -or (Test-Path -LiteralPath $Recording))) {
+    if ($Recording -and -not $env:HOUSESTYLE_E2E_RECORD -and -not (Test-Path -LiteralPath $Recording)) {
+        throw "No recorded AI answers in $Recording. Record them: vm.ps1 test -Test <name> -Record"
+    }
+    if ($Ai -and $Recording) {
         $Settings = Start-E2EReplay $Recording $Settings
         $replayKey = if ($env:HOUSESTYLE_E2E_RECORD) { $env:HOUSESTYLE_TEST_BIFROST_KEY } else { "sk-replay-not-a-real-key" }
     }
-    elseif ($Recording) { Write-Host "   (no recorded AI answers yet, so this run calls the model: vm.ps1 test -Test <name> -Record)" }
     # A run with only the Bifrost key (a factory branch on the Flare VM) sends every AI test through the gateway.
     $Bifrost = -not $replayKey -and $Ai -and -not $env:ANTHROPIC_API_KEY -and $env:HOUSESTYLE_TEST_BIFROST_KEY
     if ($Bifrost) {
@@ -199,6 +207,9 @@ function Start-FlareE2E {
         if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
         $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
     }
+    # On the test VM, a test's first Flare starts from Flare's recorded settings, whatever the one before left behind.
+    # Only now that no Flare is running: it would hold the files, and write its own settings back when it exits.
+    if ($script:Starts -eq 1 -and $env:HOUSESTYLE_E2E_BASELINE) { Restore-FlareState $env:HOUSESTYLE_E2E_BASELINE }
     $flare = Get-FlareAppDir -EnvFile (Join-Path $PSScriptRoot "..\..\.env")
     if (-not $flare) { throw "Flare isn't installed." }
     if (-not (Test-Path (Join-Path $flare "Plugins\FlareAI\FlareAI.Flare.dll"))) {
@@ -299,7 +310,7 @@ function Resume-FlareE2E([string]$Fixture, [hashtable]$Base, [hashtable]$Onboard
         foreach ($p in @{ PluginReady = Get-Date; Version = $kept.version; FlareStartSeconds = 0; WindowState = $null; Resolution = $kept.resolution; PaneWidth = $null; PaneHeight = $null
                 Replay = [bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD); ProjectOpen = Get-Date }.GetEnumerator()) { $script:Run | Add-Member -MemberType NoteProperty -Name $p.Key -Value $p.Value }
         Assert-E2EIdle
-        Stop-E2ETrackChanges
+        Stop-E2ETrackChanges $script:Run.Project
 
         Get-ChildItem -LiteralPath $script:Run.AppData -Force | Remove-Item -Recurse -Force
         $Base | ConvertTo-Json | Set-Content (Join-Path $script:Run.AppData "settings.json")
@@ -307,6 +318,9 @@ function Resume-FlareE2E([string]$Fixture, [hashtable]$Base, [hashtable]$Onboard
         $reset = (Send-E2E reset).value
         if ($reset.restart) { throw $reset.restart }
         if ($reset.documents) { throw "$($reset.documents) documents stayed open" }
+        if ($reset.PSObject.Properties["left"] -and @($reset.left | Where-Object { $_ }).Count) { throw "the plugin still remembers: $(@($reset.left) -join ', ')" }
+        if ((Send-E2E toast).value.text) { throw "a notice is still remembered" }
+        if (@(Get-Process Flare -ErrorAction SilentlyContinue).Count -ne 1) { throw "another Flare is running" }
 
         # Whatever a test wrote beside the project: exports, a second copy, its logs.
         Get-ChildItem -LiteralPath $script:Run.Dir -Force | Where-Object { $_.Name -notin "project", "hook" } | Remove-Item -Recurse -Force
@@ -342,12 +356,18 @@ function Assert-E2EIdle {
 }
 
 # Flare remembers Track Changes while it runs. The button is on the Review tab while a topic is open.
-function Stop-E2ETrackChanges {
-    if (-not (Get-E2EState).editor) { return }
+function Stop-E2ETrackChanges([string]$Project) {
+    # With every topic closed the button isn't there to read, so open one. The reset closes it again.
+    if (-not (Get-E2EState).editor) {
+        $topic = @(Get-ChildItem -LiteralPath (Join-Path $Project "Content") -Recurse -Filter *.htm | Sort-Object FullName)[0]
+        if (-not $topic) { throw "no topic to read Track Changes with" }
+        $null = Send-E2E open $topic.FullName
+        Wait-Until { (Get-E2EState).editor } 30 "a topic to read Track Changes with" | Out-Null
+    }
     $review = $script:Cf.ByName("Review").And($script:Cf.ByControlType($script:CT::TabItem))
     $w = Get-FlareWindow
     $tab = $w.FindFirstDescendant($review)
-    if (-not $tab) { return }
+    if (-not $tab) { throw "no Review tab to read Track Changes on" }
     $tab.Patterns.SelectionItem.Pattern.Select()
     $button = Wait-Until { (Get-FlareWindow).FindFirstDescendant($script:Cf.ByName("Track Changes")) } 10 "the Track Changes button"
     if ("$($button.Patterns.Toggle.Pattern.ToggleState)" -ne "On") { return }
@@ -363,6 +383,8 @@ function Complete-FlareE2E([string]$Test, [bool]$Passed) {
     $note = if (-not $Passed) { @{ restartReason = "the test before, $Test, failed" } }
     elseif (-not $script:Keepable) { @{ restartReason = "the test before, $Test, needed its own Flare" } }
     elseif (-not $script:Run -or $script:Run.Process.HasExited) { @{ restartReason = "Flare was gone after $Test" } }
+    # A failed test's Flare is closed whether or not the test got as far as holding it.
+    if (-not $Passed) { Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30 }
     if ($note) { Stop-FlareE2E }
     else {
         $note = @{ processId = $script:Run.Process.Id; processStart = "$($script:Run.Process.StartTime.ToUniversalTime().Ticks)"; dir = $script:Run.Dir; hook = $script:Run.Hook
@@ -375,7 +397,21 @@ function Complete-FlareE2E([string]$Test, [bool]$Passed) {
 function Get-E2EReuse { [pscustomobject]@{ reused = $script:Reused; restartReason = $script:RestartReason } }
 
 function Stop-E2EReplay {
-    if ($script:Replaying) { [ReplayGateway]::Stop(); $script:Replaying = $false }
+    if ($script:Replaying) {
+        foreach ($k in [ReplayGateway]::Asked()) { $script:Asked[$k] = $true }
+        [ReplayGateway]::Stop(); $script:Replaying = $false
+    }
+}
+
+# The recorded requests nothing asked for: the recording no longer says what the plugin sends.
+function Get-E2EUnused([string]$Recording, [string[]]$Asked) {
+    Get-ChildItem -LiteralPath $Recording -Filter *.request.json | ForEach-Object { $_.Name -replace '\.request\.json$' } | Where-Object { $Asked -notcontains $_ }
+}
+
+# For a test that replayed a recording and passed. None while recording, or when it replayed nothing.
+function Get-E2EReplayUnused {
+    if (-not $script:Replaying -or $env:HOUSESTYLE_E2E_RECORD) { return }
+    Get-E2EUnused $script:Recording @(@($script:Asked.Keys) + @([ReplayGateway]::Asked()))
 }
 
 # Serves a copy of the recording (the request log stays out of the checkout), or records into that copy.
@@ -396,6 +432,7 @@ function Start-E2EReplay([string]$Recording, [hashtable]$Settings) {
     [ReplayGateway]::MaxDelayMs = 1000   # a test checks the plugin, not how long the model took
     [ReplayGateway]::Start(18081, $mode, $served, $upstream)
     $script:Replaying = $true
+    $script:Recording = $Recording
     $s = $Settings.Clone()
     $s.Provider = 1; $s.BaseUrl = "http://127.0.0.1:18081"
     foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $s.ContainsKey($k)) { $s[$k] = 'openai/gpt-6-luna' } }   # part of each request
@@ -436,6 +473,15 @@ function Send-E2E {
 }
 
 function Get-E2EState { (Send-E2E state).state }
+
+<# How much background work the plugin has finished: "edits" (the check after typing), "saves" (the check on save) or
+   "watches" (looks at which topic is active, two a second). Read it before the action, then Wait-E2EDone. #>
+function Get-E2EDone([Parameter(Mandatory)][ValidateSet("edits", "saves", "watches")][string]$Kind) { [int](Get-E2EState).done.$Kind }
+
+<# Waits until the plugin has finished that work -Count more times than -Since: what hasn't changed by then won't. #>
+function Wait-E2EDone([Parameter(Mandatory)][ValidateSet("edits", "saves", "watches")][string]$Kind, [Parameter(Mandatory)][int]$Since, [int]$Count = 1) {
+    Wait-Until { (Get-E2EDone $Kind) -ge $Since + $Count } 60 "House Style to finish ($Kind)" | Out-Null
+}
 
 <# Waits until the pane is open and done linting (status no longer says Linting/Reviewing). Fails when the run has AI on and the status says the AI review failed. #>
 function Wait-PaneDone([int]$Seconds = 180) {
@@ -570,5 +616,5 @@ function Assert-E2E([object]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }
 }
 
-Export-ModuleMember -Function Complete-FlareE2E, Get-E2EReuse, Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Test-MessageBox, Save-E2EScreenshot, Get-FlareWindow
+Export-ModuleMember -Function Get-E2EReplayUnused, Get-E2EDone, Wait-E2EDone, Complete-FlareE2E, Get-E2EReuse, Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Test-MessageBox, Save-E2EScreenshot, Get-FlareWindow
 

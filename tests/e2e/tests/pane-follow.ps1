@@ -36,8 +36,9 @@ Wait-Follow $others[0]
 # A running review isn't dropped by a tab switch: the pane follows once it finishes.
 Follow $first
 Send-E2E paneBusy -Extra @{ on = $true } | Out-Null
+$done = Get-E2EDone watches
 Send-E2E open $others[1] | Out-Null
-Start-Sleep -Seconds 3   # several ticks of the topic watch
+Wait-E2EDone watches $done 6   # several ticks of the topic watch
 Assert-E2E ((Get-E2EState).pane.panel.topic -eq $first) "a busy pane stays on its topic"
 Send-E2E paneBusy -Extra @{ on = $false } | Out-Null
 Wait-Follow $others[1]
@@ -48,8 +49,9 @@ $topicPanel = (Get-E2EState).pane.panel.id
 Invoke-Ribbon "Lint Project"
 Wait-Until { $p = (Get-E2EState).pane; $p -and $p.panel.tab -eq "project" -and -not $p.panel.reviewing } 120 "the Project tab" | Out-Null
 foreach ($t in @($others[2], $first)) {
+    $done = Get-E2EDone watches
     Send-E2E open $t | Out-Null
-    Start-Sleep -Seconds 3
+    Wait-E2EDone watches $done 3
 }
 Send-E2E click "This Topic" | Out-Null
 Wait-Follow $first

@@ -112,6 +112,7 @@ namespace FlareAI.Flare
                 if (topic != null) try { topic.AfterEdit(mine ? lint : null); } catch (Exception ex) { Diagnostics.Log("after edit: " + ex.GetType().Name); }
                 if (project != null) try { project.AfterEdit(null); } catch (Exception ex) { Diagnostics.Log("after edit: " + ex.GetType().Name); }
                 if (lint != null && !mine) UpdateMarkers(doc);
+                E2EHook.EditChecked();
             };
             doc.ContentChanged += (s, e) =>
             {
@@ -250,6 +251,7 @@ namespace FlareAI.Flare
                 UpdateMarkers(doc);
             }
             catch (Exception ex) { Diagnostics.Log("check on save", ex); ErrorReporter.Background(_owner(), "House Style couldn't lint the topic you saved.", ex); }
+            finally { E2EHook.SaveChecked(); }
         }
 
         // ---- markers ------------------------------------------------------------------------------------------

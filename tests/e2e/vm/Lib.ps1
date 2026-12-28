@@ -17,6 +17,7 @@ function Test-VmArgs($Cli) {
     if ($Cli.Only -and "docs-shots", "docs-update" -notcontains $verb) { return "-Only only works with docs-shots and docs-update" }
     if ($Cli.NoPublish -and $verb -ne "docs-update") { return "-NoPublish only works with docs-update" }
     if ($Cli.WhatIf -and "checkpoint", "reset" -notcontains $verb) { return "-WhatIf only works with checkpoint and reset: $verb would really run" }
+    if ($verb -eq "start" -and -not $Cli["As"]) { return "start needs -As <name>, a name for your session that no other chat uses (or set HOUSESTYLE_VM_AS)" }
     switch ($verb) {
         "run" {
             if (-not $Cli.Command -eq -not $Cli.File) { return "run needs -Command or -File (one of them)" }
@@ -147,6 +148,19 @@ function Lock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
     finally { $guard.Dispose() }
 }
 
+# Hands the lock from $From to $To in one step, so nobody waiting can get in between. False when $From doesn't hold it.
+function Move-VmLock([string]$Vm, [int]$From, [int]$To, [string]$Dir = $script:LockDir) {
+    try { $guard = [IO.File]::Open((Join-Path $Dir "$Vm.guard"), "OpenOrCreate", "ReadWrite", "None") }
+    catch [IO.IOException] { return $false }
+    try {
+        $lock = Get-VmLock $Vm $Dir
+        if (-not ($lock -and $lock.Alive -and $lock.Owner -eq $From)) { return $false }
+        [IO.File]::WriteAllText($lock.Path, "$To $(Get-ProcessStart $To)")
+        $true
+    }
+    finally { $guard.Dispose() }
+}
+
 # Removes the lock only when $Owner holds it (or nobody alive does).
 function Unlock-Vm([string]$Vm, [int]$Owner, [string]$Dir = $script:LockDir) {
     $lock = Get-VmLock $Vm $Dir
@@ -224,7 +238,7 @@ function Get-WindowsExpiry($Minutes, $Status) {
 
 # The live tests a change calls for, from tests\e2e\areas.json: the branch's own tests (a test or recording it changed),
 # the tests of the areas its source files are in, and the smoke tests. A change under "everything" runs them all. A source
-# file no area names is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
+# file no area names under src or tests\e2e runs everything too; any other is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
 function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
     $picked = New-Object System.Collections.Generic.List[string]
     $unmapped = @()
@@ -234,13 +248,14 @@ function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
             if ($AllTests -contains $Matches[1]) { $picked.Add($Matches[1]); $live = $true }
             continue
         }
-        if (@($Map.everything | Where-Object { $f -like $_ }).Count) { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
+        if ($f -notlike "*.Tests.ps1" -and @($Map.everything | Where-Object { $f -like $_ }).Count) { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
         $areas = @($Map.areas | Where-Object { @($_.paths | Where-Object { $f -like $_ }).Count })
         if ($areas.Count) {
             foreach ($pattern in @($areas | ForEach-Object { $_.tests })) { foreach ($t in @($AllTests | Where-Object { $_ -like $pattern })) { $picked.Add($t) } }
         }
         # Plugin source is never "no effect": a README-like pattern must not swallow it.
         elseif (($f -notmatch '^src/' -or $f -like "*/CLAUDE.md") -and @($Map.noLiveTests | Where-Object { $f -like $_ }).Count) { continue }
+        elseif ($f -match '^(src|tests/e2e)/') { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
         else { $unmapped += $f }
         $live = $true
     }

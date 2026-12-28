@@ -124,8 +124,9 @@ $xml = (Send-E2E bodyXml).value.xml
 $anchor = $null
 foreach ($m in [regex]::Matches($xml, '<p[^>]*>([^<]{14,})')) { $txt = $m.Groups[1].Value; if ($txt -notlike "*$($rows0[0].excerpt)*") { $anchor = $txt.Substring(0, 14); break } }
 Assert-E2E ($null -ne $anchor) "a paragraph without the exempt text is left to edit"
+$done = Get-E2EDone edits
 Send-E2E replace $anchor -Extra @{ text = $anchor + " quickly" } | Out-Null
-Start-Sleep -Seconds 5
+Wait-E2EDone edits $done
 Assert-E2E ((Rows)[0].text -like "*$ex*") "the row is still Exempt after a live check"
 Save-E2EScreenshot "ignore-exempt-exempt-row"
 $items = Send-E2E rowMenu "Remove Exemption" -Extra @{ index = 0 }

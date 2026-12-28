@@ -141,6 +141,14 @@ function Invoke-Shot($Cli) {
     $state = Get-State $vm
     $temporary = -not ((Test-SessionLive $vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli))
     $use = $null
+    # While someone else has the VM, the picture Hyper-V keeps of its screen: taken on the host, so it disturbs nothing.
+    $lock = Get-VmLock $vm
+    if ($temporary -and $lock -and $lock.Alive) {
+        Note "host thumbnail (the whole screen): $vm is held by $(Format-Holder (Get-Holder $vm))"
+        Save-Thumbnail $vm $path
+        Say $path
+        return 0
+    }
     if ($temporary) { Request-Turn $Cli "shot" } else { $use = Enter-SessionUse $vm }
     $s = $null
     $why = $null
@@ -300,8 +308,17 @@ function Invoke-Stop($Cli) {
 function Lock-ForMaintenance($Cli) {
     $Vm = $Cli.VM
     $state = Get-State $Vm
-    if ((Test-SessionLive $Vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli)) { Unlock-Vm $Vm $state.holder }
-    Request-Turn $Cli "$($Cli.Verb)"
+    $taken = $false
+    if ((Test-SessionLive $Vm $state) -and (Get-SessionName $state) -eq (Get-CallerName $Cli)) {
+        # Straight from the session to this command: a run waiting in between would restore Flare's recorded settings.
+        $use = Enter-SessionUse $Vm   # a verb of the session still running finishes first
+        try {
+            $taken = Move-VmLock $Vm $state.holder $PID
+            if ($taken) { Set-Holder $Vm ([ordered]@{ owner = $PID; name = (Get-CallerName $Cli); what = "$($Cli.Verb)"; since = (Get-Date -Format s) }) }
+        }
+        finally { $use.Dispose() }
+    }
+    if (-not $taken) { Request-Turn $Cli "$($Cli.Verb)" }
     Remove-Item (Get-StatePath $Vm) -ErrorAction SilentlyContinue
 }
 

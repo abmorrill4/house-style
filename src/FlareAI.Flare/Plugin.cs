@@ -317,8 +317,6 @@ namespace FlareAI.Flare
                 d.Close();
             }
             PanelHost.Reset();
-            E2EHook.ResetPaneMemory();
-            Toast.E2EClose();
             Reviews.Clear();
             ActionRunner.ForgetSnippetUses();
             _seenTopic = _followedTopic = null;
@@ -333,7 +331,8 @@ namespace FlareAI.Flare
                 : "these settings need another ribbon, which is built when Flare starts";
             ShowAiState();
             ShowLintChoice(LintChecksChoice.IsRulesOnly(settings.LintChecks));
-            return new { restart, documents = Editors.GetDocuments().OfType<IDocument>().Count() };
+            E2EHook.ForgetPluginMemory();   // last: the saves and the reload above leave their own traces
+            return new { restart, documents = Editors.GetDocuments().OfType<IDocument>().Count(), left = E2EHook.Leftovers() };
         }
 
         /// <summary>
@@ -1454,6 +1453,7 @@ namespace FlareAI.Flare
                 FollowActiveTopic();
             }
             catch (Exception ex) { Diagnostics.Log("topic watch", ex); }
+            E2EHook.TopicWatched();
         }
 
         /// <summary>Moves the open Issues pane to the active topic. Safe to call at any time: a second call for one switch does nothing.</summary>

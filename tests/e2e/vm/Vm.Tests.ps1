@@ -450,11 +450,22 @@ Describe "Tests picked for a change" {
         It "runs everything when the harness, the fixture or a project file changes" {
             foreach ($f in "tests/e2e/FlareE2E.psm1", "tests/e2e/vm/guest/test.ps1", "src/FlareAI.Flare/FlareAI.Flare.csproj", "corpus/DigitalBanking/x.flprj") { "$f $((Pick $f).All)" | Should Be "$f True" }
         }
-        It "names a file no area has, and runs the smoke set for it" {
-            $r = Pick "src/FlareAI.Flare/E2EHook.cs", "src/New/README.md"
+        It "runs everything for a source or harness file no area names, and for the shared ones" {
+            foreach ($f in "src/New/A.cs", "tests/e2e/New.ps1", "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/UI/PanelHost.cs", "src/FlareAI.Core/Actions/ActionRunner.cs",
+                "src/FlareAI.Core/Settings/PluginSettings.cs", "tests/e2e/Reuse.ps1", "tests/e2e/vm/Turn.ps1", "tests/e2e/vm.ps1") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "has an entry for every source folder" {
+            $patterns = @($map.everything) + @($map.areas | ForEach-Object { $_.paths })
+            $folders = @(Get-ChildItem (Join-Path $repo "src") -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+                    ForEach-Object { $_.DirectoryName.Substring($repo.Length + 1).Replace('\', '/') } | Sort-Object -Unique)
+            $folders.Count -gt 5 | Should Be $true
+            foreach ($d in $folders) { "$d $([bool]@($patterns | Where-Object { $_ -match "^$d/[^/]+$" }).Count)" | Should Be "$d True" }
+        }
+        It "names a file outside the source that no area has, and runs the smoke set for it" {
+            $r = Pick "scripts/new-thing.ps1"
             $r.All | Should Be $false
             (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) | Sort-Object) -join ",")
-            $r.Unmapped.Count | Should Be 2
+            $r.Unmapped.Count | Should Be 1
         }
         It "runs nothing for docs, notes and unit tests" {
             $r = Pick "docs-site/src/a.md", "changes/x.md", "tests/FlareAI.Core.Tests/ATests.cs", "src/FlareAI.Flare/CLAUDE.md", "tests/e2e/vm/Vm.Tests.ps1"
@@ -500,6 +511,70 @@ Describe "docs-update and frame staleness" {
         It "takes it on main's state, or when -Only names it" {
             Get-Said $false | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
             Get-Said $true @("rewrite-ask-ai") | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
+        }
+    }
+}
+
+Describe "Sessions and their names" {
+    InModuleScope Vm {
+        function New-Start([hashtable]$Set) {
+            $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
+                Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false
+                Only = @(); Record = $false; DryRun = $false; NoPublish = $false }
+            foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
+            $c
+        }
+        It "asks for a name before starting a session" {
+            Test-VmArgs (New-Start @{ Verb = "start"; VM = "HSFACTORY" }) | Should Match "-As"
+            Test-VmArgs (New-Start @{ Verb = "start"; VM = "HSFACTORY"; As = "pane-fix" }) | Should Not Match "-As"
+        }
+        It "hands the lock over only from its owner, with nobody able to get in between" {
+            $dir = Join-Path $TestDrive "locks"
+            Lock-Vm "T" $PID $dir | Should Be $true
+            Move-VmLock "T" 1 $PID $dir | Should Be $false
+            Move-VmLock "T" $PID $PID $dir | Should Be $true
+            (Get-VmLock "T" $dir).Owner | Should Be $PID
+            Lock-Vm "T" $PID $dir | Should Be $false
+        }
+        It "answers shot from the host, without a turn, while another run has the VM" {
+            $script:LockDir = Join-Path $TestDrive "shot"
+            Mock Get-State { $null }
+            Mock Get-VmLock { [pscustomobject]@{ Alive = $true; Owner = 1 } }
+            Mock Save-Thumbnail { }
+            Mock Request-Turn { throw "queued" }
+            Mock Say { }
+            Mock Note { }
+            Invoke-Shot @{ VM = "HSFACTORY"; Out = (Join-Path $TestDrive "shot\a.png"); Window = $false; As = "x" } | Should Be 0
+            Assert-MockCalled Save-Thumbnail 1
+        }
+    }
+}
+
+Describe "The weekly run and the daily check" {
+    InModuleScope Vm {
+        Context "a weekly run that breaks" {
+        It "checks and tells first, whatever the weekly run does" {
+            $script:order = @()
+            Mock Invoke-HealthCheck { $script:order += "check"; 0 }
+            Mock Invoke-WeeklyFresh { $script:order += "weekly"; throw "disk full" }
+            Mock Say { }
+            Invoke-Health @{ Install = $false; Uninstall = $false } | Should Be 0
+            ($script:order -join ",") | Should Be "check,weekly"
+        }
+        }
+        It "puts release back to both runs when the weekly kept run differs" {
+            $script:OutRoot = Join-Path $TestDrive "out"; $script:VmDir = Join-Path $TestDrive "vmdir"
+            New-Item -ItemType Directory -Force $script:VmDir | Out-Null
+            $file = Join-Path $script:OutRoot "release\reuse-compare.json"
+            foreach ($c in "a", "b", "c") { Add-ReuseComparison $file $c @() }
+            $script:Repo = Join-Path $TestDrive "repo"
+            New-Item -ItemType Directory -Force (Join-Path $script:Repo "tests\e2e\tests") | Out-Null
+            Set-Content (Join-Path $script:Repo "tests\e2e\tests\toast.ps1") "#"
+            Mock Invoke-WeeklyRun { [pscustomobject]@{ test = "toast"; passed = [bool]($With -contains "-FreshEach"); kind = $null } }
+            Mock Say { }
+            Invoke-WeeklyFresh ([datetime]"2026-12-27 09:00") | Should Be $true
+            Test-ReusePromoted $file | Should Be $false
+            Get-ReuseStatus $file | Should Match "0 of 3 clean matches.*toast"
         }
     }
 }

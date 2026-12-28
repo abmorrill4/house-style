@@ -40,7 +40,9 @@ Options
 
 ## Frame-stale media
 An item's `depends` lists the source files it is about, and its `frame` the ones it only shows around that, such as the
-ribbon in a clip about rewriting. When only `frame` files made an item stale, the pull request passes with a warning.
+ribbon in a clip about rewriting. When `frame` files only gained or reordered text, such as a new ribbon button, the pull
+request passes with a warning. Text removed from or changed in a `frame` file may be a label the take shows, so it counts
+as `depends` does.
 
 1. Leave it out of your pull request. `docs-update` on a branch that changes `src` or `styleguide` skips it.
 2. After merging, the next VM slot runs `vm.ps1 docs-update` on main's state, on a new branch with nothing else, and
@@ -54,7 +56,7 @@ A clip or screenshot is stale when its script, a source file in its `depends` li
 them has changed. A source file can change with nothing visible changing.
 
 1. `node tests/e2e/media/media.mjs stale` lists what is stale and why.
-2. Open the current screenshot, or watch the current video, beside the running product (`vm.ps1 start`).
+2. Open the current screenshot, or watch the current video, beside the running product (`vm.ps1 start -As <name>`).
 3. Only when everything it shows is the same, run `node tests/e2e/media/media.mjs accept <name>...` and commit
    `media.json`. A name that is both a screenshot and a clip accepts both, so compare both.
 

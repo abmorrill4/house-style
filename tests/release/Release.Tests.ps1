@@ -268,15 +268,29 @@ Describe 'release.ps1' {
         }
         finally { Remove-Item Env:HS_FAKE_STALE }
     }
-    It 'compares a kept Flare beside a Flare per test until three full checks matched, then runs the kept one alone' {
+    It 'keeps no match from a -NoAi run, and three of one commit are not enough' {
         $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
         foreach ($i in 1..3) { Run @{ CheckOnly = $true } | Should Be 0 }
-        @(VmLog | Where-Object { $_ -like 'reuse *' }).Count | Should Be 3
-        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 3
         Remove-Item $env:HS_FAKE_LOG
+        Run @{ CheckOnly = $true } | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 1
+        $script:output = ''
+        Run @{ Status = $true } | Out-Null
+        $script:output | Should Match '1 of 3 clean matches'
+    }
+    It 'runs the kept Flare alone after three commits matched' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        New-Item -ItemType Directory -Force $script:results | Out-Null
+        ConvertTo-Json -InputObject @('a', 'b', 'c' | ForEach-Object { @{ commit = $_; matched = $true; differences = @() } }) | Set-Content (Join-Path $script:results 'reuse-compare.json')
         Run @{ CheckOnly = $true } | Should Be 0
         @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 0
         @(VmLog | Where-Object { $_ -like 'reuse *' }).Count | Should Be 1
+    }
+    It 'keeps the passes when the comparison run gives nothing readable' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        New-Item -ItemType Directory -Force $script:results | Out-Null
+        Set-Content (Join-Path $script:results 'reuse-compare.json') '[ half'
+        Run @{ CheckOnly = $true } | Should Be 0
     }
     function FailOnce { $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail; $null = Run; Remove-Item $env:HS_FAKE_LOG; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk }
     function PassCheck { $null = Run @{ CheckOnly = $true }; Remove-Item $env:HS_FAKE_LOG }

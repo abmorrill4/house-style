@@ -44,23 +44,48 @@ Describe "The project between tests" {
 }
 
 Describe "The release gate for a kept Flare" {
-    function Row($n, $ok) { [pscustomobject]@{ test = $n; passed = $ok } }
+    function Row($n, $ok, $kind) { [pscustomobject]@{ test = $n; passed = $ok; kind = $kind } }
 
-    It "names a test whose result differs or that ran once" {
-        (@(Compare-ReuseRows @((Row "a" $true), (Row "b" $true), (Row "c" $false)) @((Row "a" $true), (Row "b" $false))) -join ",") | Should Be "b,c"
-        @(Compare-ReuseRows @((Row "a" $false)) @((Row "a" $false))).Count | Should Be 0
+    It "counts only two runs that both passed every test" {
+        (Compare-ReuseRows @((Row "a" $true), (Row "b" $true)) @((Row "a" $true), (Row "b" $true)) "a", "b").Verdict | Should Be "match"
+        $d = Compare-ReuseRows @((Row "a" $true), (Row "b" $true)) @((Row "a" $true), (Row "b" $false)) "a", "b"
+        "$($d.Verdict) $($d.Differences -join ',')" | Should Be "differ b"
+        (Compare-ReuseRows @((Row "a" $false)) @((Row "a" $false)) "a").Verdict | Should BeNullOrEmpty
+        (Compare-ReuseRows @((Row "a" $false "not-run")) @((Row "a" $false "not-run")) "a").Verdict | Should BeNullOrEmpty
+        (Compare-ReuseRows @((Row "a" $true)) @((Row "a" $true)) "a", "b").Verdict | Should BeNullOrEmpty
+        (Compare-ReuseRows @((Row "a" $true)) @((Row "a" $false "not-run")) "a").Verdict | Should BeNullOrEmpty
     }
 
-    It "is passed by three matches in a row, and lost by a later difference" {
+    It "needs three commits, loses it to a later difference, and earns it again" {
         $f = Join-Path $TestDrive "compare.json"
         Test-ReusePromoted $f | Should Be $false
-        Add-ReuseComparison $f "a" @("toast")
-        foreach ($i in 1..2) { Add-ReuseComparison $f "b" @() }
+        foreach ($i in 1..3) { Add-ReuseComparison $f "a" @() }
         Test-ReusePromoted $f | Should Be $false
-        Add-ReuseComparison $f "c" @()
+        foreach ($c in "b", "c") { Add-ReuseComparison $f $c @() }
         Test-ReusePromoted $f | Should Be $true
-        Add-ReuseComparison $f "d" @("toast")
+        Get-ReuseStatus $f | Should BeNullOrEmpty
+        Add-ReuseComparison $f "weekly" @("toast")
         Test-ReusePromoted $f | Should Be $false
+        foreach ($c in "d", "e") { Add-ReuseComparison $f $c @() }
+        Test-ReusePromoted $f | Should Be $false
+        Add-ReuseComparison $f "f" @()
+        Test-ReusePromoted $f | Should Be $true
+    }
+
+    It "reads a damaged file as no matches" {
+        $f = Join-Path $TestDrive "damaged.json"
+        Set-Content $f "[ half"
+        Test-ReusePromoted $f | Should Be $false
+    }
+}
+
+Describe "Tests that change what Flare remembers ask for their own" {
+    It "has -Fresh on each that switches views, floats or resizes, or starts a second Flare" {
+        foreach ($f in Get-ChildItem (Join-Path $here "..\tests") -Filter *.ps1) {
+            $s = Get-Content $f.FullName -Raw
+            if ($s -notmatch 'Show-View|Internal Text Editor|paneFloat|MoveWindow|Start-Process \$[Ff]lare|Flare\.exe') { continue }
+            "$($f.BaseName) $([bool]($s -match 'Start-FlareE2E[^\r\n]* -Fresh'))" | Should Be "$($f.BaseName) True"
+        }
     }
 }
 
@@ -77,11 +102,14 @@ Describe "Keeping Flare from one test to the next" {
         $script:state = [pscustomobject]@{ pane = $null; editor = $null; dialogs = @() }
         $script:answer = [pscustomobject]@{ restart = $null; documents = 0 }
         $script:stopped = 0
-        Mock Get-Process { $script:flare }
+        $script:flares = 1
+        $script:toast = $null
+        Mock Get-Process { if ($Id) { $script:flare } else { @($script:flare) * $script:flares } }
         Mock Stop-Process { $script:stopped++ }
         Mock Wait-Process { }
         Mock Get-E2EState { $script:state }
-        Mock Send-E2E { [pscustomobject]@{ value = $script:answer } }
+        Mock Send-E2E { if ($Verb -eq "toast") { [pscustomobject]@{ value = [pscustomobject]@{ text = $script:toast } } } else { [pscustomobject]@{ value = $script:answer } } }
+        Mock Stop-E2ETrackChanges { }
         Mock Get-FlareWindow { [pscustomobject]@{ Properties = [pscustomobject]@{ IsEnabled = [pscustomobject]@{ ValueOrDefault = $true } } } }
         Mock Set-E2EMaximized { }
         Mock Write-Host { }
@@ -104,7 +132,7 @@ Describe "Keeping Flare from one test to the next" {
             $dir
         }
 
-        AfterEach { $env:HOUSESTYLE_E2E_KEPT = $null; $script:state = [pscustomobject]@{ pane = $null; editor = $null; dialogs = @() }; $script:answer = [pscustomobject]@{ restart = $null; documents = 0 } }
+        AfterEach { $env:HOUSESTYLE_E2E_KEPT = $null; $script:flares = 1; $script:toast = $null; $script:state = [pscustomobject]@{ pane = $null; editor = $null; dialogs = @() }; $script:answer = [pscustomobject]@{ restart = $null; documents = 0 } }
 
         It "resets it for the next test" {
             $dir = Leave-Flare "ok"
@@ -123,14 +151,26 @@ Describe "Keeping Flare from one test to the next" {
                     @{ name = "pane"; state = [pscustomobject]@{ pane = @{}; editor = $null; dialogs = @() }; why = "pane is still open" },
                     @{ name = "box"; state = [pscustomobject]@{ pane = $null; editor = $null; dialogs = @([pscustomobject]@{ title = "Rules" }) }; why = "left open: Rules" },
                     @{ name = "docs"; answer = [pscustomobject]@{ restart = $null; documents = 2 }; why = "2 documents stayed open" },
+                    @{ name = "memory"; answer = [pscustomobject]@{ restart = $null; documents = 0; left = @("GuideSeed.Failed") }; why = "GuideSeed.Failed" },
+                    @{ name = "notice"; toast = "1 issue"; why = "notice" },
+                    @{ name = "two"; flares = 2; why = "another Flare" },
                     @{ name = "ribbon"; answer = [pscustomobject]@{ restart = "another ribbon"; documents = 0 }; why = "another ribbon" })) {
                 $null = Leave-Flare $case.name
                 if ($case["state"]) { $script:state = $case["state"] }
                 if ($case["answer"]) { $script:answer = $case["answer"] }
+                $script:flares = if ($case["flares"]) { $case["flares"] } else { 1 }
+                $script:toast = $case["toast"]
                 Resume-FlareE2E $fixture @{} @{} $false | Should BeNullOrEmpty
                 (Get-E2EReuse).restartReason | Should Match $case.why
                 $script:state = [pscustomobject]@{ pane = $null; editor = $null; dialogs = @() }; $script:answer = [pscustomobject]@{ restart = $null; documents = 0 }
             }
+        }
+
+        It "closes Flare after a failure, even one before the test held it" {
+            $env:HOUSESTYLE_E2E_KEPT = Join-Path $TestDrive "early\kept.json"
+            Reset-E2ETiming; $script:Run = $null; $script:stopped = 0
+            Complete-FlareE2E "boom" $false
+            $script:stopped | Should Be 1
         }
 
         It "starts again after a test that failed" {
@@ -140,6 +180,36 @@ Describe "Keeping Flare from one test to the next" {
             Reset-E2ETiming
             Resume-FlareE2E $fixture @{} @{} $false | Should BeNullOrEmpty
             (Get-E2EReuse).restartReason | Should Be "the test before, boom, failed"
+        }
+    }
+}
+
+Describe "Flare's recorded settings and recorded answers at a start" {
+    InModuleScope FlareE2E {
+        $script:events = @()
+        Mock Get-Process { if ($script:events -notcontains "stopped") { [pscustomobject]@{ Id = 1 } } }
+        Mock Stop-Process { $script:events += "stopped"; [pscustomobject]@{ Id = 1 } }
+        Mock Wait-Process { }
+        Mock Restore-FlareState { $script:events += "restored"; throw "a file is locked" }
+        Mock Write-Host { }
+        AfterEach { $env:HOUSESTYLE_E2E_BASELINE = $null }
+
+        It "restores only once Flare is closed, and a failure there leaves none running" {
+            $env:HOUSESTYLE_E2E_BASELINE = "C:\nowhere"; $env:HOUSESTYLE_E2E_KEPT = $null
+            Reset-E2ETiming; $script:events = @()
+            { Start-FlareE2E -Fixture $TestDrive -Force } | Should Throw "a file is locked"
+            ($script:events -join ",") | Should Be "stopped,restored"
+        }
+
+        It "fails when the recording is missing and nothing is being recorded" {
+            $was = $env:HOUSESTYLE_E2E_RECORD; $env:HOUSESTYLE_E2E_RECORD = $null
+            try { { Start-FlareE2E -Fixture $TestDrive -Force -Ai -Recording (Join-Path $TestDrive "none.recording") } | Should Throw "No recorded AI answers" }
+            finally { $env:HOUSESTYLE_E2E_RECORD = $was }
+        }
+
+        It "names the recorded requests nothing asked for" {
+            foreach ($k in "aa", "bb") { Set-Content (Join-Path $TestDrive "$k.request.json") "{}" }
+            (@(Get-E2EUnused $TestDrive @("aa")) -join ",") | Should Be "bb"
         }
     }
 }

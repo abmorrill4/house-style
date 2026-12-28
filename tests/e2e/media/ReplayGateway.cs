@@ -41,6 +41,9 @@ public static class ReplayGateway
 
     public static void Stop() { try { if (listener != null) listener.Stop(); } catch { } listener = null; lock (gate) { served.Clear(); Requests = 0; Misses = 0; } }
 
+    /// <summary>The requests asked for since Start.</summary>
+    public static string[] Asked() { lock (gate) { var keys = new string[served.Count]; served.Keys.CopyTo(keys, 0); return keys; } }
+
     static string Hash(byte[] body)
     {
         using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(body)).Replace("-", "").ToLowerInvariant().Substring(0, 32);

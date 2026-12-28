@@ -1,7 +1,7 @@
 # Paragraph markers live in stylesheets under %TEMP%\FlareAI-markers. Clearing that folder while Flare is open must not
 # stop the next lint from marking, and a second Flare window must not remove the first window's stylesheets.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 $dir = Join-Path ([IO.Path]::GetTempPath()) "FlareAI-markers"
 $log = Join-Path $run.AppData "diag.log"
 $mine = "p$($run.Process.Id)-*.css"

@@ -38,8 +38,9 @@ Wait-Tab "topic" "the This Topic tab" | Out-Null
 Send-E2E rowMenu "(select only)" -Extra @{ index = $i } | Out-Null
 Send-E2E click "Change" | Out-Null
 Wait-Until { $r = Row-Of $word; if ($r.Count -ge 1 -and $r[0].text -like "*$check*") { $r } } 15 "the topic row to show as changed" | Out-Null
+$done = Get-E2EDone saves
 Send-E2E save | Out-Null
-Start-Sleep -Seconds 3
+Wait-E2EDone saves $done
 Send-E2E click "Project" | Out-Null
 $p = Wait-Tab "project" "the Project tab"
 $r = @(Rows | Where-Object { $_.file -like "*billpay\faq.htm" -and $_.excerpt -eq $word })
@@ -79,8 +80,9 @@ Wait-Until { -not ((Get-E2EState).dialogs | Where-Object { $_.title -like "*Exem
 $t = Row-Of $other
 Assert-E2E ($t.Count -ge 1 -and $t[0].text -like "*$ex*") "the topic row is marked Exempt (rows: $(($t.text) -join ' | '))"
 # A live check after an edit elsewhere keeps the row Exempt.
+$done = Get-E2EDone edits
 Send-E2E replace "within a few minutes" -Extra @{ text = "within a minute" } | Out-Null
-Start-Sleep -Seconds 4
+Wait-E2EDone edits $done
 $t = Row-Of $other
 Assert-E2E ($t.Count -ge 1 -and $t[0].text -like "*$ex*") "the row is still Exempt after a live check (rows: $(($t.text) -join ' | '))"
 Send-E2E click "Project" | Out-Null

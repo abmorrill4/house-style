@@ -246,6 +246,8 @@ if ($Status) {
         Write-Host "release: last check of this commit, $($last.checked): $(if ($last.passed) { 'passed' } else { "failed $(@($last.failed) -join ', ')" })"
     }
     else { Write-Host "release: this commit has not been checked in Flare." }
+    $both = Get-ReuseStatus (Join-Path $ResultsRoot "reuse-compare.json")
+    if ($both) { Write-Host "release: $both" }
     $blockers = @($blockers | Where-Object { $_ })
     if (-not $blockers.Count) { Write-Host "release: nothing blocks it."; exit 0 }
     foreach ($b in $blockers) { Write-Host "release: BLOCKED: $b" }
@@ -329,25 +331,27 @@ if ($order.Count) {
 }
 else { Write-Host "release: -Rerun, every test passed on this commit in the last 24 hours with the same build, Flare and AI setting. No test is run. The VM was only asked for its status." }
 
-# The comparison run. It decides nothing here; only a comparison over every test counts towards the three.
+# The comparison run. It decides nothing here, and nothing that goes wrong in it loses the deciding run's passes. Only a
+# comparison over every test, the ai-* ones included, is kept.
 if (-not $promoted -and $rows.Count) {
-    Write-Host "release: running the tests again with one Flare kept across them, to compare."
-    $kept = Join-Path $out "reuse"
-    Invoke-Vm test -Test ($order -join ",") -Out $kept | ForEach-Object { Write-Host $_ }
-    $file = Join-Path $kept "results.json"
-    if (Test-Path $file) {
-        $reuseRows = @(Get-Content $file -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_ })
-        $differences = @(Compare-ReuseRows $rows $reuseRows)
+    try {
+        Write-Host "release: running the tests again with one Flare kept across them, to compare."
+        $kept = Join-Path $out "reuse"
+        Invoke-Vm test -Test ($order -join ",") -Out $kept | ForEach-Object { Write-Host $_ }
+        $reuseRows = @(Get-Content (Join-Path $kept "results.json") -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_ })
+        $compared = Compare-ReuseRows $rows $reuseRows $expected
         foreach ($row in $rows) {
             $other = @($reuseRows | Where-Object { $_.test -eq $row.test })[0]
             if ($other) { $row | Add-Member reuseSeconds $other.seconds -Force; $row | Add-Member reusePassed $other.passed -Force }
         }
         ConvertTo-Json -InputObject @($rows) -Depth 5 | Set-Content $results -Encoding UTF8
-        if ($order.Count -eq $expected.Count) { Add-ReuseComparison $comparisons $commit $differences }
-        if ($differences.Count) { Write-Host "release: the kept-Flare run differs on: $($differences -join ', ') ($kept)" }
-        else { Write-Host "release: the kept-Flare run matches, test by test." }
+        $counts = -not $NoAi -and $order.Count -eq $expected.Count -and $compared.Verdict
+        if ($counts) { Add-ReuseComparison $comparisons $commit $compared.Differences }
+        if ($compared.Differences.Count) { Write-Host "release: the kept-Flare run differs on: $($compared.Differences -join ', ') ($kept)" }
+        elseif ($counts) { Write-Host "release: the kept-Flare run matches, test by test." }
+        else { Write-Host "release: the two runs don't count as a match (part of the tests, -NoAi, or a test that failed or did not run)." }
     }
-    else { Write-Host "release: the kept-Flare run left no results ($kept)." }
+    catch { Write-Host "release: the kept-Flare comparison failed: $($_.Exception.Message)" }
 }
 
 # Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.

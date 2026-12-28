@@ -149,6 +149,11 @@ test('frame staleness warns, depends staleness fails, and strict fails on both',
   assert.equal(staleReport(media, readManifest(dir), dir)[0].frameOnly, false);
 
   put('src/A.cs', same);
+  assert.equal(run().code, 1, 'a renamed label in a frame file fails');
+  put('src/Ribbon.cs', 'class R { string N = "New Topic", T = "Settings"; }\n');
+  assert.equal(run().code, 0, 'added and reordered text waits for main');
+
+  put('src/A.cs', same);
   put('src/Ribbon.cs', 'class R { string T = "Settings"; }\n');
   assert.deepEqual(staleReport(media, readManifest(dir), dir), []);
 });
@@ -189,9 +194,10 @@ test('the seed PDF and request are there', () => {
 
 // The saved AI answers are public. ReplayGateway.cs keeps only what a replay needs.
 test('no saved AI answer holds account ids, request ids or response headers', () => {
-  const dir = path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings');
+  const tests = path.join(REPO, 'tests', 'e2e', 'tests');
+  const dirs = [path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings'), ...fs.readdirSync(tests).filter((d) => d.endsWith('.recording')).map((d) => path.join(tests, d))];
   const account = /extra_fields|response_headers|anthropic-[a-z]|organization.?id|workspace.?id|request.?id|x-ratelimit|retry-after|\b(req|msg|wrkspc|org)_[A-Za-z0-9]{6,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.body'))) {
+  for (const dir of dirs) for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.body'))) {
     const body = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.equal(body.match(account)?.[0], undefined, f);
     const answer = JSON.parse(body);
