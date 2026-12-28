@@ -102,6 +102,8 @@ namespace FlareAI.Core.Style
                     // "If they requires" and "you uses". "Gives you logs" has "you" as an object, which opens no clause.
                     put(verb, ForMany(verb.Low));
                 }
+                else if (s.Low == "this" && verb != null && verb.Low == "are" && OpensClause(text, i))
+                    put(verb, "is");
                 else if (s.Is(" there ") && verb != null && verb.Is(" is was ") && text[v + 1] != null && text[v + 1].Is(" two three four five six seven eight nine ten several many multiple "))
                     put(verb, ForMany(verb.Low));
                 else if (s.Is(" that which who ") && verb != null && verb.Word && !verb.Opaque && text[i - 1] != null)
@@ -117,7 +119,11 @@ namespace FlareAI.Core.Style
             var head = text[i - 1];
             var verb = text[v];
             var ambiguous = Enumerable.Range(Math.Max(0, i - 5), i - Math.Max(0, i - 5)).Any(k => text[k].Is(" of and or "));
-            if (ambiguous || Enumerable.Range(Math.Max(0, i - 7), i - Math.Max(0, i - 7)).Any(k => text[k].Is(" in on for with from "))) return;
+            if (ambiguous) return;
+            // "An option in the file that" reads the same either way; "the images in the folder that" doesn't.
+            var back = Math.Max(0, i - 7);
+            for (var k = i - 2; k >= back && !GrammarText.EndsSentence(text[k]); k--)
+                if (text[k].Is(" in on for with from ") && Enumerable.Range(back, k - back).Any(j => text[j].Low.EndsWith("s", StringComparison.Ordinal)) != head.Low.EndsWith("s", StringComparison.Ordinal)) return;
             if (Plural(head, context)) put(verb, ForMany(verb.Low));
             else if (Singular(head) && text[i].Low == "that" && text[i - 2] != null && text[i - 2].Is(" a an each every the this ")) put(verb, ForOne(verb.Low));
         }
@@ -126,7 +132,7 @@ namespace FlareAI.Core.Style
         private static void Phrase(GrammarText text, GrammarContext context, int i, bool subjunctive, Action<Token, string> put)
         {
             var first = text[i];
-            var determined = first.Is(" the this that each every a an these those all some ");
+            var determined = first.Is(" the this that each every a an these those all some no other ");
             var before = text[i - 1];
             // "The software and this guide are" has two subjects, and "as a message" none.
             if (before != null && before.Is(" and or as ")) return;
