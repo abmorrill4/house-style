@@ -156,6 +156,16 @@ namespace FlareAI.Core.Actions
                     why[i] = why[i + 1];
                     kept = Join(a, b, chunks, made);
                 }
+            // A mark beside a word that stays as it was, with no word between, was meant for the change that wasn't made.
+            for (var i = 0; i < chunks.Count; i++)
+                foreach (var other in new[] { i - 1, i + 1 })
+                    if (made[i] && other >= 0 && other < chunks.Count && !made[other] && MarksOnly(a, b, chunks[i]) &&
+                        !HasWord(a, chunks[Math.Min(i, other)][1], chunks[Math.Max(i, other)][0]))
+                    {
+                        made[i] = false;
+                        why[i] = why[other];
+                        kept = Join(a, b, chunks, made);
+                    }
             reasons = why.Where((w, i) => !made[i] && w != null).Distinct().ToList();
             return kept;
         }
@@ -165,6 +175,13 @@ namespace FlareAI.Core.Actions
             var words = b.GetRange(chunk[2], chunk[3] - chunk[2]).Where(t => t.Any(char.IsLetterOrDigit)).ToList();
             var last = words.LastOrDefault();
             return last != null && (string.Equals(last, "a", StringComparison.OrdinalIgnoreCase) || string.Equals(last, "an", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool MarksOnly(List<string> a, List<string> b, int[] chunk)
+        {
+            var was = string.Concat(a.GetRange(chunk[0], chunk[1] - chunk[0]).ToArray());
+            var now = string.Concat(b.GetRange(chunk[2], chunk[3] - chunk[2]).ToArray());
+            return !was.Concat(now).Any(char.IsLetterOrDigit) && was.Concat(now).Any(char.IsPunctuation);
         }
 
         private static bool HasWord(List<string> tokens, int from, int to)

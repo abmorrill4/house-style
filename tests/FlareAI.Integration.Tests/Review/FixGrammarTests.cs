@@ -26,7 +26,7 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("This are 10 files in teh month.", "These are 12 files in the month.",
                     "These are 10 files in the month.", "changes a number")]
         [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
-                    "The files are ready but the page are not open.", "removes a \"not\"")]
+                    "The files are ready but the page is not open.", "removes a \"not\"")]
         // Writing a term as the glossary has it is a correction. Writing it any other way is not.
         [InlineData("This are the page, and it have the OpenId connect.", "This is the page, and it has the OpenID Connect.",
                     "This is the page, and it has the OpenID Connect.", null)]

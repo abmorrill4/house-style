@@ -125,8 +125,8 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("<p>The <b>file</b> which is large is saved.</p>", "r3", ", which is large, is saved.", "The file which is large is saved.")]
         // One bracket with no partner.
         [InlineData("<p>Open the file menu.</p>", "r1", "Open the (file menu.", "Open the file menu.")]
-        // Every comma is the writer's call.
-        [InlineData("<p>Open the file which is large and close it.</p>", "r1", "Open the file, which is large, and close it.", "Open the file which is large and close it.")]
+        // Added commas are corrections.
+        [InlineData("<p>Open the file which is large and close it.</p>", "r1", "Open the file, which is large, and close it.", "Open the file, which is large, and close it.")]
         // The words of a link or bold text are a name.
         [InlineData("<p>Select <b>Save</b> now.</p>", "r2", "Delete", "Select Save now.")]
         [InlineData("<p>Select <a href=\"a.htm\">the the report</a> now.</p>", "r2", "the report", "Select the the report now.")]

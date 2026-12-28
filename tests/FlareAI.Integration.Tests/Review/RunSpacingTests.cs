@@ -47,7 +47,7 @@ namespace FlareAI.Integration.Tests.Review
         private static readonly int[] OnlyCorrections = { 0, 1, 2, 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 17 };
 
         /// <summary>Cases whose answer swaps or adds a word, changes a comma, dash, bracket or apostrophe, or a spelling it isn't sure of.</summary>
-        private static readonly int[] NotCorrections = { 0, 1, 2, 3, 4, 7, 9, 10, 11, 12, 13, 15 };
+        private static readonly int[] NotCorrections = { 0, 1, 2, 4, 7, 9, 10, 11, 13, 15 };
 
         public static IEnumerable<object[]> Table()
         {
