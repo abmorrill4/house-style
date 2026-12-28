@@ -195,7 +195,8 @@ namespace FlareAI.Core.Editing
                     else if (Rewrite(sources.Folder, source, part, move)) result.Changed.Add(link);
                 }
             foreach (var source in sources.All())
-                AddOutside(result, sources.Folder, source, source.Path);
+                foreach (var link in sources.OutsideLinks(source, () => Outside(sources.Folder, source, source.Path, sources.Inside)))
+                    result.Outside.Add(link);
             var whole = moves.Where(m => m.Bookmark == null && !Same(m.From, m.To)).Select(m => m.From).ToArray();
             foreach (var link in Mentions(sources, whole)) result.NotHandled.Add(link);
             return result;
@@ -213,7 +214,7 @@ namespace FlareAI.Core.Editing
             var old = System.IO.Path.GetFullPath(oldPath);
             var here = System.IO.Path.GetDirectoryName(source.Path);
             var sameFolder = Same(System.IO.Path.GetDirectoryName(old), here);
-            AddOutside(result, folder, source, old);
+            foreach (var link in Outside(folder, source, old, p => SafePath.IsInside(p, folder.Root))) result.Outside.Add(link);
             var moved = Bookmarks(source);
             HashSet<string> stayed = null;
             foreach (var slot in Slots(source))
@@ -571,13 +572,8 @@ namespace FlareAI.Core.Editing
             if (targets.Length == 0) yield break;
             foreach (var file in sources.OtherText)
             {
-                string text;
-                try { text = System.IO.File.ReadAllText(file); }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                {
-                    Diagnostics.Log("project files: " + ex.GetType().Name);
-                    continue;
-                }
+                var text = sources.TextOf(file);
+                if (text == null) continue;
                 foreach (var target in targets)
                 {
                     var name = System.IO.Path.GetFileName(target);
@@ -624,23 +620,25 @@ namespace FlareAI.Core.Editing
             return slot.Css || slot.Element != null && slot.Attribute != null && IsLink(slot.Element.Name, slot.Attribute);
         }
 
-        private static void AddOutside(LinkChanges result, ProjectFolder folder, XmlSource source, string from)
+        private static List<TopicLink> Outside(ProjectFolder folder, XmlSource source, string from, Func<string, bool> inside)
         {
+            var links = new List<TopicLink>();
             foreach (var slot in Slots(source).Where(IsReference))
             {
                 var value = slot.Text.Value.Substring(slot.Start, slot.End - slot.Start);
-                var kind = Leaves(folder, from, value.Trim()) ?? (slot.Css ? Leaves(folder, from, Unescape(value).Trim()) : null);
+                var kind = Leaves(folder, from, value.Trim(), inside) ?? (slot.Css ? Leaves(folder, from, Unescape(value).Trim(), inside) : null);
                 if (kind == null) continue;
-                result.Outside.Add(new TopicLink
+                links.Add(new TopicLink
                 {
                     File = source.Path, Element = Name(slot), Attribute = slot.Attribute, Value = value, Handled = slot.Link, Kind = kind,
                     At = slot.Text.Position(slot.Start)
                 });
             }
+            return links;
         }
 
         // Null for a link that stays in the project, and for a web or mail address, which leads nowhere on this computer.
-        private static OutsideKind? Leaves(ProjectFolder folder, string from, string value)
+        private static OutsideKind? Leaves(ProjectFolder folder, string from, string value, Func<string, bool> inside)
         {
             value = WithoutControls(value);
             // A file: address is told apart by its text alone, however its slashes and letters are written.
@@ -652,10 +650,10 @@ namespace FlareAI.Core.Editing
             var mark = network ? -1 : value.IndexOfAny(new[] { '#', '?' });
             var path = Variable.Replace(mark < 0 ? value : value.Substring(0, mark), "x");
             if (path.Length == 0) return null;
-            var kind = PathLeaves(folder, from, path);
+            var kind = PathLeaves(folder, from, path, inside);
             if (kind != null || path.IndexOf('%') < 0) return kind;
             // "//" written with escapes is no web address.
-            kind = PathLeaves(folder, from, Decode(path));
+            kind = PathLeaves(folder, from, Decode(path), inside);
             return kind == OutsideKind.ProtocolRelative ? OutsideKind.NetworkPath : kind;
         }
 
@@ -677,7 +675,7 @@ namespace FlareAI.Core.Editing
 
         // By name first, so another host is never looked at. Only a path already below the project is checked on disk, for a
         // junction or symbolic link on the way that leads out.
-        private static OutsideKind? PathLeaves(ProjectFolder folder, string from, string path)
+        private static OutsideKind? PathLeaves(ProjectFolder folder, string from, string path, Func<string, bool> inside)
         {
             if (path.Length == 0) return null;
             var local = path.Replace('/', '\\');
@@ -694,7 +692,7 @@ namespace FlareAI.Core.Editing
                     : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(from), local)).TrimEnd('\\');
                 if (Same(full, folder.Root)) return null;
                 if (full.StartsWith(@"\\.\")) return OutsideKind.NetworkPath;   // a device name such as CON
-                return folder.Holds(full) && SafePath.IsInside(full, folder.Root) ? (OutsideKind?)null : OutsideKind.OutsideProject;
+                return folder.Holds(full) && inside(full) ? (OutsideKind?)null : OutsideKind.OutsideProject;
             }
             catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
             {
@@ -714,7 +712,7 @@ namespace FlareAI.Core.Editing
                 var value = slot.Text.Value.Substring(slot.Start, slot.End - slot.Start);
                 var address = (slot.Css ? Unescape(value) : value).Trim();
                 if (Scheme.IsMatch(address) || address.StartsWith("//") || address.Contains("[%=")
-                    || Leaves(folder, source.Path, address) != null) continue;
+                    || Leaves(folder, source.Path, address, p => SafePath.IsInside(p, folder.Root)) != null) continue;
                 var mark = address.IndexOfAny(new[] { '#', '?' });
                 var path = mark < 0 ? address : address.Substring(0, mark);
                 if (path.Length == 0) continue;

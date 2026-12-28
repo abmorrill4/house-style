@@ -14,6 +14,10 @@ namespace FlareAI.Core.Editing
         private readonly Dictionary<string, XmlSource> _read = new Dictionary<string, XmlSource>(StringComparer.OrdinalIgnoreCase);
         private List<XmlSource> _all;
         private ProjectAdapter _project;
+        private readonly Dictionary<string, bool> _inside = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _otherText = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // By source, with the text the links were read from: an accepted edit makes a new text.
+        private readonly Dictionary<XmlSource, KeyValuePair<string, List<TopicLink>>> _outside = new Dictionary<XmlSource, KeyValuePair<string, List<TopicLink>>>();
 
         public ProjectSources(ProjectFolder folder)
         {
@@ -41,6 +45,38 @@ namespace FlareAI.Core.Editing
         /// After <see cref="All"/>: text files that aren't read as XML or a style sheet. A link in one is only reported.
         /// </summary>
         internal IList<string> OtherText { get; private set; }
+
+        /// <summary><see cref="SafePath.IsInside"/> the project, each path looked up on disk once.</summary>
+        internal bool Inside(string full)
+        {
+            bool inside;
+            if (!_inside.TryGetValue(full, out inside)) _inside[full] = inside = SafePath.IsInside(full, Folder.Root);
+            return inside;
+        }
+
+        /// <summary>The text of one of <see cref="OtherText"/>, read once; null when it can't be read.</summary>
+        internal string TextOf(string file)
+        {
+            string text;
+            if (_otherText.TryGetValue(file, out text)) return text;
+            try { text = File.ReadAllText(file); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Diagnostics.Log("project files: " + ex.GetType().Name);
+                return null;
+            }
+            return _otherText[file] = text;
+        }
+
+        /// <summary>The links of a source that lead out of the project, worked out once for each text it has.</summary>
+        internal List<TopicLink> OutsideLinks(XmlSource source, Func<List<TopicLink>> find)
+        {
+            KeyValuePair<string, List<TopicLink>> known;
+            if (_outside.TryGetValue(source, out known) && ReferenceEquals(known.Key, source.Text)) return known.Value;
+            var links = find();
+            _outside[source] = new KeyValuePair<string, List<TopicLink>>(source.Text, links);
+            return links;
+        }
 
         /// <summary>One file. Throws when it is outside the project or can't be read as XML.</summary>
         public XmlSource Get(string path)
