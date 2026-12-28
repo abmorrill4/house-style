@@ -67,7 +67,7 @@ namespace FlareAI.Bench.Grammar
         {
             return _inner.Complete(request, new VariantContext
             {
-                Model = new Between(this, context), Demoted = context.Demoted, Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge
+                Model = new Between(this, context), Demoted = context.Demoted, Steps = context.Steps, Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge
             });
         }
 

@@ -148,3 +148,25 @@ Each on `e0+w1+det+mask+keep`. Clean untouched %, unasked and harmful per 100 (p
 | `+noerr` says first whether there is an error | 92.1 | 8.1 | 5.1 | 84.5 | 1.01 |
 | `+listed` errors listed before the changes | 91.6 | 9.2 | 3.9 | 84.7 | 1.01 |
 
+
+## Evidence a correction needs
+`ev-*` keeps a change in Change All only with evidence, and offers it as a suggestion otherwise. Test part, 250
+passages, three runs, on `+kinds+split`. The rows above the line were measured before track A's checks were merged.
+
+| Evidence | Harmful in Change All | Change All alone % | Change All fixed % | Rows a passage |
+|---|---|---|---|---|
+| a b c | 1 | 36.3 | 43.6 | 0.30 |
+| a | 1 | 26.9 | 34.7 | 0.34 |
+| b | 0 | 16.8 | 19.2 | 0.41 |
+| c | 1 | 16.9 | 24.5 | 0.39 |
+| v (verifier alone) | 1 | 56.3 | 60.3 | 0.20 |
+| a b c and v | 0 | 36.3 | 43.6 | 0.30 |
+| with track A's checks: none | 3 | 68.9 | 66.9 | 0.15 |
+| a b c | 1 | 41.4 | 48.4 | 0.28 |
+| a b c nosp (deterministic only) | 0 | 39.8 | 45.7 | 0.30 |
+| a b c nosp d | 1 | 51.8 | 57.3 | 0.23 |
+| a b c nosp d nostem | 0 | 44.8 | 49.5 | 0.27 |
+
+The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
+text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
+every time, so neither is evidence on its own.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,7 +20,12 @@ namespace FlareAI.Bench.Grammar
     ///   ev-b   the old word isn't a word and the new one is, or the pair is in the bundled lists
     ///   ev-c   a closed mechanical kind: doubled word, a/an, spacing, end mark, sentence capital, contraction
     ///   ev-v   a yes or no question agrees; with ev-a, ev-b or ev-c, both are needed
-    /// Agreement and verb forms have no family of their own, so they pass only through ev-a.
+    ///   ev-d   a one-word change of a closed kind (article, apostrophe, another form of the same verb or noun) that
+    ///          the yes or no question also agrees with; on its own, without the other families' say
+    ///   ev-nosp  no change of spacing is ever proven
+    ///   ev-nostem  ev-d without "another form of the same word", which lets a wrong verb form through
+    ///   ev-s   a period or semicolon the second question about a split sentence confirmed
+    /// Agreement and verb forms otherwise pass only through ev-a.
     /// </summary>
     internal sealed class Evidence
     {
@@ -57,19 +62,24 @@ namespace FlareAI.Bench.Grammar
                 var now = Join(b, c[2], c[3]);
                 var before = Join(a, 0, c[0]);
                 var after = Join(a, c[1], a.Count);
-                result.Append(Proven(map, id, checks, before, was, now, after) ? now : was);
+                // A capital starts a sentence after a period only when that period was itself proven.
+                result.Append(Proven(map, id, checks, before, result.ToString(), was, now, after) ? now : was);
                 at = c[1];
             }
             return result.Append(Join(a, at, a.Count)).ToString();
         }
 
-        private bool Proven(RunMap map, string id, List<string> checks, string before, string was, string now, string after)
+        private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
+            if (_parts.Contains("ev-nosp") && was != now && Squeeze(was) == Squeeze(now)) return false;
+            if (_parts.Contains("ev-d") && !(checks != null && checks.Contains(only) || _parts.Contains("ev-b") && Lists(was, now) || _parts.Contains("ev-c") && Mechanical(map, id, made, was, now, after)))
+                return Closed(was, now, !_parts.Contains("ev-nostem")) && Agrees(before + was + after, only) || Split(was, now);
             var families = _parts.Contains("ev-a") || _parts.Contains("ev-b") || _parts.Contains("ev-c");
             var found = checks != null && checks.Contains(only)
                         || _parts.Contains("ev-b") && Lists(was, now)
-                        || _parts.Contains("ev-c") && Mechanical(map, id, before, was, now, after);
+                        || _parts.Contains("ev-c") && Mechanical(map, id, made, was, now, after);
+            if (Split(was, now)) return true;
             if (families && !found) return false;
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
         }
@@ -152,6 +162,31 @@ namespace FlareAI.Bench.Grammar
             }
             var contraction = Corrections.Contraction(x);
             return contraction != null && string.Equals(contraction, y.Replace('’', '\''), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static readonly string[] Articles = { "a", "an", "the" };
+        private static readonly string[] Forms = { "am is are was were be been being", "has have had", "do does did done", "this these", "that those" };
+
+        // One word put in, taken out or changed, of a kind with few possible answers.
+        private bool Split(string was, string now) { return _parts.Contains("ev-s") && was.Length == 0 && (now == "." || now == ";"); }
+
+        private static bool Closed(string was, string now, bool stems)
+        {
+            var x = was.Trim();
+            var y = now.Trim();
+            var a = x.ToLowerInvariant();
+            var b = y.ToLowerInvariant();
+            if (x.Length == 0) return Articles.Contains(b);
+            if (y.Length == 0) return Articles.Contains(a);
+            if (!OneWord.IsMatch(x) || !OneWord.IsMatch(y)) return false;
+            if (Articles.Contains(a) && Articles.Contains(b)) return true;
+            var bare = Regex.Replace(a, "['’]", "");
+            if (bare == Regex.Replace(b, "['’]", "")) return a != b;
+            if (Forms.Any(f => f.Split(' ').Contains(a) && f.Split(' ').Contains(b))) return true;
+            // Another form of the same word: the same start, and endings of at most three letters.
+            var same = 0;
+            while (same < a.Length && same < b.Length && a[same] == b[same]) same++;
+            return stems && same >= 3 && a.Length - same <= 3 && b.Length - same <= 3;
         }
 
         private static string Squeeze(string s) { return Regex.Replace(s, @"\s+", ""); }

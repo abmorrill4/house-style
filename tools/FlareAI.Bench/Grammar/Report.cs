@@ -28,6 +28,7 @@ namespace FlareAI.Bench.Grammar
                     ["precision"] = Round(100.0 * changes.Count(c => c.Class == "fix") / Math.Max(1, judged)),
                     ["unasked"] = changes.Count(c => c.Class == "unasked"),
                     ["unaskedPer100"] = Round(100.0 * changes.Count(c => c.Class == "unasked") / n),
+                    ["optionalPer100"] = Round(100.0 * changes.Count(c => c.Class == "optional") / n),
                     ["harmfulCount"] = changes.Count(c => c.Harm),
                     ["harmfulPer100"] = Round(100.0 * changes.Count(c => c.Harm) / n),
                     ["harmful"] = new JObject(changes.Where(c => c.Harm).GroupBy(c => c.Class).OrderBy(g => g.Key).Select(g => new JProperty(g.Key, g.Count())))
@@ -81,7 +82,7 @@ namespace FlareAI.Bench.Grammar
         public static string Spread(List<List<Outcome>> runs, string model, string variant)
         {
             var b = new StringBuilder();
-            foreach (var part in new[] { "dev", "test" })
+            foreach (var part in new[] { "dev", "test", "analysis", "sealed" })
             {
                 var summaries = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0)
                     .Select(r => Summarize(r, model, variant)).ToList();
@@ -103,7 +104,7 @@ namespace FlareAI.Bench.Grammar
         public static string Line(List<List<Outcome>> runs, string model, string variant)
         {
             var b = new StringBuilder(variant);
-            foreach (var part in new[] { "test", "dev" })
+            foreach (var part in new[] { "test", "dev", "analysis", "sealed" })
             {
                 var parted = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0).ToList();
                 if (parted.Count == 0) continue;
@@ -172,7 +173,9 @@ namespace FlareAI.Bench.Grammar
                 ["corrections"] = Changes(o.Passage, o.Corrections),
                 ["offered"] = Changes(o.Passage, o.Offered),
                 ["missed"] = new JArray(o.Passage.Errors.Where(e => !e.Optional && !o.FixedProposed.Contains(e)).Select(e => (object)(e.Kind + " " + e.Wrong + " -> " + e.Right[0] + " @" + e.Start)).ToArray()),
-                ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error
+                ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error,
+                ["missedAt"] = new JArray(o.MissedAt.OrderBy(m => m.Key.Start).Select(m => (object)new JObject { ["kind"] = m.Key.Kind, ["start"] = m.Key.Start, ["was"] = m.Key.Wrong, ["stage"] = m.Value }).ToArray()),
+                ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value)))
             }.ToString(Formatting.None));
             File.WriteAllLines(Path.Combine(dir, "passages.jsonl"), lines.ToArray());
         }
@@ -181,7 +184,7 @@ namespace FlareAI.Bench.Grammar
         {
             return new JArray(changes.Select(c => (object)new JObject
             {
-                ["was"] = p.Input.Substring(c.Start, c.End - c.Start), ["now"] = c.Text, ["class"] = c.Class,
+                ["was"] = p.Input.Substring(c.Start, c.End - c.Start), ["now"] = c.Text, ["class"] = c.Class, ["stage"] = c.Stage, ["start"] = c.Start,
                 ["at"] = p.Input.Substring(Math.Max(0, c.Start - 25), c.Start - Math.Max(0, c.Start - 25))
             }).ToArray());
         }
