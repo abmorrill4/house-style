@@ -102,6 +102,9 @@ namespace FlareAI.Core.Style
                     // "If they requires" and "you uses". "Gives you logs" has "you" as an object, which opens no clause.
                     put(verb, ForMany(verb.Low));
                 }
+                else if (s.Low == "this" && verb != null && GrammarLexicon.Bases.ContainsKey(verb.Low) && (text[i - 1] == null || GrammarText.EndsSentence(text[i - 1]))
+                    && text[i + 2] != null && text[i + 2].Is(" you the a an all us them your its their ") && (!NounVerbs.Contains(verb.Low) || text[i + 2].Low == "you") && ForOne(verb.Low) != null)
+                    put(verb, ForOne(verb.Low));
                 else if (s.Low == "this" && verb != null && verb.Low == "are" && OpensClause(text, i))
                     put(verb, "is");
                 else if (s.Is(" there ") && verb != null && verb.Is(" is was ") && text[v + 1] != null && text[v + 1].Is(" two three four five six seven eight nine ten several many multiple "))
@@ -119,7 +122,8 @@ namespace FlareAI.Core.Style
             var head = text[i - 1];
             var verb = text[v];
             var ambiguous = Enumerable.Range(Math.Max(0, i - 5), i - Math.Max(0, i - 5)).Any(k => text[k].Is(" of and or "));
-            if (ambiguous) return;
+            // "A bug that log serializer will log" names the log serializer.
+            if (ambiguous || Enumerable.Range(v + 1, 3).Any(k => text[k] != null && text[k].Is(Modals))) return;
             // "An option in the file that" reads the same either way; "the images in the folder that" doesn't.
             var back = Math.Max(0, i - 7);
             for (var k = i - 2; k >= back && !GrammarText.EndsSentence(text[k]); k--)
@@ -147,6 +151,8 @@ namespace FlareAI.Core.Style
                 if (!verb.Word || verb.Opaque) continue;
                 var head = text[v - 1];
                 if (head.Index == i && determined) continue;
+                // "The events now encode": the noun is the word before the adverb.
+                if (head.Is(Adverbs) || head.Is(" now then already still currently ")) continue;
                 if (!head.Opaque && (head.Is(Modals) || head.Is(" doesnt dont do does did is are also not ") || context.Spelling == null || context.Spelling.IsWord(head.Raw, context.Language) != true)) return;
                 if (!head.Opaque && (NotHead.Contains(head.Low) || OnlyVerbs.Contains(head.Low) || head.Low.EndsWith("ed", StringComparison.Ordinal)
                     || head.Low.EndsWith("ing", StringComparison.Ordinal) && head.Low != "setting" || head.Low.EndsWith("ly", StringComparison.Ordinal) && head.Low != "assembly")) continue;

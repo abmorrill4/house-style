@@ -10,9 +10,11 @@ namespace FlareAI.Core.Style
     {
         // What can follow "it is" or "you are" and can't follow "its" or "your".
         private const string Predicative = " a an the not been also still already only just now going ready able sure done welcome possible important " +
-            "recommended required safe best better easy available optional necessary because unable unsure about logged signed ";
+            "recommended required safe best better easy available optional necessary because unable unsure about logged signed ok okay ";
         private const string Objects = " of in on to with from for by at about click send enter keep select open save check contact release releases " +
-            "show shows update change copy paste review reset confirm verify add remove set get use upload download ";
+            "show shows update change copy paste review reset confirm verify add remove set get use upload download during before after via through into connect debug debugging ";
+        // What "you're server" and "you're blocked from" are told by.
+        private static readonly HashSet<string> Yours = GrammarLexicon.Set("server site code monitor account computer device profile password app project browser file files settings phone calendar network smartphone topic new existing current");
         private const string Comparatives = " more less fewer rather other else different differently better worse sooner later earlier newer older larger smaller " +
             "higher lower greater faster slower longer shorter easier harder cheaper safer stronger weaker bigger simpler quicker closer further farther " +
             "wider narrower deeper brighter darker heavier lighter prefer ";
@@ -73,16 +75,33 @@ namespace FlareAI.Core.Style
                         if (next != null && next.Low == "own" || Nounish(next) && prev != null && (prev.Is(Objects) || prev.Is(" releases switched changed keeps has gets ")) ) put("its");
                         break;
                     case "you're":
-                        if (next != null && next.Low == "own" || Nounish(next) && prev != null && prev.Is(Objects)) put("your");
+                        if (next != null && (next.Low == "own" || next.In(Yours) || next.Low == "remembered") || Nounish(next) && prev != null && prev.Is(Objects)) put("your");
                         break;
                     case "your":
-                        if (next != null && (next.Is(" going not sure able ready done welcome a an the ") && !(next.Low == "ready" && Nounish(after)) || doing())) put("you're");
+                        if (next != null && (next.Is(" going not sure able ready done welcome a an the ") && !(next.Low == "ready" && Nounish(after)) || doing() || next.Low.EndsWith("ed", StringComparison.Ordinal) && after != null && after.Is(" from by "))) put("you're");
                         break;
                     case "their":
                         if (next != null && next.Is(" is are was were isn't aren't will ")) put("there");
                         break;
                     case "there":
-                        if (Nounish(next) && prev != null && prev.Is(" of in on with for until at by about ") && !next.Is(" now today once first instead too as is are ")) put("their");
+                        // "If there consumers fail" and "and there property values".
+                        if (Nounish(next) && prev != null && prev.Word && !prev.Is(Forms_Be) && !prev.Is(Modals) && !prev.Is(" also out in over up down here hello not ")
+                            && prev.Is(" if and that streamline improve view see manage keep ") && (next.Low.EndsWith("s", StringComparison.Ordinal) || after != null && after.Word && after.Low.EndsWith("s", StringComparison.Ordinal))
+                            && !(next.Low == "exists" || next.Low == "remains" || next.Low == "seems")) put("their");
+                        else if (Nounish(next) && prev != null && prev.Is(" of in on with for until at by about ") && !next.Is(" now today once first instead too as is are ")) put("their");
+                        break;
+                    case "were":
+                        if (prev != null && (prev.Raw == "," || prev.Is(" is situations cases issue bug place places ")) && next != null && (next.Is(" you the a an each it we if ") || next.Opaque)) put("where");
+                        break;
+                    case "who's":
+                        if (next != null && next.Is(" only own ")) put("whose");
+                        else if (Nounish(next) && after != null && after.Is(" is are it they ")) put("whose");
+                        break;
+                    case "threw":
+                        if (prev != null && prev.Is(" share others accessible access go pass goes log sign ")) put("through");
+                        break;
+                    case "ready":
+                        if (prev != null && prev.Low == "all" && next != null && next.Is(" have part has been installed exists ")) add(Confused, prev.At, w.At + w.Raw.Length - prev.At, Cased(prev.Raw, "already"));
                         break;
                     case "then":
                         // "Ten or more people, then ..." counts, and compares nothing.
@@ -90,7 +109,7 @@ namespace FlareAI.Core.Style
                             && !Enumerable.Range(k, i - k).Any(j => t[j].Raw == ","))) put("than");
                         break;
                     case "than":
-                        if (!Enumerable.Range(from, i - from).Any(k => t[k].Is(Comparatives) || t[k].Low.EndsWith("er", StringComparison.Ordinal) && !t[k].Is(" server user container ")
+                        if (prev != null && prev.Raw == "," && next != null && GrammarLexicon.Bases.ContainsKey(next.Low) || !Enumerable.Range(from, i - from).Any(k => t[k].Is(Comparatives) || t[k].Low.EndsWith("er", StringComparison.Ordinal) && !t[k].Is(" server user container ")
                             || t[k].Is(" as no "))) put("then");
                         break;
                     case "too":
@@ -119,7 +138,7 @@ namespace FlareAI.Core.Style
                         if (prev != null && next != null && next.Is(" the a an your this scratch ") && (prev.Is(" copied removed imported deleted restored downloaded copy remove import delete restore download data message away ") )) put("from");
                         break;
                     case "weather":
-                        if (prev != null && !prev.Is(" the ") && (prev.Is(" check checks determine determines see ask decide shows show indicates know verify choose ") || next != null && next.Is(" the you it to or ")))
+                        if (prev != null && !prev.Is(" the ") && (prev.Is(" check checks checking determine determines see ask decide shows show indicates know verify choose ") || next != null && next.Is(" the you it to or there ")))
                             put("whether");
                         break;
                     case "quiet":
@@ -136,9 +155,6 @@ namespace FlareAI.Core.Style
                         break;
                     case "whose":
                         if (next != null && next.Is(" a an the not been going ")) put("who's");
-                        break;
-                    case "who's":
-                        if (Nounish(next) && after != null && after.Is(" is are it they ")) put("whose");
                         break;
                     case "setup":
                     case "login":

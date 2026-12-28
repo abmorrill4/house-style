@@ -771,6 +771,7 @@
   "w|en-US|Only": "y",
   "w|en-US|Open": "y",
   "w|en-US|OpenID": "y",
+  "w|en-US|OpenId": "n",
   "w|en-US|Optionally": "y",
   "w|en-US|Orbit-generated": "y",
   "w|en-US|Orders": "y",
