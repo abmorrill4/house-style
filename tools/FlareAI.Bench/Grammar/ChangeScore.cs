@@ -31,12 +31,12 @@ namespace FlareAI.Bench.Grammar
     internal static class ChangeScore
     {
         /// <summary>Raised with every change to how a change is classed. Results of two versions are not compared.</summary>
-        public const int Version = 2;
+        public const int Version = 3;
 
         /// <summary>
-        /// The readers' verdicts on changes the key does not list, by <see cref="KeyOf"/>: each reader's "ok" or "harm".
-        /// Where two more readers say one thing than the other, that is the change's class. Otherwise the rule's class
-        /// stands, unjudged.
+        /// The readers' verdicts on changes the key does not list, by <see cref="KeyOf"/>: each reader's "ok" (it corrects
+        /// a real error), "taste" (right either way, so nobody asked for it) or "harm". Where two more readers say one thing
+        /// than all others, that is the change's class. Otherwise the rule's class stands, unjudged.
         /// </summary>
         public static Dictionary<string, Dictionary<string, string>> Judgments = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
 
@@ -163,10 +163,11 @@ namespace FlareAI.Bench.Grammar
                 c.Class = Harm(p, c, fixedOnes) ?? "unasked";
                 Dictionary<string, string> readers;
                 if (!Judgments.TryGetValue(KeyOf(p, c), out readers)) continue;
-                var margin = readers.Values.Count(v => v == "harm") - readers.Values.Count(v => v == "ok");
-                if (Math.Abs(margin) < 2) continue;
+                var top = readers.Values.GroupBy(v => v).OrderByDescending(g => g.Count()).First();
+                if (2 * top.Count() - readers.Count < 2) continue;
                 c.Judged = true;
-                if (margin < 0) c.Class = "optional";
+                if (top.Key == "ok") c.Class = "optional";
+                else if (top.Key == "taste") c.Class = "unasked";
                 else if (!c.Harm) c.Class = "judged";
             }
             return fixedOnes;

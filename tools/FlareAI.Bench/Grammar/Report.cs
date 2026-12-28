@@ -47,6 +47,21 @@ namespace FlareAI.Bench.Grammar
                     ["offered"] = all.Sum(o => o.FixedOffered.Count(e => e.Kind == kind)),
                     ["changeAll"] = all.Sum(o => o.FixedCorrections.Count(e => e.Kind == kind))
                 };
+            Func<bool, JObject> origin = natural =>
+            {
+                var of = Math.Max(1, errors.Count(e => e.Natural == natural));
+                Func<Func<Outcome, List<Planted>>, double> share = pick => Round(100.0 * all.Sum(o => pick(o).Count(e => !e.Optional && e.Natural == natural)) / of);
+                return new JObject
+                {
+                    ["errors"] = errors.Count(e => e.Natural == natural), ["recall"] = share(o => o.FixedProposed),
+                    ["recallOffered"] = share(o => o.FixedOffered), ["recallChangeAll"] = share(o => o.FixedCorrections)
+                };
+            };
+            var words = Math.Max(1, all.Sum(o => o.Passage.Words));
+            var wrong = all.Sum(o => o.Offered.Count(c => c.Class != "fix" && c.Class != "optional"));
+            var right = all.Sum(o => o.FixedOffered.Count(e => !e.Optional));
+            double p = (double)right / Math.Max(1, right + wrong), r = (double)right / Math.Max(1, errors.Count);
+            var shown = all.Sum(o => o.Corrections.Count + o.Rows);
             var ms = calls.Select(c => c.Ms).OrderBy(x => x).ToList();
             return new JObject
             {
@@ -54,6 +69,22 @@ namespace FlareAI.Bench.Grammar
                 ["recall"] = recall(all.SelectMany(o => o.FixedProposed)),
                 ["recallOffered"] = recall(all.SelectMany(o => o.FixedOffered)),
                 ["recallChangeAll"] = recall(all.SelectMany(o => o.FixedCorrections)),
+                // The field's measures, over what the writer is offered: an error fixed is right, a change off the key is wrong.
+                ["editPrecision"] = Round(100 * p), ["editRecall"] = Round(100 * r), ["f05"] = Round(p + r == 0 ? 0 : 100 * 1.25 * p * r / (0.25 * p + r)),
+                ["words"] = words, ["errorsPer1000Words"] = Math.Round(1000.0 * errors.Count / words, 2),
+                ["wrongPer1000Words"] = Math.Round(1000.0 * wrong / words, 2),
+                // Of the wrong ones, what two readers called harm, what they called taste, and what none has judged.
+                ["harmPer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => c.Judged && c.Harm)) / words, 2),
+                ["tastePer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => c.Judged && c.Class == "unasked")) / words, 2),
+                ["unjudgedPer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => !c.Judged && c.Class != "fix" && c.Class != "optional")) / words, 2),
+                ["wrongPer1000WordsChangeAll"] = Math.Round(1000.0 * all.Sum(o => o.Corrections.Count(c => c.Class != "fix" && c.Class != "optional")) / words, 2),
+                ["topics"] = Topics(all),
+                ["natural"] = origin(true), ["plantedOnly"] = origin(false),
+                // What the writer reads: each correction and each suggestion row, and those that hold a fix and nothing wrong.
+                ["shown"] = shown,
+                ["worthShowing"] = Round(100.0 * all.Sum(o => o.Corrections.Count(c => c.Class == "fix") + o.RowsWorth) / Math.Max(1, shown)),
+                ["shownPer40"] = Round(40.0 * shown / n),
+                ["rowsPer40"] = Round(40.0 * all.Sum(o => o.Rows) / n),
                 ["proposed"] = side(o => o.Proposed), ["offered"] = side(o => o.Offered), ["changeAll"] = side(o => o.Corrections),
                 ["cleanPassages"] = clean.Count,
                 ["cleanUntouched"] = clean.Count(o => o.Proposed.All(c => c.Class == "optional")),
@@ -77,7 +108,8 @@ namespace FlareAI.Bench.Grammar
 
         private static readonly string[] Headline =
         {
-            "recall", "recallOffered", "recallChangeAll", "proposed.unaskedPer100", "proposed.harmfulPer100", "changeAll.harmfulCount",
+            "recall", "recallOffered", "recallChangeAll", "natural.recall", "natural.recallOffered", "natural.recallChangeAll", "plantedOnly.recall",
+            "plantedOnly.recallOffered", "plantedOnly.recallChangeAll", "editPrecision", "f05", "errorsPer1000Words", "wrongPer1000Words", "wrongPer1000WordsChangeAll", "worthShowing", "shownPer40", "rowsPer40", "proposed.unaskedPer100", "proposed.harmfulPer100", "changeAll.harmfulCount",
             "cleanUntouched", "cleanUnchangedOffered", "cleanPassages", "falsePer100Clean", "falsePer100Technical", "changeAllAlone",
             "rowsPerPassage", "changeAll.unaskedPer100", "callsPerPassage", "usdPerPassage", "medianCallMs"
         };
@@ -86,7 +118,7 @@ namespace FlareAI.Bench.Grammar
         public static string Spread(List<List<Outcome>> runs, string model, string variant)
         {
             var b = new StringBuilder();
-            foreach (var part in new[] { "dev", "test", "analysis", "validation" })
+            foreach (var part in new[] { "dev", "test", "analysis", "validation", "natural" })
             {
                 var summaries = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0)
                     .Select(r => Summarize(r, model, variant)).ToList();
@@ -95,7 +127,7 @@ namespace FlareAI.Bench.Grammar
                 foreach (var name in Headline)
                 {
                     var values = summaries.Select(s => (double)s.SelectToken(name)).ToList();
-                    b.AppendLine("  " + name.PadRight(24) + Math.Round(values.Average(), name.StartsWith("usd") ? 6 : name == "rowsPerPassage" ? 3 : 1) + "  [" + values.Min() + " to " + values.Max() + "]");
+                    b.AppendLine("  " + name.PadRight(28) + Math.Round(values.Average(), name.StartsWith("usd") ? 6 : name == "rowsPerPassage" ? 3 : 1) + "  [" + values.Min() + " to " + values.Max() + "]");
                 }
                 var kinds = ((JObject)summaries[0]["byKind"]).Properties().Select(k => k.Name).ToList();
                 b.AppendLine("  offered by kind         " + string.Join(", ", kinds.Select(k =>
@@ -108,7 +140,7 @@ namespace FlareAI.Bench.Grammar
         public static string Line(List<List<Outcome>> runs, string model, string variant)
         {
             var b = new StringBuilder(variant);
-            foreach (var part in new[] { "test", "dev", "analysis", "validation" })
+            foreach (var part in new[] { "test", "dev", "analysis", "validation", "natural" })
             {
                 var parted = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0).ToList();
                 if (parted.Count == 0) continue;
@@ -129,6 +161,22 @@ namespace FlareAI.Bench.Grammar
                 b.Append(" kinds ").Append(string.Join(",", ((JObject)s[0]["byKind"]).Properties().Select(k => k.Name + ":" + Math.Round(s.Average(x => (double)x["byKind"][k.Name]["offered"]), 1) + "/" + k.Value["planted"]).ToArray()));
             }
             return b.ToString();
+        }
+
+        /// <summary>Each topic the set holds whole, scored as a writer meets it: one check of the topic.</summary>
+        private static JArray Topics(List<Outcome> all)
+        {
+            return new JArray(all.Where(o => o.Passage.Whole).GroupBy(o => o.Passage.Topic).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => (object)new JObject
+            {
+                ["topic"] = g.Key, ["blocks"] = g.Count(), ["words"] = g.Sum(o => o.Passage.Words),
+                ["errors"] = g.Sum(o => o.Passage.Errors.Count(e => !e.Optional)), ["fixed"] = g.Sum(o => o.FixedOffered.Count(e => !e.Optional)),
+                ["fixedChangeAll"] = g.Sum(o => o.FixedCorrections.Count(e => !e.Optional)),
+                ["wrong"] = g.Sum(o => o.Offered.Count(c => c.Class != "fix" && c.Class != "optional")),
+                ["wrongChangeAll"] = g.Sum(o => o.Corrections.Count(c => c.Class != "fix" && c.Class != "optional")),
+                ["taste"] = g.Sum(o => o.Offered.Count(c => c.Class == "optional")),
+                ["corrections"] = g.Sum(o => o.Corrections.Count), ["rows"] = g.Sum(o => o.Rows),
+                ["calls"] = g.Sum(o => o.Calls.Count), ["callSeconds"] = Round(g.Sum(o => o.Calls.Sum(c => (long)c.Ms)) / 1000.0)
+            }).ToArray());
         }
 
         private static double FalseAlarms(List<Outcome> some)
@@ -192,7 +240,7 @@ namespace FlareAI.Bench.Grammar
                 return line.ToString(Formatting.None);
             }).ToArray());
             // The text of failures is kept only for the parts that may be read.
-            var lines = all.Where(o => o.Passage.Part == "dev" || o.Passage.Part == "analysis").Select(o => new JObject
+            var lines = all.Where(o => o.Passage.Part == "dev" || o.Passage.Part == "analysis" || o.Passage.Part == "natural").Select(o => new JObject
             {
                 ["id"] = o.Passage.Id,
                 ["input"] = o.Passage.Input,
@@ -200,8 +248,8 @@ namespace FlareAI.Bench.Grammar
                 ["corrections"] = Changes(o.Passage, o.Corrections),
                 ["offered"] = Changes(o.Passage, o.Offered),
                 ["missed"] = new JArray(o.Passage.Errors.Where(e => !e.Optional && !o.FixedProposed.Contains(e)).Select(e => (object)(e.Kind + " " + e.Wrong + " -> " + e.Right[0] + " @" + e.Start)).ToArray()),
-                ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error,
-                ["missedAt"] = new JArray(o.MissedAt.OrderBy(m => m.Key.Start).Select(m => (object)new JObject { ["kind"] = m.Key.Kind, ["start"] = m.Key.Start, ["was"] = m.Key.Wrong, ["stage"] = m.Value }).ToArray()),
+                ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["rowsWorth"] = o.RowsWorth, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error,
+                ["missedAt"] = new JArray(o.MissedAt.OrderBy(m => m.Key.Start).Select(m => (object)new JObject { ["kind"] = m.Key.Kind, ["start"] = m.Key.Start, ["natural"] = m.Key.Natural, ["was"] = m.Key.Wrong, ["stage"] = m.Value }).ToArray()),
                 ["asked"] = o.Asked, ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value))),
                 ["stamp"] = JObject.Parse(mark)
             }.ToString(Formatting.None)).ToArray();

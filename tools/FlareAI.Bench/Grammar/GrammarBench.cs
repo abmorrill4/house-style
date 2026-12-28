@@ -43,15 +43,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"); }
-
-        // The natural split rests on the list of natural errors and on both large parts.
-        private static string Labels(Options o)
-        {
-            if (o.Split != "natural") return Stamp.Labels(File_(o), Judgments(o));
-            return Stamp.Hash(string.Join("\n", new[] { "natural.json", "passages-analysis.jsonl", "passages-validation.jsonl" }
-                .Select(f => Stamp.Labels(Path.Combine(o.Data, f), Judgments(o))).ToArray()));
-        }
+        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split == "natural" ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"); }
 
         public static string Judgments(Options o) { return Path.Combine(o.Data, "judgments.jsonl"); }
 
@@ -84,10 +76,11 @@ namespace FlareAI.Bench.Grammar
             ThreadPool.SetMinThreads(96, 96);
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
-            // The analysis part may be read failure by failure; the validation part is only ever scored. It has been used to
-            // choose rules, so it is no exam. The natural split takes passages of both.
+            // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
+            // be read failure by failure; the validation part is only ever scored. It has been used to
+            // choose rules, so it is no exam.
             var large = o.Split == "analysis" || o.Split == "validation" || o.Split == "natural";
-            var passages = o.Split == "natural" ? Natural(o.Data) : Passage.Load(File_(o));
+            var passages = Passage.Load(File_(o));
             ChangeScore.Load(Judgments(o));
             if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
@@ -96,7 +89,7 @@ namespace FlareAI.Bench.Grammar
             // Every measurement gets a folder of its own, named for when, what code and which part.
             var commit = Stamp.Commit(o.Repo);
             var results = Path.Combine(o.Out, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + commit.Split('+')[0] + "-" + o.Split + "-" + Guid.NewGuid().ToString("N").Substring(0, 4));
-            var labels = Labels(o);
+            var labels = Stamp.Labels(File_(o), Judgments(o));
             if (o.Variant.IndexOf(',') >= 0) return Compare(o, passages, commit, results, labels);
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
@@ -191,23 +184,6 @@ namespace FlareAI.Bench.Grammar
             summary["retries"] = recording.Retries;
             summary["unresolvedCalls"] = recording.Unresolved;
             return summary;
-        }
-
-        // Of the two large parts, the passages with an error nobody planted (tests/grammar/natural.json: which marks of each)
-        // and those with no error, where every change shown is one the writer did not want. A planted mark in a passage
-        // taken for its natural ones counts neither way, so the scores and grammar-compare speak of natural errors alone.
-        private static List<Passage> Natural(string data)
-        {
-            var ids = JObject.Parse(File.ReadAllText(Path.Combine(data, "natural.json")));
-            var passages = new[] { "analysis", "validation" }.SelectMany(part => Passage.Load(Path.Combine(data, "passages-" + part + ".jsonl")))
-                .Where(p => ids[p.Id] != null || p.Clean).ToList();
-            foreach (var p in passages.Where(x => ids[x.Id] != null))
-            {
-                var natural = new HashSet<int>(ids[p.Id].Select(i => (int)i));
-                for (var i = 0; i < p.Errors.Count; i++)
-                    if (!natural.Contains(i)) p.Errors[i].Kind = "optional";
-            }
-            return passages;
         }
 
         internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null, Action<Recording> recorded = null)

@@ -21,12 +21,15 @@ namespace FlareAI.Bench.Grammar
     ///   det        the no-AI checks first        none   no model at all (with det)
     ///   temp0      temperature 0                 low    low effort
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
+    ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
+    ///   side       the checks and the model both read the text as typed, and their changes are merged; where they differ
+    ///              the model's stands
     ///   kinds      the prompt names run-ons, comma splices, missing articles and possessives, with an example each
     ///   split      a second question for a sentence the answer split and the guard held
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "elem", "tell" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side" };
 
         public static Variant Named(string name)
         {
@@ -125,10 +128,23 @@ namespace FlareAI.Bench.Grammar
             var map = RunMap.Of(new List<XmlNode> { context.Paragraph });
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
+            var side = _parts.Contains("side");
             if (_parts.Contains("det")) Check(context, map, text, done);
+            var found = side ? new Dictionary<string, string>(text) : null;
+            if (side)
+            {
+                // The model is shown the text as typed and told of nothing.
+                context.Steps.Clear();
+                context.Step(Stages.Checks, map, found);
+                text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
+                done.Clear();
+            }
             // The runner asks again when a correction brings in a style issue, and the last round is the one judged.
-            context.Steps.Clear();
-            context.Step(Stages.Checks, map, text);
+            if (!side)
+            {
+                context.Steps.Clear();
+                context.Step(Stages.Checks, map, text);
+            }
             var answered = new LlmResponse { StopReason = "stop" };
             if (!_parts.Contains("none"))
             {
@@ -144,8 +160,13 @@ namespace FlareAI.Bench.Grammar
                 foreach (var id in map.Ids) text[id] = string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Text).ToArray());
                 context.Step(Stages.Markers, map, text);
             }
+            if (side)
+            {
+                context.Step(Stages.Alone, map, text);
+                Merge(map, text, found);
+            }
             if (_parts.Contains("keep")) Keep(map, text);
-            if (_parts.Contains("elem") && context.Paragraph.LocalName != "p") Fragments(map, text);
+            if (_parts.Contains("typed")) NoAdditions(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -155,25 +176,26 @@ namespace FlareAI.Bench.Grammar
             };
         }
 
-        // A cell, a list item, a heading or a label need not be a sentence: no mark, capital, join or word is put on one.
-        private static void Fragments(RunMap map, Dictionary<string, string> text)
+        // The checks' changes beside the model's: one where the model made no change goes in.
+        private static void Merge(RunMap map, Dictionary<string, string> text, Dictionary<string, string> found)
+        {
+            foreach (var id in map.Ids)
+            {
+                var old = map.Texts[id];
+                var model = ChangeScore.Diff(old, text[id]);
+                var added = ChangeScore.Diff(old, found[id]).Where(c => !model.Any(m => m.Start <= c.End && m.End >= c.Start)).ToList();
+                if (added.Count > 0) text[id] = ChangeScore.Apply(old, model.Concat(added));
+            }
+        }
+
+        // Two words or more put in at one place were never a correction often enough to offer.
+        private static void NoAdditions(RunMap map, Dictionary<string, string> text, VariantContext context)
         {
             foreach (var id in map.Ids)
             {
                 var old = map.Texts[id];
                 var changes = ChangeScore.Diff(old, text[id]);
-                var kept = changes.Where(c =>
-                {
-                    var was = old.Substring(c.Start, c.End - c.Start);
-                    var mark = c.Text.Trim();
-                    // An end mark put in, or one that ends or joins sentences.
-                    if ((was.Trim().Length == 0 || was == ",") && (mark == "." || mark == ";" || mark == "?" || mark == "!")) return false;
-                    if ((was == "." || was == ";") && (mark.Length == 0 || mark == ",")) return false;
-                    // The capital that starts it.
-                    if (c.Start == 0 && map.Before[id] == '\0' && was.Length > 0 && c.Text.Length > 0 && was != c.Text && c.Text == char.ToUpperInvariant(was[0]) + was.Substring(1)) return false;
-                    // A word put in.
-                    return !(was.Trim().Length == 0 && mark.Any(char.IsLetter));
-                }).ToList();
+                var kept = changes.Where(c => EditType.Of(old, c, context.Spelling) != "words-added").ToList();
                 if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
             }
         }
@@ -255,10 +277,6 @@ namespace FlareAI.Bench.Grammar
                 if (_parts.Contains("kinds")) system.Append(Missed);
             }
             system.Append(job.System);
-            var element = context.Paragraph.LocalName;
-            if (_parts.Contains("tell") && element != "p")
-                system.Append("\n\nThe text is " + (element == "td" || element == "th" ? "one table cell" : element == "li" ? "one list item" : "a heading") +
-                              ". It need not be a sentence, so leave its end punctuation and its wording as they are.");
             var edits = _parts.Contains("edits");
             system.Append(edits
                 ? "\n\nAnswer with one edit for each mistake: the piece's id, the kind of mistake, the original words copied exactly from the piece, " +
