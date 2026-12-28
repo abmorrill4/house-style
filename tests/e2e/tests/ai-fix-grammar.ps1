@@ -33,10 +33,10 @@ function Find-MenuItem([string]$Name) {
 }
 
 function Approve-Change([string]$Expected) {
-    Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Change" -and $_.enabled } } } 180 "the result window's Change" | Out-Null
+    Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Change All" -and $_.enabled } } } 180 "the result window's Change All" | Out-Null
     Save-E2EScreenshot "ai-fix-grammar-result"
     $before = Body
-    Send-E2E dialogClick "Change" -Extra @{ title = "Fix Grammar" } | Out-Null
+    Send-E2E dialogClick "Change All" -Extra @{ title = "Fix Grammar" } | Out-Null
     Wait-Until { (Body) -ne $before } 30 "the paragraph to change" | Out-Null
     # A live model may add suggestions, and the window then stays open for them.
     try { Send-E2E dialogClick "Close" -Extra @{ title = "Fix Grammar" } | Out-Null } catch { }

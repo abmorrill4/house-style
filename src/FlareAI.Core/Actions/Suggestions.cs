@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
@@ -26,11 +27,11 @@ namespace FlareAI.Core.Actions
     /// <summary>A change Fix Grammar offers and doesn't make itself: the writer applies it or ignores it.</summary>
     public sealed class Suggestion
     {
-        /// <summary>Changes that only make sense together, such as the two halves of a moved word.</summary>
+        /// <summary>The changes in one sentence, made or ignored together.</summary>
         public List<TextEdit> Edits { get; set; }
         /// <summary>Why it is the writer's call.</summary>
         public string Reason { get; set; }
-        /// <summary>The changed words with a few words either side.</summary>
+        /// <summary>The sentence as it reads now, with the changes marked.</summary>
         public List<DiffSegment> Context { get; set; }
     }
 
@@ -38,7 +39,7 @@ namespace FlareAI.Core.Actions
     internal static class Suggestions
     {
         private const string Lead = "The suggestion";
-        private const int ContextWords = 4;
+        private static readonly Regex SentenceBreak = new Regex(@"[.!?][)\]""'”’]*\s+(?=[^\s\p{Ll}])", RegexOptions.Compiled);
 
         internal const string PairNotOffered = "House Style left out a punctuation change because its other half couldn't be made. Make both changes yourself.";
 
@@ -75,7 +76,7 @@ namespace FlareAI.Core.Actions
                 var b = WordDiff.Tokens(run.Asked);
                 if ((long)a.Count * Math.Max(b.Count, made.Count) > WordDiff.MaxCells)
                 {
-                    if (run.Final != run.Asked) Say(proposal, "House Style left out a change because it is too long to check. Make that change yourself.");
+                    if (run.Final != run.Asked) Say(proposal, "House Style left out a change that rewrites more than a sentence. Make that change yourself.");
                     continue;
                 }
                 var written = WordDiff.Chunks(a, made, true);
@@ -132,20 +133,64 @@ namespace FlareAI.Core.Actions
                 else group.Add(h);
             }
 
+            var offered = new List<List<Held>>();
             foreach (var group in groups)
             {
-                var edits = group.Select(h => h.Edit).OrderBy(e => e.Start).ToList();
                 if (group.Any(h => h.Pair))
                 {
-                    if (!Balanced(proposal.Corrections.Where(e => e.Element == edits[0].Element).ToList(), edits))
+                    var element = group[0].Edit.Element;
+                    if (!Balanced(proposal.Corrections.Where(e => e.Element == element).ToList(), Edits(group)))
                     {
                         Say(proposal, PairNotOffered);
                         continue;
                     }
                     proposal.Held.Remove(PairNotOffered);
                 }
-                proposal.Suggestions.Add(new Suggestion { Edits = edits, Reason = Reason(group, terms), Context = Context(edits) });
+                offered.Add(group);
             }
+
+            foreach (var sentence in BySentence(offered))
+            {
+                var edits = Edits(sentence.SelectMany(g => g));
+                var reasons = sentence.OrderBy(g => g.Min(h => h.Edit.Start)).Select(g => Reason(g, terms)).Distinct().ToList();
+                var reason = string.Join(" ", reasons.Take(2).ToArray());
+                if (reasons.Count > 2) reason += " And " + Plural.Of(reasons.Count - 2, "more change") + ".";
+                proposal.Suggestions.Add(new Suggestion { Edits = edits, Reason = reason, Context = Context(edits) });
+            }
+        }
+
+        private static List<TextEdit> Edits(IEnumerable<Held> held) { return held.Select(h => h.Edit).OrderBy(e => e.Start).ToList(); }
+
+        /// <summary>The groups that touch the same sentence of an element, together.</summary>
+        private static IEnumerable<List<List<Held>>> BySentence(List<List<Held>> groups)
+        {
+            foreach (var element in groups.GroupBy(g => g[0].Edit.Element))
+            {
+                var starts = SentenceStarts(element.First()[0].Edit.Original);
+                List<List<Held>> together = null;
+                var last = -1;
+                foreach (var g in element.Select(g => new
+                         {
+                             Group = g,
+                             From = g.Min(h => starts.Count(x => x <= h.Edit.Start)),
+                             To = g.Max(h => starts.Count(x => x <= h.Edit.Start + Math.Max(0, h.Edit.Length - 1)))
+                         }).OrderBy(g => g.From))
+                {
+                    if (together != null && g.From <= last) together.Add(g.Group);
+                    else
+                    {
+                        if (together != null) yield return together;
+                        together = new List<List<Held>> { g.Group };
+                    }
+                    last = Math.Max(last, g.To);
+                }
+                if (together != null) yield return together;
+            }
+        }
+
+        private static List<int> SentenceStarts(string text)
+        {
+            return SentenceBreak.Matches(text).Cast<Match>().Select(m => m.Index + m.Length).ToList();
         }
 
         private static string Reason(List<Held> group, IList<string> terms)
@@ -263,10 +308,15 @@ namespace FlareAI.Core.Actions
             }
         }
 
-        /// <summary>The edits marked in their surroundings, a variable shown by its name.</summary>
-        private static List<DiffSegment> Context(List<TextEdit> edits)
+        /// <summary>
+        /// The edits marked in their sentence as the topic reads now, a variable shown by its name. Null when the text one of
+        /// them changes is no longer there.
+        /// </summary>
+        internal static List<DiffSegment> Context(List<TextEdit> edits)
         {
-            var original = edits[0].Original;
+            var found = Locate(edits[0].Element, edits);
+            if (found == null) return null;
+            var text = Text(found.Nodes);
             var names = new SortedDictionary<int, string>();
             var removed = TrackedChanges.RemoveIds(edits[0].Element.OwnerDocument);
             var at = 0;
@@ -291,40 +341,73 @@ namespace FlareAI.Core.Actions
             {
                 var sb = new StringBuilder();
                 var x = from;
-                foreach (var kv in names.Where(k => k.Key >= from && k.Key < to))
+                foreach (var kv in names.Where(k => k.Key >= from && (k.Key < to || k.Key == text.Length && to == text.Length)))
                 {
-                    sb.Append(original, x, kv.Key - x).Append(kv.Value);
+                    sb.Append(text, x, kv.Key - x).Append(kv.Value);
                     x = kv.Key;
                 }
-                return sb.Append(original, x, to - x).ToString();
+                return sb.Append(text, x, to - x).ToString();
             };
 
-            var start = edits[0].Start;
-            for (var words = 0; start > 0 && words < ContextWords; words++)
-            {
-                while (start > 0 && char.IsWhiteSpace(original[start - 1])) start--;
-                while (start > 0 && !char.IsWhiteSpace(original[start - 1])) start--;
-            }
-            var end = edits[edits.Count - 1].Start + edits[edits.Count - 1].Length;
-            for (var words = 0; end < original.Length && words < ContextWords; words++)
-            {
-                while (end < original.Length && char.IsWhiteSpace(original[end])) end++;
-                while (end < original.Length && !char.IsWhiteSpace(original[end])) end++;
-            }
+            var starts = SentenceStarts(text);
+            var first = found.Ranges[0][0];
+            var lastTo = found.Ranges[found.Ranges.Count - 1][1];
+            var start = starts.LastOrDefault(x => x <= first);
+            var end = starts.Any(x => x > lastTo) ? starts.First(x => x > lastTo) : text.Length;
+            while (end > lastTo && char.IsWhiteSpace(text[end - 1])) end--;
 
             var segments = new List<DiffSegment>();
-            Action<DiffKind, string> add = (kind, text) => { if (text.Length > 0) segments.Add(new DiffSegment { Kind = kind, Text = text }); };
-            if (start > 0) add(DiffKind.Same, "…");
-            var from2 = start;
+            Action<DiffKind, string> add = (kind, value) => { if (value.Length > 0) segments.Add(new DiffSegment { Kind = kind, Text = value }); };
+            var at2 = start;
+            for (var i = 0; i < edits.Count; i++)
+            {
+                var range = found.Ranges[i];
+                add(DiffKind.Same, slice(at2, range[0]));
+                add(DiffKind.Deleted, text.Substring(range[0], range[1] - range[0]));
+                add(DiffKind.Inserted, edits[i].Text);
+                at2 = range[1];
+            }
+            add(DiffKind.Same, slice(at2, end));
+            return segments;
+        }
+
+        private sealed class Located
+        {
+            public List<XmlText> Nodes;
+            public List<int[]> Ranges;           // where each edit's [from, to) is in the text now
+        }
+
+        /// <summary>Where the edits of one element are in its text now. Null when the text one of them changes is gone.</summary>
+        private static Located Locate(XmlElement element, IEnumerable<TextEdit> edits)
+        {
+            var nodes = Readable(element);
+            var a = WordDiff.Tokens(edits.First().Original);
+            var b = WordDiff.Tokens(Text(nodes));
+            if ((long)a.Count * b.Count > WordDiff.MaxCells) return null;
+            var map = Map(a, b, WordDiff.Chunks(a, b, true));
+
+            var ranges = new List<int[]>();
             foreach (var e in edits)
             {
-                add(DiffKind.Same, slice(from2, e.Start));
-                add(DiffKind.Deleted, original.Substring(e.Start, e.Length));
-                add(DiffKind.Inserted, e.Text);
-                from2 = e.Start + e.Length;
+                int s = 0, offset = 0;
+                while (s < a.Count && offset < e.Start) offset += a[s++].Length;
+                if (offset != e.Start) return null;
+                int n = 0, length = 0;
+                while (length < e.Length && s + n < a.Count) length += a[s + n++].Length;
+                if (length != e.Length) return null;
+
+                int from;
+                if (n > 0)
+                {
+                    for (var k = 0; k < n; k++) if (map[s + k] < 0 || map[s + k] != map[s] + k) return null;
+                    from = Offset(b, map[s]);
+                }
+                else if (s > 0 && map[s - 1] >= 0) from = Offset(b, map[s - 1] + 1);
+                else if (s < a.Count && map[s] >= 0) from = Offset(b, map[s]);
+                else return null;
+                ranges.Add(new[] { from, n > 0 ? Offset(b, map[s] + n) : from });
             }
-            add(DiffKind.Same, slice(from2, end) + (end < original.Length ? "…" : ""));
-            return segments;
+            return new Located { Nodes = nodes, Ranges = ranges };
         }
 
         /// <summary>
@@ -339,36 +422,17 @@ namespace FlareAI.Core.Actions
                 XmlNode root = element.Key;
                 while (root.ParentNode != null) root = root.ParentNode;
                 if (root != document) return null;
-                var nodes = Readable(element.Key);
-                var a = WordDiff.Tokens(element.First().Original);
-                var b = WordDiff.Tokens(Text(nodes));
-                if ((long)a.Count * b.Count > WordDiff.MaxCells) return null;
-                var map = Map(a, b, WordDiff.Chunks(a, b, true));
+                var found = Locate(element.Key, element);
+                if (found == null) return null;
 
                 var targets = new List<KeyValuePair<XmlText, TextEdit>>();
+                var i = 0;
                 foreach (var e in element)
                 {
-                    int s = 0, offset = 0;
-                    while (s < a.Count && offset < e.Start) offset += a[s++].Length;
-                    if (offset != e.Start) return null;
-                    int n = 0, length = 0;
-                    while (length < e.Length && s + n < a.Count) length += a[s + n++].Length;
-                    if (length != e.Length) return null;
-
-                    int from;
-                    if (n > 0)
-                    {
-                        for (var k = 0; k < n; k++) if (map[s + k] < 0 || map[s + k] != map[s] + k) return null;
-                        from = Offset(b, map[s]);
-                    }
-                    else if (s > 0 && map[s - 1] >= 0) from = Offset(b, map[s - 1] + 1);
-                    else if (s < a.Count && map[s] >= 0) from = Offset(b, map[s]);
-                    else return null;
-                    var to = n > 0 ? Offset(b, map[s] + n) : from;
-
+                    int from = found.Ranges[i][0], to = found.Ranges[i++][1];
                     XmlText node = null;
                     int at = 0, inside = 0;
-                    foreach (var t in nodes)
+                    foreach (var t in found.Nodes)
                     {
                         var stop = at + t.Data.Length;
                         // An insertion goes at the end of the node with the word before it.

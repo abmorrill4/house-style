@@ -22,7 +22,7 @@ namespace FlareAI.Integration.Tests.Review
         [Theory]
         // Only the change that needs the author is left out.
         [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID connect.",
-                    "The page sends users to it, which uses OpenId connect.", "drops the term \"OpenId\"")]
+                    "The page sends users to it, which uses OpenId connect.", "changes \"OpenId\"")]
         [InlineData("You receives 10 emails each months.", "You receive 12 emails each month.",
                     "You receive 10 emails each month.", "changes a number")]
         [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
@@ -30,7 +30,7 @@ namespace FlareAI.Integration.Tests.Review
         // Writing a term as the glossary has it is a correction. Writing it any other way is not.
         [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID Connect.",
                     "The page sends users to it, which uses OpenID Connect.", null)]
-        [InlineData("It use OpenID Connect.", "It uses OpenId Connect.", "It uses OpenID Connect.", "drops the term \"")]
+        [InlineData("It use OpenID Connect.", "It uses OpenId Connect.", "It uses OpenID Connect.", "changes \"OpenID\"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
         public void OnlyTheChangeThatNeedsTheAuthorIsLeftOut(string before, string answer, string result, string why)

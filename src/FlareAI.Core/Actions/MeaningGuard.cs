@@ -60,7 +60,7 @@ namespace FlareAI.Core.Actions
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
             if (correctsOnly && (before = SpacedAfterMarks(before, after)) == after) return null;
             // Paths, flags, numbers and the like are never touched, not even to write a doubled one once.
-            var technical = correctsOnly ? Corrections.Technical(before, after, lead) : null;
+            var technical = correctsOnly ? Corrections.Technical(AsGlossaryWrites(before, after, terms), after, lead) : null;
             if (technical != null) return technical;
             // A link's or bold words are a name, so even a doubled one stays.
             if (correctsOnly) before = AsGlossaryWrites(context != null && context.Marked ? before : Undoubled(before, after), after, terms);
@@ -75,9 +75,8 @@ namespace FlareAI.Core.Actions
                 var what = lost.Count > 0 ? "changes " + Quote(lost) + " to " + Quote(gained) : "adds " + Quote(gained);
                 return lead + " " + what + ", which changes what the text requires or allows. Edit it yourself if that is meant.";
             }
-            // A correction has to keep the whole name: "getUserNames" doesn't keep "getUserName".
-            var names = CodeTerm.Matches(before).Cast<Match>().Select(m => m.Value).Distinct()
-                .Where(t => correctsOnly ? !Regex.IsMatch(after, @"(?<!\w)" + Regex.Escape(t) + @"(?!\w)") : after.IndexOf(t, StringComparison.Ordinal) < 0).ToList();
+            var names = correctsOnly ? new List<string>() : CodeTerm.Matches(before).Cast<Match>().Select(m => m.Value).Distinct()
+                .Where(t => after.IndexOf(t, StringComparison.Ordinal) < 0).ToList();
             if (names.Count > 0)
                 return lead + " drops the term " + Quote(names) + ", which looks like a code or API name. Edit it yourself if that is meant.";
             return correctsOnly ? CheckCorrection(before, after, lead, terms, context ?? new CorrectionContext(terms, spelling: WindowsSpelling.Instance)) : null;

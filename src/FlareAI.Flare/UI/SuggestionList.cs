@@ -57,6 +57,8 @@ namespace FlareAI.Flare.UI
             var n = 0;
             foreach (var row in Rows)
             {
+                Paint(row);   // the sentence may have been corrected since the row was made
+                row.Change.AccessibleDescription = row.Ignore.AccessibleDescription = Spoken(row.Suggestion);
                 row.TabIndex = n++;
                 var of = ", suggestion " + n + " of " + suggestions.Count;
                 row.Change.AccessibleName = "Change" + of;
@@ -80,12 +82,10 @@ namespace FlareAI.Flare.UI
             row.Ignore.Click += (o, e) => { var h = IgnoreClicked; if (h != null) h(s); };
             _tips.SetToolTip(row.Change, "Make the change in the topic as a tracked change.");
             _tips.SetToolTip(row.Ignore, "Leave the text as it is.");
-            row.Change.AccessibleDescription = row.Ignore.AccessibleDescription = Spoken(s);
             row.Buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = Padding.Empty };
             row.Buttons.Controls.AddRange(new Control[] { row.Change, row.Ignore });
             row.Controls.AddRange(new Control[] { row.Text, row.Reason, row.Buttons });
             var handle = row.Text.Handle;   // the marks and the height need the box's own handle
-            Paint(row);
             return row;
         }
 

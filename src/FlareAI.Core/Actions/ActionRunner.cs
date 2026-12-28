@@ -2147,10 +2147,14 @@ namespace FlareAI.Core.Actions
             return true;
         }
 
-        /// <summary>Takes off the list the suggestions whose text is no longer there.</summary>
+        /// <summary>
+        /// Takes off the list the suggestions whose text is no longer there, and shows the others in their sentence as it
+        /// reads now.
+        /// </summary>
         public void Prune(IDocumentAdapter doc, RewriteProposal proposal)
         {
             proposal.Suggestions.RemoveAll(s => Actions.Suggestions.Plan(doc.Document, s.Edits) == null);
+            foreach (var s in proposal.Suggestions) s.Context = Actions.Suggestions.Context(s.Edits);
         }
 
         // ---- helpers -----------------------------------------------------------------------------

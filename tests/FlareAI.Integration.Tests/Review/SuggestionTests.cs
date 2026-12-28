@@ -26,8 +26,8 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         // One word to correct, and two changes that are the writer's call: a tense and a negative.
-        private const string Before = "The screen show the menu. The file is saved and the list are not empty.";
-        private const string Asked = "The screen shows the menu. The file was saved and the list is empty.";
+        private const string Before = "The screen show the menu. The file is saved. The list is not empty.";
+        private const string Asked = "The screen shows the menu. The file was saved. The list is empty.";
 
         [Fact]
         public void TheAnswerIsSortedAndNothingIsWrittenYet()
@@ -55,7 +55,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.True(fx.Runner.Apply(fx.Doc, proposal, first, "x"));
 
-                Assert.Contains("The screen show the menu. The file was saved and the list are not empty.", fx.AcceptedText);
+                Assert.Contains("The screen show the menu. The file was saved. The list is not empty.", fx.AcceptedText);
                 Assert.Equal(1, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
                 Assert.Single(proposal.Suggestions);
@@ -107,7 +107,7 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Runner.Apply(fx.Doc, proposal, proposal.Suggestions[0], "x");
                 fx.Runner.Apply(fx.Doc, proposal, "x");
 
-                Assert.Contains("The screen shows the menu. The file was saved and the list are not empty.", fx.AcceptedText);
+                Assert.Contains("The screen shows the menu. The file was saved. The list is not empty.", fx.AcceptedText);
             }
         }
 
@@ -140,6 +140,86 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Runner.Apply(fx.Doc, proposal, Assert.Single(proposal.Suggestions), "x");
 
                 Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        private static string Shown(Suggestion s, DiffKind without)
+        {
+            return string.Concat(s.Context.Where(p => p.Kind != without).Select(p => p.Text).ToArray());
+        }
+
+        [Fact]
+        public void TheHeldChangesInOneSentenceAreOneSuggestion()
+        {
+            const string before = "Open it. The file is saved and the list is not empty and it will stay. Close it.";
+            const string after = "Open it. The file was saved and the list is empty and it would stay. Close it.";
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                var row = Assert.Single(proposal.Suggestions);
+                Assert.Equal("The suggestion replaces \"is\" with \"was\". The suggestion removes a \"not\" or other negative. And 1 more change.", row.Reason);
+                Assert.Equal("The file is saved and the list is not empty and it will stay.", Shown(row, DiffKind.Inserted));
+                Assert.True(fx.Runner.Apply(fx.Doc, proposal, row, "x"));
+                Assert.Contains(after, fx.AcceptedText);
+                Assert.Equal(1, fx.Doc.UndoCount);
+                Assert.Empty(fx.Doc.UntrackedWrites);
+            }
+        }
+
+        // A correction and a held change in one sentence.
+        private const string Mixed = "The screens shows the list is not empty. Close it.";
+        private const string MixedAsked = "The screens show the list is empty. Close it.";
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ARowAndTheCorrectionsOfItsSentenceGoInInEitherOrder(bool correctionsFirst)
+        {
+            using (var fx = Topic("<p>" + Mixed + "</p>", Mixed, MixedAsked))
+            {
+                var proposal = Fix(fx);
+                var row = Assert.Single(proposal.Suggestions);
+                Assert.NotEmpty(proposal.WordPlan);
+                Assert.Equal("The screens shows the list is not empty.", Shown(row, DiffKind.Inserted));
+
+                if (correctionsFirst)
+                {
+                    fx.Runner.Apply(fx.Doc, proposal, "x");
+                    fx.Runner.Prune(fx.Doc, proposal);
+                    Assert.Equal("The screens show the list is not empty.", Shown(row, DiffKind.Inserted));
+                    Assert.Equal("The screens show the list is empty.", Shown(row, DiffKind.Deleted));
+                    Assert.True(fx.Runner.Apply(fx.Doc, proposal, row, "x"));
+                }
+                else
+                {
+                    Assert.True(fx.Runner.Apply(fx.Doc, proposal, row, "x"));
+                    fx.Runner.Apply(fx.Doc, proposal, "x");
+                }
+
+                Assert.Contains(MixedAsked, fx.AcceptedText);
+                Assert.Empty(fx.Doc.UntrackedWrites);
+            }
+        }
+
+        [Theory]
+        [InlineData("Call getUserName to start.", "Call getUsername to start.", "\"getUserName\"")]
+        [InlineData("Sign in with OAuth now.", "Sign in with Oauth now.", "\"OAuth\"")]
+        [InlineData("Use the iOS app.", "Use the ios app.", "\"iOS\"")]
+        [InlineData("Wait one minute.", "Wait two minutes.", "a number")]
+        [InlineData("Press it twice.", "Press it.", "a number")]
+        [InlineData("Open the first tab.", "Open the second tab.", "a number")]
+        [InlineData("Cut it in half.", "Cut it in halves.", "a number")]
+        public void ATechnicalWordOrNumberWordIsNeverOffered(string before, string after, string what)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Empty(proposal.WordPlan);
+                Assert.Equal("House Style left out one change because the suggested wording changes " + what + ". Edit it yourself if that is meant.",
+                             Assert.Single(proposal.Held));
             }
         }
 

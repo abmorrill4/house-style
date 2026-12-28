@@ -31,6 +31,7 @@ namespace FlareAI.Flare.UI
         private readonly RichTextBox _diff;
         private readonly CheckBox _showXml;
         private readonly Button _apply, _close;
+        private readonly ToolTip _tips = new ToolTip();
         private readonly BackgroundWorker _worker;
         private RewriteProposal _proposal;
         private readonly IList<XmlNode> _blocks;
@@ -81,7 +82,7 @@ namespace FlareAI.Flare.UI
             _showXml.CheckedChanged += (s, e) => { _output.Visible = _showXml.Checked; _diff.Visible = !_showXml.Checked; FitToContent(); };
             _restructure = new Button { Text = "Restructure Instead…", AutoSize = true, Visible = false, TabIndex = 0 };
             _apply = new Button { Text = "Change", AutoSize = true, Enabled = false, TabIndex = 1 };
-            new ToolTip().SetToolTip(_apply, "Make the change in the topic as a tracked change.");
+            _tips.SetToolTip(_apply, "Make the change in the topic as a tracked change.");
             _close = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel, TabIndex = 2 };
             // The buttons size to their text and keep their margins at any scaling, so one can't cover another.
             var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = Padding.Empty, TabIndex = 1 };
@@ -203,6 +204,11 @@ namespace FlareAI.Flare.UI
                     _diff.AppendText("\nIssues the rules still find:\n" + ActionRunner.Summarize(_proposal.RemainingLint));
                 _output.Visible = false; _diff.Visible = true; _showXml.Visible = true;
                 _apply.Enabled = true;
+                if (CorrectsOnly)
+                {
+                    _apply.Text = _apply.AccessibleName = "Change All";
+                    _tips.SetToolTip(_apply, "Make all the corrections in the topic as tracked changes.");
+                }
                 if (_proposal.NeedsRestructure)
                 {
                     _restructure.Visible = true;

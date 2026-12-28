@@ -1,4 +1,4 @@
-# Fix Grammar's result window with suggestions. Change makes the corrections and leaves the window open, each suggestion
+# Fix Grammar's result window with suggestions. Change All makes the corrections and leaves the window open, each suggestion
 # is then changed or ignored on its own, and Ctrl+Z takes the changes back. The AI answer is replayed from
 # ai-fix-grammar-suggestions.recording and was written by hand, because the test is about the window, not about what a live
 # model says. After the prompt, the Google rules or the topic below change, RecordedAiTests (FlareAI.Integration.Tests)
@@ -37,7 +37,7 @@ Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object {
 Save-E2EScreenshot "ai-fix-grammar-suggestions"
 Assert-E2E ((Body) -eq $before) "nothing is changed before the writer chooses"
 
-Click "Change"   # the corrections
+Click "Change All"   # the corrections
 Wait-Until { (Body) -ne $before } 30 "the correction" | Out-Null
 Assert-E2E (Reads "The screen shows your balance. The list is empty.") "only the correction is made"
 $corrected = Body

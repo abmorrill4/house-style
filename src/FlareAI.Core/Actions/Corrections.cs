@@ -131,6 +131,7 @@ namespace FlareAI.Core.Actions
         private static readonly HashSet<string> NotPlurals = Words("notPlurals");
         private static readonly HashSet<string> NumberWords = Words("numberWords");
         private static readonly HashSet<string> TechnicalNames = Words("technicalNames");
+        private static readonly HashSet<string> FixedNumbers = Words("fixedNumbers");
 
         private static JObject Load(string name)
         {
@@ -186,22 +187,52 @@ namespace FlareAI.Core.Actions
             return ".!?\u2029".IndexOf(text[i]) >= 0;
         }
 
-        /// <summary>Why the change touches a path, flag, number or other token that isn't plain prose, or null when none is.</summary>
+        /// <summary>
+        /// Why the change touches a path, flag, number, number word, a word with a capital after its first letter such as
+        /// "getUserName" or "iOS", or other token that isn't plain prose; null when none is.
+        /// </summary>
         internal static string Technical(string before, string after, string lead)
         {
             var was = TechnicalTokens(before);
             var now = TechnicalTokens(after);
-            if (was.SequenceEqual(now)) return null;
-            var at = 0;
-            while (at < was.Count && at < now.Count && was[at] == now[at]) at++;
-            var token = at < was.Count ? was[at] : now[at];
-            var what = Regex.IsMatch(token, @"^\P{L}*\d\P{L}*$") ? "a number" : "\"" + Short(token) + "\"";
+            string token = null;
+            if (!was.SequenceEqual(now))
+            {
+                var at = 0;
+                while (at < was.Count && at < now.Count && was[at] == now[at]) at++;
+                token = at < was.Count ? was[at] : now[at];
+            }
+            else
+            {
+                // Those words stay as they are. Capitals a correction adds to a plain word are judged like any other.
+                var kept = InnerCapitals(after);
+                var next = 0;
+                foreach (var word in InnerCapitals(before))
+                {
+                    next = kept.IndexOf(word, next) + 1;
+                    if (next == 0) { token = word; break; }
+                }
+            }
+            if (token == null) return null;
+            var what = FixedNumbers.Contains(token) || Regex.IsMatch(token, @"^\P{L}*\d\P{L}*$") ? "a number" : "\"" + Short(token) + "\"";
             return lead + " changes " + what + ". Edit it yourself if that is meant.";
         }
 
+        /// <summary>Anything that isn't plain prose, and the number words.</summary>
         private static List<string> TechnicalTokens(string text)
         {
-            return Regex.Split(text, @"\s+").Where(t => t.Length > 0 && !Prose.IsMatch(t)).ToList();
+            var list = new List<string>();
+            foreach (var chunk in Regex.Split(text, @"\s+").Where(t => t.Length > 0))
+            {
+                if (!Prose.IsMatch(chunk)) list.Add(chunk);
+                else list.AddRange(Word.Matches(chunk).Cast<Match>().Select(m => Key(m.Value)).Where(FixedNumbers.Contains));
+            }
+            return list;
+        }
+
+        private static List<string> InnerCapitals(string text)
+        {
+            return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper)).ToList();
         }
 
         /// <summary>Why the change from <paramref name="before"/> to <paramref name="after"/> isn't a correction, or null when it is.</summary>
@@ -212,7 +243,7 @@ namespace FlareAI.Core.Actions
 
             var a = Tokens(before);
             var b = Tokens(after);
-            if ((long)a.Count * b.Count > Editing.WordDiff.MaxCells) return lead + " changes too much to check. Edit it yourself if that is meant.";
+            if ((long)a.Count * b.Count > Editing.WordDiff.MaxCells) return lead + " rewrites the sentence. Edit it yourself if that is meant.";
             var gaps = Gaps(a, b);
             foreach (var gap in gaps)
             {
