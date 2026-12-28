@@ -56,13 +56,24 @@ namespace FlareAI.Core.Style
         /// puts a paragraph inside the paragraph. List items and definitions take the change as it should be
         /// (verified Flare 2026, docs/flare-api-notes.md).
         /// </summary>
-        public static bool SplitsBlockAtStart(XmlNode run)
+        public static bool SplitsBlockAtStart(XmlNode run) { return SplitsBlockAfter(run) != null; }
+
+        /// <summary>The element (or comment) that <see cref="SplitsBlockAtStart"/> is about; null when the run can be written.</summary>
+        public static XmlNode SplitsBlockAfter(XmlNode run)
         {
-            var parent = run.ParentNode;
-            if (parent == null || parent.LocalName == "li" || parent.LocalName == "dd") return false;
-            var before = run.PreviousSibling;
-            return before != null && (before.NodeType == XmlNodeType.Element || before.NodeType == XmlNodeType.Comment);
+            // The first text of formatted text starts where the formatting does.
+            var node = run;
+            while (node.PreviousSibling == null && node.ParentNode != null && Inline.Contains(node.ParentNode.LocalName)) node = node.ParentNode;
+            var parent = node.ParentNode;
+            if (parent == null || parent.LocalName == "li" || parent.LocalName == "dd") return null;
+            var before = node.PreviousSibling;
+            return before != null && (before.NodeType == XmlNodeType.Element || before.NodeType == XmlNodeType.Comment) ? before : null;
         }
+
+        private static readonly HashSet<string> Inline = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "a", "xref", "b", "i", "u", "em", "strong", "span", "code", "sub", "sup", "font", "change"
+        };
 
         /// <summary>True when the run sits in an h1–h6 (heading-only rules such as sentence case apply).</summary>
         public static bool IsHeading(XmlNode run)

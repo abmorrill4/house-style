@@ -251,7 +251,7 @@ namespace FlareAI.Core.Actions
 
         /// <summary>New text per run, or the reasons the answer breaks the contract.</summary>
         /// <param name="rejected">Gets the run id of every change left out, so the writer can be told.</param>
-        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note, ICollection<string> rejected = null, bool correctsOnly = false)
+        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note, ICollection<string> rejected = null)
         {
             var changes = new Dictionary<string, string>(StringComparer.Ordinal);
             needsRestructure = (bool?)json["needs_restructure"] ?? false;
@@ -269,7 +269,7 @@ namespace FlareAI.Core.Actions
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
                 // read it as a new sentence and drop the words that finish the old one. Bench: Haiku did, every time.
                 var head = ContinuationHead(map, id, old);
-                if (head != null && !RunText.StillFinishes(head, old, text, !correctsOnly))
+                if (head != null && !RunText.StillFinishes(head, old, text))
                 {
                     // The usual slip: the model rewrote only the new sentence and dropped the words that finish the old
                     // one ("Each change…" for " page. Each change…"). Put them back rather than spend a retry.
@@ -302,13 +302,11 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>One line per continuing run, for the rewrite prompt ("" when none).</summary>
-        public static string DescribeContinuations(RunMap map, bool correctsOnly = false)
+        public static string DescribeContinuations(RunMap map)
         {
             var heads = ContinuationHeads(map);
             if (heads.Count == 0) return "";
-            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must still finish that sentence. " +
-                (correctsOnly ? "Keep these words at its start, changing only what the task needs, and don't start a new sentence in their place:"
-                              : "Don't start a new sentence in its place. You may reword these words, but keep the one that belongs to the markup before them, such as \"page\" after a page name:"));
+            var sb = new StringBuilder("These runs finish a sentence begun before them (before the markup). If you change one, its new text must start with exactly these words:");
             foreach (var kv in heads) sb.Append("\n- ").Append(kv.Key).Append(": \"").Append(kv.Value).Append('"');
             return sb.ToString();
         }

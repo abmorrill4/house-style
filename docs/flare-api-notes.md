@@ -259,6 +259,8 @@ registering the same `name` twice.
   space in the replacement, and in a `p` inside an `li`. Text directly in an `li` or `dd` was written correctly. A
   collapsed selection writes nothing, and only an untracked replacement adds a space there. `ReplaceSpan` refuses
   (`TextRuns.SplitsBlockAtStart`). A space before an element, at the end of a run, works.
+  **Not tried in real Flare:** the first text inside bold or another inline element that itself directly follows an
+  element (`<a/><b>text</b>`). It is refused the same way until it is.
 - `Select(string)` selects the first match; checking `Selection.GetXmlNodeList()` contains the intended text node
   only pins the node, not the offset. Search on until the wanted match inside the node (`TextSearch.Occurrence` counts the
   earlier ones), or "you" will hit the "you" inside "your". Every edit splits text nodes: re-locate before each edit, right-most

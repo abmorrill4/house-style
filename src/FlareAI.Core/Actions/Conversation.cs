@@ -145,8 +145,19 @@ namespace FlareAI.Core.Actions
             if ((string)json["kind"] == "change" && changes.Count > 0 && !restructure)
             {
                 turn.Kind = "change";
-                turn.Proposal = ProposalFromChanges(conv.Blocks, conv.Map, changes);
-                turn.Answer = said.Length > 0 ? said : "Here is a change.";
+                var proposal = ProposalFromChanges(conv.Blocks, conv.Map, changes);
+                var held = string.Join("  ", proposal.Held.ToArray());
+                if (proposal.WordPlan.Count == 0 && held.Length > 0)
+                {
+                    // Nothing is left to apply, so the reply is the reason.
+                    turn.Kind = "answer";
+                    turn.Answer = held;
+                }
+                else
+                {
+                    turn.Proposal = proposal;
+                    turn.Answer = (said.Length > 0 ? said : "Here is a change.") + (held.Length > 0 ? "\n\n" + held : "");
+                }
             }
             else
             {
@@ -174,6 +185,7 @@ namespace FlareAI.Core.Actions
                 changes.Remove(id);
                 proposal.Held.Add(held);
             }
+            LeaveOutUnwritable(map, changes, proposal.Held, false, null);
             var proposed = new List<XmlNode>();
             foreach (var block in blocks)
             {

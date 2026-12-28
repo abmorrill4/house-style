@@ -15,6 +15,9 @@ namespace FlareAI.Core.Tests
         [InlineData("<li>See <b>x</b>here</li>", false)]
         [InlineData("<dd>See <b>x</b>here</dd>", false)]
         [InlineData("<p>here</p>", false)]
+        [InlineData("<p><a href=\"a.htm\">x</a><b>here</b></p>", true)]
+        [InlineData("<p><a href=\"a.htm\">x</a><b><i>here</i></b></p>", true)]
+        [InlineData("<p>See <b>here</b></p>", false)]
         [InlineData("<p><b>here</b></p>", false)]
         public void TheStartOfTextAfterAnElement(string xml, bool expected)
         {

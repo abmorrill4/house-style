@@ -1568,6 +1568,29 @@ namespace FlareAI.Core.Actions
         /// <summary>How the reason starts when the rest of a sentence is still corrected.</summary>
         internal const string LeftOutLead = "House Style left out one change because the suggested wording";
 
+        /// <summary>
+        /// Takes out of <paramref name="changes"/> what Flare can't write, a change at the start of text that follows inline
+        /// markup, so it isn't offered, and says so in <paramref name="held"/>. Returns the runs left with no change.
+        /// </summary>
+        private List<string> LeaveOutUnwritable(RunMap map, Dictionary<string, string> changes, List<string> held, bool correctsOnly, List<string> terms)
+        {
+            var dropped = new List<string>();
+            foreach (var id in changes.Keys.ToList())
+            {
+                var before = TextRuns.SplitsBlockAfter(map.Runs[id]);
+                if (before == null) continue;
+                var old = map.Texts[id];
+                string was, now;
+                var rest = WordDiff.WithoutStartChange(old, changes[id], out was, out now);
+                if (rest == changes[id]) continue;
+                held.Add(NotAfter(before, was, now));
+                // What is left must still pass on its own.
+                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms) == null) changes[id] = rest;
+                else { changes.Remove(id); dropped.Add(id); }
+            }
+            return dropped;
+        }
+
         /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
         private static string NotAfter(XmlNode element, string was, string now)
         {
@@ -1615,7 +1638,7 @@ namespace FlareAI.Core.Actions
             var units = blocks.Select(b => new { Block = b, Map = RunMap.Of(new List<XmlNode> { b }), Scope = WordingScope(new List<XmlNode> { b }) }).ToList();
             ShareScope(units.Select(u => u.Scope).ToList());
             var prompts = units.Select(u => _prompts.BuildRunRewrite(instruction, u.Map.Marked, Summarize(lint.Where(f => f.DocumentPath == null && Contains(u.Block, f)).ToList()),
-                                                                     Contracts.DescribeContinuations(u.Map, correctsOnly))).ToList();
+                                                                     Contracts.DescribeContinuations(u.Map))).ToList();
             var changes = new Dictionary<string, string>[units.Count];
             var restructure = new bool[units.Count];
             var restructureNotes = new string[units.Count];
@@ -1626,7 +1649,7 @@ namespace FlareAI.Core.Actions
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
-                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
+                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i]);
                 if (errors.Count > 0)
                 {
                     // One retry with the contract breaches spelled out; then keep what was valid.
@@ -1635,7 +1658,7 @@ namespace FlareAI.Core.Actions
                     var retryErrors = new List<string>();
                     var firstNote = restructureNotes[i];
                     var retry = Contracts.ReadRewrite(Ask(task, prompts[i] + "\n\nYour previous answer broke the format: " + string.Join(" ", errors.ToArray()) + " Answer again.", schema, null, units[i].Scope).Json,
-                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
+                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i]);
                     if (string.IsNullOrEmpty(restructureNotes[i])) restructureNotes[i] = firstNote;
                     if (retryErrors.Count <= errors.Count) changes[i] = retry;
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
@@ -1681,21 +1704,9 @@ namespace FlareAI.Core.Actions
                     proposal.Held.Add(held);
                 }
 
-            // Flare can't write a change at the start of text that follows an element, so it isn't offered.
             for (var i = 0; i < units.Count; i++)
-                foreach (var id in changes[i].Keys.ToList())
-                {
-                    var run = units[i].Map.Runs[id];
-                    if (!TextRuns.SplitsBlockAtStart(run)) continue;
-                    var old = units[i].Map.Texts[id];
-                    string was, now;
-                    var rest = WordDiff.WithoutStartChange(old, changes[i][id], out was, out now);
-                    if (rest == changes[i][id]) continue;
-                    proposal.Held.Add(NotAfter(run.PreviousSibling, was, now));
-                    // What is left must still pass on its own.
-                    if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms) == null) changes[i][id] = rest;
-                    else { changes[i].Remove(id); proposal.Changed.Remove(i + "/" + id); }
-                }
+                foreach (var id in LeaveOutUnwritable(units[i].Map, changes[i], proposal.Held, correctsOnly, terms))
+                    proposal.Changed.Remove(i + "/" + id);
 
             var proposed = new List<XmlNode>();
             for (var i = 0; i < units.Count; i++)

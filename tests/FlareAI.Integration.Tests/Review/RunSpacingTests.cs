@@ -89,6 +89,28 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        /// <summary>A rewrite that drops the words finishing the sentence begun before the markup is refused, and the writer is told.</summary>
+        [Theory]
+        [InlineData("<ul><li>Open the <b>user</b>'s file to see the data.</li></ul>", "r3", "file to view the data.")]
+        [InlineData("<p><b>cloud</b>-based tools help teams work.</p>", "r2", "tools help teams work.")]
+        [InlineData("<p>Click <b>Save</b> to keep the changes in the file.</p>", "r3", " the window closes.")]
+        [InlineData("<p><b>Note</b>: do not delete the file.</p>", "r2", ": delete the file.")]
+        public void ARewriteThatDropsTheSentencesOpening_IsRefused(string body, string run, string answer)
+        {
+            var json = new JObject { ["changes"] = new JArray(new JObject { ["run_id"] = run, ["text"] = answer }), ["needs_restructure"] = false, ["note"] = "" };
+            var llm = new ScriptedLlmClient().WhenTask("rewrite", json.ToString());
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var at = BlockSelector.FindBody(fx.Doc.Document).FirstChild;
+                var blocks = new List<XmlNode> { at.LocalName == "ul" ? at.FirstChild : at };
+                var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.Simplify), true, "rewrite", false);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.StartsWith("House Style didn't make a suggested change to", Assert.Single(proposal.LeftOut.Values));
+                Assert.Contains("House Style didn't make a suggested change", proposal.NothingToApply(false));
+            }
+        }
+
         /// <summary>An answer that hands every run back as it was, or with its end spaces gone, changes nothing.</summary>
         [Fact]
         public void TheSameTextBackChangesNothing_OverTheCorpus()

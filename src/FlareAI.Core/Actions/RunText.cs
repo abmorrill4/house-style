@@ -61,8 +61,7 @@ namespace FlareAI.Core.Actions
         /// allowing for corrected spelling and grammar, not a new sentence in their place.
         /// </summary>
         /// <param name="old">The whole run, <paramref name="head"/> first.</param>
-        /// <param name="rewording">The task rewords, so most of the words may change.</param>
-        public static bool StillFinishes(string head, string old, string text, bool rewording = false)
+        public static bool StillFinishes(string head, string old, string text)
         {
             var t = text.TrimStart();
             if (t.Length == 0) return false;
@@ -79,9 +78,6 @@ namespace FlareAI.Core.Actions
                 var rest = Words(old.TrimStart().Substring(head.Length));
                 if (rest.Count > 0 && string.Equals(rest[0], was[0], StringComparison.OrdinalIgnoreCase)) return false;
             }
-            // What has to stay is the markup before the run, which the model can't change. A rewording may open differently as
-            // long as it carries on in mid-sentence and still says something the old words said.
-            if (rewording && !char.IsUpper(t[0]) && was.Any(w => now.Any(n => SameWord(w, n)))) return true;
             var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1]);
             var left = now.ToList();
             var kept = 0;
