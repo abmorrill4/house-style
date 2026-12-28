@@ -17,6 +17,10 @@ namespace FlareAI.Core.Style
             "higher lower greater faster slower longer shorter easier harder cheaper safer stronger weaker bigger simpler quicker closer further farther " +
             "wider narrower deeper brighter darker heavier lighter prefer ";
 
+        // Things that have something of their own. "A settings page" and "a sales order" are not among them.
+        private static readonly HashSet<string> Owners = GrammarLexicon.Set("user individual realm page jig argument salesperson organization bot account item dimension channel " +
+            "client server calendar event customer vendor member device app project company person owner administrator employee patient entity system");
+
         private static bool Verbish(Token t)
         {
             return t != null && t.Word && !t.Opaque && (GrammarLexicon.Bases.ContainsKey(t.Low) || GrammarLexicon.Thirds.ContainsKey(t.Low) || GrammarLexicon.Pasts.ContainsKey(t.Low));
@@ -49,8 +53,19 @@ namespace FlareAI.Core.Style
                 Func<bool> doing = () => next != null && next.Word && !next.Opaque && next.Low.EndsWith("ing", StringComparison.Ordinal) && next.Low != "setting"
                     && !(next.Is(" choosing liking own being ") || prev != null && prev.Is(" of to for "))
                     && (Stops(after) || after.Is(" a an the this to than then "));
+                // "Each users account": one of them is meant, so the noun after it is the user's.
+                if (prev != null && prev.Is(" a an this each every another someone's ") && w.Low.Length > 3 && w.Low.EndsWith("s", StringComparison.Ordinal) && Owners.Contains(w.Low.Substring(0, w.Low.Length - 1))
+                    && next != null && next.Word && !next.Opaque && !next.Is(Modals) && !next.Is(Forms_Be) && !next.Is(" of to in on at for with and or but that who which when if from by as than not then ")
+                    && !(next.Low.EndsWith("ly", StringComparison.Ordinal) && !next.Is(" daily weekly monthly reply family supply ")))
+                {
+                    add(Apostrophe, w.At, w.Raw.Length, w.Raw.Substring(0, w.Raw.Length - 1) + "'s");
+                    continue;
+                }
                 switch (w.Low)
                 {
+                    case "elses":
+                        put("else's");
+                        break;
                     case "its":
                         if (next != null && (next.Is(Predicative) && !next.Is(" best better only safe available required recommended optional logged signed ") || ending() || doing())) put("it's");
                         break;

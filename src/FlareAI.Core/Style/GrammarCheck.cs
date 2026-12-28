@@ -181,7 +181,9 @@ namespace FlareAI.Core.Style
                 // A label that ends in a question mark, an abbreviation such as "Whse.", and a definition that opens "means".
                 if (Abbreviated.IsMatch(before) || Regex.IsMatch(before, @"\p{Ll} \p{Lu}\p{Ll}*\?\s+$|\p{Ll} (?:Whse|Qty|Acc|Amt|Gen|Bal|Ref)\.\s+$") || m.Index == 0 && word == "means") continue;
                 // A list item or a fragment that opens in lowercase ends in no sentence mark.
-                if (m.Index == 0 && !Regex.IsMatch(text, @"[.!?][""”)]?\s*$")) continue;
+                // A long paragraph that opens as a sentence does is one, with or without its period.
+                if (m.Index == 0 && !Regex.IsMatch(text, @"[.!?][""”)]?\s*$")
+                    && !(context.IsParagraph && Regex.IsMatch(text, @"^(?:to|when|and|the|this|these|if|you|it|for|after|before|once)(?:\s+\S+){7,}") && !Regex.IsMatch(text, @"(?:[,;:]|\b(?:and|or))\s*$"))) continue;
                 add(Capital, m.Groups["w"].Index, 1, char.ToUpperInvariant(word[0]).ToString());
             }
 
