@@ -30,13 +30,13 @@ namespace FlareAI.Bench.Grammar
         {
             if (name == "product") return Variant.Product;
             var parts = new HashSet<string>(name.Split('+'));
-            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p));
+            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p) && !Small.RecallParts.Contains(p));
             if (unknown != null) throw new ArgumentException("No variant part named " + unknown + ".");
             return new Small(parts);
         }
     }
 
-    internal sealed class Small : Variant
+    internal sealed partial class Small : Variant
     {
         private readonly HashSet<string> _parts;
         public Small(HashSet<string> parts) { _parts = parts; }
@@ -115,7 +115,8 @@ namespace FlareAI.Bench.Grammar
                 foreach (var sentence in pieces.Where(p => p.Text.Trim().Length > 0).Select(p => p.Sentence).Distinct().OrderBy(s => s).ToList())
                 {
                     var editable = pieces.Where(p => p.Sentence == sentence && p.Text.Trim().Length > 0).ToList();
-                    answered = Ask(request, context, map, pieces, editable, done);
+                    answered = Ask(request, context, map, pieces, editable, done, First(request, context, map, pieces, editable));
+                    answered = After(request, context, map, pieces, editable, done) ?? answered;
                 }
                 foreach (var id in map.Ids) text[id] = string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Text).ToArray());
             }
@@ -194,12 +195,13 @@ namespace FlareAI.Bench.Grammar
             return Regex.Replace(marked, @" xmlns(?::\w+)?=""[^""]*""", "");
         }
 
-        private LlmResponse Ask(LlmRequest request, VariantContext context, RunMap map, List<Piece> all, List<Piece> editable, List<string> done)
+        private LlmResponse Ask(LlmRequest request, VariantContext context, RunMap map, List<Piece> all, List<Piece> editable, List<string> done, Job job)
         {
             var masks = new List<string>();
             var shown = editable.ToDictionary(p => p, p => _parts.Contains("mask") ? Mask(p, map, context, masks) : p.Text);
-            var system = new StringBuilder(Base);
-            foreach (var w in Wordings.Where(w => _parts.Contains(w.Key))) system.Append(w.Value);
+            var system = new StringBuilder(job.Narrow ?? Base);
+            if (job.Narrow == null) foreach (var w in Wordings.Where(w => _parts.Contains(w.Key))) system.Append(w.Value);
+            system.Append(job.System);
             var edits = _parts.Contains("edits");
             system.Append(edits
                 ? "\n\nAnswer with one edit for each mistake: the piece's id, the kind of mistake, the original words copied exactly from the piece, " +
@@ -213,12 +215,13 @@ namespace FlareAI.Bench.Grammar
             if (done.Count > 0) user.Append("These are already corrected, so leave them: " + string.Join("; ", done.ToArray()) + ".\n");
             if (_parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0)) user.Append("Only the marked sentence is yours to correct. The rest is there to read.\n");
             else if (masks.Count == 0 && done.Count == 0 && map.Ids.Count > 1) { var heads = Contracts.DescribeContinuations(map); if (heads.Length > 0) user.Append(heads + "\n"); }
+            user.Append(job.User);
             user.Append("Text:\n" + Marked(map, all, editable, p => shown[p]));
 
             var response = context.Model.Complete(new LlmRequest
             {
-                System = system.ToString(), User = user.ToString(), Schema = edits ? EditsSchema : ChangesSchema, Task = "rewrite",
-                Model = request.Model, MaxTokens = request.MaxTokens, Effort = _parts.Contains("low") ? "low" : request.Effort,
+                System = system.ToString(), User = user.ToString(), Schema = edits ? EditsSchema : job.Schema ?? ChangesSchema, Task = "rewrite",
+                Model = request.Model, MaxTokens = request.MaxTokens, Effort = job.Effort ?? (_parts.Contains("low") ? "low" : request.Effort),
                 Temperature = _parts.Contains("temp0") ? 0 : (double?)null
             });
             JObject json;
@@ -250,7 +253,7 @@ namespace FlareAI.Bench.Grammar
                     if (p == null) continue;
                     var now = RunText.Unescape((string)c["text"] ?? "", shown[p]);
                     if (now.Trim().Length == 0 || RunText.AddsMarkup(now, shown[p])) continue;
-                    after[p] = now;
+                    after[p] = job.Allow == null ? now : Allowed(shown[p], now, job.Allow);
                 }
             var partial = _parts.Contains("sent") && editable.Count < all.Count(p => p.Text.Trim().Length > 0);
             foreach (var p in editable)
