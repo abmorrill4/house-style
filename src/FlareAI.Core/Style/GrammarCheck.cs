@@ -29,8 +29,13 @@ namespace FlareAI.Core.Style
         public Func<string, bool> IsName { get; set; }
         /// <summary>Whether a place of the text is code or a label, which no check touches.</summary>
         public Func<int, bool> IsProtected { get; set; }
-        /// <summary>The text is a whole paragraph of prose, which ends in a mark.</summary>
+        /// <summary>
+        /// The text is a whole paragraph of prose, which opens with a capital and ends in a mark. Cells, list items,
+        /// headings and labels are fragments by design.
+        /// </summary>
         public bool IsParagraph { get; set; }
+        /// <summary>Whether inline markup starts or ends at a place of the text, where no spacing is judged.</summary>
+        public Func<int, bool> IsBoundary { get; set; }
     }
 
     /// <summary>
@@ -111,6 +116,11 @@ namespace FlareAI.Core.Style
             Action<string, int, int, string> add = (rule, start, length, replacement) =>
             {
                 if (context.IsProtected != null && Enumerable.Range(start, Math.Max(1, length)).Any(i => i < text.Length && context.IsProtected(i))) return;
+                // A space beside a slash, a hyphen, a variable or the edge of inline markup may be the markup's.
+                if (rule == Spacing && (Enumerable.Range(start - 1, length + 2).Any(i => i >= 0 && i < text.Length && "/\\-\u2013\u2014\uFFFC".IndexOf(text[i]) >= 0)
+                    || context.IsBoundary != null && Enumerable.Range(start, length + 1).Any(context.IsBoundary))) return;
+                // A fragment owes no capital, no period and no small word.
+                if (!context.IsParagraph && (rule == Capital || rule == EndMark || rule == MissingWord)) return;
                 if (found.Any(f => start <= f.Start + f.Length && f.Start <= start + length)) return;
                 found.Add(new GrammarFinding { RuleId = rule, Start = start, Length = length, Replacement = replacement });
             };
@@ -186,7 +196,7 @@ namespace FlareAI.Core.Style
                     var slips = common.Where(c => c.Length >= low.Length && Slip(low, c)).ToList();
                     if (slips.Count > 0) common = slips;
                     // One letter for another in four is as often another word ("jank" and "jack").
-                    if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (low.Length >= 6 || close.Contains(common[0]))) near = common[0];
+                    if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (slips.Count == 1 || close.Contains(common[0]))) near = common[0];
                 }
                 if (near != null) add(Spelling, m.Index, m.Length, Cased(word, near));
             }

@@ -147,7 +147,9 @@ namespace FlareAI.Core.Style
             for (var v = i + 1; v <= i + 5 && v < text.Tokens.Count; v++)
             {
                 var verb = text[v];
-                if (verb.Raw == "," || GrammarText.EndsSentence(verb) || verb.Is(" and or of in on to for with from by at that which who if when the a an you we they it i ")) return;
+                if (verb.Raw == "," || GrammarText.EndsSentence(verb) || verb.Is(" and or of in on to for with from by at that which who if when how why what where whether the a an you we they it i ")) return;
+                // "If this options is" has the determiner or the noun wrong, and the verb may well be right.
+                if (v - 2 >= 0 && text[v - 2].Is(" this a an each every ") && text[v - 1].Word && Plural(text[v - 1], context)) return;
                 if (!verb.Word || verb.Opaque) continue;
                 var head = text[v - 1];
                 if (head.Index == i && determined) continue;

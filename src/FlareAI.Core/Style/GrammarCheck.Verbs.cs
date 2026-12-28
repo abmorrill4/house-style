@@ -13,7 +13,7 @@ namespace FlareAI.Core.Style
         private const string Determiners = " a an the this that these those your its their our my his her each every any some no all both another one ";
         // Words a clause can start after, so that the next word can be its subject.
         private const string Openers = " if when because that unless until as while where once and but so which whether then after before although since whereas ";
-        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle present back ready absent blank dry welcome");
+        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle present back ready absent blank dry welcome direct last correct lower smooth dim slow narrow warm cool sound level blind mute faint dull fit");
         // Bare verbs that are as often adjectives after "is", or nouns after "be".
         private static readonly HashSet<string> NotAfterBe = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle " +
             "access support control view type time change use need limit result list name note order place plan point process program result review route scale " +
@@ -51,10 +51,15 @@ namespace FlareAI.Core.Style
                         || GrammarLexicon.Pasts.TryGetValue(w.Low, out v) || GrammarLexicon.Participles.TryGetValue(w.Low, out v))
                     {
                         // "The key can used by any client" has lost "be", and "can restored the contact" has the wrong form.
-                        var passive = v.Participle == w.Low && v.Participle != v.Base && !GrammarLexicon.Bases.ContainsKey(w.Low)
+                        // A participle is changed only where one reading is left. "Can restored the contact" has an object and
+                        // "can used by" none, but "must given a value" could be either, so that is left alone.
+                        var participle = (v.Participle == w.Low || v.Past == w.Low) && v.Base != w.Low;
+                        var passive = participle && v.Participle == w.Low && !GrammarLexicon.Bases.ContainsKey(w.Low)
                             && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by for as in on with to from at if when after before until ") || follower.Word && follower.Low.EndsWith("ly", StringComparison.Ordinal));
+                        var active = !participle || follower != null && (follower.Opaque || follower.Is(Determiners) || follower.Is(" it them "))
+                            && " give send assign grant show tell offer pay ask deny allow teach award ".IndexOf(" " + v.Base + " ", StringComparison.Ordinal) < 0;
                         if (passive) add(VerbForm, w.At, 0, "be ");
-                        else add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                        else if (active) add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                     }
                 }
                 else if (lead.Is(" do does did don't doesn't didn't ") && (negated || lead.Low.EndsWith("n't", StringComparison.Ordinal)))
@@ -67,6 +72,9 @@ namespace FlareAI.Core.Style
                     if (GrammarLexicon.Pasts.TryGetValue(w.Low, out v) && v.Past != v.Participle && !(follower != null && follower.Is(" of ")))
                         add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                     else if (GrammarLexicon.Bases.TryGetValue(w.Low, out v) && v.Participle != v.Base && !NounAfterHave.Contains(w.Low) && v.Base != "do" && v.Base != "have"
+                        // "You have include its identity" may have lost "to" as easily as an ending.
+                        && !(follower != null && follower.Word && lead.Low == "have" && text[at - 1] != null && text[at - 1].Is(" you we ")
+                            && !(text[at - 2] != null && text[at - 2].Is(" after once when if until ")))
                         && (follower == null || follower.Raw == "," || GrammarText.EndsSentence(follower) || follower.Opaque || follower.Is(Determiners)))
                         add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                     // "You have type x" has the noun "type", so only the pronoun that does something with what follows.

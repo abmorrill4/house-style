@@ -385,7 +385,8 @@ namespace FlareAI.Bench.Grammar
                 Spelling = context.Spelling, Language = "en-US", IsParagraph = context.Paragraph.LocalName == "p",
                 IsName = w => context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || context.Judge.InProject != null && context.Judge.InProject(w),
                 // Code, labels and variables: whatever isn't in a run a correction may write to.
-                IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1]))
+                IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1])),
+                IsBoundary = i => i > 0 && i < all.Length && spans.Any(s => s.Item2 == i || s.Item2 + s.Item3 == i)
             });
             foreach (var f in found.OrderByDescending(f => f.Start))
             {
