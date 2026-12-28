@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FlareAI.Core.Actions;
@@ -33,7 +33,6 @@ namespace FlareAI.Core.Tests
         [InlineData("Press an user page.", "Press a user page.")]
         [InlineData("Save the file .", "Save the file.")]
         [InlineData("Save the file,and open the page.", "Save the file, and open the page.")]
-        [InlineData("Select Save. open the page.", "Select Save. Open the page.")]
         [InlineData("You recieve the update.", "You receive the update.")]
         [InlineData("The app is newer then the file.", "The app is newer than the file.")]
         [InlineData("You can opens the file.", "You can open the file.")]
@@ -48,6 +47,13 @@ namespace FlareAI.Core.Tests
         public void AnErrorItIsSureOfIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Corrected(typed));
+        }
+
+        [Fact]
+        public void ASentenceTakesItsCapitalInAParagraphAndNotInAFragment()
+        {
+            Assert.Equal("Select Save. Open the page.", Corrected("Select Save. open the page.", true));
+            Assert.Equal("Select Save. open the page", Corrected("Select Save. open the page"));
         }
 
         [Theory]
@@ -82,7 +88,7 @@ namespace FlareAI.Core.Tests
 
         private static string Checked(string text)
         {
-            var found = GrammarCheck.Of(text, new GrammarContext { Spelling = new AllWords(), Language = "en-US" });
+            var found = GrammarCheck.Of(text, new GrammarContext { Spelling = new AllWords(), Language = "en-US", IsParagraph = true });
             foreach (var f in found.OrderByDescending(f => f.Start)) text = text.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement);
             return text;
         }
@@ -113,6 +119,7 @@ namespace FlareAI.Core.Tests
         [InlineData("You might loose your settings.", "You might lose your settings.")]
         [InlineData("Type a word in the serch field.", "Type a word in the search field.")]
         [InlineData("The key can used by any client.", "The key can be used by any client.")]
+        [InlineData("You can restored the contact.", "You can restore the contact.")]
         [InlineData("There are several reason why it fails.", "There are several reasons why it fails.")]
         [InlineData("Each boards is checked.", "Each board is checked.")]
         [InlineData("The form asks you to changing your code.", "The form asks you to change your code.")]
@@ -141,6 +148,8 @@ namespace FlareAI.Core.Tests
         [InlineData("Open the linkifiers page and select one.")]
         [InlineData("Set up Sales Sales work in the app.")]
         [InlineData("Both options are present.")]
+        [InlineData("The name is present in the list.")]
+        [InlineData("Each user must given a password.")]
         [InlineData("Open a settings page and select several user accounts.")]
         [InlineData("This steps through the code, and a password changes in the background.")]
         [InlineData("Restart prior to installing the update, or switch to using the new app.")]
@@ -149,6 +158,29 @@ namespace FlareAI.Core.Tests
         [InlineData("The hub supplies 1.6 A of power.")]
         [InlineData("It is done.  Changes follow in the next release.")]
         public void WhatIsCorrectStays(string typed)
+        {
+            Assert.Equal(typed, Checked(typed));
+        }
+
+        [Theory]
+        [InlineData("<p id='x'>Text</p>", true)]
+        [InlineData("<div><p id='x'>Text</p><p>More</p></div>", true)]
+        [InlineData("<li><p id='x'>Text</p></li>", false)]
+        [InlineData("<td><div><p id='x'>Text</p></div></td>", false)]
+        [InlineData("<div><p id='x'>Text</p>\n<pre>code</pre></div>", false)]
+        [InlineData("<div><pre>code</pre><p id='x'>Text</p></div>", false)]
+        [InlineData("<div><p id='x'>Text</p><ul><li>a</li></ul></div>", false)]
+        public void OnlyRunningTextIsJudgedAsSentences(string markup, bool running)
+        {
+            var doc = new System.Xml.XmlDocument();
+            doc.LoadXml("<body>" + markup + "</body>");
+            Assert.Equal(running, GrammarCheck.IsRunningText((System.Xml.XmlElement)doc.SelectSingleNode("//*[@id='x']")));
+        }
+
+        [Theory]
+        [InlineData("The table lists each light and its meaning.")]
+        [InlineData("The test reflects the operation in its routing.")]
+        public void ItsBeforeANounEndingInIngStays(string typed)
         {
             Assert.Equal(typed, Checked(typed));
         }

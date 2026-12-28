@@ -122,6 +122,9 @@ namespace FlareAI.Core.Style
             var head = text[i - 1];
             var verb = text[v];
             var ambiguous = Enumerable.Range(Math.Max(0, i - 5), i - Math.Max(0, i - 5)).Any(k => text[k].Is(" of and or "));
+            // In "messages matching the query that" and "to retain records that", either noun can be meant.
+            if (Enumerable.Range(Math.Max(0, i - 5), Math.Max(0, i - 1 - Math.Max(0, i - 5))).Any(k => text[k].Word && !text[k].Opaque
+                && (text[k].Low.EndsWith("ing", StringComparison.Ordinal) && text[k].Low != "setting" || text[k].Low == "to"))) return;
             // "A bug that log serializer will log" names the log serializer.
             if (ambiguous || Enumerable.Range(v + 1, 3).Any(k => text[k] != null && text[k].Is(Modals))) return;
             // "An option in the file that" reads the same either way; "the images in the folder that" doesn't.
@@ -147,7 +150,9 @@ namespace FlareAI.Core.Style
             for (var v = i + 1; v <= i + 5 && v < text.Tokens.Count; v++)
             {
                 var verb = text[v];
-                if (verb.Raw == "," || GrammarText.EndsSentence(verb) || verb.Is(" and or of in on to for with from by at that which who if when the a an you we they it i ")) return;
+                if (verb.Raw == "," || GrammarText.EndsSentence(verb) || verb.Is(" and or of in on to for with from by at that which who if when how why what where whether the a an you we they it i ")) return;
+                // "If this options is" has the determiner or the noun wrong, and the verb may well be right.
+                if (v - 2 >= 0 && text[v - 2].Is(" this a an each every ") && text[v - 1].Word && Plural(text[v - 1], context)) return;
                 if (!verb.Word || verb.Opaque) continue;
                 var head = text[v - 1];
                 if (head.Index == i && determined) continue;
@@ -156,6 +161,8 @@ namespace FlareAI.Core.Style
                 if (!head.Opaque && (head.Is(Modals) || head.Is(" doesnt dont do does did is are also not ") || context.Spelling == null || context.Spelling.IsWord(head.Raw, context.Language) != true)) return;
                 if (!head.Opaque && (NotHead.Contains(head.Low) || OnlyVerbs.Contains(head.Low) || head.Low.EndsWith("ed", StringComparison.Ordinal)
                     || head.Low.EndsWith("ing", StringComparison.Ordinal) && head.Low != "setting" || head.Low.EndsWith("ly", StringComparison.Ordinal) && head.Low != "assembly")) continue;
+                // "Restating controls does not help" has the restating for its subject.
+                if (v - 2 >= 0 && text[v - 2].Word && !text[v - 2].Opaque && text[v - 2].Low.EndsWith("ing", StringComparison.Ordinal) && text[v - 2].Low != "setting") return;
                 // A verb before this one already has the subject.
                 if (Enumerable.Range(i + 1, v - i - 1).Any(k => OnlyVerbs.Contains(text[k].Low))) return;
                 var be = verb.Is(" is are was were has have does don't doesn't isn't aren't wasn't weren't hasn't haven't ");

@@ -87,12 +87,23 @@ namespace FlareAI.Core.Actions
         // A word, a comma or semicolon and the next word typed with no space between them.
         private static readonly Regex Crowded = new Regex(@"(?<!\S)[(""“]?\p{L}+(?:[,;]\p{L}+)+[.,;:?!)""”]*(?!\S)", RegexOptions.Compiled);
 
+        // Two sentences with no space between them, which reads as a file name such as "views.The".
+        private static readonly Regex Jammed = new Regex(@"(?<!\S)(?<a>\p{Ll}{2,})\.(?<b>\p{Lu}\p{Ll}+)(?=[.,;:?!)""”]*(?!\S))", RegexOptions.Compiled);
+
         /// <summary>
-        /// <paramref name="before"/> with the space <paramref name="after"/> puts after a comma or semicolon between two words.
-        /// Only whitespace changes, so it is a correction even though the words and mark read as one token.
+        /// <paramref name="before"/> with the space <paramref name="after"/> puts after a comma or semicolon between two words,
+        /// or after a period between two dictionary words where the second has a capital. Only whitespace changes, so it is a
+        /// correction even though the words and mark read as one token.
         /// </summary>
         internal static string SpacedAfterMarks(string before, string after)
         {
+            before = Jammed.Replace(before, m =>
+            {
+                var spaced = m.Groups["a"].Value + ". " + m.Groups["b"].Value;
+                var spelling = WindowsSpelling.Instance;
+                return after.Contains(spaced) && !after.Contains(m.Value) && spelling.IsWord(m.Groups["a"].Value, "en-US") == true &&
+                       spelling.IsWord(m.Groups["b"].Value.ToLowerInvariant(), "en-US") == true ? spaced : m.Value;
+            });
             return Crowded.Replace(before, m =>
             {
                 var spaced = Regex.Replace(m.Value, @"(?<=[,;])(?=\p{L})", " ");

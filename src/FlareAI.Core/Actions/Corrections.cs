@@ -283,13 +283,26 @@ namespace FlareAI.Core.Actions
         private static List<string> TechnicalTokens(string text)
         {
             var list = new List<string>();
-            foreach (var chunk in Regex.Split(text, @"\s+").Where(t => t.Length > 0))
+            foreach (Match m in Chunks.Matches(text))
             {
-                if (!Prose.IsMatch(chunk)) list.Add(chunk);
-                else list.AddRange(Word.Matches(chunk).Cast<Match>().Select(m => Key(m.Value)).Where(FixedNumbers.Contains));
+                // A sentence's own punctuation after a path or a number is no part of it: "3.5.0." names the same version.
+                var chunk = m.Value.TrimEnd('.', ',', ';', ':', '!', '?');
+                if (!chunk.Any(char.IsLetterOrDigit)) chunk = m.Value;
+                // "third-party" holds the number word "third part" does.
+                var parts = Hyphenated.IsMatch(chunk) ? chunk.Split('-') : null;
+                if (parts != null && parts.Any(p => Word.Matches(p).Cast<Match>().Any(w => FixedNumbers.Contains(Key(w.Value)))))
+                    list.AddRange(parts.SelectMany(p => Word.Matches(p).Cast<Match>()).Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
+                else if (Prose.IsMatch(chunk)) list.AddRange(Word.Matches(chunk).Cast<Match>().Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
+                // Words joined by a slash take a capital where they start a sentence.
+                else if (Slashed.IsMatch(chunk) && StartsSentence(text, m.Index)) list.Add(char.ToLowerInvariant(chunk[0]) + chunk.Substring(1));
+                else list.Add(chunk);
             }
             return list;
         }
+
+        private static readonly Regex Chunks = new Regex(@"\S+", RegexOptions.Compiled);
+        private static readonly Regex Hyphenated = new Regex(@"^[(""'“‘]*\p{L}+(?:-\p{L}+)+[)""'”’]*$", RegexOptions.Compiled);
+        private static readonly Regex Slashed = new Regex(@"^\p{L}+(?:/\p{L}+)+$", RegexOptions.Compiled);
 
         private static List<string> InnerCapitals(string text)
         {

@@ -29,8 +29,13 @@ namespace FlareAI.Core.Style
         public Func<string, bool> IsName { get; set; }
         /// <summary>Whether a place of the text is code or a label, which no check touches.</summary>
         public Func<int, bool> IsProtected { get; set; }
-        /// <summary>The text is a whole paragraph of prose, which ends in a mark.</summary>
+        /// <summary>
+        /// The text is a whole paragraph of prose, which opens with a capital and ends in a mark. Cells, list items,
+        /// headings and labels are fragments by design.
+        /// </summary>
         public bool IsParagraph { get; set; }
+        /// <summary>Whether inline markup starts or ends at a place of the text, where no spacing is judged.</summary>
+        public Func<int, bool> IsBoundary { get; set; }
     }
 
     /// <summary>
@@ -42,6 +47,9 @@ namespace FlareAI.Core.Style
         public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing", Capital = "grammar:capital",
             EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word", Apostrophe = "grammar:apostrophe",
             Agreement = "grammar:agreement", VerbForm = "grammar:verb-form", NounNumber = "grammar:noun-number", MissingWord = "grammar:missing-word";
+        // Ids of their own for the corrections that rest on a judgment about the words around them, so each is proven by itself.
+        public const string SpellingGuess = "grammar:spelling-by-common-word", ConfusedByPlace = "grammar:confused-word-by-place", Possessive = "grammar:possessive",
+            VerbAfterHave = "grammar:verb-form-after-have", VerbElsewhere = "grammar:verb-form-by-place";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -94,11 +102,16 @@ namespace FlareAI.Core.Style
                 case Spacing: return "Check the spacing here.";
                 case Capital: return "Start the sentence with a capital letter.";
                 case EndMark: return "The sentence has no period.";
-                case Spelling: return "This word is misspelled.";
-                case Confused: return "This looks like the wrong word.";
-                case Apostrophe: return "Check the apostrophe.";
+                case Spelling:
+                case SpellingGuess: return "This word is misspelled.";
+                case Confused:
+                case ConfusedByPlace: return "This looks like the wrong word.";
+                case Apostrophe:
+                case Possessive: return "Check the apostrophe.";
                 case Agreement: return "The verb does not agree with its subject.";
-                case VerbForm: return "Use another form of this verb.";
+                case VerbForm:
+                case VerbAfterHave:
+                case VerbElsewhere: return "Use another form of this verb.";
                 case NounNumber: return "Check whether this noun is singular or plural.";
                 case MissingWord: return "A word is missing.";
                 default: return null;
@@ -111,6 +124,11 @@ namespace FlareAI.Core.Style
             Action<string, int, int, string> add = (rule, start, length, replacement) =>
             {
                 if (context.IsProtected != null && Enumerable.Range(start, Math.Max(1, length)).Any(i => i < text.Length && context.IsProtected(i))) return;
+                // A space beside a slash, a hyphen, a variable or the edge of inline markup may be the markup's.
+                if (rule == Spacing && (Enumerable.Range(start - 1, length + 2).Any(i => i >= 0 && i < text.Length && "/\\-\u2013\u2014\uFFFC".IndexOf(text[i]) >= 0)
+                    || context.IsBoundary != null && Enumerable.Range(start, length + 1).Any(context.IsBoundary))) return;
+                // A fragment owes no capital, no period and no small word.
+                if (!context.IsParagraph && (rule == Capital || rule == EndMark || rule == MissingWord)) return;
                 if (found.Any(f => start <= f.Start + f.Length && f.Start <= start + length)) return;
                 found.Add(new GrammarFinding { RuleId = rule, Start = start, Length = length, Replacement = replacement });
             };
@@ -174,6 +192,7 @@ namespace FlareAI.Core.Style
                 // A British spelling is a style choice.
                 if (close.Count > 0 && British(word, close[0])) continue;
                 var near = close.FirstOrDefault(s => Corrections.IsListedMisspelling(word, s));
+                var guessed = near == null;
                 if (near == null && (word.Length >= 4 || word == "wil") && !GrammarLexicon.Common.Contains(word.ToLowerInvariant()))
                 {
                     // The one common word a single slip away. A tool's name is near none ("restic" and "rustic"), and a slip
@@ -186,9 +205,9 @@ namespace FlareAI.Core.Style
                     var slips = common.Where(c => c.Length >= low.Length && Slip(low, c)).ToList();
                     if (slips.Count > 0) common = slips;
                     // One letter for another in four is as often another word ("jank" and "jack").
-                    if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (low.Length >= 6 || close.Contains(common[0]))) near = common[0];
+                    if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (slips.Count == 1 || close.Contains(common[0]))) near = common[0];
                 }
-                if (near != null) add(Spelling, m.Index, m.Length, Cased(word, near));
+                if (near != null) add(guessed ? SpellingGuess : Spelling, m.Index, m.Length, Cased(word, near));
             }
 
             var words = new GrammarText(text, context.IsProtected);
@@ -217,7 +236,9 @@ namespace FlareAI.Core.Style
             if (context.IsParagraph && end.Length > 0 && char.IsLetterOrDigit(end[end.Length - 1]) && Regex.Matches(end, @"\S+").Count >= 7
                 && Regex.IsMatch(end, @"^\s*\p{Lu}") && !IsTitle(end) && !Regex.IsMatch(end, @"(?:^\s*(?:Figure|Table)\b|\b(?:and|or)$)")
                 // A file name or address takes no period after it, and a line with no verb is a heading or a label.
-                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && SaysSomething.IsMatch(end))
+                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && SaysSomething.IsMatch(end)
+                // A line that leads into what follows it, such as "by running" or "the following".
+                && !Regex.IsMatch(end, @"\b(?:to|from|by|with|of|for|as|at|the|a|an|is|are|run|enter|running|entering|following|follows)$", RegexOptions.IgnoreCase))
                 add(EndMark, end.Length, 0, ".");
             return found.OrderBy(f => f.Start).ToList();
         }

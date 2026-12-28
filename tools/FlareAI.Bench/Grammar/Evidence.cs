@@ -24,6 +24,7 @@ namespace FlareAI.Bench.Grammar
     ///          the yes or no question also agrees with; on its own, without the other families' say
     ///   ev-nosp  no change of spacing is ever proven
     ///   ev-nostem  ev-d without "another form of the same word", which lets a wrong verb form through
+    ///   typed  an added article is never proven
     ///   ev-s   a period or semicolon the second question about a split sentence confirmed
     /// Agreement and verb forms otherwise pass only through ev-a.
     /// </summary>
@@ -72,8 +73,10 @@ namespace FlareAI.Bench.Grammar
         private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
-            // A choice the model made between a few texts at a place found without it.
-            if (_parts.Contains("ev-place") && _context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return true;
+            if (_parts.Contains("typed") && EditType.Of(was, now, "", _context.Spelling) == "article-added") return false;
+            // A choice the model made between a few texts at a place found without it is offered and never made: nothing
+            // tells its wrong choices from its right ones.
+            if (_context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return false;
             if (_parts.Contains("ev-nosp") && was != now && Squeeze(was) == Squeeze(now)) return false;
             if (_parts.Contains("ev-d") && !(checks != null && checks.Contains(only) || _parts.Contains("ev-b") && Lists(was, now) || _parts.Contains("ev-c") && Mechanical(map, id, made, was, now, after)))
                 return Closed(was, now, !_parts.Contains("ev-nostem")) && Agrees(before + was + after, only) || Split(was, now);
@@ -85,6 +88,12 @@ namespace FlareAI.Bench.Grammar
             if (families && !found) return false;
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
         }
+
+        // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.
+        private static readonly HashSet<string> Offered = new HashSet<string>
+        {
+            GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave
+        };
 
         // The run as each finding of the checks, and each pair of them, would leave it.
         private List<string> Checks(RunMap map, XmlNode block, string id)
@@ -105,7 +114,7 @@ namespace FlareAI.Bench.Grammar
                     else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed))
                     {
                         // As the checks see a variable or an image: something no correction touches.
-                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        if (GrammarCheck.StandsForSomething((XmlElement)c)) readable.Append('\uFFFC');
                         else walk(c);
                     }
             };
@@ -117,10 +126,10 @@ namespace FlareAI.Bench.Grammar
             if (span == null) return made;
             var found = GrammarCheck.Of(readable.ToString(), new GrammarContext
             {
-                Spelling = _context.Spelling, Language = "en-US", IsParagraph = block.LocalName == "p",
+                Spelling = _context.Spelling, Language = "en-US", IsParagraph = block is XmlElement && GrammarCheck.IsRunningText((XmlElement)block),
                 IsName = w => _context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || _context.Judge.InProject != null && _context.Judge.InProject(w),
                 IsProtected = i => spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && MeaningGuard.InCode((XmlText)(s.Item1 as XmlText ?? run)))
-            }).Where(f => f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
+            }).Where(f => !Offered.Contains(f.RuleId) && f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
             for (var i = 0; i < found.Count; i++)
                 for (var j = i; j < found.Count; j++)
                 {

@@ -41,6 +41,7 @@ namespace FlareAI.Bench.Grammar
             "whether while because since until where how why what who least full free true false default general particular order addition advance fact case time " +
             "example instance progress place use need data information software hardware content access feedback support help text code output input please them " +
             "you him her our are was were has have had does did can will may must should would could might");
+        private static readonly HashSet<string> Adverbs = GrammarLexicon.Set("also not only then always never now just still even first automatically already");
         private static readonly HashSet<string> Helpers = GrammarLexicon.Set("to can cannot could will would should must may might not don't doesn't didn't won't can't you we they i let and or");
 
         private static readonly Regex Plain = new Regex(@"(?<![\w./\\@#$_{-])[A-Za-z]+(?:['’][a-z]+)?(?![\w/\\@_}-]|\.\w)", RegexOptions.Compiled);
@@ -79,7 +80,14 @@ namespace FlareAI.Bench.Grammar
                         && (Before.Contains(prev) || GrammarLexicon.Bases.ContainsKey(prev) || GrammarLexicon.Thirds.ContainsKey(prev)))
                         yield return new Spot { Piece = piece, At = at, Length = 0, Group = "article", Options = new[] { "", "a ", "an ", "the " } };
 
-                    if (_parts.Contains("sv") && lower && (prev == null || !Helpers.Contains(prev)) && !(prev != null && Takes.Contains(prev) && prev != "it" && prev != "that" && prev != "which" && prev != "there"))
+                    // Three places that look like a subject's verb and aren't: after a name that ends in s ("Collectives is"), after a
+                    // helper with a word between ("can also save"), and a noun that modifies the next ("the batch queue module").
+                    var two = i > 1 ? words[i - 2].Value.ToLowerInvariant() : null;
+                    var named = i > 0 && words[i - 1].Value.Length > 1 && char.IsUpper(words[i - 1].Value[0]) && words[i - 1].Value.EndsWith("s", StringComparison.Ordinal);
+                    var helped = prev != null && Adverbs.Contains(prev) && two != null && Helpers.Contains(two);
+                    var modifier = two != null && prev != null && Takes.Contains(two) && !Takes.Contains(prev) && next != null && next == next.ToLowerInvariant()
+                        && !Takes.Contains(next) && !Before.Contains(next) && !Adverbs.Contains(next) && GrammarLexicon.Bases.ContainsKey(w);
+                    if (_parts.Contains("sv") && !named && !helped && !modifier && lower && (prev == null || !Helpers.Contains(prev)) && !(prev != null && Takes.Contains(prev) && prev != "it" && prev != "that" && prev != "which" && prev != "there"))
                     {
                         var other = OtherNumber(w);
                         if (other != null && i > 0) yield return new Spot { Piece = piece, At = at, Length = w.Length, Options = new[] { w, other } };

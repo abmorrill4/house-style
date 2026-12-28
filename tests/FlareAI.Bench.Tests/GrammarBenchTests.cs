@@ -44,6 +44,57 @@ namespace FlareAI.Bench.Tests
         }
 
         [Fact]
+        public void AWordPutInBeforeOneThatLosesItsCapitalIsOneChange()
+        {
+            const string input = "Can be set.";
+            var changes = ChangeScore.Diff(input, "It can be set.");
+            Assert.Single(changes);
+            Assert.Equal("It can be set.", ChangeScore.Apply(input, changes));
+        }
+
+        [Fact]
+        public void TwoReadersSettleAChangeTheKeyDoesNotList()
+        {
+            var p = One("Please open the app.");
+            var change = Assert.Single(ChangeScore.Diff(p.Input, "Open the app."));
+            var changes = new System.Collections.Generic.List<Change> { change };
+            var was = ChangeScore.Judgments;
+            try
+            {
+                ChangeScore.Judgments = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, string>>
+                {
+                    { ChangeScore.KeyOf(p, change), new System.Collections.Generic.Dictionary<string, string> { { "one", "harm" } } }
+                };
+                ChangeScore.Score(p, changes);
+                Assert.False(change.Judged);
+                ChangeScore.Judgments[ChangeScore.KeyOf(p, change)]["two"] = "harm";
+                ChangeScore.Score(p, changes);
+                Assert.True(change.Judged && change.Harm);
+            }
+            finally { ChangeScore.Judgments = was; }
+        }
+
+        [Fact]
+        public void NoneSeenIsStillAnUpperBound() { Assert.Equal(0.36, Report.Upper95(0, 822)); }
+
+        [Theory]
+        [InlineData("Open file.", "Open the file.", "article-added")]
+        [InlineData("Open a file.", "Open the file.", "article-replaced")]
+        [InlineData("You can open file.", "You can to open file.", "word-added")]
+        [InlineData("Open file.", "You can open file.", "words-added")]
+        [InlineData("The files is open.", "The files are open.", "verb-number")]
+        [InlineData("Open these file.", "Open these files.", "noun-number")]
+        [InlineData("The app start.", "The app starts.", "verb-number")]
+        [InlineData("It was save.", "It was saved.", "verb-form")]
+        [InlineData("The users guide.", "The user's guide.", "apostrophe")]
+        [InlineData("It opens It closes.", "It opens. It closes.", "punct-period")]
+        [InlineData("then select OK.", "Then select OK.", "capital")]
+        public void EveryChangeHasAType(string was, string now, string type)
+        {
+            Assert.Equal(type, EditType.Of(was, Assert.Single(ChangeScore.Diff(was, now)), null));
+        }
+
+        [Fact]
         public void EveryPassageReadsAndEachKindHasEnoughCases()
         {
             var passages = Passage.Load(Path.Combine(GrammarRequestTests.Repo(), "tests", "grammar", "passages.jsonl"));
@@ -68,8 +119,11 @@ namespace FlareAI.Bench.Tests
         {
             var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model, Variant = variant };
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
+            ChangeScore.Load(GrammarBench.Judgments(o));
             var outcomes = GrammarBench.Measure(o, passages, o.Replies);
-            var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), Report.Summarize(outcomes, o.Model, o.Variant));
+            var summary = Report.Summarize(outcomes, o.Model, o.Variant);
+            summary["stamp"] = Stamp.Of("", o.Variant, o.Model, Stamp.Labels(GrammarBench.File_(o), GrammarBench.Judgments(o)), o.Split, 1, outcomes);
+            var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             var unrecorded = outcomes.Count(x => x.Error != null);
             Assert.True(unrecorded == 0, unrecorded + " passages have no recorded reply. Record again (docs/testing/GRAMMAR.md).");
             Assert.True(worse.Count == 0, string.Join("\n", worse.ToArray()));

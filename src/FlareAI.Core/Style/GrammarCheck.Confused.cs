@@ -48,7 +48,7 @@ namespace FlareAI.Core.Style
                 if (GrammarText.EndsSentence(w)) from = i + 1;
                 if (!w.Word || w.Opaque) continue;
                 Token prev = text[i - 1], next = text[i + 1], after = text[i + 2];
-                Action<string> put = right => add(Confused, w.At, w.Raw.Length, Cased(w.Raw, right));
+                Action<string> put = right => add(ConfusedByPlace, w.At, w.Raw.Length, Cased(w.Raw, right));
                 Func<bool> ending = () => next != null && next.Word && !next.Opaque && next.Low.EndsWith("ed", StringComparison.Ordinal)
                     && (Stops(after) || after.Is(" by on when in to with for at automatically "));
                 // "your editing, then save it", and not "your editing tools".
@@ -60,7 +60,7 @@ namespace FlareAI.Core.Style
                     && next != null && next.Word && !next.Opaque && !next.Is(Modals) && !next.Is(Forms_Be) && !next.Is(" of to in on at for with and or but that who which when if from by as than not then ")
                     && !(next.Low.EndsWith("ly", StringComparison.Ordinal) && !next.Is(" daily weekly monthly reply family supply ")))
                 {
-                    add(Apostrophe, w.At, w.Raw.Length, w.Raw.Substring(0, w.Raw.Length - 1) + "'s");
+                    add(Possessive, w.At, w.Raw.Length, w.Raw.Substring(0, w.Raw.Length - 1) + "'s");
                     continue;
                 }
                 switch (w.Low)
@@ -69,7 +69,7 @@ namespace FlareAI.Core.Style
                         put("else's");
                         break;
                     case "its":
-                        if (next != null && (next.Is(Predicative) && !next.Is(" best better only safe available required recommended optional logged signed ") || ending() || doing())) put("it's");
+                        if (next != null && (next.Is(Predicative) && !next.Is(" best better only safe available required recommended optional logged signed ") || ending())) put("it's");
                         break;
                     case "it's":
                         if (next != null && next.Low == "own" || Nounish(next) && prev != null && (prev.Is(Objects) || prev.Is(" releases switched changed keeps has gets ")) ) put("its");
@@ -78,7 +78,9 @@ namespace FlareAI.Core.Style
                         if (next != null && (next.Low == "own" || next.In(Yours) || next.Low == "remembered") || Nounish(next) && prev != null && prev.Is(Objects)) put("your");
                         break;
                     case "your":
-                        if (next != null && (next.Is(" going not sure able ready done welcome a an the ") && !(next.Low == "ready" && Nounish(after)) || doing() || next.Low.EndsWith("ed", StringComparison.Ordinal) && after != null && after.Is(" from by "))) put("you're");
+                        if (next != null && (next.Is(" going not sure able ready done welcome a an the ") && !(next.Low == "ready" && Nounish(after)) || doing() || next.Low.EndsWith("ed", StringComparison.Ordinal) && after != null && after.Is(" from by "))
+                            // "Update your a sync app account" has a word too many, not the wrong "your".
+                            && !(next.Low == "a" && prev != null && prev.Is(Objects))) put("you're");
                         break;
                     case "their":
                         if (next != null && next.Is(" is are was were isn't aren't will ")) put("there");

@@ -3,10 +3,19 @@
 Runs Fix Grammar over a fixed set of passages and scores every change by rule, so two runs compare.
 
 ## The set
-`tests/grammar/passages.jsonl`, one passage a line. `text` is the paragraph's inner markup, taken from the corpus topic
-in `topic`, with each planted error written as `[[kind|typed|fixed~other fix]]`. `protected` lists text that must not
-change. The kinds `optional` and `comma` mark changes a reader would take either way, and they score neither way.
-A third of the set (every passage whose number leaves 2 when divided by 3) is held apart from tuning.
+`tests/grammar/passages*.jsonl`, one passage a line. `text` is the element's inner markup, taken from the corpus topic in
+`topic`, with each planted error written as `[[kind|typed|fixed~other fix]]`. Errors the source text already had are
+marked the same way. `protected` lists text that must not change. The kinds `optional` and `comma` mark changes a reader
+would take either way, and they score neither way.
+
+| Part | File and `--split` | Failures may be read |
+|---|---|---|
+| dev | `passages.jsonl`, `dev` | yes |
+| test | `passages.jsonl`, `test` | no |
+| analysis | `passages-analysis.jsonl`, `analysis` | yes |
+| validation | `passages-validation.jsonl`, `validation` | no |
+
+The validation part has been used to choose rules, so it is no final exam. The final set is held outside the repository.
 
 ## Run it
 ```powershell
@@ -15,9 +24,26 @@ $bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
 & $bench grammar --model openai/gpt-6-luna           # replay the recorded replies, no calls
 & $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
 ```
-Other options are `--variant <name>`, `--split dev|held|all`, `--limit <n>`, `--parallel <n>`, `--check` and
-`--update-baseline`. Each run writes `summary.json` and `passages.jsonl` (every change and its class) to
-`bench-out/grammar/<name>`. A live run uses the gateway key kept on this PC (`tests/e2e/README.md`).
+Other options are `--variant <name>[,<name>...]`, `--split dev|test|screen|analysis|validation|all`, `--runs <n>`,
+`--limit <n>`, `--parallel <n>`, `--judge-file <file>`, `--check` and `--update-baseline`. A live run uses the gateway key
+kept on this PC (`tests/e2e/README.md`). A failed call is tried again until it answers, and a run with a passage
+unanswered writes no summary.
+
+## Results and comparisons
+Each measurement writes a new folder under `bench-out/grammar` named for the time, commit and part. `summary.json` and
+every line of `scores.jsonl` (counts only) carry a stamp with the commit, the variant and a hash of its prompts, the
+labels, the scorer version, the part, the run and the time. `passages.jsonl`, with the text of every change, is written
+for the dev and analysis parts only.
+
+With several variants, each is compared with the first, passage by passage, with a 95% interval on every difference.
+`grammar-compare <folder> <folder>` does the same for two saved results and refuses results with different labels or
+scorer versions. A difference whose interval includes zero reads "no difference".
+
+## Changes the key does not list
+`--judge-file <file>` adds every unlisted change to a file that names no variant. Two readers judge each on the sentence it
+leaves, and their verdicts go to `tests/grammar/judgments.jsonl`, one `{"key", "reader", "verdict": "ok"|"harm"}` a line.
+Two agreeing readers settle a change. Harm is reported as confirmed and unjudged. None seen is reported with its 95% upper
+bound.
 
 The bench runs the plugin's own `ActionRunner` with the plugin's gateway settings. `GrammarRequestTests` checks that the
 request it sends is the one the plugin sent in the live test `ai-fix-grammar-suggestions`.
@@ -50,21 +76,5 @@ A change to the prompt, the schema or the request settings leaves passages with 
 Run with `--live --update-baseline`, read the new numbers and commit both files. A change to a style rule keeps the
 recording, because the key leaves out the guide's rules. A change to the scoring or the passages needs
 `--update-baseline` only.
-
-## Baseline
-The plugin's request on Luna, 313 passages with 369 planted errors, one run.
-
-| | Luna |
-|---|---|
-| Planted errors fixed (proposed / offered / Change All), % | 74.3 / 71.0 / 57.5 |
-| Unasked changes per 100 passages | 23.0 |
-| Harmful changes per 100, proposed | 12.8 |
-| Harmful changes in Change All | 4 |
-| Precision, proposed, % | 72.7 |
-| Clean passages untouched, of 79 | 56 |
-| Change All alone, % of changed passages | 55.6 |
-| Suggestion rows per passage | 0.31 |
-| Median seconds a call | 2.5 |
-| US$ per passage | 0.0030 |
 
 Variants are in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).
