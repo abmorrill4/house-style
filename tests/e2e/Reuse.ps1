@@ -1,12 +1,16 @@
 # One Flare across tests (dot-sourced by FlareE2E.psm1). The project goes back to the fixture, file by file, and a note
 # file says which Flare is kept, since each test on the VM is its own PowerShell process.
 
+# Analyzer is Flare's index of the project. Flare holds its database open while the project is open, so it can't be read
+# or put back under a kept Flare. Flare keeps it up to date from the files, which are put back.
+$script:ReuseSkips = '^Analyzer\\'
+
 function Get-E2EFiles([string]$Root) {
     $root = (Get-Item -LiteralPath $Root).FullName.TrimEnd('\')
     $files = @{}
     foreach ($f in Get-ChildItem -LiteralPath $root -Recurse -File -Force) {
         $rel = $f.FullName.Substring($root.Length + 1)
-        $files[$rel] = $f
+        if ($rel -notmatch $script:ReuseSkips) { $files[$rel] = $f }
     }
     $files
 }
@@ -37,7 +41,7 @@ function Restore-E2EProject([string]$Fixture, [string]$Project) {
     # Folders a test made.
     foreach ($dir in @(Get-ChildItem -LiteralPath $Project -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending)) {
         $rel = $dir.FullName.Substring((Get-Item -LiteralPath $Project).FullName.TrimEnd('\').Length + 1)
-        if (-not (Test-Path -LiteralPath (Join-Path $Fixture $rel)) -and
+        if ("$rel\" -notmatch $script:ReuseSkips -and -not (Test-Path -LiteralPath (Join-Path $Fixture $rel)) -and
             -not (Get-ChildItem -LiteralPath $dir.FullName -Force)) { Remove-Item -LiteralPath $dir.FullName -Force }
     }
     $diff

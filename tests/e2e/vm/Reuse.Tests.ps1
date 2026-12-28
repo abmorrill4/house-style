@@ -29,6 +29,15 @@ Describe "The project between tests" {
         Test-E2ENeedsRestart $diff | Should Be $false
     }
 
+    It "leaves the index Flare holds open" {
+        $fixture = Join-Path $TestDrive "f2"; $project = Join-Path $TestDrive "p2"
+        New-Tree $fixture $files; New-Tree $project $files
+        New-Tree $project @{ "Analyzer\Content.cadbf\Content12.s3db-wal" = "open" }
+        $held = [IO.File]::Open((Join-Path $project "Analyzer\Content.cadbf\Content12.s3db-wal"), "Open", "ReadWrite", "None")
+        try { @(Restore-E2EProject $fixture $project).Count | Should Be 0 }
+        finally { $held.Dispose() }
+    }
+
     It "needs a restart when a file Flare loads had changed" {
         Test-E2ENeedsRestart @([pscustomobject]@{ path = "a.flprj"; kind = "changed" }) | Should Be $true
         Test-E2ENeedsRestart @([pscustomobject]@{ path = "Project\TOCs\x.fltoc"; kind = "added" }) | Should Be $true

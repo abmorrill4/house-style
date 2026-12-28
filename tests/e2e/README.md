@@ -103,11 +103,11 @@ saves and closes topics, puts changed project files back from the fixture, write
 off and has the plugin forget what it remembers (the hook's `reset`, there only for the harness). It starts Flare again
 when anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, switching views,
 floating or resized windows, a second Flare, anything that can crash Flare). Each row in `results.json` says `flare`
-(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. The whole project copy goes
-back to the fixture, `Output`, `Analyzer` and `Project\Users` included, and a file left open in an editor that is not a
+(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. The project copy goes
+back to the fixture, `Output` and `Project\Users` included, and a file left open in an editor that is not a
 topic restarts Flare.
 
-Known and not covered by the check: the clipboard, and the layout Flare holds in memory (pane sizes, open tabs within a
+Known and not covered by the check: the `Analyzer` folder (Flare's index, which it holds open), the clipboard, and the layout Flare holds in memory (pane sizes, open tabs within a
 pane, the last view), which it writes to disk itself. A test that depends on either sets it up itself or asks for `-Fresh`.
 
 `release.ps1` runs both ways and lets `-FreshEach` decide until three full checks of three commits matched, with the ai-*
