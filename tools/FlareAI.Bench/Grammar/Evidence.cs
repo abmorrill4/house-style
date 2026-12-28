@@ -90,7 +90,12 @@ namespace FlareAI.Bench.Grammar
                         spans.Add(Tuple.Create(c, readable.Length, c.Value.Length));
                         readable.Append(c.Value);
                     }
-                    else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed)) walk(c);
+                    else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed))
+                    {
+                        // As the checks see a variable or an image: something no correction touches.
+                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        else walk(c);
+                    }
             };
             walk(block);
             var run = map.Runs[id];

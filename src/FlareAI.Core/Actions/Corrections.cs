@@ -243,7 +243,9 @@ namespace FlareAI.Core.Actions
             var i = at - 1;
             while (i >= 0 && text[i] != '\u2029' && (char.IsWhiteSpace(text[i]) || "([{\"'“‘".IndexOf(text[i]) >= 0)) i--;
             // The period of an abbreviation ends no sentence.
-            if (i >= 0 && Abbreviation.IsMatch(text.Substring(0, i + 1))) return false;
+            // Only the last few characters are read: the text is a whole topic, and this runs before every word of it.
+            var tail = Math.Max(0, i - 4);
+            if (i >= 0 && Abbreviation.IsMatch(text.Substring(tail, i + 1 - tail))) return false;
             // Text that opens with a space carries on from what is before it.
             if (i < 0) return text.Length == 0 || !char.IsWhiteSpace(text[0]);
             return ".!?\u2029".IndexOf(text[i]) >= 0;
