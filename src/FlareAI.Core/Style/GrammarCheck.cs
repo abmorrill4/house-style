@@ -37,7 +37,7 @@ namespace FlareAI.Core.Style
     {
         public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing", Capital = "grammar:capital",
             EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word", Apostrophe = "grammar:apostrophe",
-            Agreement = "grammar:agreement", VerbForm = "grammar:verb-form";
+            Agreement = "grammar:agreement", VerbForm = "grammar:verb-form", NounNumber = "grammar:noun-number";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -170,6 +170,7 @@ namespace FlareAI.Core.Style
             var words = new GrammarText(text, context.IsProtected);
             Verbs(words, add);
             ConfusedWords(words, add);
+            NounNumbers(words, add);
             Agreements(words, context, add);
 
             // A text that opens with a space has something before it, such as a variable.
