@@ -131,54 +131,6 @@ namespace FlareAI.Core.Style
                 foreach (Match m in pair.Item1.Matches(text))
                     add(Confused, m.Index, m.Length, Cased(m.Value, pair.Item2));
 
-            Action<Group, string, string> verb = (g, rule, right) => { if (right != null && right != g.Value) add(rule, g.Index, g.Length, Cased(g.Value, right)); };
-            foreach (Match m in AfterModal.Matches(text))
-            {
-                var v = m.Groups["v"].Value;
-                verb(m.Groups["v"], VerbForm, v == "has" ? "have" : v == "been" ? "be" : Plain(v));
-            }
-            foreach (Match m in AfterSubject.Matches(text))
-            {
-                var v = m.Groups["v"].Value;
-                verb(m.Groups["v"], Agreement, v == "is" ? "are" : v == "has" ? "have" : v == "was" ? "were" : v.EndsWith("s", StringComparison.Ordinal) ? Plain(v) : null);
-            }
-            foreach (Match m in OneAre.Matches(text))
-            {
-                var noun = m.Groups["n"].Value;
-                if (noun.Length > 0 && (noun.EndsWith("s", StringComparison.Ordinal) || NotOne.Contains(noun))) continue;
-                var v = m.Groups["v"].Value;
-                verb(m.Groups["v"], Agreement, v == "are" ? "is" : v == "were" ? "was" : "has");
-            }
-            foreach (Match m in ThatVerb.Matches(text))
-            {
-                var noun = m.Groups["n"].Value;
-                var v = m.Groups["v"].Value;
-                if (!noun.EndsWith("s", StringComparison.Ordinal) && !NotOne.Contains(noun) && Corrections.GrammarVerbs.Contains(v)) verb(m.Groups["v"], Agreement, Third(v));
-            }
-            foreach (Match m in SubjectVerb.Matches(text))
-            {
-                var noun = m.Groups["n"].Value;
-                var v = m.Groups["v"].Value;
-                if (!noun.EndsWith("s", StringComparison.Ordinal) && !NotOne.Contains(noun) && Corrections.SureVerbs.Contains(v)) verb(m.Groups["v"], Agreement, Third(v));
-            }
-            foreach (Match m in ToVerb.Matches(text)) verb(m.Groups["v"], VerbForm, Plain(m.Groups["v"].Value));
-            foreach (Match m in ThereIs.Matches(text)) verb(m.Groups["v"], Agreement, "are");
-            foreach (Match m in WasVerb.Matches(text))
-            {
-                string past;
-                if (Corrections.PassiveVerbs.TryGetValue(m.Groups["v"].Value, out past)) verb(m.Groups["v"], VerbForm, past);
-            }
-            foreach (Match m in Passive.Matches(text))
-            {
-                string past;
-                if (Corrections.PassiveVerbs.TryGetValue(m.Groups["v"].Value, out past)) verb(m.Groups["v"], VerbForm, past);
-            }
-            foreach (Match m in AfterHave.Matches(text))
-            {
-                string past;
-                if (Corrections.Participles.TryGetValue(m.Groups["v"].Value, out past)) verb(m.Groups["v"], VerbForm, past);
-            }
-
             foreach (Match m in Word.Matches(text))
             {
                 var typed = Corrections.Contraction(m.Value);
