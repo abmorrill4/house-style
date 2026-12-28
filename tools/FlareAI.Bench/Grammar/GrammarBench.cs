@@ -16,7 +16,7 @@ namespace FlareAI.Bench.Grammar
     /// <summary>
     /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
     ///
-    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|test|screen] [--runs 1] [--live]
+    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|test|screen|analysis|sealed] [--runs 1] [--live]
     ///                         [--check | --update-baseline] [--parallel 24] [--repo .] [--out bench-out\grammar]
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
@@ -69,8 +69,10 @@ namespace FlareAI.Bench.Grammar
             ThreadPool.SetMinThreads(96, 96);
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
-            var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
-            if (o.Split != "all") passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
+            // The analysis part may be read failure by failure; the sealed part is only ever scored.
+            var large = o.Split == "analysis" || o.Split == "sealed";
+            var passages = Passage.Load(Path.Combine(o.Data, large ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"));
+            if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();

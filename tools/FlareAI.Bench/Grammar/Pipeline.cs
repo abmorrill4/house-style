@@ -24,6 +24,9 @@ namespace FlareAI.Bench.Grammar
         public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
         public int Rows, Held;
         public string Error;
+        /// <summary>The text after each step, and which step each missed error and each bad change comes from.</summary>
+        public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
+        public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
         /// <summary>With --verify, what the second call said of each offered change, and whether the guard had held it.</summary>
@@ -60,6 +63,9 @@ namespace FlareAI.Bench.Grammar
         public CorrectionContext Judge;
         /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
         public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
+        /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
+        public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
+        public void Step(string name, RunMap map, IDictionary<string, string> text) { Steps.Add(new KeyValuePair<string, string>(name, Stages.Text(Paragraph, map, text))); }
     }
 
     /// <summary>
@@ -94,13 +100,19 @@ namespace FlareAI.Bench.Grammar
             doc.Load(PathOf(p));
             var body = BlockSelector.FindBody(doc);
             var source = (XmlElement)doc.ImportNode(Passage.Element(p.InputMarkup), true);
-            paragraph = doc.CreateElement("p", body.NamespaceURI);
+            paragraph = doc.CreateElement(p.Tag, body.NamespaceURI);
             while (source.HasChildNodes) paragraph.AppendChild(source.FirstChild);
             // Where the topic has the sentence, the passage takes its place, so the topic's words are those of the real one.
             var expected = Flat(p.Expected);
-            var at = body.SelectNodes(".//*[local-name()='p']").Cast<XmlElement>().FirstOrDefault(e => Flat(Passage.Readable(e)) == expected);
+            var at = body.SelectNodes(".//*[local-name()='" + p.Tag + "']").Cast<XmlElement>().FirstOrDefault(e => Flat(Passage.Readable(e)) == expected);
             if (at != null) at.ParentNode.ReplaceChild(paragraph, at);
-            else body.AppendChild(paragraph);
+            else
+            {
+                XmlNode parent = body;
+                foreach (var name in p.Tag == "li" ? new[] { "ul" } : p.Tag == "td" ? new[] { "table", "tr" } : new string[0])
+                    parent = parent.AppendChild(doc.CreateElement(name, body.NamespaceURI));
+                parent.AppendChild(paragraph);
+            }
             return doc;
         }
 
@@ -167,6 +179,10 @@ namespace FlareAI.Bench.Grammar
                 var offered = corrections.Concat(proposal.Suggestions.SelectMany(s => s.Edits).Where(e => e.Element == paragraph)).ToList();
                 o.Corrections = ChangeScore.Diff(before, Edited(before, corrections));
                 o.Offered = ChangeScore.Diff(before, Edited(before, offered));
+                o.Steps.AddRange(context.Steps);
+                o.Steps.Add(new KeyValuePair<string, string>(Stages.Read, client.Answers.Count > 0 ? Asked(paragraph, client.Answers[0]) : before));
+                o.Steps.Add(new KeyValuePair<string, string>(Stages.Offered, Edited(before, offered)));
+                o.Steps.Add(new KeyValuePair<string, string>(Stages.ChangeAll, Edited(before, corrections)));
                 o.Rows = proposal.Suggestions.Count;
                 o.Held = proposal.Held.Count + proposal.LeftOut.Count;
             }
@@ -174,6 +190,7 @@ namespace FlareAI.Bench.Grammar
             o.FixedProposed = ChangeScore.Score(p, o.Proposed);
             o.FixedCorrections = ChangeScore.Score(p, o.Corrections);
             o.FixedOffered = ChangeScore.Score(p, o.Offered);
+            Stages.Attribute(o);
             if (verify)
                 foreach (var change in o.Offered)
                 {
@@ -217,22 +234,7 @@ namespace FlareAI.Bench.Grammar
             bool restructure;
             string note;
             var changes = Contracts.ReadRewrite(answer, map, new List<string>(), out restructure, out note, null, true);
-            var sb = new StringBuilder();
-            Action<XmlNode> walk = null;
-            walk = n =>
-            {
-                foreach (XmlNode c in n.ChildNodes)
-                    if (c is XmlCharacterData)
-                    {
-                        if (c.NodeType == XmlNodeType.Comment) continue;
-                        var id = map.Ids.FirstOrDefault(i => map.Runs[i] == c);
-                        string text;
-                        sb.Append(id != null && changes.TryGetValue(id, out text) ? text : c.Value);
-                    }
-                    else if (c.NodeType == XmlNodeType.Element) walk(c);
-            };
-            walk(paragraph);
-            return sb.ToString();
+            return Stages.Text(paragraph, map, changes);
         }
 
         private sealed class Watched : ILlmClient
