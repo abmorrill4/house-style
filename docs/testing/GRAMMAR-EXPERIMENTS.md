@@ -126,6 +126,25 @@ development part. `+split` asks a yes or no question about a sentence the answer
 | `+split` | 83.3 | 9.8 | 6.4 | 2.7 | 30 | 69.4 |
 | `+kinds+split` | 84.0 | 10.0 | 4.7 | 2.7 | 29.7 | 70.9 |
 
+## Recall: finding the errors Luna misses
+One line a variant, added to `e0+w1+det+mask+keep+kinds+split`. Dev is one run, so differences under 2 points are noise.
+
+| Variant | Part | Fixed % proposed / offered | Unasked /100 | Harmful /100 | Calls | US$ | Verdict |
+|---|---|---|---|---|---|---|---|
+| none (base) | test, 3 runs | 85.8 / 85.1 | 10.0 | 4.4 | 1.03 | 0.00015 | |
+| `+sv+sp+each+splow`, each verb and owner as a choice | test, 3 runs | 87.0 / 86.3 | 9.9 | 4.4 | 1.85 | 0.00020 | keep. Agreement 22.7 of 24 from 21.7, possessive 8 of 8 |
+| `+sa`, each noun with no article as a choice | dev | 84.6 / 81.3 | 13.4 | 1.6 | 1.55 | 0.00020 | drop, adds "the" where none is needed |
+| `+high`, high effort | dev | 85.4 / 82.1 | 7.7 | 1.3 | 1.05 | 0.00018 | small gain, unconfirmed |
+| `+list`, errors listed before the corrections | dev | 86.7 / 83.2 | 7.3 | 1.6 | 1.05 | 0.00019 | confirm on test |
+| `+w5`, check articles, agreement and sentence ends again | dev | 85.6 / 82.7 | 7.7 | 1.0 | 1.05 | 0.00016 | held, prompt pressure |
+| `+again`, a second correction call | dev | 85.1 / 81.6 | 10.9 | 1.6 | 2.05 | 0.00028 | drop |
+| `+recheck`, a call that names what is left | dev | 87.8 / 84.0 | 15.0 | 3.2 | 2.26 | 0.00028 | drop, noise |
+| `+ctx`, neighbor blocks to read | dev | 83.2 / 79.9 | 8.3 | 1.3 | 1.04 | 0.00017 | drop |
+| `+plain`, no tags | dev | 84.6 / 80.8 | 8.3 | 2.6 | 1.06 | 0.00017 | drop |
+| `+temp0` | dev | 84.3 / 81.0 | 9.9 | 1.0 | 1.05 | 0.00015 | no gain |
+| no `mask` | dev | 82.1 / 78.9 | 7.7 | 1.3 | 1.04 | 0.00015 | drop, masking helps |
+| examples of each kind, checklist, finding call, boundary and article calls | dev, earlier base | under +1.5 | +3 to +11 | | | | drop |
+
 ## Evidence a correction needs
 `ev-*` keeps a change in Change All only with evidence, and offers it as a suggestion otherwise. Test part, 250
 passages, three runs, on `+kinds+split`. The rows above the line were measured before track A's checks were merged.
@@ -199,3 +218,4 @@ One line a variant, added to `e0+w1+det+mask+keep+kinds+split`. Dev is one run, 
 The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
+

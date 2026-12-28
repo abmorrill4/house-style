@@ -41,6 +41,25 @@ namespace FlareAI.Bench.Grammar
             "choice is the first one, which is the text as written. Product names, commands, code, and interface labels may be the " +
             "subject. Answer every place.";
 
+        private const string Numbered =
+            "You check numbered places in one paragraph of US English technical documentation. A mark such as ‹1› stands just before " +
+            "the place it numbers and is not part of the text. Each place has choices, and the first is the text as written. ";
+
+        public const string ArticlePlaces = Numbered +
+            "At each place decide whether an article is missing there. Choose a, an, or the only where the sentence is wrong without it: " +
+            "a singular countable noun that nothing else determines. Product names, commands, code, settings, fields, and interface " +
+            "labels take no article, and neither do mass and abstract nouns. When the sentence is correct as written, keep the first " +
+            "choice. Answer only for the places you change.";
+
+        public const string JoinPlaces = Numbered +
+            "Each place is where one sentence could be running into the next. Keep the first choice when the words before and after it " +
+            "are one sentence, as after an introductory phrase or in a list. Choose another only when both sides are complete sentences " +
+            "with their own verbs, or a fragment hangs on one side. Prefer a period. Answer only for the places you change.";
+
+        public const string WordPlaces = Numbered +
+            "Each place is one word, and the other choices are words or forms often written in its place by mistake. Choose another " +
+            "only when the word as written is wrong in this sentence. Answer only for the places you change.";
+
         public const string Walk =
             "\n\nRead the text once for each of these, in turn, before you answer: sentences run together or joined by a comma; " +
             "sentence fragments; missing a, an, or the; possessive apostrophes; subject and verb agreement; verb forms; a and an; " +
