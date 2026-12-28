@@ -36,6 +36,14 @@ namespace FlareAI.Core
             return last != '.' && last != ' ';
         }
 
+        private static readonly Regex ReservedPattern = new Regex(@"^(con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>A name Windows treats as a device (CON, NUL, COM1), with or without an extension.</summary>
+        public static bool IsReservedName(string name)
+        {
+            return name != null && ReservedPattern.IsMatch(name.Split('.')[0].TrimEnd(' '));
+        }
+
         /// <summary>The folder a topic's references stay in: its Flare project, or its own folder outside a project.</summary>
         public static string ProjectRoot(string file)
         {

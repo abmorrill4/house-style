@@ -11,8 +11,9 @@ namespace FlareAI.Flare.Tests
     public class ToastTests : IDisposable
     {
         private readonly string _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hs-toast-" + Guid.NewGuid().ToString("N"));
+        private readonly string _prevRoot = FlareAI.Core.Paths.Root;   // the test run's redirected folder, put back on Dispose
         public ToastTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; }
-        public void Dispose() { FlareAI.Core.Paths.Root = null; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
+        public void Dispose() { FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
 
         private static EditorIntegration Editor() { return new EditorIntegration(null, () => null, a => null, () => null, null, null, null, null); }
 

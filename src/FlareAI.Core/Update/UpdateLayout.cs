@@ -34,7 +34,7 @@ namespace FlareAI.Core.Update
         /// <summary>The real layout: <c>%LOCALAPPDATA%\HouseStyle</c>.</summary>
         public static UpdateLayout Default
         {
-            get { return new UpdateLayout(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HouseStyle")); }
+            get { return new UpdateLayout(Path.Combine(Paths.Folder(Environment.SpecialFolder.LocalApplicationData), "HouseStyle")); }
         }
 
         public string Root { get; private set; }
