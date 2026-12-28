@@ -13,7 +13,7 @@ namespace FlareAI.Core.Style
         private const string Determiners = " a an the this that these those your its their our my his her each every any some no all both another one ";
         // Words a clause can start after, so that the next word can be its subject.
         private const string Openers = " if when because that unless until as while where once and but so which whether then after before although since whereas ";
-        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle");
+        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle present back ready absent blank dry welcome");
         // Bare verbs that are as often adjectives after "is", or nouns after "be".
         private static readonly HashSet<string> NotAfterBe = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle " +
             "access support control view type time change use need limit result list name note order place plan point process program result review route scale " +
@@ -49,7 +49,13 @@ namespace FlareAI.Core.Style
                 {
                     if (GrammarLexicon.Thirds.TryGetValue(w.Low, out v) || GrammarLexicon.Gerunds.TryGetValue(w.Low, out v) && !"thing".Contains(w.Low)
                         || GrammarLexicon.Pasts.TryGetValue(w.Low, out v) || GrammarLexicon.Participles.TryGetValue(w.Low, out v))
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    {
+                        // "The key can used by any client" has lost "be", and "can restored the contact" has the wrong form.
+                        var passive = v.Participle == w.Low && v.Participle != v.Base && !GrammarLexicon.Bases.ContainsKey(w.Low)
+                            && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by for as in on with to from at if when after before until ") || follower.Word && follower.Low.EndsWith("ly", StringComparison.Ordinal));
+                        if (passive) add(VerbForm, w.At, 0, "be ");
+                        else add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    }
                 }
                 else if (lead.Is(" do does did don't doesn't didn't ") && (negated || lead.Low.EndsWith("n't", StringComparison.Ordinal)))
                 {
@@ -70,12 +76,24 @@ namespace FlareAI.Core.Style
                 else if (lead.Is(" recommend recommends suggest suggests avoid avoids consider ") && GrammarLexicon.Bases.TryGetValue(w.Low, out v)
                     && !NounAfterHave.Contains(w.Low) && follower != null && (follower.Opaque || follower.Is(Determiners)))
                     add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Gerund));
+                // "Ask you to changing your code" and "to viewed your messages". "Prior to installing" and "switch to using" are right.
+                else if (lead.Low == "to" && (GrammarLexicon.Gerunds.TryGetValue(w.Low, out v) || GrammarLexicon.Pasts.TryGetValue(w.Low, out v) && v.Past != v.Base) && follower != null
+                    && (follower.Opaque || follower.Is(" a an the this these your it them which ")) && text[at - 1] != null
+                    && text[at - 1].Is(" you need needs want wants try able how permission order field dropdown have has going plan choose like required "))
+                    add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                 // "To changes" can be a noun, so only a determiner or code after it settles the verb.
                 else if (lead.Low == "to" && GrammarLexicon.Thirds.TryGetValue(w.Low, out v) && !NounVerbs.Contains(v.Base) && follower != null
                     && (follower.Opaque || follower.Is(" a an the this these your periodic all ")))
                     add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                 else if (lead.Is(Forms_Be) && GrammarLexicon.Bases.TryGetValue(w.Low, out v) && v.Participle != v.Base)
                 {
+                    // "Some changes need to be make" and "the pins are use by the board".
+                    if ((w.Low == "make" || w.Low == "use" || w.Low == "show" || w.Low == "create" || w.Low == "update")
+                        && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by in ") && w.Low != "make"))
+                    {
+                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
+                        continue;
+                    }
                     var afterModal = lead.Low == "be" && text[at - 1] != null && (text[at - 1].Is(Modals) || text[at - 1].Low == "not" && text[at - 2] != null && text[at - 2].Is(Modals));
                     var goesOn = follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by in when on from with after before automatically as at until for ");
                     // "What you can do is restart the server."

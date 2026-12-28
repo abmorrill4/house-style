@@ -175,7 +175,7 @@ namespace FlareAI.Bench.Grammar
                 ["missed"] = new JArray(o.Passage.Errors.Where(e => !e.Optional && !o.FixedProposed.Contains(e)).Select(e => (object)(e.Kind + " " + e.Wrong + " -> " + e.Right[0] + " @" + e.Start)).ToArray()),
                 ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error,
                 ["missedAt"] = new JArray(o.MissedAt.OrderBy(m => m.Key.Start).Select(m => (object)new JObject { ["kind"] = m.Key.Kind, ["start"] = m.Key.Start, ["was"] = m.Key.Wrong, ["stage"] = m.Value }).ToArray()),
-                ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value)))
+                ["asked"] = o.Asked, ["steps"] = new JObject(o.Steps.GroupBy(s => s.Key).Select(g => new JProperty(g.Key, g.Last().Value)))
             }.ToString(Formatting.None));
             File.WriteAllLines(Path.Combine(dir, "passages.jsonl"), lines.ToArray());
         }

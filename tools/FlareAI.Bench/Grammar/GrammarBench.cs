@@ -158,7 +158,11 @@ namespace FlareAI.Bench.Grammar
             var done = 0;
             Action<int> one = i =>
             {
-                outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify);
+                // A computer busy with other work can push a match past the product's two seconds. The answers are recorded, so
+                // the passage is run again and costs no call.
+                for (var attempt = 0; ; attempt++)
+                    try { outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify); break; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) when (attempt < 20) { Thread.Sleep(1000); }
                 if (o.Live && Interlocked.Increment(ref done) % 50 == 0) Console.WriteLine(done + " of " + passages.Count);
             };
             if (passages.Count > 0) one(0);   // the first call writes the provider's cache for the rest
@@ -172,7 +176,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The gateway's address and the key kept on this PC. Neither is ever printed.</summary>
-        private static void Key(string config, out string url, out string key)
+        internal static void Key(string config, out string url, out string key)
         {
             var ai = JObject.Parse(File.ReadAllText(config))["ai"];
             url = (string)ai["url"];

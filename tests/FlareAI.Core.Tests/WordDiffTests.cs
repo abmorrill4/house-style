@@ -66,6 +66,15 @@ namespace FlareAI.Core.Tests
             Assert.Contains("Transfers page.", Visible(p));                        // the bad change never lands
         }
 
+        [Theory]
+        [InlineData("will work in tests, this is a detail, so tests shouldnt rely on it.", "will work in tests. This is a detail, so tests shouldn't rely on it.", true)]
+        [InlineData("this is where routing is done.", ". This is where routing is done.", true)]
+        [InlineData("page of the wizard lists each transfer.", "Each change is saved. The list grows.", false)]
+        public void ARunThatFinishesASentence_MayBeSplit_ButNotReplaced(string head, string answer, bool finishes)
+        {
+            Assert.Equal(finishes, RunText.StillFinishes(head, " " + head, answer));
+        }
+
         [Fact]
         public void Restructure_FallsBackToBlockReplacement()
         {

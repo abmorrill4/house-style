@@ -11,7 +11,13 @@ namespace FlareAI.Core.Style
             "analysis basis status axis thesis this its his yes plus bus alias canvas atlas bias focus radius virus campus corpus consensus surplus apparatus " +
             "windows kubernetes analytics settings mathematics physics logistics means headquarters lens gas");
         private static readonly HashSet<string> NounVerbs = GrammarLexicon.Set("run work set file share name state order sign view log list link load lock change check " +
-            "build update download upload request report query test release branch merge commit push pull review route result process program record return");
+            "build update download upload request report query test release branch merge commit push pull review route result process program record return debug");
+
+        // Words that stand where a subject's noun would and aren't one, with every -ed, -ing and -ly word.
+        private static readonly HashSet<string> NotHead = GrammarLexicon.Set("below above following here there afterwards shown sought means put both like all rest");
+        private static readonly HashSet<string> OnlyVerbs = GrammarLexicon.Set("contains includes provides requires returns makes allows describes defines creates has does is");
+        // Bare verbs that are seldom the second noun of a compound, so a preposition may follow them.
+        private static readonly HashSet<string> SureVerbs = GrammarLexicon.Set("appear work exist remain occur happen belong depend require need apply contain include seem accept");
 
         // The verb in the number its subject takes, or null when this form already is or isn't known.
         private static string ForOne(string low)
@@ -28,7 +34,8 @@ namespace FlareAI.Core.Style
                 case "weren't": return "wasn't";
                 default:
                     GrammarLexicon.Verb v;
-                    return GrammarLexicon.Bases.TryGetValue(low, out v) && v.Base != "be" ? v.Third : null;
+                    // "Reset" may as well be the past, which takes no number.
+                    return GrammarLexicon.Bases.TryGetValue(low, out v) && v.Base != "be" && v.Base != "like" && v.Past != v.Base ? v.Third : null;
             }
         }
 
@@ -95,6 +102,11 @@ namespace FlareAI.Core.Style
                     // "If they requires" and "you uses". "Gives you logs" has "you" as an object, which opens no clause.
                     put(verb, ForMany(verb.Low));
                 }
+                else if (s.Low == "this" && verb != null && GrammarLexicon.Bases.ContainsKey(verb.Low) && (text[i - 1] == null || GrammarText.EndsSentence(text[i - 1]))
+                    && text[i + 2] != null && text[i + 2].Is(" you the a an all us them your its their ") && (!NounVerbs.Contains(verb.Low) || text[i + 2].Low == "you") && ForOne(verb.Low) != null)
+                    put(verb, ForOne(verb.Low));
+                else if (s.Low == "this" && verb != null && verb.Low == "are" && OpensClause(text, i))
+                    put(verb, "is");
                 else if (s.Is(" there ") && verb != null && verb.Is(" is was ") && text[v + 1] != null && text[v + 1].Is(" two three four five six seven eight nine ten several many multiple "))
                     put(verb, ForMany(verb.Low));
                 else if (s.Is(" that which who ") && verb != null && verb.Word && !verb.Opaque && text[i - 1] != null)
@@ -110,7 +122,12 @@ namespace FlareAI.Core.Style
             var head = text[i - 1];
             var verb = text[v];
             var ambiguous = Enumerable.Range(Math.Max(0, i - 5), i - Math.Max(0, i - 5)).Any(k => text[k].Is(" of and or "));
-            if (ambiguous) return;
+            // "A bug that log serializer will log" names the log serializer.
+            if (ambiguous || Enumerable.Range(v + 1, 3).Any(k => text[k] != null && text[k].Is(Modals))) return;
+            // "An option in the file that" reads the same either way; "the images in the folder that" doesn't.
+            var back = Math.Max(0, i - 7);
+            for (var k = i - 2; k >= back && !GrammarText.EndsSentence(text[k]); k--)
+                if (text[k].Is(" in on for with from ") && Enumerable.Range(back, k - back).Any(j => text[j].Low.EndsWith("s", StringComparison.Ordinal)) != head.Low.EndsWith("s", StringComparison.Ordinal)) return;
             if (Plural(head, context)) put(verb, ForMany(verb.Low));
             else if (Singular(head) && text[i].Low == "that" && text[i - 2] != null && text[i - 2].Is(" a an each every the this ")) put(verb, ForOne(verb.Low));
         }
@@ -119,7 +136,12 @@ namespace FlareAI.Core.Style
         private static void Phrase(GrammarText text, GrammarContext context, int i, bool subjunctive, Action<Token, string> put)
         {
             var first = text[i];
-            var determined = first.Is(" the this that each every a an these those all some ");
+            var determined = first.Is(" the this that each every a an these those all some no other ");
+            var before = text[i - 1];
+            // "The software and this guide are" has two subjects, and "as a message" none.
+            if (before != null && before.Is(" and or as ")) return;
+            // With no determiner, only a sentence's own opening is sure to be its subject.
+            if (!determined && (first.Low.EndsWith("ing", StringComparison.Ordinal) || !(before == null || GrammarText.EndsSentence(before) || before.Raw == ":"))) return;
             var one = first.Is(" this that each every a an ");
             var many = first.Is(" these those ");
             for (var v = i + 1; v <= i + 5 && v < text.Tokens.Count; v++)
@@ -129,7 +151,13 @@ namespace FlareAI.Core.Style
                 if (!verb.Word || verb.Opaque) continue;
                 var head = text[v - 1];
                 if (head.Index == i && determined) continue;
+                // "The events now encode": the noun is the word before the adverb.
+                if (head.Is(Adverbs) || head.Is(" now then already still currently ")) continue;
                 if (!head.Opaque && (head.Is(Modals) || head.Is(" doesnt dont do does did is are also not ") || context.Spelling == null || context.Spelling.IsWord(head.Raw, context.Language) != true)) return;
+                if (!head.Opaque && (NotHead.Contains(head.Low) || OnlyVerbs.Contains(head.Low) || head.Low.EndsWith("ed", StringComparison.Ordinal)
+                    || head.Low.EndsWith("ing", StringComparison.Ordinal) && head.Low != "setting" || head.Low.EndsWith("ly", StringComparison.Ordinal) && head.Low != "assembly")) continue;
+                // A verb before this one already has the subject.
+                if (Enumerable.Range(i + 1, v - i - 1).Any(k => OnlyVerbs.Contains(text[k].Low))) return;
                 var be = verb.Is(" is are was were has have does don't doesn't isn't aren't wasn't weren't hasn't haven't ");
                 GrammarLexicon.Verb form;
                 var bare = GrammarLexicon.Bases.TryGetValue(verb.Low, out form) && form.Base != "be" && form.Base != "have" && form.Base != "do";
@@ -137,7 +165,8 @@ namespace FlareAI.Core.Style
                 var next = text[v + 1];
                 if (!be && !bare && !third) continue;
                 // A lexical verb has to be followed as a verb is, not as one noun of a compound.
-                var asVerb = next != null && (next.Opaque || next.Is(" a an the to for no all any your its their this these more some in on at over one two three four five "));
+                var asVerb = next != null && (next.Opaque || next.Is(" a an the no all any you us your its their this these more some one two three four five "))
+                    || next != null && SureVerbs.Contains(verb.Low) && next.Is(" to for in on at over ");
                 var determinerNext = next != null && (next.Opaque || next.Is(" a an the this these your no all "));
                 // Whether the noun is one or several, from the noun itself.
                 if (Plural(head, context) && !one)
@@ -155,11 +184,11 @@ namespace FlareAI.Core.Style
                         return;
                     }
                 }
-                else if (!many && (Singular(head) || head.Opaque && determined && be))
+                else if (!many && (Singular(head) || head.Opaque && determined && be && !head.Low.EndsWith("s", StringComparison.Ordinal)))
                 {
                     var subject = determined && head.Index > i;
                     if (!subject) { if (be) return; continue; }
-                    if (be) { if (ForOne(verb.Low) != null) put(verb, ForOne(verb.Low)); return; }
+                    if (be) { if (ForOne(verb.Low) != null && !(subjunctive && verb.Low == "have")) put(verb, ForOne(verb.Low)); return; }
                     if (bare && !subjunctive && (asVerb || next != null && next.Is(" code ")) && (!NounVerbs.Contains(verb.Low) || determinerNext))
                     {
                         put(verb, ForOne(verb.Low));
