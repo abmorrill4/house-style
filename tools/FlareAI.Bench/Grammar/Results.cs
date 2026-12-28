@@ -68,6 +68,8 @@ namespace FlareAI.Bench.Grammar
     internal sealed class Score
     {
         public string Id;
+        /// <summary>Right and wrong changes by where they stand, type and source.</summary>
+        public Dictionary<string, int[]> Types;
         public int Errors, Fixed, FixedOffered, FixedChangeAll, Unasked, UnaskedChangeAll, Harm, HarmChangeAll, Clean, Untouched;
 
         public static Score Of(Outcome o)
@@ -75,6 +77,7 @@ namespace FlareAI.Bench.Grammar
             return new Score
             {
                 Id = o.Passage.Id,
+                Types = o.Types,
                 Errors = o.Passage.Errors.Count(e => !e.Optional),
                 Fixed = o.FixedProposed.Count(e => !e.Optional),
                 FixedOffered = o.FixedOffered.Count(e => !e.Optional),

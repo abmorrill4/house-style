@@ -24,6 +24,7 @@ namespace FlareAI.Bench.Grammar
     ///          the yes or no question also agrees with; on its own, without the other families' say
     ///   ev-nosp  no change of spacing is ever proven
     ///   ev-nostem  ev-d without "another form of the same word", which lets a wrong verb form through
+    ///   typed  an added article is never proven
     ///   ev-s   a period or semicolon the second question about a split sentence confirmed
     /// Agreement and verb forms otherwise pass only through ev-a.
     /// </summary>
@@ -72,6 +73,7 @@ namespace FlareAI.Bench.Grammar
         private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
+            if (_parts.Contains("typed") && EditType.Of(was, now, "", _context.Spelling) == "article-added") return false;
             // A choice the model made between a few texts at a place found without it is offered and never made: nothing
             // tells its wrong choices from its right ones.
             if (_context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return false;
