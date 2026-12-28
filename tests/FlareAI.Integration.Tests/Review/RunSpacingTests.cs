@@ -36,7 +36,7 @@ namespace FlareAI.Integration.Tests.Review
             new[] { "<p>Open " + V + ", to begin.</p>", "r2", "to begin.", "Open  to begin." },                         // beside a variable
             new[] { "<p>Open " + V + " too begin.</p>", "r2", "to begin.", "Open  to begin." },
             new[] { "<p>See <a href=\"a.htm\">Help</a>, for more.</p>", "r3", "for more.", "See Help for more." },     // beside a link
-            new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose you account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
+            new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose youre account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
             new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose your account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
         };
 
@@ -82,8 +82,8 @@ namespace FlareAI.Integration.Tests.Review
         /// </summary>
         [Theory]
         [InlineData("<p>{0}</p>", "and choose your account.", "payments pageand choose your account.", "Add the space yourself.")]
-        [InlineData("<p>{0}</p>", "and choose you account.", "payments pageand choose your account.", "Add the space yourself.")]
-        [InlineData("<ul><li>{0}</li></ul>", "and choose you account.", "payments page and choose your account.", null)]
+        [InlineData("<p>{0}</p>", "and choose youre account.", "payments pageand choose your account.", "Add the space yourself.")]
+        [InlineData("<ul><li>{0}</li></ul>", "and choose youre account.", "payments page and choose your account.", null)]
         public void AMissingSpaceAfterALink(string block, string tail, string reads, string why)
         {
             var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[{\"run_id\":\"r3\",\"text\":\" and choose your account.\"}],\"needs_restructure\":false,\"note\":\"\"}");

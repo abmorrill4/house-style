@@ -45,7 +45,7 @@ namespace FlareAI.Integration.Tests.Review
             return new ScriptedLlmClient().WhenTask("rewrite", json.ToString());
         }
 
-        private const string AfterBold = "<p>Click <b>Save</b> to stores you changes.</p>";
+        private const string AfterBold = "<p>Click <b>Save</b> to stores youre changes.</p>";
 
         [Theory, MemberData(nameof(Presets))]
         public void OnlyFixGrammarCorrectsTheWordsAfterBold(string preset)
@@ -78,7 +78,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal(fx.Original, fx.Doc.Xml);
-                Assert.Equal("No wording changes. House Style didn't make a suggested change to \"to stores you changes.\". Check that text yourself.",
+                Assert.Equal("No wording changes. House Style didn't make a suggested change to \"to stores youre changes.\". Check that text yourself.",
                              proposal.NothingToApply(Preset(preset).CorrectsOnly));
             }
         }
@@ -98,7 +98,7 @@ namespace FlareAI.Integration.Tests.Review
         [Theory, MemberData(nameof(Presets))]
         public void AGreaterThanSignIsText(string preset)
         {
-            using (var fx = ReviewFixture.Scratch("<p>Select File &gt; Open to view you files.</p>", Answers("r1", "Select File > Open to view your files.")))
+            using (var fx = ReviewFixture.Scratch("<p>Select File &gt; Open to view youre files.</p>", Answers("r1", "Select File > Open to view your files.")))
             {
                 var proposal = Run(fx, preset);
                 fx.Runner.Apply(fx.Doc, proposal, "x");

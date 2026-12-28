@@ -12,16 +12,21 @@ namespace FlareAI.Core.Actions
         private readonly Dictionary<string, int> _topic;
         private readonly HashSet<string> _glossary;
 
-        /// <param name="words">Correctly spelled words: those of the bundled guide.</param>
+        private readonly ISpelling _spelling;
+        private readonly string _language;
+
+        /// <param name="words">Words known to be spelled correctly, those of the bundled guide, for when there is no dictionary.</param>
         /// <param name="glossary">The glossary's terms, as they are written.</param>
-        /// <param name="topic">The whole topic's text.</param>
+        /// <param name="topic">The whole topic's text, also for when there is no dictionary.</param>
         /// <param name="marked">The text being corrected is a link's or bold, so no word may be added or removed.</param>
-        public CorrectionContext(IEnumerable<string> words = null, IEnumerable<string> glossary = null, string topic = null, bool marked = false)
+        /// <param name="language">The topic's language; en-US when it names none.</param>
+        public CorrectionContext(IEnumerable<string> words = null, IEnumerable<string> glossary = null, string topic = null, bool marked = false,
+                                 ISpelling spelling = null, string language = null)
         {
             _words = new HashSet<string>((words ?? new string[0]).Select(Corrections.Key), StringComparer.Ordinal);
-            _glossary = new HashSet<string>((glossary ?? new string[0]).Where(g => !string.IsNullOrEmpty(g)), StringComparer.Ordinal);
-            foreach (var term in _glossary)
-                foreach (var w in Corrections.Tokens(term)) _words.Add(w.Key);
+            foreach (var term in glossary ?? new string[0])
+                foreach (var w in Corrections.Tokens(term ?? "")) _words.Add(w.Key);
+            _glossary = new HashSet<string>((glossary ?? new string[0]).SelectMany(g => Corrections.Tokens(g ?? "")).Select(w => w.Key), StringComparer.Ordinal);
             _topic = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var w in Corrections.Tokens(topic ?? ""))
             {
@@ -29,27 +34,41 @@ namespace FlareAI.Core.Actions
                 _topic[w.Key] = (_topic.TryGetValue(w.Key, out n) ? n : 0) + 1;
             }
             Marked = marked;
+            _spelling = spelling;
+            _language = string.IsNullOrEmpty(language) ? "en-US" : language;
         }
 
         private CorrectionContext(CorrectionContext from, bool marked)
         {
-            _words = from._words; _topic = from._topic; _glossary = from._glossary; Marked = marked;
+            _words = from._words; _topic = from._topic; _glossary = from._glossary; _spelling = from._spelling; _language = from._language;
+            Marked = marked;
         }
 
         public bool Marked { get; private set; }
 
         public CorrectionContext For(bool marked) { return marked == Marked ? this : new CorrectionContext(this, marked); }
 
-        internal bool IsGlossary(string word) { return _glossary.Contains(word); }
+        /// <summary>A correctly spelled word, or one of the glossary's.</summary>
+        internal bool Correct(Corrections.Token word)
+        {
+            return _glossary.Contains(word.Key) || (Dictionary(word) ?? Listed(word.Key));
+        }
 
         /// <summary>
-        /// Whether changing <paramref name="from"/> to <paramref name="to"/> looks like one real word swapped for another:
-        /// the old word is one the guide uses, or both are written elsewhere.
+        /// Whether changing <paramref name="from"/> to <paramref name="to"/> swaps one real word for another. Without a
+        /// dictionary, the old word is one the guide uses, or both are written elsewhere.
         /// </summary>
-        internal bool RealWord(string from, string to)
+        internal bool RealWord(Corrections.Token from, Corrections.Token to)
         {
-            if (Listed(from)) return true;
-            return Elsewhere(from) && _topic.ContainsKey(to);
+            if (_glossary.Contains(from.Key)) return true;
+            return Dictionary(from) ?? (Listed(from.Key) || Elsewhere(from.Key) && _topic.ContainsKey(to.Key));
+        }
+
+        private bool? Dictionary(Corrections.Token word)
+        {
+            if (_spelling == null) return null;
+            // As written, so that capitals and apostrophes count; a part of a contraction by itself.
+            return _spelling.IsWord(Corrections.Key(word.Raw) == word.Key ? word.Raw : word.Key, _language);
         }
 
         private bool Listed(string key) { return Corrections.Bases(key).Any(_words.Contains); }
@@ -60,7 +79,8 @@ namespace FlareAI.Core.Actions
 
     /// <summary>
     /// The kinds of change Fix Grammar may make. Anything else is the writer's to make: punctuation and spacing, capitals,
-    /// a spelling mistake, another form of the same word, a doubled word, a missing article.
+    /// a spelling mistake, agreement and another form of the same word, words that are easy to confuse, a doubled word, a
+    /// missing a, an, the, to, of or that.
     /// </summary>
     public static class Corrections
     {
@@ -68,24 +88,29 @@ namespace FlareAI.Core.Actions
         {
             public string Raw;
             public string Key;
+            /// <summary>Set apart from the word before by something other than a hyphen.</summary>
+            public bool Apart;
         }
 
         private static readonly Regex Word = new Regex(@"[\p{L}\p{N}]+(?:[.,:]\d+)*(?:['’‘ʼ`]\p{L}+)*", RegexOptions.Compiled);
         private const string Symbols = "<>=+*^~$€£¥%°×÷±−";
         private const string Marks = ",;:()[]{}\"“”—–";
 
-        private static readonly string[][] Forms =
+        // Number agreement. A change of tense is a change of meaning, so is/was and have/had are not here.
+        private static readonly string[][] Agreement =
         {
-            new[] { "am", "is", "are", "was", "were", "be", "been", "being" }, new[] { "has", "have", "had" }, new[] { "do", "does", "did" },
+            new[] { "am", "is", "are" }, new[] { "was", "were" }, new[] { "has", "have" }, new[] { "do", "does" }, new[] { "go", "goes" },
             new[] { "a", "an" }, new[] { "this", "these" }, new[] { "that", "those" }, new[] { "who", "whom" },
-            new[] { "their", "there", "theyre" }, new[] { "you", "your", "youre" }, new[] { "then", "than" }, new[] { "to", "too" },
-            new[] { "affect", "effect" }, new[] { "its", "it" }, new[] { "go", "goes", "went", "gone" }, new[] { "see", "sees", "saw", "seen" },
-            new[] { "write", "writes", "wrote", "written" }, new[] { "choose", "chooses", "chose", "chosen" },
-            new[] { "send", "sends", "sent" }, new[] { "make", "makes", "made" }, new[] { "take", "takes", "took", "taken" },
-            new[] { "give", "gives", "gave", "given" }, new[] { "get", "gets", "got", "gotten" }, new[] { "find", "finds", "found" },
         };
+        // Real words people write for one another. Any other swap of two real words is the writer's to make.
+        private static readonly string[][] Confused =
+        {
+            new[] { "their", "there", "theyre" }, new[] { "your", "youre" }, new[] { "then", "than" }, new[] { "to", "too" },
+        };
+        // These are also confused with an ending on: "effects", "loosing".
+        private static readonly string[][] ConfusedVerbs = { new[] { "affect", "effect" }, new[] { "lose", "loose" } };
 
-        private static readonly string[] Articles = { "a", "an", "the" };
+        private static readonly string[] Missable = { "a", "an", "the", "to", "of", "that" };
         private static readonly string[] Opposites = { "un", "in", "im", "il", "ir", "dis", "non", "de", "mis", "anti" };
 
         internal static string Key(string word) { return Regex.Replace(word.ToLowerInvariant(), "['’‘ʼ`]", ""); }
@@ -95,9 +120,18 @@ namespace FlareAI.Core.Actions
         {
             var list = new List<Token>();
             // "1000" and "1,000" are one number.
-            foreach (Match m in Word.Matches(Regex.Replace(text, @"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", g => g.Value.Replace(",", ""))))
+            var plain = Regex.Replace(text, @"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", g => g.Value.Replace(",", ""));
+            var end = 0;
+            foreach (Match m in Word.Matches(plain))
+            {
+                var apart = plain.Substring(end, m.Index - end) != "-";
+                end = m.Index + m.Length;
                 foreach (var part in MeaningGuard.WrittenOut(m.Value))
-                    list.Add(new Token { Raw = m.Value, Key = Key(part) });
+                {
+                    list.Add(new Token { Raw = m.Value, Key = Key(part), Apart = apart });
+                    apart = true;
+                }
+            }
             return list;
         }
 
@@ -105,7 +139,9 @@ namespace FlareAI.Core.Actions
         internal static IEnumerable<string> Bases(string w)
         {
             yield return w;
-            foreach (var end in new[] { "s", "es", "ed", "d", "ing" })
+            // "simple" and "simply".
+            if (w.Length > 4 && w.EndsWith("ly", StringComparison.Ordinal)) yield return w.Substring(0, w.Length - 1) + "e";
+            foreach (var end in new[] { "s", "es", "ed", "d", "ing", "ly" })
             {
                 if (!w.EndsWith(end, StringComparison.Ordinal) || w.Length - end.Length < 3) continue;
                 var stem = w.Substring(0, w.Length - end.Length);
@@ -224,10 +260,12 @@ namespace FlareAI.Core.Actions
                     int x = gap[0] + i, y = gap[2] + j;
                     if (i < n && j < m && SameWord(a, x, b[y], context)) done[i + 1, j + 1] = true;
                     // The same letters split or joined: "e-mail" and "email", "alot" and "a lot".
-                    if (i < n && j + 1 < m && a[x].Key == b[y].Key + b[y + 1].Key) done[i + 1, j + 2] = true;
+                    // A space inside a word is a correction only when it parts two words run together.
+                    if (i < n && j + 1 < m && a[x].Key == b[y].Key + b[y + 1].Key &&
+                        (!b[y + 1].Apart || !context.Correct(a[x]) && context.Correct(b[y]) && context.Correct(b[y + 1]))) done[i + 1, j + 2] = true;
                     if (i + 1 < n && j < m && a[x].Key + a[x + 1].Key == b[y].Key) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
-                    if (j < m && Articles.Contains(b[y].Key)) done[i, j + 1] = true;
+                    if (j < m && Missable.Contains(b[y].Key)) done[i, j + 1] = true;
                     if (i < n && (x > 0 && a[x - 1].Key == a[x].Key || x + 1 < a.Count && a[x + 1].Key == a[x].Key)) done[i + 1, j] = true;
                 }
             return done[n, m];
@@ -240,7 +278,8 @@ namespace FlareAI.Core.Actions
             if (x == y) return true;
             if (x.Any(char.IsDigit) || y.Any(char.IsDigit)) return false;
             if (Opposites.Any(p => y == p + x || x == p + y)) return false;
-            if (Forms.Any(f => f.Contains(x) && f.Contains(y))) return true;
+            if (Agreement.Concat(Confused).Any(f => f.Contains(x) && f.Contains(y))) return true;
+            if (ConfusedVerbs.Any(f => Bases(x).Any(f.Contains) && Bases(y).Any(f.Contains))) return true;
             if (Bases(x).Intersect(Bases(y)).Any()) return true;
 
             // A spelling mistake. An acronym or a unit one letter off is another one.
@@ -250,7 +289,7 @@ namespace FlareAI.Core.Actions
             var close = distance <= 2 && distance * 3 <= Math.Max(x.Length, y.Length) ||
                         distance == 1 && x.Length == y.Length && x.OrderBy(c => c).SequenceEqual(y.OrderBy(c => c));
             if (!close) return false;
-            return context.IsGlossary(to.Raw) || !context.RealWord(x, y);
+            return !context.RealWord(from, to);
         }
     }
 }

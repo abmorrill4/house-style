@@ -168,6 +168,9 @@ namespace FlareAI.Core.Actions
 
         public Routing Routing { get; private set; }
 
+        /// <summary>The dictionary Fix Grammar tells a misspelling from another word with.</summary>
+        public ISpelling Spelling { get; set; } = WindowsSpelling.Instance;
+
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
 
@@ -1700,7 +1703,11 @@ namespace FlareAI.Core.Actions
         {
             var engine = _style as StyleEngine;
             var body = block.OwnerDocument == null ? null : BlockSelector.FindBody(block.OwnerDocument);
-            return new CorrectionContext(engine == null ? null : engine.BundledWords(), terms, body == null ? block.InnerText : body.InnerText);
+            var root = block.OwnerDocument == null ? null : block.OwnerDocument.DocumentElement;
+            var language = root == null ? "" : root.GetAttribute("xml:lang");
+            if (language.Length == 0 && root != null) language = root.GetAttribute("lang");
+            return new CorrectionContext(engine == null ? null : engine.BundledWords(), terms, body == null ? block.InnerText : body.InnerText,
+                                         false, Spelling, language);
         }
 
         private static bool InLinkOrBold(XmlNode run)
