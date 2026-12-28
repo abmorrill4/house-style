@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Editing
@@ -41,6 +43,7 @@ namespace FlareAI.Core.Editing
         public const string NameTaken = "These files already exist, so nothing was changed.";
         public const string Failed = "House Style couldn't write these files, so nothing was changed.";
         public const string HalfDone = "House Style couldn't write these files and couldn't put them all back. Select Undo to restore them.";
+        public const string EditedHalfDone = "House Style couldn't finish and can't undo this, because these files were edited while it worked. Check them, and then select Keep Files.";
         public const string Edited = "These files have changed since, so nothing was undone.";
         public const string Locked = "House Style couldn't open these files. Close the programs that are using them, and then try again.";
         public const string Unfinished = "House Style didn't finish an earlier change to this project. Undo it or keep the files as they are, and then try again.";
@@ -127,6 +130,14 @@ namespace FlareAI.Core.Editing
                     done.Add(f);
                     ChangeStore.Step("file written");
                 }
+                // "Applied" is only said of files seen to hold the change.
+                foreach (var f in _files)
+                {
+                    current = f;
+                    var holds = false;
+                    WhileHeld(() => holds = Holds(f.Path, f.AfterHash));
+                    if (!holds) throw new IOException("A written file holds something else.");
+                }
             }
             catch (Exception ex)
             {
@@ -134,19 +145,21 @@ namespace FlareAI.Core.Editing
                 // With no record yet, no project file has been touched.
                 if (record != null)
                 {
+                    // A file found edited just before it was to be written is the writer's, and nothing here touched it.
+                    var edited = ex is EditedMeanwhile ? current : null;
                     var written = new List<ProjectFileChange>(done);
-                    if (!done.Contains(current)) written.Add(current);
+                    if (edited == null && !done.Contains(current)) written.Add(current);
                     List<string> locked;
-                    var stuck = PutBack(written, f => f.Before, out locked);
+                    var stuck = PutBack(written, f => f.Before, edited, out locked);
                     // The record and its copies stay until every file is seen to hold what it did.
-                    if (stuck.Count > 0) throw new ProjectChangeException(stuck.Count == locked.Count ? Locked : HalfDone, stuck);
+                    if (stuck.Count > 0) throw Stuck(stuck, locked);
                     ChangeStore.Move(record, ChangeState.Dropped);
                 }
                 RemoveFolders();
                 ChangeStore.Clean(store);
                 _id = null;
                 _folders.Clear();
-                throw new ProjectChangeException(Failed, new[] { current.Path });
+                throw new ProjectChangeException(ex is EditedMeanwhile ? Stale : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
             }
             // A record that can't be renamed now is found complete next time.
             ChangeStore.Move(record, ChangeState.Applied);
@@ -198,8 +211,16 @@ namespace FlareAI.Core.Editing
                 var finished = record.State == ChangeState.Applied;
                 Refuse(todo.Where(f => !Holds(f.Path, f.AfterHash) && (finished || File.Exists(f.Path))), Edited);
                 Refuse(todo.Where(f => f.After != null && IsReadOnly(f.Path)), ReadOnly);
-                // Every copy is checked before any file is touched.
-                Refuse(_files.Where((f, i) => !Intact(record, i + ".before", f.BeforeHash) || !Intact(record, i + ".after", f.AfterHash)), Damaged);
+                // Every copy is read and checked now, before any file is touched: one may have gone or come back since the
+                // change was loaded.
+                var damaged = new List<ProjectFileChange>();
+                for (var i = 0; i < _files.Count; i++)
+                {
+                    var f = _files[i];
+                    var sound = ReadCopy(record, i + ".before", f.BeforeHash, out f.Before);
+                    if (!ReadCopy(record, i + ".after", f.AfterHash, out f.After) || !sound) damaged.Add(f);
+                }
+                Refuse(damaged, Damaged);
 
                 var was = record.State;
                 var start = todo.ToDictionary(f => f, f => File.Exists(f.Path) ? File.ReadAllBytes(f.Path) : null);
@@ -212,7 +233,7 @@ namespace FlareAI.Core.Editing
                     {
                         current = f;
                         written.Add(f);
-                        Write(f, File.Exists(f.Path) ? f.After : null, f.Before);
+                        Write(f, start[f], f.Before);
                         ChangeStore.Step("file restored");
                     }
                 }
@@ -220,13 +241,16 @@ namespace FlareAI.Core.Editing
                 {
                     Diagnostics.Log("project change: undo", ex);
                     // A file that was missing is left restored.
+                    var edited = ex is EditedMeanwhile ? current : null;
+                    if (edited != null) written.Remove(edited);
                     List<string> locked;
-                    var stuck = PutBack(written.Where(f => start[f] != null || f.After == null).ToList(), f => start[f], out locked);
-                    if (stuck.Count > 0) throw new ProjectChangeException(stuck.Count == locked.Count ? Locked : HalfDone, stuck);
-                    if (_files.All(f => Holds(f.Path, f.BeforeHash) || Holds(f.Path, f.AfterHash))) ChangeStore.Move(record, was);
-                    throw new ProjectChangeException(Failed, new[] { current.Path });
+                    var stuck = PutBack(written.Where(f => start[f] != null || f.After == null).ToList(), f => start[f], edited, out locked);
+                    if (stuck.Count > 0) throw Stuck(stuck, locked);
+                    if (_files.All(f => f == edited || Holds(f.Path, f.BeforeHash) || Holds(f.Path, f.AfterHash))) ChangeStore.Move(record, was);
+                    throw new ProjectChangeException(edited != null ? Edited : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
                 }
-                Refuse(_files.Where(f => !Holds(f.Path, f.BeforeHash)), HalfDone);
+                var left = _files.Where(f => !Holds(f.Path, f.BeforeHash)).Select(f => f.Path).ToList();
+                if (left.Count > 0) throw Stuck(left, new string[0]);
                 RemoveFolders();
                 ChangeStore.Move(record, ChangeState.Done);
                 ChangeStore.Clean(store);
@@ -349,15 +373,17 @@ namespace FlareAI.Core.Editing
             catch (FileNotFoundException) { return null; }
         }
 
-        private static bool Intact(ChangeRecord record, string copy, string hash)
+        // False when the copy is missing, held or not what was saved.
+        private static bool ReadCopy(ChangeRecord record, string copy, string hash, out byte[] content)
         {
+            content = null;
             if (hash == null) return true;
-            try { return Hash(ReadCopy(Path.Combine(record.Folder, copy))) == hash; }
+            try { content = ReadCopy(Path.Combine(record.Folder, copy)); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 Diagnostics.Log("project change: copy " + ex.GetType().Name);
-                return false;
             }
+            return Hash(content) == hash;
         }
 
         // The name is the change's own, so a copy left by a kill can be found and removed.
@@ -378,9 +404,17 @@ namespace FlareAI.Core.Editing
             catch (UnauthorizedAccessException ex) { Diagnostics.Log("project change temp", ex); }
         }
 
+        // A file found, just before writing it, to hold something other than what was read.
+        private sealed class EditedMeanwhile : IOException { }
+
+        // "from" is what the file has to hold, null when it mustn't be there.
         private void Write(ProjectFileChange f, byte[] from, byte[] to)
         {
-            if (to == null) { File.Delete(f.Path); return; }
+            if (to == null)
+            {
+                WhileHeld(() => { Unchanged(f.Path, from); File.Delete(f.Path); });
+                return;
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(f.Path));
             var temp = Temp(f);
             try
@@ -388,9 +422,60 @@ namespace FlareAI.Core.Editing
                 WriteThrough(temp, to);
                 ChangeStore.Step("temp written");
                 if (from == null) File.Move(temp, f.Path);   // never replaces a file
-                else Swap(temp, f.Path);
+                else
+                {
+                    WhileHeld(() => { Unchanged(f.Path, from); KeepSettings(f.Path, temp); Swap(temp, f.Path); });
+                }
             }
             finally { DeleteTemp(temp); }
+        }
+
+        private static void Unchanged(string path, byte[] content)
+        {
+            if (!Holds(path, Hash(content))) throw new EditedMeanwhile();
+        }
+
+        // A scanner or indexer opens a file for a moment after it is read or written, and Windows won't rename over it or
+        // delete it until it is closed. Tried again for as long as a record file is.
+        private static void WhileHeld(Action attempt)
+        {
+            for (var tried = 0; ; tried++)
+            {
+                try
+                {
+                    attempt();
+                    return;
+                }
+                catch (Exception ex) when (tried < ChangeStore.Retries && IsHeld(ex))
+                {
+                    Thread.Sleep(50);
+                }
+            }
+        }
+
+        // Access denied, a sharing or lock violation, or a mapped file: what an open handle gives.
+        private static bool IsHeld(Exception ex)
+        {
+            if (!(ex is IOException || ex is UnauthorizedAccessException)) return false;
+            var code = Marshal.GetHRForException(ex) & 0xFFFF;
+            return code == 5 || code == 32 || code == 33 || code == 1224;
+        }
+
+        // The new file takes the old one's name, so it is given the old one's attributes (hidden, say) and any permissions
+        // set on the file itself. Other named streams are not carried over: Flare's own files have none, git keeps only a
+        // file's content (https://git-scm.com/book/en/v2/Git-Internals-Git-Objects), and the common one, Zone.Identifier,
+        // only marks a download.
+        private static void KeepSettings(string from, string to)
+        {
+            var security = File.GetAccessControl(from, AccessControlSections.Access);
+            if (security.AreAccessRulesProtected
+                || security.GetAccessRules(true, false, typeof(System.Security.Principal.SecurityIdentifier)).Count > 0)
+            {
+                var copy = new FileSecurity();
+                copy.SetSecurityDescriptorSddlForm(security.GetSecurityDescriptorSddlForm(AccessControlSections.Access), AccessControlSections.Access);
+                File.SetAccessControl(to, copy);
+            }
+            File.SetAttributes(to, File.GetAttributes(from));
         }
 
         // One rename over the old file, so a failure leaves the old file under its name and the new one beside it.
@@ -400,7 +485,10 @@ namespace FlareAI.Core.Editing
         private static void MoveOver(string from, string to)
         {
             if (!MoveFileEx(from, to, 1 /* replace existing */ | 8 /* write through */))
-                throw new IOException(new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()).Message);
+            {
+                var error = Marshal.GetLastWin32Error();
+                throw new IOException(new System.ComponentModel.Win32Exception(error).Message, unchecked((int)0x80070000) | error);
+            }
         }
 
         [DllImport("kernel32.dll", EntryPoint = "MoveFileExW", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -418,8 +506,9 @@ namespace FlareAI.Core.Editing
 
         // Gives each file written its earlier content again, then looks at every file of the change. Returns those that
         // don't hold what they should, and in "locked" the ones another program keeps closed. A file that holds neither
-        // of the change's contents has been edited by someone else and is not written over.
-        private List<string> PutBack(List<ProjectFileChange> written, Func<ProjectFileChange, byte[]> to, out List<string> locked)
+        // of the change's contents has been edited by someone else and is not written over. "skip" is one this change
+        // found edited before touching it.
+        private List<string> PutBack(List<ProjectFileChange> written, Func<ProjectFileChange, byte[]> to, ProjectFileChange skip, out List<string> locked)
         {
             for (var i = written.Count - 1; i >= 0; i--)
             {
@@ -429,13 +518,13 @@ namespace FlareAI.Core.Editing
                     var exists = File.Exists(f.Path);
                     if (Holds(f.Path, Hash(to(f)))) continue;
                     if (exists && !Holds(f.Path, f.BeforeHash) && !Holds(f.Path, f.AfterHash)) continue;
-                    Write(f, exists ? f.Before ?? f.After : null, to(f));
+                    Write(f, exists ? File.ReadAllBytes(f.Path) : null, to(f));
                 }
                 catch (Exception ex) { Diagnostics.Log("project change: put back", ex); }
             }
             var stuck = new List<string>();
             locked = new List<string>();
-            foreach (var f in _files)
+            foreach (var f in _files.Where(f => f != skip))
             {
                 try
                 {
@@ -450,6 +539,15 @@ namespace FlareAI.Core.Editing
                 }
             }
             return stuck;
+        }
+
+        // What to say when a change stopped with files not as they were: only Undo's own rules decide whether to offer it.
+        private ProjectChangeException Stuck(IList<string> stuck, IList<string> locked)
+        {
+            if (stuck.Count == locked.Count) return new ProjectChangeException(Locked, stuck);
+            var edited = _files.Where(f => stuck.Contains(f.Path) && !locked.Contains(f.Path) && File.Exists(f.Path)
+                                           && !Holds(f.Path, f.BeforeHash) && !Holds(f.Path, f.AfterHash)).Select(f => f.Path).ToList();
+            return edited.Count > 0 ? new ProjectChangeException(EditedHalfDone, edited) : new ProjectChangeException(HalfDone, stuck);
         }
 
         private void NoteFolders(string path)
@@ -509,7 +607,6 @@ namespace FlareAI.Core.Editing
             {
                 var json = JObject.Parse(File.ReadAllText(record.File(record.State)));
                 var change = new ProjectChange(folder, (string)json["title"]) { _id = record.Id };
-                var i = 0;
                 foreach (var f in json["files"])
                 {
                     var kind = (FileChangeKind)Enum.Parse(typeof(FileChangeKind), (string)f["kind"]);
@@ -517,13 +614,10 @@ namespace FlareAI.Core.Editing
                     {
                         Path = folder.Require(Path.Combine(folder.Root, (string)f["path"])),
                         Kind = kind,
-                        // A copy that has gone or changed is found by Undo, which checks each against these.
+                        // Undo reads the copies, and checks each against these.
                         BeforeHash = (string)f["before"],
-                        AfterHash = (string)f["after"],
-                        Before = kind == FileChangeKind.Created ? null : ReadCopy(Path.Combine(record.Folder, i + ".before")),
-                        After = kind == FileChangeKind.Deleted ? null : ReadCopy(Path.Combine(record.Folder, i + ".after"))
+                        AfterHash = (string)f["after"]
                     });
-                    i++;
                 }
                 foreach (var d in json["folders"]) change._folders.Add(folder.Require(Path.Combine(folder.Root, (string)d)));
                 return change;

@@ -266,7 +266,7 @@ namespace FlareAI.Core.Tests
             {
                 var change = Arrange();
                 Failing(false, false, path => Write("Content/two.htm", "<p>someone's</p>"));
-                Assert.Equal(ProjectChange.HalfDone, Assert.Throws<ProjectChangeException>(() => change.Apply()).Message);
+                Assert.Equal(ProjectChange.EditedHalfDone, Assert.Throws<ProjectChangeException>(() => change.Apply()).Message);
                 Assert.Equal("<p>someone's</p>", File.ReadAllText(Full("Content/two.htm")));
                 Assert.NotEmpty(SavedCopies());
             }
@@ -322,6 +322,126 @@ namespace FlareAI.Core.Tests
             Assert.Equal("Earlier", ProjectChange.Last(Project).Title);
             change.Apply();
             Assert.Equal("Split", ProjectChange.Last(Project).Title);
+        }
+
+        [Fact]
+        public void ACopyThatComesBack_IsReadWhenUndoRuns()
+        {
+            var change = Arrange();
+            change.Apply();
+            var copy = SavedCopies().Single(f => File.ReadAllText(f).Contains("<p>1</p>"));
+            File.Move(copy, copy + ".away");
+            var last = ProjectChange.Last(Project);
+            Assert.Equal(ProjectChange.Damaged, Assert.Throws<ProjectChangeException>(() => last.Undo()).Message);
+            File.Move(copy + ".away", copy);
+            last.Undo();
+            Assert.True(Is(_old));
+        }
+
+        // Another program opens the file just before it is replaced, sharing everything, and may let go.
+        private ProjectChange HeldAtTheRename(string relative, int? milliseconds, out List<FileStream> held)
+        {
+            var change = Arrange();
+            var streams = held = new List<FileStream>();
+            ChangeStore.AtStep = name =>
+            {
+                if (name != "temp written" || streams.Count > 0) return;
+                var stream = new FileStream(Full(relative), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                streams.Add(stream);
+                if (milliseconds != null)
+                    new System.Threading.Thread(() => { System.Threading.Thread.Sleep(milliseconds.Value); stream.Dispose(); }).Start();
+            };
+            return change;
+        }
+
+        [Fact]
+        public void AFileHeldForAMoment_IsStillWritten()
+        {
+            List<FileStream> held;
+            var change = HeldAtTheRename("Content/one.htm", 200, out held);
+            try { change.Apply(); }
+            finally { ChangeStore.AtStep = null; }
+            Assert.True(Is(_new));
+        }
+
+        [Fact]
+        public void AFileThatStaysHeld_IsReportedAsLocked()
+        {
+            List<FileStream> held;
+            var change = HeldAtTheRename("Content/one.htm", null, out held);
+            try
+            {
+                var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
+                Assert.Equal(ProjectChange.Locked, ex.Message);
+                Assert.Equal(Full("Content/one.htm"), Assert.Single(ex.Files));
+            }
+            finally { ChangeStore.AtStep = null; foreach (var s in held) s.Dispose(); }
+            Assert.True(Is(_old));
+        }
+
+        [Fact]
+        public void AReplacedFileKeepsItsAttributesAndPermissions()
+        {
+            var change = Arrange();
+            var path = Full("Content/one.htm");
+            var everyone = new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null);
+            var security = File.GetAccessControl(path);
+            security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(everyone,
+                System.Security.AccessControl.FileSystemRights.Read, System.Security.AccessControl.AccessControlType.Allow));
+            File.SetAccessControl(path, security);
+            File.SetAttributes(path, FileAttributes.Hidden);
+            change.Apply();
+            Assert.True((File.GetAttributes(path) & FileAttributes.Hidden) != 0);
+            Assert.Single(File.GetAccessControl(path).GetAccessRules(true, false, typeof(System.Security.Principal.SecurityIdentifier))
+                .Cast<System.Security.AccessControl.FileSystemAccessRule>().Where(r => r.IdentityReference.Equals(everyone)));
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+
+        [Fact]
+        public void AnEditMadeJustBeforeAFileIsWritten_StopsTheChange()
+        {
+            var change = Arrange();
+            ChangeStore.AtStep = name => { if (name == "temp written") Write("Content/one.htm", "<p>mine</p>"); };
+            ProjectChangeException ex;
+            try { ex = Assert.Throws<ProjectChangeException>(() => change.Apply()); }
+            finally { ChangeStore.AtStep = null; }
+            Assert.Equal(ProjectChange.Stale, ex.Message);
+            Assert.Equal(Full("Content/one.htm"), Assert.Single(ex.Files));
+            Assert.Equal("<p>mine</p>", File.ReadAllText(Full("Content/one.htm")));
+            Assert.True(File.Exists(Full("Content/two.htm")));
+            Assert.False(File.Exists(Full("Content/new/deep/three.htm")));
+            Assert.Equal("Earlier", ProjectChange.Last(Project).Title);
+        }
+
+        [Fact]
+        public void AnEditMadeJustBeforeAFileIsRestored_StopsTheUndo()
+        {
+            var change = Arrange();
+            change.Apply();
+            ChangeStore.AtStep = name => { if (name == "temp written") Write("Content/one.htm", "<p>mine</p>"); };
+            try { Assert.Equal(ProjectChange.Edited, Assert.Throws<ProjectChangeException>(() => change.Undo()).Message); }
+            finally { ChangeStore.AtStep = null; }
+            Assert.Equal("<p>mine</p>", File.ReadAllText(Full("Content/one.htm")));
+        }
+
+        // The first file is edited once it has been written, before the change has finished.
+        [Fact]
+        public void AWrittenFileEditedBeforeTheEnd_IsFoundAndNamed()
+        {
+            var change = Arrange();
+            var written = 0;
+            ChangeStore.AtStep = name => { if (name == "file written" && ++written == 3) Write("Content/one.htm", "<p>mine</p>"); };
+            ProjectChangeException ex;
+            try { ex = Assert.Throws<ProjectChangeException>(() => change.Apply()); }
+            finally { ChangeStore.AtStep = null; }
+            Assert.Equal(ProjectChange.EditedHalfDone, ex.Message);
+            Assert.Equal(Full("Content/one.htm"), Assert.Single(ex.Files));
+            Assert.Equal("<p>mine</p>", File.ReadAllText(Full("Content/one.htm")));
+            Assert.True(File.Exists(Full("Content/two.htm")));
+            var last = ProjectChange.Last(Project);
+            Assert.True(last.Interrupted);
+            last.KeepFiles();
+            Assert.Null(ProjectChange.Last(Project));
         }
 
         [Fact]
