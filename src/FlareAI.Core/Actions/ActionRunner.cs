@@ -1050,15 +1050,28 @@ namespace FlareAI.Core.Actions
         /// small calls, each with its own contract, run at once.
         /// </summary>
         /// <param name="topicPath">The open topic, so the text of the snippets it includes is read too.</param>
-        public TopicAssist Assist(IList<XmlNode> blocks, string topicPath = null)
+        public TopicAssist Assist(IList<XmlNode> blocks, string topicPath = null) { return Assist(ReadForAssist(blocks, topicPath)); }
+
+        /// <summary>
+        /// What <see cref="Assist(AssistText)"/> drafts from. It reads the topic and looks up its variables, which Flare
+        /// only allows on the UI thread, so it runs there before the calls start.
+        /// </summary>
+        public AssistText ReadForAssist(IList<XmlNode> blocks, string topicPath)
+        {
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            return new AssistText { Named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values)), Values = values };
+        }
+
+        public TopicAssist Assist(AssistText source)
         {
             var glossary = "";
             if (_style is StyleEngine)
                 try { foreach (var g in ((StyleEngine)_style).GlossaryTerms(_project)) glossary += g + "\n"; } catch (Exception ex) { Diagnostics.Log("assist: glossary", ex); }
             // The description keeps variables as Flare stores them in it. Everything else reads their values.
-            var values = new Dictionary<string, string>(StringComparer.Ordinal);
-            var named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values));
-            var fragment = TopicDescription.Resolved(named, VariableValue);
+            var values = source.Values;
+            var named = source.Named;
+            Func<string, string> value = name => { string v; return values.TryGetValue(name, out v) ? v : null; };
+            var fragment = TopicDescription.Resolved(named, value);
             var typed = TypedText(named);
             var meta = "Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).";
             if (named.Contains("[%="))
@@ -1072,7 +1085,7 @@ namespace FlareAI.Core.Actions
             var answers = new JObject[parts.Length];
             Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(i == 0 ? named : fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
             var t = new TopicAssist { Description = TopicDescription.UseVariables(TopicDescription.Clean((string)answers[0]["description"]), values, typed) };
-            var length = TopicDescription.Length(t.Description, VariableValue);
+            var length = TopicDescription.Length(t.Description, value);
             if (length > TopicDescription.Limit)
             {
                 Diagnostics.Log("assist: description is " + length + " characters; asking for a shorter one");
@@ -1080,9 +1093,9 @@ namespace FlareAI.Core.Actions
                           TopicDescription.Limit + " characters, counting each variable as its value.";
                 var retry = Ask("assist", _prompts.BuildAssist(named, glossary.Trim(), ask), Contracts.AssistDescription(), null, null, false).Json;
                 var shorter = TopicDescription.UseVariables(TopicDescription.Clean((string)retry["description"]), values, typed);
-                if (shorter.Length > 0 && TopicDescription.Length(shorter, VariableValue) < length) t.Description = shorter;
+                if (shorter.Length > 0 && TopicDescription.Length(shorter, value) < length) t.Description = shorter;
             }
-            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add(TopicDescription.Resolved((string)k, VariableValue));
+            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add(TopicDescription.Resolved((string)k, value));
             foreach (var g in answers[1]["groups"] ?? new JArray())
             {
                 var group = new List<string> { (string)g["term"] };

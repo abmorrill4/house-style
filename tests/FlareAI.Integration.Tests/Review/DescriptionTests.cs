@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -151,6 +152,38 @@ namespace FlareAI.Integration.Tests.Review
                 again.Write("Newer.");
                 Assert.Equal("The old description is back. Save the topic to keep the change.", again.PutBack());
                 Assert.Equal("Old.", again.Current);
+            }
+        }
+
+        [Fact]
+        public void TheWindowShowsAVariableByName_AndStoresFlaresForm()
+        {
+            var variables = new Dictionary<string, string> { { "General.ProductName", "Acme Pay" } };
+            using (var fx = ReviewFixture.Scratch(Body, Model(), variables))
+            {
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+                Assert.Equal("Set up [General.ProductName].", editor.Shown("Set up [%=General.ProductName%]."));
+                Assert.Equal("See [%=General.Missing%].", editor.Shown("See [%=General.Missing%]."));   // the project has no such variable
+                Assert.Equal("See [the list]. Use [%=General.ProductName%].", editor.Stored("See [the list]. Use [General.ProductName]."));
+                Assert.Equal("16 of 155 characters", editor.Count("Set up [General.ProductName]."));
+
+                editor.Write("Set up [General.ProductName].");
+
+                Assert.Equal("Set up [%=General.ProductName%].", TopicDescription.Current(fx.Doc.Document));
+                Assert.Equal("Set up [General.ProductName].", editor.Current);
+            }
+        }
+
+        [Fact]
+        public void TooLongIsSaid_AndCanStillBeWritten()
+        {
+            using (var fx = Fixture(Body, Model()))
+            {
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+
+                Assert.Equal("155 of 155 characters", editor.Count(new string('a', 155)));
+                Assert.Equal("224 of 155 characters, 69 over. Search engines may cut it off.", editor.Count(new string('a', 224)));
+                Assert.True(editor.CanWrite(new string('a', 224)));
             }
         }
 

@@ -18,7 +18,20 @@ namespace FlareAI.Core.Editing
 
         public bool CanPutBack { get; private set; }
 
-        public string Current { get { return TopicDescription.Current(_doc.Document) ?? "This topic has no description."; } }
+        public string Current
+        {
+            get
+            {
+                var stored = TopicDescription.Current(_doc.Document);
+                return stored == null ? "This topic has no description." : Shown(stored);
+            }
+        }
+
+        /// <summary>Text with its variables as the window shows them.</summary>
+        public string Shown(string text) { return TopicDescription.Shown(text, _doc.VariableValue); }
+
+        /// <summary>The window's text as the topic and the clipboard take it.</summary>
+        public string Stored(string text) { return TopicDescription.Stored(text, _doc.VariableValue); }
 
         private bool Has { get { return TopicDescription.Current(_doc.Document) != null; } }
 
@@ -26,23 +39,28 @@ namespace FlareAI.Core.Editing
 
         public string WriteTip { get { return Has ? "Replace the current description with this one." : "Write this description into the topic."; } }
 
-        public bool CanWrite(string text) { return TopicDescription.Problem(text, _doc.VariableValue) == null; }
+        public bool CanWrite(string text) { return TopicDescription.Problem(Stored(text), _doc.VariableValue) == null; }
 
         /// <summary>The line under the box.</summary>
         public string Count(string text)
         {
+            text = Stored(text);
             var problem = TopicDescription.Problem(text, _doc.VariableValue);
-            var line = TopicDescription.Length(text, _doc.VariableValue) + " of " + TopicDescription.Limit + " characters";
+            var length = TopicDescription.Length(text, _doc.VariableValue);
+            var line = length + " of " + TopicDescription.Limit + " characters";
             var uncounted = TopicDescription.Uncounted(text, _doc.VariableValue);
             if (uncounted.Count > 0) line += ", not counting " + string.Join(", ", uncounted.ToArray());
-            return line + (problem == null ? "" : ". " + problem);
+            if (problem != null) return line + ". " + problem;
+            var over = length - TopicDescription.Limit;
+            // Allowed, so it is said and the write button stays on.
+            return over > 0 ? line + ", " + over + " over. Search engines may cut it off." : line;
         }
 
         /// <summary>Writes the description and returns what to tell the writer.</summary>
         public string Write(string text)
         {
             var had = TopicDescription.Snapshot(_doc.Document);
-            TopicDescription.Write(_doc, text, _operation);
+            TopicDescription.Write(_doc, Stored(text), _operation);
             if (!CanPutBack) _before = had;
             CanPutBack = true;
             return "The description is in the topic. Save the topic to see it in Properties.";

@@ -21,6 +21,28 @@ namespace FlareAI.Core.Editing
 
         public static string Token(string variableName) { return "[%=" + variableName + "%]"; }
 
+        private static readonly Regex Bracketed = new Regex(@"\[([^\[\]%=]+\.[^\[\]%=]+)\]");
+
+        /// <summary>
+        /// The text as a writer reads it, each variable written as [Set.Name], the way the Issues pane and the Rewrite window
+        /// show one. A variable the project doesn't have keeps the stored form.
+        /// </summary>
+        public static string Shown(string text, Func<string, string> value)
+        {
+            return Variable.Replace(text ?? "", m => Known(m.Groups[1].Value, value) ? "[" + m.Groups[1].Value + "]" : m.Value);
+        }
+
+        /// <summary>The reverse of <see cref="Shown"/>: the text as Flare stores it.</summary>
+        public static string Stored(string text, Func<string, string> value)
+        {
+            return Bracketed.Replace(text ?? "", m => Known(m.Groups[1].Value, value) ? Token(m.Groups[1].Value) : m.Value);
+        }
+
+        private static bool Known(string name, Func<string, string> value)
+        {
+            return IsSystem(name) || IsHeading(name) || value != null && value(name) != null;
+        }
+
         /// <summary>True for a topic with a head, where a description can be written. A snippet has no description of its own.</summary>
         public static bool CanWrite(IDocumentAdapter doc)
         {
