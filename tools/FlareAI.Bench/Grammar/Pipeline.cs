@@ -23,6 +23,8 @@ namespace FlareAI.Bench.Grammar
         public List<Change> Proposed = new List<Change>(), Corrections = new List<Change>(), Offered = new List<Change>();
         public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
         public int Rows, Held;
+        /// <summary>What the guard said of each change it held or left out, and what the runner could not use.</summary>
+        public List<string> Why = new List<string>();
         public string Error, Asked;
         /// <summary>The text after each step, and which step each missed error and each bad change comes from.</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
@@ -200,6 +202,7 @@ namespace FlareAI.Bench.Grammar
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.ChangeAll, Edited(before, corrections)));
                 o.Rows = proposal.Suggestions.Count;
                 o.Held = proposal.Held.Count + proposal.LeftOut.Count;
+                o.Why.AddRange(proposal.Held.Concat(proposal.LeftOut.Values));
             }
             catch (LlmException ex) { o.Error = ex.Message; }
             o.FixedProposed = ChangeScore.Score(p, o.Proposed);
