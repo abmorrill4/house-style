@@ -167,25 +167,6 @@ The three harms without the rule are a space put in the wrong place, a wrong ver
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
 
-## Agreement between several answers
-`grammar-vote` asks for N samples of the same request and keeps a change that at least K of them make identically. Not
-adopted: it trims unasked changes a little at three to five times the cost, and agreement is not proof. Three runs,
-corrected labels, guard sorting. Each cell is fixed % / unasked per 100 / harmful per 100 / clean passages untouched %.
-
-| K of N | Test (249) | Sealed (822) |
-|---|---|---|
-| 1 of 1 | 86.6 / 4.1 / 2.3 / 97.0 | 85.8 / 8.4 / 1.8 / 91.6 |
-| 2 of 3 | 85.6 / 3.9 / 2.1 / 97.5 | 85.4 / 7.7 / 1.7 / 92.5 |
-| 3 of 3 | 82.1 / 2.9 / 0.5 / 98.0 | 77.9 / 5.2 / 0.8 / 94.6 |
-| 3 of 5 | 85.2 / 4.1 / 2.0 / 97.5 | 85.6 / 7.6 / 1.4 / 92.5 |
-| 4 of 5 | 83.4 / 3.5 / 1.5 / 97.5 | 80.3 / 5.6 / 1.1 / 94.2 |
-| 4 of 7 | 85.4 / 3.7 / 1.7 / 97.5 | 85.5 / 7.3 / 1.5 / 92.7 |
-| 3 of 5, all 5 must change something | 85.2 / 3.6 / 1.7 / 98.0 | 84.5 / 6.0 / 1.4 / 95.1 |
-
-Unanimous changes put into Change All without the guard still include harmful ones (5 to 7 a run on the sealed part),
-mostly in the same passages every run. The gateway made about $0.0027 a topic of 20 paragraphs with one answer, $0.0083
-with three and $0.014 with five.
-
 
 ## Precision (track D), test part of 250 passages (135 clean), three runs
 Each on `e0+w1+det+mask+keep`. Clean untouched %, unasked and harmful per 100 (proposed), planted errors fixed %.
@@ -238,3 +219,21 @@ The three harms without the rule are a space put in the wrong place, a wrong ver
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
 
+## Agreement between several answers
+`grammar-vote` asks for N samples of the same request and keeps a change that at least K of them make identically. Not
+adopted: it trims unasked changes a little at three to five times the cost, and agreement is not proof. Three runs,
+corrected labels, guard sorting. Each cell is fixed % / unasked per 100 / harmful per 100 / clean passages untouched %.
+
+| K of N | Test (249) | Sealed (822) |
+|---|---|---|
+| 1 of 1 | 86.6 / 4.1 / 2.3 / 97.0 | 85.8 / 8.4 / 1.8 / 91.6 |
+| 2 of 3 | 85.6 / 3.9 / 2.1 / 97.5 | 85.4 / 7.7 / 1.7 / 92.5 |
+| 3 of 3 | 82.1 / 2.9 / 0.5 / 98.0 | 77.9 / 5.2 / 0.8 / 94.6 |
+| 3 of 5 | 85.2 / 4.1 / 2.0 / 97.5 | 85.6 / 7.6 / 1.4 / 92.5 |
+| 4 of 5 | 83.4 / 3.5 / 1.5 / 97.5 | 80.3 / 5.6 / 1.1 / 94.2 |
+| 4 of 7 | 85.4 / 3.7 / 1.7 / 97.5 | 85.5 / 7.3 / 1.5 / 92.7 |
+| 3 of 5, all 5 must change something | 85.2 / 3.6 / 1.7 / 98.0 | 84.5 / 6.0 / 1.4 / 95.1 |
+
+Unanimous changes put into Change All without the guard still include harmful ones (5 to 7 a run on the sealed part),
+mostly in the same passages every run. The gateway made about $0.0027 a topic of 20 paragraphs with one answer, $0.0083
+with three and $0.014 with five.
