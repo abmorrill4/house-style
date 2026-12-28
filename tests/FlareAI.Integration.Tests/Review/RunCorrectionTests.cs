@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
@@ -178,8 +177,6 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         [InlineData("You should've saved.", "You should have saved.")]
-        [InlineData("Enter up to 1000 rows.", "Enter up to 1,000 rows.")]
-        [InlineData("Wait twentyfive seconds.", "Wait twenty-five seconds.")]
         [InlineData("It'll open, and they've seen it.", "It will open, and they have seen it.")]
         public void WritingTheSameThingOutIsNotAChangeOfMeaning(string before, string after)
         {
@@ -227,24 +224,6 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Ws.WriteFile("Content/Resources/StyleGuide/glossary.json", "{\"terms\":[{\"term\":\"Bill Pay\"}]}");
 
                 Assert.Contains("changes the glossary term \"Bill Pay\"", Assert.Single(Run(fx, "fixgrammar").Held));
-            }
-        }
-
-        [Fact]
-        public void AnIssueFixedInOnePlaceAndAddedInAnotherStillGetsASecondTry()
-        {
-            // Both hits belong to one rule, so a count per rule would see nothing new.
-            var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Open the web site. Send an email.", "Open the website. Send an e-mail."))
-                .Then(ScriptedReview.RewriteRun("Open the web site. Send an email.", "Open the web site. Send an email."));
-            using (var fx = ReviewFixture.Scratch("<p>Open the web site. Send an email.</p>", llm))
-            {
-                Run(fx, "fixgrammar");
-
-                Assert.Equal(2, llm.Calls);
-                var asked = llm.Requests[1].User;
-                Assert.Contains("Your first version added these.", asked);
-                Assert.Matches(new Regex("Don't add them:\\s+- "), asked);
             }
         }
     }

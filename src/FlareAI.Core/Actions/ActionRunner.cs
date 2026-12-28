@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using System.Xml;
 using Newtonsoft.Json.Linq;
 using FlareAI.Core.Editing;
@@ -1692,7 +1693,7 @@ namespace FlareAI.Core.Actions
                 }
                 held.Add(NotAfter(before, was, now));
                 // What is left must still pass on its own.
-                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms, judged == null ? null : judged.For(InLinkOrBold(map.Runs[id]))) == null) changes[id] = rest;
+                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms, judged == null ? null : judged.For(InLinkOrBold(map.Runs[id]), EndsBlock(map.Runs[id]))) == null) changes[id] = rest;
                 else { changes.Remove(id); dropped.Add(id); }
             }
             return dropped;
@@ -1707,7 +1708,21 @@ namespace FlareAI.Core.Actions
             if (language.Length == 0 && root != null) language = root.GetAttribute("lang");
             // Variables filled in, so that a name they hold counts.
             var topic = TextLines.Of(new List<XmlNode> { body ?? block }, VariableValue).Select(l => l.Text).ToArray();
-            return new CorrectionContext(terms, string.Join("\n", topic), false, Spelling, language);
+            var context = new CorrectionContext(terms, string.Join("\u2029", topic), false, Spelling, language);
+            foreach (XmlNode bold in (body ?? block).SelectNodes(".//*[local-name()='b' or local-name()='strong']"))
+                foreach (Match m in Regex.Matches(bold.InnerText, @"\p{L}+")) context.Bold.Add(m.Value);
+            context.InProject = ProjectVocabulary.ElsewhereThan(_project);
+            return context;
+        }
+
+        /// <summary>No text follows the run in its paragraph.</summary>
+        private static bool EndsBlock(XmlNode run)
+        {
+            var block = TextRuns.BlockOf(run);
+            for (var n = run; n != null && n != block; n = n.ParentNode)
+                for (var next = n.NextSibling; next != null; next = next.NextSibling)
+                    if (next.InnerText.Trim().Length > 0 || next.LocalName == "variable") return false;
+            return true;
         }
 
         private static bool InLinkOrBold(XmlNode run)
@@ -1861,7 +1876,7 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
-                    var context = judged == null ? null : judged.For(InLinkOrBold(units[i].Map.Runs[id]));
+                    var context = judged == null ? null : judged.For(InLinkOrBold(units[i].Map.Runs[id]), EndsBlock(units[i].Map.Runs[id]));
                     var old = units[i].Map.Texts[id];
                     var inCode = MeaningGuard.InCode(units[i].Map.Runs[id]);
                     var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms, context);
@@ -1920,7 +1935,7 @@ namespace FlareAI.Core.Actions
                     cloneRuns[k].Value = text;
                     var run = map.Runs[map.Ids[k]];
                     var block = TextRuns.BlockOf(run) ?? units[i].Block;
-                    if (!WordDiff.PlanRun(run, text, block, proposal.WordPlan))
+                    if (!WordDiff.PlanRun(run, text, block, proposal.WordPlan, correctsOnly))
                         proposal.WordPlan.Add(FindingLocator.ForSpan(run, 0, run.Value.Length, text, block));
                 }
                 proposed.Add(clone);

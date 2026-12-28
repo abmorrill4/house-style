@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Actions;
@@ -75,20 +76,21 @@ namespace FlareAI.Core.Editing
         /// Word-level replacements that turn one run's text into <paramref name="after"/> (a run-level rewrite). False when
         /// the change can't be expressed as edits inside the run.
         /// </summary>
-        public static bool PlanRun(XmlText run, string after, XmlNode liveBlock, List<StyleFinding> edits)
+        /// <param name="spacing">Two or more spaces written as one are a change to make, as in a correction.</param>
+        public static bool PlanRun(XmlText run, string after, XmlNode liveBlock, List<StyleFinding> edits, bool spacing = false)
         {
-            return DiffSlot(new List<XmlNode> { run }, after, liveBlock, edits, true);
+            return DiffSlot(new List<XmlNode> { run }, after, liveBlock, edits, true, spacing);
         }
 
         /// <param name="endsCount">A space added or removed at either end is a change: a run's ends are where it meets the markup.</param>
-        private static bool DiffSlot(List<XmlNode> runs, string after, XmlNode liveBlock, List<StyleFinding> edits, bool endsCount = false)
+        private static bool DiffSlot(List<XmlNode> runs, string after, XmlNode liveBlock, List<StyleFinding> edits, bool endsCount = false, bool spacing = false)
         {
             var before = Concat(runs);
-            if (Same(before, after) && (!endsCount || SameEnds(before, after))) return true;
+            if (Same(before, after) && (!endsCount || SameEnds(before, after)) && !(spacing && DoubledSpaces(before) != DoubledSpaces(after))) return true;
 
             var ta = Tokens(before);
             var tb = Tokens(after);
-            var widened = Widened(ta, tb);
+            var widened = Widened(ta, tb, spacing);
             if (widened == null) return false;
             foreach (var c in widened)
                 if (!Emit(runs, Offset(ta, c[0]), Offset(ta, c[1]), Join(tb, c[2], c[3]), liveBlock, edits)) return false;
@@ -125,9 +127,9 @@ namespace FlareAI.Core.Editing
         }
 
         /// <summary>The changed token ranges [oa,ob,pa,pb] as they are written; null when there is no word to select.</summary>
-        private static List<int[]> Widened(List<string> ta, List<string> tb)
+        private static List<int[]> Widened(List<string> ta, List<string> tb, bool spacing = false)
         {
-            var chunks = (long)ta.Count * tb.Count <= MaxCells ? Chunks(ta, tb) : new List<int[]> { new[] { 0, ta.Count, 0, tb.Count } };
+            var chunks = (long)ta.Count * tb.Count <= MaxCells ? Chunks(ta, tb, spacing) : new List<int[]> { new[] { 0, ta.Count, 0, tb.Count } };
 
             // Each change as the words it selects. A pure insertion has nothing to select: it is widened over the previous
             // word, or the next one.
@@ -135,7 +137,15 @@ namespace FlareAI.Core.Editing
             for (var at = 0; at < chunks.Count; at++)
             {
                 int oa = chunks[at][0], ob = chunks[at][1];
-                if (oa == ob)
+                // A space by itself has no word to select either.
+                var spaceOnly = spacing && oa < ob && Enumerable.Range(oa, ob - oa).All(i => IsSpace(ta[i]));
+                if (spaceOnly)
+                {
+                    var k = oa - 1;
+                    while (k >= 0 && IsSpace(ta[k])) k--;
+                    if (k >= 0) oa = k;
+                }
+                else if (oa == ob)
                 {
                     var k = oa - 1;
                     while (k >= 0 && IsSpace(ta[k])) k--;
@@ -195,19 +205,20 @@ namespace FlareAI.Core.Editing
         }
 
         /// <summary>LCS over tokens (whitespace equals any whitespace); returns changed ranges [oa,ob,pa,pb].</summary>
-        internal static List<int[]> Chunks(List<string> a, List<string> b)
+        internal static List<int[]> Chunks(List<string> a, List<string> b, bool spacing = false)
         {
+            Func<string, string, bool> eq = (p, q) => Eq(p, q) && !(spacing && p != q && (IsDoubleSpace(p) || IsDoubleSpace(q)));
             int n = a.Count, m = b.Count;
             var dp = new int[n + 1, m + 1];
             for (var i = n - 1; i >= 0; i--)
                 for (var j = m - 1; j >= 0; j--)
-                    dp[i, j] = Eq(a[i], b[j]) ? dp[i + 1, j + 1] + 1 : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+                    dp[i, j] = eq(a[i], b[j]) ? dp[i + 1, j + 1] + 1 : Math.Max(dp[i + 1, j], dp[i, j + 1]);
 
             var result = new List<int[]>();
             int x = 0, y = 0, ca = -1, cb = -1;
             while (x < n || y < m)
             {
-                if (x < n && y < m && Eq(a[x], b[y]))
+                if (x < n && y < m && eq(a[x], b[y]))
                 {
                     if (ca >= 0) { result.Add(new[] { ca, x, cb, y }); ca = -1; }
                     x++; y++;
@@ -246,6 +257,9 @@ namespace FlareAI.Core.Editing
             for (var i = from; i < to; i++) if (!IsSpace(tokens[i])) return false;
             return true; // also true when from >= to (overlap)
         }
+
+        private static bool IsDoubleSpace(string t) { return t.StartsWith("  ", StringComparison.Ordinal) && t.Trim(' ').Length == 0; }
+        private static int DoubledSpaces(string s) { return Regex.Matches(s, @"(?<=\S)  +(?=\S)").Count; }
 
         internal static bool IsSpace(string t) { return t.Length > 0 && char.IsWhiteSpace(t[0]); }
         private static bool Eq(string x, string y) { return x == y || (IsSpace(x) && IsSpace(y)); }

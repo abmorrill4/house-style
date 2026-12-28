@@ -33,7 +33,6 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("It use OpenID Connect.", "It uses OpenId Connect.", "It uses OpenID Connect.", "drops the term \"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
-        [InlineData("Enter up to 10 10 characters.", "Enter up to 10 characters.", "Enter up to 10 characters.", null)]
         public void OnlyTheChangeThatNeedsTheAuthorIsLeftOut(string before, string answer, string result, string why)
         {
             var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(before, answer));
@@ -103,9 +102,9 @@ namespace FlareAI.Integration.Tests.Review
         public void AnIssueTheCorrectionAddsGetsASecondTry()
         {
             var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Send an email.", "Send an e-mail."))
-                .Then(ScriptedReview.RewriteRun("Send an email.", "Send an email."));
-            using (var fx = ReviewFixture.Scratch("<p>Send an email.</p>", llm))
+                .Then(ScriptedReview.RewriteRun("Do it in order save.", "Do it in order to save."))
+                .Then(ScriptedReview.RewriteRun("Do it in order save.", "Do it in order save."));
+            using (var fx = ReviewFixture.Scratch("<p>Do it in order save.</p>", llm))
             {
                 var proposal = Fix(fx);
 
@@ -113,6 +112,32 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Contains("Your first version added these.", llm.Requests[1].User);
                 Assert.True(SentNoFindings(llm.Requests[1].User), llm.Requests[1].User);
                 Assert.Empty(proposal.RemainingLint);
+            }
+        }
+
+        [Fact]
+        public void ASecondSpaceIsTakenOutAsATrackedChange()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("Open  the file.", "Open the file."));
+            using (var fx = ReviewFixture.Scratch("<p>Open  the file.</p>", llm))
+            {
+                var proposal = Fix(fx);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains("Open the file.", fx.AcceptedText);
+            }
+        }
+
+        [Fact]
+        public void AWordAnotherTopicWritesIsAName()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("Start the recieve.", "Start the receive."));
+            using (var fx = ReviewFixture.Scratch("<p>Start the recieve.</p>", llm))
+            {
+                fx.Ws.WriteFile("Project.flprj", "<CatapultProject />");
+                fx.Ws.WriteFile("Content/Other.htm", "<html><body><p>The recieve service.</p></body></html>");
+
+                Assert.NotEmpty(Fix(fx).Held);
             }
         }
 

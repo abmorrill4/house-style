@@ -2,18 +2,36 @@
   "confused": [
     ["form", "from"], ["weather", "whether"], ["you", "your"], ["your", "you're"], ["an", "and"], ["bellow", "below"],
     ["then", "than"], ["to", "too"], ["its", "it's"], ["their", "there"], ["their", "they're"], ["there", "they're"],
-    ["who's", "whose"], ["passed", "past"], ["quiet", "quite"], ["were", "we're"], ["were", "where"], ["we're", "where"],
-    ["we're", "were"]
+    ["who's", "whose"], ["passed", "past"], ["quiet", "quite"], ["were", "we're"], ["were", "where"],
+    ["we're", "where"]
   ],
   "confusedOneWay": [
-    ["of", "off"]
+    ["of", "off"], ["teh", "the"], ["hte", "the"], ["adn", "and"], ["fo", "of"], ["yuo", "you"], ["wich", "which"]
   ],
   "confusedWithEndings": [
     ["lose", "loose"], ["affect", "effect"], ["accept", "except"], ["advice", "advise"], ["principal", "principle"],
     ["complement", "compliment"], ["breath", "breathe"], ["cite", "site"], ["ensure", "insure"]
   ],
   "splits": [
-    ["setup", "set up"], ["backup", "back up"], ["login", "log in"], ["checkout", "check out"], ["signup", "sign up"]
+    ["setup", "set up"], ["backup", "back up"], ["login", "log in"], ["checkout", "check out"], ["signup", "sign up"],
+    ["alot", "a lot"], ["cannot", "can not"], ["infact", "in fact"], ["aswell", "as well"],
+    ["eachother", "each other"], ["atleast", "at least"]
   ],
-  "notPlurals": ["new", "good", "custom", "arm", "mean"]
+  "negatedForms": [
+    ["don't", "doesn't"], ["dont", "doesn't"], ["dosent", "don't"], ["isn't", "aren't"], ["isnt", "aren't"], ["wasn't", "weren't"],
+    ["wasnt", "weren't"], ["hasn't", "haven't"], ["hasnt", "haven't"]
+  ],
+  "apostrophes": [
+    ["cant", "can't"], ["wont", "won't"], ["shant", "shan't"], ["aint", "ain't"], ["dont", "don't"],
+    ["doesnt", "doesn't"], ["dosent", "doesn't"], ["didnt", "didn't"], ["isnt", "isn't"], ["arent", "aren't"],
+    ["wasnt", "wasn't"], ["werent", "weren't"], ["wouldnt", "wouldn't"], ["couldnt", "couldn't"],
+    ["shouldnt", "shouldn't"], ["mustnt", "mustn't"], ["mightnt", "mightn't"], ["neednt", "needn't"],
+    ["oughtnt", "oughtn't"], ["hasnt", "hasn't"], ["havent", "haven't"], ["hadnt", "hadn't"], ["youre", "you're"],
+    ["theyre", "they're"], ["its", "it's"], ["thats", "that's"], ["youll", "you'll"], ["youve", "you've"],
+    ["weve", "we've"], ["ive", "i've"], ["im", "i'm"], ["theyll", "they'll"], ["theyve", "they've"],
+    ["whos", "who's"]
+  ],
+  "notPlurals": "new good custom arm mean",
+  "numberWords": "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion",
+  "technicalNames": "abc adb adduser ajax alpine ami ansible apache api apk apt aptitude arc argo asdf asgi asp autofs avro awk aws azure babel backend bash bazel bcrypt bios bitbucket blob boto brew btrfs bun bzip cabal caddy cargo cdn celery cephfs cgroup cgroups chmod chown chrome chroot cidr cifs cli cmake cmd coap composer conda conf config consul containerd coredns cors cpan cpio cpu cron cronjob crontab css csv ctl ctr curl cuda cygwin daemonset dhclient dhcp dnf dns dnsmasq docker dockerd docroot dotenv dotnet dpkg dynamo ebpf ebs ecs eks elif elixir emacs env envoy erb eslint etc etcd exec ext fail2ban fargate fastapi fdisk ffmpeg fido firewalld fluentbit fluentd fsck fstab ftp ftps gcc gcloud gdb gem gguf ghcr git gitea github gitlab gke glibc gnupg golang gpg gpu gradle grafana graphql grep groovy grpc grub gsutil gui gunicorn gzip hadoop haproxy hcl hdfs helm hmac homebrew hostname hostnamectl htaccess htop html http https iaas iam icmp ifconfig imap influxdb init inode iostat ipsec iptables ipv iscsi istio jaeger java javac jdk jenkins jest jinja jira jit journalctl jpeg json jsonl jsonnet jwt kafka kerberos kestrel keycloak keytool kibana kind ksh kube kubeadm kubectl kubelet kubeproxy kustomize lambda ldap ldaps lerna lftp libc linkerd linter linux llvm localhost logrotate logstash loki lsof lua lvm lzma macos make makefile mariadb markdown maven mcp memcached mesos metallb microk minikube minio mkdir mkfs mongo mongod mongodb mount mqtt msbuild mtls mutex mvn mysql mysqld nagios namenode nano nat nats neovim netcat netplan netstat nfs nftables nginx ninja nmap node nodejs nomad nonce nosql npm npx nslookup ntfs ntp nuget numpy nvim nvme nvm oauth oci oidc olm openapi openbao openshift openssl openvpn opkg otel paas pacman pandas parquet pdf perl pfsense php pid pip pipenv pipx pkg pki pnpm podman poetry postfix postgres postgresql powershell procfs prometheus proto protobuf proxmox psql pty pulumi puppet pvc pwd pwsh pypi pytest python pytorch qemu rabbitmq raft raid rbac rdbms rdp react redis regex repl repo restful rke rootfs rpc rpm rsa rsync rsyslog ruby runc rust rustc saml samba sata scala scp sdk sed selinux sftp sha shasum shell slurm smb smtp snapd snmp socat socks sql sqlite src ssd ssh sshd ssl sso statefulset stderr stdin stdout struct stunnel sudo sudoers svc svg swagger swap syslog sysctl systemctl systemd tailscale tar tcp tcpdump tee telegraf telnet terraform tftp tls tmp tmpfs tmux toml traefik tsconfig tsx ttl tty typescript ubuntu udev udp ufw uid umask uname unix uri url usb useradd usermod userspace usr utf uuid uvicorn uwsgi vagrant vault venv vite vitest vlan vnc vpc vpn vscode vsphere vue wasm webhook webpack websocket wget wireguard wsgi wsl xargs xfs xml xorg xsd xslt xterm yaml yarn yum zfs zig zip zookeeper zsh"
 }

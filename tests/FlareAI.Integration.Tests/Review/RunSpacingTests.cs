@@ -46,8 +46,8 @@ namespace FlareAI.Integration.Tests.Review
         /// </summary>
         private static readonly int[] OnlyCorrections = { 0, 1, 2, 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 17 };
 
-        /// <summary>Cases whose answer swaps or adds a word, which Fix Grammar doesn't do.</summary>
-        private static readonly int[] NotCorrections = { 10, 11 };
+        /// <summary>Cases whose answer swaps or adds a word, or takes away a dash, one bracket or an apostrophe, which Fix Grammar doesn't do.</summary>
+        private static readonly int[] NotCorrections = { 2, 4, 7, 10, 11 };
 
         public static IEnumerable<object[]> Table()
         {

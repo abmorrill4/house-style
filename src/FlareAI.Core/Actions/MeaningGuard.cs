@@ -38,8 +38,6 @@ namespace FlareAI.Core.Actions
         // Dropping one of these changes what the reader may or will do, so a correction may not.
         private static readonly string[] Dropped = { "must", "shall", "should", "may", "might", "can", "could", "will", "would" };
 
-        private const string MovesMark = " moves a comma or other punctuation. Edit it yourself if that is meant.";
-
         private static readonly Regex Doubled = new Regex(@"(?<![\w.,:-])(?<w>\d+(?:[.,:]\d+)*|\p{L}+(?:['’]\p{L}+)*)\s+\k<w>(?![\w-]|[.,:]\d)", RegexOptions.Compiled);
 
         // camelCase / PascalCase with an inner capital, snake_case, dotted.names, call(), and codes with digits (GP1, R11, HDMI-2).
@@ -60,6 +58,9 @@ namespace FlareAI.Core.Actions
             before = before ?? ""; after = after ?? "";
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
+            // Paths, flags, numbers and the like are never touched, not even to write a doubled one once.
+            var technical = correctsOnly ? Corrections.Technical(before, after, lead) : null;
+            if (technical != null) return technical;
             // A link's or bold words are a name, so even a doubled one stays.
             if (correctsOnly) before = AsGlossaryWrites(context != null && context.Marked ? before : Undoubled(before, after), after, terms);
             var was = correctsOnly ? Count(before) : CountAsWritten(before);
@@ -98,11 +99,11 @@ namespace FlareAI.Core.Actions
             var why = new string[chunks.Count];
             // Half of a move reads as an added article or a removed duplicate, so neither half is made.
             var moved = Corrections.Moved(before, after);
-            var marks = Corrections.MovedMarks(before, after);
             var half = chunks.Select(c => Corrections.Tokens(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()))
                 .Concat(Corrections.Tokens(string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray()))).Any(t => moved.Contains(t.Key))).ToArray();
-            var halfMark = chunks.Select(c => Corrections.MarkChanges(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()),
-                                                                     string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray())).Keys.Any(marks.Contains)).ToArray();
+            var movedMarks = Corrections.MarksMoved(before, after);
+            var halfMark = chunks.Select(c => movedMarks && Corrections.MarkChanges(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()),
+                                                                                  string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray())).Count > 0).ToArray();
             var kept = before;
             // Again after each one made: a change can depend on the one after it.
             for (var more = true; more;)
@@ -115,13 +116,28 @@ namespace FlareAI.Core.Actions
                     var next = Join(a, b, chunks, made);
                     why[i] = Check(before, next, false, lead, true, terms, context);
                     if (why[i] == null && half[i]) why[i] = lead + " moves a word. Edit it yourself if that is meant.";
-                    if (why[i] == null && halfMark[i]) why[i] = lead + MovesMark;
+                    if (why[i] == null && halfMark[i]) why[i] = lead + " changes the punctuation. Edit it yourself if that is meant.";
                     if (why[i] == null) { kept = next; more = true; }
                     else made[i] = false;
                 }
             }
+            // A pair of quotes or brackets stands only with both halves in.
+            var halves = Enumerable.Range(0, chunks.Count).Where(i => !made[i] && !half[i] && PairMarks(a, b, chunks[i])).ToList();
+            if (halves.Count > 1)
+            {
+                foreach (var i in halves) made[i] = true;
+                var both = Join(a, b, chunks, made);
+                if (Check(before, both, false, lead, true, terms, context) == null) kept = both;
+                else foreach (var i in halves) made[i] = false;
+            }
             reasons = why.Where((w, i) => !made[i]).Distinct().ToList();
             return kept;
+        }
+
+        private static bool PairMarks(List<string> a, List<string> b, int[] chunk)
+        {
+            Func<List<string>, int, int, int> count = (t, from, to) => string.Concat(t.GetRange(from, to - from).ToArray()).Count(c => "()\"“”'‘’".IndexOf(c) >= 0);
+            return count(a, chunk[0], chunk[1]) != count(b, chunk[2], chunk[3]);
         }
 
         /// <summary>
@@ -228,9 +244,7 @@ namespace FlareAI.Core.Actions
             if (!Numbers(before).SequenceEqual(Numbers(after))) return lead + " changes a number. Edit it yourself if that is meant.";
             var lost = (terms ?? new string[0]).Where(t => !string.IsNullOrEmpty(t) && Uses(after, t) < Uses(before, t)).Distinct().ToList();
             if (lost.Count > 0) return lead + " changes the glossary term " + Quote(lost) + ". Edit it yourself if that is meant.";
-            var why = Corrections.Check(before, after, lead, context);
-            if (why == null && Corrections.MovedMarks(before, after).Count > 0) why = lead + MovesMark;
-            return why;
+            return Corrections.Check(before, after, lead, context);
         }
 
         /// <summary>The words in lower case, each contraction written out.</summary>
