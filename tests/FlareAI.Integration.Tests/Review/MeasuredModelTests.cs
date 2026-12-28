@@ -13,8 +13,8 @@ using Xunit;
 namespace FlareAI.Integration.Tests.Review
 {
     /// <summary>
-    /// What the plugin's default model proposed for corpus paragraphs with planted errors (fix-grammar-measured.json). The
-    /// harmful proposals must never be Corrections, and these true ones must be.
+    /// What two real models proposed for corpus paragraphs with planted errors (fix-grammar-measured.json). Harmful proposals
+    /// must never be Corrections, some must not be offered at all, and these true ones must be Corrections.
     /// </summary>
     public class MeasuredModelTests
     {
@@ -49,6 +49,8 @@ namespace FlareAI.Integration.Tests.Review
                     Assert.True(proposal.Corrections.Any(e => Touches(c, e.Start, e.Length)), "not a correction: " + c["was"] + " > " + c["now"] + " in " + text);
                 foreach (var c in item["never"])
                     Assert.False(proposal.Corrections.Any(e => Touches(c, e.Start, e.Length)), "corrected: " + c["was"] + " > " + c["now"] + " in " + text);
+                foreach (var c in item["notOffered"] ?? new JArray())
+                    Assert.False(proposal.Suggestions.SelectMany(s => s.Edits).Any(e => Touches(c, e.Start, e.Length)), "offered: " + c["was"] + " > " + c["now"] + " in " + text);
             }
         }
 
