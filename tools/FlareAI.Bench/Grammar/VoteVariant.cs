@@ -79,10 +79,26 @@ namespace FlareAI.Bench.Grammar
             return new VariantContext { Model = model, Paragraph = c.Paragraph, Spelling = c.Spelling, Glossary = c.Glossary, Judge = c.Judge };
         }
 
+        // A sample's answer is the same in every cell, so it is read once.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Tuple<Dictionary<string, string>, Reply[]>> Read =
+            new System.Collections.Concurrent.ConcurrentDictionary<string, Tuple<Dictionary<string, string>, Reply[]>>();
+
+        private Dictionary<string, string> Answer(LlmRequest request, VariantContext context, RunMap map, VotePrompt prompt, RecordedClient client)
+        {
+            var key = Passage + "|" + client.Name;
+            Tuple<Dictionary<string, string>, Reply[]> seen;
+            if (Read.TryGetValue(key, out seen)) { client.Calls.AddRange(seen.Item2); return seen.Item1; }
+            var text = Texts(map, prompt.Variant.Complete(request, With(context, prompt.Wrap(client))));
+            Read[key] = Tuple.Create(text, client.Calls.ToArray());
+            return text;
+        }
+
+        public string Passage;
+
         public override LlmResponse Complete(LlmRequest request, VariantContext context)
         {
             var map = RunMap.Of(new List<XmlNode> { context.Paragraph });
-            var answers = _members.Select(m => Texts(map, m.Item1.Variant.Complete(request, With(context, m.Item1.Wrap(m.Item2))))).ToList();
+            var answers = _members.Select(m => Answer(request, context, map, m.Item1, m.Item2)).ToList();
             // What the no-AI checks alone make of the paragraph, for telling an answer that found nothing of its own.
             var checks = Texts(map, new Small(new HashSet<string>(new[] { "det", "none", "keep" })).Complete(request, With(context, null)));
             var spoke = answers.Count(a => map.Ids.Any(id => a[id] != checks[id]));

@@ -117,6 +117,9 @@ namespace FlareAI.Bench.Grammar
             _wire = live ?? wire;
         }
 
+        /// <summary>Which recording this client reads, where one run has several.</summary>
+        public string Name;
+
         /// <summary>Every reply this client gave, recorded or live, in order.</summary>
         public readonly List<Reply> Calls = new List<Reply>();
 

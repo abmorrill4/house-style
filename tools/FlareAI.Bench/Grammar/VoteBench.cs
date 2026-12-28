@@ -248,7 +248,7 @@ namespace FlareAI.Bench.Grammar
             var cells = File.ReadAllLines(file).Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).Select(l => l.Split('|')).ToList();
             var memo = new System.Collections.Concurrent.ConcurrentDictionary<string, Outcome>(StringComparer.Ordinal);
             var parts = passages.Select(p => p.Part).Distinct().OrderBy(x => x).ToList();
-            Console.WriteLine("cell | part | sort | offeredFix | changeAllFix | unasked | harmful | CAharm(n) | clean | CAalone | rows | usd/topic | ms50 | ms90");
+            Console.WriteLine("cell | part | sort | offeredFix | changeAllFix | unasked | harmful | CAharm(n) | clean | CAalone | rows | CAclasses | usd/topic | ms50 | ms90");
             foreach (var cell in cells)
             {
                 var name = cell[0];
@@ -264,11 +264,18 @@ namespace FlareAI.Bench.Grammar
                     var ms = new int[passages.Count];
                     var usd = new double[passages.Count];
                     var calls = new int[passages.Count];
-                    Parallel.For(0, passages.Count, i =>
+                    Parallel.For(0, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
                     {
-                        var clients = members.Select(m => Tuple.Create(m.Prompt, new RecordedClient(recording(m), null, wire))).ToList();
-                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate), passages[i], pipeline, spelling, wire, memo);
-                        outcomes[i] = variant.Run();
+                        var clients = members.Select(m => Tuple.Create(m.Prompt, new RecordedClient(recording(m), null, wire) { Name = m.Name })).ToList();
+                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate) { Passage = passages[i].Id }, passages[i], pipeline, spelling, wire, memo);
+                        // A busy computer can run a pattern out of its time, which says nothing about the passage.
+                        for (var attempt = 0; ; attempt++)
+                        {
+                            try { outcomes[i] = variant.Run(); break; }
+                            catch (RegexMatchTimeoutException) when (attempt < 20) { Thread.Sleep(200); }
+                            foreach (var c in clients) c.Item2.Calls.Clear();
+                            variant.Kept.Clear();
+                        }
                         votes[i] = variant.Kept;
                         foreach (var reply in clients.SelectMany(c => c.Item2.Calls))
                         {
@@ -299,13 +306,13 @@ namespace FlareAI.Bench.Grammar
                     policies.Add(Tuple.Create("both" + n, true, n));
                     if (n > 2) policies.Add(Tuple.Create("both" + (n - 1), true, n - 1));
                     policies.Add(Tuple.Create("free" + n, true, -n));
-                    if (n > 4) policies.Add(Tuple.Create("free" + (n - 1), true, -(n - 1)));
+                    policies.Add(Tuple.Create("ins" + n, true, -100 - n));
                     if (n > 4) policies.Add(Tuple.Create("both" + (n - 2), true, n - 2));
                 }
                 foreach (var part in parts)
                     foreach (var policy in policies)
                     {
-                        var rows = all.Select(s => Sorted(s, part, policy.Item2, policy.Item3)).ToList();
+                        var rows = all.Select(s => Sorted(s, part, policy.Item2, policy.Item3, spelling)).ToList();
                         Func<string, string> f = path =>
                         {
                             var v = rows.Select(r => (double)r.SelectToken(path)).ToList();
@@ -319,6 +326,7 @@ namespace FlareAI.Bench.Grammar
                         Console.WriteLine(string.Join(" | ", name, part, policy.Item1, f("recallOffered"), f("recallChangeAll"), f("proposed.unaskedPer100"),
                             f("proposed.harmfulPer100"), g(r => 100.0 * (double)r["changeAll"]["harmfulCount"] / (double)r["passages"]) + " (" + f("changeAll.harmfulCount") + ")",
                             g(r => 100.0 * (double)r["cleanUntouched"] / (double)r["cleanPassages"]), f("changeAllAlone"), f("rowsPerPassage"),
+                            string.Join(" ", rows.SelectMany(r => ((JObject)r["changeAll"]["harmful"]).Properties()).GroupBy(p => p.Name).Select(g => g.Key + ":" + Math.Round(g.Sum(p => (double)p.Value) / rows.Count, 1)).ToArray()),
                             Math.Round(all.Average(s => s.UsdPerTopic), 4).ToString(), ((int)all.Average(s => s.MedianMs)).ToString(), ((int)all.Average(s => s.P90Ms)).ToString()));
                     }
             }
@@ -379,10 +387,22 @@ namespace FlareAI.Bench.Grammar
             return Regex.Split(was.ToLowerInvariant(), @"[^\p{L}'’]+").Any(w => w.Length > 2 && w.EndsWith("s") && after.Contains(w.Substring(0, w.Length - 1)));
         }
 
+        // Only puts something in (a mark or a little word), or mends a word the dictionary doesn't know.
+        private static bool Adds(string text, Change c, RecordedSpelling spelling)
+        {
+            var was = text.Substring(c.Start, c.End - c.Start);
+            if (was.Length == 0) return Regex.IsMatch(c.Text, @"^\s*([.,;:?]|a|an|the|to|of|is|are|and|as|be)?\s*$", RegexOptions.IgnoreCase);
+            int from = c.Start, to = c.End;
+            while (from > 0 && char.IsLetter(text[from - 1])) from--;
+            while (to < text.Length && char.IsLetter(text[to])) to++;
+            var word = text.Substring(from, to - from);
+            return Regex.IsMatch(word, @"^\p{L}+$") && spelling.IsWord(word, "en-US") == false;
+        }
+
         private static readonly Regex SentenceEnd = new Regex(@"[.!?][""”)]?\s+(?=[""“(]?\p{Lu})");
 
         // The outcomes with Change All re-sorted: the guard's corrections, or everything offered, that enough answers made.
-        private static JObject Sorted(Scored s, string part, bool guard, int need)
+        private static JObject Sorted(Scored s, string part, bool guard, int need, RecordedSpelling spelling)
         {
             var list = new List<Outcome>();
             for (var i = 0; i < s.Outcomes.Count; i++)
@@ -398,7 +418,8 @@ namespace FlareAI.Bench.Grammar
                     FixedProposed = x.FixedProposed, FixedOffered = x.FixedOffered,
                     Corrections = (need < 0
                             // The guard's corrections, and what it held that nearly every answer made and that leaves the meaning alone.
-                            ? x.Offered.Where(c => x.Corrections.Any(k => k.Key == c.Key) || Unanimous(votes, c, -need) && !Weighty(x.Passage.Input, c))
+                            ? x.Offered.Where(c => x.Corrections.Any(k => k.Key == c.Key) ||
+                                Unanimous(votes, c, -need % 100) && !Weighty(x.Passage.Input, c) && (need > -100 || Adds(x.Passage.Input, c, spelling)))
                             : (guard ? x.Corrections : x.Offered).Where(enough))
                         .Select(c => new Change { Start = c.Start, End = c.End, Text = c.Text }).ToList()
                 };
