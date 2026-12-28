@@ -30,7 +30,6 @@ Now is being built, Next is planned to start after that, and Later is being cons
 
 ### AI
 - Ask questions about the whole project.
-- Create a draft topic from notes.
 
 ### Flare
 - Explain build log warnings.

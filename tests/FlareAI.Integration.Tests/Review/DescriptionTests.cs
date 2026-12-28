@@ -21,6 +21,8 @@ namespace FlareAI.Integration.Tests.Review
             var next = 0;
             return new ScriptedLlmClient().When(r => r.Task == "assist", r =>
             {
+                if (r.User.Contains("Your first description was") && descriptions.Length == 1)
+                    throw new LlmException("Can't reach Anthropic.", 0, null, LlmFailure.Contract);
                 var json = r.User.Contains("synonym groups") ? "{\"groups\":[]}"
                          : r.User.Contains("micro content") ? "{\"micro_content\":[],\"glossary\":[]}"
                          : "{\"description\":\"" + descriptions[next++] + "\",\"keywords\":[\"[%=General.ProductName%]:sign in\"]}";
@@ -68,6 +70,19 @@ namespace FlareAI.Integration.Tests.Review
             {
                 Assert.Equal("Check your balance.", Draft(fx).Description);
                 Assert.Equal(4, llm.Calls);
+            }
+        }
+
+        [Fact]
+        public void AFailedShorteningKeepsTheFirstDrafts()
+        {
+            var llm = Model(Long);   // there is no second answer, so asking for a shorter one fails
+            using (var fx = Fixture(Body, llm))
+            {
+                var draft = Draft(fx);
+
+                Assert.Equal(Long, draft.Description);
+                Assert.Single(draft.Keywords);
             }
         }
 
@@ -124,6 +139,31 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.Equal(1, Count(fx, "//meta[@name='description']"));
                 Assert.Equal("New.", editor.Current);
+            }
+        }
+
+        [Theory]
+        [InlineData("<meta name=\"description\" content=\"Print.\" MadCap:conditions=\"Default.PrintOnly\" />", "<meta name=\"description\" content=\"Plain.\" />", "Plain.")]
+        [InlineData("<meta name=\"description\" content=\"Plain.\" />", "<meta name=\"description\" content=\"Web.\" MadCap:conditions=\"Default.WebOnly\" />", "Plain.")]
+        [InlineData("<meta name=\"description\" content=\"Print.\" MadCap:conditions=\"Default.PrintOnly\" />", "<meta name=\"description\" content=\"Web.\" MadCap:conditions=\"Default.WebOnly\" />", "Print.")]
+        public void DescriptionsForDifferentOutputsAreKept(string first, string second, string changed)
+        {
+            using (var fx = Fixture(Body, Model()))
+            {
+                var head = TopicDescription.Head(fx.Doc.Document);
+                var holder = new XmlDocument();
+                holder.LoadXml("<head xmlns:MadCap=\"" + BlockSelector.MadCapNs + "\">" + first + second + "</head>");
+                foreach (XmlNode m in holder.DocumentElement.ChildNodes) head.AppendChild(fx.Doc.Document.ImportNode(m, true));
+                var was = head.OuterXml;
+                var editor = new DescriptionEditor(fx.Doc, "House Style: description");
+                Assert.Equal(changed, editor.Current);
+
+                var said = editor.Write("New.");
+
+                Assert.Equal("The description is in the topic. Save the topic to see it in Properties. This topic has more than one description, and only one of them was changed.", said);
+                Assert.Equal(was.Replace("\"" + changed + "\"", "\"New.\""), head.OuterXml);
+                editor.PutBack();
+                Assert.Equal(was, head.OuterXml);
             }
         }
 
@@ -227,7 +267,7 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("")]
         [InlineData("<meta name=\"description\" content=\"Old.\" />")]
         [InlineData("<meta name=\"description\" content=\"\" />")]
-        [InlineData("<meta name=\"description\" content=\"\" /><meta name=\"keywords\" content=\"k\" /><meta name=\"Description\" content=\"Second.\" data-x=\"1\" />")]
+        [InlineData("<meta name=\"description\" content=\"\" /><meta name=\"keywords\" content=\"k\" /><meta name=\"Description\" content=\"Second.\" />")]
         public void PutBack_ReturnsTheHeadToExactlyWhatItWas(string metas)
         {
             using (var fx = Fixture(Body, Model()))

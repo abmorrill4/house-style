@@ -63,7 +63,8 @@ namespace FlareAI.Core.Editing
             TopicDescription.Write(_doc, Stored(text), _operation);
             if (!CanPutBack) _before = had;
             CanPutBack = true;
-            return "The description is in the topic. Save the topic to see it in Properties.";
+            var said = "The description is in the topic. Save the topic to see it in Properties.";
+            return TopicDescription.KeepsSeveral(_doc.Document) ? said + " This topic has more than one description, and only one of them was changed." : said;
         }
 
         public string PutBack()

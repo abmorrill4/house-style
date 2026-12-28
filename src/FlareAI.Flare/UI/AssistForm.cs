@@ -113,11 +113,14 @@ namespace FlareAI.Flare.UI
                 // As tall as the description takes, up to three lines.
                 var height = TextRenderer.MeasureText(current.Text, Font, new Size(panel.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
                 current.Height = Math.Min(3 * Line, Math.Max(Line, height)) + Px(4);
+                // What was done can take more than one line.
+                var said = TextRenderer.MeasureText(written.Text, Font, new Size(panel.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+                written.Height = Math.Max(Line, said) + Px(4);
                 panel.Height = head.Height + currentCaption.Height + current.Height + 4 * Line + Px(8) + count.Height + row.PreferredSize.Height + written.Height;
             };
             box.TextChanged += (s, e) => { written.Text = ""; check(); };
-            write.Click += (s, e) => WriteToTopic(() => { var said = model.Write(box.Text); show(); written.Text = said; });
-            putBack.Click += (s, e) => WriteToTopic(() => { var said = model.PutBack(); show(); written.Text = said; });
+            write.Click += (s, e) => WriteToTopic(() => { written.Text = model.Write(box.Text); show(); });
+            putBack.Click += (s, e) => WriteToTopic(() => { written.Text = model.PutBack(); show(); });
             copy.Click += (s, e) => { try { Clipboard.SetText(model.Stored(box.Text)); copy.Text = "Copied"; } catch (Exception ex) { Diagnostics.Log("copy", ex); } };
 
             // Docked from the last added to the first, so the box takes what is left.

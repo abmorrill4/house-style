@@ -160,6 +160,50 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   including a topic-wide tag on the root `html` element. That Topic Properties writes the topic's tags there has not been
   checked in real Flare.
 
+## Docked panes (public API from Flare 22.1, from the API, not yet tried in real Flare)
+Read from `B3.PluginAPIKit.dll` 22.1.0.0 (Flare file version 22.1.9819.37450) with a reflection-only load on 2026-12-28.
+Compared with the 22.0.0.0 DLL, one type and one method are new. No public type or member was removed or changed.
+
+```csharp
+namespace B3.PluginAPIKit
+{
+    public interface INavContext
+    {
+        // new member
+        IPluginPane RegisterDockablePane(string name, string title, System.Windows.Forms.Control content);
+    }
+
+    public interface IPluginPane   // new type
+    {
+        bool IsVisible { get; }
+        void Show();
+        void Hide();
+        void Unregister();
+    }
+}
+```
+
+No parameter is optional. MadCap's local Flare 2026 help does not mention either name. The test VM notes below are from
+22.0.9643, and the 22.0.0.0 DLL has neither, so the VM needs Flare 2026 r2 before this can be tried.
+
+What it appears to offer, set against `UI/PanelHost.cs` (`FlarePane`) today:
+
+| Today (internal `B3.AppKit`) | Public API |
+|---|---|
+| Casts `GetParentForm()` to `B3.AppKit.Editor`, builds a `Pane` and a `PaneView` subclass, calls `PaneDock.InstallPane` | `RegisterDockablePane` takes any WinForms `Control`. One container holding the two `FindingsPanel`s could be that control |
+| Reinstalls the pane when it is gone from `dock.Panes` (Flare's close button uninstalls it) | `Show()`. Whether it brings back a pane the writer closed, or one Reset Layout removed (#506), is unknown |
+| `BringPaneToFront(true)` | `Show()`. Whether it also selects the pane's tab in a group is unknown |
+| `PerformClose`, then `UninstallPane` | `Hide()` to close, `Unregister()` to remove (likely in `Stop()`) |
+| Sets `Pane.Title` to the shown panel's title | The title is given at registration. There is no setter |
+| Floating, size (`UndockedSize`, `FloatPane`), used by the e2e hook | Nothing for dock side, floating or size |
+| No close event is used | No events at all. `IsVisible` is the only state, and what it reports for a background tab is unknown |
+
+A Flare 22.0 install has no `RegisterDockablePane`, so calling it there would throw `MissingMethodException`.
+
+To try in real Flare first: the pane after Window > Reset Layout, Reload Layout and a restart (with the same `name`),
+close then `Show()`, docking, floating, tab switching and `IsVisible`, focus and keyboard in the WinForms content, and
+registering the same `name` twice.
+
 ## Docked panes (internal API, verified Flare 22)
 - `INavContext.GetParentForm()` is a `B3.AppKit.Editor`; its `PaneDock` (`IPaneDock`) hosts every pane.
 - A plugin pane = `new B3.AppKit.Pane { Name, Title, View = <subclass of B3.AppKit.PaneView (a Panel)> }`,
@@ -187,6 +231,10 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
   only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+- `InstallPane` handles waiting messages before it returns, so `WinForms.Timer` ticks and editor events run inside it.
+  Code that reacts to "the pane is open" must wait until the panel is on screen (`PanelHost.Showing`). Without that,
+  following the active topic replaced and disposed the panel mid-install, and Flare showed its own crash dialog. Seen
+  when a topic had just been opened before the first lint.
 - `IPaneDock.PinPane` means auto-hide (the pane collapses when the editor gets focus); `InstallPane` alone docks it.
 
 ## Verified write behavior (Flare 22, tested live 2026-10-08)
@@ -362,6 +410,22 @@ Ctrl+Z and Ctrl+Y. Both ran from uncommitted `vm.ps1 run` scripts.
   cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
 - Not tested: other expressions (such as `include[Default.Print]` or excluding both tags), outputs other than HTML5, and an
   AI rewrite or `ReplaceBlocks` inside a drop-down or table.
+
+## Annotations (from Flare 22's schema and the 2026 help, shown in real Flare 2026-12-27)
+- `Flare.app\Resources\MadCapSchema.xsd`: `MadCap:annotation` holds text only (no elements) and requires
+  `MadCap:createDate`, `MadCap:creator`, `MadCap:initials`, `MadCap:comment`, `MadCap:editor` and `MadCap:editDate`.
+- Help, "Inserting Annotations": the editor shades the annotated text and shows the comment beside it, and the shading and
+  comment are not part of the output. **The annotated words are part of the output.** Analysis > More Reports > Files With
+  Annotations lists the topics that have one.
+- New Topic marks a place to fill in as `<strong><MadCap:annotation …>Add details here.</MadCap:annotation></strong>`.
+  Real Flare opens one written this way inside `p`, `li` and `td`. With **Review > Changes** selected it shades the words
+  and shows the comment beside them. With it cleared the editor shows no mark. Not tested: a build.
+
+## Template folders, what New Topic reads (read in real Flare 2026-12-27)
+- New Topic reads `AllTemplateFolders` (above) and lists each folder's `Content\**\*.htm`, or its top-level topics when it
+  has no `Content`, under the folder's name. In real Flare the reflection lists the factory templates and a folder added in
+  Template Manager, and Based on finds a template in either. Not tested: how Flare's Add Topic dialog groups the same
+  templates.
 
 ## Project files changed by House Style (2026-12-27, not yet tested in real Flare)
 `Editing/XmlSource`, `ProjectChange`, `TocFile` and `TopicLinks` change project files on disk. What is known and what is not.

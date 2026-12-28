@@ -11,3 +11,6 @@ keep the word account | an example of what a writer types
 Can't reach Anthropic | the message is built from parts in Llm/LlmErrors.cs
 Can't reach the gateway | the message is built from parts in Llm/LlmErrors.cs
 Meta Tags | Flare's Properties dialog tab
+Analysis | Flare's Analysis ribbon
+More Reports | Flare's Analysis ribbon
+Files With Annotations | Flare's Analysis ribbon

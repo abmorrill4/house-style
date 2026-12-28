@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -21,7 +22,7 @@ namespace FlareAI.Core.Llm
         /// <param name="headers">Adds the key and any other header.</param>
         /// <param name="parse">Reads a 2xx body.</param>
         public static T Post<T>(string url, byte[] payload, int timeoutMs, string baseUrl, string key, bool gateway, string who,
-                                Action<HttpWebRequest> headers, Func<string, T> parse)
+                                Action<HttpWebRequest> headers, Func<string, T> parse, CancellationToken cancel = default(CancellationToken))
         {
             var http = (HttpWebRequest)WebRequest.Create(url);
             http.Method = "POST";
@@ -34,6 +35,8 @@ namespace FlareAI.Core.Llm
             FlareAI.Core.Update.LoopbackProxy.Apply(http);
             headers(http);
             http.ContentLength = payload.Length;
+            cancel.ThrowIfCancellationRequested();
+            using (cancel.Register(http.Abort))
             try
             {
                 using (var s = http.GetRequestStream()) s.Write(payload, 0, payload.Length);
@@ -43,6 +46,8 @@ namespace FlareAI.Core.Llm
                     return parse(ReadAll(r));
                 }
             }
+            // An aborted connection fails in several ways; the writer canceling is the reason for all of them.
+            catch (Exception) when (cancel.IsCancellationRequested) { throw new OperationCanceledException(cancel); }
             catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, gateway, who); }
             catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, gateway, baseUrl, who); }
             catch (WebException wex)

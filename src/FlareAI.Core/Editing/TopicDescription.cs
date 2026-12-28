@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
 
@@ -38,9 +39,19 @@ namespace FlareAI.Core.Editing
             return Bracketed.Replace(text ?? "", m => Known(m.Groups[1].Value, value) ? Token(m.Groups[1].Value) : m.Value);
         }
 
+        // Flare's own variables, which have no value to look up until the output is built.
+        private static readonly HashSet<string> Built = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "System.ChapterNumber", "System.SectionNumber", "System.VolumeNumber", "System.LongDate", "System.LongTime",
+            "System.ShortDate", "System.ShortTime", "System.LinkedFile", "System.LinkedHeader", "System.LinkedTitle",
+            "System.PageCount", "System.PageNumber", "System.SourceFile", "System.Title",
+            "Heading.Level1", "Heading.Level2", "Heading.Level3", "Heading.Level4", "Heading.Level5", "Heading.Level6"
+        };
+
+        /// <summary>True for a variable the project has, so brackets around any other words stay as they were typed.</summary>
         private static bool Known(string name, Func<string, string> value)
         {
-            return IsSystem(name) || IsHeading(name) || value != null && value(name) != null;
+            return Built.Contains(name) || value != null && value(name) != null;
         }
 
         /// <summary>True for a topic with a head, where a description can be written. A snippet has no description of its own.</summary>
@@ -73,12 +84,37 @@ namespace FlareAI.Core.Editing
             return found;
         }
 
-        /// <summary>The description as stored in the first element with text, or null when the topic has none.</summary>
+        /// <summary>The description as stored in the element a write changes, or null when it has none.</summary>
         public static string Current(XmlDocument doc)
         {
-            foreach (var meta in FindAll(doc))
-                if (meta.GetAttribute("content").Trim().Length > 0) return meta.GetAttribute("content");
-            return null;
+            var meta = Target(FindAll(doc));
+            var content = meta == null ? "" : meta.GetAttribute("content");
+            return content.Trim().Length > 0 ? content : null;
+        }
+
+        /// <summary>
+        /// True when there are several description tags and one has a condition or another attribute. A write then changes
+        /// one of them and removes none, because each may be for a different output.
+        /// </summary>
+        public static bool KeepsSeveral(XmlDocument doc) { return KeepsSeveral(FindAll(doc)); }
+
+        private static bool KeepsSeveral(List<XmlElement> all)
+        {
+            return all.Count > 1 && all.Exists(meta => meta.Attributes.Cast<XmlAttribute>().Any(a =>
+                a.Name != "name" && a.Name != "content" && a.Name != "xmlns" && a.Prefix != "xmlns"));
+        }
+
+        /// <summary>
+        /// The element a write changes: the first without a condition when several are kept, and otherwise the first with
+        /// text, or the first. Null when there is none.
+        /// </summary>
+        private static XmlElement Target(List<XmlElement> all)
+        {
+            if (all.Count == 0) return null;
+            var found = KeepsSeveral(all)
+                ? all.Find(meta => !meta.Attributes.Cast<XmlAttribute>().Any(a => a.LocalName == "conditions"))
+                : all.Find(meta => meta.GetAttribute("content").Trim().Length > 0);
+            return found ?? all[0];
         }
 
         /// <summary>The description tags as they are now, each with its place in the head, for <see cref="PutBack"/>.</summary>
@@ -95,12 +131,16 @@ namespace FlareAI.Core.Editing
             return state;
         }
 
-        /// <summary>Leaves the head with exactly one description, <paramref name="meta"/>.</summary>
-        private static void Set(XmlDocument doc, XmlElement meta, IHeadNodes nodes)
+        /// <summary>
+        /// Puts <paramref name="meta"/> in place of <paramref name="old"/>. Plain repeats of the tag are removed, so one is left.
+        /// </summary>
+        private static void Set(XmlDocument doc, XmlElement old, XmlElement meta, IHeadNodes nodes)
         {
             var all = FindAll(doc);
-            for (var i = all.Count - 1; i >= 1; i--) nodes.Remove(all[i]);
-            if (all.Count > 0) nodes.Replace(all[0], meta);
+            if (!KeepsSeveral(all))
+                for (var i = all.Count - 1; i >= 0; i--)
+                    if (all[i] != old) nodes.Remove(all[i]);
+            if (old != null) nodes.Replace(old, meta);
             else nodes.Insert(Head(doc), meta, Head(doc).ChildNodes.Count);
         }
 
@@ -162,6 +202,9 @@ namespace FlareAI.Core.Editing
             var clean = Clean(text);
             if (clean.Length == 0) return "Type a description first.";
             if (Markup.IsMatch(clean)) return "Remove the tags or backticks from the description.";
+            // A control character or half of a surrogate pair can't be saved.
+            try { XmlConvert.VerifyXmlChars(clean); }
+            catch (XmlException) { return "Remove the characters that can't be saved in a topic."; }
             foreach (Match m in Variable.Matches(clean))
             {
                 var name = m.Groups[1].Value;
@@ -203,9 +246,9 @@ namespace FlareAI.Core.Editing
             if (!CanWrite(doc)) throw new ChangeNotMadeException("House Style can't add a description to this file.");
             var problem = Problem(text, doc.VariableValue);
             if (problem != null) throw new ChangeNotMadeException(problem);
-            var all = FindAll(doc.Document);
-            var meta = Build(doc.Document, all.Count > 0 ? all[0] : null, Clean(text));
-            doc.ChangeDescription(operationName, nodes => Set(doc.Document, meta, nodes));
+            var old = Target(FindAll(doc.Document));
+            var meta = Build(doc.Document, old, Clean(text));
+            doc.ChangeDescription(operationName, nodes => Set(doc.Document, old, meta, nodes));
         }
 
         /// <summary>Returns the head's description tags to what <see cref="Snapshot"/> saw, empty or repeated ones included.</summary>

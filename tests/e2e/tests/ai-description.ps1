@@ -26,6 +26,11 @@ function Open-Metadata([string]$Button) {
     Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq $Button -and $_.enabled } } } 180 "Topic Metadata's $Button" | Out-Null
 }
 function Dialog-Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Topic Metadata" } | Out-Null; Start-Sleep -Seconds 1 }
+# The head as the editor holds it now, saved or not.
+function Assert-Head([string]$Text, [string]$What) {
+    $head = (Send-E2E headXml).value.xml
+    Assert-E2E ($head.Contains("content=`"$Text`"")) "${What}: $head"
+}
 function Dialog-Type([string]$Text) { Send-E2E dialogType $Text -Extra @{ title = "Topic Metadata"; name = "New description" } | Out-Null }
 
 Send-E2E open $topic | Out-Null
@@ -35,6 +40,7 @@ Open-Metadata "Add to Topic"
 Dialog-Type $first
 Dialog-Click "Add to Topic"
 Assert-E2E ((Tags) -eq 0) "nothing is saved for the writer"
+Assert-Head $first "Add to Topic wrote the description"
 Save-E2EScreenshot "ai-description-added"
 Dialog-Click "Put Back"
 Dialog-Click "Close"
@@ -61,6 +67,7 @@ Open-Metadata "Change"
 Dialog-Type $second
 Dialog-Click "Change"
 Save-E2EScreenshot "ai-description-changed"
+Assert-Head $second "Change wrote the new description"
 Dialog-Click "Put Back"
 Dialog-Click "Close"
 Save

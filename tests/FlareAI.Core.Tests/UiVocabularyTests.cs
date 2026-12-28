@@ -120,7 +120,7 @@ namespace FlareAI.Core.Tests
         public void TheRibbonFollowsWhoCanChangeTheGuide()
         {
             var writer = FlareAI.Flare.Commands.Ribbon(false).Select(c => c.Label).ToArray();
-            Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, writer);
+            Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "New Topic", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, writer);
             // The AI toggle is on the ribbon only: a Tool Strip menu item cannot change its label.
             var toggle = FlareAI.Flare.Commands.AiToggle;
             Assert.Equal("AI", toggle.Group);
@@ -143,7 +143,7 @@ namespace FlareAI.Core.Tests
             Assert.Equal(new[] { FlareAI.Flare.Commands.WhatsNew, FlareAI.Flare.Commands.Tour, FlareAI.Flare.Commands.ReportProblem }, FlareAI.Flare.Commands.HelpMenu.ToArray());
             // Someone on a team guide who can't change it gets My Requests after Rules; someone who can doesn't need it.
             var teamWriter = FlareAI.Flare.Commands.Ribbon(false, true).Select(c => c.Label).ToArray();
-            Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "My Requests", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, teamWriter);
+            Assert.Equal(new[] { "Lint Topic", "Lint Project", "Reopen Issues", "Rules", "Add Rule", "My Requests", "New Topic", "Rewrite", "Ask AI", "AI On", "Topic Metadata", "Write an Introduction", "Style Guide Settings", "Settings", "Help" }, teamWriter);
             Assert.Equal("See your rule change requests and the owners' answers.", FlareAI.Flare.Commands.MyRequests.Tooltip);
             var teamOwner = FlareAI.Flare.Commands.Ribbon(true, true);
             Assert.DoesNotContain(FlareAI.Flare.Commands.MyRequests, teamOwner);

@@ -20,7 +20,7 @@ Select **House Style > Topic Metadata** to draft these for the open topic.
 You see the current description and the draft, with a character count. Variables count as their values, and the draft uses them where your topic does. The window shows a variable by its name, such as `[General.ProductName]`. A description over 155 characters says how far over it is, and you can still add it. House Style also reads the text of snippets from your project.
 
 1. Edit the draft.
-2. Select **Add to Topic**. When the topic already has a description, the button is **Change**, and the new one replaces the old one.
+2. Select **Add to Topic**. When the topic already has a description, the button is **Change**, and the new one replaces the old one. When a topic has several descriptions for different conditions, House Style changes one of them and keeps the rest.
 3. Save the topic. The description then shows in the topic's **Properties**, on the **Meta Tags** tab.
 
 House Style doesn't save the topic for you. The change isn't a tracked change, so it isn't listed on Flare's **Review** tab. To return to the old description, select **Put Back** before you close the window, or press Ctrl+Z in the editor.

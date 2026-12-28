@@ -379,6 +379,25 @@ namespace FlareAI.Core.Actions
                        P("glossary", Arr(Obj(P("term", Str()), P("definition", Str("One sentence from the topic's context."))))));
         }
 
+        /// <summary>The block types a new topic may use. The title is the only level 1 heading.</summary>
+        public static readonly string[] TopicBlocks = { "h2", "h3", "h4", "p", "ul", "ol", "table", "pre", "gap" };
+
+        /// <summary>
+        /// A drafted topic as plain structure, never markup: code builds the XHTML (<see cref="ActionRunner.DraftTopic"/>).
+        /// Each block names the source paragraphs it came from.
+        /// </summary>
+        public static JObject Topic()
+        {
+            return Obj(P("title", Str("The topic title, plain words.")),
+                       P("blocks", Arr(Obj(
+                           P("type", Enum(TopicBlocks, "h2, h3, h4: a heading. p: a paragraph. ul: a bulleted list. ol: a numbered list. table. pre: a code block. gap: a paragraph the source doesn't cover, for the writer to fill in.")),
+                           P("text", Str("For h2, h3, h4, p and pre: the text. Empty for ul, ol, table and gap.")),
+                           P("items", Arr(Obj(P("text", Str("The list item.")), P("level", new JObject { ["type"] = "integer", ["description"] = "1, or 2 for an item nested under the one before it." }), P("gap", Bool("True for a step the source doesn't cover, with empty text."))))),
+                           P("rows", Arr(Arr(Obj(P("text", Str("The cell.")), P("gap", Bool("True for a cell the source doesn't cover, with empty text.")))))),
+                           P("sources", Arr(new JObject { ["type"] = "integer", ["description"] = "The number of a source paragraph this block takes facts from." }))))),
+                       P("note", Str("Empty, or one sentence saying what the source doesn't cover that the reader would need.")));
+        }
+
         /// <summary>Rules extracted from notes: a row (linter-enforced) or a prose rule, each quoting its source.</summary>
         public static JObject Extract()
         {

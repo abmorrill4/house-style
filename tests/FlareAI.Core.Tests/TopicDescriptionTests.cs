@@ -27,6 +27,23 @@ namespace FlareAI.Core.Tests
             Assert.Equal(expected, TopicDescription.Problem(text, Value));
         }
 
+        [Theory]
+        // By number, because an attribute can't hold half of a surrogate pair.
+        [InlineData(0x0001)]
+        [InlineData(0xD800)]
+        [InlineData(0xDC00)]
+        public void CharactersThatCannotBeSavedAreRefused(int character)
+        {
+            Assert.Equal("Remove the characters that can't be saved in a topic.", TopicDescription.Problem("Bad " + (char)character + " one.", Value));
+        }
+
+        [Fact]
+        public void OnlyAVariableTheProjectHasIsStoredAsOne()
+        {
+            Assert.Equal("Use [System.Text] and [Heading.Title] in [%=General.ProductName%], [%=System.LongDate%].",
+                         TopicDescription.Stored("Use [System.Text] and [Heading.Title] in [General.ProductName], [System.LongDate].", Value));
+        }
+
         [Fact]
         public void ALongDescriptionIsAllowed()
         {

@@ -102,6 +102,11 @@ namespace FlareAI.Flare
             Id = "addselection", Label = "Add Rule from Selection", Icon = "rules", Group = GroupGuide,
             Tooltip = "Add a style guide rule that starts from the selected text."
         };
+        public static readonly CommandInfo NewTopic = new CommandInfo
+        {
+            Id = "newtopic", Label = "New Topic", KeyTip = "3", Icon = "newtopic", Group = GroupAi,
+            Tooltip = "Draft a new topic from notes or files."
+        };
         public static readonly CommandInfo TopicMetadata = new CommandInfo
         {
             Id = "assist", Label = "Topic Metadata", KeyTip = "M", Icon = "assist", Group = GroupAi,
@@ -195,7 +200,7 @@ namespace FlareAI.Flare
         public static readonly IList<CommandInfo> All = new List<CommandInfo>
         {
             LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule,
-            Rewrite, Ask, AiToggle, TopicMetadata, Introduction,
+            NewTopic, Rewrite, Ask, AiToggle, TopicMetadata, Introduction,
             RuleDecisions, ImportRules, TestRules,
             GuideSettings, NewGuide, ShareGuide,
             Settings, Help,
@@ -225,7 +230,7 @@ namespace FlareAI.Flare
 
         /// <summary>
         /// The ribbon, in order; groups appear in the order of their first command. Everyone gets Lint Topic, Lint Project,
-        /// Rules, Rewrite, Ask AI, the AI On or AI Off toggle, Topic Metadata, Settings, Help and the Style Guide group with
+        /// Rules, New Topic, Rewrite, Ask AI, the AI On or AI Off toggle, Topic Metadata, Settings, Help and the Style Guide group with
         /// Style Guide Settings, whose menu has New Style Guide and Share with My Team. Someone who can change the guide also
         /// gets Rule Decisions (which has the requests), Import Rules and Test Rules. Anyone else on a team guide gets
         /// My Requests.
@@ -236,7 +241,7 @@ namespace FlareAI.Flare
         {
             var list = new List<CommandInfo> { LintTopic, LintProject, ShowIssues, Rules, AddRule };
             if (!canChangeGuide && teamGuide) list.Add(MyRequests);
-            list.AddRange(new[] { Rewrite, Ask, AiToggle, TopicMetadata, Introduction });
+            list.AddRange(new[] { NewTopic, Rewrite, Ask, AiToggle, TopicMetadata, Introduction });
             if (canChangeGuide) list.AddRange(OwnerOnly);
             list.Add(GuideSettings);
             list.Add(Settings);
@@ -252,7 +257,7 @@ namespace FlareAI.Flare
         {
             var list = new List<CommandInfo> { LintTopic, LintRulesOnly, LintRulesAndAi, ReviewAgain, LintProject, LintFolders, ShowIssues, Rules, AddRule };
             if (!canChangeGuide && teamGuide) list.Add(MyRequests);
-            list.AddRange(new CommandInfo[] { Rewrite, Ask, TopicMetadata, Introduction, null });
+            list.AddRange(new CommandInfo[] { NewTopic, Rewrite, Ask, TopicMetadata, Introduction, null });
             if (canChangeGuide) list.AddRange(OwnerOnly);
             list.Add(GuideSettings); list.AddRange(GuideMenu); list.Add(null);
             list.Add(Settings); list.Add(Help); list.Add(WhatsNew); list.Add(Tour); list.Add(ReportProblem);
