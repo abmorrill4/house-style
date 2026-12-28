@@ -390,7 +390,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         // One word in another form: at least half of its letters in the same order.
-        private static bool Alike(string a, string b)
+        internal static bool Alike(string a, string b)
         {
             a = a.ToLowerInvariant();
             b = b.ToLowerInvariant();

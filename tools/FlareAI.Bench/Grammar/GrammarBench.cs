@@ -125,7 +125,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The gateway's address and the key kept on this PC. Neither is ever printed.</summary>
-        private static void Key(string config, out string url, out string key)
+        internal static void Key(string config, out string url, out string key)
         {
             var ai = JObject.Parse(File.ReadAllText(config))["ai"];
             url = (string)ai["url"];
