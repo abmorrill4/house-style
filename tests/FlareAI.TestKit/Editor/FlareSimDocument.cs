@@ -273,6 +273,15 @@ namespace FlareAI.TestKit.Editor
             finally { if (!joined) End(); }
         }
 
+        /// <summary>The untracked head write: no change markup, one undo step.</summary>
+        public void ChangeDescription(string operationName, Action<IHeadNodes> change)
+        {
+            var joined = _current != null;
+            if (!joined) Begin(operationName);
+            try { Internal(() => change(new DomHeadNodes())); }
+            finally { if (!joined) End(); }
+        }
+
         // ---- editor controls (IConformanceDocument) -------------------------------------------
 
         /// <summary>Go on to the wanted match inside the run, as FlareDocumentAdapter does. False = raw Select(string).</summary>

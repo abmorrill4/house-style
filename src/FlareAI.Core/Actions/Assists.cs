@@ -7,6 +7,15 @@ using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Actions
 {
+    /// <summary>A topic as read for <see cref="ActionRunner.Assist(AssistText)"/>.</summary>
+    public sealed class AssistText
+    {
+        /// <summary>The topic's text, each variable written as [%=Set.Name%].</summary>
+        public string Named { get; set; }
+        /// <summary>The values of the variables in it.</summary>
+        public IDictionary<string, string> Values { get; set; }
+    }
+
     /// <summary>Metadata and companion content proposed for a topic (copied into Flare by the author).</summary>
     public sealed class TopicAssist
     {

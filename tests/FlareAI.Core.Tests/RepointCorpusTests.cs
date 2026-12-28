@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using FlareAI.Core.Editing;
 using Xunit;
 using Xunit.Abstractions;
@@ -33,14 +35,15 @@ namespace FlareAI.Core.Tests
         public void RepointingEveryTopicAndBack_LeavesEveryProjectByteForByte()
         {
             int topics = 0, links = 0, files = 0, projects = 0;
-            foreach (var root in Projects())
+            // Each project is its own folder and its own sources, so they are done side by side.
+            Parallel.ForEach(Projects(), root =>
             {
-                projects++;
+                Interlocked.Increment(ref projects);
                 var folder = new ProjectFolder(root);
                 var sources = new ProjectSources(folder);
                 var all = sources.All().ToList();
                 var original = all.ToDictionary(s => s.Path, s => s.Original);
-                files += all.Count;
+                Interlocked.Add(ref files, all.Count);
                 foreach (var topic in all.Select(s => s.Path).Where(p => p.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".flsnp", StringComparison.OrdinalIgnoreCase)).ToList())
                 {
                     var moved = Path.Combine(folder.Root, @"Content\Moved here\Renamed " + Path.GetFileName(topic));
@@ -49,13 +52,13 @@ namespace FlareAI.Core.Tests
                     var back = TopicLinks.Repoint(sources, new[] { new LinkMove(moved, topic) });
                     foreach (var s in sources.Edited) s.Accept();
                     Assert.True(there.Changed.Count == back.Changed.Count, "Links lost when moving " + topic + ": " + there.Changed.Count + " then " + back.Changed.Count);
-                    topics++;
-                    links += there.Changed.Count;
+                    Interlocked.Increment(ref topics);
+                    Interlocked.Add(ref links, there.Changed.Count);
                 }
                 var different = all.Where(s => !s.Original.SequenceEqual(original[s.Path])).Select(s => s.Path).ToList();
                 Assert.Empty(different);
                 Assert.Empty(sources.Unreadable);
-            }
+            });
             _out.WriteLine(projects + " projects, " + files + " XML files and style sheets, " + topics + " topics and snippets moved and moved back, " + links + " links.");
             Report("round", projects + " projects, " + files + " files, " + topics + " topics and snippets, " + links + " links");
             Assert.True(topics > 1200 && links > 4000, topics + " topics, " + links + " links");
@@ -123,10 +126,9 @@ namespace FlareAI.Core.Tests
             var temp = Path.Combine(Path.GetTempPath(), "flareai-corpus-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             try
             {
-                var number = 0;
-                foreach (var project in Projects())
+                Parallel.ForEach(Projects().ToList(), (project, state, number) =>
                 {
-                    var root = Path.Combine(temp, (number++).ToString());
+                    var root = Path.Combine(temp, number.ToString());
                     Copy(Path.GetFullPath(project), root);
                     var folder = new ProjectFolder(root);
 
@@ -150,8 +152,8 @@ namespace FlareAI.Core.Tests
                     var sources = new ProjectSources(folder);
                     var result = TopicLinks.Repoint(sources, map.Select(m => new LinkMove(m.Key, m.Value)).ToList());
                     // The corpus keeps its own answer and note files (.json, .md) in its projects. They name topics, so they are reported.
-                    notHandled += result.NotHandled.Count(l => !AnswerFile(l.File));
-                    mentions += result.NotHandled.Where(l => AnswerFile(l.File)).Select(l => l.File).Distinct().Count();
+                    Interlocked.Add(ref notHandled, result.NotHandled.Count(l => !AnswerFile(l.File)));
+                    Interlocked.Add(ref mentions, result.NotHandled.Where(l => AnswerFile(l.File)).Select(l => l.File).Distinct().Count());
                     foreach (var s in sources.Edited) File.WriteAllBytes(s.Path, s.ToBytes());
                     foreach (var pair in map)
                     {
@@ -159,11 +161,11 @@ namespace FlareAI.Core.Tests
                         if (!Text.IsMatch(pair.Key) || pair.Key.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || AnswerFile(pair.Key)) { File.Copy(pair.Key, pair.Value); continue; }
                         var bytes = File.ReadAllBytes(pair.Key);
                         var source = pair.Key.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ? XmlSource.ParseText(bytes, pair.Value) : XmlSource.Parse(bytes, pair.Value);
-                        notHandled += TopicLinks.Rebase(folder, source, pair.Key).NotHandled.Count;
+                        Interlocked.Add(ref notHandled, TopicLinks.Rebase(folder, source, pair.Key).NotHandled.Count);
                         File.WriteAllBytes(pair.Value, source.ToBytes());
                     }
                     foreach (var old in map.Keys) File.Delete(old);
-                    moved += map.Count;
+                    Interlocked.Add(ref moved, map.Count);
 
                     foreach (var pair in before)
                     {
@@ -175,15 +177,15 @@ namespace FlareAI.Core.Tests
                         {
                             var was = pair.Value[i];
                             if (was == null) continue;
-                            references++;
+                            Interlocked.Increment(ref references);
                             string expected;
                             if (!map.TryGetValue(was, out expected)) expected = was;
                             var leads = Leads(folder.Root, now, after[i]);
                             if (!string.Equals(expected, leads, StringComparison.OrdinalIgnoreCase))
-                                broken.Add(folder.Relative(now) + ": " + after[i] + " should lead to " + folder.Relative(expected));
+                                lock (broken) broken.Add(folder.Relative(now) + ": " + after[i] + " should lead to " + folder.Relative(expected));
                         }
                     }
-                }
+                });
             }
             finally
             {
