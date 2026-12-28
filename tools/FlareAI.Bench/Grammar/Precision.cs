@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
+using FlareAI.Core.Style;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -33,10 +34,13 @@ namespace FlareAI.Bench.Grammar
     ///   confdem a rejected one-word agreement, verb, article or apostrophe change is offered as a suggestion
     ///   confs   sentence breaks are not ruled on                      confk   nor are swaps between listed confusable words
     ///   confi   nor is one small word put in: an article, "to" or "be"
+    ///   elem    both calls are told when the text is a list item, table cell, or heading (elemc: the ruling call only)
+    ///   elemd   in those, no mark is added at the end and no sentence is split or joined (elemw: nor a word put in)
+    ///   seen    both calls are shown the paragraph as a reader sees it, where it holds markers or variables (seenc: the ruling)
     ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi", "elem", "elemc", "elemd", "elemw", "seen", "seenc" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -68,7 +72,7 @@ namespace FlareAI.Bench.Grammar
         {
             return _inner.Complete(request, new VariantContext
             {
-                Model = new Between(this, context), Demoted = context.Demoted, Chosen = context.Chosen, Steps = context.Steps, Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge
+                Model = new Between(this, context), Demoted = context.Demoted, Chosen = context.Chosen, Steps = context.Steps, Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge, Value = context.Value
             });
         }
 
@@ -90,7 +94,7 @@ namespace FlareAI.Bench.Grammar
             "fragment, or bad spacing. Style, tone, word choice, optional commas, the capitals of product and tool names, and how numbers are " +
             "written are not errors.";
 
-        private sealed class Between : ILlmClient
+        internal sealed class Between : ILlmClient
         {
             private readonly Precise _v;
             private readonly VariantContext _context;
@@ -109,6 +113,13 @@ namespace FlareAI.Bench.Grammar
                 if (parts.Contains("front")) system = Frame.TrimStart() + "\n\n" + system;
                 if (parts.Contains("frame")) system += Frame;
                 if (parts.Contains("ex")) system += Examples;
+                var user = request.User;
+                var note = "";
+                if (parts.Contains("elem") && Element != null)
+                    note += "The text is " + Element + ". List items, table cells, and headings are often phrases or labels rather than sentences, " +
+                            "so add no end mark, join nothing, and add no words unless a sentence in it is plainly broken without them.\n";
+                if (parts.Contains("seen") && Hidden(user)) note += Seen();
+                if (note.Length > 0) user = user.Insert(user.IndexOf("Text:\n", StringComparison.Ordinal), note);
                 var schema = request.Schema;
                 if (parts.Contains("noerr"))
                 {
@@ -132,7 +143,7 @@ namespace FlareAI.Bench.Grammar
                 }
                 var asked = new LlmRequest
                 {
-                    System = system, User = request.User, Schema = schema, Task = request.Task, Model = request.Model, MaxTokens = request.MaxTokens,
+                    System = system, User = user, Schema = schema, Task = request.Task, Model = request.Model, MaxTokens = request.MaxTokens,
                     Effort = request.Effort, Temperature = request.Temperature
                 };
                 var response = _context.Model.Complete(asked);
@@ -168,6 +179,12 @@ namespace FlareAI.Bench.Grammar
                         var now = RunText.Unescape((string)c["text"] ?? "", was);
                         var all = ChangeScore.Diff(was, now);
                         var kept = all.Where(x => !Drop(was, x, json)).ToList();
+                        if (parts.Contains("elemd") && Element != null)
+                        {
+                            var ends = Enumerable.Range(0, kept.Count).Where(i => Break(was, kept, i) || kept[i].Text.Trim() == "." && was.Substring(kept[i].End).Trim().Length == 0).ToList();
+                            kept = kept.Where((x, i) => !ends.Contains(i)).ToList();
+                        }
+                        if (parts.Contains("elemw") && Element != null) kept = kept.Where(x => !(x.Start == x.End && x.Text.Any(char.IsLetter))).ToList();
                         if (second != null && !parts.Contains("union"))
                         {
                             var other = (second["changes"] ?? new JArray()).FirstOrDefault(o => (string)o["run_id"] == id);
@@ -209,6 +226,26 @@ namespace FlareAI.Bench.Grammar
                 "whether the original is wrong there: was_wrong true when the original, as written, has an error of spelling, grammar, or " +
                 "punctuation at that place, and false when it is acceptable as it stands.";
 
+            // What the paragraph is, where that isn't a plain paragraph.
+            private string Element
+            {
+                get
+                {
+                    var name = _context.Paragraph.LocalName;
+                    return name == "li" ? "a list item" : name == "td" || name == "th" ? "a table cell"
+                        : Regex.IsMatch(name, "^h[1-6]$") ? "a heading" : null;
+                }
+            }
+
+            private static bool Hidden(string user) { return Regex.IsMatch(user, @"\{\{\d+\}\}|<MadCap:|<img"); }
+
+            private string Seen()
+            {
+                var read = TextLines.Of(new List<XmlNode> { _context.Paragraph }, _context.Value).Select(l => l.Text).ToArray();
+                return "A marker such as {{1}} or a variable hides words that are there. As a reader sees it, for reference only, the text is: \"" +
+                       string.Join(" ", read) + "\"\n";
+            }
+
             // One call rules on every change at once: was the text wrong as it stood?
             private string Confirm(LlmRequest request, string was, List<Change> changes)
             {
@@ -217,7 +254,10 @@ namespace FlareAI.Bench.Grammar
                                                                || parts.Contains("confk") && Confused(was, changes[i])
                                                                || parts.Contains("confi") && changes[i].Start == changes[i].End && Small.Contains(changes[i].Text.Trim()))).ToList();
                 if (asked.Count == 0) return ChangeScore.Apply(was, changes);
-                var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
+                var user = new StringBuilder();
+                if ((parts.Contains("elem") || parts.Contains("elemc")) && Element != null) user.Append("The paragraph is " + Element + ", which may be a phrase or label rather than a sentence.\n");
+                if ((parts.Contains("seen") || parts.Contains("seenc")) && Hidden(request.User)) user.Append(Seen());
+                user.Append("Paragraph:\n" + was + "\n\nProposed changes:\n");
                 foreach (var i in asked)
                 {
                     int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
@@ -268,7 +308,7 @@ namespace FlareAI.Bench.Grammar
 
             // A sentence ended where two ran together or a comma joined them, or a fragment joined back to its sentence, with the
             // capital that changes with it.
-            private static bool Break(string was, List<Change> changes, int i)
+            internal static bool Break(string was, List<Change> changes, int i)
             {
                 var c = changes[i];
                 Func<Change, bool> ends = e =>
