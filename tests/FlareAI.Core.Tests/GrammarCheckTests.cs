@@ -87,6 +87,14 @@ namespace FlareAI.Core.Tests
             return text;
         }
 
+        [Fact]
+        public void EveryFindingHasALevelAndAMessage()
+        {
+            var found = GrammarCheck.Of("The the file are locked.", new GrammarContext { Spelling = new AllWords(), Language = "en-US" });
+            Assert.NotEmpty(found);
+            Assert.All(found, f => { Assert.False(string.IsNullOrEmpty(f.Message)); Assert.Contains(f.Level, new[] { "Error", "Warning" }); });
+        }
+
         [Theory]
         [InlineData("The host must admits each user.", "The host must admit each user.")]
         [InlineData("The palette does not opened here.", "The palette does not open here.")]
@@ -104,6 +112,12 @@ namespace FlareAI.Core.Tests
         [InlineData("The change has no affect on the file.", "The change has no effect on the file.")]
         [InlineData("You might loose your settings.", "You might lose your settings.")]
         [InlineData("Type a word in the serch field.", "Type a word in the search field.")]
+        [InlineData("The key can used by any client.", "The key can be used by any client.")]
+        [InlineData("There are several reason why it fails.", "There are several reasons why it fails.")]
+        [InlineData("Each boards is checked.", "Each board is checked.")]
+        [InlineData("The form asks you to changing your code.", "The form asks you to change your code.")]
+        [InlineData("You must be able access the content.", "You must be able to access the content.")]
+        [InlineData("Choose one your personal files.", "Choose one of your personal files.")]
         public void AnErrorOfFormIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Checked(typed));
@@ -126,6 +140,14 @@ namespace FlareAI.Core.Tests
         [InlineData("Click the ? icon to open help.")]
         [InlineData("Open the linkifiers page and select one.")]
         [InlineData("Set up Sales Sales work in the app.")]
+        [InlineData("Both options are present.")]
+        [InlineData("Open a settings page and select several user accounts.")]
+        [InlineData("This steps through the code, and a password changes in the background.")]
+        [InlineData("Restart prior to installing the update, or switch to using the new app.")]
+        [InlineData("You need access to the server, and no one the wiser.")]
+        [InlineData("It runs on an x64 device with an RJ45 port and an HTML5 player.")]
+        [InlineData("The hub supplies 1.6 A of power.")]
+        [InlineData("It is done.  Changes follow in the next release.")]
         public void WhatIsCorrectStays(string typed)
         {
             Assert.Equal(typed, Checked(typed));
