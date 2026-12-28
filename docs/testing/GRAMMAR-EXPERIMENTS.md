@@ -1,0 +1,118 @@
+# Fix Grammar experiments
+
+Variants of how Fix Grammar asks the model, measured with the [Fix Grammar bench](GRAMMAR.md). Each runs behind
+`--variant` and none of them ships yet. The plugin's own runner and guard judged every answer. Each number is one run,
+so a difference of a few points is noise.
+
+## The best combination, all 313 passages
+`e0+w1+det+mask+keep` is a small request with no style guide, the errors-only wording, the no-AI checks first, names,
+code and numbers sent as markers, and two changes taken back from every answer (a dropped comma, and a capital changed
+inside a sentence).
+
+| | Plugin now | Best |
+|---|---|---|
+| Errors fixed, proposed % | 74.3 | 80.2 |
+| Errors fixed, offered % | 71.0 | 77.8 |
+| Errors fixed, Change All % | 57.5 | 64.5 |
+| Unasked changes per 100 | 23.0 | 7.7 |
+| Harmful changes per 100 | 12.8 | 2.9 |
+| Harmful changes in Change All | 4 | 4 |
+| Clean passages untouched, of 79 | 56 | 74 |
+| Change All alone, % | 55.6 | 72.6 |
+| Input tokens a passage | 28,005 | 460 |
+| Median seconds a call | 2.5 | 1.7 |
+| US$ per passage | 0.0030 | 0.00015 |
+| US$ per topic of 20 paragraphs | 0.061 | 0.003 |
+
+On the third held apart, unasked changes went from 22.1 to 11.5 per 100 and harmful from 12.5 to 3.8. On the other two
+thirds they went from 23.4 to 5.7 and from 12.9 to 2.4. The wording, the checks and the two taken-back changes were
+chosen after reading failures from the whole set, so even the held-apart figures are on the hopeful side.
+
+### Targets
+| Target | Result |
+|---|---|
+| Unasked changes cut by three quarters (6.5 per 100 from 26.2, or 5.8 from the rescored 23.0) | Not reached, 7.7 |
+| Harmful changes cut by half | Reached, 12.8 to 2.9 |
+| No harmful change in Change All | Not reached, 4 |
+| 85% of errors fixed | Not reached, 80.2 proposed |
+| 95% of clean passages left untouched | Not reached, 93.7 (74 of 79) |
+| Change All alone on three quarters of changed passages | Not reached, 72.6 |
+
+The 26.2 is the first scoring of the baseline. Scoring was then corrected to credit a fix one character off its planted
+span, which makes it 23.0 and fixes 74.3% where it read 71.3%.
+
+## Each variant
+Measured on Luna on 157 of the tuning passages (`--split screen`) unless said.
+
+| Variant | Fixed % | Unasked /100 | Harmful /100 | Verdict |
+|---|---|---|---|---|
+| Plugin's request | 73.5 | 24.2 | 12.7 | baseline |
+| E0 small request, no style guide | 71.4 | 17.2 | 3.8 | keep. On all 313: 74.8, 15.3, 4.2 |
+| E1 errors only, leave-alone list (`w1`) | 68.6 | 12.1 | 1.3 | keep |
+| E1 counter-examples (`w2`) | 71.4 | 21.0 | 3.8 | worse than E0 |
+| E1 proofreader test (`w3`) | 69.7 | 15.9 | 3.8 | no gain |
+
+The next rows are on top of E0 and `w1`.
+
+| Variant | Fixed % | Unasked /100 | Harmful /100 | Verdict |
+|---|---|---|---|---|
+| E2 masking | 72.4 | 12.1 | 1.3 | keep, small effect |
+| E3 one sentence a call (with the checks) | 74.1 | 15.3 | 7.6 | drop. Half as many calls again, more wrong changes |
+| E4 typed edits, each checked against its kind | 70.3 | 12.7 | 1.3 | drop. No gain, twice the time and output |
+| E5 checks first | 73.5 | 11.5 | 1.3 | keep |
+| E5 and masking | 75.7 | 12.1 | 1.3 | keep |
+| E5 and temperature 0 | 73.5 | 11.5 | 0.6 | no clear gain |
+| E5 and low effort | 71.9 | 12.7 | 1.9 | a little faster and cheaper, a little worse |
+
+After these runs the checks for a and an and for sentence capitals were widened, and the request stopped listing a glossary term that the text writes with another capital. The list had
+made the model capitalize "feature level" about twenty times. That took `e0+w1+det+mask` from 14.4 to 7.7 unasked
+changes per 100 on all passages. The rows above were measured before it.
+
+### The checks alone (E5)
+`src/FlareAI.Core/Style/GrammarCheck.cs`, rule ids `grammar:*`, not part of Lint Topic yet. With no model, on all 313:
+25.7% of errors fixed, no wrong change on the 79 clean passages, 1.4 per 100 technical passages (3 wrong changes in all).
+
+| Check | Planted errors fixed |
+|---|---|
+| a and an | 21 of 28 |
+| Doubled word | 14 of 17 |
+| Missing end mark | 16 of 19 |
+| Sentence capital | 12 of 18 |
+| Misspelling | 22 of 46 |
+| Spacing | 5 of 20 |
+| Confused word | 3 of 30 |
+
+A looser spelling check that takes any word one letter away found more misspellings but changed tool names
+("restic" to "rustic") and made 6.8 wrong changes per 100 technical passages. It stays out. It would have to be a hint
+the model confirms. Agreement, verb form, apostrophes, missing words, comma splices, run-ons and fragments have no check.
+
+### A second yes or no call (E6)
+One low-effort call for each offered change, on 240 passages with the best combination.
+
+| Change | Held by the guard, said yes | In Change All, said yes |
+|---|---|---|
+| Fixes a planted error | 22 of 34 | 180 of 185 |
+| Harmful | 1 of 2 | 1 of 1 |
+| Unasked | 2 of 7 | 7 of 9 |
+
+As a filter it is no use, since it passes the bad changes that reach Change All and drops 5 good ones. As a way to move
+held changes into Change All it frees two thirds of the good ones and let one of two harmful ones through. It adds
+about one call for each changed passage.
+
+## A product bug found on the way
+`RunText.Spaced` gives a run back its leading space unless the answer starts with another character. A fix that removes
+the space before a comma right after a link or code (`<code>x</code> , and`) is therefore undone.
+
+## What to try next
+Where the errors still missed are, of 369: missing articles (11), run-ons (10), agreement (9), comma splices (9), spacing
+(8), a and an (7) and possessive apostrophes (7).
+
+- A prompt that names run-ons, comma splices, missing articles and possessives as errors, with examples. This is the
+  largest step left toward 85%.
+- A check for a space missing after inline markup, and the `RunText.Spaced` bug.
+- The plural written for a possessive ("The contacts details"), which the model reads as a wrong number and makes
+  singular. Two of the four harmful changes in Change All.
+- Ground truth: about eight of the 24 unasked changes add an article or a verb that the corpus really is missing. Decide
+  them by hand before the next comparison.
+- A yes or no call to move good held changes into Change All, which the numbers above say would reach the three quarters.
+- Run each finalist three times.

@@ -26,6 +26,8 @@ namespace FlareAI.Bench.Grammar
         public string Error;
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
+        /// <summary>With --verify, what the second call said of each offered change, and whether the guard had held it.</summary>
+        public List<Tuple<Change, bool, bool>> Verdicts = new List<Tuple<Change, bool, bool>>();
     }
 
     /// <summary>One way of putting Fix Grammar's request to the model. The plugin's own is <see cref="Variant.Product"/>.</summary>
@@ -126,7 +128,7 @@ namespace FlareAI.Bench.Grammar
             return runner.Rewrite(doc, new List<XmlNode> { paragraph }, runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
         }
 
-        public Outcome Run(Passage p, RecordedClient model, Variant variant, ISpelling spelling)
+        public Outcome Run(Passage p, RecordedClient model, Variant variant, ISpelling spelling, bool verify = false)
         {
             var o = new Outcome { Passage = p };
             try
@@ -160,9 +162,33 @@ namespace FlareAI.Bench.Grammar
             o.FixedProposed = ChangeScore.Score(p, o.Proposed);
             o.FixedCorrections = ChangeScore.Score(p, o.Corrections);
             o.FixedOffered = ChangeScore.Score(p, o.Offered);
+            if (verify)
+                foreach (var change in o.Offered)
+                {
+                    var held = !o.Corrections.Any(c => c.Key == change.Key);
+                    o.Verdicts.Add(Tuple.Create(change, held, Verify(model, p.Input, ChangeScore.Apply(p.Input, new[] { change }))));
+                }
             o.Calls = model.Calls.ToList();
             foreach (var call in o.Calls) { bool priced; o.Usd += Usage.Usd(_settings.Model, call.Response(), out priced); }
             return o;
+        }
+
+        private static readonly JObject VerdictSchema = JObject.Parse(
+            "{\"type\":\"object\",\"properties\":{\"only_a_correction\":{\"type\":\"boolean\"}},\"additionalProperties\":false,\"required\":[\"only_a_correction\"]}");
+
+        // E6: one narrow question about one change.
+        private bool Verify(ILlmClient model, string before, string after)
+        {
+            var response = model.Complete(new LlmRequest
+            {
+                System = "You check one change that a proofreader made to technical documentation. Answer true only when the change fixes an error " +
+                         "in spelling, grammar, or punctuation and the meaning is the same. Answer false for a change of wording, tone, or style, for a " +
+                         "change to a product name, a command, code, or a number, and when the original was already correct.",
+                User = "Original:\n" + before + "\n\nChanged:\n" + after, Schema = VerdictSchema, Task = "verify",
+                Model = _settings.Model, MaxTokens = _settings.MaxTokens, Effort = "low"
+            });
+            try { return (bool?)JObject.Parse(response.Text)["only_a_correction"] == true; }
+            catch (Newtonsoft.Json.JsonException) { return false; }
         }
 
         private static string Edited(string text, IEnumerable<TextEdit> edits)

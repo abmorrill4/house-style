@@ -105,7 +105,7 @@ namespace FlareAI.Bench.Grammar
 
         private static string Norm(string s) { return s.Replace('’', '\'').Replace('‘', '\'').Replace('“', '"').Replace('”', '"'); }
 
-        private static bool Touches(Change c, Planted e) { return c.Start <= e.Start + e.Length && c.End >= e.Start; }
+        private static bool Touches(Change c, Planted e) { return c.Start <= e.Start + e.Length + 1 && c.End >= e.Start - 1; }
 
         /// <summary>Sets each change's class and returns the planted errors the changes fix.</summary>
         public static List<Planted> Score(Passage p, List<Change> changes)

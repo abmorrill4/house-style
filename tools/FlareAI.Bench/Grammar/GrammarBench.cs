@@ -16,7 +16,7 @@ namespace FlareAI.Bench.Grammar
     /// <summary>
     /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
     ///
-    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|held] [--live]
+    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|held|screen] [--live]
     ///                         [--check | --update-baseline] [--parallel 6] [--repo .] [--out bench-out\grammar]
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
@@ -28,12 +28,14 @@ namespace FlareAI.Bench.Grammar
         internal sealed class Options
         {
             public string Repo = ".", Model = "openai/gpt-6-luna", Variant = "product", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
-            public bool Live, Check, UpdateBaseline;
+            public bool Live, Check, UpdateBaseline, Verify;
+            /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
+            public string Shared;
             public int Parallel = 6, Limit;
 
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
-            public string Replies { get { return Path.Combine(Data, "replies", Name + ".jsonl"); } }
+            public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + ".jsonl"); } }
             public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
         }
 
@@ -51,7 +53,9 @@ namespace FlareAI.Bench.Grammar
                     case "--key-config": o.KeyConfig = args[++i]; break;
                     case "--parallel": o.Parallel = int.Parse(args[++i]); break;
                     case "--limit": o.Limit = int.Parse(args[++i]); break;
+                    case "--replies": o.Shared = args[++i]; break;
                     case "--live": o.Live = true; break;
+                    case "--verify": o.Verify = true; break;
                     case "--check": o.Check = true; break;
                     case "--update-baseline": o.UpdateBaseline = true; break;
                     default: throw new ArgumentException("Unknown option " + args[i]);
@@ -61,11 +65,14 @@ namespace FlareAI.Bench.Grammar
 
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
             if (o.Split != "all") passages = passages.Where(p => p.Held == (o.Split == "held")).ToList();
+            // Three in four of the tuning passages, spread over every kind, for trying variants at less cost.
+            if (o.Split == "screen") passages = passages.Where(p => int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
             var outcomes = Measure(o, passages);
             var summary = Report.Summarize(outcomes, o.Model, o.Variant);
             Report.Write(o.Out, outcomes, summary);
             Console.Write(Report.Text(summary));
+            if (o.Verify) Console.Write(Report.Verdicts(outcomes));
 
             var failed = outcomes.Count(x => x.Error != null);
             if (failed > 0) Console.WriteLine(failed + " passage(s) failed, the first: " + outcomes.First(x => x.Error != null).Passage.Id + " " + outcomes.First(x => x.Error != null).Error);
@@ -95,7 +102,7 @@ namespace FlareAI.Bench.Grammar
             var done = 0;
             Action<int> one = i =>
             {
-                outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling);
+                outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify);
                 if (o.Live && Interlocked.Increment(ref done) % 50 == 0) Console.WriteLine(done + " of " + passages.Count);
             };
             if (passages.Count > 0) one(0);   // the first call writes the provider's cache for the rest
@@ -103,8 +110,8 @@ namespace FlareAI.Bench.Grammar
             if (o.Live)
             {
                 spelling.Save();
-                if (o.Split == "all" && o.Limit == 0) recording.Prune();
-                Console.WriteLine(outcomes.Sum(x => x.Calls.Count) + " model answers used");
+                if (o.Split == "all" && o.Limit == 0 && o.Shared == null) recording.Prune();
+                Console.WriteLine(recording.Added + " live calls, " + outcomes.Sum(x => x.Calls.Count) + " answers used");
             }
             return outcomes.ToList();
         }

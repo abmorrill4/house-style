@@ -55,13 +55,16 @@ namespace FlareAI.Bench.Tests
                 Assert.True(kinds.ContainsKey(kind) && kinds[kind] >= 15, kind);
         }
 
+        // The model the feature is built for. Another is added as a row, with its recorded replies and baseline.
+        private const string Luna = "openai/gpt-6-luna";
+
         /// <summary>The ratchet: the recorded replies replayed through today's code do no worse than the baselines.</summary>
         [Theory]
-        [InlineData("openai/gpt-6-luna")]
-        [InlineData("anthropic/claude-sonnet-5-5")]
-        public void FixGrammarDoesNoWorseThanItsBaseline(string model)
+        [InlineData(Luna, "product")]
+        [InlineData(Luna, "e0+w1+det+mask+keep")]
+        public void FixGrammarDoesNoWorseThanItsBaseline(string model, string variant)
         {
-            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model };
+            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model, Variant = variant };
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
             var outcomes = GrammarBench.Measure(o, passages);
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), Report.Summarize(outcomes, o.Model, o.Variant));

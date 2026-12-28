@@ -40,25 +40,31 @@ the harms below, or **unasked**.
 - **Change All alone** is the share of changed passages with no suggestion rows.
 
 ## The ratchet
+The feature is built for Luna (`openai/gpt-6-luna`), so that is the one model ratcheted. `--model` takes another, and
+adding it to the ratchet is one row in `GrammarBenchTests`.
+
 `tests/baselines/grammar-<model>.json` is the baseline and `tests/grammar/replies/<model>.jsonl` the replies it was
-measured on. `GrammarBenchTests` replays them, so `pwsh scripts/test.ps1` fails when a number gets worse.
+measured on. `GrammarBenchTests` replays them (the plugin's request and the best experiment, both on Luna), so `pwsh scripts/test.ps1` fails when a number gets worse.
 
 A change to the prompt, the schema or the request settings leaves passages with no recorded reply, and the test says so.
 Run with `--live --update-baseline`, read the new numbers and commit both files. A change to a style rule keeps the
 recording, because the key leaves out the guide's rules. A change to the scoring or the passages needs
 `--update-baseline` only.
 
-## Baselines
-On the current feature code, 313 passages with 369 planted errors, one run each.
+## Baseline
+The plugin's request on Luna, 313 passages with 369 planted errors, one run.
 
-| | Luna | Sonnet 5.5 |
-|---|---|---|
-| Planted errors fixed (proposed / offered / Change All), % | 71.3 / 68.0 / 54.7 | 79.1 / 75.9 / 60.2 |
-| Unasked changes per 100 passages | 26.2 | 13.7 |
-| Harmful changes per 100 (proposed / Change All) | 13.1 / 1.6 | 2.9 / 0.6 |
-| Precision, proposed, % | 70.1 | 85.6 |
-| Clean passages untouched, of 79 | 56 | 70 |
-| Change All alone, % of changed passages | 55.6 | 68.7 |
-| Suggestion rows per passage | 0.31 | 0.21 |
-| Median seconds a call | 2.5 | 1.3 |
-| US$ per passage | 0.0030 | 0.0200 |
+| | Luna |
+|---|---|
+| Planted errors fixed (proposed / offered / Change All), % | 74.3 / 71.0 / 57.5 |
+| Unasked changes per 100 passages | 23.0 |
+| Harmful changes per 100, proposed | 12.8 |
+| Harmful changes in Change All | 4 |
+| Precision, proposed, % | 72.7 |
+| Clean passages untouched, of 79 | 56 |
+| Change All alone, % of changed passages | 55.6 |
+| Suggestion rows per passage | 0.31 |
+| Median seconds a call | 2.5 |
+| US$ per passage | 0.0030 |
+
+Variants are in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).

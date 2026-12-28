@@ -79,10 +79,14 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
+        /// <summary>Replies recorded by this run: the live calls it made.</summary>
+        public int Added;
+
         public void Add(Reply r)
         {
             lock (_gate)
             {
+                Added++;
                 _replies[r.Key] = r;
                 _used.Add(r.Key);
                 Directory.CreateDirectory(Path.GetDirectoryName(_file));

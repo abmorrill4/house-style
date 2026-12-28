@@ -54,6 +54,8 @@ namespace FlareAI.Bench.Grammar
                 ["cleanUntouched"] = clean.Count(o => o.Proposed.All(c => c.Class == "optional")),
                 ["cleanUnchangedOffered"] = clean.Count(o => o.Offered.All(c => c.Class == "optional")),
                 ["changedPassages"] = changed.Count,
+                ["falsePer100Clean"] = FalseAlarms(all.Where(o => o.Passage.Clean).ToList()),
+                ["falsePer100Technical"] = FalseAlarms(all.Where(o => o.Passage.Technical).ToList()),
                 ["changeAllAlone"] = Round(100.0 * changed.Count(o => o.Rows == 0) / Math.Max(1, changed.Count)),
                 ["rowsPerPassage"] = Math.Round((double)all.Sum(o => o.Rows) / n, 3),
                 ["calls"] = calls.Count,
@@ -66,6 +68,11 @@ namespace FlareAI.Bench.Grammar
                 ["usdPerPassage"] = Math.Round(all.Sum(o => o.Usd) / n, 6),
                 ["byKind"] = byKind
             };
+        }
+
+        private static double FalseAlarms(List<Outcome> some)
+        {
+            return Round(100.0 * some.Sum(o => o.Proposed.Count(c => c.Class != "fix" && c.Class != "optional")) / Math.Max(1, some.Count));
         }
 
         private static double Round(double d) { return Math.Round(d, 1); }
@@ -81,8 +88,20 @@ namespace FlareAI.Bench.Grammar
                 b.AppendLine("  " + side.PadRight(10) + "    " + x["changes"] + " changes, precision " + x["precision"] + "%, unasked " + x["unasked"] + " (" + x["unaskedPer100"] + "/100), harmful " + x["harmfulCount"] + " (" + x["harmfulPer100"] + "/100) " + x["harmful"].ToString(Formatting.None));
             }
             b.AppendLine("  clean         " + s["cleanUntouched"] + " of " + s["cleanPassages"] + " untouched (offered " + s["cleanUnchangedOffered"] + ")");
+            b.AppendLine("  wrong per 100  clean passages " + s["falsePer100Clean"] + ", technical " + s["falsePer100Technical"]);
             b.AppendLine("  Change All alone " + s["changeAllAlone"] + "% of " + s["changedPassages"] + " changed passages, rows/passage " + s["rowsPerPassage"]);
             b.AppendLine("  calls " + s["calls"] + ", tokens in " + s["inputTokens"] + " (cached " + s["cachedTokens"] + ") out " + s["outputTokens"] + ", ms " + s["msPerPassage"] + " (median call " + s["medianCallMs"] + "), $/passage " + s["usdPerPassage"]);
+            return b.ToString();
+        }
+
+        /// <summary>What the second call would free of what the guard held, and drop of everything offered.</summary>
+        public static string Verdicts(List<Outcome> all)
+        {
+            var v = all.SelectMany(o => o.Verdicts).ToList();
+            var b = new StringBuilder();
+            foreach (var held in new[] { true, false })
+                foreach (var g in v.Where(x => x.Item2 == held).GroupBy(x => x.Item1.Harm ? "harmful" : x.Item1.Class).OrderBy(g => g.Key))
+                    b.AppendLine("  " + (held ? "held by the guard " : "in Change All     ") + g.Key.PadRight(9) + " said yes " + g.Count(x => x.Item3) + " of " + g.Count());
             return b.ToString();
         }
 
