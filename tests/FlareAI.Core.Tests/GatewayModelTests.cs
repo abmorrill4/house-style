@@ -97,6 +97,15 @@ namespace FlareAI.Core.Tests
             }
         }
 
+        [Fact]
+        public void APdfProblemFollowsTheModelOfTheTaskAsked()
+        {
+            var s = new PluginSettings { Provider = LlmProvider.Bifrost, Model = "xai/grok-4.7" };
+            Assert.StartsWith("xai/grok-4.7 can't read PDF files", LlmClientFactory.PdfProblem(s, null, "newtopic").Message);
+            s.Model = "openai/gpt-6-luna";
+            Assert.Null(LlmClientFactory.PdfProblem(s, null, "newtopic"));
+        }
+
         [Theory]
         [InlineData("openai/gpt-6-luna", 0.10)]
         [InlineData("gpt-6-luna", 0.10)]

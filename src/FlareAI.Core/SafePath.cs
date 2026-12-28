@@ -109,6 +109,17 @@ namespace FlareAI.Core
             return true;
         }
 
+        /// <summary>A folder that is a junction or symbolic link. A cloud placeholder folder isn't one.</summary>
+        internal static bool IsLinkedFolder(string folder)
+        {
+            FindData data;
+            var find = FindFirstFile(folder, out data);
+            if (find == new IntPtr(-1)) return false;
+            FindClose(find);
+            return (data.Attributes & FileAttributes.ReparsePoint) != 0
+                   && (data.ReparseTag == 0xA000000C /* symbolic link */ || data.ReparseTag == 0xA0000003 /* junction */);
+        }
+
         // Separator-aware and case-insensitive: "C:\Project" holds "c:\project\a" and not "C:\ProjectOther\a".
         private static bool Under(string path, string folder)
         {

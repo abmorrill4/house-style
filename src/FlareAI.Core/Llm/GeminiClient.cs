@@ -79,7 +79,7 @@ namespace FlareAI.Core.Llm
             var model = string.IsNullOrEmpty(request.Model) ? _model : request.Model;
             var payload = Encoding.UTF8.GetBytes(BuildBody(_def, _model, request));
             var url = _baseUrl + "/models/" + Uri.EscapeDataString(model ?? "") + ":generateContent";
-            var result = LlmHttp.Post(url, payload, _timeoutMs, _baseUrl, _key, false, _def.Name, http => http.Headers["x-goog-api-key"] = _key, Parse);
+            var result = LlmHttp.Post(url, payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _key, false, _def.Name, http => http.Headers["x-goog-api-key"] = _key, Parse, request.Cancel);
             result.Provider = _def.Id;
             return AnthropicClient.Check(result, request);
         }

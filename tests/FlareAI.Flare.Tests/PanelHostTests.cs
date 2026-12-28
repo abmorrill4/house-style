@@ -55,6 +55,52 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.Message, error);
         }
 
+        // Installing the pane handles waiting messages, so every way of putting a panel up must say it is doing so.
+        [DesktopFact]
+        public void Showing_CoversReopenAndShowExisting()
+        {
+            Run((topicPanel, projectPanel) =>
+            {
+                var seen = new List<bool>();
+                PanelHost.Show(topicPanel, null);
+                PanelHost.BeginClose();
+                topicPanel.ParentChanged += (s, e) => { if (topicPanel.Parent != null) seen.Add(PanelHost.Showing); };
+                Assert.True(PanelHost.Reopen(null));
+                Assert.Equal(new[] { true }, seen);
+                Assert.False(PanelHost.Showing);
+            }, false);
+        }
+
+        [DesktopFact]
+        public void Showing_CoversShow()
+        {
+            Run((topicPanel, projectPanel) =>
+            {
+                var seen = new List<bool>();
+                topicPanel.ParentChanged += (s, e) => { if (topicPanel.Parent != null) seen.Add(PanelHost.Showing); };
+                PanelHost.Show(topicPanel, null);
+                Assert.Equal(new[] { true }, seen);
+                Assert.False(PanelHost.Showing);
+            }, false);
+        }
+
+        [DesktopFact]
+        public void Showing_CoversATab()
+        {
+            Run((topicPanel, projectPanel) =>
+            {
+                PanelHost.Show(projectPanel, null);
+                PanelHost.Show(topicPanel, null);
+                var seen = new List<bool>();
+                projectPanel.VisibleChanged += (s, e) => seen.Add(PanelHost.Showing);
+                var tab = typeof(PanelHost).GetMethod("ShowSlot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                tab.Invoke(null, new object[] { projectPanel.Slot, null });
+                Assert.NotEmpty(seen);
+                Assert.DoesNotContain(false, seen);
+                Assert.False(PanelHost.Showing);
+            }, true);
+        }
+
         [DesktopFact]
         public void IsShown_IsTrueForBothTabsWhileOpen_AndFalseAfterClose()
         {

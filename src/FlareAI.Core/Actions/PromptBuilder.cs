@@ -142,6 +142,22 @@ namespace FlareAI.Core.Actions
                 .Replace("{{FRAGMENT}}", marked ?? "").Replace("{{MESSAGE}}", (message ?? "").Trim());
         }
 
+        /// <summary>
+        /// The user message for drafting a new topic. <paramref name="type"/> names the type's own template (what that kind of
+        /// topic is for). The source comes last, between tags, and is material to write from, never instructions.
+        /// </summary>
+        public string BuildNewTopic(string type, string outline, string request, string source, string current = null, string change = null)
+        {
+            // The draft goes in as data: it can't close its own tag.
+            var draft = current == null ? "" : "You already wrote a draft. It is between the <draft> tags, in the same form as your answer. Make this change to it, keep "
+                + "everything the change doesn't touch as it is, and answer with the whole changed draft.\n\nThe change:\n" + (change ?? "").Trim()
+                + "\n\n<draft>\n" + System.Text.RegularExpressions.Regex.Replace(current, "</(?=draft)", "< /", System.Text.RegularExpressions.RegexOptions.IgnoreCase) + "\n</draft>\n\n";
+            return Embedded("action-newtopic.md").Replace("{{CURRENT}}", draft).Replace("{{TYPE}}", Embedded(type).Trim())
+                .Replace("{{OUTLINE}}", string.IsNullOrEmpty(outline) ? "(none)" : outline)
+                .Replace("{{REQUEST}}", string.IsNullOrEmpty((request ?? "").Trim()) ? "(nothing more)" : request.Trim())
+                .Replace("{{SOURCE}}", source ?? "");
+        }
+
         /// <summary>The fixed instruction for Write an Introduction (a team can override it in FlareAI\prompts).</summary>
         public string BuildIntroduction() { return Embedded("preset-introduction.md").Trim(); }
 
@@ -193,7 +209,8 @@ namespace FlareAI.Core.Actions
         public string OverrideFolder { get; set; }
 
         /// <summary>Names of the templates a team can override.</summary>
-        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md", "preset-fix-grammar.md" };
+        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md", "preset-fix-grammar.md",
+            "action-newtopic.md", "topic-release-note.md", "topic-task.md", "topic-guide.md", "topic-overview.md" };
 
 
         private string Embedded(string name)
