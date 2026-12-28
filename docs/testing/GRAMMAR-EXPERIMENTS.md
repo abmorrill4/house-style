@@ -219,6 +219,8 @@ The three harms without the rule are a space put in the wrong place, a wrong ver
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
 
+
+
 ## Precision (track D), recovering the recall the ruling call cost, three runs
 `+conf` rules on every change in a second call. Old labels, test: `+confdem` (offer a rejected one-word change) added
 1.8 unasked for 0.2 of recall, `+confq` and `+conf2` (narrower question, errors named) gave the recall back with most of
@@ -239,5 +241,6 @@ Corrected labels. Clean untouched %, unasked and harmful per 100, planted errors
 | keep | sealed | 92.0 | 8.9 | 2.2 | 86.7 | 1.01 |
 | +frame | sealed | 92.9 | 8.0 | 1.9 | 87.4 | 1.00 |
 | +frame+conf | sealed | 95.0 | 5.4 | 1.2 | 77.0 | 1.53 |
+
 
 

@@ -48,7 +48,7 @@ namespace FlareAI.Core.Style
                 if (GrammarText.EndsSentence(w)) from = i + 1;
                 if (!w.Word || w.Opaque) continue;
                 Token prev = text[i - 1], next = text[i + 1], after = text[i + 2];
-                Action<string> put = right => add(Confused, w.At, w.Raw.Length, Cased(w.Raw, right));
+                Action<string> put = right => add(ConfusedByPlace, w.At, w.Raw.Length, Cased(w.Raw, right));
                 Func<bool> ending = () => next != null && next.Word && !next.Opaque && next.Low.EndsWith("ed", StringComparison.Ordinal)
                     && (Stops(after) || after.Is(" by on when in to with for at automatically "));
                 // "your editing, then save it", and not "your editing tools".
@@ -60,7 +60,7 @@ namespace FlareAI.Core.Style
                     && next != null && next.Word && !next.Opaque && !next.Is(Modals) && !next.Is(Forms_Be) && !next.Is(" of to in on at for with and or but that who which when if from by as than not then ")
                     && !(next.Low.EndsWith("ly", StringComparison.Ordinal) && !next.Is(" daily weekly monthly reply family supply ")))
                 {
-                    add(Apostrophe, w.At, w.Raw.Length, w.Raw.Substring(0, w.Raw.Length - 1) + "'s");
+                    add(Possessive, w.At, w.Raw.Length, w.Raw.Substring(0, w.Raw.Length - 1) + "'s");
                     continue;
                 }
                 switch (w.Low)
