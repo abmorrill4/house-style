@@ -102,6 +102,8 @@ joins are listed apart.
 - `Names and numbers weren't checked, because you added PDF files.`
 - `Check `
 - ` against your PDF files. It isn't anywhere else in your source.`
+- `Check the link `
+- ` from the template. House Style can't correct it for another folder.`
 - `Type a title. The source doesn't cover part of \u201C`
 - `style issue`
 - ` will show in House Style Issues.`
