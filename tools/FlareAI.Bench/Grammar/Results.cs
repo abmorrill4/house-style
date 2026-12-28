@@ -172,7 +172,7 @@ namespace FlareAI.Bench.Grammar
                 double was = value(x, all), now = value(y, all);
                 var differences = draws.Select(d => value(y, d) - value(x, d)).OrderBy(v => v).ToArray();
                 double low = differences[(int)(0.025 * Draws)], high = differences[(int)(0.975 * Draws) - 1];
-                text.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0,-28}{1,6:0.0} -> {2,6:0.0}  {3,+6:+0.0;-0.0;0.0} [{4:+0.0;-0.0;0.0}, {5:+0.0;-0.0;0.0}]{6}",
+                text.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0,-28}{1,6:0.0} -> {2,6:0.0}  {3,6:+0.0;-0.0;0.0} [{4:+0.0;-0.0;0.0}, {5:+0.0;-0.0;0.0}]{6}",
                     metric.Name, was, now, now - was, low, high, low <= 0 && high >= 0 ? "  no difference" : ""));
             }
             return text.ToString();
