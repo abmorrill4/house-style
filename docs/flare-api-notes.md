@@ -359,3 +359,46 @@ Ctrl+Z and Ctrl+Y. Both ran from uncommitted `vm.ps1 run` scripts.
   cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
 - Not tested: other expressions (such as `include[Default.Print]` or excluding both tags), outputs other than HTML5, and an
   AI rewrite or `ReplaceBlocks` inside a drop-down or table.
+
+## Project files changed by House Style (2026-12-27, not yet tested in real Flare)
+`Editing/XmlSource`, `ProjectChange`, `TocFile` and `TopicLinks` change project files on disk. What is known and what is not.
+
+Read from files that ship with Flare 2026 (`Flare.app\Resources\English\Templates` and `Preview`), not from a test:
+- A browse sequence (`.flbrs`) has the TOC format, with `CatapultToc` as its root. `Preview\...\Default.flbrs` is UTF-16.
+- A TOC entry can link a bookmark (`Link="/Content/C.htm#A1"`), another TOC (`Link="/Project/TOCs/Secondary.fltoc"`) and
+  carries its condition as `conditions="Default.A"`. A bookmark is `<a name="A1"></a>`, often inside the heading.
+- A target names topics in `DefaultUrl` and TOCs in `MasterToc`, both from the project root with a leading "/".
+- Entries in one TOC are separated by tabs or spaces as the writer or Flare left them.
+- `MadCapSchema.xsd` gives `href` on `MadCap:xref` and `src` on `MadCap:snippetBlock`, `MadCap:snippetText` and
+  `MadCap:relatedTopic`. Targets, projects and TOC entries name pages, skins, style sheets and page layouts in their own
+  attributes, master pages and search proxies use `data-mc-skin`, and a topic names its master page in
+  `style="mc-master-page: url('...')"`.
+
+Seen only in this repository's test corpus, not in anything Flare wrote: one `.fltoc` writes a space in a `Link` as
+`%20` (`/Content/Getting%20Started/getting-started.htm`). The 223 `Link` values in the TOCs that ship with Flare have no
+space and no `%` escape.
+
+Assumed, and to be verified in real Flare:
+- A link with a leading "/" is from the project folder; any other is from the folder of the file that holds it.
+- Flare reads a TOC that keeps its layout after House Style added or removed entries, including `Title` with
+  `[%=System.LinkedTitle%]`.
+- A TOC link writes a space as `%20`, `#` in a file name as `%23` and `%` as `%25`, so that `#` after the path is the
+  bookmark.
+- What Flare does with a space before or after a link (`href="b.htm "`) isn't known, so such a link is reported.
+- `conditions` added to an entry that moved up from a removed book publishes as the book's condition did.
+- Alias entries are `<Map Link="...">` in a `.flali` (the shipped ones are empty), and a relatedTopic may use `href`.
+- Only the attributes listed in `TopicLinks`, `url()` in styles and style sheets, and `@import` are repointed. Any other
+  attribute, element text in Flare's project files, a path with a variable, a quoted path in a script or an event
+  attribute, and other text files that name a moved file (`.js`, `.md`, `.xhtml` and the like) are reported as found but
+  not handled. The forms of `a.htm||b.htm` lists, togglers, concept links, relationship tables,
+  global glossary links and variables inside paths are not known. The shipped glossaries have no `Link` on a
+  `Definition`, the shipped relationship table is empty, and neither `MadCapSchema.xsd` nor the local help shows either
+  format, so links in them are only reported.
+- A changed file is put in place with one rename (`MoveFileEx`). Its attributes and its own permissions are carried
+  over, its creation time and other named streams are not. The shipped templates have no named streams, and Flare is
+  expected not to mind.
+- Flare notices files that were changed, created or deleted while they are open (see "Files written from outside an open
+  editor" above for what is known).
+
+## The topic list (2026-12-27, not yet tested in real Flare)
+- The TOC view reads `Project/TOCs/*.fltoc`, follows a `TocEntry` that links another TOC, and labels `System.LinkedTitle` with the topic `title` and `System.LinkedHeader` with its first heading. Unverified that the labels match the TOC editor, and that a modal WinForms list of check boxes behaves in Flare with the keyboard and a screen reader.

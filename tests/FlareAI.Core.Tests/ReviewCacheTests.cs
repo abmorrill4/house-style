@@ -10,6 +10,7 @@ using Xunit;
 
 namespace FlareAI.Core.Tests
 {
+    [Collection("Core statics")]   // reads Paths.Root, which other tests of the collection change
     public class ReviewCacheTests : IDisposable
     {
         private readonly string _dir = Path.Combine(Path.GetTempPath(), "flareai-reviews-" + Guid.NewGuid().ToString("N"));
@@ -134,7 +135,7 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void SavedReviewsStayOnThisComputer_AndFollowARedirectedDataFolder()
         {
-            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var local = Paths.Folder(Environment.SpecialFolder.LocalApplicationData);
             Assert.Equal(Path.Combine(local, "FlareAI", "reviews"), Paths.DefaultReviews);
             Assert.True(Paths.IsRedirected);   // the test run's own folder
             Assert.Equal(Paths.In("reviews"), Paths.Reviews);

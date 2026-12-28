@@ -15,7 +15,7 @@ namespace FlareAI.Core.Settings
         /// <summary>Documents\House Style Practice.</summary>
         public static string DefaultFolder
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "House Style Practice"); }
+            get { return Path.Combine(Paths.Folder(Environment.SpecialFolder.MyDocuments), "House Style Practice"); }
         }
 
         /// <summary>The shipped copy inside the plugin folder.</summary>
