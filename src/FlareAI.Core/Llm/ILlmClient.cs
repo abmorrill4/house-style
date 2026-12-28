@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Llm
@@ -23,6 +24,8 @@ namespace FlareAI.Core.Llm
         /// for the whole history once. Null or empty for a single-turn request.
         /// </summary>
         public List<LlmTurn> History { get; set; }
+        /// <summary>A longer wait for the answer than the writer's setting, for a task that writes a lot. 0 = the setting.</summary>
+        public int TimeoutSeconds { get; set; }
         /// <summary>A safety ceiling, not the control: output size is governed by <see cref="Schema"/>. 0 = route default.</summary>
         public int MaxTokens { get; set; }
         /// <summary>Model for this request; null = the client's default.</summary>
@@ -40,6 +43,8 @@ namespace FlareAI.Core.Llm
         public List<LlmImage> Images { get; set; }
         /// <summary>PDF files sent before the text; the model reads their text and pages itself.</summary>
         public List<LlmImage> Documents { get; set; }
+        /// <summary>Canceled when the writer no longer wants the answer: the connection is closed.</summary>
+        public CancellationToken Cancel { get; set; }
     }
 
     /// <summary>One earlier message of a conversation: "user" or "assistant", and its text (an assistant turn is the reply JSON as sent back).</summary>
@@ -74,7 +79,7 @@ namespace FlareAI.Core.Llm
     }
 
     /// <summary>Why a request failed, so callers can react (retry with more room, tell the author, fall back).</summary>
-    public enum LlmFailure { Http, Network, Truncated, Refusal, Contract, Auth, ModelDenied, Budget }
+    public enum LlmFailure { Http, Network, Truncated, Refusal, Contract, Auth, ModelDenied, Budget, TooLong }
 
     public sealed class LlmException : Exception
     {

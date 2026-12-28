@@ -9,9 +9,9 @@
       "pdf": "native",
       "models": { "fast": "claude-haiku-5-5", "standard": "claude-sonnet-5-5", "deep": "claude-opus-5-5" },
       "catalog": {
-        "claude-haiku-5-5": { "price": [0.10, 0.50, 0.01] },
-        "claude-sonnet-5-5": { "price": [2.00, 10.00, 0.20] },
-        "claude-opus-5-5": { "price": [4.00, 20.00, 0.20] }
+        "claude-haiku-5-5": { "context": 1000000, "price": [0.10, 0.50, 0.01] },
+        "claude-sonnet-5-5": { "context": 1000000, "price": [2.00, 10.00, 0.20] },
+        "claude-opus-5-5": { "context": 1000000, "price": [4.00, 20.00, 0.20] }
       }
     },
     {
@@ -24,10 +24,10 @@
       "pdf": "file",
       "models": { "fast": "gpt-6-luna", "standard": "gpt-6.2-sol", "deep": "gpt-6.3-astra" },
       "catalog": {
-        "gpt-6-luna": { "price": [0.10, 0.50, 0.01], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.1-terra": { "price": [1.00, 5.00, 0.05], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.2-sol": { "price": [2.00, 10.00, 0.10], "efforts": ["low", "medium", "high", "xhigh", "max"] },
-        "gpt-6.3-astra": { "price": [8.00, 40.00, 0.40], "efforts": ["low", "medium", "high", "xhigh", "max"] }
+        "gpt-6-luna": { "context": 1050000, "price": [0.10, 0.50, 0.01], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.1-terra": { "context": 1050000, "price": [1.00, 5.00, 0.05], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.2-sol": { "context": 1050000, "price": [2.00, 10.00, 0.10], "efforts": ["low", "medium", "high", "xhigh", "max"] },
+        "gpt-6.3-astra": { "context": 1050000, "price": [8.00, 40.00, 0.40], "efforts": ["low", "medium", "high", "xhigh", "max"] }
       }
     },
     {
@@ -39,10 +39,10 @@
       "models": { "fast": "gemini-3.5-flash-lite", "standard": "gemini-helium", "deep": "gemini-4-carbon" },
       "catalog": {
         "gemini-3.5-flash-lite": { "price": [0.30, 2.50, 0.03], "efforts": ["low", "medium", "high"] },
-        "gemini-helium": { "price": [1.50, 7.50, 0.075], "efforts": ["low", "medium", "high", "xhigh"] },
+        "gemini-helium": { "context": 1000000, "price": [1.50, 7.50, 0.075], "efforts": ["low", "medium", "high", "xhigh"] },
         "gemini-4-hydrogen": { "price": [1.50, 7.50, 0.075], "efforts": ["low", "medium", "high", "xhigh"] },
-        "gemini-4-neon": { "price": [3.00, 15.00, 0.15], "efforts": ["low", "medium", "high", "xhigh"] },
-        "gemini-4-carbon": { "price": [4.00, 20.00, 0.20], "efforts": ["low", "medium", "high"] }
+        "gemini-4-neon": { "context": 1000000, "price": [3.00, 15.00, 0.15], "efforts": ["low", "medium", "high", "xhigh"] },
+        "gemini-4-carbon": { "context": 1000000, "price": [4.00, 20.00, 0.20], "efforts": ["low", "medium", "high"] }
       }
     },
     {
@@ -81,8 +81,8 @@
       "pdf": "document_url",
       "models": { "fast": "mistral-small-2603", "standard": "mistral-large-4-0", "deep": "mistral-large-4-0" },
       "catalog": {
-        "mistral-small-2603": { "price": [0.15, 0.60, 0.015] },
-        "mistral-large-4-0": { "price": [0.70, 2.10, 0.07], "efforts": ["low", "medium", "high"] }
+        "mistral-small-2603": { "context": 256000, "price": [0.15, 0.60, 0.015] },
+        "mistral-large-4-0": { "context": 1000000, "price": [0.70, 2.10, 0.07], "efforts": ["low", "medium", "high"] }
       }
     },
     {
@@ -96,8 +96,8 @@
       "pdf": "none",
       "models": { "fast": "grok-4.3", "standard": "grok-4.7", "deep": "grok-4.7" },
       "catalog": {
-        "grok-4.3": { "price": [1.25, 2.50, 0.20], "efforts": ["low", "medium"] },
-        "grok-4.7": { "price": [2.00, 6.00, 0.50], "efforts": ["low", "medium", "high", "xhigh"] }
+        "grok-4.3": { "context": 1000000, "price": [1.25, 2.50, 0.20], "efforts": ["low", "medium"] },
+        "grok-4.7": { "context": 500000, "price": [2.00, 6.00, 0.50], "efforts": ["low", "medium", "high", "xhigh"] }
       }
     },
     {

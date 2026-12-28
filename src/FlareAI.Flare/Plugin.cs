@@ -431,6 +431,7 @@ namespace FlareAI.Flare
             if (c == Commands.LintProject) return OnLintProject;
             if (c == Commands.LintFolders) return OnLintFolders;
             if (c == Commands.ShowIssues) return () => { if (!PanelHost.Reopen(_nav.GetParentForm())) OnLintTopic(); };
+            if (c == Commands.NewTopic) return OnNewTopic;
             if (c == Commands.TopicMetadata) return OnAssist;
             if (c == Commands.Introduction) return OnIntroduction;
             if (c == Commands.TestRules) return OnValidateGuide;
@@ -799,6 +800,74 @@ namespace FlareAI.Flare
         }
 
         private static string LocalPath(B3.CoreKit.IUrl url) { return url == null ? null : url.ToSystemUri().LocalPath; }
+
+        /// <summary>
+        /// New Topic: the window drafts and writes the file; then the topic is opened, its issues listed, and a notice
+        /// offers Undo (no topic was open, so Ctrl+Z has nothing to take back).
+        /// </summary>
+        private void OnNewTopic()
+        {
+            var title = Commands.NewTopic.Label;
+            if (!AiReady(title)) return;
+            var open = ProjectAdapter.Current(ActiveAdapter(), OpenProject);
+            var project = open == null ? null : ProjectAdapter.For(open.SourcePath);
+            var content = project == null ? null : TopicFile.ContentFolder(project.SourcePath);
+            if (content == null)
+            {
+                Notify.Info(Owner, "Open a project first. New Topic adds a topic to it.", title);
+                return;
+            }
+            var runner = NewRunner(project, true);
+            if (runner == null) return;
+            // A new topic goes beside the one the writer is in.
+            var previous = ActiveEditorPath();
+            var folder = previous == null ? "" : Path.GetDirectoryName(previous);
+            folder = folder.StartsWith(content + "\\", StringComparison.OrdinalIgnoreCase) ? folder.Substring(content.Length + 1) : "";
+            NewFile file;
+            using (var f = new NewTopicForm(runner, content, folder, PluginSettings.Load().CurrentProvider, project.VariableValue, FlareTemplates.Folders()))
+            {
+                if (f.ShowDialog(Owner) != DialogResult.OK) return;
+                file = f.CreatedFile;
+            }
+            var opened = OpenAdapter(file.Path) as FlareDocumentAdapter;
+            if (opened == null)
+            {
+                Notify.Info(Owner, "House Style created " + file.Path + ". Open it from Content Explorer.", title);
+                return;
+            }
+            var rulesOnly = LintChecksChoice.IsRulesOnly(PluginSettings.Load().LintChecks);
+            var linter = NewRunner(opened, true, true);
+            if (linter != null) ShowFindings(opened, linter, false, rulesOnly);
+            UI.Toast.Show(OwnerForm, "Created " + Path.GetFileName(file.Path) + ".", "Undo", () => UndoNewTopic(file, previous));
+        }
+
+        private void UndoNewTopic(NewFile file, string previous)
+        {
+            var title = Commands.NewTopic.Label;
+            try
+            {
+                string message;
+                var removed = UI.NewTopicUndo.Run(file, OpenTopics().IsUnsaved(file.Path), () =>
+                {
+                    var doc = FindDocument(file.Path);
+                    if (doc != null) new FlareDocumentAdapter(doc).Close();
+                }, out message);
+                if (!removed)
+                {
+                    Notify.Info(Owner, message, title);
+                    return;
+                }
+                // Closing a topic from a plugin leaves the keyboard focus nowhere.
+                if (previous != null && File.Exists(previous)) OpenAdapter(previous);
+                else if (OwnerForm != null) OwnerForm.Activate();
+                UI.Toast.Show(OwnerForm, message);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Log("New topic: undo", ex);
+                Notify.Failed(Owner, "remove the new topic", ex, title);
+            }
+        }
 
         private void OnSettings()
         {
@@ -1471,6 +1540,7 @@ namespace FlareAI.Flare
             {
                 var current = PanelHost.TopicPanel;
                 if (current == null || !PanelHost.IsOpen) return;
+                if (PanelHost.Showing) { Diagnostics.Log("topic watch: the pane is still being shown"); return; }
                 path = ActiveEditorPath();
                 var modal = false;
                 foreach (Form f in Application.OpenForms) if (f.Modal && f.Visible) modal = true;   // follow once it closes

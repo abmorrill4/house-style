@@ -114,6 +114,10 @@ namespace FlareAI.Core.Llm
             detail = Scrub(detail, key);
             var who = gateway ? "The gateway" : provider ?? "Anthropic";
             var keyName = gateway ? "gateway key" : "API key";
+            // More text than the model's context holds, as each provider words it.
+            if (status == 413 || status == 400 && (d.Contains("prompt is too long") || d.Contains("context_length_exceeded") || d.Contains("maximum context length")
+                                                   || d.Contains("context window") || d.Contains("input token count") && d.Contains("exceed")))
+                return new LlmException("This is too long for the AI model. Send less text at once.", status, null, LlmFailure.TooLong);
             if (status == 401 || d.Contains("api_key_invalid") || d.Contains("api key not valid"))
                 return new LlmException(who + " rejected the key: check the " + keyName + " in Settings was pasted in full.", status, null, LlmFailure.Auth);
             if (status == 404 && !gateway && provider != null)

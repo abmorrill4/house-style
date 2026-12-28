@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Style checks, structure checks and Lint Project use no AI and cost nothing. AI costs money only when you use an AI feature: the AI review in Lint Topic, Rewrite, Ask AI (a question, a change, new text at the cursor, or a conversation), Write an Introduction, Rewrite… on an issue, Topic Metadata, Add Alt Text, and the AI steps in Import Rules, Rule Decisions and Test Rules.
+Style checks, structure checks and Lint Project use no AI and cost nothing. AI costs money only when you use an AI feature: the AI review in Lint Topic, Rewrite, Ask AI (a question, a change, new text at the cursor, or a conversation), Write an Introduction, New Topic, Rewrite… on an issue, Topic Metadata, Add Alt Text, and the AI steps in Import Rules, Rule Decisions and Test Rules.
 
 ## Choose a provider
 
@@ -38,7 +38,7 @@ The tiers are the same for every provider. The table shows Anthropic's models.
 
 | Task | Tier | Default model and effort |
 |---|---|---|
-| AI review, Rewrite, Ask AI, Insert at the cursor, Write an Introduction, conversations | Standard | Claude Sonnet 5.5, medium |
+| AI review, Rewrite, Ask AI, Insert at the cursor, Write an Introduction, New Topic, conversations | Standard | Claude Sonnet 5.5, medium |
 | Alt text, rules from notes | Standard | Claude Sonnet 5.5, medium |
 | Rewrite… on an issue, Topic Metadata | Fast | Claude Haiku 5.5, medium |
 | Draft a change with AI (owners) | Deep | Claude Opus 5.5, high |

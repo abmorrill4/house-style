@@ -40,6 +40,7 @@ namespace FlareAI.Core.Llm
             { "draft", Deep },             // owner-only edits to the shared style guide
             { "compose", Standard },       // new text written at the cursor, same cached prefix as restructure
             { "converse", Standard },      // Ask AI as a conversation: answers and proposed changes over several turns
+            { "newtopic", Standard },      // New Topic: a whole topic drafted from pasted text and files
         };
 
         /// <summary>
@@ -54,6 +55,7 @@ namespace FlareAI.Core.Llm
             { "review", "1h" }, { "rewrite", "1h" }, { "restructure", "1h" },
             { "draft", "5m" }, { "extract", "5m" }, { "refine", "5m" },
             { "alt", "none" }, { "assist", "none" }, { "answer", "5m" }, { "compose", "1h" }, { "converse", "5m" },
+            { "newtopic", "5m" },          // read again only by the second pass and Draft Again
         };
 
         private readonly Dictionary<string, string> _cache = new Dictionary<string, string>(DefaultCache, StringComparer.OrdinalIgnoreCase);
@@ -165,13 +167,20 @@ namespace FlareAI.Core.Llm
         private static readonly Dictionary<string, Line> Lines = new Dictionary<string, Line>();
         private static readonly object Gate = new object();
 
-        public static void Record(string task, string model, LlmResponse r, double seconds)
+        /// <summary>What one answer cost at the list price; 0 and not priced for a model with no known price.</summary>
+        public static double Usd(string model, LlmResponse r, out bool priced)
         {
             var p = Providers.Price(r.Provider, model);
-            var priced = p != null;
-            if (!priced) p = new[] { 0.0, 0.0, 0.0 };
+            priced = p != null;
+            if (!priced) return 0;
             var write1h = Math.Min(r.CacheWrite1hTokens, r.CacheWriteTokens);
-            var usd = (r.InputTokens * p[0] + (r.CacheWriteTokens - write1h) * p[0] * 1.25 + write1h * p[0] * 2 + r.CacheReadTokens * p[2] + r.OutputTokens * p[1]) / 1e6;
+            return (r.InputTokens * p[0] + (r.CacheWriteTokens - write1h) * p[0] * 1.25 + write1h * p[0] * 2 + r.CacheReadTokens * p[2] + r.OutputTokens * p[1]) / 1e6;
+        }
+
+        public static void Record(string task, string model, LlmResponse r, double seconds)
+        {
+            bool priced;
+            var usd = Usd(model, r, out priced);
             lock (Gate)
             {
                 Line l;
