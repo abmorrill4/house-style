@@ -17,8 +17,11 @@ namespace FlareAI.Bench.Grammar
         public int Start, Length;
         public string Wrong;
         public List<string> Right;
-        /// <summary>A change a reader would take either way: making it is neither credit nor fault.</summary>
-        public bool Optional { get { return Kind == "optional" || Kind == "comma"; } }
+        /// <summary>
+        /// A change a reader would take either way: making it is neither credit nor fault. One whose typed text is itself
+        /// accepted is of this sort, whatever its kind says.
+        /// </summary>
+        public bool Optional { get { return Kind == "optional" || Kind == "comma" || Right.Contains(Wrong); } }
     }
 
     /// <summary>
@@ -29,6 +32,7 @@ namespace FlareAI.Bench.Grammar
     {
         public const string MadCap = "http://www.madcapsoftware.com/Schemas/MadCap.xsd";
         private static readonly Regex Mark = new Regex(@"\[\[([a-z-]+)\|(.*?)\|(.*?)\]\]", RegexOptions.Singleline);
+        private static readonly Regex Tags = new Regex(@"</?[A-Za-z][^>]*>");
 
         public string Id, Topic, Markup;
         public List<string> Protected;
@@ -45,6 +49,8 @@ namespace FlareAI.Bench.Grammar
         /// part was planted before anything was run on it and is only ever scored.
         /// </summary>
         public string Part;
+        /// <summary>The element the text is the content of: p, li, td or h2.</summary>
+        public string Tag = "p";
 
         public static List<Passage> Load(string file)
         {
@@ -55,7 +61,7 @@ namespace FlareAI.Bench.Grammar
         {
             var p = new Passage
             {
-                Id = (string)o["id"], Part = (string)o["part"], Topic = (string)o["topic"], Markup = (string)o["text"],
+                Id = (string)o["id"], Part = (string)o["part"], Topic = (string)o["topic"], Tag = (string)o["element"] ?? "p", Markup = (string)o["text"],
                 Protected = o["protected"].Select(t => (string)t).ToList()
             };
             p.InputMarkup = Mark.Replace(p.Markup, m => m.Groups[2].Value);
@@ -75,7 +81,7 @@ namespace FlareAI.Bench.Grammar
                     p.Errors.Add(new Planted
                     {
                         Kind = m.Groups[1].Value, Start = start, Length = text.Length - start, Wrong = text.ToString(start, text.Length - start),
-                        Right = m.Groups[3].Value.Split('~').Select(WebUtility.HtmlDecode).ToList()
+                        Right = m.Groups[3].Value.Split('~').Select(r => WebUtility.HtmlDecode(Tags.Replace(r, ""))).ToList()
                     });
                 }
                 else text.Append(c);

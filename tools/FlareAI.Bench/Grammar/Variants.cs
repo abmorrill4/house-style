@@ -101,6 +101,8 @@ namespace FlareAI.Bench.Grammar
         private sealed class Piece
         {
             public string Run, Text;
+            /// <summary>What the model answered for it, before any answer is refused.</summary>
+            public string Said;
             public int Sentence;
         }
 
@@ -122,19 +124,24 @@ namespace FlareAI.Bench.Grammar
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
             if (_parts.Contains("det")) Check(context, map, text, done);
+            context.Step(Stages.Checks, map, text);
             var answered = new LlmResponse { StopReason = "stop" };
             if (!_parts.Contains("none"))
             {
                 var pieces = Pieces(map, text, _parts.Contains("sent"));
+                foreach (var p in pieces) p.Said = p.Text;
                 foreach (var sentence in pieces.Where(p => p.Text.Trim().Length > 0).Select(p => p.Sentence).Distinct().OrderBy(s => s).ToList())
                 {
                     var editable = pieces.Where(p => p.Sentence == sentence && p.Text.Trim().Length > 0).ToList();
                     answered = Ask(request, context, map, pieces, editable, done, First(request, context, map, pieces, editable));
                     answered = After(request, context, map, pieces, editable, done) ?? answered;
                 }
+                context.Step(Stages.Model, map, map.Ids.ToDictionary(id => id, id => string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Said).ToArray())));
                 foreach (var id in map.Ids) text[id] = string.Concat(pieces.Where(p => p.Run == id).Select(p => p.Text).ToArray());
+                context.Step(Stages.Markers, map, text);
             }
             if (_parts.Contains("keep")) Keep(map, text);
+            context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
             {
@@ -273,6 +280,7 @@ namespace FlareAI.Bench.Grammar
                     var p = piece(c);
                     if (p == null) continue;
                     var now = RunText.Unescape((string)c["text"] ?? "", shown[p]);
+                    p.Said = Unmask(now, masks);
                     if (now.Trim().Length == 0 || RunText.AddsMarkup(now, shown[p])) continue;
                     after[p] = job.Allow == null ? now : Allowed(shown[p], now, job.Allow);
                 }
@@ -288,13 +296,18 @@ namespace FlareAI.Bench.Grammar
                     for (var i = 0; i < masks.Count; i++)
                         wrong |= Count(now, "{{" + (i + 1) + "}}") != Count(shown[p], "{{" + (i + 1) + "}}");
                     if (wrong) continue;
-                    now = Regex.Replace(now, @"\{\{(\d+)\}\}", m => { var i = int.Parse(m.Groups[1].Value) - 1; return i >= 0 && i < masks.Count ? masks[i] : m.Value; });
+                    now = Unmask(now, masks);
                 }
                 // A piece that ended in a space before the next sentence keeps it.
                 if (partial && p.Text.Length > p.Text.TrimEnd().Length) now = now.TrimEnd() + p.Text.Substring(p.Text.TrimEnd().Length);
                 p.Text = now;
             }
             return response;
+        }
+
+        private static string Unmask(string s, List<string> masks)
+        {
+            return Regex.Replace(s, @"\{\{(\d+)\}\}", m => { var i = int.Parse(m.Groups[1].Value) - 1; return i >= 0 && i < masks.Count ? masks[i] : m.Value; });
         }
 
         private static int Count(string s, string part)
