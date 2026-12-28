@@ -48,6 +48,7 @@ namespace FlareAI.Core.Editing
         public const string Locked = "House Style couldn't open these files. Close the programs that are using them, and then try again.";
         public const string Unfinished = "House Style didn't finish an earlier change to this project. Undo it or keep the files as they are, and then try again.";
         public const string Busy = "House Style is changing this project in another Flare window. Try again when it has finished.";
+        public const string NoPermission = "House Style doesn't have permission to keep the security settings of these files, so it left them as they were. Ask whoever manages the folder for full control of them.";
         public const string Superseded = "A later change was made to this project, so this one can't be undone.";
         public const string Damaged = "House Style's saved copies of these files are missing or damaged, so nothing was undone.";
         public const string RecordLocked = "House Style couldn't open its record of an earlier change. Close the programs that are using it, and then try again.";
@@ -159,7 +160,7 @@ namespace FlareAI.Core.Editing
                 ChangeStore.Clean(store);
                 _id = null;
                 _folders.Clear();
-                throw new ProjectChangeException(ex is EditedMeanwhile ? Stale : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
+                throw new ProjectChangeException(ex is EditedMeanwhile ? Stale : ex is SettingsNotKept ? NoPermission : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
             }
             // A record that can't be renamed now is found complete next time.
             ChangeStore.Move(record, ChangeState.Applied);
@@ -247,7 +248,7 @@ namespace FlareAI.Core.Editing
                     var stuck = PutBack(written.Where(f => start[f] != null || f.After == null).ToList(), f => start[f], edited, out locked);
                     if (stuck.Count > 0) throw Stuck(stuck, locked);
                     if (_files.All(f => f == edited || Holds(f.Path, f.BeforeHash) || Holds(f.Path, f.AfterHash))) ChangeStore.Move(record, was);
-                    throw new ProjectChangeException(edited != null ? Edited : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
+                    throw new ProjectChangeException(edited != null ? Edited : ex is SettingsNotKept ? NoPermission : IsHeld(ex) ? Locked : Failed, new[] { current.Path });
                 }
                 var left = _files.Where(f => !Holds(f.Path, f.BeforeHash)).Select(f => f.Path).ToList();
                 if (left.Count > 0) throw Stuck(left, new string[0]);
@@ -407,6 +408,9 @@ namespace FlareAI.Core.Editing
         // A file found, just before writing it, to hold something other than what was read.
         private sealed class EditedMeanwhile : IOException { }
 
+        // The new file couldn't be given the old one's attributes and permissions.
+        private sealed class SettingsNotKept : Exception { }
+
         // "from" is what the file has to hold, null when it mustn't be there.
         private void Write(ProjectFileChange f, byte[] from, byte[] to)
         {
@@ -424,7 +428,15 @@ namespace FlareAI.Core.Editing
                 if (from == null) File.Move(temp, f.Path);   // never replaces a file
                 else
                 {
-                    WhileHeld(() => { Unchanged(f.Path, from); KeepSettings(f.Path, temp); Swap(temp, f.Path); });
+                    // Not tried again: a permission that is missing doesn't come back.
+                    try { KeepSettings(f.Path, temp); }
+                    catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException
+                                               || ex is System.Security.AccessControl.PrivilegeNotHeldException || ex is InvalidOperationException)
+                    {
+                        Diagnostics.Log("project change: permissions " + ex.GetType().Name);
+                        throw new SettingsNotKept();
+                    }
+                    WhileHeld(() => { Unchanged(f.Path, from); Swap(temp, f.Path); });
                 }
             }
             finally { DeleteTemp(temp); }

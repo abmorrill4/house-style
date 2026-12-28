@@ -60,6 +60,25 @@ namespace FlareAI.Core.Tests
         }
 
         [Theory]
+        [InlineData(@"\\server\share\x.png", OutsideKind.NetworkPath)]
+        [InlineData("file://server/share/x.png", OutsideKind.NetworkPath)]
+        [InlineData("file:////server/share/x.png", OutsideKind.NetworkPath)]
+        [InlineData(@"\\?\C:\x.png", OutsideKind.NetworkPath)]
+        [InlineData("//./pipe/x", OutsideKind.NetworkPath)]
+        [InlineData("%2F%2Fserver/share/x.png", OutsideKind.NetworkPath)]
+        [InlineData("file:///C:/x.png", OutsideKind.OutsideProject)]
+        [InlineData("file://localhost/C:/x.png", OutsideKind.OutsideProject)]
+        [InlineData("C:/Windows/x.png", OutsideKind.OutsideProject)]
+        [InlineData("../../../x.png", OutsideKind.OutsideProject)]
+        [InlineData("//fonts.example.com/a.png", OutsideKind.ProtocolRelative)]
+        public void EachOutsideLinkSaysWhatKindItIs(string value, OutsideKind kind)
+        {
+            Assert.Equal(kind, Assert.Single(Rebase(Source("<body><img src=\"" + value + "\" /></body></html>")).Outside).Kind);
+        }
+
+        [Theory]
+        [InlineData("https://example.com/x.png")]
+        [InlineData("data:image/png;base64,AAAA")]
         [InlineData("http://example.com/x.png")]
         [InlineData("mailto:a@example.com")]
         [InlineData("../b/x.png")]
@@ -93,7 +112,48 @@ namespace FlareAI.Core.Tests
         {
             Assert.Equal("<head>\r\n    \r\n    <link href=\"ok.css\" rel=\"stylesheet\" />\r\n</head><body><p></p></body></html>",
                 Dropped("<head>\r\n    <link href=\"//server/s.css\" rel=\"stylesheet\" />\r\n    <link href=\"ok.css\" rel=\"stylesheet\" />\r\n</head>"
-                        + "<body><p><img src=\"C:/a.png\" alt=\"a\" /><script src=\"//server/a.js\"></script></p></body></html>"));
+                        + "<body><p><img src=\"C:/a.png\" width=\"4\" alt=\"\" /><script src=\"//server/a.js\"></script></p></body></html>"));
+        }
+
+        [Theory]
+        [InlineData("<video src=\"//x/v.mp4\">No video.</video>", "<video>No video.</video>")]
+        [InlineData("<img src=\"//x/a.png\" alt=\"Diagram\" />", "<img alt=\"Diagram\" />")]
+        [InlineData("<img src=\"//x/a.png\" style=\"width: 1px; background: url(//x/b.png)\" />", "<img style=\"width: 1px\" />")]
+        [InlineData("<img src=\"//x/a.png\" style=\"background: url(//x/b.png)\" />", "")]
+        [InlineData("<p><MadCap:xref href=\"//x/s.htm\" style=\"background: url(//x/b.png)\">Setup</MadCap:xref></p>", "<p>Setup</p>")]
+        public void LocalContentStays_AndTheOrderOfTheLinksDoesNotMatter(string before, string after)
+        {
+            var body = "<body>" + before + "</body></html>";
+            for (var way = 0; way < 3; way++)
+            {
+                var source = Source(body);
+                var links = Rebase(source).Outside;
+                if (way == 0) TopicLinks.Drop(source, links);
+                else foreach (var link in way == 1 ? links : links.Reverse()) TopicLinks.Drop(source, link);
+                Assert.Equal("<body>" + after + "</body></html>", Text(source));
+            }
+        }
+
+        [Theory]
+        [InlineData("src: url(//x/a.woff), url(a.woff)", "src: url(a.woff)")]
+        [InlineData("src: url(a.eot) format('e'), url(//x/a.woff) format('w'); c: 1", "src: url(a.eot) format('e'); c: 1")]
+        [InlineData("b: image-set(url(//x/a.png) 1x, 'a.png' 2x)", "b: image-set('a.png' 2x)")]
+        [InlineData("content: url(//x/a.png) url(a.png)", "content: url(a.png)")]
+        [InlineData("b: url(//x/a.png), url(//x/b.png), red; c: url(//x/c.png)", "b: red")]
+        public void OnlyTheOutsideItemOfACssListGoes(string before, string after)
+        {
+            Assert.Equal("<body style=\"" + after + "\"></body></html>", Dropped("<body style=\"" + before + "\"></body></html>"));
+            Assert.Equal("<head><style>p { " + after + " }</style></head></html>", Dropped("<head><style>p { " + before + " }</style></head></html>")
+                .Replace(";  }", " }").Replace("; }", " }"));
+        }
+
+        [Theory]
+        [InlineData("<![CDATA[ @import url(//x/s.css); ]]>", "<![CDATA[ ]]>")]
+        [InlineData("<![CDATA[@import url(//x/s.css)]]>", "<![CDATA[]]>")]
+        [InlineData("<!-- @import url(//x/s.css); p { c: 1 } -->", "<!-- p { c: 1 } -->")]
+        public void WhatIsAroundTheRulesStays(string before, string after)
+        {
+            Assert.Equal("<head><style>" + after + "</style></head></html>", Dropped("<head><style>" + before + "</style></head></html>"));
         }
 
         [Fact]

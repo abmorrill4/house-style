@@ -398,6 +398,36 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void PermissionsThatCantBeCopied_AreSaidToBeTheCause()
+        {
+            var change = Arrange();
+            var path = Full("Content/one.htm");
+            var read = System.Security.AccessControl.FileSystemRights.Read;
+            var allow = System.Security.AccessControl.AccessControlType.Allow;
+            var security = File.GetAccessControl(path);
+            security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null), read, allow));
+            File.SetAccessControl(path, security);
+            // A new file in the folder can then be written but its permissions not set, even by its owner.
+            var folder = Directory.GetAccessControl(Full("Content"));
+            folder.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                new System.Security.Principal.SecurityIdentifier("S-1-3-4"), System.Security.AccessControl.FileSystemRights.Modify,
+                System.Security.AccessControl.InheritanceFlags.ObjectInherit, System.Security.AccessControl.PropagationFlags.InheritOnly, allow));
+            folder.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null),
+                System.Security.AccessControl.FileSystemRights.ChangePermissions,
+                System.Security.AccessControl.InheritanceFlags.ObjectInherit, System.Security.AccessControl.PropagationFlags.InheritOnly,
+                System.Security.AccessControl.AccessControlType.Deny));
+            Directory.SetAccessControl(Full("Content"), folder);
+
+            var ex = Assert.Throws<ProjectChangeException>(() => change.Apply());
+
+            Assert.Equal(ProjectChange.NoPermission, ex.Message);
+            Assert.Equal(path, Assert.Single(ex.Files));
+            Assert.True(Is(_old));
+        }
+
+        [Fact]
         public void AnEditMadeJustBeforeAFileIsWritten_StopsTheChange()
         {
             var change = Arrange();

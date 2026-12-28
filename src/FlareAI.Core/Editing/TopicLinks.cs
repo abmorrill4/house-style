@@ -28,6 +28,20 @@ namespace FlareAI.Core.Editing
         public string ToBookmark { get; private set; }
     }
 
+    /// <summary>Why a link is in <see cref="LinkChanges.Outside"/>.</summary>
+    public enum OutsideKind
+    {
+        /// <summary>A UNC path, a file: address on another computer or a device path.</summary>
+        NetworkPath,
+        /// <summary>A path on this computer that leads out of the project.</summary>
+        OutsideProject,
+        /// <summary>
+        /// An address such as "//fonts.example.com/a.css". In published output this is usually a legitimate web resource,
+        /// but opened from disk it can be taken for a network path.
+        /// </summary>
+        ProtocolRelative
+    }
+
     /// <summary>A link found in a project file.</summary>
     public sealed class TopicLink
     {
@@ -43,6 +57,8 @@ namespace FlareAI.Core.Editing
         public string Bookmark { get; internal set; }
         /// <summary>False for a link in a form House Style doesn't rewrite. It is only reported.</summary>
         public bool Handled { get; internal set; }
+        /// <summary>Null unless the link is one of <see cref="LinkChanges.Outside"/>.</summary>
+        public OutsideKind? Kind { get; internal set; }
 
         // Where the link starts in the file's text, for Drop; -1 when only the file's name was seen.
         internal int At = -1;
@@ -63,7 +79,8 @@ namespace FlareAI.Core.Editing
         /// <summary>Found but not handled: these still say what they said.</summary>
         public IList<TopicLink> NotHandled { get; private set; }
         /// <summary>
-        /// Links that lead outside the project or to a network path. They still say what they said;
+        /// Links that lead outside the project or to a network path, each with its <see cref="TopicLink.Kind"/>; the caller
+        /// decides which to drop. Web and mail addresses, data: and bookmarks aren't among them. They still say what they said;
         /// <see cref="TopicLinks.Drop"/> takes one out. <see cref="TopicLink.Value"/> is the one address, also from a url()
         /// or a list, and <see cref="TopicLink.Target"/> is null.
         /// </summary>
@@ -603,76 +620,125 @@ namespace FlareAI.Core.Editing
             foreach (var slot in Slots(source).Where(IsReference))
             {
                 var value = slot.Text.Value.Substring(slot.Start, slot.End - slot.Start);
-                if (!LeadsOutside(folder, from, value.Trim()) && !(slot.Css && LeadsOutside(folder, from, Unescape(value).Trim()))) continue;
+                var kind = Leaves(folder, from, value.Trim()) ?? (slot.Css ? Leaves(folder, from, Unescape(value).Trim()) : null);
+                if (kind == null) continue;
                 result.Outside.Add(new TopicLink
                 {
-                    File = source.Path, Element = Name(slot), Attribute = slot.Attribute, Value = value, Handled = slot.Link,
+                    File = source.Path, Element = Name(slot), Attribute = slot.Attribute, Value = value, Handled = slot.Link, Kind = kind,
                     At = slot.Text.Position(slot.Start)
                 });
             }
         }
 
-        // A web or mail address leads nowhere on this computer and isn't counted. A file: address always is.
-        private static bool LeadsOutside(ProjectFolder folder, string from, string value)
+        private static readonly Regex FileHost = new Regex(@"^file:(//(?!localhost[/\\])(?![A-Za-z][:|])[^/\\]|////|\\\\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // Null for a link that stays in the project, and for a web or mail address, which leads nowhere on this computer.
+        private static OutsideKind? Leaves(ProjectFolder folder, string from, string value)
         {
-            if (value.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return true;
-            if (Scheme.IsMatch(value)) return false;
+            if (value.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+                return FileHost.IsMatch(value) ? OutsideKind.NetworkPath : OutsideKind.OutsideProject;
+            if (Scheme.IsMatch(value)) return null;
             var network = SafePath.IsNetworkPath(value);
             var mark = network ? -1 : value.IndexOfAny(new[] { '#', '?' });
             var path = Variable.Replace(mark < 0 ? value : value.Substring(0, mark), "x");
-            return path.Length > 0 && (PathLeadsOutside(folder, from, path) || path.IndexOf('%') >= 0 && PathLeadsOutside(folder, from, Decode(path)));
+            if (path.Length == 0) return null;
+            var kind = PathLeaves(folder, from, path);
+            if (kind != null || path.IndexOf('%') < 0) return kind;
+            // "//" written with escapes is no web address.
+            kind = PathLeaves(folder, from, Decode(path));
+            return kind == OutsideKind.ProtocolRelative ? OutsideKind.NetworkPath : kind;
         }
 
         // By name first, so another host is never looked at. Only a path already below the project is checked on disk, for a
         // junction or symbolic link on the way that leads out.
-        private static bool PathLeadsOutside(ProjectFolder folder, string from, string path)
+        private static OutsideKind? PathLeaves(ProjectFolder folder, string from, string path)
         {
-            if (path.Length == 0) return false;
+            if (path.Length == 0) return null;
             var local = path.Replace('/', '\\');
-            if (SafePath.IsNetworkPath(path) && !folder.Holds(local)) return true;
-            if (path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0 || path.IndexOfAny(new[] { '*', '?' }) >= 0) return false;
+            var network = SafePath.IsNetworkPath(path);
+            if (network && !folder.Holds(local))
+                return path.StartsWith("//") && !path.StartsWith("//?") && !path.StartsWith("//./")
+                    ? OutsideKind.ProtocolRelative : OutsideKind.NetworkPath;
+            if (path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0 || path.IndexOfAny(new[] { '*', '?' }) >= 0) return null;
             try
             {
                 var drive = local.Length > 1 && local[1] == ':';
-                var full = System.IO.Path.GetFullPath(drive || SafePath.IsNetworkPath(path) ? local
+                var full = System.IO.Path.GetFullPath(drive || network ? local
                     : local[0] == '\\' ? System.IO.Path.Combine(folder.Root, local.TrimStart('\\'))
                     : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(from), local)).TrimEnd('\\');
-                if (Same(full, folder.Root)) return false;
-                return !folder.Holds(full) || !SafePath.IsInside(full, folder.Root);
+                if (Same(full, folder.Root)) return null;
+                if (full.StartsWith(@"\\.\")) return OutsideKind.NetworkPath;   // a device name such as CON
+                return folder.Holds(full) && SafePath.IsInside(full, folder.Root) ? (OutsideKind?)null : OutsideKind.OutsideProject;
             }
-            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException) { return true; }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
+            {
+                return OutsideKind.OutsideProject;
+            }
         }
 
         // ---- taking a link out --------------------------------------------------------------------
 
-        // Elements that are there only to load the one file.
-        private static readonly string[] OnlyForItsFile =
+        // Elements that are there to load a file.
+        private static readonly string[] LoadsAFile =
         {
             "link", "img", "script", "iframe", "frame", "embed", "track", "source", "audio", "video", "Map",
             "MadCap:snippetBlock", "MadCap:snippetText", "MadCap:relatedTopic"
         };
 
-        /// <summary>
-        /// Takes one link out of the file it was found in, as an edit like the others. From a list ("a||b", srcset) only
-        /// that item goes, and from CSS only the declaration or @import that holds it. Otherwise the attribute goes, and the
-        /// element with it when it is one of <see cref="OnlyForItsFile"/> with nothing left to load or show. An xref loses
-        /// its tags and keeps its words.
-        /// </summary>
-        /// <param name="source">The source the link was read from, not yet <see cref="XmlSource.Accept"/>ed.</param>
+        // Attributes that only say how the file is loaded or shown, and mean nothing without it.
+        private static readonly string[] AboutTheFile =
+        {
+            "rel", "type", "charset", "media", "width", "height", "sizes", "async", "defer", "language", "crossorigin",
+            "integrity", "referrerpolicy", "frameborder", "loading", "kind", "srclang", "border", "hspace", "vspace",
+            "align", "controls", "autoplay", "loop", "muted", "preload"
+        };
+
+        /// <summary>Takes one link out of the file it was found in, as <see cref="Drop(XmlSource, IList{TopicLink})"/> does.</summary>
         public static void Drop(XmlSource source, TopicLink link)
         {
-            if (source == null) throw new ArgumentNullException("source");
             if (link == null) throw new ArgumentNullException("link");
-            var slots = Slots(source).Where(IsReference).ToList();
-            var slot = link.At < 0 || !Same(link.File, source.Path) ? null : slots.FirstOrDefault(s => s.Text.Position(s.Start) == link.At);
-            if (slot == null) throw new ArgumentException("The link isn't in this file.", "link");
-            source.Dropped.Add(link.At);
+            Drop(source, new[] { link });
+        }
 
-            if (slot.Css)
+        /// <summary>
+        /// Takes links out of the file they were found in, as edits like the others. From a list ("a||b", srcset, the
+        /// comma-separated values of a CSS property) only that item goes, and otherwise from CSS the declaration or @import
+        /// that holds it. A link in an attribute takes the attribute with it, and the element too when it is one of
+        /// <see cref="LoadsAFile"/> that is empty and has no attribute left that means anything without the file. An xref
+        /// loses its tags and keeps its words. The result doesn't depend on the order of the links, and a link whose text is
+        /// already being taken out is passed over.
+        /// </summary>
+        /// <param name="source">The source the links were read from, not yet <see cref="XmlSource.Accept"/>ed.</param>
+        public static void Drop(XmlSource source, IList<TopicLink> links)
+        {
+            if (source == null) throw new ArgumentNullException("source");
+            if (links == null) throw new ArgumentNullException("links");
+            var slots = Slots(source).Where(IsReference).ToList();
+            var places = new HashSet<int>(slots.Select(s => s.Text.Position(s.Start)));
+            if (links.Any(l => l == null || !Same(l.File, source.Path) || !places.Contains(l.At)))
+                throw new ArgumentException("A link isn't in this file.", "links");
+            foreach (var link in links) source.Dropped.Add(link.At);
+
+            // CSS first, so that a style attribute which goes is gone when its element is looked at. Everything dropped so far
+            // is worked out again, since what a later link takes can leave an element with nothing.
+            foreach (var slot in slots.Where(s => source.Dropped.Contains(s.Text.Position(s.Start))).OrderBy(s => s.Css ? 0 : 1))
             {
-                DropDeclaration(source, slot, slots);
-                return;
+                if (IsGone(source, slot.Element)) continue;
+                if (slot.Css) DropFromCss(source, slot, slots);
+                else DropFromAttribute(source, slot, slots);
             }
+        }
+
+        // The element or, for an xref that was unwrapped, its start tag.
+        private static bool IsGone(XmlSource source, XmlSourceElement element)
+        {
+            if (element == null) return false;
+            var tag = element.IsEmpty ? element.End - element.Start : element.InnerStart - element.Start;
+            return source.IsRemoved(element.Start, tag);
+        }
+
+        private static void DropFromAttribute(XmlSource source, Slot slot, IList<Slot> slots)
+        {
             var value = slot.Text.Value;
             var items = slot.Attribute == "srcset" ? Items(value, ',') : Items(value, '|');
             var gone = items.Select(i => slots.Any(s => s.Element == slot.Element && s.Attribute == slot.Attribute
@@ -721,22 +787,36 @@ namespace FlareAI.Core.Editing
             }
         }
 
-        private static void DropDeclaration(XmlSource source, Slot slot, IList<Slot> slots)
+        private static void DropFromCss(XmlSource source, Slot slot, IList<Slot> slots)
         {
             var css = slot.Text.Value;
             var declarations = Declarations(css);
             var at = declarations.FindIndex(d => d.Key <= slot.Start && slot.Start < d.Value);
             if (at < 0) throw new ArgumentException("The link isn't in a declaration.", "slot");
+            // The references of this text, and which are to go.
+            var here = slots.Where(s => s.Css && s.Element == slot.Element && s.Attribute == slot.Attribute).ToList();
+            Func<int, int, List<Slot>> within = (a, b) => here.Where(s => s.Start >= a && s.Start < b).ToList();
+            Func<Slot, bool> dropped = s => source.Dropped.Contains(s.Text.Position(s.Start));
+            // A declaration goes when each item of its list does; "red" in "url(x), red" is one that stays.
+            Func<KeyValuePair<int, int>, bool> goes = d =>
+            {
+                var colon = css[d.Key] == '@' ? -1 : css.IndexOf(':', d.Key, d.Value - d.Key);
+                var items = colon < 0 ? new List<KeyValuePair<int, int>> { d } : CommaItems(css, colon + 1, d.Value);
+                return items.All(i => { var r = within(i.Key, i.Value); return r.Count > 0 && r.All(dropped); });
+            };
+
             if (slot.Attribute == "style")
             {
-                var gone = declarations.Select(d => slots.Any(s => s.Element == slot.Element && s.Attribute == "style"
-                                                                   && s.Start >= d.Key && s.Start < d.Value && source.Dropped.Contains(s.Text.Position(s.Start)))).ToList();
-                if (gone.All(g => g)) DropAttribute(source, slot.Element, slot.Text);
-                else RemoveItems(source, slot.Text, declarations, gone);
+                var gone = declarations.Select(goes).ToList();
+                if (gone.All(g => g)) { DropAttribute(source, slot.Element, slot.Text); return; }
+                if (gone[at]) { RemoveItems(source, slot.Text, declarations, gone); return; }
+                DropFromValue(source, slot.Text, declarations[at], within, dropped);
                 return;
             }
+
             var from = declarations[at].Key;
             var to = declarations[at].Value;
+            if (!goes(declarations[at])) { DropFromValue(source, slot.Text, declarations[at], within, dropped); return; }
             var next = to;
             while (next < css.Length && char.IsWhiteSpace(css[next])) next++;
             if (next < css.Length && css[next] == ';')
@@ -747,6 +827,78 @@ namespace FlareAI.Core.Editing
             var start = slot.Text.Position(from);
             source.Remove(start, slot.Text.Position(to) - start);
         }
+
+        // A declaration that keeps something: the dropped items of its value's list go.
+        private static void DropFromValue(XmlSource source, XmlSourceAttribute text, KeyValuePair<int, int> declaration,
+                                          Func<int, int, List<Slot>> within, Func<Slot, bool> dropped)
+        {
+            var colon = text.Value.IndexOf(':', declaration.Key, declaration.Value - declaration.Key);
+            if (colon >= 0) DropFromList(source, text, colon + 1, declaration.Value, within, dropped);
+        }
+
+        private static void DropFromList(XmlSource source, XmlSourceAttribute text, int from, int to,
+                                         Func<int, int, List<Slot>> within, Func<Slot, bool> dropped)
+        {
+            var css = text.Value;
+            var items = CommaItems(css, from, to);
+            var gone = items.Select(i => { var r = within(i.Key, i.Value); return r.Count > 0 && r.All(dropped); }).ToList();
+            if (gone.Any(g => g) && !gone.All(g => g)) RemoveItems(source, text, items, gone);
+            for (var n = 0; n < items.Count; n++)
+            {
+                var item = items[n];
+                var references = within(item.Key, item.Value);
+                if (gone[n] || !references.Any(dropped)) continue;
+                // The item holds something that stays: an image-set() of several, or addresses side by side.
+                var set = css.IndexOf("image-set(", item.Key, item.Value - item.Key, StringComparison.OrdinalIgnoreCase);
+                if (set >= 0)
+                {
+                    var open = set + "image-set(".Length;
+                    DropFromList(source, text, open, Closing(css, open, item.Value), within, dropped);
+                    continue;
+                }
+                foreach (var reference in references.Where(dropped))
+                {
+                    var start = css.LastIndexOf("url(", reference.Start, reference.Start - item.Key + 1, StringComparison.OrdinalIgnoreCase);
+                    if (start < 0) continue;
+                    var end = Math.Min(Closing(css, start + 4, item.Value) + 1, item.Value);
+                    // The space before it, or after it when it comes first, staying inside the item.
+                    if (start > item.Key) while (start > item.Key && char.IsWhiteSpace(css[start - 1])) start--;
+                    else while (end < item.Value && char.IsWhiteSpace(css[end])) end++;
+                    var position = text.Position(start);
+                    source.Remove(position, text.Position(end) - position);
+                }
+            }
+        }
+
+        // Where the bracket opened just before "from" closes, or "to".
+        private static int Closing(string css, int from, int to)
+        {
+            var depth = 0;
+            for (var i = from; i < to; i++)
+            {
+                if (css[i] == '"' || css[i] == '\'') i = StringEnd(css, i);
+                else if (css[i] == '(') depth++;
+                else if (css[i] == ')' && depth-- == 0) return i;
+            }
+            return to;
+        }
+
+        private static List<KeyValuePair<int, int>> CommaItems(string css, int from, int to)
+        {
+            var items = new List<KeyValuePair<int, int>>();
+            int start = from, depth = 0;
+            for (var i = from; i < to; i++)
+            {
+                if (css[i] == '"' || css[i] == '\'') i = StringEnd(css, i);
+                else if (css[i] == '(') depth++;
+                else if (css[i] == ')') depth--;
+                else if (css[i] == ',' && depth == 0) { Add(items, css, start, i); start = i + 1; }
+            }
+            Add(items, css, start, to);
+            return items;
+        }
+
+        private static readonly string[] Wrappers = { "<![CDATA[", "]]>", "<!--", "-->" };
 
         // What stands between ";", "{" and "}", without the comments and space around it. A ";" in a string or in
         // brackets, as in url(data:a;b), doesn't end one.
@@ -764,11 +916,13 @@ namespace FlareAI.Core.Editing
                     continue;
                 }
                 if (char.IsWhiteSpace(c)) { i++; continue; }
-                if (depth == 0 && (c == ';' || c == '{' || c == '}'))
+                // The XML around the rules of a <style> element is never part of one.
+                var wrapper = Array.Find(Wrappers, w => At(css, i, w));
+                if (wrapper != null || depth == 0 && (c == ';' || c == '{' || c == '}'))
                 {
                     if (from >= 0) found.Add(new KeyValuePair<int, int>(from, to));
                     from = -1;
-                    i++;
+                    i += wrapper == null ? 1 : wrapper.Length;
                     continue;
                 }
                 if (from < 0) from = i;
@@ -787,7 +941,6 @@ namespace FlareAI.Core.Editing
 
         private static void DropAttribute(XmlSource source, XmlSourceElement element, XmlSourceAttribute attribute)
         {
-            if (source.IsRemoved(attribute.ValueStart, attribute.ValueLength)) return;
             if (element.Name == "MadCap:xref" && attribute.Name == "href")
             {
                 if (element.IsEmpty) source.Remove(element.Start, element.End - element.Start);
@@ -798,7 +951,7 @@ namespace FlareAI.Core.Editing
                 }
                 return;
             }
-            if (OnlyForItsFile.Contains(element.Name) && IsLink(element.Name, attribute.Name) && !HasSomethingElse(source, element, attribute))
+            if (LoadsAFile.Contains(element.Name) && IsLink(element.Name, attribute.Name) && !HasSomethingElse(source, element, attribute))
             {
                 source.Remove(element.Start, element.End - element.Start);
                 return;
@@ -814,13 +967,13 @@ namespace FlareAI.Core.Editing
             source.Remove(from, attribute.ValueStart + attribute.ValueLength + 1 - from);
         }
 
-        // Another file to load that isn't being dropped too, or content of its own.
+        // Content, or an attribute that stays and means something without the file.
         private static bool HasSomethingElse(XmlSource source, XmlSourceElement element, XmlSourceAttribute dropping)
         {
             if (element.Children.Count > 0) return true;
-            if (element.Name == "script" && !element.IsEmpty && source.Text.Substring(element.InnerStart, element.InnerEnd - element.InnerStart).Trim().Length > 0) return true;
-            return element.Attributes.Any(a => a != dropping && IsLink(element.Name, a.Name) && a.Name != "poster"
-                                               && !source.IsRemoved(a.ValueStart, a.ValueLength));
+            if (!element.IsEmpty && source.Text.Substring(element.InnerStart, element.InnerEnd - element.InnerStart).Trim().Length > 0) return true;
+            return element.Attributes.Any(a => a != dropping && !source.IsRemoved(a.ValueStart, a.ValueLength)
+                                               && a.Value.Length > 0 && !AboutTheFile.Contains(a.Name));
         }
 
         // ---- writing ------------------------------------------------------------------------------
