@@ -23,9 +23,12 @@ namespace FlareAI.Bench.Grammar
     ///   fdel    drops the removal of a word that isn't an article or a repeat
     ///   fpunct  drops a swap between two acceptable marks             fname   drops a capital put on an unknown word
     /// </summary>
+    ///   fcomma  drops a comma put in                                 fins    drops two or more words put in
+    ///   agree   a second correction call; a change is kept only when both make it (strict: the second asked as strictly)
+    ///   conf    a second call rules on each change: error or preference
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -106,6 +109,18 @@ namespace FlareAI.Bench.Grammar
                     Effort = request.Effort, Temperature = request.Temperature
                 };
                 var response = _context.Model.Complete(asked);
+                JObject second = null;
+                if (parts.Contains("agree") || parts.Contains("double"))
+                {
+                    // The same question asked so that it isn't the same request: what only one answer changes was a matter of taste.
+                    var again = new LlmRequest
+                    {
+                        System = asked.System + "\n\nReturn a piece only when a proofreader would have to change it.", User = asked.User, Schema = asked.Schema,
+                        Task = asked.Task, Model = asked.Model, MaxTokens = asked.MaxTokens, Effort = asked.Effort, Temperature = asked.Temperature
+                    };
+                    try { second = JObject.Parse(_context.Model.Complete(again).Text); }
+                    catch (JsonException) { }
+                }
                 JObject json;
                 try { json = JObject.Parse(response.Text); }
                 catch (JsonException) { return response; }
@@ -121,13 +136,56 @@ namespace FlareAI.Bench.Grammar
                         var now = RunText.Unescape((string)c["text"] ?? "", was);
                         var all = ChangeScore.Diff(was, now);
                         var kept = all.Where(x => !Drop(was, x, json)).ToList();
+                        if (second != null)
+                        {
+                            var other = (second["changes"] ?? new JArray()).FirstOrDefault(o => (string)o["run_id"] == id);
+                            var theirs = other == null ? new List<Change>() : ChangeScore.Diff(was, RunText.Unescape((string)other["text"] ?? "", was));
+                            // agree: what both make; double: what both make, or what only one makes that isn't a comma or a new word.
+                            kept = kept.Where(x => theirs.Any(t => t.Key == x.Key) || parts.Contains("double") && x.Text != "," && !(x.Start == x.End && x.Text.Any(char.IsLetter))).ToList();
+                        }
                         if (kept.Count < all.Count) now = ChangeScore.Apply(was, kept);
+                        if (parts.Contains("conf") && now != was) now = Confirm(request, was, ChangeScore.Diff(was, now));
                         if (now != was) changes.Add(new JObject { ["run_id"] = id, ["text"] = now });
                     }
                 return new LlmResponse
                 {
                     Text = new JObject { ["changes"] = changes }.ToString(Formatting.None), StopReason = response.StopReason, Model = response.Model
                 };
+            }
+
+            // One call rules on every change at once: was the text wrong as it stood?
+            private string Confirm(LlmRequest request, string was, List<Change> changes)
+            {
+                var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
+                for (var i = 0; i < changes.Count; i++)
+                {
+                    int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
+                    user.Append(i + 1).Append(". \"").Append(was.Substring(from, to - from)).Append("\" becomes \"")
+                        .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
+                }
+                var item = new JObject
+                {
+                    ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("n", "was_wrong"),
+                    ["properties"] = new JObject { ["n"] = new JObject { ["type"] = "integer" }, ["was_wrong"] = new JObject { ["type"] = "boolean" } }
+                };
+                var response = _context.Model.Complete(new LlmRequest
+                {
+                    System = "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong true when the " +
+                             "original breaks a rule of spelling, grammar, or punctuation and the change mends it without altering the meaning. Answer " +
+                             "false when the original is acceptable as written and the change is a preference of wording, style, or punctuation.",
+                    User = user.ToString(), Task = "verify", Model = request.Model, MaxTokens = request.MaxTokens, Effort = request.Effort,
+                    Schema = new JObject
+                    {
+                        ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("verdicts"),
+                        ["properties"] = new JObject { ["verdicts"] = new JObject { ["type"] = "array", ["items"] = item } }
+                    }
+                });
+                try
+                {
+                    var no = new HashSet<int>(JObject.Parse(response.Text)["verdicts"].Where(v => (bool?)v["was_wrong"] == false).Select(v => (int)v["n"]));
+                    return ChangeScore.Apply(was, changes.Where((c, i) => !no.Contains(i + 1)));
+                }
+                catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return ChangeScore.Apply(was, changes); }
             }
 
             // The pieces the request marks, as the text they were shown as.
@@ -178,6 +236,8 @@ namespace FlareAI.Bench.Grammar
                 if (parts.Contains("fpunct") && PunctuationSwap(was.Substring(c.Start, c.End - c.Start).Trim(), c.Text.Trim())) return true;
                 var gone = Minus(old, now);
                 var come = Minus(now, old);
+                if (parts.Contains("fcomma") && c.Start == c.End && c.Text.Trim() == ",") return true;
+                if (parts.Contains("fins") && c.Start == c.End && Words(c.Text).Count >= 2) return true;
                 if (parts.Contains("fname") && old.Count == 1 && now.Count == 1 && old[0] != now[0] && string.Equals(old[0], now[0], StringComparison.OrdinalIgnoreCase)
                     && char.IsUpper(now[0][0]) && _context.Spelling != null && _context.Spelling.IsWord(old[0], "en-US") == false) return true;
                 // A word written another way is spelled anew, not swapped or lost.
