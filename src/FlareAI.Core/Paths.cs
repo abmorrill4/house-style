@@ -1,6 +1,14 @@
 using System;
 using System.IO;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Bench.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.CorpusKit.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Flare.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.GuideCompiler.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Integration.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Labeler.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.RuleFixtures.Tests")]
+
 namespace FlareAI.Core
 {
     /// <summary>
@@ -11,10 +19,25 @@ namespace FlareAI.Core
     {
         private static string _root;
 
+        /// <summary>
+        /// The test projects' folder. Only they can set it (see InternalsVisibleTo above): nothing the writer's computer
+        /// holds, such as an environment variable or a file, moves these folders.
+        /// </summary>
+        internal static string TestProfile;
+
+        /// <summary>
+        /// One of Windows' folders for the writer (AppData, Documents). Ask here, never
+        /// <see cref="Environment.GetFolderPath(Environment.SpecialFolder)"/>, for a folder anything is written to.
+        /// </summary>
+        public static string Folder(Environment.SpecialFolder folder)
+        {
+            return TestProfile == null ? Environment.GetFolderPath(folder) : Path.Combine(TestProfile, folder.ToString());
+        }
+
         /// <summary>The default root: <c>%APPDATA%\FlareAI</c>.</summary>
         public static string DefaultRoot
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FlareAI"); }
+            get { return Path.Combine(Folder(Environment.SpecialFolder.ApplicationData), "FlareAI"); }
         }
 
         /// <summary>The root in effect. Setting null (or empty) restores <see cref="DefaultRoot"/>.</summary>
@@ -46,7 +69,7 @@ namespace FlareAI.Core
         /// <summary>Where saved reviews are kept when <see cref="Root"/> isn't redirected.</summary>
         public static string DefaultReviews
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
+            get { return Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
         }
         /// <summary>
         /// The copies <see cref="Editing.ProjectChange"/> keeps so a change to several project files can be undone. They
@@ -54,7 +77,7 @@ namespace FlareAI.Core
         /// </summary>
         public static string Changes
         {
-            get { return IsRedirected ? In("changes") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "changes"); }
+            get { return IsRedirected ? In("changes") : Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "changes"); }
         }
         public static string WriterId { get { return In("writer-id.txt"); } }
     }

@@ -47,7 +47,7 @@ namespace FlareAI.Flare.Logging
 
         public static string DefaultFolder
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HouseStyle", "logs"); }
+            get { return Path.Combine(FlareAI.Core.Paths.Folder(Environment.SpecialFolder.LocalApplicationData), "HouseStyle", "logs"); }
         }
 
         public static LogLevel DefaultLevel(bool debugSetting)

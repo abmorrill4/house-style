@@ -1,4 +1,5 @@
 using System;
+using FlareAI.TestKit;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -329,10 +330,13 @@ namespace FlareAI.Core.Tests
         {
             var bytes = Encoding.UTF8.GetBytes("<r>" + string.Concat(Enumerable.Repeat("<a h=\"x\"/>", 100000)) + "</r>");
             var source = XmlSource.Parse(bytes, Full("Content/big.htm"));
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var e in source.Elements.Skip(1)) source.Replace(e.Attributes[0].ValueStart, 1, "y");
-            var result = source.ToBytes();
-            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
+            byte[] result = null;
+            var cpu = CpuTime.Of(() =>
+            {
+                foreach (var e in source.Elements.Skip(1)) source.Replace(e.Attributes[0].ValueStart, 1, "y");
+                result = source.ToBytes();
+            });
+            Assert.True(cpu < TimeSpan.FromSeconds(5), cpu.ToString());
             Assert.Equal(bytes.Length, result.Length);
             Assert.Throws<InvalidOperationException>(() => source.Replace(source.Elements[500].Attributes[0].ValueStart, 1, "z"));
         }

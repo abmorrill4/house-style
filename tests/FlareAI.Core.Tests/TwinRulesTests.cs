@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
+using FlareAI.TestKit;
 using Xunit;
 
 namespace FlareAI.Core.Tests
@@ -318,28 +317,11 @@ namespace FlareAI.Core.Tests
             Glossary(Enumerable.Range(1, 500).Select(i => "term " + i + " word").ToArray());
             var comp = Engine().Compose(_topic);
 
-            // CPU time of this thread, not elapsed time: a busy runner that pauses the build doesn't count against it (#396, #425).
-            // A build that slows down with the glossary (quadratic) burns the time itself and still misses the limit.
-            var before = ThreadCpuTime();
-            var cat = RuleCatalog.Build(comp);
-            var cpu = ThreadCpuTime() - before;
+            RuleCatalog cat = null;
+            var cpu = CpuTime.Of(() => cat = RuleCatalog.Build(comp));
 
             Assert.NotNull(cat.Find("Company.GlossaryTerms"));
             Assert.True(cpu < TimeSpan.FromSeconds(2), "Build used " + cpu.TotalSeconds.ToString("0.00") + " s of CPU");
-        }
-
-        [DllImport("kernel32.dll")]
-        private static extern IntPtr GetCurrentThread();
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool GetThreadTimes(IntPtr thread, out long creation, out long exit, out long kernel, out long user);
-
-        /// <summary>Kernel plus user time the calling thread has run, in Windows' 100 ns units (the same as a tick).</summary>
-        private static TimeSpan ThreadCpuTime()
-        {
-            long creation, exit, kernel, user;
-            if (!GetThreadTimes(GetCurrentThread(), out creation, out exit, out kernel, out user)) throw new Win32Exception();
-            return TimeSpan.FromTicks(kernel + user);
         }
     }
 }

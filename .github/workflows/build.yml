@@ -22,6 +22,7 @@ jobs:
   test:
     # The whole test suite, split into shards that run side by side (scripts/test.ps1 says how the split works).
     runs-on: windows-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
