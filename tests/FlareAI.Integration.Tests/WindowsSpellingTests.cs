@@ -15,6 +15,7 @@ namespace FlareAI.Integration.Tests
             Assert.True(checker.IsWord("trail", "en-US"));
             Assert.False(checker.IsWord("recieve", "en-US"));
             Assert.Null(checker.IsWord("receive", "qq-QQ"));
+            Assert.Equal("receive", checker.Suggest("recieve", "en-US")[0]);
         }
     }
 }

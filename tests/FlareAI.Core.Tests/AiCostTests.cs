@@ -424,7 +424,7 @@ namespace FlareAI.Core.Tests
             var runner = new ActionRunner(llm, new PromptBuilder(null), 1024);
             var blocks = doc.Document.SelectNodes("//body/p").Cast<System.Xml.XmlNode>().ToList();
             var proposal = runner.Rewrite(doc, blocks, null, false);
-            Assert.Contains(proposal.Notes, n => n.Contains("kept one sentence as it was") && n.Contains("\"pageToken\""));
+            Assert.Contains(proposal.Notes, n => n.Contains("kept some text as it was") && n.Contains("\"pageToken\""));
             runner.Apply(doc, proposal, "x");
             Assert.Equal("Please note that you should utilize the pageToken field.", blocks[0].InnerText);
             Assert.Equal("To sign in, open the app.", blocks[1].InnerText);

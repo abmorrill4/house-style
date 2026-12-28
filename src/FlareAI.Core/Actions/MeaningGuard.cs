@@ -38,6 +38,8 @@ namespace FlareAI.Core.Actions
         // Dropping one of these changes what the reader may or will do, so a correction may not.
         private static readonly string[] Dropped = { "must", "shall", "should", "may", "might", "can", "could", "will", "would" };
 
+        private const string MovesMark = " moves a comma or other punctuation. Edit it yourself if that is meant.";
+
         private static readonly Regex Doubled = new Regex(@"(?<![\w.,:-])(?<w>\d+(?:[.,:]\d+)*|\p{L}+(?:['’]\p{L}+)*)\s+\k<w>(?![\w-]|[.,:]\d)", RegexOptions.Compiled);
 
         // camelCase / PascalCase with an inner capital, snake_case, dotted.names, call(), and codes with digits (GP1, R11, HDMI-2).
@@ -71,10 +73,12 @@ namespace FlareAI.Core.Actions
                 var what = lost.Count > 0 ? "changes " + Quote(lost) + " to " + Quote(gained) : "adds " + Quote(gained);
                 return lead + " " + what + ", which changes what the text requires or allows. Edit it yourself if that is meant.";
             }
-            var names = CodeTerm.Matches(before).Cast<Match>().Select(m => m.Value).Distinct().Where(t => after.IndexOf(t, StringComparison.Ordinal) < 0).ToList();
+            // A correction has to keep the whole name: "getUserNames" doesn't keep "getUserName".
+            var names = CodeTerm.Matches(before).Cast<Match>().Select(m => m.Value).Distinct()
+                .Where(t => correctsOnly ? !Regex.IsMatch(after, @"(?<!\w)" + Regex.Escape(t) + @"(?!\w)") : after.IndexOf(t, StringComparison.Ordinal) < 0).ToList();
             if (names.Count > 0)
                 return lead + " drops the term " + Quote(names) + ", which looks like a code or API name. Edit it yourself if that is meant.";
-            return correctsOnly ? CheckCorrection(before, after, lead, terms, context ?? new CorrectionContext(glossary: terms)) : null;
+            return correctsOnly ? CheckCorrection(before, after, lead, terms, context ?? new CorrectionContext(terms, spelling: WindowsSpelling.Instance)) : null;
         }
 
         /// <summary>
@@ -94,8 +98,11 @@ namespace FlareAI.Core.Actions
             var why = new string[chunks.Count];
             // Half of a move reads as an added article or a removed duplicate, so neither half is made.
             var moved = Corrections.Moved(before, after);
+            var marks = Corrections.MovedMarks(before, after);
             var half = chunks.Select(c => Corrections.Tokens(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()))
                 .Concat(Corrections.Tokens(string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray()))).Any(t => moved.Contains(t.Key))).ToArray();
+            var halfMark = chunks.Select(c => Corrections.MarkChanges(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()),
+                                                                     string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray())).Keys.Any(marks.Contains)).ToArray();
             var kept = before;
             // Again after each one made: a change can depend on the one after it.
             for (var more = true; more;)
@@ -108,6 +115,7 @@ namespace FlareAI.Core.Actions
                     var next = Join(a, b, chunks, made);
                     why[i] = Check(before, next, false, lead, true, terms, context);
                     if (why[i] == null && half[i]) why[i] = lead + " moves a word. Edit it yourself if that is meant.";
+                    if (why[i] == null && halfMark[i]) why[i] = lead + MovesMark;
                     if (why[i] == null) { kept = next; more = true; }
                     else made[i] = false;
                 }
@@ -220,7 +228,9 @@ namespace FlareAI.Core.Actions
             if (!Numbers(before).SequenceEqual(Numbers(after))) return lead + " changes a number. Edit it yourself if that is meant.";
             var lost = (terms ?? new string[0]).Where(t => !string.IsNullOrEmpty(t) && Uses(after, t) < Uses(before, t)).Distinct().ToList();
             if (lost.Count > 0) return lead + " changes the glossary term " + Quote(lost) + ". Edit it yourself if that is meant.";
-            return Corrections.Check(before, after, lead, context);
+            var why = Corrections.Check(before, after, lead, context);
+            if (why == null && Corrections.MovedMarks(before, after).Count > 0) why = lead + MovesMark;
+            return why;
         }
 
         /// <summary>The words in lower case, each contraction written out.</summary>

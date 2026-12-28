@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
@@ -10,79 +11,86 @@ namespace FlareAI.Core.Actions
     /// <summary>What is known about the text a correction is made in.</summary>
     public sealed class CorrectionContext
     {
-        private readonly HashSet<string> _words;
-        private readonly Dictionary<string, int> _topic;
         private readonly HashSet<string> _glossary;
-
+        private readonly Dictionary<string, int> _topic;
         private readonly ISpelling _spelling;
         private readonly string _language;
 
-        /// <param name="words">Words known to be spelled correctly, those of the bundled guide, for when there is no dictionary.</param>
         /// <param name="glossary">The glossary's terms, as they are written.</param>
-        /// <param name="topic">The whole topic's text, also for when there is no dictionary.</param>
+        /// <param name="topic">The whole topic's text, variables filled in.</param>
         /// <param name="marked">The text being corrected is a link's or bold, so no word may be added or removed.</param>
         /// <param name="language">The topic's language; en-US when it names none.</param>
-        public CorrectionContext(IEnumerable<string> words = null, IEnumerable<string> glossary = null, string topic = null, bool marked = false,
+        public CorrectionContext(IEnumerable<string> glossary = null, string topic = null, bool marked = false,
                                  ISpelling spelling = null, string language = null)
         {
-            _words = new HashSet<string>((words ?? new string[0]).Select(Corrections.Key), StringComparer.Ordinal);
-            foreach (var term in glossary ?? new string[0])
-                foreach (var w in Corrections.Tokens(term ?? "")) _words.Add(w.Key);
             _glossary = new HashSet<string>((glossary ?? new string[0]).SelectMany(g => Corrections.Tokens(g ?? "")).Select(w => w.Key), StringComparer.Ordinal);
             _topic = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var w in Corrections.Tokens(topic ?? ""))
             {
                 int n;
-                _topic[w.Key] = (_topic.TryGetValue(w.Key, out n) ? n : 0) + 1;
+                _topic[w.Raw] = (_topic.TryGetValue(w.Raw, out n) ? n : 0) + 1;
             }
             Marked = marked;
             _spelling = spelling;
             _language = string.IsNullOrEmpty(language) ? "en-US" : language;
+            HasDictionary = _spelling != null && _spelling.IsWord("the", _language) != null;
         }
 
         private CorrectionContext(CorrectionContext from, bool marked)
         {
-            _words = from._words; _topic = from._topic; _glossary = from._glossary; _spelling = from._spelling; _language = from._language;
+            _glossary = from._glossary; _topic = from._topic; _spelling = from._spelling; _language = from._language;
+            HasDictionary = from.HasDictionary;
             Marked = marked;
         }
 
         public bool Marked { get; private set; }
 
+        /// <summary>There is a spelling dictionary for the topic's language.</summary>
+        public bool HasDictionary { get; private set; }
+
         public CorrectionContext For(bool marked) { return marked == Marked ? this : new CorrectionContext(this, marked); }
 
-        /// <summary>A correctly spelled word, or one of the glossary's.</summary>
+        /// <summary>A correctly spelled word, or one of the glossary's. Without a dictionary only the glossary's are known.</summary>
         internal bool Correct(Corrections.Token word)
         {
-            return _glossary.Contains(word.Key) || (Dictionary(word) ?? Listed(word.Key));
+            if (_glossary.Contains(word.Key)) return true;
+            return HasDictionary && _spelling.IsWord(AsWritten(word), _language) == true;
         }
 
         /// <summary>
-        /// Whether changing <paramref name="from"/> to <paramref name="to"/> swaps one real word for another. Without a
-        /// dictionary, the old word is one the guide uses, or both are written elsewhere.
+        /// Whether the misspelled <paramref name="from"/> may be written <paramref name="to"/>: the dictionary offers it, and
+        /// <paramref name="from"/> isn't a name.
         /// </summary>
-        internal bool RealWord(Corrections.Token from, Corrections.Token to)
+        internal bool Misspelling(Corrections.Token from, Corrections.Token to)
         {
-            if (_glossary.Contains(from.Key)) return true;
-            return Dictionary(from) ?? (Listed(from.Key) || Elsewhere(from.Key) && _topic.ContainsKey(to.Key));
+            if (!HasDictionary || Correct(from) || !Correct(to)) return false;
+            var capital = char.IsUpper(from.Raw[0]);
+            int used;
+            if (from.Identifier || capital && !from.Start || _topic.TryGetValue(from.Raw, out used) && used > 1) return false;
+
+            var offered = _spelling.Suggest(AsWritten(from), _language).Select(s => Corrections.Key(s.TrimEnd('.'))).ToList();
+            var rank = offered.IndexOf(to.Key);
+            if (rank < 0) return false;
+            // A capitalized or short unknown word may well be a name ("Entra", "etcd"), so only the obvious fix is made.
+            if (capital && rank > 0) return false;
+            return from.Key.Length > 4 || rank == 0 && SlipOfTheKeys(from.Key, to.Key);
         }
 
-        private bool? Dictionary(Corrections.Token word)
+        /// <summary>Two letters swapped, or one left out or typed extra: "teh", "adn", "fo".</summary>
+        private static bool SlipOfTheKeys(string x, string y)
         {
-            if (_spelling == null) return null;
-            // As written, so that capitals and apostrophes count; a part of a contraction by itself.
-            return _spelling.IsWord(Corrections.Key(word.Raw) == word.Key ? word.Raw : word.Key, _language);
+            if (RunText.Distance(x, y) != 1) return false;
+            return x.Length != y.Length || x.OrderBy(c => c).SequenceEqual(y.OrderBy(c => c));
         }
 
-        private bool Listed(string key) { return Corrections.Bases(key).Any(_words.Contains); }
-
-        /// <summary>The topic has the word once more than the place being corrected.</summary>
-        private bool Elsewhere(string key) { int n; return _topic.TryGetValue(key, out n) && n > 1; }
+        // As written, so that apostrophes count; a part of a contraction by itself.
+        private static string AsWritten(Corrections.Token word) { return Corrections.Key(word.Raw) == word.Key ? word.Raw : word.Key; }
     }
 
     /// <summary>
-    /// The kinds of change Fix Grammar may make. Anything else is the writer's to make: punctuation and spacing, capitals,
-    /// a spelling mistake, agreement and another form of the same word, words that are easy to confuse, a doubled word, a
-    /// missing a, an, the, to, of or that.
+    /// The kinds of change Fix Grammar may make. Anything else is the writer's to make: punctuation and spacing, a capital,
+    /// a spelling mistake, number agreement, words that are easy to confuse, a doubled word, a missing a, an, the, to, of
+    /// or that.
     /// </summary>
     public static class Corrections
     {
@@ -92,25 +100,28 @@ namespace FlareAI.Core.Actions
             public string Key;
             /// <summary>Set apart from the word before by something other than a hyphen.</summary>
             public bool Apart;
+            /// <summary>Part of a path, a code name, an acronym or a number: digits, "_", "/", an inner dot or capital.</summary>
+            public bool Identifier;
+            /// <summary>The first word of a sentence.</summary>
+            public bool Start;
         }
 
         private static readonly Regex Word = new Regex(@"[\p{L}\p{N}]+(?:[.,:]\d+)*(?:['’‘ʼ`]\p{L}+)*", RegexOptions.Compiled);
         private const string Symbols = "<>=+*^~$€£¥%°×÷±−";
         private const string Marks = ",;:()[]{}\"“”—–";
 
-        // Number agreement. A change of tense is a change of meaning, so is/was and have/had are not here.
         private static readonly string[][] Agreement =
         {
-            new[] { "am", "is", "are" }, new[] { "was", "were" }, new[] { "has", "have" }, new[] { "do", "does" }, new[] { "go", "goes" },
-            new[] { "a", "an" }, new[] { "this", "these" }, new[] { "that", "those" }, new[] { "who", "whom" },
+            new[] { "is", "are" }, new[] { "was", "were" }, new[] { "has", "have" }, new[] { "do", "does" },
+            new[] { "a", "an" }, new[] { "this", "these" }, new[] { "that", "those" },
         };
-        // Real words people write for one another, compounds that may be parted, "-ly" pairs that mean different things.
+        // Real words people write for one another, compounds that may be parted, words whose "-s" form is another word.
         private static readonly JObject Table = Load("correction-words.json");
         private static readonly string[][] Confused = Pairs("confused");
+        private static readonly string[][] ConfusedOneWay = Pairs("confusedOneWay");
         private static readonly string[][] ConfusedWithEndings = Pairs("confusedWithEndings");
         private static readonly string[][] Splits = Table["splits"].Select(p => new[] { Key((string)p[0]), Key((string)p[1]) }).ToArray();
-        private static readonly string[][] LyChangesMeaning = Pairs("lyChangesMeaning");
-        private static readonly HashSet<string> HelpingWords = new HashSet<string>(Table["helpingWords"].Select(w => (string)w), StringComparer.Ordinal);
+        private static readonly HashSet<string> NotPlurals = new HashSet<string>(Table["notPlurals"].Select(w => (string)w), StringComparer.Ordinal);
         private static readonly string[] Endings = { "", "s", "d", "ed", "ing" };
 
         private static readonly string[] Missable = { "a", "an", "the", "to", "of", "that" };
@@ -141,70 +152,66 @@ namespace FlareAI.Core.Actions
             return word + ending;
         }
 
-        /// <summary>
-        /// Whether the change puts a word in the past or takes it out, going by the ending. After a helping word the helper
-        /// says when, so "is disable" to "is disabled" is the form being put right.
-        /// </summary>
-        private static bool ChangesTense(List<Token> a, int at, string x, string y)
+        /// <summary>One word is the plural of the other, spelled exactly by the rules.</summary>
+        private static bool Plural(string x, string y)
         {
-            bool was = Past(x, y), now = Past(y, x);
-            if (was == now) return false;
-            if (x.EndsWith("ing", StringComparison.Ordinal) || y.EndsWith("ing", StringComparison.Ordinal)) return true;
-            var before = at - 1;
-            while (before >= 0 && a[before].Key.EndsWith("ly", StringComparison.Ordinal)) before--;
-            return before < 0 || !HelpingWords.Contains(a[before].Key);
-        }
-
-        /// <summary>The word is the other word, or its base, with "-ed" on it.</summary>
-        private static bool Past(string word, string other)
-        {
-            if (!word.EndsWith("d", StringComparison.Ordinal)) return false;
-            // Without "-s" and the rest, the two that share a base differ only by the past ending.
-            var bases = Bases(word).Where(b => b != word);
-            return bases.Intersect(Bases(other)).Any();
+            var one = x.Length < y.Length ? x : y;
+            var many = x.Length < y.Length ? y : x;
+            if (one.Length < 2 || NotPlurals.Contains(one)) return false;
+            if (many == one + "s") return true;
+            if (many == one + "es") return Regex.IsMatch(one, "(?:s|x|z|ch|sh)$");
+            return Regex.IsMatch(one, "[b-df-hj-np-tv-z]y$") && many == one.Substring(0, one.Length - 1) + "ies";
         }
 
         internal static string Key(string word) { return Regex.Replace(word.ToLowerInvariant(), "['’‘ʼ`]", ""); }
+
+        /// <summary>The text with "1,000" written "1000", which is the same number.</summary>
+        private static string Plain(string text)
+        {
+            return Regex.Replace(text, @"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", g => g.Value.Replace(",", ""));
+        }
 
         /// <summary>The words, contractions written out, so that "cant" and "can't" read as "can not".</summary>
         internal static List<Token> Tokens(string text)
         {
             var list = new List<Token>();
-            // "1000" and "1,000" are one number.
-            var plain = Regex.Replace(text, @"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", g => g.Value.Replace(",", ""));
+            var plain = Plain(text);
             var end = 0;
             foreach (Match m in Word.Matches(plain))
             {
                 var apart = plain.Substring(end, m.Index - end) != "-";
                 end = m.Index + m.Length;
+                var identifier = IsIdentifier(plain, m.Index, m.Length);
+                var start = StartsSentence(plain, m.Index);
                 foreach (var part in MeaningGuard.WrittenOut(m.Value))
                 {
-                    list.Add(new Token { Raw = m.Value, Key = Key(part), Apart = apart });
+                    list.Add(new Token { Raw = m.Value, Key = Key(part), Apart = apart, Identifier = identifier, Start = start });
                     apart = true;
+                    start = false;
                 }
             }
             return list;
         }
 
-        /// <summary>The word and what it could be an ending added to: "changes" and "changed" share "change".</summary>
-        internal static IEnumerable<string> Bases(string w)
+        /// <summary>Whether what is typed around the word, up to the spaces, is a path, a name in code, an acronym or an option.</summary>
+        private static bool IsIdentifier(string text, int at, int length)
         {
-            yield return w;
-            // "simple" and "simply".
-            if (w.Length > 4 && w.EndsWith("ly", StringComparison.Ordinal)) yield return w.Substring(0, w.Length - 1) + "e";
-            foreach (var end in new[] { "s", "es", "ed", "d", "ing", "ly" })
-            {
-                if (!w.EndsWith(end, StringComparison.Ordinal) || w.Length - end.Length < 3) continue;
-                var stem = w.Substring(0, w.Length - end.Length);
-                if (end == "d" && !stem.EndsWith("e", StringComparison.Ordinal)) continue;
-                yield return stem;
-                if (end == "ed" || end == "ing")
-                {
-                    yield return stem + "e";
-                    if (stem.Length > 2 && stem[stem.Length - 1] == stem[stem.Length - 2]) yield return stem.Substring(0, stem.Length - 1);
-                }
-                if (stem.EndsWith("i", StringComparison.Ordinal)) yield return stem.Substring(0, stem.Length - 1) + "y";
-            }
+            int from = at, to = at + length;
+            while (from > 0 && !char.IsWhiteSpace(text[from - 1])) from--;
+            while (to < text.Length && !char.IsWhiteSpace(text[to])) to++;
+            var chunk = text.Substring(from, to - from).TrimStart('(', '[', '{', '"', '\'', '“', '‘').TrimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}', '"', '\'', '”', '’', '…');
+            if (chunk.Length == 0) return false;
+            return chunk[0] == '-' || chunk.Any(ch => char.IsDigit(ch) || ch == '_' || ch == '/' || ch == '\\') ||
+                   chunk.Trim('.').Contains(".") || chunk[0] == '.' || Regex.IsMatch(chunk, @"\p{L}\p{Lu}");
+        }
+
+        private static bool StartsSentence(string text, int at)
+        {
+            var i = at - 1;
+            while (i >= 0 && (char.IsWhiteSpace(text[i]) || "([{\"'“‘".IndexOf(text[i]) >= 0)) i--;
+            // Text that opens with a space carries on from what is before it.
+            if (i < 0) return text.Length == 0 || !char.IsWhiteSpace(text[0]);
+            return ".!?".IndexOf(text[i]) >= 0;
         }
 
         /// <summary>Why the change from <paramref name="before"/> to <paramref name="after"/> isn't a correction, or null when it is.</summary>
@@ -215,7 +222,10 @@ namespace FlareAI.Core.Actions
             var a = Tokens(before);
             var b = Tokens(after);
             if ((long)a.Count * b.Count > Editing.WordDiff.MaxCells) return lead + " changes too much to check. Edit it yourself if that is meant.";
-            foreach (var gap in Gaps(a, b))
+            var gaps = Gaps(a, b);
+            var capitals = Capitals(a, b, gaps, context);
+            if (capitals != null) return lead + " changes the capitals in \"" + capitals + "\". Edit it yourself if that is meant.";
+            foreach (var gap in gaps)
             {
                 if (Allowed(a, b, gap, context)) continue;
                 var was = Quoted(a, gap[0], gap[1]);
@@ -224,6 +234,85 @@ namespace FlareAI.Core.Actions
                 return lead + " " + what + ". Edit it yourself if that is meant.";
             }
             return null;
+        }
+
+        /// <summary>The first word whose capitals the change may not touch, as it was written, or null.</summary>
+        private static string Capitals(List<Token> a, List<Token> b, List<int[]> gaps, CorrectionContext context)
+        {
+            int i = 0, j = 0;
+            foreach (var gap in gaps.Concat(new[] { new[] { a.Count, a.Count, b.Count, b.Count } }))
+            {
+                for (; i < gap[0] && j < gap[2]; i++, j++)
+                    if (!CapitalsAllowed(a, i, b[j], context)) return a[i].Raw;
+                i = gap[1];
+                j = gap[3];
+            }
+            return null;
+        }
+
+        private static bool CapitalsAllowed(List<Token> a, int at, Token to, CorrectionContext context)
+        {
+            var was = Regex.Replace(a[at].Raw, "['’‘ʼ`]", "");
+            var now = Regex.Replace(to.Raw, "['’‘ʼ`]", "");
+            if (was == now || !string.Equals(was, now, StringComparison.OrdinalIgnoreCase)) return true;
+            // One capital at the front, gained or lost. Names in code, acronyms and units stay as they are.
+            if (a[at].Identifier || now.Count(char.IsUpper) > 1 || was.Substring(1) != now.Substring(1)) return false;
+            if (at > 0 && a[at - 1].Key.Any(char.IsDigit) || at + 1 < a.Count && a[at + 1].Key.Any(char.IsDigit)) return false;
+            if (!to.Start && was.Length <= 3) return false;
+            if (char.IsUpper(now[0])) return true;
+            return !to.Start && context.Correct(new Token { Raw = now, Key = Key(now) });
+        }
+
+        /// <summary>The marks taken from one place in a sentence and put in at another, so what they set off has changed.</summary>
+        internal static List<char> MovedMarks(string before, string after)
+        {
+            var a = Tokens(before);
+            var b = Tokens(after);
+            var moved = new List<char>();
+            if ((long)a.Count * b.Count > Editing.WordDiff.MaxCells) return moved;
+            // For each boundary between the words after, the one it is in the words before.
+            var map = new int[b.Count + 1];
+            int i = 0, j = 0;
+            foreach (var gap in Gaps(a, b).Concat(new[] { new[] { a.Count, a.Count, b.Count, b.Count } }))
+            {
+                for (; j < gap[2]; i++, j++) map[j + 1] = i + 1;
+                for (var k = gap[2] + 1; k <= gap[3]; k++) map[k] = k == gap[3] ? gap[1] : gap[0];
+                i = gap[1];
+                j = gap[3];
+            }
+            var was = MarksAt(Plain(before));
+            var now = MarksAt(Plain(after)).Select(m => Tuple.Create(m.Item1, map[m.Item2], 0)).ToList();
+            var sentence = SentenceOfBoundaries(Plain(before));
+            foreach (var mark in was.Select(m => m.Item1).Distinct())
+            {
+                var from = was.Where(m => m.Item1 == mark).Select(m => m.Item2).ToList();
+                var to = now.Where(m => m.Item1 == mark).Select(m => m.Item2).ToList();
+                foreach (var same in from.ToList()) if (to.Remove(same)) from.Remove(same);
+                if (from.Any(f => to.Any(t => sentence[Math.Min(f, a.Count)] == sentence[Math.Min(t, a.Count)]))) moved.Add(mark);
+            }
+            return moved;
+        }
+
+        /// <summary>Each mark with the number of words before it.</summary>
+        private static List<Tuple<char, int, int>> MarksAt(string plain)
+        {
+            var words = Word.Matches(plain).Cast<Match>().SelectMany(m => MeaningGuard.WrittenOut(m.Value).Select(p => m.Index)).ToList();
+            return plain.Select((c, at) => Tuple.Create(c, words.Count(w => w < at), at)).Where(m => Marks.IndexOf(m.Item1) >= 0).ToList();
+        }
+
+        /// <summary>Which sentence each boundary between words is in: that of the word before it.</summary>
+        private static int[] SentenceOfBoundaries(string plain)
+        {
+            var list = new List<int> { 0 };
+            var sentence = 0;
+            var end = 0;
+            foreach (Match m in Word.Matches(plain))
+            {
+                if (Regex.IsMatch(plain.Substring(end, m.Index - end), @"[.!?](\s|$)")) sentence++;
+                end = m.Index + m.Length;
+                foreach (var part in MeaningGuard.WrittenOut(m.Value)) list.Add(sentence);
+            }
+            return list.ToArray();
         }
 
         /// <summary>The words taken out in one place and put in at another: they were moved.</summary>
@@ -328,21 +417,15 @@ namespace FlareAI.Core.Actions
             var from = a[at];
             string x = from.Key, y = to.Key;
             if (x == y) return true;
-            if (x.Any(char.IsDigit) || y.Any(char.IsDigit)) return false;
+            if (x.Any(char.IsDigit) || y.Any(char.IsDigit) || from.Identifier) return false;
+            if (Listed(Confused, x, y) || ListedWithEnding(x, y) || ConfusedOneWay.Any(p => p[0] == x && p[1] == y)) return true;
+            // Without a dictionary nothing else can be told apart: "hash" and "bash".
+            if (!context.HasDictionary) return false;
+            if (context.Correct(to) && (Agreement.Any(f => f.Contains(x) && f.Contains(y)) || Plural(x, y))) return true;
             if (Opposites.Any(p => y == p + x || x == p + y)) return false;
-            if (Listed(Confused, x, y) || ListedWithEnding(x, y)) return true;
-            if (Agreement.Any(f => f.Contains(x) && f.Contains(y))) return true;
-            if (Listed(LyChangesMeaning, x, y)) return false;
-            if (Bases(x).Intersect(Bases(y)).Any()) return !ChangesTense(a, at, x, y);
-
-            // A spelling mistake. An acronym or a unit one letter off is another one.
-            if (from.Raw.Count(char.IsUpper) > 1 || to.Raw.Count(char.IsUpper) > 1) return false;
+            // A unit one letter off is another one.
             if (at > 0 && a[at - 1].Key.Any(char.IsDigit) && x.Length < 5) return false;
-            var distance = RunText.Distance(x, y);
-            var close = distance <= 2 && distance * 3 <= Math.Max(x.Length, y.Length) ||
-                        distance == 1 && x.Length == y.Length && x.OrderBy(c => c).SequenceEqual(y.OrderBy(c => c));
-            if (!close) return false;
-            return !context.RealWord(from, to);
+            return context.Misspelling(from, to);
         }
     }
 }

@@ -1659,7 +1659,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>How the reason starts when a sentence is left as it was (<see cref="MeaningGuard.Check"/>).</summary>
-        internal const string KeptLead = "House Style kept one sentence as it was because the suggested wording";
+        internal const string KeptLead = "House Style kept some text as it was because the suggested wording";
 
         /// <summary>How the reason starts when the rest of a sentence is still corrected.</summary>
         internal const string LeftOutLead = "House Style left out one change because the suggested wording";
@@ -1701,13 +1701,13 @@ namespace FlareAI.Core.Actions
         /// <summary>What Fix Grammar's changes are judged against: the guide's words, the glossary and the topic.</summary>
         private CorrectionContext Judge(XmlNode block, List<string> terms)
         {
-            var engine = _style as StyleEngine;
             var body = block.OwnerDocument == null ? null : BlockSelector.FindBody(block.OwnerDocument);
             var root = block.OwnerDocument == null ? null : block.OwnerDocument.DocumentElement;
             var language = root == null ? "" : root.GetAttribute("xml:lang");
             if (language.Length == 0 && root != null) language = root.GetAttribute("lang");
-            return new CorrectionContext(engine == null ? null : engine.BundledWords(), terms, body == null ? block.InnerText : body.InnerText,
-                                         false, Spelling, language);
+            // Variables filled in, so that a name they hold counts.
+            var topic = TextLines.Of(new List<XmlNode> { body ?? block }, VariableValue).Select(l => l.Text).ToArray();
+            return new CorrectionContext(terms, string.Join("\n", topic), false, Spelling, language);
         }
 
         private static bool InLinkOrBold(XmlNode run)
@@ -1903,6 +1903,9 @@ namespace FlareAI.Core.Actions
                     changes[i].Clear();
                 }
             }
+
+            if (judged != null && !judged.HasDictionary && proposal.Held.Count > 0)
+                proposal.Held.Add("Your PC has no spell checker for this topic's language, so House Style left spelling corrections for you to make.");
 
             var proposed = new List<XmlNode>();
             for (var i = 0; i < units.Count; i++)
