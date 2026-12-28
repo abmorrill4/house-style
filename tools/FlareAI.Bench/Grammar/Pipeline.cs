@@ -58,6 +58,8 @@ namespace FlareAI.Bench.Grammar
         public ISpelling Spelling;
         public List<string> Glossary;
         public CorrectionContext Judge;
+        /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
+        public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
     }
 
     /// <summary>

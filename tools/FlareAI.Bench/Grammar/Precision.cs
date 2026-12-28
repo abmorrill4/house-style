@@ -36,12 +36,13 @@ namespace FlareAI.Bench.Grammar
         public Precise(Variant inner, HashSet<string> parts) { _inner = inner; _parts = parts; }
 
         public override bool Splits { get { return _inner.Splits; } }
+        public override HashSet<string> Proofs { get { return _inner.Proofs; } }
 
         public override LlmResponse Complete(LlmRequest request, VariantContext context)
         {
             return _inner.Complete(request, new VariantContext
             {
-                Model = new Between(this, context), Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge
+                Model = new Between(this, context), Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge, Chosen = context.Chosen
             });
         }
 
@@ -156,36 +157,8 @@ namespace FlareAI.Bench.Grammar
             // One call rules on every change at once: was the text wrong as it stood?
             private string Confirm(LlmRequest request, string was, List<Change> changes)
             {
-                var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
-                for (var i = 0; i < changes.Count; i++)
-                {
-                    int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
-                    user.Append(i + 1).Append(". \"").Append(was.Substring(from, to - from)).Append("\" becomes \"")
-                        .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
-                }
-                var item = new JObject
-                {
-                    ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("n", "was_wrong"),
-                    ["properties"] = new JObject { ["n"] = new JObject { ["type"] = "integer" }, ["was_wrong"] = new JObject { ["type"] = "boolean" } }
-                };
-                var response = _context.Model.Complete(new LlmRequest
-                {
-                    System = "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong true when the " +
-                             "original breaks a rule of spelling, grammar, or punctuation and the change mends it without altering the meaning. Answer " +
-                             "false when the original is acceptable as written and the change is a preference of wording, style, or punctuation.",
-                    User = user.ToString(), Task = "verify", Model = request.Model, MaxTokens = request.MaxTokens, Effort = request.Effort,
-                    Schema = new JObject
-                    {
-                        ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("verdicts"),
-                        ["properties"] = new JObject { ["verdicts"] = new JObject { ["type"] = "array", ["items"] = item } }
-                    }
-                });
-                try
-                {
-                    var no = new HashSet<int>(JObject.Parse(response.Text)["verdicts"].Where(v => (bool?)v["was_wrong"] == false).Select(v => (int)v["n"]));
-                    return ChangeScore.Apply(was, changes.Where((c, i) => !no.Contains(i + 1)));
-                }
-                catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return ChangeScore.Apply(was, changes); }
+                var no = Preferences(_context.Model, request, was, changes);
+                return ChangeScore.Apply(was, changes.Where(c => !no.Contains(c.Key)));
             }
 
             // The pieces the request marks, as the text they were shown as.
@@ -252,6 +225,41 @@ namespace FlareAI.Bench.Grammar
                     && !gone.All(w => Articles.Contains(w.ToLowerInvariant()) || Regex.IsMatch(was, @"\b" + Regex.Escape(w) + @"\s+" + Regex.Escape(w) + @"\b", RegexOptions.IgnoreCase))) return true;
                 return false;
             }
+        }
+
+        /// <summary>The keys of the changes a second call rules to be preferences rather than the mending of an error.</summary>
+        internal static HashSet<string> Preferences(ILlmClient model, LlmRequest request, string was, List<Change> changes)
+        {
+            var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
+            for (var i = 0; i < changes.Count; i++)
+            {
+                int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
+                user.Append(i + 1).Append(". \"").Append(was.Substring(from, to - from)).Append("\" becomes \"")
+                    .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
+            }
+            var item = new JObject
+            {
+                ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("n", "was_wrong"),
+                ["properties"] = new JObject { ["n"] = new JObject { ["type"] = "integer" }, ["was_wrong"] = new JObject { ["type"] = "boolean" } }
+            };
+            var response = model.Complete(new LlmRequest
+            {
+                System = "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong true when the " +
+                         "original breaks a rule of spelling, grammar, or punctuation and the change mends it without altering the meaning. Answer " +
+                         "false when the original is acceptable as written and the change is a preference of wording, style, or punctuation.",
+                User = user.ToString(), Task = "verify", Model = request.Model, MaxTokens = request.MaxTokens, Effort = request.Effort,
+                Schema = new JObject
+                {
+                    ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("verdicts"),
+                    ["properties"] = new JObject { ["verdicts"] = new JObject { ["type"] = "array", ["items"] = item } }
+                }
+            });
+            try
+            {
+                var no = new HashSet<int>(JObject.Parse(response.Text)["verdicts"].Where(v => (bool?)v["was_wrong"] == false).Select(v => (int)v["n"]));
+                return new HashSet<string>(changes.Where((c, i) => no.Contains(i + 1)).Select(c => c.Key));
+            }
+            catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return new HashSet<string>(); }
         }
 
         private static readonly HashSet<string> Articles = new HashSet<string>(new[] { "a", "an", "the" });

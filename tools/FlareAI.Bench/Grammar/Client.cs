@@ -63,6 +63,8 @@ namespace FlareAI.Bench.Grammar
                 ["schema"] = request.Schema
             };
             if (request.Temperature != null) o["temperature"] = request.Temperature;
+            // A task such as rewrite#2 is another sample of the same question.
+            if (request.Task != null && request.Task.IndexOf('#') >= 0) o["sample"] = request.Task;
             using (var sha = SHA256.Create())
                 return string.Concat(sha.ComputeHash(Encoding.UTF8.GetBytes(o.ToString(Formatting.None))).Take(16).Select(b => b.ToString("x2")).ToArray());
         }
@@ -147,7 +149,10 @@ namespace FlareAI.Bench.Grammar
             {
                 if (_live == null) throw new LlmException("No recorded reply for this request. Run the grammar bench with --live.", 0, null, LlmFailure.Contract);
                 var watch = Stopwatch.StartNew();
+                var task = request.Task;
+                if (task != null && task.IndexOf('#') >= 0) request.Task = task.Substring(0, task.IndexOf('#'));
                 var r = Send(request);
+                request.Task = task;
                 reply = new Reply
                 {
                     Key = key, Text = r.Text, Model = r.Model, Stop = r.StopReason, Input = r.InputTokens, Output = r.OutputTokens,
