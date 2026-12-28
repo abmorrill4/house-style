@@ -26,7 +26,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v" };
 
         public static Variant Named(string name)
         {
@@ -105,6 +105,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         public override bool Splits { get { return _parts.Contains("split"); } }
+        public override HashSet<string> Proofs { get { return _parts; } }
 
         private const string Missed =
             "\n\nLook in particular for these, which are easy to read past:\n" +
@@ -340,7 +341,12 @@ namespace FlareAI.Bench.Grammar
                         if (id != null) spans.Add(Tuple.Create(id, readable.Length, c.Value.Length));
                         readable.Append(c.Value);
                     }
-                    else if (c.NodeType == XmlNodeType.Element) walk(c);
+                    else if (c.NodeType == XmlNodeType.Element)
+                    {
+                        // A variable or an image shows as something the checks can't read: a place no correction touches.
+                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        else walk(c);
+                    }
             };
             walk(context.Paragraph);
             var all = readable.ToString();
