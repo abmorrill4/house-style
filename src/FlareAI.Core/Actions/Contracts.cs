@@ -357,8 +357,15 @@ namespace FlareAI.Core.Actions
 
         public static JObject AssistMeta()
         {
-            return Obj(P("description", Str("What the reader can do or learn here, at most 155 characters.")),
+            return Obj(P("description", Str(DescriptionField)),
                        P("keywords", Arr(Str("Index term; 'Parent:Child' for a subentry."))));
+        }
+
+        private const string DescriptionField = "What the reader can do or learn here, at most 155 characters, as plain text.";
+
+        public static JObject AssistDescription()
+        {
+            return Obj(P("description", Str(DescriptionField)));
         }
 
         public static JObject AssistSynonyms()

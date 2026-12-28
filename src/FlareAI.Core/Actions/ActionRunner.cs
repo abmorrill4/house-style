@@ -1050,22 +1050,58 @@ namespace FlareAI.Core.Actions
         /// Meta description, index keywords, search synonyms, micro content and glossary candidates for the blocks: three
         /// small calls, each with its own contract, run at once.
         /// </summary>
-        public TopicAssist Assist(IList<XmlNode> blocks)
+        /// <param name="topicPath">The open topic, so the text of the snippets it includes is read too.</param>
+        public TopicAssist Assist(IList<XmlNode> blocks, string topicPath = null) { return Assist(ReadForAssist(blocks, topicPath)); }
+
+        /// <summary>
+        /// What <see cref="Assist(AssistText)"/> drafts from. It reads the topic and looks up its variables, which Flare
+        /// only allows on the UI thread, so it runs there before the calls start.
+        /// </summary>
+        public AssistText ReadForAssist(IList<XmlNode> blocks, string topicPath)
+        {
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            return new AssistText { Named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values)), Values = values };
+        }
+
+        public TopicAssist Assist(AssistText source)
         {
             var glossary = "";
             if (_style is StyleEngine)
                 try { foreach (var g in ((StyleEngine)_style).GlossaryTerms(_project)) glossary += g + "\n"; } catch (Exception ex) { Diagnostics.Log("assist: glossary", ex); }
-            var fragment = XhtmlFragment.Serialize(TrackedChanges.WithoutDeletions(blocks));
+            // The description keeps variables as Flare stores them in it. Everything else reads their values.
+            var values = source.Values;
+            var named = source.Named;
+            Func<string, string> value = name => { string v; return values.TryGetValue(name, out v) ? v : null; };
+            var fragment = TopicDescription.Resolved(named, value);
+            var typed = TypedText(named);
+            var meta = "Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).";
+            if (named.Contains("[%="))
+                meta += " Text like [%=Set.Name%] is a variable. In the description, write it exactly like that wherever you mean it. In the keywords, use plain words.";
             var parts = new[]
             {
-                new KeyValuePair<string, JObject>("Write its meta description and its index keywords (3-8; 'Parent:Child' for a subentry).", Contracts.AssistMeta()),
+                new KeyValuePair<string, JObject>(meta, Contracts.AssistMeta()),
                 new KeyValuePair<string, JObject>("List search synonym groups: up to 5 terms the topic uses, each with the words readers might search for instead.", Contracts.AssistSynonyms()),
                 new KeyValuePair<string, JObject>("Write up to 5 micro content entries (a question or phrase readers search for, and a 1-2 sentence answer from the topic) and up to 5 glossary candidates (terms the topic uses but doesn't define).", Contracts.AssistAnswers()),
             };
             var answers = new JObject[parts.Length];
-            Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
-            var t = new TopicAssist { Description = (string)answers[0]["description"] };
-            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add((string)k);
+            Each(parts.Length, i => answers[i] = Ask("assist", _prompts.BuildAssist(i == 0 ? named : fragment, glossary.Trim(), parts[i].Key), parts[i].Value, null, null, false).Json);
+            var t = new TopicAssist { Description = TopicDescription.UseVariables(TopicDescription.Clean((string)answers[0]["description"]), values, typed) };
+            var length = TopicDescription.Length(t.Description, value);
+            if (length > TopicDescription.Limit)
+            {
+                Diagnostics.Log("assist: description is " + length + " characters; asking for a shorter one");
+                var ask = meta + " Your first description was " + length + " characters: \"" + t.Description + "\". Say the same in at most " +
+                          TopicDescription.Limit + " characters, counting each variable as its value.";
+                try
+                {
+                    var retry = Ask("assist", _prompts.BuildAssist(named, glossary.Trim(), ask), Contracts.AssistDescription(), null, null, false).Json;
+                    var shorter = TopicDescription.UseVariables(TopicDescription.Clean((string)retry["description"]), values, typed);
+                    if (shorter.Length > 0 && TopicDescription.Length(shorter, value) < length) t.Description = shorter;
+                }
+                // The long one is kept with the other drafts, and the window says how far over it is.
+                catch (LlmException ex) { Diagnostics.Log("assist: no shorter description", ex); }
+            }
+            foreach (var k in answers[0]["keywords"] ?? new JArray()) t.Keywords.Add(TopicDescription.Resolved((string)k, value));
             foreach (var g in answers[1]["groups"] ?? new JArray())
             {
                 var group = new List<string> { (string)g["term"] };
@@ -1075,6 +1111,63 @@ namespace FlareAI.Core.Actions
             foreach (var m in answers[2]["micro_content"] ?? new JArray()) t.MicroContent.Add(new KeyValuePair<string, string>((string)m["phrase"], (string)m["response"]));
             foreach (var g in answers[2]["glossary"] ?? new JArray()) t.Glossary.Add(new KeyValuePair<string, string>((string)g["term"], (string)g["definition"]));
             return t;
+        }
+
+        /// <summary>The words of a fragment that were typed: its text without markup or variable tokens.</summary>
+        private static string TypedText(string fragment)
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(fragment, @"\[%=[^%\]]+%\]|<[^>]*>", " ");
+            return text.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&amp;", "&");
+        }
+
+        /// <summary>
+        /// A copy of the blocks as the description is drafted from them: deletions left out, each variable written as
+        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), and each included snippet's text in its place.
+        /// </summary>
+        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values)
+        {
+            var copy = TrackedChanges.WithoutDeletions(blocks);
+            if (copy.Count == 0) return copy;
+            var holder = copy[0].OwnerDocument.CreateElement("body");
+            foreach (var b in copy) holder.AppendChild(b.CloneNode(true));
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Expand(holder, topicPath, values, seen, 0);
+            return holder.ChildNodes.Cast<XmlNode>().ToList();
+        }
+
+        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
+        {
+            var doc = holder.OwnerDocument;
+            var ns = new XmlNamespaceManager(doc.NameTable);
+            ns.AddNamespace("MadCap", BlockSelector.MadCapNs);
+            foreach (var v in holder.SelectNodes(".//MadCap:variable", ns).Cast<XmlElement>().ToList())
+            {
+                var name = v.GetAttribute("name");
+                if (name.Length == 0) continue;
+                if (TopicDescription.IsHeading(name)) { v.ParentNode.RemoveChild(v); continue; }   // a description can't hold one
+                var value = VariableValue == null ? null : VariableValue(name);
+                if (value != null) values[name] = value;
+                v.ParentNode.ReplaceChild(doc.CreateTextNode(TopicDescription.Token(name)), v);
+            }
+            if (depth > 4 || string.IsNullOrEmpty(hostPath)) return;
+            foreach (var s in holder.SelectNodes(".//MadCap:snippetBlock | .//MadCap:snippetText", ns).Cast<XmlElement>().ToList())
+            {
+                // Only the project's own snippets are read, and checked before the file system is touched.
+                var path = SafePath.Resolve(SafePath.ProjectRoot(hostPath), System.IO.Path.GetDirectoryName(hostPath) ?? "", s.GetAttribute("src"));
+                if (path == null || !System.IO.File.Exists(path) || !seen.Add(path)) continue;
+                try
+                {
+                    var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));
+                    if (body == null) continue;
+                    var inner = doc.CreateElement("div");
+                    foreach (var c in TrackedChanges.WithoutDeletions(body.ChildNodes.Cast<XmlNode>().ToList())) inner.AppendChild(doc.ImportNode(c, true));
+                    Expand(inner, path, values, seen, depth + 1);
+                    while (inner.FirstChild != null) s.ParentNode.InsertBefore(inner.FirstChild, s);
+                    s.ParentNode.RemoveChild(s);
+                }
+                catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); }
+                finally { seen.Remove(path); }   // one snippet can be included twice
+            }
         }
 
         /// <summary>
