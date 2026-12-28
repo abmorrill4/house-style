@@ -197,6 +197,9 @@ namespace FlareAI.Core.Actions
         /// <summary>Asks about the sentences Fix Grammar split and the guard held. The grammar bench turns it on to measure it.</summary>
         internal bool SplitSentences;
 
+        /// <summary>Gives back a run's text with only the changes proven to be corrections. The grammar bench sets it to measure the rule.</summary>
+        internal Func<RunMap, XmlNode, string, string, string, string> Prove;
+
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
 
@@ -1971,6 +1974,18 @@ namespace FlareAI.Core.Actions
                         proposal.Changed[i + "/" + id] = old;
                     }
             }
+
+            // What isn't proven to be a correction goes back to being the writer's call.
+            if (correctsOnly && Prove != null)
+                for (var i = 0; i < units.Count; i++)
+                    foreach (var id in changes[i].Keys.ToList())
+                    {
+                        var old = units[i].Map.Texts[id];
+                        changes[i][id] = Prove(units[i].Map, units[i].Block, id, old, changes[i][id]);
+                        if (changes[i][id] != old) continue;
+                        changes[i].Remove(id);
+                        proposal.Changed.Remove(i + "/" + id);
+                    }
 
             for (var i = 0; i < units.Count; i++)
             {
