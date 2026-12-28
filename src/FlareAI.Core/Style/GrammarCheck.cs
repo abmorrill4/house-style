@@ -42,8 +42,8 @@ namespace FlareAI.Core.Style
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex AAn = new Regex(@"(?<![\w.'’-])(?<a>a|an|A|An)(?=\s+(?<next>[\p{L}\p{N}]+))", RegexOptions.Compiled);
-        private static readonly Regex SpaceBeforeMark = new Regex(@"(?<=[\p{L}\p{N}\)""’”])[ \u00A0]+(?=[,;:!?.](?:\s|$))", RegexOptions.Compiled);
-        private static readonly Regex NoSpaceAfter = new Regex(@"(?<=\b\p{L}\p{Ll}+[,;])(?=\p{L}{2})|(?<=\b\p{Ll}{3,}\.)(?=\p{Lu}\p{Ll})", RegexOptions.Compiled);
+        private static readonly Regex SpaceBeforeMark = new Regex(@"(?<=[\p{L}\p{N}\)""’”])[ \u00A0]+(?=[,;](?:\s|$)|[:!?.](?:\s*$|\s+\p{Lu}))", RegexOptions.Compiled);
+        private static readonly Regex NoSpaceAfter = new Regex(@"(?<=\b\p{L}\p{Ll}+[,;])(?=\p{L}{2})|(?<=(?<![\w.])\p{Ll}{3,}\.)(?=\p{Lu}\p{Ll}+(?![\w.(]))", RegexOptions.Compiled);
         private static readonly Regex Spaces = new Regex(@"(?<=[\p{L}\p{N}.,;:!?\)]) {2,}(?=[\p{L}\p{N}])", RegexOptions.Compiled);
         private static readonly Regex InsideBrackets = new Regex(@"(?<=\() +(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}]) +(?=\))", RegexOptions.Compiled);
         private static readonly Regex SentenceStart = new Regex(@"(?:^|(?<=[\p{Ll}\)""”]{2}[.!?]\s+)|(?<=\d\.\d\.\s+))(?<w>\p{Ll}+)(?![\w.'’/\\@:(_-])", RegexOptions.Compiled);
@@ -71,21 +71,8 @@ namespace FlareAI.Core.Style
             Pair(@"(?<=\b(?:might|could|will|can|to|would|may|you)\s+)loose(?=\s+(?:settings|data|your|access|changes|the|them|it|all)\b)", "lose"),
             Pair(@"(?<=\b(?:will|can|may|might|not)\s+)effect(?!\s+(?:a\s+)?change)\b", "affect"),
         };
-        // A verb right after "can" or "will" takes its plain form. A question opens with the capital, which is left out.
-        private static readonly Regex AfterModal = new Regex(@"(?<![\w'’-])(?:can|cannot|can['’]t|could|will|won['’]t|would|should|must|may|might|does not|do not|did not|doesn['’]t|don['’]t)\s+(?:(?:also|not|only|now|then)\s+)?(?<v>[a-z]+)(?![\w'’-]|\.\w)", RegexOptions.Compiled);
-        // "you", "they" and "we" where they open a clause, so that they are its subject and not the object of a verb before them.
-        private static readonly Regex AfterSubject = new Regex(@"(?:(?:^|[.!?,;]\s+)(?:[Yy]ou|[Tt]hey|[Ww]e)|\b(?:[Ii]f|[Ww]hen|[Bb]efore|[Aa]fter|that|because|[Oo]nce|until|while|and|so|as|then|where|unless)\s+(?:you|they|we))\s+(?:(?:also|now|then|only)\s+)?(?<v>[a-z]+)(?![\w'’-]|\.\w)", RegexOptions.Compiled);
-        // One noun after its article, then "are".
-        private static readonly Regex OneAre = new Regex(@"(?:^|[.!?,:]\s+)(?:[Tt]he|[Tt]his|[Ee]ach|[Ee]very)\s+(?:(?!(?:and|or|of|in)\b)[\w-]+\s+)?(?<n>[a-z_]+)\s+(?:now\s+)?(?<v>are|were|have)\b|\bThis\s+(?<v>are)\b", RegexOptions.Compiled);
-        // "a file that set some" for "sets", and "The display require four" for "requires".
-        private static readonly Regex ThatVerb = new Regex(@"\b(?:[Aa]n?|[Tt]he|[Tt]his|[Ee]ach|[Ee]very)\s+(?:[\w./_-]+\s+)?(?<n>[a-z]+)\s+that\s+(?<v>[a-z]+)(?=\s+(?:the|a|an|some|its|their)\b)", RegexOptions.Compiled);
-        private static readonly Regex SubjectVerb = new Regex(@"(?:^|[.!?]\s+)(?:The|This|Each|Every|An?)\s+(?:(?!(?:and|or|of|in)\b)[\w-]+\s+)?(?<n>[a-z]+)\s+(?<v>[a-z]+)(?=\s+(?:the|a|an|some|its|their|that|to|\d+|two|three|four|five)\b)", RegexOptions.Compiled);
-        private static readonly Regex ToVerb = new Regex(@"(?<![\w'’-])to\s+(?<v>[a-z]+s)(?=\s+(?:the|a|an|this|all|it|them|your|periodic)\b)", RegexOptions.Compiled);
-        private static readonly HashSet<string> NotOne = new HashSet<string>("people data criteria children media staff police number rest majority couple pair set group lot bulk half following above below same two three four five six both latter former first last next remaining other team you they we".Split(' '));
-        private static readonly Regex ThereIs = new Regex(@"\b[Tt]here\s+(?<v>is)\s+(?=(?:two|three|four|five|six|seven|eight|nine|ten|several|many|multiple)\s+(?:\w+\s+)?\w+s\b)", RegexOptions.Compiled);
-        private static readonly Regex Passive = new Regex(@"(?<![\w'’-])(?:(?:be|been|being)\s+(?<v>[a-z]+)(?=(?:\s+(?:to|in|by|for|from|as|with|on|when|before|after)\b|[.,]))|(?:is|are|was|were)\s+(?<v>[a-z]+)(?=\s+by\b))", RegexOptions.Compiled);
-        private static readonly Regex WasVerb = new Regex(@"(?<![\w'’-])(?:was|were)\s+(?<v>[a-z]+)(?=[.,](?:\s|$))", RegexOptions.Compiled);
-        private static readonly Regex AfterHave = new Regex(@"(?<![\w'’-])(?:have|has|had)\s+(?<v>[a-z]+)(?![\w'’-])", RegexOptions.Compiled);
+        private static readonly Regex PhraseThenPreposition = new Regex(@"\b(?:turn(?:s|ed)?|switch(?:es|ed)?|log(?:s|ged)?|sign(?:s|ed)?|carr(?:y|ies|ied))\s+(?:on|in)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Abbreviated = new Regex(@"\b(?:Nos?|e\.g|i\.e|vs|etc|approx|incl|Fig|Mr|Mrs|Dr|St)\.\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly HashSet<string> TwiceIsFine = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "that", "had", "is", "do", "very", "no", "so", "bye" };
         private static readonly Regex VowelSoundConsonant = new Regex(@"^(?:hour|honest|honor|honour|heir)", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> SaidAsLetters = new HashSet<string>("AI FTP HDMI HTML HTTP LED MFA NFS RSA SD SDK SMS SMTP SSD SSH XML XSS".Split(' '));
@@ -105,7 +92,12 @@ namespace FlareAI.Core.Style
             Func<string, bool> name = w => Corrections.IsTechnicalName(Corrections.Key(w)) || context.IsName != null && context.IsName(w);
 
             foreach (Match m in Twice.Matches(text))
-                if (!TwiceIsFine.Contains(m.Groups["w"].Value)) add(Doubled, m.Groups["w"].Index + m.Groups["w"].Length, m.Length - m.Groups["w"].Length, "");
+            {
+                var first = m.Groups["w"].Value;
+                // "Set up sales Sales" runs two titles together, and "turned on on the card" is a phrase and its preposition.
+                if (TwiceIsFine.Contains(first) || char.IsUpper(text[m.Index + m.Length - first.Length]) || PhraseThenPreposition.IsMatch(text.Substring(0, m.Index + first.Length))) continue;
+                add(Doubled, m.Groups["w"].Index + first.Length, m.Length - first.Length, "");
+            }
 
             foreach (Match m in AAn.Matches(text))
             {
@@ -148,6 +140,8 @@ namespace FlareAI.Core.Style
                 // A listed misspelling, or the one near word when the slip is two swapped letters or a letter doubled or
                 // undoubled. Any other near word takes a tool's name for a typo ("restic" for "rustic").
                 var close = context.Spelling.Suggest(word, context.Language).Where(s => s.IndexOf(' ') < 0 && s.IndexOf('-') < 0 && s.IndexOf('\'') < 0 && s.IndexOf('’') < 0).ToList();
+                // A British spelling is a style choice.
+                if (close.Count > 0 && British(word, close[0])) continue;
                 var near = close.FirstOrDefault(s => Corrections.IsListedMisspelling(word, s));
                 var slips = word.Length < 4 ? new List<string>() : close.Where(s => Slip(word.ToLowerInvariant(), s.ToLowerInvariant())).ToList();
                 // Another word one letter away ("choose" beside "chose" for "chosse") leaves it open which was meant.
@@ -168,14 +162,31 @@ namespace FlareAI.Core.Style
             {
                 var word = m.Groups["w"].Value;
                 if (word.Length < 2 || Corrections.IsTechnicalName(Corrections.Key(word)) || context.Spelling == null || context.Spelling.IsWord(word, context.Language) != true) continue;
+                if (Abbreviated.IsMatch(text.Substring(0, m.Index))) continue;
+                // A list item or a fragment that opens in lowercase ends in no sentence mark.
+                if (m.Index == 0 && !Regex.IsMatch(text, @"[.!?][""”)]?\s*$")) continue;
                 add(Capital, m.Groups["w"].Index, 1, char.ToUpperInvariant(word[0]).ToString());
             }
 
             var end = text.TrimEnd();
             if (context.IsParagraph && end.Length > 0 && char.IsLetterOrDigit(end[end.Length - 1]) && Regex.Matches(end, @"\S+").Count >= 7
-                && Regex.IsMatch(end, @"^\s*\p{Lu}"))
+                && Regex.IsMatch(end, @"^\s*\p{Lu}") && !IsTitle(end) && !Regex.IsMatch(end, @"(?:^\s*(?:Figure|Table)\b|\b(?:and|or)$)"))
                 add(EndMark, end.Length, 0, ".");
             return found.OrderBy(f => f.Start).ToList();
+        }
+
+        // Most of its longer words take a capital, as a heading or a link's title does.
+        private static bool IsTitle(string text)
+        {
+            var words = Regex.Matches(text, @"(?<![\w-])\p{L}{4,}").Cast<Match>().Skip(1).Select(m => m.Value).ToList();
+            return words.Count > 1 && words.Count(w => char.IsUpper(w[0])) * 2 > words.Count;
+        }
+
+        private static bool British(string word, string american)
+        {
+            var w = word.ToLowerInvariant();
+            var a = american.ToLowerInvariant();
+            return w.Replace("our", "or") == a || w.Replace("tre", "ter") == a || Regex.Replace(w, "is(e|ed|es|er|ers|ing|ation|ations)$", "iz$1") == a || Regex.Replace(w, "ll(ed|ing|er)$", "l$1") == a;
         }
 
         // The plain form of a listed verb written with an ending it can't take here, or null.
