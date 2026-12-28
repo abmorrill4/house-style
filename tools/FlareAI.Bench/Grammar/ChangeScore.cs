@@ -11,7 +11,7 @@ namespace FlareAI.Bench.Grammar
     {
         public int Start, End;
         public string Text;
-        /// <summary>fix, optional, unasked, or a harm: wrong-correction, protected, meaning, number, dropped, replaced.</summary>
+        /// <summary>fix, optional, unasked, or a harm: wrong-correction, protected, meaning, number, dropped, replaced, inflected, doubled, spaced, half-split.</summary>
         public string Class;
         /// <summary>For a change nobody planted, the step it comes from (<see cref="Stages"/>).</summary>
         public string Stage;
@@ -33,7 +33,7 @@ namespace FlareAI.Bench.Grammar
         private static readonly HashSet<string> Modals = Set("must shall should may might can could will would");
         private static readonly HashSet<string> Negations = Set("not no never nor none neither without nobody nothing nowhere cannot");
         private static readonly HashSet<string> Numbers = Set("zero one two three four five six seven eight nine ten eleven twelve twenty thirty fifty hundred thousand first second third once twice");
-        private static readonly string[] Forms = { "a an", "is are was were be been being", "has have had", "do does did", "this these", "that those", "it its", "you your", "their there they", "than then", "to too", "whose who", "weather whether", "affect effect", "lose loose" };
+        private static readonly string[] Forms = { "a an", "is are was were be been being", "has have had", "do does did", "this these", "that those", "it its", "you your", "their there they", "than then", "to too", "whose who", "weather whether", "affect effect", "lose loose", "if whether" };
 
         private static HashSet<string> Set(string words) { return new HashSet<string>(words.Split(' '), StringComparer.Ordinal); }
 
@@ -201,7 +201,9 @@ namespace FlareAI.Bench.Grammar
             while (to < p.Input.Length && char.IsLetterOrDigit(p.Input[to])) to++;
             var was = Words(p.Input.Substring(from, to - from));
             var now = Words(p.Input.Substring(from, c.Start - from) + c.Text + p.Input.Substring(c.End, to - c.End));
-            if (p.Errors.Any(e => !e.Optional && !fixedOnes.Contains(e) && c.Start < e.Start + e.Length && c.End > e.Start)) return "wrong-correction";
+            if (p.Errors.Any(e => !e.Optional && !fixedOnes.Contains(e) && (c.Start < e.Start + e.Length && c.End > e.Start || Beside(p.Input, c, e)))) return "wrong-correction";
+            var broken = Broken(p.Input, c, was, now);
+            if (broken != null) return broken;
             if (Count(was, Modals) != Count(now, Modals) || Count(was, Negations) != Count(now, Negations)) return "meaning";
             Func<List<string>, string> digits = l => string.Join("|", l.Where(w => w.Any(char.IsDigit) || Numbers.Contains(w)).ToArray());
             if (digits(was) != digits(now)) return "number";
@@ -218,6 +220,40 @@ namespace FlareAI.Bench.Grammar
             gone.RemoveAll(w => Filler.Contains(w) || Regex.IsMatch(p.Input, @"\b" + Regex.Escape(w) + @"\s+" + Regex.Escape(w) + @"\b", RegexOptions.IgnoreCase));
             if (gone.Count == 0) return null;
             return come.Count == 0 ? "dropped" : "replaced";
+        }
+
+        // The word after a missing one changed in its place: "will prompted" to "will prompt" where "be" is what is missing.
+        private static bool Beside(string input, Change c, Planted e)
+        {
+            return e.Length == 0 && e.Kind.StartsWith("missing-", StringComparison.Ordinal) && c.Start == e.Start && c.End > c.Start && char.IsLetter(input[c.Start]);
+        }
+
+        /// <summary>
+        /// A mistake put into text that was right. The answer key says a word outside every mark is correct, so another form
+        /// of it ("is present" to "is presented", "are" to "is") is an error made, and so is a word written twice, a space put
+        /// beside a mark, and a period with no capital after it.
+        /// </summary>
+        private static string Broken(string input, Change c, List<string> was, List<string> now)
+        {
+            if (was.Count == 1 && now.Count == 1 && was[0] != now[0] && was[0].All(char.IsLetter) && now[0].All(char.IsLetter) && Inflected(was[0], now[0])) return "inflected";
+            var added = c.Text.Trim().ToLowerInvariant();
+            var next = Word.Match(input, c.End);
+            var last = Word.Matches(input.Substring(0, c.Start)).Cast<Match>().LastOrDefault();
+            if (c.Start == c.End && added.Length > 0 && added.All(char.IsLetter) &&
+                (next.Success && next.Value.ToLowerInvariant() == added || last != null && last.Value.ToLowerInvariant() == added)) return "doubled";
+            if (c.Start == c.End && c.Text.Length > 0 && added.Length == 0 && c.Start < input.Length && (input[c.Start] == '/' || char.IsWhiteSpace(input[c.Start]))) return "spaced";
+            if (c.Text == "." && c.Start == c.End && c.End + 1 < input.Length && input[c.End] == ' ' && char.IsLower(input[c.End + 1])) return "half-split";
+            return null;
+        }
+
+        private static readonly string[] Endings = { "s", "es", "ed", "d", "ing" };
+
+        private static bool Inflected(string a, string b)
+        {
+            if (Forms.Take(4).Any(f => f.Split(' ').Contains(a) && f.Split(' ').Contains(b))) return true;
+            Func<string, IEnumerable<string>> stems = w => new[] { w }.Concat(Endings.Where(e => w.Length > e.Length + 2 && w.EndsWith(e, StringComparison.Ordinal))
+                .SelectMany(e => new[] { w.Substring(0, w.Length - e.Length), w.Substring(0, w.Length - e.Length) + "e" }));
+            return stems(a).Intersect(stems(b)).Any();
         }
 
         private static List<string> Words(string s) { return Word.Matches(s).Cast<Match>().Select(m => m.Value.ToLowerInvariant().Replace('’', '\'')).ToList(); }

@@ -124,6 +124,8 @@ namespace FlareAI.Bench.Grammar
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
             if (_parts.Contains("det")) Check(context, map, text, done);
+            // The runner asks again when a correction brings in a style issue, and the last round is the one judged.
+            context.Steps.Clear();
             context.Step(Stages.Checks, map, text);
             var answered = new LlmResponse { StopReason = "stop" };
             if (!_parts.Contains("none"))
@@ -237,6 +239,7 @@ namespace FlareAI.Bench.Grammar
             else if (masks.Count == 0 && done.Count == 0 && map.Ids.Count > 1) { var heads = Contracts.DescribeContinuations(map); if (heads.Length > 0) user.Append(heads + "\n"); }
             user.Append("Text:\n" + Marked(map, all, editable, p => shown[p]));
 
+            context.Asked = string.Join(" ", editable.Select(p => shown[p]).ToArray());
             var response = context.Model.Complete(new LlmRequest
             {
                 System = system.ToString(), User = user.ToString(), Schema = edits ? EditsSchema : ChangesSchema, Task = "rewrite",
