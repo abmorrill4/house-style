@@ -152,7 +152,12 @@ namespace FlareAI.Core.Editing
             DeclareMadCap(doc);
             var folder = System.IO.Path.GetDirectoryName(target);
             var project = System.IO.Path.GetDirectoryName(content.TrimEnd('\\'));
-            if (template.Path != null) Rebase(doc.DocumentElement, System.IO.Path.GetDirectoryName(template.Path), folder, project);
+            if (template.Path != null)
+            {
+                // Before the stylesheet check, so a template whose only stylesheet is taken out still gets one.
+                doc = Relink(template, doc, target, project);
+                head = doc.DocumentElement.ChildNodes.OfType<XmlElement>().First(e => e.LocalName == "head");
+            }
             if (!head.ChildNodes.OfType<XmlElement>().Any(IsStylesheet))
             {
                 var sheet = CommonStylesheet(content);
@@ -226,41 +231,34 @@ namespace FlareAI.Core.Editing
         }
 
         /// <summary>
-        /// Corrects the file links in what is copied from a template. A link is kept only when it names a file inside the
-        /// project: from the template's folder when the template is in the project, and otherwise from the new topic's
-        /// folder. A link that leads out of the project is taken out, with its element when it is nothing without it.
+        /// Corrects the links copied from a template for the new folder and takes out those that lead outside the project
+        /// or to a network path. A template from outside the project (one of Flare's) is read from the new topic's folder,
+        /// and its links to files that aren't there are taken out too.
         /// </summary>
-        private static void Rebase(XmlElement e, string from, string to, string project)
+        private static XmlDocument Relink(Template template, XmlDocument doc, string target, string project)
+        {
+            var inProject = SafePath.IsInside(template.Path, project);
+            var source = XmlSource.Parse(new UTF8Encoding(false).GetBytes(Write(doc)), target);
+            var links = TopicLinks.Rebase(new ProjectFolder(project), source, inProject ? template.Path : target);
+            foreach (var link in links.Outside) TopicLinks.Drop(source, link);
+            var result = SafeXml.LoadXml(Encoding.UTF8.GetString(source.ToBytes()).TrimStart('\uFEFF'));
+            if (!inProject) DropMissing(result.DocumentElement, System.IO.Path.GetDirectoryName(target), project);
+            return result;
+        }
+
+        private static void DropMissing(XmlElement e, string folder, string project)
         {
             foreach (var name in new[] { "href", "src" })
             {
-                if (!e.HasAttribute(name)) continue;
-                var value = e.GetAttribute(name);
-                var path = value.Split('#')[0];
+                var path = e.GetAttribute(name).Split('#')[0];
                 // A bookmark or a web address is not a file.
                 if (path.Length == 0 || Regex.IsMatch(path, @"^(https?|mailto|tel):", RegexOptions.IgnoreCase)) continue;
-                var inProject = SafePath.IsInside(from, project);
-                var full = SafePath.Resolve(project, inProject ? from : to, path);
-                if (full != null && inProject) continue;   // corrected by Relink
-                if (full == null || !File.Exists(full))
-                {
-                    if (e.LocalName == "a") e.RemoveAttribute(name);
-                    else { e.ParentNode.RemoveChild(e); return; }
-                }
+                var full = SafePath.Resolve(project, folder, path);
+                if (full != null && File.Exists(full)) continue;
+                if (e.LocalName == "a") e.RemoveAttribute(name);
+                else { e.ParentNode.RemoveChild(e); return; }
             }
-            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) Rebase(child, from, to, project);
-        }
-
-        /// <summary>
-        /// The new topic as XML, with the links copied from its template corrected for the new folder. A template from
-        /// outside the project is copied to be read from the new topic's folder, so its links are left as written.
-        /// </summary>
-        public static byte[] Relink(Template template, XmlDocument doc, string target, string project, out LinkChanges links)
-        {
-            var source = XmlSource.Parse(new UTF8Encoding(false).GetBytes(Write(doc)), target);
-            var from = template.Path != null && SafePath.IsInside(template.Path, project) ? template.Path : target;
-            links = TopicLinks.Rebase(new ProjectFolder(project), source, from);
-            return source.ToBytes();
+            foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) DropMissing(child, folder, project);
         }
 
         /// <summary>The links in a template that can't be corrected for another folder, as the template writes them.</summary>

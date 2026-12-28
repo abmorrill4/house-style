@@ -192,9 +192,7 @@ namespace FlareAI.Core.Actions
             var refusal = NewTopicCheck.Refusal(blocks);
             if (refusal != null) throw new InvalidOperationException(refusal);
             var doc = TopicFile.Build(draft.Template, blocks, title, target, content);
-            LinkChanges links;
-            var project = Path.GetDirectoryName(content.TrimEnd('\\'));
-            var file = NewFile.Create(target, System.Text.Encoding.UTF8.GetString(TopicFile.Relink(draft.Template, doc, target, project, out links)));
+            var file = NewFile.Create(target, TopicFile.Write(doc));
             Diagnostics.Log("New topic: " + Diagnostics.Path(file.Path) + ", " + blocks.Count + " blocks");
             return file;
         }

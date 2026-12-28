@@ -209,8 +209,7 @@ namespace FlareAI.Integration.Tests.NewTopic
             }
         }
 
-        // Needs TopicLinks to report or drop such links, see the pull request.
-        [Fact(Skip = "Needs TopicLinks to report or drop links that lead outside the project.")]
+        [Fact]
         public void AUrlInAStyleNeverLeadsOutOfTheProjectOrToANetworkPath()
         {
             using (var s = new Setup())
