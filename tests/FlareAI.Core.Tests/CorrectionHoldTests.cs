@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using FlareAI.Core.Actions;
 using Xunit;
 
@@ -9,6 +9,29 @@ namespace FlareAI.Core.Tests
         private static string Check(string before, string after, string topic = null)
         {
             return Corrections.Check(before, after, "House Style didn't apply this change because it", new CorrectionContext(null, topic, false, WindowsSpelling.Instance, "en-US"));
+        }
+
+        [Theory]
+        [InlineData("Close all views.The list updates.", "Close all views. The list updates.")]
+        [InlineData("Run the status command)", "Run the status command).")]
+        [InlineData("Upgrade to version 3.5.0", "Upgrade to version 3.5.0.")]
+        [InlineData("Install the third part library.", "Install the third-party library.")]
+        [InlineData("Check the first requests latency.", "Check the first-request latency.")]
+        [InlineData("Open the queue. Whereas logistics/inventory updates run nightly.", "Open the queue. Logistics/inventory updates run nightly.")]
+        public void ASentenceMarkOrAHyphenIsNoChangeToAName(string before, string after)
+        {
+            Assert.Null(Corrections.Technical(MeaningGuard.SpacedAfterMarks(before, after), after, "x"));
+        }
+
+        [Theory]
+        [InlineData("Open app.Config in the folder.", "Open app. Config in the folder.", false)]
+        [InlineData("Edit settings.json to change it.", "Edit settings. Json to change it.", true)]
+        [InlineData("Upgrade to version 3.5.0.", "Upgrade to version 3.6.0.", true)]
+        [InlineData("Install the third-party library.", "Install the second-party library.", true)]
+        [InlineData("Run apt-get to install it.", "Run apt get to install it.", true)]
+        public void ARealChangeToANameIsStillHeld(string before, string after, bool held)
+        {
+            Assert.Equal(held, Corrections.Technical(MeaningGuard.SpacedAfterMarks(before, after), after, "x") != null);
         }
 
         [Fact]
