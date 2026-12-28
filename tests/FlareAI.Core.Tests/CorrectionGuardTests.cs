@@ -46,7 +46,6 @@ namespace FlareAI.Core.Tests
         [InlineData("The account is unlocked.", "The account is locked.")]
         [InlineData("The account is locked.", "The account is unlocked.")]
         [InlineData("Turn the service on.", "Turn the service off.")]
-        [InlineData("Download the form the server.", "Download the from the server.")]
         [InlineData("Start the trial.", "Start the trail.")]
         [InlineData("The server is down.", "The server was down.")]
         [InlineData("You have access.", "You had access.")]
@@ -59,7 +58,6 @@ namespace FlareAI.Core.Tests
         [InlineData("Restart the server.", "Do not restart the server.")]
         [InlineData("There are two files.", "They are two files.")]
         [InlineData("Open the settings.", "Open the setting s.")]
-        [InlineData("Copy the file from the list.", "Copy the file form the list.")]
         [InlineData("Select Save to finish.", "Select Delete to finish.")]
         [InlineData("The file is 5 MB.", "The file is 5 GB.")]
         [InlineData("The file is 5MB.", "The file is 5GB.")]
@@ -213,6 +211,75 @@ namespace FlareAI.Core.Tests
             Assert.Equal("Grate the old key.", Written("Grate the old key.", "Great the old key.", false, topic, new NoDictionary()));
         }
 
+        private static IEnumerable<string[]> Table(string name)
+        {
+            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src"))) dir = dir.Parent;
+            var file = Path.Combine(dir.FullName, @"src\FlareAI.Core\Actions\correction-words.json");
+            return Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(file))[name].Select(p => new[] { (string)p[0], (string)p[1] });
+        }
+
+        [Fact]
+        public void EveryListedPairPassesBothWays()
+        {
+            var held = new List<string>();
+            foreach (var p in Table("confused").Concat(Table("confusedWithEndings")))
+                foreach (var way in new[] { p, new[] { p[1], p[0] } })
+                {
+                    string before = "We saw " + way[0] + " here.", after = "We saw " + way[1] + " here.";
+                    if (Written(before, after) != after) held.Add(way[0] + " > " + way[1]);
+                }
+            foreach (var p in Table("splits"))
+            {
+                if (Written("We " + p[0] + " here.", "We " + p[1] + " here.") != "We " + p[1] + " here.") held.Add(p[0] + " > " + p[1]);
+                if (Written("We " + p[1] + " here.", "We " + p[0] + " here.") != "We " + p[0] + " here.") held.Add(p[1] + " > " + p[0]);
+            }
+            Assert.Equal(new List<string>(), held);
+        }
+
+        [Fact]
+        public void ListedLyPairsAreHeldBothWays()
+        {
+            foreach (var p in Table("lyChangesMeaning"))
+            {
+                Assert.Equal("We work " + p[0] + " here.", Written("We work " + p[0] + " here.", "We work " + p[1] + " here."));
+                Assert.Equal("We work " + p[1] + " here.", Written("We work " + p[1] + " here.", "We work " + p[0] + " here."));
+            }
+        }
+
+        [Theory]
+        [InlineData("Fill in the form.", "Fill in the forum.")]
+        [InlineData("It is above the line.", "It is about the line.")]
+        [InlineData("Select then.", "Select them.")]
+        [InlineData("It is quite.", "It is quit.")]
+        [InlineData("They lead it.", "They leap it.")]
+        [InlineData("Turn it off.", "Turn it on.")]
+        [InlineData("It is one of them.", "It is one on them.")]
+        [InlineData("Save before closing.", "Save after closing.")]
+        [InlineData("Enable it.", "Disable it.")]
+        [InlineData("Select one and two.", "Select one or two.")]
+        [InlineData("Make a workaround.", "Make a work around.")]
+        [InlineData("Use this than.", "Use this that.")]
+        [InlineData("They send it.", "They sent it.")]
+        [InlineData("The page opens.", "The page opened.")]
+        [InlineData("The page opened.", "The page opens.")]
+        [InlineData("Users open the file.", "Users opened the file.")]
+        [InlineData("The file is deleting.", "The file is deleted.")]
+        [InlineData("You must to restart.", "You must restart.")]
+        public void NearNeighboursAndTenseAreHeld(string before, string after)
+        {
+            Assert.Equal(before, Written(before, after));
+        }
+
+        [Theory]
+        [InlineData("This option is disable by default.", "This option is disabled by default.")]
+        [InlineData("The window will closed.", "The window will close.")]
+        [InlineData("If you don't saved it.", "If you don't save it.")]
+        public void AVerbFormAfterAHelpingWordPasses(string before, string after)
+        {
+            Assert.Equal(after, Written(before, after));
+        }
+
         /// <summary>How often a writer is left to make a change by hand, over hand-written sloppy paragraphs (correction-pairs.txt).</summary>
         [Fact]
         public void MostCorrectionsInSloppyParagraphsAreMade()
@@ -234,7 +301,7 @@ namespace FlareAI.Core.Tests
                 else _out.WriteLine(p[0] + "\n  wrote  " + written + "\n  wanted " + p[1]);
             }
             _out.WriteLine(held + " of " + changes + " changes held; " + whole + " of " + pairs.Count + " paragraphs corrected in full.");
-            Assert.True(held * 100 <= changes * 21, held + " of " + changes + " held");
+            Assert.True(held * 100 <= changes * 10, held + " of " + changes + " held");
         }
 
         private static int Count(string a, string b) { return WordDiff.Chunks(WordDiff.Tokens(a), WordDiff.Tokens(b)).Count; }

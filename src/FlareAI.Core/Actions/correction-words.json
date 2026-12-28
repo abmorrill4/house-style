@@ -1,0 +1,23 @@
+{
+  "confused": [
+    ["form", "from"], ["weather", "whether"], ["you", "your"], ["your", "you're"], ["an", "and"], ["bellow", "below"],
+    ["then", "than"], ["to", "too"], ["its", "it's"], ["their", "there"], ["their", "they're"], ["there", "they're"],
+    ["who's", "whose"], ["passed", "past"], ["quiet", "quite"], ["were", "we're"], ["were", "where"], ["we're", "where"],
+    ["of", "off"], ["lead", "led"]
+  ],
+  "confusedWithEndings": [
+    ["lose", "loose"], ["affect", "effect"], ["accept", "except"], ["advice", "advise"], ["principal", "principle"],
+    ["complement", "compliment"], ["breath", "breathe"], ["cite", "site"], ["ensure", "insure"]
+  ],
+  "splits": [
+    ["setup", "set up"], ["backup", "back up"], ["login", "log in"], ["checkout", "check out"], ["signup", "sign up"]
+  ],
+  "lyChangesMeaning": [
+    ["hard", "hardly"], ["late", "lately"], ["near", "nearly"], ["high", "highly"], ["most", "mostly"], ["bare", "barely"],
+    ["scarce", "scarcely"], ["short", "shortly"]
+  ],
+  "helpingWords": [
+    "am", "is", "are", "was", "were", "be", "been", "being", "has", "have", "had", "get", "gets", "got",
+    "will", "would", "can", "could", "shall", "should", "may", "might", "must", "to", "not", "do", "does", "did"
+  ]
+}

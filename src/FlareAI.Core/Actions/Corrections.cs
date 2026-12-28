@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Actions
 {
@@ -102,16 +104,65 @@ namespace FlareAI.Core.Actions
             new[] { "am", "is", "are" }, new[] { "was", "were" }, new[] { "has", "have" }, new[] { "do", "does" }, new[] { "go", "goes" },
             new[] { "a", "an" }, new[] { "this", "these" }, new[] { "that", "those" }, new[] { "who", "whom" },
         };
-        // Real words people write for one another. Any other swap of two real words is the writer's to make.
-        private static readonly string[][] Confused =
-        {
-            new[] { "their", "there", "theyre" }, new[] { "your", "youre" }, new[] { "then", "than" }, new[] { "to", "too" },
-        };
-        // These are also confused with an ending on: "effects", "loosing".
-        private static readonly string[][] ConfusedVerbs = { new[] { "affect", "effect" }, new[] { "lose", "loose" } };
+        // Real words people write for one another, compounds that may be parted, "-ly" pairs that mean different things.
+        private static readonly JObject Table = Load("correction-words.json");
+        private static readonly string[][] Confused = Pairs("confused");
+        private static readonly string[][] ConfusedWithEndings = Pairs("confusedWithEndings");
+        private static readonly string[][] Splits = Table["splits"].Select(p => new[] { Key((string)p[0]), Key((string)p[1]) }).ToArray();
+        private static readonly string[][] LyChangesMeaning = Pairs("lyChangesMeaning");
+        private static readonly HashSet<string> HelpingWords = new HashSet<string>(Table["helpingWords"].Select(w => (string)w), StringComparer.Ordinal);
+        private static readonly string[] Endings = { "", "s", "d", "ed", "ing" };
 
         private static readonly string[] Missable = { "a", "an", "the", "to", "of", "that" };
         private static readonly string[] Opposites = { "un", "in", "im", "il", "ir", "dis", "non", "de", "mis", "anti" };
+
+        private static JObject Load(string name)
+        {
+            using (var stream = typeof(Corrections).Assembly.GetManifestResourceStream("FlareAI.Core.Actions." + name))
+            using (var reader = new StreamReader(stream))
+                return JObject.Parse(reader.ReadToEnd());
+        }
+
+        private static string[][] Pairs(string name) { return Table[name].Select(p => p.Select(w => Key((string)w)).ToArray()).ToArray(); }
+
+        private static bool Listed(string[][] pairs, string x, string y) { return pairs.Any(p => p[0] == x && p[1] == y || p[0] == y && p[1] == x); }
+
+        /// <summary>The pair with the same ending on both: "affects" and "effects", "losing" and "loosing".</summary>
+        private static bool ListedWithEnding(string x, string y)
+        {
+            return ConfusedWithEndings.Any(p => Endings.Any(e => Listed(new[] { new[] { Ended(p[0], e), Ended(p[1], e) } }, x, y)));
+        }
+
+        private static string Ended(string word, string ending)
+        {
+            var e = word.EndsWith("e", StringComparison.Ordinal);
+            if (ending == "ing" && e) return word.Substring(0, word.Length - 1) + ending;
+            if (ending == "ed" && e || ending == "d" && !e) return word;
+            return word + ending;
+        }
+
+        /// <summary>
+        /// Whether the change puts a word in the past or takes it out, going by the ending. After a helping word the helper
+        /// says when, so "is disable" to "is disabled" is the form being put right.
+        /// </summary>
+        private static bool ChangesTense(List<Token> a, int at, string x, string y)
+        {
+            bool was = Past(x, y), now = Past(y, x);
+            if (was == now) return false;
+            if (x.EndsWith("ing", StringComparison.Ordinal) || y.EndsWith("ing", StringComparison.Ordinal)) return true;
+            var before = at - 1;
+            while (before >= 0 && a[before].Key.EndsWith("ly", StringComparison.Ordinal)) before--;
+            return before < 0 || !HelpingWords.Contains(a[before].Key);
+        }
+
+        /// <summary>The word is the other word, or its base, with "-ed" on it.</summary>
+        private static bool Past(string word, string other)
+        {
+            if (!word.EndsWith("d", StringComparison.Ordinal)) return false;
+            // Without "-s" and the rest, the two that share a base differ only by the past ending.
+            var bases = Bases(word).Where(b => b != word);
+            return bases.Intersect(Bases(other)).Any();
+        }
 
         internal static string Key(string word) { return Regex.Replace(word.ToLowerInvariant(), "['’‘ʼ`]", ""); }
 
@@ -262,7 +313,8 @@ namespace FlareAI.Core.Actions
                     // The same letters split or joined: "e-mail" and "email", "alot" and "a lot".
                     // A space inside a word is a correction only when it parts two words run together.
                     if (i < n && j + 1 < m && a[x].Key == b[y].Key + b[y + 1].Key &&
-                        (!b[y + 1].Apart || !context.Correct(a[x]) && context.Correct(b[y]) && context.Correct(b[y + 1]))) done[i + 1, j + 2] = true;
+                        (!b[y + 1].Apart || Splits.Any(p => p[0] == a[x].Key && p[1] == b[y].Key + " " + b[y + 1].Key) ||
+                         !context.Correct(a[x]) && context.Correct(b[y]) && context.Correct(b[y + 1]))) done[i + 1, j + 2] = true;
                     if (i + 1 < n && j < m && a[x].Key + a[x + 1].Key == b[y].Key) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
                     if (j < m && Missable.Contains(b[y].Key)) done[i, j + 1] = true;
@@ -278,9 +330,10 @@ namespace FlareAI.Core.Actions
             if (x == y) return true;
             if (x.Any(char.IsDigit) || y.Any(char.IsDigit)) return false;
             if (Opposites.Any(p => y == p + x || x == p + y)) return false;
-            if (Agreement.Concat(Confused).Any(f => f.Contains(x) && f.Contains(y))) return true;
-            if (ConfusedVerbs.Any(f => Bases(x).Any(f.Contains) && Bases(y).Any(f.Contains))) return true;
-            if (Bases(x).Intersect(Bases(y)).Any()) return true;
+            if (Listed(Confused, x, y) || ListedWithEnding(x, y)) return true;
+            if (Agreement.Any(f => f.Contains(x) && f.Contains(y))) return true;
+            if (Listed(LyChangesMeaning, x, y)) return false;
+            if (Bases(x).Intersect(Bases(y)).Any()) return !ChangesTense(a, at, x, y);
 
             // A spelling mistake. An acronym or a unit one letter off is another one.
             if (from.Raw.Count(char.IsUpper) > 1 || to.Raw.Count(char.IsUpper) > 1) return false;

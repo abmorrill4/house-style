@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Prompts\*.md" LogicalName="FlareAI.Core.Prompts.%(Filename)%(Extension)" />
+    <!-- The words Fix Grammar may change into one another. -->
+    <EmbeddedResource Include="Actions\correction-words.json" LogicalName="FlareAI.Core.Actions.correction-words.json" />
   </ItemGroup>
 
   <ItemGroup>
