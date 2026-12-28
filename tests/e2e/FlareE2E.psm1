@@ -233,6 +233,11 @@ function Send-E2E {
     # UTF-8 (the hook writes it without a BOM, which Windows PowerShell would read as ANSI, garbling check marks and severity signs).
     $r = Get-Content $res -Raw -Encoding UTF8 | ConvertFrom-Json
     if (-not $r.ok) { throw "$Verb $Arg failed: $($r.error)" }
+    # Flare can answer a first open while the topic it is leaving is still the active one. Every later verb works on the
+    # active topic, so return only once that is the file asked for.
+    if ($Verb -eq "open") {
+        $r.state = Wait-Until { $s = Get-E2EState; if ($s.editor -and $s.editor.path -ieq $Arg) { $s } } $Seconds "$Arg to be the active topic"
+    }
     return $r
 }
 
