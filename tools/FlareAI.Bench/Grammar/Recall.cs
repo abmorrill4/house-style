@@ -28,7 +28,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal sealed partial class Small
     {
-        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx", "w4", "w5", "plain", "sa", "sv", "sp", "splow", "each" };
+        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx", "w4", "w5", "plain", "sa", "sv", "sp", "splow", "each", "vf", "cs", "cf", "nn", "fr" };
 
         /// <summary>What one call adds to the small request.</summary>
         private sealed class Job
@@ -71,7 +71,7 @@ namespace FlareAI.Bench.Grammar
                     "Original:\n" + original + "\n\nCorrected:\n" + Marked(map, all, editable, p => p.Text));
                 if (found.Count > 0) last = Ask(request, context, map, all, editable, done, new Job { User = Prompts.Found + string.Join("\n", found.ToArray()) + "\n" });
             }
-            if (_parts.Contains("sa") || _parts.Contains("sv") || _parts.Contains("sp")) last = Choose(request, context, map, all, editable) ?? last;
+            if (new[] { "sa", "sv", "sp", "vf", "cs", "cf", "nn", "fr" }.Any(_parts.Contains)) last = Choose(request, context, map, all, editable) ?? last;
             var text = string.Concat(editable.Select(p => p.Text).ToArray());
             if (_parts.Contains("bound") && (!_parts.Contains("gate") || MayRunOn(text)))
                 last = Ask(request, context, map, all, editable, done, new Job { Narrow = Prompts.Boundaries, Allow = OnlyBoundaries });
