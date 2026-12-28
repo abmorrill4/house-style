@@ -48,6 +48,7 @@ namespace FlareAI.Bench
             {
                 if (args.Length > 0 && args[0] == "grammar") return Grammar.GrammarBench.Run(args.Skip(1).ToArray());
                 if (args.Length > 1 && args[0] == "grammar-vote") return Grammar.VoteBench.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-rescore") return Grammar.Rescore.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "summarize"){ Console.Write(Summarize(args.Length > 1 ? args[1] : "bench-out")); return 0; }
                 if (args.Length > 0 && args[0] == "baseline-diff")
                 {
