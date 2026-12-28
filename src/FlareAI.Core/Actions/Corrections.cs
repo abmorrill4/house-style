@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,6 +31,9 @@ namespace FlareAI.Core.Actions
             _language = string.IsNullOrEmpty(language) ? "en-US" : language;
             HasDictionary = _spelling != null && _spelling.IsWord("the", _language) != null;
         }
+
+        /// <summary>The topic's language.</summary>
+        internal string Language { get { return _language; } }
 
         public bool Marked { get; private set; }
 
@@ -166,6 +169,21 @@ namespace FlareAI.Core.Actions
             return Enumerable.Range(0, words.Length / 2).ToDictionary(i => words[2 * i], i => words[2 * i + 1], StringComparer.Ordinal);
         }
 
+        /// <summary>The verbs the grammar checks read a subject's number and a form from.</summary>
+        internal static readonly HashSet<string> GrammarVerbs = Words("grammarVerbs");
+        /// <summary>Those of them that are seldom nouns, so that a noun before one is its subject.</summary>
+        internal static readonly HashSet<string> SureVerbs = Words("sureVerbs");
+        /// <summary>The past participle of a verb that a passive takes ("be use" for "be used"), and of a wrong one after "have".</summary>
+        internal static readonly Dictionary<string, string> PassiveVerbs = InPairs("passiveVerbs"), Participles = InPairs("participles");
+
+        /// <summary>A contraction typed without its apostrophe, but for "its", which is a word of its own.</summary>
+        internal static string Contraction(string word)
+        {
+            var key = word.ToLowerInvariant();
+            var found = key == "its" ? null : Apostrophes.FirstOrDefault(a => a[0] == key);
+            return found == null ? null : found[1];
+        }
+
         internal static bool IsDuplicateToKeep(string word)
         {
             var key = Key(word);
@@ -265,6 +283,13 @@ namespace FlareAI.Core.Actions
         {
             return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper)).ToList();
         }
+
+        // What can follow a singular noun without owning it or being named by it.
+        private static readonly HashSet<string> AfterSingular = new HashSet<string>(
+            "of to in on for with from and or at by that which who can will must should may is was has does when if before after the a an".Split(' '), StringComparer.Ordinal);
+        // After one of these comes a noun, not a verb.
+        private static readonly HashSet<string> NounOpeners = new HashSet<string>("the a an each every this that your their its my our".Split(' '), StringComparer.Ordinal);
+        private static readonly HashSet<string> SentenceOpeners = new HashSet<string>("the a an it you this that these they we each then if when".Split(' '), StringComparer.Ordinal);
 
         /// <summary>Why the change from <paramref name="before"/> to <paramref name="after"/> isn't a correction, or null when it is.</summary>
         internal static string Check(string before, string after, string lead, CorrectionContext context)
@@ -456,6 +481,8 @@ namespace FlareAI.Core.Actions
                 if (char.IsUpper(y[0]))
                 {
                     if (!raised || at > 0 && a[at - 1].Key.Any(char.IsDigit)) return false;
+                    // "the" takes a capital only where a sentence starts, whatever a title elsewhere in the topic writes.
+                    if (!to.Start && SentenceOpeners.Contains(x)) return false;
                     return to.Start && !IsTechnicalName(Key(x)) && context.Correct(new Token { Raw = x, Key = Key(x) }) || to.Start && context.WritesAnywhere(y) || x == "i" || context.Writes(y);
                 }
                 return joined && x != "I" && !context.Writes(x) && context.Correct(new Token { Raw = y, Key = Key(y) });
@@ -553,7 +580,8 @@ namespace FlareAI.Core.Actions
                     if (i + 1 < n && j < m && Compound(b[y], a[x], a[x + 1])) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
                     if (j < m && Missable.Contains(b[y].Key) && !b[y].Identifier && (b[y].Start || b[y].Raw == b[y].Key)) done[i, j + 1] = true;
-                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && (x > 0 && Twice(a[x - 1], a[x]) || x + 1 < a.Count && Twice(a[x + 1], a[x]))) done[i + 1, j] = true;
+                    // Only the repeat goes, never the first of the two, so that no run of changes takes both.
+                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && x > 0 && Twice(a[x - 1], a[x])) done[i + 1, j] = true;
                 }
             return done[n, m];
         }
@@ -592,6 +620,8 @@ namespace FlareAI.Core.Actions
                 if (char.IsUpper(from.Raw[0]) && !from.Start) return false;   // a name
                 if (!plural) return true;
                 if (at + 1 < a.Count && NumberVerbs.Contains(a[at + 1].Key)) return false;
+                // "The users password" is missing an apostrophe, not a plural too many: an s taken off before another word is the writer's call.
+                if (x.Length > y.Length && at > 0 && NounOpeners.Contains(a[at - 1].Key) && (at + 1 >= a.Count || !AfterSingular.Contains(a[at + 1].Key))) return false;
                 // "1 minute" and "two files": the number says which it is.
                 return !(at > 0 && (a[at - 1].Raw.Any(char.IsDigit) || NumberWords.Contains(a[at - 1].Key)));
             }

@@ -21,6 +21,10 @@
     ["don't", "doesn't"], ["dont", "doesn't"], ["dosent", "don't"], ["isn't", "aren't"], ["isnt", "aren't"], ["wasn't", "weren't"],
     ["wasnt", "weren't"], ["hasn't", "haven't"], ["hasnt", "haven't"]
   ],
+  "grammarVerbs": "accept access add allow appear apply archive assign attach block cancel change check choose click close compile configure connect contain continue control copy create decrease delete deny disable display download edit enable enter exceed exist expire export fail fetch filter find follow get give handle help hide include increase install invite keep launch leave let list load lock log make manage map match move need offer open override pass paste point post prevent print process provide publish pull push read reboot receive refresh reject release reload remove rename replace replicate report request require reset restart restore return review rotate run save scan see select send serve set share show sign skip sort start stay stop store submit sync take test track try turn type uninstall unlock update upload use validate verify view wait work write admit affect",
+  "passiveVerbs": "use used find found store stored check checked save saved post posted create created delete deleted configure configured display displayed update updated disable disabled enable enabled install installed select selected add added remove removed send sent return returned replace replaced require required",
+  "sureVerbs": "accept affect allow appear contain disable enable expire include override provide receive remove replace require return",
+  "participles": "hang hung ran run went gone began begun wrote written gave given took taken chose chosen broke broken came come saw seen",
   "apostrophes": [
     ["cant", "can't"], ["wont", "won't"], ["shant", "shan't"], ["aint", "ain't"], ["dont", "don't"],
     ["doesnt", "doesn't"], ["dosent", "doesn't"], ["didnt", "didn't"], ["isnt", "isn't"], ["arent", "aren't"],
