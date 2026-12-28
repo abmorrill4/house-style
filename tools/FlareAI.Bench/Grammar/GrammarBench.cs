@@ -16,7 +16,7 @@ namespace FlareAI.Bench.Grammar
     /// <summary>
     /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
     ///
-    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|held|screen] [--live]
+    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|test|screen] [--runs 1] [--live]
     ///                         [--check | --update-baseline] [--parallel 6] [--repo .] [--out bench-out\grammar]
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
@@ -31,7 +31,7 @@ namespace FlareAI.Bench.Grammar
             public bool Live, Check, UpdateBaseline, Verify;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
-            public int Parallel = 6, Limit;
+            public int Parallel = 6, Limit, Runs = 1;
 
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
@@ -54,6 +54,7 @@ namespace FlareAI.Bench.Grammar
                     case "--parallel": o.Parallel = int.Parse(args[++i]); break;
                     case "--limit": o.Limit = int.Parse(args[++i]); break;
                     case "--replies": o.Shared = args[++i]; break;
+                    case "--runs": o.Runs = int.Parse(args[++i]); break;
                     case "--live": o.Live = true; break;
                     case "--verify": o.Verify = true; break;
                     case "--check": o.Check = true; break;
@@ -64,15 +65,22 @@ namespace FlareAI.Bench.Grammar
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
-            if (o.Split != "all") passages = passages.Where(p => p.Held == (o.Split == "held")).ToList();
-            // Three in four of the tuning passages, spread over every kind, for trying variants at less cost.
-            if (o.Split == "screen") passages = passages.Where(p => int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
+            if (o.Split != "all") passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
+            // Three in four of the development passages, spread over every kind, for trying variants at less cost.
+            if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
             if (o.Limit > 0) passages = passages.Take(o.Limit).ToList();
-            var outcomes = Measure(o, passages);
+            var outcomes = Measure(o, passages, o.Replies);
+            var runs = new List<List<Outcome>> { outcomes };
+            // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
+            for (var run = 2; run <= o.Runs; run++)
+                runs.Add(Measure(o, passages, o.Shared == null ? Path.Combine(o.Out, "replies.r" + run + ".jsonl") : o.Shared + ".r" + run));
             var summary = Report.Summarize(outcomes, o.Model, o.Variant);
             Report.Write(o.Out, outcomes, summary);
             Console.Write(Report.Text(summary));
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
+            Console.Write(Report.Spread(runs, o.Model, o.Variant));
+            for (var run = 2; run <= runs.Count; run++)
+                Report.Write(Path.Combine(o.Out, "r" + run), runs[run - 1], Report.Summarize(runs[run - 1], o.Model, o.Variant));
 
             var failed = outcomes.Count(x => x.Error != null);
             if (failed > 0) Console.WriteLine(failed + " passage(s) failed, the first: " + outcomes.First(x => x.Error != null).Passage.Id + " " + outcomes.First(x => x.Error != null).Error);
@@ -88,12 +96,12 @@ namespace FlareAI.Bench.Grammar
             return worse.Count == 0 ? 0 : 1;
         }
 
-        internal static List<Outcome> Measure(Options o, List<Passage> passages)
+        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
             var pipeline = new Pipeline(o.Repo, o.Model, url);
-            var recording = new Recording(o.Replies);
+            var recording = new Recording(replies);
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var variant = Variants.Named(o.Variant);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;

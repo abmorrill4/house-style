@@ -40,8 +40,11 @@ namespace FlareAI.Bench.Grammar
         {
             get { return Protected.Count >= 2 || Protected.Count == 1 && Regex.IsMatch(Markup, @"<code|<kbd|<b>|uicontrol"); }
         }
-        /// <summary>A third of the set, scored apart: variants are tuned on the rest.</summary>
-        public bool Held { get { return int.Parse(Id.Substring(1)) % 3 == 2; } }
+        /// <summary>
+        /// "dev" or "test", frozen in the data. Failures are read and variants tuned on the development part only. The test
+        /// part was planted before anything was run on it and is only ever scored.
+        /// </summary>
+        public string Part;
 
         public static List<Passage> Load(string file)
         {
@@ -52,7 +55,7 @@ namespace FlareAI.Bench.Grammar
         {
             var p = new Passage
             {
-                Id = (string)o["id"], Topic = (string)o["topic"], Markup = (string)o["text"],
+                Id = (string)o["id"], Part = (string)o["part"], Topic = (string)o["topic"], Markup = (string)o["text"],
                 Protected = o["protected"].Select(t => (string)t).ToList()
             };
             p.InputMarkup = Mark.Replace(p.Markup, m => m.Groups[2].Value);

@@ -70,6 +70,35 @@ namespace FlareAI.Bench.Grammar
             };
         }
 
+        private static readonly string[] Headline =
+        {
+            "recall", "recallOffered", "recallChangeAll", "proposed.unaskedPer100", "proposed.harmfulPer100", "changeAll.harmfulCount",
+            "cleanUntouched", "cleanUnchangedOffered", "cleanPassages", "falsePer100Clean", "falsePer100Technical", "changeAllAlone",
+            "callsPerPassage", "usdPerPassage", "medianCallMs"
+        };
+
+        /// <summary>The headline numbers of every run, for each part of the set: the mean, and the lowest and highest run.</summary>
+        public static string Spread(List<List<Outcome>> runs, string model, string variant)
+        {
+            var b = new StringBuilder();
+            foreach (var part in new[] { "dev", "test" })
+            {
+                var summaries = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0)
+                    .Select(r => Summarize(r, model, variant)).ToList();
+                if (summaries.Count == 0) continue;
+                b.AppendLine(part + " (" + summaries[0]["passages"] + " passages, " + summaries.Count + " run(s)), mean [low to high]");
+                foreach (var name in Headline)
+                {
+                    var values = summaries.Select(s => (double)s.SelectToken(name)).ToList();
+                    b.AppendLine("  " + name.PadRight(24) + Math.Round(values.Average(), name.StartsWith("usd") ? 6 : 1) + "  [" + values.Min() + " to " + values.Max() + "]");
+                }
+                var kinds = ((JObject)summaries[0]["byKind"]).Properties().Select(k => k.Name).ToList();
+                b.AppendLine("  offered by kind         " + string.Join(", ", kinds.Select(k =>
+                    k + " " + Math.Round(summaries.Average(s => (double)s["byKind"][k]["offered"]), 1) + "/" + summaries[0]["byKind"][k]["planted"]).ToArray()));
+            }
+            return b.ToString();
+        }
+
         private static double FalseAlarms(List<Outcome> some)
         {
             return Round(100.0 * some.Sum(o => o.Proposed.Count(c => c.Class != "fix" && c.Class != "optional")) / Math.Max(1, some.Count));
@@ -117,7 +146,7 @@ namespace FlareAI.Bench.Grammar
                 ["corrections"] = Changes(o.Passage, o.Corrections),
                 ["offered"] = Changes(o.Passage, o.Offered),
                 ["missed"] = new JArray(o.Passage.Errors.Where(e => !e.Optional && !o.FixedProposed.Contains(e)).Select(e => (object)(e.Kind + " " + e.Wrong + " -> " + e.Right[0] + " @" + e.Start)).ToArray()),
-                ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error
+                ["part"] = o.Passage.Part, ["rows"] = o.Rows, ["held"] = o.Held, ["calls"] = o.Calls.Count, ["error"] = o.Error
             }.ToString(Formatting.None));
             File.WriteAllLines(Path.Combine(dir, "passages.jsonl"), lines.ToArray());
         }

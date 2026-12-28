@@ -47,7 +47,9 @@ namespace FlareAI.Bench.Tests
         public void EveryPassageReadsAndEachKindHasEnoughCases()
         {
             var passages = Passage.Load(Path.Combine(GrammarRequestTests.Repo(), "tests", "grammar", "passages.jsonl"));
-            Assert.True(passages.Count >= 300);
+            Assert.True(passages.Count(p => p.Part == "dev") >= 300);
+            Assert.True(passages.Count(p => p.Part == "test") >= 150);
+            Assert.Equal(passages.Count, passages.Select(p => p.Id).Distinct().Count());
             Assert.True(passages.Count(p => p.Clean) >= 60);
             Assert.True(passages.Count(p => p.Technical) >= 100);
             var kinds = passages.SelectMany(p => p.Errors).GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
@@ -66,7 +68,7 @@ namespace FlareAI.Bench.Tests
         {
             var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model, Variant = variant };
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
-            var outcomes = GrammarBench.Measure(o, passages);
+            var outcomes = GrammarBench.Measure(o, passages, o.Replies);
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), Report.Summarize(outcomes, o.Model, o.Variant));
             var unrecorded = outcomes.Count(x => x.Error != null);
             Assert.True(unrecorded == 0, unrecorded + " passages have no recorded reply. Record again (docs/testing/GRAMMAR.md).");
