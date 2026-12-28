@@ -20,6 +20,7 @@ param(
     [string]$OutDir,
     [int]$QueueSeconds = -1,                  # seconds the job waited before this run; -1 means unknown
     [switch]$FreshEach,                       # start Flare for every test, instead of one kept across them
+    [switch]$Live,                            # ask the live model where a test has saved answers (a release check)
     [string]$KeptFile,                        # where the kept Flare is noted, when each test is a run of its own (the VM)
     [int]$TestMinutes = 12                # a test still running after this is hung (its own waits add up to ~11)
 )
@@ -85,6 +86,7 @@ function Invoke-Once($f, $tag) {
     $r = [ordered]@{ passed = $false; kind = $null; seconds = 0; error = $null; version = $null; artifacts = @(); flareStartSeconds = $null; windowState = $null; paneWidth = $null; paneHeight = $null }
     (Get-Module FlareE2E).Invoke({ $script:Run = $null })   # no state from the test before
     Reset-E2ETiming
+    $env:HOUSESTYLE_E2E_LIVE = if ($Live -and -not (Get-E2EReplayOnly $f.FullName)) { "1" }
     $body = $null
     try {
         & $f.FullName -Fixture $Fixture | Out-Host   # to the console, not into this function's result
@@ -120,6 +122,7 @@ function Invoke-Once($f, $tag) {
         $r.flare = if ($reuse.reused) { "reused" } else { "started" }
         $r.restartReason = $reuse.restartReason
         $r.mode = if ($FreshEach) { "fresh" } else { "reuse" }
+        $r.recorded = Get-E2ERecordedReason $f.FullName ([bool]$Live)
         Stop-E2EReplay
         $total = ((Get-Date) - $start).TotalSeconds
         $r.seconds = [int]$total

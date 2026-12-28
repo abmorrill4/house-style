@@ -6,6 +6,18 @@ $script:FlareBaseline = "C:\HouseStyle\flare-baseline"
 $script:FlareKey = "HKCU\Software\MadCap Software"
 $script:FlareFolder = "$env:APPDATA\MadCap Software\Flare"
 
+# Closes every Flare and waits until it is gone: it stays listed, its DLLs still locked, for a moment after it exits.
+# A Flare that will not go stops the job, because settings restored under a live Flare are lost or half written.
+function Stop-FlareForRestore {
+    foreach ($i in 1..60) {
+        $left = @(Get-Process Flare -ErrorAction SilentlyContinue)
+        if (-not $left.Count) { return }
+        $left | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 500
+    }
+    throw "Flare would not close, so its settings were not restored."
+}
+
 # reg.exe and robocopy report success on stderr or with codes above 0.
 function Invoke-Quiet([string]$Exe, [string[]]$With, [int]$FailsFrom = 1) {
     $ErrorActionPreference = "Continue"

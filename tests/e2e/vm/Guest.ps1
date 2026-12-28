@@ -200,15 +200,9 @@ function Clear-Guest($Session, [switch]$NewBaseline) {
         param($root, $find, $state, $newBaseline)
         Get-ScheduledTask -TaskName "hsvm-*" -ErrorAction SilentlyContinue | ForEach-Object { Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false -ErrorAction SilentlyContinue }
         Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*$root\*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-        # Flare stays listed, its DLLs still locked, for a moment after it exits: wait until it is gone.
-        foreach ($i in 1..60) {
-            $left = @(Get-Process Flare -ErrorAction SilentlyContinue)
-            if (-not $left.Count) { break }
-            $left | Where-Object { -not $_.HasExited } | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Milliseconds 500
-        }
         # Flare's own settings, with Flare closed: back to the recorded state, or record it when there is none yet.
         . ([scriptblock]::Create($state))
+        Stop-FlareForRestore
         if ($newBaseline -or -not (Test-Path $script:FlareBaseline)) { Save-FlareState $script:FlareBaseline }
         else { Restore-FlareState $script:FlareBaseline }
         if ((Test-Path "$root\tree") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) { $ErrorActionPreference = "Continue"; dotnet build-server shutdown *> $null }

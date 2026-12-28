@@ -135,6 +135,8 @@ function Get-FlareWindow([string]$Name) {
 function Start-FlareE2E {
     param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes, [string]$Recording = "", [switch]$Fresh)
     Stop-E2EReplay
+    # A release check asks the live model (Run-FlareE2E -Live), unless the test says it can only be replayed.
+    if ($env:HOUSESTYLE_E2E_LIVE) { $Recording = "" }
     $script:Starts++
     # A test that starts Flare a second time wants a restart, and what it leaves isn't kept.
     $script:Keepable = [bool]($env:HOUSESTYLE_E2E_KEPT -and $script:Starts -eq 1 -and -not $Fresh -and $Folder -eq "project" -and -not $RunDir)
@@ -205,7 +207,7 @@ function Start-FlareE2E {
     $running = Get-Process Flare -ErrorAction SilentlyContinue
     if ($running) {
         if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
-        $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
+        Stop-FlareForRestore
     }
     # On the test VM, a test's first Flare starts from Flare's recorded settings, whatever the one before left behind.
     # Only now that no Flare is running: it would hold the files, and write its own settings back when it exits.
@@ -404,6 +406,19 @@ function Stop-E2EReplay {
 }
 
 # The recorded requests nothing asked for: the recording no longer says what the plugin sends.
+# Why a test runs on saved answers even in a release check: its "# Replay-only:" line, or nothing.
+function Get-E2EReplayOnly([string]$TestFile) {
+    $line = Select-String -LiteralPath $TestFile -Pattern '^#\s*Replay-only:\s*(\S.*)$' | Select-Object -First 1
+    if ($line) { $line.Matches[0].Groups[1].Value.Trim() }
+}
+
+# Why this run of the test used saved answers, or nothing when every answer came from the live model.
+function Get-E2ERecordedReason([string]$TestFile, [bool]$Live) {
+    $only = Get-E2EReplayOnly $TestFile
+    if ($only) { return $only }
+    if (-not $Live -and (Select-String -LiteralPath $TestFile -Pattern '-Recording\b' -Quiet)) { "a development run replays by default" }
+}
+
 function Get-E2EUnused([string]$Recording, [string[]]$Asked) {
     Get-ChildItem -LiteralPath $Recording -Filter *.request.json | ForEach-Object { $_.Name -replace '\.request\.json$' } | Where-Object { $Asked -notcontains $_ }
 }
@@ -616,5 +631,5 @@ function Assert-E2E([object]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }
 }
 
-Export-ModuleMember -Function Get-E2EReplayUnused, Get-E2EDone, Wait-E2EDone, Complete-FlareE2E, Get-E2EReuse, Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Test-MessageBox, Save-E2EScreenshot, Get-FlareWindow
+Export-ModuleMember -Function Get-E2EReplayOnly, Get-E2ERecordedReason, Get-E2EReplayUnused, Get-E2EDone, Wait-E2EDone, Complete-FlareE2E, Get-E2EReuse, Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Test-MessageBox, Save-E2EScreenshot, Get-FlareWindow
 

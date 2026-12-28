@@ -331,8 +331,15 @@ namespace FlareAI.Flare
                 : "these settings need another ribbon, which is built when Flare starts";
             ShowAiState();
             ShowLintChoice(LintChecksChoice.IsRulesOnly(settings.LintChecks));
+            FlareAI.Core.Feedback.SessionReports.Current.Clear();
             E2EHook.ForgetPluginMemory();   // last: the saves and the reload above leave their own traces
-            return new { restart, documents = Editors.GetDocuments().OfType<IDocument>().Count(), left = E2EHook.Leftovers() };
+            var left = E2EHook.Leftovers();
+            // A file in an editor that is not a topic (a TOC, a glossary, the Internal Text Editor) is not in GetDocuments().
+            var main = OwnerForm as B3.AppKit.Editor;
+            if (main != null)
+                foreach (var editor in main.MainRootEditor.ContainedEditors.ToList())
+                    if (editor.CurrentUrl != null && editor.CurrentUrl.ToSystemUri().IsFile) left.Add("editor tab " + Path.GetFileName(editor.CurrentUrl.ToSystemUri().LocalPath));
+            return new { restart, documents = Editors.GetDocuments().OfType<IDocument>().Count(), left };
         }
 
         /// <summary>

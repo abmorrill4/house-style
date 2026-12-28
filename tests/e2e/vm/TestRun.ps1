@@ -125,7 +125,7 @@ function Invoke-Test($Cli) {
 
         foreach ($t in $tests) {
             $started = Get-Date
-            $r = Invoke-GuestJob $session (Get-GuestCall "test" @{ test = $t; fresh = [bool]$Cli["FreshEach"] }) 1800 -Env $(if ($t -like "ai-*") { $aiEnv } else { @{} })
+            $r = Invoke-GuestJob $session (Get-GuestCall "test" @{ test = $t; fresh = [bool]$Cli["FreshEach"]; live = [bool]$Cli["Live"] }) 1800 -Env $(if ($t -like "ai-*") { $aiEnv } else { @{} })
             $local = Join-Path $out $t
             New-Item -ItemType Directory -Force $local | Out-Null
             Set-Content (Join-Path $local "run.log") ($r.Out + $r.Err) -Encoding UTF8

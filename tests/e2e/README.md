@@ -87,7 +87,7 @@ the session's 1920x1080 and 100% scale. It can't change the scale, which needs a
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
 Version** in it on the VM, then run `checkpoint` again.
 
-Loop: `start -As <name>` once, with the same `-As` on every verb after it,, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
+Loop: `start -As <name>` once, with the same `-As` on every verb after it, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
 lost on `install`.
 
@@ -103,9 +103,12 @@ saves and closes topics, puts changed project files back from the fixture, write
 off and has the plugin forget what it remembers (the hook's `reset`, there only for the harness). It starts Flare again
 when anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, switching views,
 floating or resized windows, a second Flare, anything that can crash Flare). Each row in `results.json` says `flare`
-(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. `Project\Users` in the
-project copy is left alone between tests: it is Flare's own record of what was open, written from its memory, and a test
-that changes a view asks for `-Fresh`.
+(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. The whole project copy goes
+back to the fixture, `Output`, `Analyzer` and `Project\Users` included, and a file left open in an editor that is not a
+topic restarts Flare.
+
+Known and not covered by the check: the clipboard, and the layout Flare holds in memory (pane sizes, open tabs within a
+pane, the last view), which it writes to disk itself. A test that depends on either sets it up itself or asks for `-Fresh`.
 
 `release.ps1` runs both ways and lets `-FreshEach` decide until three full checks of three commits matched, with the ai-*
 tests included and every test passing in both. After that the health check runs both ways on Sundays, after the daily
@@ -143,9 +146,14 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
 Some tests check what the plugin does with an answer, not what a live model says, so they replay recorded answers from
 `tests/<name>.recording` (`Start-FlareE2E -Recording`). `vm.ps1 test -Test <names> -Record` records them through the
 gateway and, for each test that passes, puts the recording in the checkout. Read the new files and commit them. Record
-again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails the test. A test
-that names a recording that isn't there yet calls the model. `ai-twin-rewrite` replays its own recording, and its first
+again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails the test, and so
+does a recording that is missing or has answers nobody asked for. `ai-twin-rewrite` replays its own recording, and its first
 lines say how to record it again. Every other `ai-*` test calls the AI.
+
+**Release checks ask the live model.** Recordings are for the development loop: `test` and `test -Changed` replay them,
+and `test -Live` asks the model instead. `release.ps1` (and `-CheckOnly`) always passes `-Live`. A test that the live model
+cannot produce reliably says why on a `# Replay-only:` line, replays even then, and is listed with that reason in the
+release output. `look` uses no AI answers.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example

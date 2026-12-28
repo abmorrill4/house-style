@@ -14,17 +14,18 @@ function New-Tree([string]$Root, [hashtable]$Files) {
 Describe "The project between tests" {
     $files = @{ "a.flprj" = "p"; "Content\one.htm" = "one"; "Content\two.htm" = "two" }
 
-    It "puts back changed and missing files, removes added ones, and leaves Flare's own folders" {
+    It "puts back changed and missing files and removes added ones, Flare's own folders included" {
         $fixture = Join-Path $TestDrive "fixture"; $project = Join-Path $TestDrive "project"
         New-Tree $fixture $files; New-Tree $project $files
         Set-Content (Join-Path $project "Content\one.htm") "ONE"   # same length
         Remove-Item (Join-Path $project "Content\two.htm")
         New-Tree $project @{ "Content\new\added.htm" = "x"; "Project\Users\me.xml" = "flare's"; "Output\out.htm" = "built" }
         $diff = @(Restore-E2EProject $fixture $project)
-        (@($diff | ForEach-Object { "$($_.kind) $($_.path)" } | Sort-Object) -join "; ") | Should Be "added Content\new\added.htm; changed Content\one.htm; missing Content\two.htm"
+        (@($diff | ForEach-Object { "$($_.kind) $($_.path)" } | Sort-Object) -join "; ") | Should Be "added Content\new\added.htm; added Output\out.htm; added Project\Users\me.xml; changed Content\one.htm; missing Content\two.htm"
         @(Get-E2EProjectDiff $fixture $project).Count | Should Be 0
         Test-Path (Join-Path $project "Content\new") | Should Be $false
-        Test-Path (Join-Path $project "Project\Users\me.xml") | Should Be $true
+        Test-Path (Join-Path $project "Project\Users\me.xml") | Should Be $false
+        Test-Path (Join-Path $project "Output") | Should Be $false
         Test-E2ENeedsRestart $diff | Should Be $false
     }
 

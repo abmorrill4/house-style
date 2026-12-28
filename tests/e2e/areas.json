@@ -1,6 +1,6 @@
 {
   "smoke": ["lint-menu", "one-go-to", "setup-team-guide"],
-  "everything": ["tests/e2e/FlareE2E.psm1", "tests/e2e/Run-FlareE2E.ps1", "tests/e2e/vm/guest/*", "scripts/install-plugin.ps1", "*.csproj", "corpus/DigitalBanking/*",
+  "everything": ["tests/e2e/FlareE2E.psm1", "tests/e2e/Run-FlareE2E.ps1", "tests/e2e/vm/guest/*", "scripts/install-plugin.ps1", "scripts/FlareApp.ps1", "Directory.Build.*", "FlareAI.sln", "global.json", "nuget.config", "*.csproj", "corpus/DigitalBanking/*",
     "tests/e2e/Reuse.ps1", "tests/e2e/vm.ps1", "tests/e2e/vm/*.ps1",
     "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/E2EHook.cs", "src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/UI/PanelHost.cs",
     "src/FlareAI.Core/Actions/ActionRunner.cs", "src/FlareAI.Core/Settings/*", "src/FlareAI.Core/Paths.cs", "src/FlareAI.Core/Diagnostics.cs",
@@ -33,6 +33,6 @@
   "noLiveTests": [
     "docs/*", "docs-site/*", "site/*", "changes/*", ".github/*", ".claude/*", ".gitignore", "*.Tests.ps1", "*.test.mjs",
     "README.md", "CLAUDE.md", "*/README.md", "*/CLAUDE.md", "PLAN.md", "tests/FlareAI.*", "tests/RuleFixtures/*", "tools/feedback-worker/*", "tools/FlareAI.Bench/*",
-    "scripts/release.ps1", "scripts/test.ps1", "tests/e2e/media/*", "tests/e2e/README.md", "tests/e2e/areas.json"
+    "scripts/release.ps1", "scripts/release/*", "scripts/test.ps1", "tests/e2e/media/*", "tests/e2e/README.md", "tests/e2e/areas.json"
   ]
 }

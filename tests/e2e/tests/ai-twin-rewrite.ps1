@@ -3,6 +3,7 @@
 # model says. Record them again after the prompt, the Google rules or the topic below change: set $record to $true, run
 # the test until it gets as far as its last check, copy the recording folder from the results over the one here, and set
 # it back.
+# Replay-only: it checks that Change lands on the second of two identical steps, so both proposals must be the same on every run.
 param($Fixture)
 $record = $false
 $saved = Join-Path $PSScriptRoot "ai-twin-rewrite.recording"

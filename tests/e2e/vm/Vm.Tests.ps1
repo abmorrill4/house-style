@@ -462,7 +462,7 @@ Describe "Tests picked for a change" {
             foreach ($d in $folders) { "$d $([bool]@($patterns | Where-Object { $_ -match "^$d/[^/]+$" }).Count)" | Should Be "$d True" }
         }
         It "names a file outside the source that no area has, and runs the smoke set for it" {
-            $r = Pick "scripts/new-thing.ps1"
+            $r = Pick "notes/new-thing.txt"
             $r.All | Should Be $false
             (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) | Sort-Object) -join ",")
             $r.Unmapped.Count | Should Be 1
@@ -598,3 +598,76 @@ Describe "the guest's test job" {
         $got[-1] | Should Be "C:\hsvm\kept.json"
     }
 }
+
+Describe "Recorded answers and the live model" {
+    Import-Module "$here\..\FlareE2E.psm1" -Force
+    $tests = "$here\..\tests"
+
+    It "replays by default, and asks the model in a release check unless the test says it can't" {
+        $saved = Join-Path $TestDrive "saved.ps1"; Set-Content $saved 'Start-FlareE2E -Ai -Recording (Join-Path $PSScriptRoot "x.recording")'
+        $only = Join-Path $TestDrive "only.ps1"; Set-Content $only "# Replay-only: two identical steps.`r`nStart-FlareE2E -Ai"
+        $live = Join-Path $TestDrive "live.ps1"; Set-Content $live 'Start-FlareE2E -Ai'
+        Get-E2ERecordedReason $saved $false | Should Be "a development run replays by default"
+        Get-E2ERecordedReason $saved $true | Should BeNullOrEmpty
+        Get-E2ERecordedReason $only $true | Should Be "two identical steps."
+        Get-E2ERecordedReason $live $false | Should BeNullOrEmpty
+    }
+
+    It "has a reason on every test that answers from its own recording" {
+        foreach ($f in Get-ChildItem $tests -Filter ai-*.ps1) {
+            if ((Get-Content $f.FullName -Raw) -notmatch 'ReplayGateway') { continue }
+            "$($f.BaseName) $([bool](Get-E2EReplayOnly $f.FullName))" | Should Be "$($f.BaseName) True"
+        }
+    }
+
+    It "passes -Live from the guest job to the runner" {
+        $seen = New-Object System.Collections.ArrayList
+        function powershell.exe { foreach ($x in $args) { [void]$seen.Add($x) }; $global:LASTEXITCODE = 0 }
+        $a = [pscustomobject]@{ test = "toast"; fresh = $false; live = $true }
+        $Tree = "C:\tree"; $HsRoot = "C:\hsvm"
+        & "$here\guest\test.ps1"
+        $seen[$seen.Count - 1] | Should Be "-Live"
+    }
+
+    It "takes -Live only with test, and not while recording" {
+        Test-VmArgs (New-Cli @{ Verb = "look"; Live = $true }) | Should Be "-Live only works with test"
+        Test-VmArgs (New-Cli @{ Verb = "test"; Live = $true; Record = $true; All = $true }) | Should Match "use one"
+    }
+}
+
+Describe "A Flare that will not close" {
+    . "$here\guest\flare-state.ps1"
+    Mock Start-Sleep { }
+    Mock Stop-Process { }
+
+    It "stops the job before any settings are restored" {
+        Mock Get-Process { [pscustomobject]@{ HasExited = $false } }
+        { Stop-FlareForRestore } | Should Throw "would not close"
+    }
+    It "returns once Flare is gone" {
+        Mock Get-Process { }
+        { Stop-FlareForRestore } | Should Not Throw
+    }
+    It "is what both restores wait on" {
+        (Get-Content "$here\Guest.ps1" -Raw) | Should Match 'Stop-FlareForRestore\s+if \(\$newBaseline'
+        (Get-Content "$here\..\FlareE2E.psm1" -Raw) | Should Match 'Stop-FlareForRestore'
+    }
+}
+
+Describe "Files the harness and the plugin build read" {
+    $map = Get-Content "$here\..\areas.json" -Raw | ConvertFrom-Json
+
+    It "runs everything for each" {
+        $all = "lint-menu", "one-go-to", "setup-team-guide", "toast"
+        foreach ($f in "scripts/FlareApp.ps1", "scripts/install-plugin.ps1", "scripts/Find-Flare.ps1", "scripts/bootstrap.ps1", "ref/B3.AppKit/B3.AppKit.cs", "tools/FlareAI.Updater/Program.cs", "Directory.Build.props", "FlareAI.sln") {
+            "$f $((& (Get-Module Vm) { param($f, $all, $map) Select-ChangedTests @($f) $all $map } $f $all $map).All)" | Should Be "$f True"
+        }
+    }
+    It "has every script the harness loads under everything" {
+        $loaded = Get-ChildItem "$here\.." -Recurse -Include *.ps1, *.psm1 | Where-Object { $_.Name -notlike "*.Tests.ps1" } |
+            ForEach-Object { [regex]::Matches((Get-Content $_.FullName -Raw), '(?<=(\.|&|Join-Path \$repo)\s*\(?[^\r\n]{0,60})scripts\\[\w-]+\.ps1') } | ForEach-Object { $_.Value.Replace("\", "/") } | Sort-Object -Unique
+        @($loaded) -contains "scripts/FlareApp.ps1" | Should Be $true
+        foreach ($f in $loaded) { "$f $(@($map.everything | Where-Object { $f -like $_ }).Count -gt 0)" | Should Be "$f True" }
+    }
+}
+

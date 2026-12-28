@@ -9,6 +9,8 @@ function Test-VmArgs($Cli) {
     if ($Cli.Action -and $verb -ne "ui") { return "unexpected argument '$($Cli.Action)'" }
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
+    if ($Cli["Live"] -and $verb -ne "test") { return "-Live only works with test" }
+    if ($Cli["Live"] -and $Cli["Record"]) { return "-Record saves the answers and -Live ignores them: use one" }
     if (($Cli.Record -or $Cli.DryRun) -and "test", "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with test, docs-shots, docs-video and docs-update" }
     if ($Cli["FreshEach"] -and $verb -ne "test") { return "-FreshEach only works with test" }
     if ($Cli["Changed"] -and $verb -ne "test") { return "-Changed only works with test" }
@@ -238,7 +240,8 @@ function Get-WindowsExpiry($Minutes, $Status) {
 
 # The live tests a change calls for, from tests\e2e\areas.json: the branch's own tests (a test or recording it changed),
 # the tests of the areas its source files are in, and the smoke tests. A change under "everything" runs them all. A source
-# file no area names under src or tests\e2e runs everything too; any other is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
+# file no area names under anything the harness or the plugin build reads (src, tests\e2e, scripts, tools, ref, lib,
+# installer) runs everything too; any other is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
 function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
     $picked = New-Object System.Collections.Generic.List[string]
     $unmapped = @()
@@ -255,7 +258,7 @@ function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
         }
         # Plugin source is never "no effect": a README-like pattern must not swallow it.
         elseif (($f -notmatch '^src/' -or $f -like "*/CLAUDE.md") -and @($Map.noLiveTests | Where-Object { $f -like $_ }).Count) { continue }
-        elseif ($f -match '^(src|tests/e2e)/') { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
+        elseif ($f -match '^(src|tests/e2e|scripts|tools|ref|lib|installer)/') { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
         else { $unmapped += $f }
         $live = $true
     }

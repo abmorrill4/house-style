@@ -4,7 +4,8 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = (Resolve-Path (Join-Path $here '..\..')).Path
 
 $stub = @'
-param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach)
+param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach, [switch]$Live)
+if ($Verb -eq "test" -and $env:HS_FAKE_LIVE) { Add-Content $env:HS_FAKE_LIVE "$([bool]$Live)" }
 Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "$(if ($FreshEach) { 'test' } else { 'reuse' }) $Test" } else { $Verb })
 if ($Verb -eq "status") {
     "[{""vm"":""HSFACTORY"",""flareVersion"":""$env:HS_FAKE_FLARE"",""faults"":[$(if ([int]$env:HS_FAKE_STATUS) { '""not running""' })]}]"
@@ -129,6 +130,17 @@ Describe 'release.ps1' {
     }
     function VmLog { @(Get-Content $env:HS_FAKE_LOG -ErrorAction SilentlyContinue) }
 
+    It 'asks the live model, and names the tests that ran on saved answers' {
+        $env:HS_FAKE_LIVE = Join-Path $TestDrive 'live.log'
+        $env:HS_FAKE_ROWS = Rows (Row "toast" $true) (Row "ai-fix" $true "" "@BUILD@" ',"recorded":"two identical steps"')
+        try {
+            Run @{ CheckOnly = $true } | Should Be 0
+            (@(Get-Content $env:HS_FAKE_LIVE | Sort-Object -Unique) -join ",") | Should Be "True"
+            $script:output | Should Match '1 tests ran on saved AI answers'
+            $script:output | Should Match 'ai-fix: two identical steps'
+        }
+        finally { $env:HS_FAKE_LIVE = "" }
+    }
     It 'refuses a dirty tree' {
         Set-Content "$global:hsRepo\new.txt" x
         Run | Should Be 1

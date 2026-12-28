@@ -76,6 +76,9 @@ namespace FlareAI.Flare
             new object[] { typeof(Toast), "<Last>k__BackingField", null },
             new object[] { typeof(FlareAI.Core.Style.GuideSeed), "Failed", Emptied },     // guides whose upgrade failed
             new object[] { typeof(FlareAI.Core.Editing.SelfSaves), "Marked", Emptied },   // the reset's own saves
+            new object[] { typeof(FlareAI.Core.Llm.Usage), "Lines", Emptied },            // "AI this session"
+            new object[] { typeof(FlareAI.Core.Llm.Usage), "_saved", 0 },
+            new object[] { typeof(FlareAI.Core.Actions.Team), "_email", null },           // the writer's git email
         };
 
         private static System.Reflection.FieldInfo MemoryField(object[] m)

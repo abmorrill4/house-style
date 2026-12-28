@@ -10,7 +10,8 @@
   vm.ps1 open   (-Topic rel | -Project folder|flprj)
   vm.ps1 test   (-Test a,b | -All | -Changed) [-NoAi] [-Record] [-DryRun] [-Out folder]
   vm.ps1 look   -File spec.json [-Out folder]
-  test keeps one Flare across tests; -FreshEach starts Flare for every test.
+  test keeps one Flare across tests; -FreshEach starts Flare for every test. AI tests with saved answers replay them;
+  -Live asks the live model, as a release check does.
   Every verb that uses the VM waits its turn (-WaitMinutes, 240 unless said; 0 fails at once). -As names who is asking
   (else HOUSESTYLE_VM_AS, else the checkout). start takes a lease: -Minutes (45) at most, -IdleMinutes (10) unused.
   vm.ps1 stop
@@ -40,6 +41,7 @@ param(
     [string]$Name, [string]$Type, [string]$Id, [string]$Text, [string]$Keys, [string]$At, [switch]$Window, [string]$InWindow, [int]$Depth = 8, [int]$Index = -1, [switch]$Mouse,
     [string[]]$Test, [switch]$All, [switch]$NoAi, [switch]$Changed,
     [switch]$FreshEach,
+    [switch]$Live,
     [string]$As, [int]$Minutes, [int]$IdleMinutes, [int]$WaitMinutes = 240,
     [switch]$WhatIf, [switch]$Install, [switch]$Uninstall,
     [string[]]$Only, [switch]$Record, [switch]$DryRun, [switch]$NoPublish,
@@ -69,7 +71,7 @@ $cli = @{ Verb = $Verb; Action = $Action; VM = $VM; Project = $Project; Topic = 
     Out = $Out; Json = [bool]$Json; Name = $Name; Type = $Type; Id = $Id; Text = $Text; Keys = $Keys; At = $At; Window = [bool]$Window; InWindow = $InWindow; Depth = $Depth
     Index = $Index; Mouse = [bool]$Mouse; Test = @($Test | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); All = [bool]$All
     As = $(if ($As) { $As } else { $env:HOUSESTYLE_VM_AS }); Minutes = $Minutes; IdleMinutes = $IdleMinutes; WaitMinutes = $WaitMinutes; ParentId = [int]$ParentId
-    FreshEach = [bool]$FreshEach; Changed = [bool]$Changed; NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
+    FreshEach = [bool]$FreshEach; Live = [bool]$Live; Changed = [bool]$Changed; NoAi = [bool]$NoAi; WhatIf = [bool]$WhatIf; Install = [bool]$Install; Uninstall = [bool]$Uninstall
     Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); Record = [bool]$Record; DryRun = [bool]$DryRun; NoPublish = [bool]$NoPublish }
 
 $problem = Test-VmArgs $cli

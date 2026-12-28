@@ -6,7 +6,8 @@
 
   Refuses unless: the checkout is main, clean and equal to origin/main; the changes/ notes follow the copy rules; CI
   finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed, on the plugin build
-  made from this commit (vm.ps1 test).
+  made from this commit (vm.ps1 test). The AI tests ask the live model, except those marked Replay-only, which are
+  listed with the reason.
   Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
 
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
@@ -321,7 +322,7 @@ if ($order.Count) {
     if ($NoAi) { Write-Host "release: -NoAi, the ai-* tests are NOT being run." }
     if ($Rerun -and $carried.Count) { Write-Host "release: -Rerun, $($order.Count) tests to run. $($carried.Count) have a recent pass on this commit." }
     elseif ($Rerun) { Write-Host "release: -Rerun, no pass under 24 hours old with this build, Flare and AI setting. Every test runs." }
-    Invoke-Vm test -Test ($order -join ",") -Out $out @mode | ForEach-Object { Write-Host $_ }
+    Invoke-Vm test -Test ($order -join ",") -Out $out -Live @mode | ForEach-Object { Write-Host $_ }
     $code = $LASTEXITCODE
     $results = Join-Path $out "results.json"
     if (Test-Path $results) {
@@ -337,7 +338,7 @@ if (-not $promoted -and $rows.Count) {
     try {
         Write-Host "release: running the tests again with one Flare kept across them, to compare."
         $kept = Join-Path $out "reuse"
-        Invoke-Vm test -Test ($order -join ",") -Out $kept | ForEach-Object { Write-Host $_ }
+        Invoke-Vm test -Test ($order -join ",") -Out $kept -Live | ForEach-Object { Write-Host $_ }
         $reuseRows = @(Get-Content (Join-Path $kept "results.json") -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_ })
         $compared = Compare-ReuseRows $rows $reuseRows $expected
         foreach ($row in $rows) {
@@ -352,6 +353,12 @@ if (-not $promoted -and $rows.Count) {
         else { Write-Host "release: the two runs don't count as a match (part of the tests, -NoAi, or a test that failed or did not run)." }
     }
     catch { Write-Host "release: the kept-Flare comparison failed: $($_.Exception.Message)" }
+}
+
+$recorded = @($rows | Where-Object { $_.PSObject.Properties["recorded"] -and $_.recorded })
+if ($recorded.Count) {
+    Write-Host "release: $($recorded.Count) tests ran on saved AI answers, not the live model:"
+    foreach ($r in $recorded) { Write-Host "release:   $($r.test): $($r.recorded)" }
 }
 
 # Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
