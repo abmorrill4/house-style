@@ -16,7 +16,7 @@ namespace FlareAI.Core.Editing
     public static class WordDiff
     {
         private static readonly Regex Token = new Regex(@"\s+|\w+(?:['’]\w+)*|[^\w\s]", RegexOptions.Compiled);
-        private const int MaxCells = 250000; // token-LCS budget per text slot; beyond it the slot is one edit
+        internal const int MaxCells = 250000; // token-LCS budget per text slot; beyond it the slot is one edit
 
         /// <param name="view">What the model was given (<see cref="AcceptedView"/> of the live blocks).</param>
         /// <param name="proposed">The validated proposal.</param>
@@ -77,13 +77,14 @@ namespace FlareAI.Core.Editing
         /// </summary>
         public static bool PlanRun(XmlText run, string after, XmlNode liveBlock, List<StyleFinding> edits)
         {
-            return DiffSlot(new List<XmlNode> { run }, after, liveBlock, edits);
+            return DiffSlot(new List<XmlNode> { run }, after, liveBlock, edits, true);
         }
 
-        private static bool DiffSlot(List<XmlNode> runs, string after, XmlNode liveBlock, List<StyleFinding> edits)
+        /// <param name="endsCount">A space added or removed at either end is a change: a run's ends are where it meets the markup.</param>
+        private static bool DiffSlot(List<XmlNode> runs, string after, XmlNode liveBlock, List<StyleFinding> edits, bool endsCount = false)
         {
             var before = Concat(runs);
-            if (Same(before, after)) return true;
+            if (Same(before, after) && (!endsCount || SameEnds(before, after))) return true;
 
             var ta = Tokens(before);
             var tb = Tokens(after);
@@ -194,6 +195,12 @@ namespace FlareAI.Core.Editing
         internal static bool IsSpace(string t) { return t.Length > 0 && char.IsWhiteSpace(t[0]); }
         private static bool Eq(string x, string y) { return x == y || (IsSpace(x) && IsSpace(y)); }
         private static bool Same(string x, string y) { return Regex.Replace(x, @"\s+", " ").Trim() == Regex.Replace(y, @"\s+", " ").Trim(); }
+
+        private static bool SameEnds(string x, string y)
+        {
+            return (x.Length > 0 && char.IsWhiteSpace(x[0])) == (y.Length > 0 && char.IsWhiteSpace(y[0])) &&
+                   (x.Length > 0 && char.IsWhiteSpace(x[x.Length - 1])) == (y.Length > 0 && char.IsWhiteSpace(y[y.Length - 1]));
+        }
 
         private static string Attrs(XmlNode n)
         {

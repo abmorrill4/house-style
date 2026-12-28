@@ -47,6 +47,8 @@ namespace FlareAI.Core.Actions
         public Dictionary<string, string> LeftOut { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>The runs ("block/r3") the proposal changes, with each run's text before.</summary>
         public Dictionary<string, string> Changed { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>Set by Apply when only some of the changes could be made: what to tell the writer.</summary>
+        public string Shortfall { get; set; }
         /// <summary>The model proposed at least one change, used or not.</summary>
         public bool Suggested { get; set; }
 
@@ -1562,6 +1564,9 @@ namespace FlareAI.Core.Actions
         /// <summary>How the reason starts when a sentence is left as it was (<see cref="MeaningGuard.Check"/>).</summary>
         internal const string KeptLead = "House Style kept one sentence as it was because the suggested wording";
 
+        /// <summary>How the reason starts when the rest of a sentence is still corrected.</summary>
+        internal const string LeftOutLead = "House Style left out one change because the suggested wording";
+
         /// <summary>The terms the guide's glossaries define, with their abbreviations.</summary>
         private List<string> GlossaryWords()
         {
@@ -1599,7 +1604,7 @@ namespace FlareAI.Core.Actions
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
-                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i]);
+                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
                 {
                     // One retry with the contract breaches spelled out; then keep what was valid.
@@ -1608,7 +1613,7 @@ namespace FlareAI.Core.Actions
                     var retryErrors = new List<string>();
                     var firstNote = restructureNotes[i];
                     var retry = Contracts.ReadRewrite(Ask(task, prompts[i] + "\n\nYour previous answer broke the format: " + string.Join(" ", errors.ToArray()) + " Answer again.", schema, null, units[i].Scope).Json,
-                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i]);
+                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                     if (string.IsNullOrEmpty(restructureNotes[i])) restructureNotes[i] = firstNote;
                     if (retryErrors.Count <= errors.Count) changes[i] = retry;
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
@@ -1633,8 +1638,23 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
-                    var held = MeaningGuard.Check(units[i].Map.Texts[id], changes[i][id], MeaningGuard.InCode(units[i].Map.Runs[id]), KeptLead, correctsOnly, terms);
-                    if (held == null) { proposal.Changed[i + "/" + id] = units[i].Map.Texts[id]; continue; }
+                    var old = units[i].Map.Texts[id];
+                    var inCode = MeaningGuard.InCode(units[i].Map.Runs[id]);
+                    var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms);
+                    if (held == null) { proposal.Changed[i + "/" + id] = old; continue; }
+                    // Corrections stand on their own, so only the one that needs the author is left out.
+                    if (correctsOnly && !inCode)
+                    {
+                        List<string> reasons;
+                        var rest = MeaningGuard.WithoutHeld(old, changes[i][id], LeftOutLead, terms, out reasons);
+                        if (rest != old)
+                        {
+                            changes[i][id] = rest;
+                            proposal.Changed[i + "/" + id] = old;
+                            proposal.Held.AddRange(reasons.Except(proposal.Held));
+                            continue;
+                        }
+                    }
                     changes[i].Remove(id);
                     proposal.Held.Add(held);
                 }
@@ -1768,7 +1788,7 @@ namespace FlareAI.Core.Actions
                     if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
                     Diagnostics.Log(operationName + ": only " + n + "/" + plan.Count + " word edits applied");
                     if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
-                    return "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+                    return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
                 }
                 Diagnostics.Log(operationName + ": word plan not locatable, falling back to block replacement");
             }

@@ -49,6 +49,8 @@ namespace FlareAI.Flare.UI
 
         /// <summary>After OK: what was applied, for the caller's status line.</summary>
         public string AppliedSummary { get; private set; }
+        /// <summary>After OK: what to tell the writer when only some of the changes were made, else null.</summary>
+        public string Shortfall { get { return _proposal == null ? null : _proposal.Shortfall; } }
 
         public ResultForm(string title, ActionRunner runner, IDocumentAdapter doc, ActionKind kind, string instruction)
             : this(title, runner, doc, kind, instruction, null) { }
@@ -61,7 +63,7 @@ namespace FlareAI.Flare.UI
             Text = "House Style — " + title;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(760, 520);
-            MinimumSize = new Size(500, 300);
+            MinimumSize = new Size(500, 220);
             Font = SystemFonts.MessageBoxFont;
             AutoScaleMode = AutoScaleMode.Font;
 
@@ -73,7 +75,7 @@ namespace FlareAI.Flare.UI
             _diff.Anchor = _output.Anchor;
             _diff.Visible = false;
             _showXml = new CheckBox { Text = "Show the markup", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left, TabIndex = 0 };
-            _showXml.CheckedChanged += (s, e) => { _output.Visible = _showXml.Checked; _diff.Visible = !_showXml.Checked; };
+            _showXml.CheckedChanged += (s, e) => { _output.Visible = _showXml.Checked; _diff.Visible = !_showXml.Checked; FitToContent(); };
             _restructure = new Button { Text = "Restructure Instead…", AutoSize = true, Visible = false, TabIndex = 0 };
             _apply = new Button { Text = "Change", AutoSize = true, Enabled = false, TabIndex = 1 };
             new ToolTip().SetToolTip(_apply, "Make the change in the topic as a tracked change.");
@@ -115,9 +117,32 @@ namespace FlareAI.Flare.UI
 
             _worker = new BackgroundWorker { WorkerSupportsCancellation = true };
             _worker.DoWork += Work;
-            _worker.RunWorkerCompleted += Done;
+            _worker.RunWorkerCompleted += (s, e) => { Done(s, e); if (!IsDisposed && !_worker.CancellationPending) FitToContent(); };
             Shown += (s, e) => _worker.RunWorkerAsync();
             FormClosing += (s, e) => { if (_worker.IsBusy) _worker.CancelAsync(); };
+        }
+
+        /// <summary>Sizes the window to the message and the text under it, within the screen.</summary>
+        private void FitToContent()
+        {
+            if (WindowState != FormWindowState.Normal) return;
+            var gap = Font.Height / 2;
+            var status = TextRenderer.MeasureText(_status.Text, _status.Font, new Size(_status.Width, int.MaxValue), TextFormatFlags.WordBreak).Height + gap;
+            var view = _output.Visible ? (TextBoxBase)_output : _diff;
+            var text = TextRenderer.MeasureText(view.Text + "\n ", view.Font, new Size(Math.Max(1, view.Width - SystemInformation.VerticalScrollBarWidth - gap), int.MaxValue),
+                                                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height + gap;
+            var bar = ClientSize.Height - view.Bottom;
+            var chrome = Height - ClientSize.Height;
+            var most = Screen.FromControl(this).WorkingArea.Height * 4 / 5 - chrome;
+            var top = _status.Top + status + gap;
+            var height = Math.Min(most, Math.Max(MinimumSize.Height - chrome, top + text + bar));
+            var centre = Top + Height / 2;
+            ClientSize = new Size(ClientSize.Width, height);
+            var space = height - bar - top;
+            _status.Height = status;
+            _output.SetBounds(_output.Left, top, _output.Width, space);
+            _diff.SetBounds(_diff.Left, top, _diff.Width, space);
+            Top = Math.Max(Screen.FromControl(this).WorkingArea.Top, centre - Height / 2);
         }
 
         private void Work(object sender, DoWorkEventArgs e)
@@ -155,7 +180,7 @@ namespace FlareAI.Flare.UI
             {
                 var notes = new List<string>(_proposal.Validation.Warnings);
                 notes.AddRange(_proposal.Notes);
-                _status.Text = (_proposal.RemainingLint.Count == 0 ? "The suggested change passes the rules." : "The suggested change still has " + Plural.Of(_proposal.RemainingLint.Count, "issue") + " (listed below).")
+                _status.Text = (_proposal.RemainingLint.Count == 0 ? "No issues found in the suggested change." : "The suggested change still has " + Plural.Of(_proposal.RemainingLint.Count, "issue") + " (listed below).")
                                + (notes.Count > 0 ? "  " + string.Join("  ", notes.ToArray()) : "")
                                + (_proposal.WordPlan != null ? "  It's made as " + Plural.Of(_proposal.WordPlan.Count, "word-level tracked change") + "." : "  It's made as one tracked change to the paragraph, because the structure changes.");
                 // A paragraph-level change Flare can't take safely (a variable inside, a different element) is refused below (ApplyBlocked).

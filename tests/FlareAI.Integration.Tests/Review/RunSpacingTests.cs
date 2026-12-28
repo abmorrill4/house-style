@@ -36,6 +36,8 @@ namespace FlareAI.Integration.Tests.Review
             new[] { "<p>Open " + V + ", to begin.</p>", "r2", "to begin.", "Open  to begin." },                         // beside a variable
             new[] { "<p>Open " + V + " too begin.</p>", "r2", "to begin.", "Open  to begin." },
             new[] { "<p>See <a href=\"a.htm\">Help</a>, for more.</p>", "r3", "for more.", "See Help for more." },     // beside a link
+            new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose you account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
+            new[] { "<p>Open the <a href=\"a.htm\">payments page</a>and choose your account.</p>", "r3", " and choose your account.", "Open the payments page and choose your account." },
         };
 
         public static IEnumerable<object[]> Table()
@@ -60,6 +62,22 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
                 Assert.Equal(c[3], proposal.ProposedBlocks[0].InnerText);
+            }
+        }
+
+        /// <summary>A space added where the markup meets the words is written to the topic, even as the only change.</summary>
+        [Fact]
+        public void AMissingSpaceAfterALinkIsAdded()
+        {
+            var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[{\"run_id\":\"r3\",\"text\":\" and choose your account.\"}],\"needs_restructure\":false,\"note\":\"\"}");
+            using (var fx = ReviewFixture.Scratch("<p>Open the <a href=\"a.htm\">payments page</a>and choose your account.</p>", llm))
+            {
+                var blocks = new List<XmlNode> { BlockSelector.FindBody(fx.Doc.Document).FirstChild };
+                var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
+                Assert.Single(proposal.WordPlan);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains("payments page and choose your account.", fx.AcceptedText);
             }
         }
 

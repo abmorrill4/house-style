@@ -19,6 +19,32 @@ namespace FlareAI.Integration.Tests.Review
             return fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", RewritePresets.FixGrammar.CorrectsOnly);
         }
 
+        [Theory]
+        // Only the change that needs the author is left out.
+        [InlineData("The page send users to it, which use OpenId connect.", "The page sends users to it, which uses OpenID connect.",
+                    "The page sends users to it, which uses OpenId connect.", "drops the term \"OpenId\"")]
+        [InlineData("You receives 10 emails each months.", "You receive 12 emails each month.",
+                    "You receive 10 emails each month.", "changes a number")]
+        [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
+                    "The files are ready but the page are not open.", "removes a \"not\"")]
+        // A word or number typed twice in a row is an error, not a change of meaning.
+        [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
+        [InlineData("Enter up to 10 10 characters.", "Enter up to 10 characters.", "Enter up to 10 characters.", null)]
+        public void OnlyTheChangeThatNeedsTheAuthorIsLeftOut(string before, string answer, string result, string why)
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(before, answer));
+            using (var fx = ReviewFixture.Scratch("<p>" + before + "</p>", llm))
+            {
+                var proposal = Fix(fx);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+
+                Assert.Contains(result, fx.AcceptedText);
+                if (why == null) { Assert.Empty(proposal.Held); return; }
+                var held = Assert.Single(proposal.Held);
+                Assert.StartsWith("House Style left out one change because the suggested wording " + why, held);
+            }
+        }
+
         private static bool SentNoFindings(string prompt)
         {
             return Regex.IsMatch(prompt, @"unless the task says otherwise\):\s+\(none\)");

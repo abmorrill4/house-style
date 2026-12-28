@@ -17,6 +17,7 @@ namespace FlareAI.Core.Actions
         private static readonly Regex TagStart = new Regex(@"<[A-Za-z/!?]", RegexOptions.Compiled);
         private static readonly Regex Word = new Regex(@"[\p{L}\p{N}]+(?:['’][\p{L}]+)*", RegexOptions.Compiled);
         private static readonly char[] Ends = { '.', '!', '?' };
+        private const string Closers = ",.;:!?)]}\u201D";
 
         /// <summary>
         /// <paramref name="answer"/> as the text to write in place of <paramref name="old"/>. The model reads the fragment as
@@ -60,7 +61,8 @@ namespace FlareAI.Core.Actions
         /// allowing for corrected spelling and grammar, not a new sentence in their place.
         /// </summary>
         /// <param name="old">The whole run, <paramref name="head"/> first.</param>
-        public static bool StillFinishes(string head, string old, string text)
+        /// <param name="rewording">The task rewords, so most of the words may change.</param>
+        public static bool StillFinishes(string head, string old, string text, bool rewording = false)
         {
             var t = text.TrimStart();
             if (t.Length == 0) return false;
@@ -77,6 +79,8 @@ namespace FlareAI.Core.Actions
                 var rest = Words(old.TrimStart().Substring(head.Length));
                 if (rest.Count > 0 && string.Equals(rest[0], was[0], StringComparison.OrdinalIgnoreCase)) return false;
             }
+            // A rewording that carries on in mid-sentence from the same word, or the same comma, still finishes it.
+            if (rewording && !char.IsUpper(t[0]) && (Similar(was[0], now[0]) || ",;:".IndexOf(head[0]) >= 0 && t[0] == head[0])) return true;
             var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1]);
             var left = now.ToList();
             var kept = 0;
@@ -106,7 +110,7 @@ namespace FlareAI.Core.Actions
             {
                 if (text[0] != core[0] && IsClosing(text, 0)) lead = "";
             }
-            else if (char.IsLetterOrDigit(before) && char.IsLetterOrDigit(text[0]))
+            else if ((char.IsLetterOrDigit(before) || Closers.IndexOf(before) >= 0) && char.IsLetterOrDigit(text[0]))
             {
                 if (!char.IsLetterOrDigit(core[0])) lead = Between(Regex.Match(core, @"^([^\p{L}\p{N}\s]+)(\s*)"));
                 else if (char.IsWhiteSpace(answer[0])) lead = " ";

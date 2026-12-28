@@ -66,6 +66,24 @@ namespace FlareAI.Core.Tests
             Assert.Contains("Transfers page.", Visible(p));                        // the bad change never lands
         }
 
+        [Theory]
+        // A rewording may change most of the words after a bold label, as long as it carries on the same sentence.
+        [InlineData(" button, the system will effectuate the persistence of your modifications.", " button, your changes are saved.")]
+        [InlineData(", the system will effectuate the persistence of your modifications.", ", your changes are saved.")]
+        public void RunRewrite_ARewordingAfterMarkup_IsKept(string tail, string answer)
+        {
+            var doc = new FakeDocumentAdapter("sample-topic.htm");
+            var p = XhtmlFragment.ParseInto("<p>After you click <b>Save</b>" + tail + "</p>", doc.Document)[0];
+            doc.Document.SelectSingleNode("//body").AppendChild(p);
+            doc.SelectXPath("//body/p[last()]/text()[2]");
+            var llm = new FakeLlmClient(r => FakeLlmClient.EditRuns(r, t => t.Replace(tail, answer)));
+            var runner = Runner(llm);
+            var proposal = runner.Rewrite(doc, null);
+            Assert.Single(llm.Requests);
+            runner.Apply(doc, proposal, "x");
+            Assert.Equal("After you click Save" + answer, Visible(p));
+        }
+
         [Fact]
         public void Restructure_FallsBackToBlockReplacement()
         {

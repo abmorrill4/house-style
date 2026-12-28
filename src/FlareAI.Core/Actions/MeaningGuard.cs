@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using FlareAI.Core.Editing;
 
 namespace FlareAI.Core.Actions
 {
@@ -32,6 +34,8 @@ namespace FlareAI.Core.Actions
         // Dropping one of these changes what the reader may or will do, so a correction may not.
         private static readonly string[] Dropped = { "must", "shall", "should", "may", "might", "can", "could", "will", "would" };
 
+        private static readonly Regex Doubled = new Regex(@"(?<![\w.,:-])(?<w>\d+(?:[.,:]\d+)*|\p{L}+(?:['’]\p{L}+)*)\s+\k<w>(?![\w-]|[.,:]\d)", RegexOptions.Compiled);
+
         // camelCase / PascalCase with an inner capital, snake_case, dotted.names, call(), and codes with digits (GP1, R11, HDMI-2).
         private static readonly Regex CodeTerm = new Regex(@"(?<![\w.])(?:[A-Za-z_][A-Za-z0-9_]+(?:\.[A-Za-z_][A-Za-z0-9_]+)+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|[A-Za-z0-9]*_[A-Za-z0-9_]+|[A-Za-z_][A-Za-z0-9_]*\(\)|[A-Z]+[0-9][A-Z0-9-]*|[A-Z]{2,}-?[0-9]+)(?![\w])", RegexOptions.Compiled);
         private static readonly HashSet<string> CodeElements = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "code", "kbd", "samp", "var", "pre", "codeSnippet", "codeSnippetBody" };
@@ -49,6 +53,7 @@ namespace FlareAI.Core.Actions
             before = before ?? ""; after = after ?? "";
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
+            if (correctsOnly) before = Undoubled(before, after);
             var was = Count(before);
             var now = Count(after);
             // A modal gained is the danger ("should" → "must", or a new "must"). One only dropped is usually the style fix
@@ -65,6 +70,103 @@ namespace FlareAI.Core.Actions
                 return lead + " drops the term " + Quote(names) + ", which looks like a code or API name. Edit it yourself if that is meant.";
             return correctsOnly ? CheckCorrection(before, after, lead, terms) : null;
         }
+
+        /// <summary>
+        /// For a correction that <see cref="Check"/> held: the text with every change that can be made on its own, leaving
+        /// out only the ones that need the author. Returns <paramref name="before"/> when none can.
+        /// </summary>
+        /// <param name="reasons">Why each change left out needs the author.</param>
+        public static string WithoutHeld(string before, string after, string lead, IEnumerable<string> terms, out List<string> reasons)
+        {
+            reasons = new List<string>();
+            var a = WordDiff.Tokens(before);
+            var b = WordDiff.Tokens(after);
+            if ((long)a.Count * b.Count > WordDiff.MaxCells) return before;   // too long to separate
+            var chunks = Together(a, b, WordDiff.Chunks(a, b));
+            var made = new bool[chunks.Count];
+            var why = new string[chunks.Count];
+            var kept = before;
+            // Again after each one made: a change can depend on the one after it.
+            for (var more = true; more;)
+            {
+                more = false;
+                for (var i = 0; i < chunks.Count; i++)
+                {
+                    if (made[i]) continue;
+                    made[i] = true;
+                    var next = Join(a, b, chunks, made);
+                    why[i] = Check(before, next, false, lead, true, terms);
+                    if (why[i] == null) { kept = next; more = true; }
+                    else made[i] = false;
+                }
+            }
+            reasons = why.Where((w, i) => !made[i]).Distinct().ToList();
+            return kept;
+        }
+
+        /// <summary>
+        /// Changes to neighbouring words go together ("may be" to "is"), unless each one only respells or re-forms its own
+        /// word ("use OpenId" to "uses OpenID").
+        /// </summary>
+        private static List<int[]> Together(List<string> a, List<string> b, List<int[]> chunks)
+        {
+            Func<int[], bool> ownWord = c => c[1] - c[0] == 1 && c[3] - c[2] == 1 && RunText.Similar(a[c[0]], b[c[2]]);
+            var groups = new List<int[]>();
+            var alone = false;
+            foreach (var c in chunks)
+            {
+                var last = groups.Count > 0 ? groups[groups.Count - 1] : null;
+                if (last != null && !(alone && ownWord(c)) && a.GetRange(last[1], c[0] - last[1]).All(WordDiff.IsSpace))
+                {
+                    last[1] = c[1];
+                    last[3] = c[3];
+                    alone = false;
+                }
+                else
+                {
+                    groups.Add((int[])c.Clone());
+                    alone = ownWord(c);
+                }
+            }
+            return groups;
+        }
+
+        private static string Join(List<string> a, List<string> b, List<int[]> chunks, bool[] made)
+        {
+            var s = new StringBuilder();
+            var at = 0;
+            for (var i = 0; i < chunks.Count; i++)
+            {
+                var c = chunks[i];
+                for (; at < c[0]; at++) s.Append(a[at]);
+                if (made[i]) for (var j = c[2]; j < c[3]; j++) s.Append(b[j]);
+                else for (var j = c[0]; j < c[1]; j++) s.Append(a[j]);
+                at = c[1];
+            }
+            for (; at < a.Count; at++) s.Append(a[at]);
+            return s.ToString();
+        }
+
+        /// <summary>
+        /// <paramref name="before"/> with each word or number typed twice in a row written once, where
+        /// <paramref name="after"/> has it once. Taking out the second "not" or "10" changes nothing the text says.
+        /// </summary>
+        private static string Undoubled(string before, string after)
+        {
+            for (var m = Doubled.Match(before); m.Success;)
+            {
+                var pair = m.Value;
+                if (Times(after, pair) < Times(before, pair))
+                {
+                    before = before.Remove(m.Index + m.Groups["w"].Length, m.Length - m.Groups["w"].Length);
+                    m = Doubled.Match(before);
+                }
+                else m = m.NextMatch();
+            }
+            return before;
+        }
+
+        private static int Times(string text, string pair) { return Doubled.Matches(text).Cast<Match>().Count(m => m.Value == pair); }
 
         private static string CheckCorrection(string before, string after, string lead, IEnumerable<string> terms)
         {

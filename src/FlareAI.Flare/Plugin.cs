@@ -1245,6 +1245,11 @@ namespace FlareAI.Flare
                     var result = f.ShowDialog();
                     if (kind == ActionKind.Question) return;   // an answer changes nothing, so there is nothing to mark or note
                     if (result != DialogResult.OK) return;
+                    if (f.Shortfall != null)
+                    {
+                        Notify.Info(Owner, f.Shortfall, title);
+                        return;
+                    }
                 }
                 GettingStarted.Mark(ChecklistItem.AiRewrite);
                 GettingStarted.Note(_nav.GetParentForm(), FirstTimeNote.FirstAiRewrite);
