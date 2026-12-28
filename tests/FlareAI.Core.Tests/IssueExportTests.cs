@@ -1,4 +1,5 @@
 using System;
+using FlareAI.TestKit;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -133,11 +134,10 @@ namespace FlareAI.Core.Tests
             for (var i = 0; i < rows.Length; i++)
                 rows[i] = Blank("billpay\\faq" + i + ".htm", "Warning", "Please note that the user should be told", "Open");
 
-            var watch = Stopwatch.StartNew();
-            var csv = IssueExport.ToCsv(rows);
-            watch.Stop();
+            string csv = null;
+            var cpu = CpuTime.Of(() => csv = IssueExport.ToCsv(rows));
 
-            Assert.True(watch.Elapsed.TotalSeconds < 10, "took " + watch.Elapsed.TotalSeconds + " s");
+            Assert.True(cpu.TotalSeconds < 10, "used " + cpu.TotalSeconds + " s of CPU");
             Assert.Equal(50001, csv.Count(c => c == '\n'));
         }
         private static string LastLine(string csv)

@@ -11,6 +11,9 @@
 
   Each project's test classes are dealt out by source file size, so every shard gets an even share of every project.
   The largest classes are dealt out one test method at a time. Shards 1 and up name their classes and methods. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
+
+  The last lines name every failed test in full, and obj\test-results\failed.txt holds the same list (empty when all
+  passed). Nothing is rerun.
 #>
 [CmdletBinding()]
 param(
@@ -85,12 +88,17 @@ $runs = foreach ($i in $shards) {
     }
 }
 
+$trx = Join-Path $repo 'obj\test-results'
+if (Test-Path $trx) { Remove-Item $trx -Recurse -Force }
+New-Item -ItemType Directory -Force $trx | Out-Null
+
 $watch.Restart()
 $results = $runs | ForEach-Object -ThrottleLimit 64 -Parallel {
-    $testArgs = @('test', $_.Dll, '--nologo')
+    $report = Join-Path $using:trx "$($_.Name)-$($_.Shard).trx"
+    $testArgs = @('test', $_.Dll, '--nologo', '--logger', "trx;LogFileName=$report")
     if ($_.Filter) { $testArgs += '--filter', $_.Filter }
     $out = & dotnet @testArgs 2>&1 | Out-String
-    [pscustomobject]@{ Run = $_; Exit = $LASTEXITCODE; Out = $out }
+    [pscustomobject]@{ Run = $_; Exit = $LASTEXITCODE; Out = $out; Report = $report }
 }
 
 $failed = @($results | Where-Object { $_.Exit -ne 0 })
@@ -101,5 +109,15 @@ foreach ($r in $results | Sort-Object { $_.Run.Shard }, { $_.Run.Name }) {
     if ($line -match 'Total:\s+(\d+)') { $total += [int]$Matches[1] }
     if ($line) { Write-Host ("shard {0}  {1}" -f $r.Run.Shard, $line.Trim()) }
 }
+# The names come from each run's report file, which has them whole. A run can also fail with no failed test (a crash).
+$names = @(foreach ($r in $failed) {
+    $where = "$($r.Run.Name), shard $($r.Run.Shard)"
+    $bad = @()
+    if (Test-Path $r.Report) { $bad = @(([xml](Get-Content $r.Report -Raw)).TestRun.Results.UnitTestResult | Where-Object { $_.outcome -notin 'Passed', 'NotExecuted' }) }
+    if ($bad) { $bad | ForEach-Object { "$($_.testName) ($where)" } }
+    else { "no failed test reported, see its output above ($where)" }
+})
+Set-Content (Join-Path $trx 'failed.txt') $names
 Write-Host ("{0} tests in {1:0} s, {2} failed run(s)" -f $total, $watch.Elapsed.TotalSeconds, $failed.Count)
+foreach ($n in $names) { Write-Host "FAILED $n" }
 if ($failed.Count) { exit 1 }

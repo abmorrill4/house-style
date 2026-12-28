@@ -1,4 +1,5 @@
 using System;
+using FlareAI.TestKit;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -366,11 +367,15 @@ namespace FlareAI.Integration.Tests.Guide
         {
             var csv = new StringBuilder(Head);
             for (var i = 0; i < 2000; i++) csv.Append("Guideline,,,").Append(i % 2 == 0 ? "Use" : "Avoid").Append(" the widget number ").Append(i / 2).Append(" in every report.,\n");
-            var clock = Stopwatch.StartNew();
-            var r = RulesFile.TryReadText(csv.ToString());
+            RulesFileResult r = null;
+            TimeSpan cpu;
             using (var ws = FakeWorkspace.Empty())
-                RulesFile.LeaveOutKnown(r, new StyleEngine(new[] { Files.TeamGuide(ws.Root) }, Repo.StyleGuide), null);
-            Assert.True(clock.Elapsed.TotalSeconds < 20, clock.Elapsed.ToString());
+                cpu = CpuTime.Of(() =>
+                {
+                    r = RulesFile.TryReadText(csv.ToString());
+                    RulesFile.LeaveOutKnown(r, new StyleEngine(new[] { Files.TeamGuide(ws.Root) }, Repo.StyleGuide), null);
+                });
+            Assert.True(cpu.TotalSeconds < 20, cpu.ToString());
             Assert.Equal(2000, r.Rules.Count);
         }
 
@@ -382,9 +387,8 @@ namespace FlareAI.Integration.Tests.Guide
         public void ALongRunOfSpaces_DoesNotFreeze(string shape)
         {
             var text = string.Format(shape, new string(' ', 200000));
-            var clock = Stopwatch.StartNew();
-            RulesFile.TryReadText(text);
-            Assert.True(clock.Elapsed.TotalSeconds < 5, clock.Elapsed.ToString());
+            var cpu = CpuTime.Of(() => RulesFile.TryReadText(text));
+            Assert.True(cpu.TotalSeconds < 5, cpu.ToString());
         }
     }
 }

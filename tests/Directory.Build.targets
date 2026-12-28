@@ -1,7 +1,7 @@
 <Project>
   <!--
-    Every test project runs with the writer's data folder (Paths.Root) redirected to a temp folder, so no test writes to the
-    real %APPDATA%\FlareAI (diag.log, settings), and a guard test fails if the real diag.log changed during the run.
+    Every test project runs with the writer's data folder folders (AppData, local AppData, Documents) redirected to a temp folder, so no test writes to the
+    real ones (diag.log, settings, reports), and a guard test fails if they aren't redirected.
   -->
   <ItemGroup Condition="'$(IsTestProject)' == 'true' and '$(NoCoreReference)' != 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)Isolation\IsolatedTestFramework.cs" Link="IsolatedTestFramework.cs" />

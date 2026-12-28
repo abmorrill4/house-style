@@ -29,7 +29,7 @@ namespace FlareAI.Flare
         /// <summary>Documents\House Style Reports.</summary>
         public static string DefaultFolder
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), FolderName); }
+            get { return Path.Combine(FlareAI.Core.Paths.Folder(Environment.SpecialFolder.MyDocuments), FolderName); }
         }
 
         /// <summary>Writes the zip and returns its path. <paramref name="json"/> is the report as it would have been sent.</summary>

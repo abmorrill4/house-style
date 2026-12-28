@@ -61,6 +61,9 @@ namespace FlareAI.Flare.UI
 
         internal static void E2EClose() { if (_open != null && !_open.IsDisposed) _open.Close(); }
 
+        /// <summary>No notice has been shown: a pane offers the last one in a line of its own, which takes a row of the list.</summary>
+        internal static void ForgetForTests() { E2EClose(); Last = null; }
+
         /// <summary>Raised when <see cref="Last"/> changes.</summary>
         public static event Action LastChanged;
 

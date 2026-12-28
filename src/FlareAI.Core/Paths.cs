@@ -11,10 +11,26 @@ namespace FlareAI.Core
     {
         private static string _root;
 
+        /// <summary>
+        /// Set by the test projects. Every folder of the writer's then comes from under it, in any app domain or child
+        /// process of the run, so no test can write to the real ones.
+        /// </summary>
+        public const string TestProfileVariable = "HOUSESTYLE_TEST_PROFILE";
+
+        /// <summary>
+        /// One of Windows' folders for the writer (AppData, Documents). Ask here, never
+        /// <see cref="Environment.GetFolderPath(Environment.SpecialFolder)"/>, for a folder anything is written to.
+        /// </summary>
+        public static string Folder(Environment.SpecialFolder folder)
+        {
+            var profile = Environment.GetEnvironmentVariable(TestProfileVariable);
+            return string.IsNullOrEmpty(profile) ? Environment.GetFolderPath(folder) : Path.Combine(profile, folder.ToString());
+        }
+
         /// <summary>The default root: <c>%APPDATA%\FlareAI</c>.</summary>
         public static string DefaultRoot
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FlareAI"); }
+            get { return Path.Combine(Folder(Environment.SpecialFolder.ApplicationData), "FlareAI"); }
         }
 
         /// <summary>The root in effect. Setting null (or empty) restores <see cref="DefaultRoot"/>.</summary>
@@ -46,7 +62,7 @@ namespace FlareAI.Core
         /// <summary>Where saved reviews are kept when <see cref="Root"/> isn't redirected.</summary>
         public static string DefaultReviews
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
+            get { return Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "reviews"); }
         }
         /// <summary>
         /// The copies <see cref="Editing.ProjectChange"/> keeps so a change to several project files can be undone. They
@@ -54,7 +70,7 @@ namespace FlareAI.Core
         /// </summary>
         public static string Changes
         {
-            get { return IsRedirected ? In("changes") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "changes"); }
+            get { return IsRedirected ? In("changes") : Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), "FlareAI", "changes"); }
         }
         public static string WriterId { get { return In("writer-id.txt"); } }
     }

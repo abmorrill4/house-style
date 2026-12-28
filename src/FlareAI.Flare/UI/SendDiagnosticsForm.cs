@@ -60,7 +60,7 @@ namespace FlareAI.Flare.UI
 
         private void SaveZip()
         {
-            var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            var folder = FlareAI.Core.Paths.Folder(Environment.SpecialFolder.MyDocuments);
             var path = Path.Combine(folder, "House Style diagnostics " + DateTime.Now.ToString("yyyy-MM-dd-HHmmss") + ".zip");
             DiagnosticsBundle.Build(_folder, path);
             FeedbackForm.Launch(ReportZip.SelectInFolder(path));
