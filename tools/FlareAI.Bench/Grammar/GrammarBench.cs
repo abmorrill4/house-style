@@ -94,6 +94,7 @@ namespace FlareAI.Bench.Grammar
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
             Console.Write(Report.Spread(runs, o.Model, o.Variant));
             Console.WriteLine(Report.Line(runs, o.Model, o.Variant));
+            if (o.Variant.Split('+').Contains("det")) Console.Write(CheckTable.Text(o.Repo, passages, spelling));
             for (var run = 2; run <= runs.Count; run++)
                 Report.Write(Path.Combine(o.Out, "r" + run), runs[run - 1], Report.Summarize(runs[run - 1], o.Model, o.Variant));
 

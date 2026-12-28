@@ -399,7 +399,7 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
-        private static bool InLabel(XmlNode run)
+        internal static bool InLabel(XmlNode run)
         {
             for (var n = run.ParentNode; n != null; n = n.ParentNode)
                 if (n.LocalName == "b" || n.Attributes != null && n.Attributes["class"] != null && n.Attributes["class"].Value.IndexOf("uicontrol", StringComparison.OrdinalIgnoreCase) >= 0) return true;

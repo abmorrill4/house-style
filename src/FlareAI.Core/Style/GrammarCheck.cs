@@ -47,6 +47,9 @@ namespace FlareAI.Core.Style
         public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing", Capital = "grammar:capital",
             EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word", Apostrophe = "grammar:apostrophe",
             Agreement = "grammar:agreement", VerbForm = "grammar:verb-form", NounNumber = "grammar:noun-number", MissingWord = "grammar:missing-word";
+        // Ids of their own for the corrections that rest on a judgment about the words around them, so each is proven by itself.
+        public const string SpellingGuess = "grammar:spelling-by-common-word", ConfusedByPlace = "grammar:confused-word-by-place", Possessive = "grammar:possessive",
+            VerbAfterHave = "grammar:verb-form-after-have", VerbElsewhere = "grammar:verb-form-by-place";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -99,11 +102,16 @@ namespace FlareAI.Core.Style
                 case Spacing: return "Check the spacing here.";
                 case Capital: return "Start the sentence with a capital letter.";
                 case EndMark: return "The sentence has no period.";
-                case Spelling: return "This word is misspelled.";
-                case Confused: return "This looks like the wrong word.";
-                case Apostrophe: return "Check the apostrophe.";
+                case Spelling:
+                case SpellingGuess: return "This word is misspelled.";
+                case Confused:
+                case ConfusedByPlace: return "This looks like the wrong word.";
+                case Apostrophe:
+                case Possessive: return "Check the apostrophe.";
                 case Agreement: return "The verb does not agree with its subject.";
-                case VerbForm: return "Use another form of this verb.";
+                case VerbForm:
+                case VerbAfterHave:
+                case VerbElsewhere: return "Use another form of this verb.";
                 case NounNumber: return "Check whether this noun is singular or plural.";
                 case MissingWord: return "A word is missing.";
                 default: return null;
@@ -184,6 +192,7 @@ namespace FlareAI.Core.Style
                 // A British spelling is a style choice.
                 if (close.Count > 0 && British(word, close[0])) continue;
                 var near = close.FirstOrDefault(s => Corrections.IsListedMisspelling(word, s));
+                var guessed = near == null;
                 if (near == null && (word.Length >= 4 || word == "wil") && !GrammarLexicon.Common.Contains(word.ToLowerInvariant()))
                 {
                     // The one common word a single slip away. A tool's name is near none ("restic" and "rustic"), and a slip
@@ -198,7 +207,7 @@ namespace FlareAI.Core.Style
                     // One letter for another in four is as often another word ("jank" and "jack").
                     if (common.Count == 1 && (low.Length >= 5 || slips.Count == 1) && (slips.Count == 1 || close.Contains(common[0]))) near = common[0];
                 }
-                if (near != null) add(Spelling, m.Index, m.Length, Cased(word, near));
+                if (near != null) add(guessed ? SpellingGuess : Spelling, m.Index, m.Length, Cased(word, near));
             }
 
             var words = new GrammarText(text, context.IsProtected);

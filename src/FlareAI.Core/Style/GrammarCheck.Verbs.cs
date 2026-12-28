@@ -70,36 +70,36 @@ namespace FlareAI.Core.Style
                 else if (lead.Is(" has have had having "))
                 {
                     if (GrammarLexicon.Pasts.TryGetValue(w.Low, out v) && v.Past != v.Participle && !(follower != null && follower.Is(" of ")))
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
+                        add(VerbAfterHave, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                     else if (GrammarLexicon.Bases.TryGetValue(w.Low, out v) && v.Participle != v.Base && !NounAfterHave.Contains(w.Low) && v.Base != "do" && v.Base != "have"
                         // "You have include its identity" may have lost "to" as easily as an ending.
                         && !(follower != null && follower.Word && lead.Low == "have" && text[at - 1] != null && text[at - 1].Is(" you we ")
                             && !(text[at - 2] != null && text[at - 2].Is(" after once when if until ")))
                         && (follower == null || follower.Raw == "," || GrammarText.EndsSentence(follower) || follower.Opaque || follower.Is(Determiners)))
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
+                        add(VerbAfterHave, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                     // "You have type x" has the noun "type", so only the pronoun that does something with what follows.
                     else if (w.Low == "type" && follower != null && follower.Opaque && text[at - 1] != null && text[at - 1].Is(" you we they "))
-                        add(VerbForm, w.At, w.Raw.Length, "typed");
+                        add(VerbAfterHave, w.At, w.Raw.Length, "typed");
                 }
                 else if (lead.Is(" recommend recommends suggest suggests avoid avoids consider ") && GrammarLexicon.Bases.TryGetValue(w.Low, out v)
                     && !NounAfterHave.Contains(w.Low) && follower != null && (follower.Opaque || follower.Is(Determiners)))
-                    add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Gerund));
+                    add(VerbElsewhere, w.At, w.Raw.Length, Cased(w.Raw, v.Gerund));
                 // "Ask you to changing your code" and "to viewed your messages". "Prior to installing" and "switch to using" are right.
                 else if (lead.Low == "to" && (GrammarLexicon.Gerunds.TryGetValue(w.Low, out v) || GrammarLexicon.Pasts.TryGetValue(w.Low, out v) && v.Past != v.Base) && follower != null
                     && (follower.Opaque || follower.Is(" a an the this these your it them which ")) && text[at - 1] != null
                     && text[at - 1].Is(" you need needs want wants try able how permission order field dropdown have has going plan choose like required "))
-                    add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    add(VerbElsewhere, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                 // "To changes" can be a noun, so only a determiner or code after it settles the verb.
                 else if (lead.Low == "to" && GrammarLexicon.Thirds.TryGetValue(w.Low, out v) && !NounVerbs.Contains(v.Base) && follower != null
                     && (follower.Opaque || follower.Is(" a an the this these your periodic all ")))
-                    add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    add(VerbElsewhere, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
                 else if (lead.Is(Forms_Be) && GrammarLexicon.Bases.TryGetValue(w.Low, out v) && v.Participle != v.Base)
                 {
                     // "Some changes need to be make" and "the pins are use by the board".
                     if ((w.Low == "make" || w.Low == "use" || w.Low == "show" || w.Low == "create" || w.Low == "update")
                         && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by in ") && w.Low != "make"))
                     {
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
+                        add(VerbElsewhere, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                         continue;
                     }
                     var afterModal = lead.Low == "be" && text[at - 1] != null && (text[at - 1].Is(Modals) || text[at - 1].Low == "not" && text[at - 2] != null && text[at - 2].Is(Modals));
@@ -108,7 +108,7 @@ namespace FlareAI.Core.Style
                     if (Enumerable.Range(Math.Max(0, at - 4), at - Math.Max(0, at - 4)).Any(k => t[k].Low == "do" || t[k].Low == "is")) continue;
                     if (Adjectives.Contains(w.Low)) continue;
                     if (NotAfterBe.Contains(w.Low) ? afterModal && (w.Low == "use" || follower != null && follower.Is(" by with ")) : afterModal || goesOn)
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
+                        add(VerbElsewhere, w.At, w.Raw.Length, Cased(w.Raw, v.Participle));
                 }
             }
         }
