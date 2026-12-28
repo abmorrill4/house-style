@@ -16,6 +16,8 @@ namespace FlareAI.Bench.Grammar
         public string Kind;
         public int Start, Length;
         public string Wrong;
+        /// <summary>The error was in the source text already, and nobody planted it.</summary>
+        public bool Natural;
         public List<string> Right;
         /// <summary>
         /// A change a reader would take either way: making it is neither credit nor fault. One whose typed text is itself
@@ -71,16 +73,17 @@ namespace FlareAI.Bench.Grammar
             var text = new StringBuilder();
             var starts = new Stack<int>();
             var at = 0;
+            var natural = new HashSet<int>((o["natural"] ?? new JArray()).Select(i => (int)i));
             foreach (var c in marked)
             {
                 if (c == '\uE000') starts.Push(text.Length);
                 else if (c == '\uE001')
                 {
-                    var m = marks[at++];
+                    var m = marks[at];
                     var start = starts.Pop();
                     p.Errors.Add(new Planted
                     {
-                        Kind = m.Groups[1].Value, Start = start, Length = text.Length - start, Wrong = text.ToString(start, text.Length - start),
+                        Kind = m.Groups[1].Value, Natural = natural.Contains(at++), Start = start, Length = text.Length - start, Wrong = text.ToString(start, text.Length - start),
                         Right = m.Groups[3].Value.Split('~').Select(r => WebUtility.HtmlDecode(Tags.Replace(r, ""))).ToList()
                     });
                 }

@@ -43,7 +43,7 @@ namespace FlareAI.Bench.Grammar
 
         private static Outcome Read(JObject o, Passage p)
         {
-            var r = new Outcome { Passage = p, Rows = (int)o["rows"] };
+            var r = new Outcome { Passage = p, Rows = (int)o["rows"], RowsWorth = (int?)o["rowsWorth"] ?? 0 };
             r.FixedProposed = ChangeScore.Score(p, r.Proposed = Changes(o["proposed"], p.Input));
             r.FixedOffered = ChangeScore.Score(p, r.Offered = Changes(o["offered"], p.Input));
             r.FixedCorrections = ChangeScore.Score(p, r.Corrections = Changes(o["corrections"], p.Input));
