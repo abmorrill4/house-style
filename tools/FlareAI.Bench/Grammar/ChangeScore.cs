@@ -13,6 +13,8 @@ namespace FlareAI.Bench.Grammar
         public string Text;
         /// <summary>fix, optional, unasked, or a harm: wrong-correction, protected, meaning, number, dropped, replaced.</summary>
         public string Class;
+        /// <summary>For a change nobody planted, the step it comes from (<see cref="Stages"/>).</summary>
+        public string Stage;
         public bool Harm { get { return Class != "fix" && Class != "optional" && Class != "unasked"; } }
         public string Key { get { return Start + ":" + End + ":" + Text; } }
     }
