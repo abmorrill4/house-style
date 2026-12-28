@@ -168,6 +168,7 @@ namespace FlareAI.Bench.Grammar
         // Many cells vote the same answer for a paragraph, and the runner and guard need judging it only once.
         private sealed class Memo
         {
+            private readonly HashSet<string> _proofs;
             private readonly VoteVariant _vote;
             private readonly Passage _passage;
             private readonly Pipeline _pipeline;
@@ -177,8 +178,9 @@ namespace FlareAI.Bench.Grammar
             public List<VoteVariant.Voted> Kept { get { return _vote.Kept; } }
 
             public Memo(VoteVariant vote, Passage passage, Pipeline pipeline, RecordedSpelling spelling, ILlmClient wire,
-                System.Collections.Concurrent.ConcurrentDictionary<string, Outcome> seen)
+                System.Collections.Concurrent.ConcurrentDictionary<string, Outcome> seen, HashSet<string> proofs)
             {
+                _proofs = proofs;
                 _vote = vote; _passage = passage; _pipeline = pipeline; _spelling = spelling; _wire = wire; _seen = seen;
             }
 
@@ -197,8 +199,8 @@ namespace FlareAI.Bench.Grammar
                     };
                 })).Value;
                 var answer = _vote.Complete(new LlmRequest { Model = Model, MaxTokens = _template.MaxTokens, Effort = _template.Effort }, context);
-                var made = _seen.GetOrAdd(_passage.Id + "\n" + answer.Text, k =>
-                    _pipeline.Run(_passage, new RecordedClient(new Recording(Path.Combine(Path.GetTempPath(), "vote-unused")), null, _wire), new Fixed(answer), _spelling));
+                var made = _seen.GetOrAdd(_passage.Id + (_proofs == null ? "" : string.Join("+", _proofs.ToArray())) + "\n" + answer.Text, k =>
+                    _pipeline.Run(_passage, new RecordedClient(new Recording(Path.Combine(Path.GetTempPath(), "vote-unused")), null, _wire), new Fixed(answer, _proofs), _spelling));
                 return new Outcome
                 {
                     Passage = _passage, Proposed = made.Proposed, Corrections = made.Corrections, Offered = made.Offered, FixedProposed = made.FixedProposed,
@@ -210,7 +212,9 @@ namespace FlareAI.Bench.Grammar
         private sealed class Fixed : Variant
         {
             private readonly LlmResponse _answer;
-            public Fixed(LlmResponse answer) { _answer = answer; }
+            private readonly HashSet<string> _proofs;
+            public Fixed(LlmResponse answer, HashSet<string> proofs) { _answer = answer; _proofs = proofs; }
+            public override HashSet<string> Proofs { get { return _proofs; } }
             public override LlmResponse Complete(LlmRequest request, VariantContext context) { return _answer; }
         }
 
@@ -253,7 +257,9 @@ namespace FlareAI.Bench.Grammar
             {
                 var name = cell[0];
                 var needs = cell[2].Split('/').Select(int.Parse).ToArray();
-                var gate = cell.Length > 3 ? int.Parse(cell[3]) : 0;
+                var gate = cell.Length > 3 && cell[3].Length > 0 ? int.Parse(cell[3]) : 0;
+                // Variant parts the runner is to apply to the voted answer: the evidence a correction needs.
+                var proofs = cell.Length > 4 ? new HashSet<string>(cell[4].Split('+')) : null;
                 var all = new List<Scored>();
                 for (var run = 0; run < runs; run++)
                 {
@@ -267,7 +273,7 @@ namespace FlareAI.Bench.Grammar
                     Parallel.For(0, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
                     {
                         var clients = members.Select(m => Tuple.Create(m.Prompt, new RecordedClient(recording(m), null, wire) { Name = m.Name })).ToList();
-                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate) { Passage = passages[i].Id }, passages[i], pipeline, spelling, wire, memo);
+                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate) { Passage = passages[i].Id }, passages[i], pipeline, spelling, wire, memo, proofs);
                         // A busy computer can run a pattern out of its time, which says nothing about the passage.
                         for (var attempt = 0; ; attempt++)
                         {

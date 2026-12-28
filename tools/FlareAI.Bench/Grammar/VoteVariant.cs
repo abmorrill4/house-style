@@ -21,6 +21,7 @@ namespace FlareAI.Bench.Grammar
         public static readonly Dictionary<string, VotePrompt> All = new[]
         {
             P("b", "e0+w1+det+mask+keep"),
+            P("k", "e0+w1+det+mask+keep+kinds"),
             P("w2", "e0+w2+det+mask+keep"),
             P("w3", "e0+w3+det+mask+keep"),
             P("nm", "e0+w1+det+keep"),
