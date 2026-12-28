@@ -214,8 +214,33 @@ namespace FlareAI.Integration.Tests.NewTopic
         {
             using (var s = new Setup())
             {
-                var xml = FromTemplate(s, " style=\"mc-master-page: url('//server/share/m.flmsp'); background: url('../../../../out.png');\"><head></head><body><h1>Old</h1></body></html>");
+                var xml = FromTemplate(s, " style=\"mc-master-page: url('file://server/share/m.flmsp'); background: url('../../../../out.png');\"><head></head><body><h1>Old</h1></body></html>");
                 Assert.DoesNotContain("server", xml);
+                Assert.DoesNotContain("out.png", xml);
+            }
+        }
+
+        [Fact]
+        public void WhatHappensToATemplatesLinksIsListedToCheck()
+        {
+            using (var s = new Setup())
+            {
+                s.Ws.WriteFile(@"Content\templates\t.htm", Head + " style=\"background: url('../../../../out.png');\"><head>" +
+                    "<link href=\"//server.example.com/a.css\" rel=\"stylesheet\" /><link href=\"\\\\server\\share\\b.css\" rel=\"stylesheet\" />" +
+                    "<link href=\"../../../../c.css\" rel=\"stylesheet\" id=\"kept\" /></head><body><h1>Old</h1></body></html>");
+                s.Llm.ThenText(Answer("Notes", Block("p", "Text.", 1)));
+                var draft = s.Runner.DraftTopic(s.Request("Text.", @"Content\templates\t.htm"));
+                var checks = draft.Checks.Select(c => c.Text).ToList();
+                Assert.Contains(@"Removed the link \\server\share\b.css from the template. It leads to a network path.", checks);
+                Assert.Contains("Removed the link ../../../../out.png from the template. It leads outside the project.", checks);
+                Assert.Contains("Removed the link ../../../../c.css from the template. It leads outside the project.", checks);
+                Assert.Contains("Check the template's styles. A style declaration with a removed link was taken out.", checks);
+                Assert.Contains("Check the link element from the template. Its file link was removed.", checks);
+                Assert.Single(checks, c => c == "Kept these addresses from the template. Check that they work where you publish. //server.example.com/a.css");
+                var xml = File.ReadAllText(s.Runner.CreateTopic(draft, draft.Title, s.Ws.ContentDir, "", "listed").Path);
+                Assert.Contains("//server.example.com/a.css", xml);
+                Assert.DoesNotContain("b.css", xml);
+                Assert.DoesNotContain("c.css", xml);
                 Assert.DoesNotContain("out.png", xml);
             }
         }

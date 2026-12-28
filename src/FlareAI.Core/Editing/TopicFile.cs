@@ -118,12 +118,46 @@ namespace FlareAI.Core.Editing
             return t;
         }
 
+        /// <summary>What happens to the links copied from a template, for the writer to check.</summary>
+        public sealed class TemplateLinks
+        {
+            /// <summary>Links taken out because they name a network path.</summary>
+            public List<string> Network = new List<string>();
+            /// <summary>Links taken out because they lead outside the project.</summary>
+            public List<string> Outside = new List<string>();
+            /// <summary>Addresses starting "//", kept as written.</summary>
+            public List<string> ProtocolRelative = new List<string>();
+            /// <summary>Links that can't be corrected for another folder.</summary>
+            public List<string> Uncorrected = new List<string>();
+            /// <summary>Elements that stay without the file they linked to.</summary>
+            public List<LeftEmpty> Empty = new List<LeftEmpty>();
+            /// <summary>A link was taken out of a style, which can take more of the style with it.</summary>
+            public bool StyleChanged;
+        }
+
+        /// <summary>What <see cref="Build"/> will do to the links of <paramref name="template"/> in this project.</summary>
+        public static TemplateLinks CheckTemplate(Template template, string content)
+        {
+            var links = new TemplateLinks();
+            if (template.Path == null) return links;
+            // Which links are taken out or left doesn't depend on which other folder the topic goes to.
+            var project = System.IO.Path.GetDirectoryName(content.TrimEnd('\\'));
+            var folder = SafePath.IsInside(template.Path, project) ? System.IO.Path.GetDirectoryName(template.Path) : content;
+            Build(template, new XmlElement[0], "", System.IO.Path.Combine(folder, @"new\new.htm"), content, links);
+            return links;
+        }
+
         /// <summary>
         /// The new topic's whole document: the template's root and head, the title, and <paramref name="blocks"/> as the body.
         /// Snippets and proxies directly in the template's body stay, before the new text when they came before the
         /// template's own text and after it otherwise. Relative links in what is copied are corrected for the new folder.
         /// </summary>
         public static XmlDocument Build(Template template, IList<XmlElement> blocks, string title, string target, string content)
+        {
+            return Build(template, blocks, title, target, content, new TemplateLinks());
+        }
+
+        private static XmlDocument Build(Template template, IList<XmlElement> blocks, string title, string target, string content, TemplateLinks links)
         {
             var doc = (XmlDocument)template.Document.CloneNode(true);
             var body = (XmlElement)BlockSelector.FindBody(doc);
@@ -155,7 +189,7 @@ namespace FlareAI.Core.Editing
             if (template.Path != null)
             {
                 // Before the stylesheet check, so a template whose only stylesheet is taken out still gets one.
-                doc = Relink(template, doc, target, project);
+                doc = Relink(template, doc, target, project, links);
                 head = doc.DocumentElement.ChildNodes.OfType<XmlElement>().First(e => e.LocalName == "head");
             }
             if (!head.ChildNodes.OfType<XmlElement>().Any(IsStylesheet))
@@ -232,15 +266,20 @@ namespace FlareAI.Core.Editing
 
         /// <summary>
         /// Corrects the links copied from a template for the new folder and takes out those that lead outside the project
-        /// or to a network path. A template from outside the project (one of Flare's) is read from the new topic's folder,
-        /// and its links to files that aren't there are taken out too.
+        /// or to a network path, saying what it did in <paramref name="notes"/>. A template from outside the project (one
+        /// of Flare's) is read from the new topic's folder, and its links to files that aren't there are taken out too.
         /// </summary>
-        private static XmlDocument Relink(Template template, XmlDocument doc, string target, string project)
+        private static XmlDocument Relink(Template template, XmlDocument doc, string target, string project, TemplateLinks notes)
         {
             var inProject = SafePath.IsInside(template.Path, project);
             var source = XmlSource.Parse(new UTF8Encoding(false).GetBytes(Write(doc)), target);
             var links = TopicLinks.Rebase(new ProjectFolder(project), source, inProject ? template.Path : target);
-            foreach (var link in links.Outside) TopicLinks.Drop(source, link);
+            foreach (var link in links.Outside)
+                (link.Kind == OutsideKind.NetworkPath ? notes.Network : link.Kind == OutsideKind.OutsideProject ? notes.Outside : notes.ProtocolRelative).Add(link.Value);
+            notes.Uncorrected.AddRange(links.NotHandled.Select(l => l.Value));
+            var gone = links.Outside.Where(l => l.Kind != OutsideKind.ProtocolRelative).ToList();
+            notes.StyleChanged = gone.Any(l => l.Attribute == "style" || l.Element == "style");
+            if (gone.Count > 0) notes.Empty.AddRange(TopicLinks.Drop(source, gone));
             var result = SafeXml.LoadXml(Encoding.UTF8.GetString(source.ToBytes()).TrimStart('\uFEFF'));
             if (!inProject) DropMissing(result.DocumentElement, System.IO.Path.GetDirectoryName(target), project);
             return result;
@@ -259,17 +298,6 @@ namespace FlareAI.Core.Editing
                 else { e.ParentNode.RemoveChild(e); return; }
             }
             foreach (var child in e.ChildNodes.OfType<XmlElement>().ToList()) DropMissing(child, folder, project);
-        }
-
-        /// <summary>The links in a template that can't be corrected for another folder, as the template writes them.</summary>
-        public static IList<string> UncorrectedLinks(Template template)
-        {
-            var folder = template.Path == null ? null : ProjectFolder.For(template.Path);
-            if (folder == null || !folder.Holds(template.Path)) return new string[0];
-            // Which links can't be corrected doesn't depend on which other folder the topic goes to.
-            var elsewhere = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(template.Path), @"new\new.htm");
-            var source = XmlSource.Parse(File.ReadAllBytes(template.Path), elsewhere);
-            return TopicLinks.Rebase(folder, source, template.Path).NotHandled.Select(l => l.Value).Distinct().ToList();
         }
 
         private static string Relative(string folder, string file)

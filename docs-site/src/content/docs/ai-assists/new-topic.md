@@ -24,6 +24,7 @@ As with a new topic from a template in Flare, the new topic keeps the stylesheet
 **Things to check** lists what to look at before you create the topic.
 
 - Names and numbers that aren't in your source. With a PDF file attached, these aren't checked, and each web address that isn't in your other material is listed for you to check.
+- Links from the template that were removed because they lead outside the project or to a network path, and links to check.
 - Places the source doesn't cover. Each one reads **Add details here.** on its own line, step or table cell. When part of a paragraph, step or cell needed the missing fact, all of it is left out, and the item shows its full text.
 - A title that needs a fact the source doesn't give. You type the title, and **Create Topic** is unavailable until you do.
 - Style issues the draft still has. They also show in the House Style Issues pane.

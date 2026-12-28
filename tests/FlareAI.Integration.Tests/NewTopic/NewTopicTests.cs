@@ -52,7 +52,8 @@ namespace FlareAI.Integration.Tests.NewTopic
                 return new TopicRequest
                 {
                     Source = TopicSource.From(source), Type = type ?? TopicType.Task,
-                    Template = TopicFile.LoadTemplate(template == null ? null : Ws.PathOf(template))
+                    Template = TopicFile.LoadTemplate(template == null ? null : Ws.PathOf(template)),
+                    Content = Ws.ContentDir
                 };
             }
 

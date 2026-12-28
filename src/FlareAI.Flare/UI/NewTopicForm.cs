@@ -357,6 +357,7 @@ namespace FlareAI.Flare.UI
                 Source = TopicSource.From(_source.Text, _added),
                 Type = (TopicType)_type.SelectedItem,
                 Template = TopicFile.LoadTemplate(path),
+                Content = _content,
                 Request = string.Join("\n", asked.ToArray()),
                 Current = change == null ? null : _draft,
                 Change = change

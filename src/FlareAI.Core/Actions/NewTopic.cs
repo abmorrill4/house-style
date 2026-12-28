@@ -34,6 +34,8 @@ namespace FlareAI.Core.Actions
         /// <summary>What else the writer asked for, including changes asked for after a draft.</summary>
         public string Request { get; set; }
         public TopicFile.Template Template { get; set; }
+        /// <summary>The project's Content folder, where the topic will go.</summary>
+        public string Content { get; set; }
         /// <summary>Told what is happening each time the drafting moves on, on the thread that drafts.</summary>
         public Action<string> Progress { get; set; }
         /// <summary>The draft on screen, when the writer asks for a change to it; null for a first draft.</summary>
@@ -536,6 +538,26 @@ namespace FlareAI.Core.Actions
             return values;
         }
 
+        private static IEnumerable<CheckItem> TemplateChecks(TopicFile.TemplateLinks links)
+        {
+            foreach (var link in links.Network.Distinct())
+                yield return new CheckItem { Text = "Removed the link " + link + " from the template. It leads to a network path." };
+            foreach (var link in links.Outside.Distinct())
+                yield return new CheckItem { Text = "Removed the link " + link + " from the template. It leads outside the project." };
+            if (links.StyleChanged)
+                yield return new CheckItem { Text = "Check the template's styles. A style declaration with a removed link was taken out." };
+            foreach (var empty in links.Empty)
+                yield return new CheckItem
+                {
+                    Text = "Check the " + empty.Element + " element from the template. Its file link was removed." +
+                           (empty.Text.Length > 0 ? " It reads \u201C" + empty.Text + "\u201D" : "")
+                };
+            if (links.ProtocolRelative.Count > 0)
+                yield return new CheckItem { Text = "Kept these addresses from the template. Check that they work where you publish. " + string.Join(", ", links.ProtocolRelative.Distinct().ToArray()) };
+            foreach (var link in links.Uncorrected.Distinct())
+                yield return new CheckItem { Text = "Check the link " + link + " from the template. House Style can't correct it for another folder." };
+        }
+
         private static List<CheckItem> TopicChecks(TopicRequest r, TopicDraft draft, VariableUse variables)
         {
             var items = new List<CheckItem>();
@@ -553,8 +575,7 @@ namespace FlareAI.Core.Actions
                     items.Add(new CheckItem { Text = "Check " + address + " against your PDF files. It isn't anywhere else in your source.", Find = address });
             }
             items.AddRange(GapChecks(draft));
-            foreach (var link in TopicFile.UncorrectedLinks(r.Template))
-                items.Add(new CheckItem { Text = "Check the link " + link + " from the template. House Style can't correct it for another folder." });
+            if (r.Content != null) items.AddRange(TemplateChecks(TopicFile.CheckTemplate(r.Template, r.Content)));
             if (draft.TitleWithGap != null)
                 items.Add(new CheckItem { Text = "Type a title. The source doesn't cover part of \u201C" + Readable(draft.TitleWithGap) + "\u201D" });
             if (draft.RemainingLint.Count > 0)

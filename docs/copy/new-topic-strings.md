@@ -98,12 +98,20 @@ joins are listed apart.
 - `. It isn't in the source.`
 - `Variable`
 - `Name`
+- `Removed the link `
+- ` from the template. It leads to a network path.`
+- ` from the template. It leads outside the project.`
+- `Check the template's styles. A style declaration with a removed link was taken out.`
+- `Check the `
+- ` element from the template. Its file link was removed.`
+- ` It reads \u201C`
+- `Kept these addresses from the template. Check that they work where you publish. `
+- `Check the link `
+- ` from the template. House Style can't correct it for another folder.`
 - `Not in your source: `
 - `Names and numbers weren't checked, because you added PDF files.`
 - `Check `
 - ` against your PDF files. It isn't anywhere else in your source.`
-- `Check the link `
-- ` from the template. House Style can't correct it for another folder.`
 - `Type a title. The source doesn't cover part of \u201C`
 - `style issue`
 - ` will show in House Style Issues.`
