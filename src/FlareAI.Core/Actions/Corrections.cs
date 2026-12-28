@@ -197,6 +197,16 @@ namespace FlareAI.Core.Actions
             return Misspellings.TryGetValue(from, out right) && right == to;
         }
 
+        /// <summary>A pair of words the bundled lists name as confused with each other.</summary>
+        internal static bool IsConfusablePair(string from, string to)
+        {
+            var x = Key(from);
+            var y = Key(to);
+            return ConfusedAsWritten.Any(p => string.Equals(p[0], from, StringComparison.OrdinalIgnoreCase) && string.Equals(p[1], to, StringComparison.OrdinalIgnoreCase) ||
+                                              string.Equals(p[1], from, StringComparison.OrdinalIgnoreCase) && string.Equals(p[0], to, StringComparison.OrdinalIgnoreCase)) ||
+                   x != y && (Listed(Confused, x, y) || ConfusedOneWay.Any(p => p[0] == x && p[1] == y));
+        }
+
         internal static bool IsTechnicalName(string key) { return TechnicalNames.Contains(key); }
 
         internal static string Key(string word) { return Regex.Replace(word.ToLowerInvariant(), "['’‘ʼ`]", ""); }
