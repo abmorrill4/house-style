@@ -116,3 +116,12 @@ Where the errors still missed are, of 369: missing articles (11), run-ons (10), 
   them by hand before the next comparison.
 - A yes or no call to move good held changes into Change All, which the numbers above say would reach the three quarters.
 - Run each finalist three times.
+
+## The split set, three runs a variant
+Mean on the test part (150 passages until the 100 clean ones were added). Failures are read only on the
+development part. `+split` asks a yes or no question about a sentence the answer split and the guard held.
+
+| Variant (on `e0+w1+det+mask+keep`) | Fixed % | Unasked /100 | Harmful /100 | Harmful in Change All | Clean, of 35 | Change All alone % |
+|---|---|---|---|---|---|---|
+| `+split` | 83.3 | 9.8 | 6.4 | 2.7 | 30 | 69.4 |
+| `+kinds+split` | 84.0 | 10.0 | 4.7 | 2.7 | 29.7 | 70.9 |
