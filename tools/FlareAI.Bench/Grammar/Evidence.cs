@@ -87,11 +87,10 @@ namespace FlareAI.Bench.Grammar
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
         }
 
-        // The checks that did no harm on the analysis and sealed parts (grammar-checks). The rest are offered.
-        private static readonly HashSet<string> Admitted = new HashSet<string>
+        // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.
+        private static readonly HashSet<string> Offered = new HashSet<string>
         {
-            GrammarCheck.Article, GrammarCheck.Capital, GrammarCheck.Doubled, GrammarCheck.EndMark, GrammarCheck.MissingWord,
-            GrammarCheck.NounNumber, GrammarCheck.Spacing
+            GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave
         };
 
         // The run as each finding of the checks, and each pair of them, would leave it.
@@ -113,7 +112,7 @@ namespace FlareAI.Bench.Grammar
                     else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed))
                     {
                         // As the checks see a variable or an image: something no correction touches.
-                        if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) readable.Append('\uFFFC');
+                        if (GrammarCheck.StandsForSomething((XmlElement)c)) readable.Append('\uFFFC');
                         else walk(c);
                     }
             };
@@ -125,10 +124,10 @@ namespace FlareAI.Bench.Grammar
             if (span == null) return made;
             var found = GrammarCheck.Of(readable.ToString(), new GrammarContext
             {
-                Spelling = _context.Spelling, Language = "en-US", IsParagraph = block.LocalName == "p",
+                Spelling = _context.Spelling, Language = "en-US", IsParagraph = block is XmlElement && GrammarCheck.IsRunningText((XmlElement)block),
                 IsName = w => _context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || _context.Judge.InProject != null && _context.Judge.InProject(w),
                 IsProtected = i => spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && MeaningGuard.InCode((XmlText)(s.Item1 as XmlText ?? run)))
-            }).Where(f => Admitted.Contains(f.RuleId) && f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
+            }).Where(f => !Offered.Contains(f.RuleId) && f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();
             for (var i = 0; i < found.Count; i++)
                 for (var j = i; j < found.Count; j++)
                 {

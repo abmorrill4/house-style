@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FlareAI.Core.Actions;
@@ -158,6 +158,29 @@ namespace FlareAI.Core.Tests
         [InlineData("The hub supplies 1.6 A of power.")]
         [InlineData("It is done.  Changes follow in the next release.")]
         public void WhatIsCorrectStays(string typed)
+        {
+            Assert.Equal(typed, Checked(typed));
+        }
+
+        [Theory]
+        [InlineData("<p id='x'>Text</p>", true)]
+        [InlineData("<div><p id='x'>Text</p><p>More</p></div>", true)]
+        [InlineData("<li><p id='x'>Text</p></li>", false)]
+        [InlineData("<td><div><p id='x'>Text</p></div></td>", false)]
+        [InlineData("<div><p id='x'>Text</p>\n<pre>code</pre></div>", false)]
+        [InlineData("<div><pre>code</pre><p id='x'>Text</p></div>", false)]
+        [InlineData("<div><p id='x'>Text</p><ul><li>a</li></ul></div>", false)]
+        public void OnlyRunningTextIsJudgedAsSentences(string markup, bool running)
+        {
+            var doc = new System.Xml.XmlDocument();
+            doc.LoadXml("<body>" + markup + "</body>");
+            Assert.Equal(running, GrammarCheck.IsRunningText((System.Xml.XmlElement)doc.SelectSingleNode("//*[@id='x']")));
+        }
+
+        [Theory]
+        [InlineData("The table lists each light and its meaning.")]
+        [InlineData("The test reflects the operation in its routing.")]
+        public void ItsBeforeANounEndingInIngStays(string typed)
         {
             Assert.Equal(typed, Checked(typed));
         }

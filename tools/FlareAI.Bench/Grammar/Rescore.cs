@@ -19,7 +19,7 @@ namespace FlareAI.Bench.Grammar
         {
             var labels = args.Where(File.Exists).Select(f => Passage.Load(f).ToDictionary(p => p.Id)).ToList();
             foreach (var dir in args.Where(Directory.Exists))
-                foreach (var part in new[] { "dev", "test", "analysis", "sealed" })
+                foreach (var part in new[] { "dev", "test", "analysis", "validation", "natural" })
                 {
                     var line = new StringBuilder();
                     var count = 0;

@@ -11,13 +11,13 @@ namespace FlareAI.Bench.Grammar
 {
     /// <summary>
     /// What each no-AI check did by itself, by rule id: the changes it made, the planted errors they fixed, and those that
-    /// did harm or changed what nobody asked. It asks no model. Only totals are printed, so it may run on the sealed part.
+    /// did harm or changed what nobody asked. It asks no model. Only totals are printed, so it may run on the validation part.
     /// </summary>
     internal static class CheckTable
     {
         private sealed class Row { public int Made, Fixes, Harmful, Unasked; }
 
-        public static string Text(string repo, List<Passage> passages, ISpelling spelling)
+        public static string Text(string repo, List<Passage> passages, ISpelling spelling, Pipeline pipeline)
         {
             var guide = Path.Combine(repo, "styleguide");
             var style = new StyleEngine(new[] { guide }, guide);
@@ -25,7 +25,8 @@ namespace FlareAI.Bench.Grammar
             foreach (var p in passages)
             {
                 var path = Path.Combine(repo, "corpus", p.Topic.Replace('/', Path.DirectorySeparatorChar));
-                var paragraph = Passage.Element(p.InputMarkup);
+                XmlElement paragraph;
+                pipeline.Topic(p, out paragraph);
                 var readable = new StringBuilder();
                 var places = new List<int>();   // where each character of the checked text is in the passage's own
                 var open = new List<bool>();
@@ -45,7 +46,7 @@ namespace FlareAI.Bench.Grammar
                         }
                         else if (c.NodeType == XmlNodeType.Element)
                         {
-                            if (!c.HasChildNodes && (c.LocalName == "variable" || c.LocalName == "img" || c.LocalName == "conditionalText")) { readable.Append('\uFFFC'); places.Add(plain); open.Add(false); }
+                            if (GrammarCheck.StandsForSomething((XmlElement)c)) { readable.Append('\uFFFC'); places.Add(plain); open.Add(false); }
                             else walk(c);
                         }
                 };
@@ -56,7 +57,7 @@ namespace FlareAI.Bench.Grammar
                 var elsewhere = ProjectVocabulary.ElsewhereThan(path);
                 var found = GrammarCheck.Of(all, new GrammarContext
                 {
-                    Spelling = spelling, Language = "en-US", IsParagraph = p.Tag == "p",
+                    Spelling = spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(paragraph),
                     IsName = w => glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || elsewhere != null && elsewhere(w),
                     IsProtected = i => !open[i],
                     IsBoundary = i => i > 0 && i < all.Length && bounds.Contains(i)
