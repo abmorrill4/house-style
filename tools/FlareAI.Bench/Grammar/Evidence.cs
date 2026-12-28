@@ -72,6 +72,8 @@ namespace FlareAI.Bench.Grammar
         private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
+            // A choice the model made between a few texts at a place found without it.
+            if (_parts.Contains("ev-place") && _context.Chosen.Any(c => c.Item1 == id && c.Item3 == now.Trim() && c.Item2 == LastWord(before))) return true;
             if (_parts.Contains("ev-nosp") && was != now && Squeeze(was) == Squeeze(now)) return false;
             if (_parts.Contains("ev-d") && !(checks != null && checks.Contains(only) || _parts.Contains("ev-b") && Lists(was, now) || _parts.Contains("ev-c") && Mechanical(map, id, made, was, now, after)))
                 return Closed(was, now, !_parts.Contains("ev-nostem")) && Agrees(before + was + after, only) || Split(was, now);
@@ -188,6 +190,8 @@ namespace FlareAI.Bench.Grammar
             while (same < a.Length && same < b.Length && a[same] == b[same]) same++;
             return stems && same >= 3 && a.Length - same <= 3 && b.Length - same <= 3;
         }
+
+        public static string LastWord(string s) { return Regex.Match(s, @"[\p{L}\p{N}'’]*(?=[^\p{L}\p{N}]*$)").Value; }
 
         private static string Squeeze(string s) { return Regex.Replace(s, @"\s+", ""); }
 
