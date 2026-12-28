@@ -1,0 +1,1 @@
+A task. It gets the reader through one job from start to finish. Its parts, in this order, are what the reader gets done and when to do it, what they need first if anything, the steps in the order the reader does them, and what the reader sees when it has worked.

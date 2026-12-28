@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -48,21 +49,143 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Numbers and capitalized names (not at the start of a sentence) in <paramref name="draft"/> that appear nowhere in
-        /// <paramref name="known"/> (the topic text and the instruction). At most six.
+        /// <paramref name="known"/> (the topic text and the instruction). At most <paramref name="most"/>. Numbers are compared
+        /// by value, so "99" matches "$99" and "ninety nine dollars". Names match as whole words, singular or plural.
         /// </summary>
-        public static List<string> NewTerms(string known, string draft)
+        public static List<string> NewTerms(string known, string draft, int most = 6)
         {
-            var seen = (known ?? "").ToLowerInvariant();
+            var numbers = KnownNumbers(known ?? "");
+            var words = KnownWords(known ?? "");
             var found = new List<string>();
-            foreach (Match m in Regex.Matches(draft ?? "", @"(?<![\w.])\d[\d.,]*(?:\s?(?:seconds?|minutes?|hours?|days?|MB|GB|KB|%))?|(?<=[a-z,;:] )[A-Z][A-Za-z0-9]{2,}"))
+            foreach (Match m in Regex.Matches(draft ?? "", @"(?<![\w.])(?<n>" + Digits + ")(?:" + Unit + @")?|(?<=[a-z,;:] )[A-Z][A-Za-z0-9]{2,}"))
             {
                 var term = m.Value.Trim();
-                if (term.Length == 0 || seen.Contains(term.ToLowerInvariant()) || found.Contains(term)) continue;
-                if (term == "Add" || term == "The") continue;
+                if (found.Contains(term) || term == "Add" || term == "The") continue;
+                if (m.Groups["n"].Success ? HasNumber(numbers, Number(m.Groups["n"].Value), UnitName(m.Groups["u"].Value)) : HasWord(words, term.ToLowerInvariant())) continue;
                 found.Add(term);
-                if (found.Count == 6) break;
+                if (found.Count == most) break;
             }
             return found;
+        }
+
+        private const string Digits = @"\d+(?:,\d{3})*(?:\.\d+)*";
+        private const string Unit = @"\s?(?<u>(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|percent|MB|GB|KB)\b|%)";
+
+        private static readonly string[] Ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".Split(' ');
+        private static readonly string[] Tens = "twenty thirty forty fifty sixty seventy eighty ninety".Split(' ');
+
+        private static string Number(string digits)
+        {
+            var n = digits.Replace(",", "");
+            if (n.IndexOf('.') >= 0) return n;
+            n = n.TrimStart('0');
+            return n.Length == 0 ? "0" : n;
+        }
+
+        private static string UnitName(string unit)
+        {
+            var u = (unit ?? "").ToLowerInvariant().TrimEnd('s');
+            if (u == "%") return "percent";
+            if (u == "sec") return "second";
+            if (u == "min") return "minute";
+            if (u == "hr") return "hour";
+            return u;
+        }
+
+        /// <summary>A number with a unit is known when the source has the value with that unit or with none.</summary>
+        private static bool HasNumber(Dictionary<string, HashSet<string>> known, string value, string unit)
+        {
+            HashSet<string> units;
+            return known.TryGetValue(value, out units) && (unit.Length == 0 || units.Contains("") || units.Contains(unit));
+        }
+
+        private static void AddNumber(Dictionary<string, HashSet<string>> known, string value, string unit)
+        {
+            HashSet<string> units;
+            if (!known.TryGetValue(value, out units)) known[value] = units = new HashSet<string>();
+            units.Add(unit);
+        }
+
+        /// <summary>Every number in the text, written in digits or in words ("forty eight", "version two point five").</summary>
+        private static Dictionary<string, HashSet<string>> KnownNumbers(string text)
+        {
+            var known = new Dictionary<string, HashSet<string>>();
+            foreach (Match m in Regex.Matches(text, "(?<n>" + Digits + ")(?:" + Unit + ")?", RegexOptions.IgnoreCase))
+                AddNumber(known, Number(m.Groups["n"].Value), UnitName(m.Groups["u"].Value));
+
+            var words = Regex.Matches(text.ToLowerInvariant(), "[a-z]+").Cast<Match>().Select(m => m.Value).ToList();
+            long previous = -1;
+            var previousEnd = -1;
+            for (var i = 0; i < words.Count;)
+            {
+                long value;
+                var end = SpokenNumber(words, i, out value);
+                if (end == i) { i++; continue; }
+                var text_ = value.ToString(CultureInfo.InvariantCulture);
+                var next = end;
+                if (next + 1 < words.Count && words[next] == "point" && Array.IndexOf(Ones, words[next + 1]) >= 0)
+                {
+                    text_ += ".";
+                    for (next++; next < words.Count && Array.IndexOf(Ones, words[next]) >= 0 && Array.IndexOf(Ones, words[next]) < 10; next++)
+                        text_ += Array.IndexOf(Ones, words[next]).ToString(CultureInfo.InvariantCulture);
+                }
+                var unit = next < words.Count && Regex.IsMatch(words[next], "^(seconds?|minutes?|hours?|days?|percent)$") ? UnitName(words[next]) : "";
+                AddNumber(known, text_, unit);
+                // A spoken year is two numbers side by side: "twenty twenty six".
+                if (i == previousEnd && (previous == 19 || previous == 20) && value >= 10 && value <= 99)
+                    AddNumber(known, (previous * 100 + value).ToString(CultureInfo.InvariantCulture), unit);
+                previous = value;
+                previousEnd = end;
+                i = next;
+            }
+            return known;
+        }
+
+        /// <summary>Reads the number that starts at <paramref name="start"/>. Returns where it ends, or start when there is none.</summary>
+        private static int SpokenNumber(List<string> words, int start, out long value)
+        {
+            long total = 0, part = 0;
+            var i = start;
+            if (words[i] == "a" && i + 1 < words.Count && Multiplier(words[i + 1]) > 0) { part = 1; i++; }
+            for (; i < words.Count; i++)
+            {
+                var one = Array.IndexOf(Ones, words[i]);
+                var ten = Array.IndexOf(Tens, words[i]);
+                var times = Multiplier(words[i]);
+                if (ten >= 0 && part % 100 == 0) part += (ten + 2) * 10;
+                else if (one >= 0 && (part % 100 == 0 || (one > 0 && one < 10 && part % 100 >= 20 && part % 10 == 0))) part += one;
+                else if (times == 100) part = Math.Max(part, 1) * 100;
+                else if (times > 0) { total += Math.Max(part, 1) * times; part = 0; }
+                else if (words[i] == "and" && i > start && Multiplier(words[i - 1]) > 0 && i + 1 < words.Count && (Array.IndexOf(Ones, words[i + 1]) > 0 || Array.IndexOf(Tens, words[i + 1]) >= 0)) continue;
+                else break;
+            }
+            value = total + part;
+            return i;
+        }
+
+        private static long Multiplier(string word)
+        {
+            return word == "hundred" ? 100 : word == "thousand" ? 1000 : word == "million" ? 1000000 : word == "dozen" ? 12 : 0;
+        }
+
+        /// <summary>The words of the text, and each pair of neighbors joined, so "ChatGPT" matches "chat gpt".</summary>
+        private static HashSet<string> KnownWords(string text)
+        {
+            var words = Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{N}]+").Cast<Match>().Select(m => m.Value).ToList();
+            var known = new HashSet<string>(words);
+            for (var i = 1; i < words.Count; i++) known.Add(words[i - 1] + words[i]);
+            return known;
+        }
+
+        private static bool HasWord(HashSet<string> known, string word)
+        {
+            var forms = new List<string> { word, word + "s", word + "es", word + "ed", word + "ing" };
+            if (word.EndsWith("e")) { forms.Add(word + "d"); forms.Add(word.Substring(0, word.Length - 1) + "ing"); }
+            if (word.EndsWith("y")) forms.Add(word.Substring(0, word.Length - 1) + "ies");
+            foreach (var ending in new[] { "s", "es", "ed", "ing" })
+                if (word.Length > ending.Length + 2 && word.EndsWith(ending)) forms.Add(word.Substring(0, word.Length - ending.Length));
+            if (word.Length > 4 && word.EndsWith("ies")) forms.Add(word.Substring(0, word.Length - 3) + "y");
+            return forms.Any(known.Contains);
         }
     }
 

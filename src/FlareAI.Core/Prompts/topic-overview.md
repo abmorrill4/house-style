@@ -1,0 +1,1 @@
+An overview. It explains what something is and why it matters, before the reader does anything with it. Its parts, in this order, are what it is, what it is for and how its main parts fit together. It has no procedure.

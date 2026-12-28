@@ -231,6 +231,10 @@ registering the same `name` twice.
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
   only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+- `InstallPane` handles waiting messages before it returns, so `WinForms.Timer` ticks and editor events run inside it.
+  Code that reacts to "the pane is open" must wait until the panel is on screen (`PanelHost.Showing`). Without that,
+  following the active topic replaced and disposed the panel mid-install, and Flare showed its own crash dialog. Seen
+  when a topic had just been opened before the first lint.
 - `IPaneDock.PinPane` means auto-hide (the pane collapses when the editor gets focus); `InstallPane` alone docks it.
 
 ## Verified write behavior (Flare 22, tested live 2026-10-08)
@@ -396,6 +400,22 @@ Ctrl+Z and Ctrl+Y. Both ran from uncommitted `vm.ps1 run` scripts.
   cell saves as `MadCap:change` markup in place, and undo and redo restore the body exactly.
 - Not tested: other expressions (such as `include[Default.Print]` or excluding both tags), outputs other than HTML5, and an
   AI rewrite or `ReplaceBlocks` inside a drop-down or table.
+
+## Annotations (from Flare 22's schema and the 2026 help, shown in real Flare 2026-12-27)
+- `Flare.app\Resources\MadCapSchema.xsd`: `MadCap:annotation` holds text only (no elements) and requires
+  `MadCap:createDate`, `MadCap:creator`, `MadCap:initials`, `MadCap:comment`, `MadCap:editor` and `MadCap:editDate`.
+- Help, "Inserting Annotations": the editor shades the annotated text and shows the comment beside it, and the shading and
+  comment are not part of the output. **The annotated words are part of the output.** Analysis > More Reports > Files With
+  Annotations lists the topics that have one.
+- New Topic marks a place to fill in as `<strong><MadCap:annotation …>Add details here.</MadCap:annotation></strong>`.
+  Real Flare opens one written this way inside `p`, `li` and `td`. With **Review > Changes** selected it shades the words
+  and shows the comment beside them. With it cleared the editor shows no mark. Not tested: a build.
+
+## Template folders, what New Topic reads (read in real Flare 2026-12-27)
+- New Topic reads `AllTemplateFolders` (above) and lists each folder's `Content\**\*.htm`, or its top-level topics when it
+  has no `Content`, under the folder's name. In real Flare the reflection lists the factory templates and a folder added in
+  Template Manager, and Based on finds a template in either. Not tested: how Flare's Add Topic dialog groups the same
+  templates.
 
 ## Project files changed by House Style (2026-12-27, not yet tested in real Flare)
 `Editing/XmlSource`, `ProjectChange`, `TocFile` and `TopicLinks` change project files on disk. What is known and what is not.

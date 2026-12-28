@@ -156,8 +156,8 @@ namespace FlareAI.Core.Llm
             http.Method = "POST";
             http.ContentType = "application/json";
             http.Accept = "application/json";
-            http.Timeout = _timeoutMs;
-            http.ReadWriteTimeout = _timeoutMs;
+            http.Timeout = Math.Max(_timeoutMs, request.TimeoutSeconds * 1000);
+            http.ReadWriteTimeout = http.Timeout;
             http.AllowAutoRedirect = false;
             http.UserAgent = "FlareAI/0.1 (MadCap Flare plugin)";
             FlareAI.Core.Update.LoopbackProxy.Apply(http);
@@ -167,6 +167,9 @@ namespace FlareAI.Core.Llm
             http.ContentLength = payload.Length;
 
             LlmResponse resp;
+            var cancel = request.Cancel;
+            cancel.ThrowIfCancellationRequested();
+            using (cancel.Register(http.Abort))
             try
             {
                 using (var s = http.GetRequestStream()) s.Write(payload, 0, payload.Length);
@@ -176,6 +179,7 @@ namespace FlareAI.Core.Llm
                     resp = Parse(ReadAll(r));
                 }
             }
+            catch (Exception) when (cancel.IsCancellationRequested) { throw new OperationCanceledException(cancel); }
             catch (JsonException jex) { throw LlmErrors.FromMalformed(jex, false, _who); }
             catch (IOException ioex) { throw LlmErrors.FromDropped(ioex, false, _baseUrl, _who); }
             catch (WebException wex)

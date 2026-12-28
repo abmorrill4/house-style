@@ -14,6 +14,8 @@ namespace FlareAI.Core.Llm
         public double[] Price { get; set; }
         /// <summary>Effort values the model accepts, lowest first. Null or empty: none is sent.</summary>
         public string[] Efforts { get; set; }
+        /// <summary>The model's context window in tokens; 0 when unknown.</summary>
+        public int Context { get; set; }
     }
 
     public sealed class ProviderModels
@@ -182,6 +184,16 @@ namespace FlareAI.Core.Llm
             var p = string.IsNullOrEmpty(provider) || provider == Gateway ? GatewayOwner(model, out name) : Find(provider);
             var m = Entry(p, name);
             return m == null || m.Price == null || m.Price.Length < 3 ? null : m.Price;
+        }
+
+        /// <summary>How many tokens a model can read, or 0 when providers.json doesn't say.</summary>
+        public static int Context(string provider, string model)
+        {
+            if (model == null) return 0;
+            var name = model;
+            var p = string.IsNullOrEmpty(provider) || provider == Gateway ? GatewayOwner(model, out name) : Find(provider);
+            var m = Entry(p, name);
+            return m == null ? 0 : m.Context;
         }
 
         /// <summary>

@@ -161,7 +161,7 @@ namespace FlareAI.Core.Actions
             return new LlmRequest
             {
                 Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
-                CacheTtl = Routing.CacheFor(task),
+                CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
         }
@@ -173,9 +173,10 @@ namespace FlareAI.Core.Actions
         /// One model call for a task (<see cref="Request"/>). The token ceiling is a safety net only; a cut-off answer is
         /// retried once with more room.
         /// </summary>
-        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
+        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
         {
             var req = Request(task, user, schema, images, scope, guide, history, documents);
+            req.Cancel = cancel;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;

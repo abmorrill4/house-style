@@ -33,12 +33,12 @@ namespace FlareAI.Core.Llm
             }
         }
 
-        /// <summary>Why these settings can't read a PDF for rules from notes, or null when they can (or only the answer will tell).</summary>
-        public static LlmException PdfProblem(PluginSettings s, string guideRoot)
+        /// <summary>Why these settings can't read a PDF for a task, or null when they can (or only the answer will tell).</summary>
+        public static LlmException PdfProblem(PluginSettings s, string guideRoot, string task = "extract")
         {
             if (s.Provider == LlmProvider.Bifrost)
             {
-                var model = BifrostClient.ModelName(s.Routing(guideRoot).For("extract").Model);
+                var model = BifrostClient.ModelName(s.Routing(guideRoot).For(task).Model);
                 return BifrostClient.TakesPdf(model) ? null : LlmErrors.NoPdfModel(model);
             }
             var def = Providers.Find(s.CurrentProvider);

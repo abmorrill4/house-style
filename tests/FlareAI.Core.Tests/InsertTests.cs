@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using FlareAI.Core.Actions;
@@ -135,6 +135,33 @@ namespace FlareAI.Core.Tests
             Assert.Contains("30 seconds", terms);
             Assert.Contains("Kafka", terms);
             Assert.DoesNotContain("Billing", terms);
+        }
+
+        [Theory]
+        [InlineData("you get maybe thirty or forty percent longer more text.", "XML tags can add 30 to 40 percent more text.")]
+        [InlineData("It's ninety nine dollars per year per user.", "A license costs $99 per year for each user.")]
+        [InlineData("this is version two point five", "Bulk import arrives in version 2.5, as version 2.5.")]
+        [InlineData("you can bring in up to a thousand five hundred rows", "You can import up to 1,500 rows.")]
+        [InlineData("over 10,000 rows, $1,200 a year, release 4.2.1 with", "For more than 10000 rows it costs $1200 in release 4.2.1, which is new.")]
+        [InlineData("we keep the file for forty eight hours", "The file is kept for 48 hours.")]
+        [InlineData("we tested it with a hundred and fifty users", "It was tested with 150 users.")]
+        [InlineData("you need flare twenty twenty five or newer, twenty-five percent off", "You need Flare 2025 or later, and get 25% off.")]
+        [InlineData("you can schedule a dozen of them", "You can schedule up to 12 syncs.")]
+        [InlineData("paste into chat gpt or co pilot, from improvement soft dot com", "Paste into ChatGPT or Copilot, from ImprovementSoft.")]
+        [InlineData("each API key gets a new webhook", "You can manage APIs and Webhooks here.")]
+        public void NewTerms_AcceptsWhatTheSourceSaysAnotherWay(string known, string draft)
+        {
+            Assert.Empty(DraftFacts.NewTerms(known, draft));
+        }
+
+        [Theory]
+        [InlineData("gives up after 15 seconds", "Wait 15 minutes.", "15 minutes")]
+        [InlineData("it costs ninety nine dollars", "It covers up to 9 users.", "9")]
+        [InlineData("we keep it for 300 days", "We keep it for 30 days.", "30 days")]
+        [InlineData("the address book", "Then select Add to open the Dress list.", "Dress")]
+        public void NewTerms_FlagsWhatTheSourceDoesNotSay(string known, string draft, string term)
+        {
+            Assert.Equal(new[] { term }, DraftFacts.NewTerms(known, draft));
         }
     }
 }

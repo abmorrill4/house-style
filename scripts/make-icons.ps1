@@ -18,6 +18,7 @@ $icons = [ordered]@{
     build    = 0xE70B  # QuickNote
     llm      = 0xE943  # Code
     assist   = 0xE82F  # Lightbulb
+    newtopic = 0xE8A5  # Document
     rules    = 0xE8FD  # BulletedList (Style rules)
     whatsnew = 0xE789  # Megaphone (What's new)
     help     = 0xE897  # Help (user guide, What's New, the tour)

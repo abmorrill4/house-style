@@ -127,13 +127,35 @@ namespace FlareAI.Flare.UI
             }
 
             panel.WatchWrites(true);
-            if (front) Display(panel, flareMainForm);
-            else { SyncHost(); panel.Begin(); }   // a hidden panel still lints
+            _showing++;
+            try
+            {
+                if (front) Display(panel, flareMainForm);
+                else { SyncHost(); panel.Begin(); }   // a hidden panel still lints
+            }
+            finally { _showing--; }
             PushCounts();
         }
 
+        private static int _showing;
+
+        /// <summary>
+        /// True while a panel is being put on screen. Installing Flare's pane
+        /// handles waiting messages, so timers and editor events run inside it. The pane already counts as open then, and
+        /// whatever replaced the panel would dispose it before it is shown.
+        /// </summary>
+        internal static bool Showing { get { return _showing > 0; } }
+
         /// <summary>Puts the shown panel in the pane (or the floating window) and starts it.</summary>
         private static void Display(FindingsPanel panel, Form owner)
+        {
+            // Every way of installing the pane comes through here (Show, Reopen, ShowExisting).
+            _showing++;
+            try { Install(panel, owner); }
+            finally { _showing--; }
+        }
+
+        private static void Install(FindingsPanel panel, Form owner)
         {
             foreach (var p in Slots.Both())
             {
@@ -208,7 +230,10 @@ namespace FlareAI.Flare.UI
             if (shown == null || shown.IsDisposed) return;
             if (Slots.IsOpen)
             {
-                SyncHost();
+                // Adding a panel to Flare's pane can handle waiting messages, as installing it does.
+                _showing++;
+                try { SyncHost(); }
+                finally { _showing--; }
                 // Focusing a tab while the other panel's tab is still handling its click locks the form up, so let the click finish first.
                 if (shown.IsHandleCreated) shown.BeginInvoke(new Action(() => { if (!shown.IsDisposed) shown.FocusAfterSwitch(); }));
                 else shown.FocusAfterSwitch();
