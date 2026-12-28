@@ -69,8 +69,8 @@ namespace FlareAI.Bench.Grammar
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
 
             // The analysis part may be read failure by failure; the sealed part is only ever scored.
-            var large = o.Split == "analysis" || o.Split == "sealed";
-            var passages = Passage.Load(Path.Combine(o.Data, large ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"));
+            var large = o.Split == "analysis" || o.Split == "sealed" || o.Split == "natural";
+            var passages = o.Split == "natural" ? Natural(o.Data) : Passage.Load(Path.Combine(o.Data, large ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"));
             if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();
@@ -159,6 +159,13 @@ namespace FlareAI.Bench.Grammar
             summary["retries"] = recording.Retries;
             summary["unresolvedCalls"] = recording.Unresolved;
             return summary;
+        }
+
+        // The passages of the two large parts that hold an error nobody planted (tests/grammar/natural.json).
+        private static List<Passage> Natural(string data)
+        {
+            var ids = JObject.Parse(File.ReadAllText(Path.Combine(data, "natural.json")));
+            return new[] { "analysis", "sealed" }.SelectMany(part => Passage.Load(Path.Combine(data, "passages-" + part + ".jsonl"))).Where(p => ids[p.Id] != null).ToList();
         }
 
         internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null, Action<Recording> recorded = null)
