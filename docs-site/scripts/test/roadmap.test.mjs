@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { bullets, changeOf, drop, fillPage, finishedSection, judge, markedTexts, recentReleases, releasedSection, stale, unreleased } from '../lib/roadmap.mjs';
 
 const release = (version, body) => ({ version, date: '2026-12-24T00:00:00Z', body });
@@ -23,6 +24,29 @@ test('after 0.3.22 a release shows only what a marked note says', () => {
   const marked = markedTexts(['Kind: New\n- Shown.\n<!-- roadmap: Lint -->', 'Kind: New\n- Not shown.']);
   const recent = recentReleases([release('0.3.23', '### New\n\n- Shown.\n- Not shown.')], marked);
   assert.deepEqual(recent[0].notable.map((b) => b.text), ['Shown.']);
+});
+
+const note = (...texts) => `Kind: New\n${texts.map((t) => `- ${t}`).join('\n')}\n<!-- roadmap: AI -->`;
+const shown = (notes, body) => recentReleases([release('1.0.0', body)], markedTexts(notes))[0].notable.map((b) => b.text);
+
+test('a release takes one bullet from each note before any second one, New first', () => {
+  const notes = [note('A1.', 'A2.', 'A3.'), note('B1.', 'B2.'), note('C1.', 'C2.')];
+  assert.deepEqual(shown(notes, '### New\n\n- A1.\n- A2.\n- A3.\n- B1.\n- B2.\n- C1.\n- C2.'), ['A1.', 'B1.', 'C1.']);
+  assert.deepEqual(shown(notes, '### Fixed\n\n- C1.\n\n### New\n\n- A1.\n- A2.\n- B1.'), ['A1.', 'B1.', 'C1.']);
+  assert.deepEqual(shown(notes.slice(0, 2), '### New\n\n- A1.\n- A2.\n- A3.\n- B1.'), ['A1.', 'A2.', 'B1.']);
+});
+
+test('one note, or fewer than three bullets, shows what there is', () => {
+  assert.deepEqual(shown([note('A1.', 'A2.', 'A3.', 'A4.')], '### New\n\n- A1.\n- A2.\n- A3.\n- A4.'), ['A1.', 'A2.', 'A3.']);
+  assert.deepEqual(shown([note('A1.'), note('B1.')], '### New\n\n- A1.\n- B1.'), ['A1.', 'B1.']);
+});
+
+test('0.3.24 shows a gateway line, New Topic and the description', () => {
+  const notes = ['gateway-models', 'new-topic', 'write-description']
+    .map((n) => fs.readFileSync(new URL(`../../../changes/${n}.md`, import.meta.url), 'utf8'));
+  const body = `### New\n\n${notes.flatMap((n) => bullets(n).map((b) => `- ${b.text}`)).join('\n')}`;
+  const recent = recentReleases([release('0.3.24', body)], markedTexts(notes))[0].notable.map((b) => b.text);
+  assert.deepEqual(recent.map((t) => t.split(' ').slice(0, 2).join(' ')), ['With your', 'New Topic', 'Topic Metadata']);
 });
 
 test('finished lists only new features of marked notes, under their group', () => {
