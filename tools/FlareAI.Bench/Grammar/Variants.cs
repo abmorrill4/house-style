@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -32,9 +32,11 @@ namespace FlareAI.Bench.Grammar
         {
             if (name == "product") return Variant.Product;
             var parts = new HashSet<string>(name.Split('+'));
+            var precise = new HashSet<string>(parts.Where(p => Precise.Parts.Contains(p)));
+            parts.ExceptWith(precise);
             var unknown = parts.FirstOrDefault(p => !Parts.Contains(p));
             if (unknown != null) throw new ArgumentException("No variant part named " + unknown + ".");
-            return new Small(parts);
+            return precise.Count == 0 ? (Variant)new Small(parts) : new Precise(new Small(parts), precise);
         }
     }
 
