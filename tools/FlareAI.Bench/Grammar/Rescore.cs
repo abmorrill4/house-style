@@ -19,7 +19,7 @@ namespace FlareAI.Bench.Grammar
         {
             var labels = args.Where(File.Exists).Select(f => Passage.Load(f).ToDictionary(p => p.Id)).ToList();
             foreach (var dir in args.Where(Directory.Exists))
-                foreach (var part in new[] { "dev", "test", "analysis", "validation" })
+                foreach (var part in new[] { "dev", "test", "analysis", "validation", "natural" })
                 {
                     var line = new StringBuilder();
                     var count = 0;
@@ -43,7 +43,7 @@ namespace FlareAI.Bench.Grammar
 
         private static Outcome Read(JObject o, Passage p)
         {
-            var r = new Outcome { Passage = p, Rows = (int)o["rows"] };
+            var r = new Outcome { Passage = p, Rows = (int)o["rows"], RowsWorth = (int?)o["rowsWorth"] ?? 0 };
             r.FixedProposed = ChangeScore.Score(p, r.Proposed = Changes(o["proposed"], p.Input));
             r.FixedOffered = ChangeScore.Score(p, r.Offered = Changes(o["offered"], p.Input));
             r.FixedCorrections = ChangeScore.Score(p, r.Corrections = Changes(o["corrections"], p.Input));
