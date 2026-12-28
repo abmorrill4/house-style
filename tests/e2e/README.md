@@ -94,6 +94,15 @@ lost on `install`.
 verb; don't book the VM for a whole job. `-WaitMinutes 0` fails at once instead of waiting, and `status` shows the holder
 and who is waiting.
 
+**One Flare across tests.** `test` keeps Flare and its project open from one test to the next. Before each, the harness
+saves and closes topics, puts changed project files back from the fixture, writes the test's settings and has the plugin
+forget what it remembers (the hook's `reset`, there only for the harness). It checks the result, and starts Flare again if
+anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, floating or resized
+windows, anything that can crash Flare). Each row in `results.json` says `flare` (`reused` or `started`), `restartReason`
+and `mode`. `-FreshEach` starts Flare for every test. `release.ps1` runs both and lets `-FreshEach` decide until three full
+checks matched test by test; after that the health check runs `-FreshEach` on Sundays (`vm.ps1 health -Install` again, for
+the longer time limit).
+
 **Flare's own settings** (registry key and AppData: saved layout, toolbars, Track Changes) go back to a recorded copy before
 each run and each test, so a crashed test leaves nothing on. The first run on a VM records it, and `checkpoint` records it
 again. After changing the VM's Flare by hand, `checkpoint`, or the change is undone.

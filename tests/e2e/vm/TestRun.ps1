@@ -125,7 +125,7 @@ function Invoke-Test($Cli) {
 
         foreach ($t in $tests) {
             $started = Get-Date
-            $r = Invoke-GuestJob $session (Get-GuestCall "test" @{ test = $t }) 1800 -Env $(if ($t -like "ai-*") { $aiEnv } else { @{} })
+            $r = Invoke-GuestJob $session (Get-GuestCall "test" @{ test = $t; fresh = [bool]$Cli["FreshEach"] }) 1800 -Env $(if ($t -like "ai-*") { $aiEnv } else { @{} })
             $local = Join-Path $out $t
             New-Item -ItemType Directory -Force $local | Out-Null
             Set-Content (Join-Path $local "run.log") ($r.Out + $r.Err) -Encoding UTF8
@@ -145,7 +145,7 @@ function Invoke-Test($Cli) {
                 # A retry saves its own screenshot: that one shows how the test ended.
                 $shot = Join-Path $local "$t$(if ($row.PSObject.Properties['firstTry']) { '-retry' }).png"
                 Say "       $(if (Test-Path -LiteralPath $shot) { $shot } else { $local })"
-                # Each test gets its own Flare and project, so only a VM that can't run Flare stops the rest.
+                # The next test starts its own Flare after a failed one, so only a VM that can't run Flare stops the rest.
                 if ($row.kind -eq "vm") { $why = "not run: stopped after a VM failure in $t"; break }
             }
         }

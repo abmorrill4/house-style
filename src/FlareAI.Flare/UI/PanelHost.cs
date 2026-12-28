@@ -23,6 +23,14 @@ namespace FlareAI.Flare.UI
         private static Form _owner;
         private static readonly ConditionalWeakTable<FindingsPanel, object> Wired = new ConditionalWeakTable<FindingsPanel, object>();
 
+        /// <summary>Closes the pane and forgets its panels, for the end-to-end runner's next test.</summary>
+        internal static void Reset()
+        {
+            CloseAll();
+            foreach (var p in Slots.Both()) Discard(p);
+            ResetForTests();
+        }
+
         // For tests only: forget every panel and window an earlier test left behind
         internal static void ResetForTests()
         {

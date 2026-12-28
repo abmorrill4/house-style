@@ -2,10 +2,10 @@
 # tracked insert of new blocks survive. The last step is a control: inserting a variable is known to crash on Redo, which proves
 # this test can see a crash. Results are written to the host output and into the hook folder.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
-Start-Sleep -Seconds 2
+Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $topic } 30 "the topic to be open" | Out-Null
 function Keys([string]$k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 800 }
 function Body { (Send-E2E bodyXml).value.xml }
 function Alive { $null = Get-E2EState; $true }

@@ -41,6 +41,7 @@ function Get-HealthFaults([datetime]$Now, [string[]]$Known) {
         $faults += @($mine | ForEach-Object { "${vm}: $_" })
     }
     catch { $faults += "${vm}: the status check itself failed: $($_.Exception.Message)" }
+    $faults += @(Get-WeeklyFreshFault)
     $config = Join-Path $script:VmDir "health.json"
     try {
         $ends = [datetime]::ParseExact((Get-Content $config -Raw -ErrorAction Stop | ConvertFrom-Json).flareSubscriptionEnds, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
@@ -185,7 +186,7 @@ function Install-HealthTask {
     $action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "//B //NoLogo `"$launcher`" `"$entry`""
     $trigger = New-ScheduledTaskTrigger -Daily -At "9:00"
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
-    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 5)
     $null = Register-ScheduledTask -TaskName $script:HealthTask -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force `
         -Description "House Style test VM: daily health check, tells the owner through Den Den (tests\e2e\vm.ps1 health)"
     Say "registered $script:HealthTask, daily at 9:00, running $entry"
@@ -199,8 +200,30 @@ function Uninstall-HealthTask {
     else { Say "$script:HealthTask is not registered" }
 }
 
+# Once the release check runs on a kept Flare, a Flare per test still runs weekly, on Sunday. What it found is kept in
+# weekly-fresh.json and reported by the daily check until a later weekly run passes.
+function Invoke-WeeklyFresh([datetime]$Now = (Get-Date)) {
+    $note = Join-Path $script:VmDir "weekly-fresh.json"
+    if ($Now.DayOfWeek -ne "Sunday" -or -not (Test-ReusePromoted (Join-Path $script:OutRoot "release\reuse-compare.json"))) { return }
+    $last = try { (Get-Content $note -Raw -ErrorAction Stop | ConvertFrom-Json).date } catch { $null }
+    if ($last -eq $Now.ToString("yyyy-MM-dd")) { return }
+    $out = Join-Path $script:OutRoot ("weekly-fresh-" + $Now.ToString("yyyyMMdd"))
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $script:Repo "tests\e2e\vm.ps1") test -All -FreshEach -As weekly-fresh -Out $out | ForEach-Object { Say $_ }
+    $code = $LASTEXITCODE
+    $failed = @(try { Get-Content (Join-Path $out "results.json") -Raw -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.passed -ne $true } | ForEach-Object { $_.test } } catch { "no results" })
+    if ($code -and -not $failed.Count) { $failed = @("exit $code") }
+    @{ date = $Now.ToString("yyyy-MM-dd"); failed = $failed; results = $out } | ConvertTo-Json | Set-Content $note -Encoding UTF8
+}
+
+function Get-WeeklyFreshFault {
+    $w = try { Get-Content (Join-Path $script:VmDir "weekly-fresh.json") -Raw -ErrorAction Stop | ConvertFrom-Json } catch { return }
+    $failed = @($w.failed | Where-Object { $_ })
+    if ($failed.Count) { "$($script:VmName): the weekly fresh-Flare run of $($w.date) failed: $($failed -join ', ') ($($w.results))" }
+}
+
 function Invoke-Health($Cli) {
     if ($Cli.Install) { Install-HealthTask; return 0 }
     if ($Cli.Uninstall) { Uninstall-HealthTask; return 0 }
+    Invoke-WeeklyFresh
     Invoke-HealthCheck
 }

@@ -28,7 +28,7 @@ foreach ($to in $guide, $plain) {
 
 $script:last = $null
 function Start-With([string]$Guide) {
-    $script:run = Start-FlareE2E -Fixture $Fixture -Force -Settings @{ StyleLayers = $Guide }
+    $script:run = Start-FlareE2E -Fixture $Fixture -Force -Fresh -Settings @{ StyleLayers = $Guide }
     $script:last = $null
     Send-E2E open (Join-Path $script:run.Project "Content\billpay\faq.htm") | Out-Null
 }

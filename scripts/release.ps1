@@ -42,6 +42,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
+. (Join-Path $repo "tests\e2e\vm\ReuseGate.ps1")
 $vm = Join-Path $repo "tests\e2e\vm.ps1"
 $slug = "abmorrill4/house-style"
 if (-not $ReportsScript) { $ReportsScript = Join-Path (Split-Path $repo) "house-style-factory\scripts\reports.ps1" }
@@ -301,6 +302,11 @@ $changed = @(Invoke-Git diff --name-only $tag $commit '--' tests/e2e/tests | For
 $order = @(@($lastFailed) + @($changed) + @($expected) | Where-Object { $_ -and $expected -contains $_ -and -not $carried[$_] } | Select-Object -Unique)
 
 # ---- the live tests
+# Until one kept Flare has matched a Flare per test on three full checks, the per-test run decides and the kept one is
+# run beside it to compare. After that the kept one decides (the health check runs the other weekly).
+$comparisons = Join-Path $ResultsRoot "reuse-compare.json"
+$promoted = Test-ReusePromoted $comparisons
+$mode = @(if (-not $promoted) { "-FreshEach" })
 $out = Join-Path $ResultsRoot (Get-Date -Format "yyyyMMdd-HHmmss-fff")
 New-Item -ItemType Directory -Force $out | Out-Null
 $record = [ordered]@{ commit = $commit; checked = (Get-Date -Format "yyyy-MM-dd HH:mm:ss"); build = $null; flare = $flare; ai = $ai; passed = $false; passedTests = @() }
@@ -313,7 +319,7 @@ if ($order.Count) {
     if ($NoAi) { Write-Host "release: -NoAi, the ai-* tests are NOT being run." }
     if ($Rerun -and $carried.Count) { Write-Host "release: -Rerun, $($order.Count) tests to run. $($carried.Count) have a recent pass on this commit." }
     elseif ($Rerun) { Write-Host "release: -Rerun, no pass under 24 hours old with this build, Flare and AI setting. Every test runs." }
-    Invoke-Vm test -Test ($order -join ",") -Out $out | ForEach-Object { Write-Host $_ }
+    Invoke-Vm test -Test ($order -join ",") -Out $out @mode | ForEach-Object { Write-Host $_ }
     $code = $LASTEXITCODE
     $results = Join-Path $out "results.json"
     if (Test-Path $results) {
@@ -322,6 +328,27 @@ if ($order.Count) {
     }
 }
 else { Write-Host "release: -Rerun, every test passed on this commit in the last 24 hours with the same build, Flare and AI setting. No test is run. The VM was only asked for its status." }
+
+# The comparison run. It decides nothing here; only a comparison over every test counts towards the three.
+if (-not $promoted -and $rows.Count) {
+    Write-Host "release: running the tests again with one Flare kept across them, to compare."
+    $kept = Join-Path $out "reuse"
+    Invoke-Vm test -Test ($order -join ",") -Out $kept | ForEach-Object { Write-Host $_ }
+    $file = Join-Path $kept "results.json"
+    if (Test-Path $file) {
+        $reuseRows = @(Get-Content $file -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_ })
+        $differences = @(Compare-ReuseRows $rows $reuseRows)
+        foreach ($row in $rows) {
+            $other = @($reuseRows | Where-Object { $_.test -eq $row.test })[0]
+            if ($other) { $row | Add-Member reuseSeconds $other.seconds -Force; $row | Add-Member reusePassed $other.passed -Force }
+        }
+        ConvertTo-Json -InputObject @($rows) -Depth 5 | Set-Content $results -Encoding UTF8
+        if ($order.Count -eq $expected.Count) { Add-ReuseComparison $comparisons $commit $differences }
+        if ($differences.Count) { Write-Host "release: the kept-Flare run differs on: $($differences -join ', ') ($kept)" }
+        else { Write-Host "release: the kept-Flare run matches, test by test." }
+    }
+    else { Write-Host "release: the kept-Flare run left no results ($kept)." }
+}
 
 # Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
 $names = @($rows | ForEach-Object { $_.test }) + @($carried.Keys)

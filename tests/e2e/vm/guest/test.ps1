@@ -1,7 +1,8 @@
 # One test through the harness's own runner.
 $before = @(Get-ChildItem C:\HouseStyle\e2e -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName)
+$mode = if ($a.fresh) { @("-FreshEach") } else { @("-KeptFile", "$HsRoot\kept.json") }
 try {
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Tree\tests\e2e\Run-FlareE2E.ps1" -Test $a.test -OutDir "$HsRoot\out\$($a.test)"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$Tree\tests\e2e\Run-FlareE2E.ps1" -Test $a.test -OutDir "$HsRoot\out\$($a.test)" @mode
     $code = $LASTEXITCODE
 }
 finally {

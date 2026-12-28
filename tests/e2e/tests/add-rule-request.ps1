@@ -49,7 +49,7 @@ foreach ($pair in @(@("Words or phrases to avoid", "usher"), @("Use instead", "g
 $tries = 0
 while ((Window "*Request a Rule").focus -ne "Use instead" -and $tries -lt 20) { Keys "{TAB}"; $tries++ }
 Keys "{ENTER}"
-Start-Sleep 4
+Wait-Until { Test-MessageBox "Request a Rule" } 30 "the request to be sent" | Out-Null
 Save-E2EScreenshot "request-3-sent"
 Confirm-MessageBox "Request a Rule" "OK"
 Wait-Until { -not (Window "*Request a Rule") } 30 "the window to close" | Out-Null

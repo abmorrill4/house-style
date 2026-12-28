@@ -4,8 +4,8 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = (Resolve-Path (Join-Path $here '..\..')).Path
 
 $stub = @'
-param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json)
-Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "test $Test" } else { $Verb })
+param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach)
+Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "$(if ($FreshEach) { 'test' } else { 'reuse' }) $Test" } else { $Verb })
 if ($Verb -eq "status") {
     "[{""vm"":""HSFACTORY"",""flareVersion"":""$env:HS_FAKE_FLARE"",""faults"":[$(if ([int]$env:HS_FAKE_STATUS) { '""not running""' })]}]"
     exit [int]$env:HS_FAKE_STATUS
@@ -13,6 +13,7 @@ if ($Verb -eq "status") {
 $build = "$(git -C (Split-Path (Split-Path $PSScriptRoot)) rev-parse --short HEAD)"
 if ($env:HS_FAKE_ROWS) {
     $rows = $env:HS_FAKE_ROWS.Replace("@BUILD@", $build)
+    New-Item -ItemType Directory -Force $Out | Out-Null
     Set-Content (Join-Path $Out "results.json") $rows
     foreach ($r in @($rows | ConvertFrom-Json | ForEach-Object { $_ })) {
         New-Item -ItemType Directory -Force (Join-Path $Out $r.test) | Out-Null
@@ -179,7 +180,7 @@ Describe 'release.ps1' {
         $record = Get-Content (Get-ChildItem $script:results -Recurse -Filter release-check.json).FullName -Raw | ConvertFrom-Json
         $record.commit | Should Be $head
         $record.passed | Should Be $true
-        VmLog | Should Be @('status', 'test ai-fix,toast')
+        VmLog | Should Be @('status', 'test ai-fix,toast', 'reuse ai-fix,toast')
     }
     It 'dispatches and watches when everything passed' {
         Run | Should Be 0
@@ -266,6 +267,16 @@ Describe 'release.ps1' {
             $global:hsDispatched | Should BeNullOrEmpty
         }
         finally { Remove-Item Env:HS_FAKE_STALE }
+    }
+    It 'compares a kept Flare beside a Flare per test until three full checks matched, then runs the kept one alone' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        foreach ($i in 1..3) { Run @{ CheckOnly = $true } | Should Be 0 }
+        @(VmLog | Where-Object { $_ -like 'reuse *' }).Count | Should Be 3
+        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 3
+        Remove-Item $env:HS_FAKE_LOG
+        Run @{ CheckOnly = $true } | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'reuse *' }).Count | Should Be 1
     }
     function FailOnce { $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail; $null = Run; Remove-Item $env:HS_FAKE_LOG; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk }
     function PassCheck { $null = Run @{ CheckOnly = $true }; Remove-Item $env:HS_FAKE_LOG }

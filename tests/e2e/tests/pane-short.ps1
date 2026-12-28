@@ -3,7 +3,7 @@
 # Again and Close while the docked pane is resized; and at full height they are back under the list. Flare keeps the
 # docked pane's size from paneSize, so the whole window is resized.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 function Bounds([string]$kind, [string]$arg) { (Send-E2E bounds $arg -Extra @{ kind = $kind }).value }
 # The window calls are Windows' own: ShowWindow 9 restores and 3 maximizes. GetGUIThreadInfo names the focused control.
 Add-Type -TypeDefinition @"

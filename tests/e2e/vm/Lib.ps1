@@ -10,6 +10,7 @@ function Test-VmArgs($Cli) {
     if (($Cli.Install -or $Cli.Uninstall) -and $verb -ne "health") { return "-Install and -Uninstall only work with health" }
     if ($Cli.Install -and $Cli.Uninstall) { return "health takes -Install or -Uninstall, not both" }
     if (($Cli.Record -or $Cli.DryRun) -and "test", "docs-shots", "docs-video", "docs-update" -notcontains $verb) { return "-Record and -DryRun only work with test, docs-shots, docs-video and docs-update" }
+    if ($Cli["FreshEach"] -and $verb -ne "test") { return "-FreshEach only works with test" }
     if ($Cli["Changed"] -and $verb -ne "test") { return "-Changed only works with test" }
     if (($Cli["Minutes"] -or $Cli["IdleMinutes"]) -and $verb -ne "start") { return "-Minutes and -IdleMinutes only work with start" }
     if ([int]$Cli["Minutes"] -lt 0 -or [int]$Cli["IdleMinutes"] -lt 0 -or [int]$Cli["WaitMinutes"] -lt 0) { return "-Minutes, -IdleMinutes and -WaitMinutes can't be negative" }

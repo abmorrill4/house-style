@@ -19,6 +19,8 @@ param(
     [string]$RepoRoot,                        # the checkout to build and test, when this harness runs from a copy (the factory)
     [string]$OutDir,
     [int]$QueueSeconds = -1,                  # seconds the job waited before this run; -1 means unknown
+    [switch]$FreshEach,                       # start Flare for every test, instead of one kept across them
+    [string]$KeptFile,                        # where the kept Flare is noted, when each test is a run of its own (the VM)
     [int]$TestMinutes = 12                # a test still running after this is hung (its own waits add up to ~11)
 )
 $ErrorActionPreference = "Stop"
@@ -48,6 +50,9 @@ if (-not @($files).Count) { throw "No tests to run (check -Test names)." }   # a
 $out = $OutDir
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:HOUSESTYLE_E2E_OUT = $out   # Save-E2EScreenshot puts its screenshots here
+# One Flare across tests. With -KeptFile the caller ends it (vm.ps1 cleans the guest), else this run does.
+$env:HOUSESTYLE_E2E_KEPT = if ($FreshEach) { $null } elseif ($KeptFile) { $KeptFile } else { Join-Path (Get-E2ERoot) "kept.json" }
+if ($env:HOUSESTYLE_E2E_KEPT -and -not $KeptFile) { Remove-Item -LiteralPath $env:HOUSESTYLE_E2E_KEPT -ErrorAction SilentlyContinue }
 $results = @()
 # Runs in its own process, so it fires even while this one is blocked inside a UI Automation call. It uses no UI
 # Automation for the same reason: process window titles only.
@@ -109,13 +114,17 @@ function Invoke-Once($f, $tag) {
         foreach ($p in "FlareStartSeconds", "WindowState", "PaneWidth", "PaneHeight") {   # StrictMode: only present once Flare was launched
             try { $r[($p.Substring(0, 1).ToLower() + $p.Substring(1))] = (Get-Module FlareE2E).Invoke({ param($n) if ($script:Run -and $script:Run.PSObject.Properties[$n]) { $script:Run.$n } }, $p) } catch { }
         }
-        Stop-FlareE2E
+        Complete-FlareE2E $f.BaseName $r.passed
+        $reuse = Get-E2EReuse
+        $r.flare = if ($reuse.reused) { "reused" } else { "started" }
+        $r.restartReason = $reuse.restartReason
+        $r.mode = if ($FreshEach) { "fresh" } else { "reuse" }
         Stop-E2EReplay
         $total = ((Get-Date) - $start).TotalSeconds
         $r.seconds = [int]$total
         $t = Get-E2ETiming
         # The test's own steps: what is left of the try after Flare's starts. waitSeconds includes the waits of the starts.
-        $t.stepSeconds = [Math]::Round([Math]::Max(0, $body - $t.readySeconds - $t.projectSeconds - $t.maximizeSeconds), 1)
+        $t.stepSeconds = [Math]::Round([Math]::Max(0, $body - $t.readySeconds - $t.projectSeconds - $t.maximizeSeconds - $t.resetSeconds), 1)
         $t.teardownSeconds = [Math]::Round($total - $body, 1)
         $r.timing = $t
     }
@@ -150,6 +159,7 @@ foreach ($f in $files) {
     $status = if ($r.passed) { "PASS" } else { "FAIL-$($r.kind)" }
     try { Add-Content $history ("{0}`t{1}`t{2}`t{3}s`t{4}`t{5}`t{6}" -f (Get-Date -Format s), $f.BaseName, $status, $r.seconds, $head, ($r.error -replace '\s+', ' '), $out) } catch { }
 }
+if ($env:HOUSESTYLE_E2E_KEPT -and -not $KeptFile) { Stop-FlareE2E; Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item -LiteralPath $env:HOUSESTYLE_E2E_KEPT -ErrorAction SilentlyContinue }
 $results | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $out "results.json")
 $failed = @($results | Where-Object { -not $_.passed })
 $vm = @($failed | Where-Object kind -eq "vm").Count

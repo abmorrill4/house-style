@@ -24,11 +24,8 @@ function Find-Named([string]$Name, $Type) {
 # Content Explorer: billpay, then troubleshoot.htm, Open with, Internal Text Editor.
 $tree = [FlaUI.Core.Definitions.ControlType]::TreeItem
 (Find-Named "billpay" $tree).Patterns.ExpandCollapse.Pattern.Expand()
-Start-Sleep -Seconds 1
 (Find-Named "troubleshoot.htm" $tree).RightClick()
-Start-Sleep -Seconds 1
 (Find-Named "Open with").Click()
-Start-Sleep -Seconds 1
 (Find-Named "Internal Text Editor").Click()
 Start-Sleep -Seconds 3
 

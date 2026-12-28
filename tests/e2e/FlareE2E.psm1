@@ -4,6 +4,7 @@
 Set-StrictMode -Version 2
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "..\..\scripts\FlareApp.ps1")
+. (Join-Path $PSScriptRoot "Reuse.ps1")
 
 # FlaUI, restored from NuGet by flaui\FlaUI.Deps.csproj on first use. Unlike the UI Automation client in .NET
 # Framework, its calls time out, so an unresponsive Flare fails a call instead of blocking the run.
@@ -31,9 +32,21 @@ $script:Timing = $null
 $script:WaitDepth = 0
 $script:Replaying = $false
 
+# Keeping one Flare across tests is on when the runner names the note file ($env:HOUSESTYLE_E2E_KEPT). Per test: how
+# often it started Flare, whether its Flare may be kept, whether it got the kept one, and why not.
+$script:Starts = 0
+$script:Keepable = $false
+$script:Reused = $false
+$script:RestartReason = $null
+$script:KeptFixture = $null
+
 function Reset-E2ETiming {
-    $script:Timing = [ordered]@{ launches = 0; readySeconds = 0.0; projectSeconds = 0.0; maximizeSeconds = 0.0; waitSeconds = 0.0; waits = 0 }
+    $script:Timing = [ordered]@{ launches = 0; readySeconds = 0.0; projectSeconds = 0.0; maximizeSeconds = 0.0; resetSeconds = 0.0; waitSeconds = 0.0; waits = 0 }
     $script:WaitDepth = 0
+    $script:Starts = 0
+    $script:Keepable = $false
+    $script:Reused = $false
+    $script:RestartReason = $null
 }
 Reset-E2ETiming
 
@@ -107,13 +120,18 @@ function Get-FlareWindow([string]$Name) {
 .PARAMETER RunDir   The run's folder instead of a new one under the E2E root, for a short path that can show in a screenshot. It
                     must not hold an earlier run.
 .PARAMETER Settings More plugin settings for this run (for example StyleLayers, to point at a team guide).
+.PARAMETER Fresh    This test needs a Flare started for it (it is about startup, moves or floats windows, can crash Flare,
+                    or needs something only a start reads), and it is not kept for the next test.
 .PARAMETER Recording A folder of recorded AI answers for this test. When it exists the run replays it and calls no model. When
                     HOUSESTYLE_E2E_RECORD is set (vm.ps1 test -Record) the answers are recorded again, through the gateway. With
                     neither, the run calls the live model.
 #>
 function Start-FlareE2E {
-    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes, [string]$Recording = "")
+    param([Parameter(Mandatory)][string]$Fixture, [switch]$Ai, [switch]$Force, [hashtable]$Settings = @{}, [string]$Folder = "project", [string]$RunDir = "", [switch]$HideFirstTimeNotes, [string]$Recording = "", [switch]$Fresh)
     Stop-E2EReplay
+    $script:Starts++
+    # A test that starts Flare a second time wants a restart, and what it leaves isn't kept.
+    $script:Keepable = [bool]($env:HOUSESTYLE_E2E_KEPT -and $script:Starts -eq 1 -and -not $Fresh -and $Folder -eq "project" -and -not $RunDir)
     $replayKey = $null
     if ($Ai -and $Recording -and ($env:HOUSESTYLE_E2E_RECORD -or (Test-Path -LiteralPath $Recording))) {
         $Settings = Start-E2EReplay $Recording $Settings
@@ -134,26 +152,6 @@ function Start-FlareE2E {
             foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $Settings.ContainsKey($k)) { $Settings[$k] = 'openai/gpt-6-luna' } }
         }
     }
-    $script:Run = $null
-    $running = Get-Process Flare -ErrorAction SilentlyContinue
-    if ($running) {
-        if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
-        $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
-    }
-    $flare = Get-FlareAppDir -EnvFile (Join-Path $PSScriptRoot "..\..\.env")
-    if (-not $flare) { throw "Flare isn't installed." }
-    if (-not (Test-Path (Join-Path $flare "Plugins\FlareAI\FlareAI.Flare.dll"))) {
-        throw "House Style isn't installed in the Flare that would start ($flare). Run scripts\install-plugin.ps1. To use another Flare, set FLARE_ROOT for both."
-    }
-    $flare = Join-Path $flare "Flare.exe"
-    $dir = if ($RunDir) { $RunDir } else { Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss") }
-    if ($RunDir -and ((Test-Path (Join-Path $dir "hook")) -or (Test-Path (Join-Path $dir $Folder)))) { throw "$dir holds an earlier run." }
-    $hook = Join-Path $dir "hook"
-    $appdata = Join-Path $hook "appdata"
-    New-Item -ItemType Directory -Force $appdata | Out-Null
-    Copy-Item $Fixture (Join-Path $dir $Folder) -Recurse
-    $flprj = Get-ChildItem (Join-Path $dir $Folder) -Filter *.flprj | Select-Object -First 1
-
     # The AI key the run needs. It goes into the settings file below, protected the way Settings protects it:
     # the plugin reads no key from anywhere else.
     $aiKey = $null
@@ -183,9 +181,39 @@ function Start-FlareE2E {
     $base = @{ AiOff = (-not $Ai); WriteDiagnostics = $true; LiveCheck = $false }
     if ($protectedKey) { $base.ProtectedApiKey = $protectedKey }
     foreach ($k in $Settings.Keys) { $base[$k] = $Settings[$k] }   # -Settings wins, so a run can turn AI or linting as you type back on
-    $base | ConvertTo-Json | Set-Content (Join-Path $appdata "settings.json")
     $onboarding = @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true }
     if ($HideFirstTimeNotes) { $onboarding.NotesShown = @(0, 1) }   # docs captures: no tip over a recording
+
+    $script:KeptFixture = "$(Resolve-Path $Fixture)"
+    if ($env:HOUSESTYLE_E2E_KEPT) {
+        if ($script:Keepable) {
+            $kept = Resume-FlareE2E $script:KeptFixture $base $onboarding ([bool]$Ai)
+            if ($kept) { return $kept }
+        }
+        elseif ($script:Starts -eq 1) { $script:RestartReason = "the test asks for its own Flare" }
+        Remove-Item -LiteralPath $env:HOUSESTYLE_E2E_KEPT -ErrorAction SilentlyContinue
+    }
+    $script:Run = $null
+    $running = Get-Process Flare -ErrorAction SilentlyContinue
+    if ($running) {
+        if (-not $Force) { throw "Flare is running. Close it, or pass -Force to close it (unsaved work is lost)." }
+        $running | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
+    }
+    $flare = Get-FlareAppDir -EnvFile (Join-Path $PSScriptRoot "..\..\.env")
+    if (-not $flare) { throw "Flare isn't installed." }
+    if (-not (Test-Path (Join-Path $flare "Plugins\FlareAI\FlareAI.Flare.dll"))) {
+        throw "House Style isn't installed in the Flare that would start ($flare). Run scripts\install-plugin.ps1. To use another Flare, set FLARE_ROOT for both."
+    }
+    $flare = Join-Path $flare "Flare.exe"
+    $dir = if ($RunDir) { $RunDir } else { Join-Path (Get-E2ERoot) (Get-Date -Format "yyyyMMdd-HHmmss") }
+    if ($RunDir -and ((Test-Path (Join-Path $dir "hook")) -or (Test-Path (Join-Path $dir $Folder)))) { throw "$dir holds an earlier run." }
+    $hook = Join-Path $dir "hook"
+    $appdata = Join-Path $hook "appdata"
+    New-Item -ItemType Directory -Force $appdata | Out-Null
+    Copy-Item $Fixture (Join-Path $dir $Folder) -Recurse
+    $flprj = Get-ChildItem (Join-Path $dir $Folder) -Filter *.flprj | Select-Object -First 1
+
+    $base | ConvertTo-Json | Set-Content (Join-Path $appdata "settings.json")
     $onboarding | ConvertTo-Json | Set-Content (Join-Path $appdata "onboarding.json")
     # Flare loads a plugin only when it is turned on for this user.
     $key = "HKCU:\Software\MadCap Software\Flare\Plugins\House Style"
@@ -220,6 +248,21 @@ function Start-FlareE2E {
     $script:Run | Add-Member FlareStartSeconds ([int]((Get-Date) - $launched).TotalSeconds)
     $script:Timing.projectSeconds += ((Get-Date) - $script:Run.PluginReady).TotalSeconds
     $maximizing = [Diagnostics.Stopwatch]::StartNew()
+    Set-E2EMaximized
+    $script:Timing.maximizeSeconds += $maximizing.Elapsed.TotalSeconds
+    $script:Run | Add-Member WindowState $(try { "$((Get-FlareWindow).Patterns.Window.Pattern.WindowVisualState.Value)" } catch { $null })
+    # The size this 5.1 process sees: it is DPI-unaware, so a scaled desktop reports the scaled size.
+    $resolution = try { Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; "$($b.Width)x$($b.Height)" } catch { $null }
+    $script:Run | Add-Member -MemberType NoteProperty -Name Resolution -Value $resolution -Force
+    # The House Style pane opens on the first lint: Wait-PaneDone fills in its size.
+    $script:Run | Add-Member -MemberType NoteProperty -Name PaneWidth -Value $null -Force
+    $script:Run | Add-Member -MemberType NoteProperty -Name PaneHeight -Value $null -Force
+    $script:Run | Add-Member Replay ([bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD))
+    $script:Run | Add-Member ProjectOpen (Get-Date)   # the heartbeat is checked from here: opening a project may block the UI thread
+    return $script:Run
+}
+
+function Set-E2EMaximized {
     # Writers work with Flare maximized: do the same, and wait until it reads Maximized. A modal notice of Flare's own
     # (an update offer) refuses the call while it is up, so ask again until it is gone.
     $script:windowState = $null
@@ -236,18 +279,100 @@ function Start-FlareE2E {
             }
         } 30 "Flare to be maximized" | Out-Null
     } catch { throw "Flare didn't maximize within 30 seconds (window state: $script:windowState)." }
-    $script:Timing.maximizeSeconds += $maximizing.Elapsed.TotalSeconds
-    $script:Run | Add-Member WindowState $(try { "$((Get-FlareWindow).Patterns.Window.Pattern.WindowVisualState.Value)" } catch { $null })
-    # The size this 5.1 process sees: it is DPI-unaware, so a scaled desktop reports the scaled size.
-    $resolution = try { Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; "$($b.Width)x$($b.Height)" } catch { $null }
-    $script:Run | Add-Member -MemberType NoteProperty -Name Resolution -Value $resolution -Force
-    # The House Style pane opens on the first lint: Wait-PaneDone fills in its size.
-    $script:Run | Add-Member -MemberType NoteProperty -Name PaneWidth -Value $null -Force
-    $script:Run | Add-Member -MemberType NoteProperty -Name PaneHeight -Value $null -Force
-    $script:Run | Add-Member Replay ([bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD))
-    $script:Run | Add-Member ProjectOpen (Get-Date)   # the heartbeat is checked from here: opening a project may block the UI thread
-    return $script:Run
 }
+
+# The Flare the test before left running, put back to how a start leaves it: nothing open, the project as the fixture,
+# the plugin's settings this test's and its memory empty. Returns nothing, with $script:RestartReason saying why, when it
+# can't be shown to be that; the caller then starts Flare.
+function Resume-FlareE2E([string]$Fixture, [hashtable]$Base, [hashtable]$Onboarding, [bool]$Ai) {
+    $kept = Read-E2EKept $env:HOUSESTYLE_E2E_KEPT
+    if (-not $kept) { return }
+    # Gone before anything is tried, so a run that dies here keeps nothing.
+    Remove-Item -LiteralPath $env:HOUSESTYLE_E2E_KEPT
+    if ($kept.PSObject.Properties["restartReason"]) { $script:RestartReason = $kept.restartReason; return }
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    try {
+        if ($kept.fixture -ne $Fixture) { throw "it has another project open" }
+        $proc = Get-Process -Id $kept.processId -ErrorAction SilentlyContinue
+        if (-not $proc -or $proc.StartTime.ToUniversalTime().Ticks -ne [long]$kept.processStart) { throw "Flare is gone" }
+        $script:Run = [pscustomobject]@{ Ai = $Ai; Dir = $kept.dir; Hook = $kept.hook; AppData = (Join-Path $kept.hook "appdata"); Project = (Join-Path $kept.dir "project"); Process = $proc; Next = [int]$kept.next }
+        foreach ($p in @{ PluginReady = Get-Date; Version = $kept.version; FlareStartSeconds = 0; WindowState = $null; Resolution = $kept.resolution; PaneWidth = $null; PaneHeight = $null
+                Replay = [bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD); ProjectOpen = Get-Date }.GetEnumerator()) { $script:Run | Add-Member -MemberType NoteProperty -Name $p.Key -Value $p.Value }
+        Assert-E2EIdle
+        Stop-E2ETrackChanges
+
+        Get-ChildItem -LiteralPath $script:Run.AppData -Force | Remove-Item -Recurse -Force
+        $Base | ConvertTo-Json | Set-Content (Join-Path $script:Run.AppData "settings.json")
+        $Onboarding | ConvertTo-Json | Set-Content (Join-Path $script:Run.AppData "onboarding.json")
+        $reset = (Send-E2E reset).value
+        if ($reset.restart) { throw $reset.restart }
+        if ($reset.documents) { throw "$($reset.documents) documents stayed open" }
+
+        # Whatever a test wrote beside the project: exports, a second copy, its logs.
+        Get-ChildItem -LiteralPath $script:Run.Dir -Force | Where-Object { $_.Name -notin "project", "hook" } | Remove-Item -Recurse -Force
+        Get-ChildItem -LiteralPath $script:Run.Hook -Force | Where-Object { $_.Name -notin "appdata", "heartbeat.json", "ready.json" -and $_.Name -notmatch '^(cmd|res)-' } | Remove-Item -Recurse -Force
+        $diff = @(Restore-E2EProject $Fixture $script:Run.Project)
+        if (Test-E2ENeedsRestart $diff) { throw "the project's own files had changed: $(@($diff | ForEach-Object path) -join ', ')" }
+        $left = @(Get-E2EProjectDiff $Fixture $script:Run.Project)
+        if ($left.Count) { throw "the project still differs from the fixture: $(@($left | ForEach-Object path) -join ', ')" }
+        $state = Get-E2EState
+        if ($state.pane) { throw "the issues pane is still open" }
+        Assert-E2EIdle
+        Set-E2EMaximized
+    }
+    catch {
+        $script:RestartReason = "the kept Flare couldn't be reset: $($_.Exception.Message)"
+        Write-Host "   (starting Flare again: $($script:RestartReason))"
+        $script:Run = $null
+        Get-Process Flare -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru | Wait-Process -Timeout 30
+        return
+    }
+    $script:Reused = $true
+    $script:Timing.resetSeconds += $watch.Elapsed.TotalSeconds
+    $script:Run
+}
+
+# No window of House Style's is open, and no window of anyone's is holding Flare's main window.
+function Assert-E2EIdle {
+    $open = @((Get-E2EState).dialogs | Where-Object { $_ })
+    if ($open.Count) { throw "a window is left open: $(@($open | ForEach-Object title) -join '; ')" }
+    $w = Get-FlareWindow
+    if (-not $w) { throw "Flare's main window is gone" }
+    if (-not $w.Properties.IsEnabled.ValueOrDefault) { throw "a modal window is holding Flare" }
+}
+
+# Flare remembers Track Changes while it runs. The button is on the Review tab while a topic is open.
+function Stop-E2ETrackChanges {
+    if (-not (Get-E2EState).editor) { return }
+    $review = $script:Cf.ByName("Review").And($script:Cf.ByControlType($script:CT::TabItem))
+    $w = Get-FlareWindow
+    $tab = $w.FindFirstDescendant($review)
+    if (-not $tab) { return }
+    $tab.Patterns.SelectionItem.Pattern.Select()
+    $button = Wait-Until { (Get-FlareWindow).FindFirstDescendant($script:Cf.ByName("Track Changes")) } 10 "the Track Changes button"
+    if ("$($button.Patterns.Toggle.Pattern.ToggleState)" -ne "On") { return }
+    $button.Click()
+    Wait-Until { "$((Get-FlareWindow).FindFirstDescendant($script:Cf.ByName('Track Changes')).Patterns.Toggle.Pattern.ToggleState)" -eq "Off" } 10 "Track Changes to be off" | Out-Null
+}
+
+<#
+.SYNOPSIS The end of a test. Flare is kept for the next one only when this one passed and may share it.
+#>
+function Complete-FlareE2E([string]$Test, [bool]$Passed) {
+    if (-not $env:HOUSESTYLE_E2E_KEPT) { Stop-FlareE2E; return }
+    $note = if (-not $Passed) { @{ restartReason = "the test before, $Test, failed" } }
+    elseif (-not $script:Keepable) { @{ restartReason = "the test before, $Test, needed its own Flare" } }
+    elseif (-not $script:Run -or $script:Run.Process.HasExited) { @{ restartReason = "Flare was gone after $Test" } }
+    if ($note) { Stop-FlareE2E }
+    else {
+        $note = @{ processId = $script:Run.Process.Id; processStart = "$($script:Run.Process.StartTime.ToUniversalTime().Ticks)"; dir = $script:Run.Dir; hook = $script:Run.Hook
+            next = $script:Run.Next; fixture = $script:KeptFixture; version = $script:Run.Version; resolution = $script:Run.Resolution }
+    }
+    Write-E2EKept $env:HOUSESTYLE_E2E_KEPT $note
+}
+
+# For the test's row in results.json.
+function Get-E2EReuse { [pscustomobject]@{ reused = $script:Reused; restartReason = $script:RestartReason } }
 
 function Stop-E2EReplay {
     if ($script:Replaying) { [ReplayGateway]::Stop(); $script:Replaying = $false }
@@ -401,10 +526,7 @@ function Test-PaneOnScreen {
     return [bool]@($titles | Where-Object { $_.Name -like "House Style Issues*" -and -not $_.Properties.IsOffscreen.ValueOrDefault }).Count
 }
 
-<# Answers a message box House Style shows (title "House Style - <Action>", with an em dash) by its button. Message boxes
-   are Windows' own dialogs, which the hook can't reach, and owned ones don't expose their buttons to UI Automation, so the
-   box gets the button's command directly (OK and Yes are 1 and 6, Cancel and No are 2 and 7). #>
-function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Button = "OK") {
+function Add-E2EWin {
     if (-not ("E2EWin" -as [type])) {
         Add-Type -Name E2EWin -Namespace "" -MemberDefinition @"
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls, string title);
@@ -412,6 +534,19 @@ function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Butt
 [DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr h, uint msg, System.IntPtr w, System.IntPtr l);
 "@
     }
+}
+
+<# Whether House Style's message box for an action is showing: the condition to wait on before answering or reading it. #>
+function Test-MessageBox([Parameter(Mandatory)][string]$Action) {
+    Add-E2EWin
+    [E2EWin]::FindWindow("#32770", "House Style $([char]0x2014) $Action") -ne [IntPtr]::Zero
+}
+
+<# Answers a message box House Style shows (title "House Style - <Action>", with an em dash) by its button. Message boxes
+   are Windows' own dialogs, which the hook can't reach, and owned ones don't expose their buttons to UI Automation, so the
+   box gets the button's command directly (OK and Yes are 1 and 6, Cancel and No are 2 and 7). #>
+function Confirm-MessageBox([Parameter(Mandatory)][string]$Action, [string]$Button = "OK") {
+    Add-E2EWin
     $id = @{ OK = 1; Cancel = 2; Yes = 6; No = 7 }[$Button]
     if (-not $id) { throw "Unknown message box button $Button" }
     $title = "House Style $([char]0x2014) $Action"
@@ -435,5 +570,5 @@ function Assert-E2E([object]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }
 }
 
-Export-ModuleMember -Function Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Save-E2EScreenshot, Get-FlareWindow
+Export-ModuleMember -Function Complete-FlareE2E, Get-E2EReuse, Reset-E2ETiming, Get-E2ETiming, Get-E2EReplayMisses, Stop-E2EReplay, Get-E2ERoot, New-E2EResultRow, Start-FlareE2E, Stop-FlareE2E, Send-E2E, Get-E2EState, Wait-PaneDone, Invoke-Ribbon, Invoke-RibbonMenu, Get-E2ESetting, Test-PaneOnScreen, Assert-E2E, Wait-Until, Confirm-MessageBox, Test-MessageBox, Save-E2EScreenshot, Get-FlareWindow
 

@@ -28,7 +28,7 @@ namespace FlareAI.Flare
         internal static readonly string[] Verbs =
         {
             "state", "command", "open", "click", "caret", "bodyXml", "acceptedText", "insertVariable", "insertBlocks", "insertRaw", "rowMenu", "dialogClick", "dialogSelect", "dialogType", "dialogTab", "dialogBounds",
-            "paneFocus", "paneFocusTab", "paneRow", "paneType", "paneMenu", "paneSize", "paneFloat", "paneDrawer", "paneBusy", "bounds", "replace", "select", "save", "saveAs", "toast", "toastClick", "toastClose"
+            "paneFocus", "paneFocusTab", "paneRow", "paneType", "paneMenu", "paneSize", "paneFloat", "paneDrawer", "paneBusy", "bounds", "replace", "select", "save", "saveAs", "toast", "toastClick", "toastClose", "reset"
         };
 
         /// <summary>" (valid: a, b, c)" for an error message, cut after 30 names, or " (none)" when there are none.</summary>
@@ -53,6 +53,25 @@ namespace FlareAI.Flare
 
         /// <summary>The path the next Save dialog writes to instead of showing (the saveAs verb); one-shot.</summary>
         private static string _savePath;
+
+        /// <summary>
+        /// Puts the plugin back to how it starts, for a runner that keeps one Flare open across tests. Set by the plugin;
+        /// reachable only through this hook, so never in a writer's Flare.
+        /// </summary>
+        internal static Func<object> Reset;
+
+        /// <summary>
+        /// The pane's memory that lasts as long as Flare runs. By name, so the pane needs no member for the runner; a test
+        /// checks the names.
+        /// </summary>
+        internal static void ResetPaneMemory()
+        {
+            foreach (var f in new[] { "_dismissed", "_dismissedPath", "_widthTipShown", "_drawerOpen", "_drawerWriterLogical" })
+            {
+                var field = typeof(FindingsPanel).GetField(f, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                field.SetValue(null, f == "_drawerOpen" ? true : field.FieldType.IsValueType ? Activator.CreateInstance(field.FieldType) : null);
+            }
+        }
 
         private E2EHook(string dir, Func<string, Action> command, Func<string, bool> open, Func<Form> main, Func<FlareDocumentAdapter> active)
         {
@@ -133,6 +152,7 @@ namespace FlareAI.Flare
             switch (verb)
             {
                 case "state": return null;
+                case "reset": _savePath = null; return Reset();
                 case "command": _command(arg)(); return null;                       // a ribbon command by Commands id
                 case "open": if (!_open(arg)) throw new InvalidOperationException("Flare didn't open " + arg); return null;
                 case "click": Click(Pane(), arg); return null;                        // a button in the issues pane

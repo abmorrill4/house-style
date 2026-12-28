@@ -46,7 +46,7 @@ Wait-Until { Dialog "Add Rule" } 30 "the Add Rule window" | Out-Null
 foreach ($f in @{ "Words or phrases to avoid" = "frobnicate"; "Use instead" = "adjust"; "Reason" = "Say adjust."; "Bad example" = "We frobnicate it."; "Good example" = "We adjust it." }.GetEnumerator()) {
     Send-E2E dialogType $f.Value -Extra @{ title = "Add Rule"; name = $f.Key } | Out-Null
 }
-Start-Sleep 4
+Wait-Until { @((Get-E2EState).dialogs | Where-Object { $_.title -like "*Add Rule" } | ForEach-Object { $_.buttons } | Where-Object { $_.text -eq "Add Rule" -and $_.enabled }).Count } 30 "Add Rule to be ready" | Out-Null
 Send-E2E dialogClick "Add Rule" -Extra @{ title = "Add Rule" } -NoWait
 Confirm-MessageBox "Add Rule"
 Wait-Until { -not (Dialog "Add Rule") } 30 "Add Rule to close" | Out-Null
