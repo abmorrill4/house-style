@@ -34,7 +34,7 @@ namespace FlareAI.Flare.UI
             _status = new LiveLabel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(8, 8, 8, 0), Text = "Reading the topic…" };
             _sections = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(8) };
             _sections.Resize += (s, e) => { foreach (Control c in _sections.Controls) c.Width = _sections.ClientSize.Width - 24; };
-            _bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
+            _bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
             var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.Cancel };
             _bar.Controls.Add(close);
             _waiting = new Panel { Dock = DockStyle.Top, Height = 16, Padding = new Padding(8, 0, 8, 2) };
@@ -70,6 +70,9 @@ namespace FlareAI.Flare.UI
                 Section("Glossary candidates  (terms used but not defined)", shown(string.Join("\n", a.Glossary.Select(g => g.Key + " — " + g.Value).ToArray())), null);
                 Fit();
             };
+            // Both lines of text and the button take their height from the font, which is larger at higher scaling.
+            _status.TextChanged += (s, e) => SizeStatus();
+            _status.Resize += (s, e) => SizeStatus();
             Shown += (s, e) => worker.RunWorkerAsync();
         }
 
@@ -162,6 +165,14 @@ namespace FlareAI.Flare.UI
             A11y.Name(panel, title); A11y.Name(box, title, "Editable draft. Select the text or use the Copy button.");
             A11y.Name(copy, "Copy " + title, "Copies this draft to the clipboard.");
             _sections.Controls.Add(panel);
+        }
+
+        private void SizeStatus()
+        {
+            var width = Math.Max(1, _status.ClientSize.Width - _status.Padding.Horizontal);
+            var text = TextRenderer.MeasureText(_status.Text, Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            var height = Math.Max(Px(40), text.Height + _status.Padding.Vertical + Px(8));
+            if (_status.Height != height) _status.Height = height;
         }
 
         private int Line { get { return Font.Height; } }
