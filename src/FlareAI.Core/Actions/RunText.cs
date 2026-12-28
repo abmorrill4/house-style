@@ -70,6 +70,8 @@ namespace FlareAI.Core.Actions
             if (was.Count == 0) return t.StartsWith(head, StringComparison.Ordinal);
             var end = t.IndexOfAny(Ends);
             var now = Words(end < 0 ? t : t.Substring(0, end + 1));
+            // A period put inside the sentence splits it, and its words are still there after the period.
+            if (now.Count < was.Count) now = Words(t).Take(was.Count).ToList();
             if (now.Count == 0) return false;
             if (char.IsUpper(t[0]))
             {
