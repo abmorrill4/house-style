@@ -37,10 +37,12 @@ namespace FlareAI.Bench.Grammar
     ///   elem    both calls are told when the text is a list item, table cell, or heading (elemc: the ruling call only)
     ///   elemd   in those, no mark is added at the end and no sentence is split or joined (elemw: nor a word put in)
     ///   seen    both calls are shown the paragraph as a reader sees it, where it holds markers or variables (seenc: the ruling)
+    ///   conft   an article or comma put in, or one word swapped, needs a second, narrower ruling to agree
+    ///   confo   the ruling is told that optional articles, commas, and word forms are not errors
     ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi", "elem", "elemc", "elemd", "elemw", "seen", "seenc" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi", "elem", "elemc", "elemd", "elemw", "seen", "seenc", "conft", "confo" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -265,7 +267,15 @@ namespace FlareAI.Bench.Grammar
                         .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
                 }
                 var first = parts.Contains("conf2") ? RulingByKind : parts.Contains("confq") ? RulingOnOriginal : Ruling;
+                if (parts.Contains("confo"))
+                    first += " An article or comma that careful writers leave out as often as they put it in, one acceptable word or word form " +
+                             "exchanged for another, and a British spelling changed to American are preferences, so answer false for them.";
                 var no = Rejected(request, user.ToString(), first);
+                if (parts.Contains("conft"))
+                {
+                    var taste = new HashSet<int>(asked.Where(i => Optional(was, changes[i])).Select(i => i + 1));
+                    if (taste.Any(n => !no.Contains(n))) no.UnionWith(Rejected(request, user.ToString(), RulingOnOriginal).Where(taste.Contains));
+                }
                 if (parts.Contains("confany") && no.Count > 0) no.IntersectWith(Rejected(request, user.ToString(), RulingByKind));
                 if (parts.Contains("conf3"))
                 {
@@ -328,6 +338,16 @@ namespace FlareAI.Bench.Grammar
             {
                 var pair = Pair(was, c).Split('>');
                 return pair.Length == 2 && Corrections.IsConfusablePair(pair[0], pair[1]);
+            }
+
+            // The kinds of change that are most often a preference: an article or comma put in, one word for another.
+            private static bool Optional(string was, Change c)
+            {
+                var old = was.Substring(c.Start, c.End - c.Start).Trim();
+                var now = c.Text.Trim();
+                if (old.Length == 0) return now == "," || Articles.Contains(now.ToLowerInvariant());
+                var pair = Pair(was, c).Split('>');
+                return pair.Length == 2 && Words(pair[0]).Count == 1 && Words(pair[1]).Count == 1 && Words(pair[0])[0] != Words(pair[1])[0];
             }
 
             // One word's agreement, verb form, article or apostrophe.
