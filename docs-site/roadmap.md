@@ -4,13 +4,13 @@ Now is being built, Next is planned to start after that, and Later is being cons
 
 ## Now
 
-### Team style guide
-- Add rules to your style guide from an AI app such as Claude Desktop.
-- Get the latest team style guide from inside House Style.
+### AI
+- Fix spelling, grammar and punctuation in selected text. Use Change All for the corrections House Style is sure of, and Change or Ignore for each suggestion. ([#573](https://github.com/abmorrill4/house-style/issues/573)) <!-- note: fix-grammar -->
 
 ## Next
 
 ### Team style guide
+- Get the latest team style guide from inside House Style.
 - Describe a rule in a sentence and have House Style write the rule for you to check.
 - Filter issues by style guide, and see how many issues each rule finds.
 
@@ -20,6 +20,9 @@ Now is being built, Next is planned to start after that, and Later is being cons
 - Go To selects the correct image for a missing alt text issue. ([#456](https://github.com/abmorrill4/house-style/issues/456)) <!-- issue: 456 -->
 
 ## Later
+
+### Team style guide
+- Add rules to your style guide from an AI app such as Claude Desktop.
 
 ### Lint
 - Skip text that is in another language.
