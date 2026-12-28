@@ -2,7 +2,8 @@
 # answers are recorded (ai-twin-rewrite.recording), because the test is about where Change lands, not about what a live
 # model says. Record them again after the prompt, the Google rules or the topic below change: set $record to $true, run
 # the test until it gets as far as its last check, copy the recording folder from the results over the one here, and set
-# it back.
+# it back. RecordedAiTests (FlareAI.Integration.Tests) fails on a pull request when the recording no longer matches; it reads
+# $model, $sentence and the topic from this file.
 param($Fixture)
 $record = $false
 $saved = Join-Path $PSScriptRoot "ai-twin-rewrite.recording"

@@ -85,6 +85,8 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
 
 `ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
 and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
+rules or the linter that changes a request fails the pull request.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example
@@ -185,6 +187,8 @@ A `tests\*.ps1` file takes `-Fixture` and throws on failure. Use the module's fu
 A verb that fails answers `ok = false` with the message shown, so `Send-E2E` throws it. Verbs named `dialog*` answer at
 once. The rest run on Flare's UI thread and answer when they return.
 
+- **`open`** (`arg` a full path) opens a topic or snippet. `Send-E2E` returns once it is Flare's active one, so the next verb
+  works on it.
 - **`paneFocus`** brings the pane's window forward and puts the focus in the issues list, selecting the first row when
   none is. It returns `focused`, false while a modal dialog is open. Then send keys yourself with SendKeys, so they go
   through Flare's dock as a writer's do.

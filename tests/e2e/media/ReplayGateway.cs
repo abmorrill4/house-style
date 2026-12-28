@@ -7,7 +7,8 @@
 // Recordings are files in Dir: <hash of the body>.<n>.body and .<n>.meta ("status ms"), and <hash>.request.json.
 // They go into a public repo, so an answer keeps only what replay needs (Clean) and only a 200 is kept: a gateway's
 // answer also carries the account's ids, rate limits and response headers, and its errors carry details of their own.
-// index.jsonl logs every request and is not committed. Keys and headers are never written.
+// index.jsonl logs every request, and <hash>.missed.json keeps one that had no recording. Neither is committed. Keys and
+// headers are never written.
 // Windows PowerShell 5.1 compiles this with Add-Type. A TcpListener needs no admin, unlike HttpListener.
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ public static class ReplayGateway
     static readonly object gate = new object();
     static readonly Dictionary<string, int> served = new Dictionary<string, int>();
     public static int Requests, Misses;
+    public static bool Instant;   // a test doesn't wait as long as the recorded answer took
 
     public static void Start(int port, string mode, string dir, string upstream)
     {
@@ -80,6 +82,8 @@ public static class ReplayGateway
                     if (status == 200) text = Clean(text);   // the recording run sees what a replay will
                 }
                 else Replay(key, out status, out text, out ms);
+                // What a miss asked for, to compare with the saved *.request.json files.
+                if (status == 502 && Mode == "replay") File.WriteAllBytes(Path.Combine(Dir, key + ".missed.json"), body);
                 lock (gate)
                 {
                     Requests++;
@@ -164,7 +168,7 @@ public static class ReplayGateway
         var meta = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".meta")).Split(' ');
         status = int.Parse(meta[0]); ms = long.Parse(meta[1]);
         text = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".body"), Encoding.UTF8);
-        Thread.Sleep((int)ms);
+        if (!Instant) Thread.Sleep((int)ms);
     }
 
     static void Respond(Stream stream, int status, string text)

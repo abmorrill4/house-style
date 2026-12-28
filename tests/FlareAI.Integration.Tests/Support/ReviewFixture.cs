@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
+using FlareAI.Core.Settings;
 using FlareAI.Core.Style;
 using FlareAI.TestKit.Editor;
 using FlareAI.Core.Llm;
@@ -30,16 +31,18 @@ namespace FlareAI.Integration.Tests.Support
         public Team Team { get; set; }
         private readonly bool _projectReport;
         private readonly Func<StyleEngine> _newStyle;
+        private readonly PluginSettings _settings;
 
         /// <param name="project">"DigitalBanking" (corpus/DigitalBanking) or "v2/legacy", "v2/end-user-help", … (corpus/v2/…).</param>
         /// <param name="newStyle">Makes the style engine (again, on <see cref="Restart"/>); default: the bundled guide alone.</param>
-        public ReviewFixture(string project, string topic, ILlmClient llm = null, bool projectReport = false, FakeWorkspace workspace = null, Func<StyleEngine> newStyle = null)
+        public ReviewFixture(string project, string topic, ILlmClient llm = null, bool projectReport = false, FakeWorkspace workspace = null, Func<StyleEngine> newStyle = null, PluginSettings settings = null)
         {
             Ws = workspace ?? Corpus(project);
             Llm = llm ?? ScriptedLlmClient.NoFindings();
             Doc = Ws.Open(topic);
             Original = Doc.Xml;
             _projectReport = projectReport;
+            _settings = settings;
             _newStyle = newStyle ?? (() => new StyleEngine(new[] { Repo.StyleGuide }, Repo.StyleGuide));
             Host = new TestHost(Ws);
             Build();
@@ -48,7 +51,8 @@ namespace FlareAI.Integration.Tests.Support
         private void Build()
         {
             Style = _newStyle();
-            Runner = new ActionRunner(Llm, PromptBuilder.For(Style, Doc.SourcePath), 16000, Style, Doc.SourcePath) { VariableValue = Doc.VariableValue };
+            Runner = new ActionRunner(Llm, PromptBuilder.For(Style, Doc.SourcePath), _settings == null ? 16000 : _settings.MaxTokens, Style, Doc.SourcePath,
+                                      _settings == null ? null : _settings.Routing(null)) { VariableValue = Doc.VariableValue };
             Session = NewSession(_projectReport);
         }
 

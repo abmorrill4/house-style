@@ -224,14 +224,17 @@ namespace FlareAI.Core.Actions
             return BuiltIn(name);
         }
 
-        /// <summary>The template shipped with the plugin (used to seed an override file).</summary>
+        /// <summary>
+        /// The template shipped with the plugin (used to seed an override file). Its lines end CRLF whatever the checkout that
+        /// built it had, so every build sends the same request.
+        /// </summary>
         public static string BuiltIn(string name)
         {
             var asm = Assembly.GetExecutingAssembly();
             using (var s = asm.GetManifestResourceStream("FlareAI.Core.Prompts." + name))
             {
                 if (s == null) throw new InvalidOperationException("Missing embedded prompt: " + name);
-                using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();
+                using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd().Replace("\r\n", "\n").Replace("\n", "\r\n");
             }
         }
     }
