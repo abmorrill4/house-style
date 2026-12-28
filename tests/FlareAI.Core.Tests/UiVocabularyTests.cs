@@ -39,6 +39,7 @@ namespace FlareAI.Core.Tests
             new[] { @"\.cs$", @"^(mechanical|layer|lint|proposed|FlareAI|FlareAI\\layer\.txt)$", "stored tokens, JSON keys and the FlareAI folder name inside a guide project; never shown" },
             new[] { @"StyleEngine\.cs$", @"^Rules for what this text contains|^Layer: |overrides the layers above", "guide text sent to the AI model" },
             new[] { @"ActionRunner\.cs$", @"no exact text proposed", "sent to the AI model" },
+            new[] { @"ProjectFolder\.cs$", @"^\.xhtml$", "a file extension, never shown" },
         };
 
         [Fact]
