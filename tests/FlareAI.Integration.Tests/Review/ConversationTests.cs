@@ -40,17 +40,19 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData(" and choose you account.", true)]     // and one it can
         public void AChangeRightAfterALink_IsNotOffered(string tail, bool somethingLeft)
         {
-            var ai = new ScriptedLlmClient().ThenText(Reply("change", "Fixed.", "r3", " and choose your account."));
-            var old = somethingLeft ? "and choose you account." : "and choose your account.";
+            var more = somethingLeft ? " Then you are done." : "";
+            var ai = new ScriptedLlmClient().ThenText(Reply("change", "Fixed.", "r3", " and choose your account." + more));
+            var old = "and choose your account." + (somethingLeft ? " Then you is done." : "");
             using (var fx = ReviewFixture.Scratch("<p>Open the <a href=\"a.htm\">payments page</a>" + old + "</p>", ai))
             {
                 var conv = new Conversation(new List<XmlNode> { FirstParagraph(fx) });
                 var turn = fx.Runner.Converse(fx.Doc, conv, "Fix it.");
 
+                if (!somethingLeft) Assert.StartsWith("No wording changes. ", turn.Answer);
                 Assert.Contains("Flare can't make a tracked change directly after a link. Add the space yourself.", turn.Answer);
                 Assert.Equal(somethingLeft, turn.IsChange);
                 if (somethingLeft) Assert.StartsWith("Applied as", fx.Runner.ApplyTurn(fx.Doc, conv, turn, "x"));
-                Assert.Contains("payments pageand choose your account.", fx.AcceptedText);
+                Assert.Contains("payments pageand choose your account." + more, fx.AcceptedText);
             }
         }
 

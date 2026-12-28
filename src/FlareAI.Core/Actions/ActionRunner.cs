@@ -1621,6 +1621,13 @@ namespace FlareAI.Core.Actions
             catch (Exception ex) { Diagnostics.Log("glossary", ex); return new List<string>(); }
         }
 
+        /// <summary>What to tell the writer about a refused change to run <paramref name="id"/>, which the answer may have made up.</summary>
+        private static string NotMade(RunMap map, string id)
+        {
+            string old;
+            return map.Texts.TryGetValue(id, out old) ? NotMade(old) : "House Style didn't make one of the suggested changes. Check the text yourself.";
+        }
+
         /// <summary>Tells the writer about one change left out, quoting enough of the run to find it.</summary>
         private static string NotMade(string old)
         {
@@ -1649,7 +1656,7 @@ namespace FlareAI.Core.Actions
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
-                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i]);
+                changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
                 {
                     // One retry with the contract breaches spelled out; then keep what was valid.
@@ -1658,7 +1665,7 @@ namespace FlareAI.Core.Actions
                     var retryErrors = new List<string>();
                     var firstNote = restructureNotes[i];
                     var retry = Contracts.ReadRewrite(Ask(task, prompts[i] + "\n\nYour previous answer broke the format: " + string.Join(" ", errors.ToArray()) + " Answer again.", schema, null, units[i].Scope).Json,
-                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i]);
+                                                      units[i].Map, retryErrors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                     if (string.IsNullOrEmpty(restructureNotes[i])) restructureNotes[i] = firstNote;
                     if (retryErrors.Count <= errors.Count) changes[i] = retry;
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
@@ -1671,10 +1678,7 @@ namespace FlareAI.Core.Actions
                 proposal.Suggested |= changes[i].Count > 0 || rejected[i].Count > 0;
                 foreach (var id in rejected[i].Where(r => !changes[i].ContainsKey(r)))
                 {
-                    string old;
-                    proposal.LeftOut[i + "/" + id] = units[i].Map.Texts.TryGetValue(id, out old)
-                        ? NotMade(old)
-                        : "House Style didn't make one of the suggested changes. Check the text yourself.";
+                    proposal.LeftOut[i + "/" + id] = NotMade(units[i].Map, id);
                 }
             }
 

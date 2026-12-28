@@ -72,7 +72,12 @@ namespace FlareAI.Core.Style
 
         private static readonly HashSet<string> Inline = new HashSet<string>(StringComparer.Ordinal)
         {
-            "a", "xref", "b", "i", "u", "em", "strong", "span", "code", "sub", "sup", "font", "change"
+            // HTML phrasing elements that can hold text, and the older ones topics still use.
+            "a", "abbr", "acronym", "b", "bdi", "bdo", "big", "button", "cite", "code", "data", "del", "dfn", "em", "font", "i", "ins",
+            "kbd", "label", "mark", "output", "q", "ruby", "s", "samp", "small", "span", "strike", "strong", "sub", "sup", "time",
+            "tt", "u", "var",
+            // MadCap's.
+            "xref", "change", "footnote", "dropDownHotspot", "togglerHotSpot", "expandingHead", "expandingBody"
         };
 
         /// <summary>True when the run sits in an h1–h6 (heading-only rules such as sentence case apply).</summary>

@@ -250,8 +250,9 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>New text per run, or the reasons the answer breaks the contract.</summary>
+        /// <param name="correctsOnly">Fix Grammar: the words finishing a sentence may be corrected. The meaning guard must run on the result.</param>
         /// <param name="rejected">Gets the run id of every change left out, so the writer can be told.</param>
-        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note, ICollection<string> rejected = null)
+        public static Dictionary<string, string> ReadRewrite(JObject json, RunMap map, List<string> errors, out bool needsRestructure, out string note, ICollection<string> rejected = null, bool correctsOnly = false)
         {
             var changes = new Dictionary<string, string>(StringComparer.Ordinal);
             needsRestructure = (bool?)json["needs_restructure"] ?? false;
@@ -269,7 +270,8 @@ namespace FlareAI.Core.Actions
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
                 // read it as a new sentence and drop the words that finish the old one. Bench: Haiku did, every time.
                 var head = ContinuationHead(map, id, old);
-                if (head != null && !RunText.StillFinishes(head, old, text))
+                if (head != null && !(correctsOnly ? RunText.StillFinishes(head, old, text)
+                                                  : text.TrimStart().StartsWith(head, StringComparison.Ordinal)))
                 {
                     // The usual slip: the model rewrote only the new sentence and dropped the words that finish the old
                     // one ("Each change…" for " page. Each change…"). Put them back rather than spend a retry.

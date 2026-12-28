@@ -140,24 +140,27 @@ namespace FlareAI.Core.Actions
 
             var errors = new List<string>();
             bool restructure; string note;
-            var changes = Contracts.ReadRewrite(json, conv.Map, errors, out restructure, out note);
+            var rejected = new HashSet<string>(StringComparer.Ordinal);
+            var changes = Contracts.ReadRewrite(json, conv.Map, errors, out restructure, out note, rejected);
             if (errors.Count > 0) Diagnostics.Log("converse: " + errors.Count + " contract breach(es); kept the valid changes");
-            if ((string)json["kind"] == "change" && changes.Count > 0 && !restructure)
+            var leftOut = rejected.Where(id => !changes.ContainsKey(id)).Select(id => NotMade(conv.Map, id)).Distinct().ToList();
+            var proposal = (string)json["kind"] == "change" && changes.Count > 0 && !restructure ? ProposalFromChanges(conv.Blocks, conv.Map, changes) : null;
+            if (proposal != null) leftOut = proposal.Held.Concat(leftOut).ToList();
+            var why = string.Join("  ", leftOut.ToArray());
+
+            if (proposal != null && proposal.WordPlan.Count > 0)
             {
                 turn.Kind = "change";
-                var proposal = ProposalFromChanges(conv.Blocks, conv.Map, changes);
-                var held = string.Join("  ", proposal.Held.ToArray());
-                if (proposal.WordPlan.Count == 0 && held.Length > 0)
-                {
-                    // Nothing is left to apply, so the reply is the reason.
-                    turn.Kind = "answer";
-                    turn.Answer = held;
-                }
-                else
-                {
-                    turn.Proposal = proposal;
-                    turn.Answer = (said.Length > 0 ? said : "Here is a change.") + (held.Length > 0 ? "\n\n" + held : "");
-                }
+                turn.Proposal = proposal;
+                turn.Answer = (said.Length > 0 ? said : "Here is a change.") + (why.Length > 0 ? "\n\n" + why : "");
+            }
+            else if ((string)json["kind"] == "change" || rejected.Count > 0)
+            {
+                // Nothing will be written, so the model's own words, which may say it made a change, aren't shown.
+                turn.Kind = "answer";
+                turn.Answer = restructure ? "This needs a structural change that wording alone can't make." + (why.Length > 0 ? "  " + why : "")
+                                          : "No wording changes." + (why.Length > 0 ? " " + why : "");
+                turn.Note = restructure ? (turn.Note.Length > 0 ? turn.Note : note ?? "") : "";
             }
             else
             {

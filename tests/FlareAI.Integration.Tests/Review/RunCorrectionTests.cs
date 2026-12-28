@@ -48,12 +48,19 @@ namespace FlareAI.Integration.Tests.Review
         private const string AfterBold = "<p>Click <b>Save</b> to stores you changes.</p>";
 
         [Theory, MemberData(nameof(Presets))]
-        public void TheWordsAfterBoldCanBeCorrected(string preset)
+        public void OnlyFixGrammarCorrectsTheWordsAfterBold(string preset)
         {
             var llm = Answers("r3", " to store your changes.");
             using (var fx = ReviewFixture.Scratch(AfterBold, llm))
             {
                 var proposal = Run(fx, preset);
+                if (!Preset(preset).CorrectsOnly)
+                {
+                    // A rewording must keep the words that finish the sentence exactly, so this answer is refused after a retry.
+                    Assert.Empty(proposal.WordPlan);
+                    Assert.Single(proposal.LeftOut);
+                    return;
+                }
                 fx.Runner.Apply(fx.Doc, proposal, "x");
 
                 Assert.Equal(1, llm.Calls);
