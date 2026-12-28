@@ -15,6 +15,7 @@ namespace FlareAI.Core.Editing
     public sealed class XmlSource
     {
         private readonly List<Edit> _edits = new List<Edit>();
+        private readonly HashSet<int> _dropped = new HashSet<int>();
         private Encoding _encoding;
         private byte[] _preamble;
         private byte[] _original;
@@ -81,6 +82,7 @@ namespace FlareAI.Core.Editing
             Root = null;
             if (!_plain) Scan();
             _edits.Clear();
+            _dropped.Clear();
         }
 
         private static Encoding Detect(byte[] b, bool plain, out byte[] preamble)
@@ -143,10 +145,18 @@ namespace FlareAI.Core.Editing
             return low;
         }
 
-        /// <summary>Takes text out, along with any replacement already asked for inside it.</summary>
+        /// <summary>
+        /// Takes text out, along with any replacement already asked for inside it. Removals that overlap become one.
+        /// </summary>
         public void Remove(int start, int length)
         {
             var end = start + length;
+            foreach (var e in _edits.Where(e => e.Text.Length == 0 && e.Start < end && start < e.Start + e.Length))
+            {
+                start = Math.Min(start, e.Start);
+                end = Math.Max(end, e.Start + e.Length);
+            }
+            length = end - start;
             var i = IndexAfter(start - 1, true);
             while (i < _edits.Count && _edits[i].Start <= end)
             {
@@ -155,6 +165,15 @@ namespace FlareAI.Core.Editing
                 else i++;
             }
             Replace(start, length, "");
+        }
+
+        /// <summary>Where the links <see cref="TopicLinks.Drop"/> has taken out start.</summary>
+        internal HashSet<int> Dropped { get { return _dropped; } }
+
+        /// <summary>True when the text is already being taken out.</summary>
+        internal bool IsRemoved(int start, int length)
+        {
+            return _edits.Any(e => e.Text.Length == 0 && e.Start <= start && start + length <= e.Start + e.Length);
         }
 
         /// <summary>The file with the replacements made. Without any, the bytes that were read.</summary>
