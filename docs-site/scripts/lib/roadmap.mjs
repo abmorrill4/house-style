@@ -37,24 +37,39 @@ const groupOfNote = (note) => {
 };
 const newOnly = (md) => bullets(md).filter((b) => b.kind === 'New');
 
-/** The text of every bullet in a marked note, which is what a later release may show. */
+/** Every bullet in a marked note, which is what a later release may show, each with the note it is in. */
 export const markedTexts = (notes) =>
-  new Set(notes.filter(groupOfNote).flatMap((n) => bullets(n).map((b) => clean(b.text))));
+  new Map(notes.filter(groupOfNote).flatMap((n, i) => bullets(n).map((b) => [clean(b.text), i])));
 
 const byKind = (a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
 
+// One bullet from each note before any note's second, so one change can't fill a release. The order stays as it was.
+function notableOf(sorted, marked) {
+  const taken = new Map();
+  const ranked = sorted.map((bullet, at) => {
+    const note = marked.get(clean(bullet.text));
+    const rank = note === undefined ? 0 : taken.get(note) ?? 0;
+    if (note !== undefined) taken.set(note, rank + 1);
+    return { bullet, at, rank };
+  });
+  return ranked.sort((a, b) => a.rank - b.rank || a.at - b.at).slice(0, NOTABLE).sort((a, b) => a.at - b.at).map((r) => r.bullet);
+}
+
 /**
- * The last three releases, each with at most three items: New, then Improved, then Fixed, in the notes' order.
+ * The last three releases, each with at most three items: New, then Improved, then Fixed, in the notes' order, taking
+ * from as many notes as it can.
  * releases: [{ version, date, body }], newest first.
  */
-export function recentReleases(releases, marked = new Set()) {
+export function recentReleases(releases, marked = new Map()) {
   return releases.slice(0, RELEASES).map((r) => ({
     version: r.version,
     date: r.date,
-    notable: bullets(r.body)
-      .filter((b) => compareVersions(r.version, UNMARKED_UNTIL) <= 0 || marked.has(clean(b.text)))
-      .sort(byKind)
-      .slice(0, NOTABLE),
+    notable: notableOf(
+      bullets(r.body)
+        .filter((b) => compareVersions(r.version, UNMARKED_UNTIL) <= 0 || marked.has(clean(b.text)))
+        .sort(byKind),
+      marked,
+    ),
   }));
 }
 
