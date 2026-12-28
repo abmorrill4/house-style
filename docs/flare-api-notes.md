@@ -160,6 +160,50 @@ IRibbonComboBox combo = group.AddRibbonCombobox(new RibbonMenuData { ... });
   including a topic-wide tag on the root `html` element. That Topic Properties writes the topic's tags there has not been
   checked in real Flare.
 
+## Docked panes (public API from Flare 22.1, from the API, not yet tried in real Flare)
+Read from `B3.PluginAPIKit.dll` 22.1.0.0 (Flare file version 22.1.9819.37450) with a reflection-only load on 2026-12-28.
+Compared with the 22.0.0.0 DLL, one type and one method are new. No public type or member was removed or changed.
+
+```csharp
+namespace B3.PluginAPIKit
+{
+    public interface INavContext
+    {
+        // new member
+        IPluginPane RegisterDockablePane(string name, string title, System.Windows.Forms.Control content);
+    }
+
+    public interface IPluginPane   // new type
+    {
+        bool IsVisible { get; }
+        void Show();
+        void Hide();
+        void Unregister();
+    }
+}
+```
+
+No parameter is optional. MadCap's local Flare 2026 help does not mention either name. The test VM notes below are from
+22.0.9643, and the 22.0.0.0 DLL has neither, so the VM needs Flare 2026 r2 before this can be tried.
+
+What it appears to offer, set against `UI/PanelHost.cs` (`FlarePane`) today:
+
+| Today (internal `B3.AppKit`) | Public API |
+|---|---|
+| Casts `GetParentForm()` to `B3.AppKit.Editor`, builds a `Pane` and a `PaneView` subclass, calls `PaneDock.InstallPane` | `RegisterDockablePane` takes any WinForms `Control`. One container holding the two `FindingsPanel`s could be that control |
+| Reinstalls the pane when it is gone from `dock.Panes` (Flare's close button uninstalls it) | `Show()`. Whether it brings back a pane the writer closed, or one Reset Layout removed (#506), is unknown |
+| `BringPaneToFront(true)` | `Show()`. Whether it also selects the pane's tab in a group is unknown |
+| `PerformClose`, then `UninstallPane` | `Hide()` to close, `Unregister()` to remove (likely in `Stop()`) |
+| Sets `Pane.Title` to the shown panel's title | The title is given at registration. There is no setter |
+| Floating, size (`UndockedSize`, `FloatPane`), used by the e2e hook | Nothing for dock side, floating or size |
+| No close event is used | No events at all. `IsVisible` is the only state, and what it reports for a background tab is unknown |
+
+A Flare 22.0 install has no `RegisterDockablePane`, so calling it there would throw `MissingMethodException`.
+
+To try in real Flare first: the pane after Window > Reset Layout, Reload Layout and a restart (with the same `name`),
+close then `Show()`, docking, floating, tab switching and `IsVisible`, focus and keyboard in the WinForms content, and
+registering the same `name` twice.
+
 ## Docked panes (internal API, verified Flare 22)
 - `INavContext.GetParentForm()` is a `B3.AppKit.Editor`; its `PaneDock` (`IPaneDock`) hosts every pane.
 - A plugin pane = `new B3.AppKit.Pane { Name, Title, View = <subclass of B3.AppKit.PaneView (a Panel)> }`,
