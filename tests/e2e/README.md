@@ -83,8 +83,9 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
-`ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
-and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+`ai-twin-rewrite` and `ai-fix-grammar-suggestions` replay recorded AI answers (`tests/<name>.recording`), because they
+check where Change lands and how the window behaves, not what a live model says. Every other `ai-*` test calls the AI.
+Each test's first lines say how to record again.
 The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
 rules or the linter that changes a request fails the pull request.
 

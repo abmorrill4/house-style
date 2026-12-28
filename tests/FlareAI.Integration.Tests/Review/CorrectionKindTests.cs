@@ -52,7 +52,7 @@ namespace FlareAI.Integration.Tests.Review
                     var proposal = fx.Runner.Rewrite(fx.Doc, RewriteProbe.Blocks(fx), preset == null ? "Make it friendlier." : fx.Runner.PresetInstruction(preset),
                                                      true, "rewrite", command == "fix");
                     if (proposal.WordPlan.Count > 0) fx.Runner.Apply(fx.Doc, proposal, "x");
-                    result.Said = string.Join(" ", proposal.Held.Concat(proposal.LeftOut.Values).ToArray());
+                    result.Said = string.Join(" ", proposal.Held.Concat(proposal.LeftOut.Values).Concat(proposal.Suggestions.Select(s => s.Reason)).ToArray());
                 }
                 result.After = fx.AcceptedText;
                 return result;

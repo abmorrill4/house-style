@@ -160,8 +160,7 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = Run(fx, "fixgrammar");
 
                 Assert.Empty(proposal.WordPlan);
-                Assert.Contains(why, Assert.Single(proposal.Held));
-                Assert.Contains(why, proposal.NothingToApply(true));
+                Assert.Contains(why, Assert.Single(proposal.Held.Concat(proposal.Suggestions.Select(s => s.Reason))));
             }
         }
 
@@ -223,7 +222,7 @@ namespace FlareAI.Integration.Tests.Review
             {
                 fx.Ws.WriteFile("Content/Resources/StyleGuide/glossary.json", "{\"terms\":[{\"term\":\"Bill Pay\"}]}");
 
-                Assert.Contains("changes the glossary term \"Bill Pay\"", Assert.Single(Run(fx, "fixgrammar").Held));
+                Assert.Contains("changes the glossary term \"Bill Pay\"", Assert.Single(Run(fx, "fixgrammar").Suggestions).Reason);
             }
         }
     }

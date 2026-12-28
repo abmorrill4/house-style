@@ -38,6 +38,8 @@ function Approve-Change([string]$Expected) {
     $before = Body
     Send-E2E dialogClick "Change" -Extra @{ title = "Fix Grammar" } | Out-Null
     Wait-Until { (Body) -ne $before } 30 "the paragraph to change" | Out-Null
+    # A live model may add suggestions, and the window then stays open for them.
+    try { Send-E2E dialogClick "Close" -Extra @{ title = "Fix Grammar" } | Out-Null } catch { }
     Assert-E2E ((Body) -match "MadCap:change") "the correction is a tracked change"
     Assert-E2E ((Send-E2E acceptedText $Expected).value -like "*$Expected*") "the paragraph reads: $Expected"
     [System.Windows.Forms.SendKeys]::SendWait("^z")

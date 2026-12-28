@@ -44,6 +44,9 @@ namespace FlareAI.Flare.UI
         /// <summary>The instruction only corrects errors (<see cref="RewritePreset.CorrectsOnly"/>).</summary>
         public bool CorrectsOnly { get; set; }
 
+        private Label _correctionsHeading, _suggestionsHeading;
+        private SuggestionList _suggestions;
+
         private bool _restructuring;
         private readonly Button _restructure;
 
@@ -119,13 +122,18 @@ namespace FlareAI.Flare.UI
             _worker.DoWork += Work;
             _worker.RunWorkerCompleted += (s, e) => { Done(s, e); if (!IsDisposed && !_worker.CancellationPending) FitToContent(); };
             Shown += (s, e) => _worker.RunWorkerAsync();
-            FormClosing += (s, e) => { if (_worker.IsBusy) _worker.CancelAsync(); };
+            FormClosing += (s, e) =>
+            {
+                if (_worker.IsBusy) _worker.CancelAsync();
+                // A window closed after some changes were made reports them, however it is closed.
+                if (AppliedSummary != null) DialogResult = DialogResult.OK;
+            };
         }
 
         /// <summary>Sizes the window to the message and the text under it, within the screen.</summary>
         private void FitToContent()
         {
-            if (WindowState != FormWindowState.Normal) return;
+            if (WindowState != FormWindowState.Normal || _suggestions != null) return;
             var gap = Font.Height / 2;
             var status = TextRenderer.MeasureText(_status.Text, _status.Font, new Size(_status.Width, int.MaxValue), TextFormatFlags.WordBreak).Height + gap;
             var view = _output.Visible ? (TextBoxBase)_output : _diff;
@@ -207,7 +215,8 @@ namespace FlareAI.Flare.UI
                     _apply.Enabled = false;   // the wording pass deleted what the task means to move
                     _status.Text = _proposal.ApplyBlocked;
                 }
-                if (_proposal.WordPlan != null && _proposal.WordPlan.Count == 0)
+                if (_proposal.Suggestions.Count > 0) ShowSuggestions(notes);
+                else if (_proposal.WordPlan != null && _proposal.WordPlan.Count == 0)
                 {
                     _status.Text = _proposal.NothingToApply(CorrectsOnly);
                     _apply.Enabled = false;
@@ -222,13 +231,102 @@ namespace FlareAI.Flare.UI
             }
         }
 
+        /// <summary>Lays the corrections and the suggestions under each other.</summary>
+        private void ShowSuggestions(List<string> notes)
+        {
+            var corrections = _proposal.WordPlan != null && _proposal.WordPlan.Count > 0;
+            _status.Text = _proposal.Summary + (notes.Count > 0 ? "  " + string.Join("  ", notes.ToArray()) : "");
+            if (_proposal.RemainingLint.Count > 0 && corrections)
+                _status.Text += "  The corrected text still has " + Plural.Of(_proposal.RemainingLint.Count, "issue") + ".";
+            if (!string.IsNullOrEmpty(_proposal.RestructureNote)) _status.Text += "  The AI left a note for you. " + _proposal.RestructureNote;
+
+            var bold = new Font(Font, FontStyle.Bold);
+            _correctionsHeading = new Label { Text = "Corrections", Font = bold, AutoSize = true, Visible = corrections };
+            _suggestionsHeading = new Label { Text = "Suggestions", Font = bold, AutoSize = true };
+            _suggestions = new SuggestionList { TabIndex = 1 };
+            _suggestions.ChangeClicked += OnChange;
+            _suggestions.IgnoreClicked += s => { _proposal.Suggestions.Remove(s); Refill(false); };
+            Controls.AddRange(new Control[] { _correctionsHeading, _suggestionsHeading, _suggestions });
+            _diff.Visible = corrections && !_showXml.Checked;
+            _showXml.Visible = corrections;
+            _apply.Visible = _apply.Enabled = corrections;
+            if (!corrections) _close.Text = "Close";
+
+            var work = Screen.FromControl(this).WorkingArea;
+            var height = Math.Min(Height - ClientSize.Height + 640, work.Height * 4 / 5);
+            Height = Math.Max(Height, height);
+            Top = Math.Max(work.Top, work.Top + (work.Height - Height) / 2);
+
+            var gap = Font.Height / 2;
+            _status.Height = TextRenderer.MeasureText(_status.Text, _status.Font, new Size(_status.Width, int.MaxValue), TextFormatFlags.WordBreak).Height + gap;
+            var top = _status.Bottom + gap;
+            var bottom = _output.Bottom;   // read before the box is resized
+            var width = _output.Width;
+            if (corrections)
+            {
+                _correctionsHeading.Location = new Point(_output.Left, top);
+                top = _correctionsHeading.Bottom + 2;
+                var text = TextRenderer.MeasureText(_diff.Text + "\n ", _diff.Font, new Size(Math.Max(1, width - SystemInformation.VerticalScrollBarWidth), int.MaxValue),
+                                                    TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height + gap;
+                var space = Math.Min(text, (bottom - top) / 3);
+                _diff.Anchor = _output.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                _diff.SetBounds(_diff.Left, top, width, space);
+                _output.SetBounds(_output.Left, top, width, space);
+                top += space + gap;
+            }
+            _suggestionsHeading.Location = new Point(_output.Left, top);
+            top = _suggestionsHeading.Bottom + 2;
+            _suggestions.SetBounds(_output.Left, top, width, Math.Max(Font.Height * 4, bottom - top));
+            _suggestions.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            _suggestions.Fill(_proposal.Suggestions);
+        }
+
+        /// <summary>Redraws the list after a suggestion was made or ignored, and closes once nothing is left to do.</summary>
+        private void Refill(bool made)
+        {
+            _suggestions.Fill(_proposal.Suggestions);
+            var done = _proposal.Suggestions.Count == 0 && !_apply.Enabled;
+            if (done && made && _proposal.Shortfall == null) Close();
+        }
+
+        private void OnChange(Suggestion suggestion)
+        {
+            Write(() =>
+            {
+                if (_runner.Apply(_doc, _proposal, suggestion, "House Style: " + _title))
+                {
+                    AppliedSummary = "Applied.";
+                    _close.Text = "Close";
+                }
+            });
+            Refill(AppliedSummary != null);
+        }
+
         private void OnApply()
+        {
+            Write(() =>
+            {
+                AppliedSummary = _runner.Apply(_doc, _proposal, "House Style: " + _title);
+                if (_suggestions != null) _runner.Prune(_doc, _proposal);
+                if (_suggestions == null || _proposal.Suggestions.Count == 0)
+                {
+                    DialogResult = DialogResult.OK;
+                    Close();
+                    return;
+                }
+                _apply.Enabled = false;
+                _close.Text = "Close";
+                _correctionsHeading.Text = "Corrections made";
+                if (_proposal.Shortfall != null) _status.Text = _proposal.Shortfall;
+                Refill(false);
+            });
+        }
+
+        private void Write(Action write)
         {
             try
             {
-                AppliedSummary = _runner.Apply(_doc, _proposal, "House Style: " + _title);
-                DialogResult = DialogResult.OK;
-                Close();
+                write();
             }
             catch (ChangeNotMadeException ex)
             {

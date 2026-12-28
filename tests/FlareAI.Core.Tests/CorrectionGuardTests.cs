@@ -71,7 +71,6 @@ namespace FlareAI.Core.Tests
         [InlineData("The frequency is 2 GHz.", "The frequency is 2 MHz.")]
         [InlineData("Enter x > 5.", "Enter x < 5.")]
         [InlineData("The price is $5.", "The price is 5.")]
-        [InlineData("Open the file,then save it.", "Open the file, then save it.")]
         [InlineData("Open the settings in windows.", "Open the settings in Windows.")]
         [InlineData("Press enter to continue.", "Press Enter to continue.")]
         [InlineData("Select OK the window closes.", "Select OK. The window closes.")]
@@ -171,6 +170,7 @@ namespace FlareAI.Core.Tests
         public void AChangeOfMeaningIsHeld(string before, string after)
         {
             Assert.Equal(before, Written(before, after));
+            AssertOfferedOrLeftOut(before, after, false);
         }
 
         [Theory]
@@ -181,6 +181,7 @@ namespace FlareAI.Core.Tests
         public void InLinkOrBoldTextNoWordIsAddedRemovedOrSwapped(string before, string after)
         {
             Assert.Equal(before, Written(before, after, true));
+            AssertOfferedOrLeftOut(before, after, true);
         }
 
         [Theory]
@@ -247,9 +248,51 @@ namespace FlareAI.Core.Tests
         [InlineData("This is a option.", "This is an option.")]
         [InlineData("It creates an report.", "It creates a report.")]
         [InlineData("Add user to the group.", "Add a user to the group.")]
+        [InlineData("Open the file,then save it.", "Open the file, then save it.")]
+        [InlineData("Choose PDF,Excel or CSV.", "Choose PDF, Excel or CSV.")]
         public void AGenuineCorrectionPasses(string before, string after)
         {
             Assert.Equal(after, Written(before, after));
+        }
+
+        /// <summary>The answer sorted as Fix Grammar sorts one paragraph.</summary>
+        private static RewriteProposal Sorted(string before, string after, bool marked = false)
+        {
+            var document = new XmlDocument();
+            document.LoadXml("<html><body><p>x</p></body></html>");
+            var text = (XmlText)document.SelectSingleNode("//p").FirstChild;
+            text.Value = before;
+            var proposal = new RewriteProposal();
+            Suggestions.Sort(new[] { new Suggestions.Run { Node = text, Old = before, Asked = after, Final = Written(before, after, marked), Context = new CorrectionContext(null, before, marked, WindowsSpelling.Instance) } },
+                             null, proposal, (node, old, now) => null);
+            return proposal;
+        }
+
+        private static string Made(string before, IEnumerable<TextEdit> edits)
+        {
+            var text = before;
+            foreach (var e in edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.Length))
+                text = text.Remove(e.Start, e.Length).Insert(e.Start, e.Text);
+            return text;
+        }
+
+        /// <summary>
+        /// A change held back is offered, and one that touches a path, flag or number is named and not offered. Neither is
+        /// among the corrections.
+        /// </summary>
+        private static void AssertOfferedOrLeftOut(string before, string after, bool marked)
+        {
+            var proposal = Sorted(before, after, marked);
+            Assert.Equal(before, Made(before, proposal.Corrections));
+            var all = Made(before, proposal.Corrections.Concat(proposal.Suggestions.SelectMany(s => s.Edits)));
+            if (Corrections.Technical(MeaningGuard.SpacedAfterMarks(before, after), after, "x") != null) Assert.NotEmpty(proposal.Held);
+            else
+            {
+                Assert.NotEmpty(proposal.Suggestions);
+                Assert.Empty(proposal.Held);
+                Assert.Equal(after, all);
+                Assert.All(proposal.Suggestions, s => Assert.StartsWith("The suggestion ", s.Reason));
+            }
         }
 
         private sealed class Fake : ISpelling
@@ -376,16 +419,19 @@ namespace FlareAI.Core.Tests
                             .Where(l => !l.StartsWith("#") && l.Contains(" => ")).Select(l => l.Split(new[] { " => " }, StringSplitOptions.None)).ToList();
             Assert.True(pairs.Count >= 40);
             if (WindowsSpelling.Instance.IsWord("file", "en-US") == null) return;
-            int changes = 0, held = 0, whole = 0;
+            int changes = 0, held = 0, whole = 0, leftOut = 0;
             foreach (var p in pairs)
             {
                 var written = Written(p[0], p[1]);
+                var sorted = Sorted(p[0], p[1]);
+                leftOut += Count(Made(p[0], sorted.Corrections.Concat(sorted.Suggestions.SelectMany(s => s.Edits))), p[1]);
                 changes += Count(p[0], p[1]);
                 var left = Count(written, p[1]);
                 held += left;
                 if (left == 0) whole++;
                 else _out.WriteLine(p[0] + "\n  wrote  " + written + "\n  wanted " + p[1]);
             }
+            _out.WriteLine("applied " + (changes - held) + ", suggested " + (held - leftOut) + ", left out " + leftOut);
             _out.WriteLine(held + " of " + changes + " changes held; " + whole + " of " + pairs.Count + " paragraphs corrected in full.");
             Assert.True(held * 100 <= changes * 30, held + " of " + changes + " held");
         }

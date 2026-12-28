@@ -58,6 +58,7 @@ namespace FlareAI.Core.Actions
             before = before ?? ""; after = after ?? "";
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
+            if (correctsOnly && (before = SpacedAfterMarks(before, after)) == after) return null;
             // Paths, flags, numbers and the like are never touched, not even to write a doubled one once.
             var technical = correctsOnly ? Corrections.Technical(before, after, lead) : null;
             if (technical != null) return technical;
@@ -80,6 +81,22 @@ namespace FlareAI.Core.Actions
             if (names.Count > 0)
                 return lead + " drops the term " + Quote(names) + ", which looks like a code or API name. Edit it yourself if that is meant.";
             return correctsOnly ? CheckCorrection(before, after, lead, terms, context ?? new CorrectionContext(terms, spelling: WindowsSpelling.Instance)) : null;
+        }
+
+        // A word, a comma or semicolon and the next word typed with no space between them.
+        private static readonly Regex Crowded = new Regex(@"(?<!\S)[(""“]?\p{L}+(?:[,;]\p{L}+)+[.,;:?!)""”]*(?!\S)", RegexOptions.Compiled);
+
+        /// <summary>
+        /// <paramref name="before"/> with the space <paramref name="after"/> puts after a comma or semicolon between two words.
+        /// Only whitespace changes, so it is a correction even though the words and mark read as one token.
+        /// </summary>
+        internal static string SpacedAfterMarks(string before, string after)
+        {
+            return Crowded.Replace(before, m =>
+            {
+                var spaced = Regex.Replace(m.Value, @"(?<=[,;])(?=\p{L})", " ");
+                return after.Contains(spaced) && !after.Contains(m.Value) ? spaced : m.Value;
+            });
         }
 
         /// <summary>
@@ -159,7 +176,7 @@ namespace FlareAI.Core.Actions
         /// Changes to neighbouring words go together ("may be" to "is"), unless each one only respells or re-forms its own
         /// word ("use OpenId" to "uses OpenID").
         /// </summary>
-        private static List<int[]> Together(List<string> a, List<string> b, List<int[]> chunks)
+        internal static List<int[]> Together(List<string> a, List<string> b, List<int[]> chunks)
         {
             Func<int[], bool> ownWord = c => c[1] - c[0] == 1 && c[3] - c[2] == 1 && RunText.Similar(a[c[0]], b[c[2]]);
             var groups = new List<int[]>();

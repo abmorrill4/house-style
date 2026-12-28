@@ -48,6 +48,24 @@ namespace FlareAI.Core.Actions
         public Dictionary<string, string> LeftOut { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>The runs ("block/r3") the proposal changes, with each run's text before.</summary>
         public Dictionary<string, string> Changed { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>Fix Grammar's changes that the writer decides on, one at a time.</summary>
+        public List<Suggestion> Suggestions { get; set; } = new List<Suggestion>();
+        /// <summary>The changes in <see cref="WordPlan"/>, placed so they can still be made after a suggestion is applied.</summary>
+        internal List<TextEdit> Corrections { get; } = new List<TextEdit>();
+        internal bool SuggestionApplied { get; set; }
+
+        /// <summary>The window's line over the corrections and suggestions.</summary>
+        public string Summary
+        {
+            get
+            {
+                var found = new List<string>();
+                if (WordPlan != null && WordPlan.Count > 0) found.Add(Plural.Of(WordPlan.Count, "correction"));
+                if (Suggestions.Count > 0) found.Add(Plural.Of(Suggestions.Count, "suggestion"));
+                return "House Style found " + string.Join(" and ", found.ToArray()) + ".";
+            }
+        }
+
         /// <summary>Set by Apply when only some of the changes could be made: what to tell the writer.</summary>
         public string Shortfall { get; set; }
         /// <summary>The model proposed at least one change, used or not.</summary>
@@ -1699,6 +1717,32 @@ namespace FlareAI.Core.Actions
             return dropped;
         }
 
+        private void SortSuggestions(List<RunMap> maps, Dictionary<string, string>[] asked, Dictionary<string, string>[] changes,
+                                     List<string> terms, CorrectionContext judged, RewriteProposal proposal)
+        {
+            var runs = new List<Actions.Suggestions.Run>();
+            for (var i = 0; i < maps.Count; i++)
+                foreach (var kv in asked[i])
+                {
+                    var node = maps[i].Runs[kv.Key];
+                    if (MeaningGuard.InCode(node)) continue;
+                    var old = maps[i].Texts[kv.Key];
+                    string made;
+                    runs.Add(new Actions.Suggestions.Run
+                    {
+                        Node = node, Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
+                        Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node))
+                    });
+                }
+            Actions.Suggestions.Sort(runs, terms, proposal, (node, old, now) =>
+            {
+                var before = TextRuns.SplitsBlockAfter(node);
+                if (before == null) return null;
+                string was, wouldBe;
+                return WordDiff.WithoutStartChange(old, now, out was, out wouldBe) == now ? null : NotAfter(before, was, wouldBe);
+            });
+        }
+
         /// <summary>What Fix Grammar's changes are judged against: the guide's words, the glossary and the topic.</summary>
         private CorrectionContext Judge(XmlNode block, List<string> terms)
         {
@@ -1765,7 +1809,7 @@ namespace FlareAI.Core.Actions
                 if (rest != old) changes[id] = rest;
                 else { changes.Remove(id); dropped.Add(id); }
             }
-            if (said) held.Add("House Style left out a punctuation change because its other half couldn't be made. Make both changes yourself.");
+            if (said) held.Add(Actions.Suggestions.PairNotOffered);
             return dropped;
         }
 
@@ -1882,6 +1926,7 @@ namespace FlareAI.Core.Actions
                     var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms, context);
                     if (held == null) { proposal.Changed[i + "/" + id] = old; continue; }
                     // Corrections stand on their own, so only the one that needs the author is left out.
+                    // Corrections stand on their own, and each change held back is offered or named when they are sorted.
                     if (correctsOnly && !inCode)
                     {
                         List<string> reasons;
@@ -1890,9 +1935,9 @@ namespace FlareAI.Core.Actions
                         {
                             changes[i][id] = rest;
                             proposal.Changed[i + "/" + id] = old;
-                            proposal.Held.AddRange(reasons.Except(proposal.Held));
-                            continue;
                         }
+                        else changes[i].Remove(id);
+                        continue;
                     }
                     changes[i].Remove(id);
                     refused[i] = true;
@@ -1919,7 +1964,9 @@ namespace FlareAI.Core.Actions
                 }
             }
 
-            if (judged != null && !judged.HasDictionary && proposal.Held.Count > 0)
+            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, proposal);
+
+            if (judged != null && !judged.HasDictionary && (proposal.Held.Count > 0 || proposal.Suggestions.Count > 0))
                 proposal.Held.Add("Your PC has no spell checker for this topic's language, so House Style left spelling corrections for you to make.");
 
             var proposed = new List<XmlNode>();
@@ -2040,6 +2087,8 @@ namespace FlareAI.Core.Actions
             if (proposal.ApplyBlocked != null) throw new ChangeNotMadeException(proposal.ApplyBlocked);
 
             var plan = proposal.WordPlan;
+            // A suggestion already made has changed the text around the corrections, so they are placed again.
+            if (proposal.SuggestionApplied) return ApplyAfterSuggestion(doc, proposal, operationName);
             if (plan != null)
             {
                 if (plan.Count == 0) return "No wording changes to apply.";
@@ -2062,6 +2111,46 @@ namespace FlareAI.Core.Actions
             WriteTracked(doc.SourcePath, () => doc.ReplaceBlocks(operationName, proposal.OriginalBlocks, proposal.ProposedBlocks));
             Diagnostics.Log("Applied " + operationName + ": " + proposal.OriginalBlocks.Count + " → " + proposal.ProposedBlocks.Count + " blocks");
             return "Applied as a paragraph-level tracked change (the edit restructures the text).";
+        }
+
+        private string ApplyAfterSuggestion(IDocumentAdapter doc, RewriteProposal proposal, string operationName)
+        {
+            var plan = Actions.Suggestions.Plan(doc.Document, proposal.Corrections);
+            var n = plan == null ? 0 : ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
+            if (n == plan.Count) return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
+            return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+        }
+
+        /// <summary>
+        /// Makes one of Fix Grammar's suggestions as a tracked change and takes it off the list. False, with nothing written,
+        /// when the text it changes is no longer there.
+        /// </summary>
+        public bool Apply(IDocumentAdapter doc, RewriteProposal proposal, Suggestion suggestion, string operationName)
+        {
+            TextViews.RequireWritable(doc);
+            var plan = Actions.Suggestions.Plan(doc.Document, suggestion.Edits);
+            if (plan == null) { proposal.Suggestions.Remove(suggestion); return false; }
+            foreach (var f in plan)
+            {
+                XmlText run; int start;
+                if (!FindingLocator.TryLocate(doc.Document, f, out run, out start)) continue;
+                var before = TextRuns.SplitsBlockAfter(run);
+                if (before != null && start == 0) throw new ChangeNotMadeException(NotAfter(before, f.Excerpt, f.Replacement));
+            }
+            var n = ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
+            proposal.SuggestionApplied = true;
+            proposal.Suggestions.Remove(suggestion);
+            Prune(doc, proposal);
+            if (n < plan.Count) throw new ChangeNotMadeException("Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.");
+            return true;
+        }
+
+        /// <summary>Takes off the list the suggestions whose text is no longer there.</summary>
+        public void Prune(IDocumentAdapter doc, RewriteProposal proposal)
+        {
+            proposal.Suggestions.RemoveAll(s => Actions.Suggestions.Plan(doc.Document, s.Edits) == null);
         }
 
         // ---- helpers -----------------------------------------------------------------------------

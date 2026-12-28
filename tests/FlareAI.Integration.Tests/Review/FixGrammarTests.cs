@@ -42,9 +42,9 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Runner.Apply(fx.Doc, proposal, "x");
 
                 Assert.Contains(result, fx.AcceptedText);
-                if (why == null) { Assert.Empty(proposal.Held); return; }
-                var held = Assert.Single(proposal.Held);
-                Assert.StartsWith("House Style left out one change because the suggested wording " + why, held);
+                var said = proposal.Held.Concat(proposal.Suggestions.Select(s => s.Reason)).ToList();
+                if (why == null) { Assert.Empty(said); return; }
+                Assert.Contains(why, Assert.Single(said));
             }
         }
 
@@ -137,7 +137,7 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Ws.WriteFile("Project.flprj", "<CatapultProject />");
                 fx.Ws.WriteFile("Content/Other.htm", "<html><body><p>The recieve service.</p></body></html>");
 
-                Assert.NotEmpty(Fix(fx).Held);
+                Assert.NotEmpty(Fix(fx).Suggestions);
             }
         }
 
