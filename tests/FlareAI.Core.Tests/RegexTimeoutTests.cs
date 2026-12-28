@@ -56,7 +56,7 @@ namespace FlareAI.Core.Tests
         {
             // CodeBase is where the assembly was built, next to FlareAI.Core.dll. Location can be a shadow copy that holds only the test assembly.
             var bin = Path.GetDirectoryName(new Uri(typeof(RegexProbe).Assembly.CodeBase).LocalPath);
-            var domain = AppDomain.CreateDomain("probe", null, new AppDomainSetup
+            var domain = FlareAI.TestIsolation.TestFolders.CreateDomain("probe", new AppDomainSetup
             {
                 ApplicationBase = bin,
                 ConfigurationFile = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile

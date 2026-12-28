@@ -1035,8 +1035,7 @@ namespace FlareAI.Flare.UI
         private static bool _drawerOpen = true;
         private static int _drawerWriterLogical;   // the drawer height the writer chose by dragging, in logical px (0 = default)
 
-        /// <summary>What the pane keeps for a whole Flare session, as a new session has it.</summary>
-        internal static void ResetSessionForTests() { _drawerOpen = true; _drawerWriterLogical = 0; _widthTipShown = false; Toast.ForgetForTests(); }
+        internal static void ResetDrawerForTests() { _drawerOpen = true; _drawerWriterLogical = 0; }
 
         private void ApplyDrawer()
         {

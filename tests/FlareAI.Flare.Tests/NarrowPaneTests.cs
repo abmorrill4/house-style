@@ -26,8 +26,18 @@ namespace FlareAI.Flare.Tests
         // The writer's data folder (onboarding notes, checklist) is a temp folder: a pane test never writes to %APPDATA%.
         private readonly string _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hs-pane-" + Guid.NewGuid().ToString("N"));
         private readonly string _prevRoot = FlareAI.Core.Paths.Root;   // the test run's redirected folder, put back on Dispose
-        public NarrowPaneTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; FlareAI.Core.Settings.GuidedTour.Stop(); FindingsPanel.ResetSessionForTests(); }
-        public void Dispose() { FindingsPanel.ResetSessionForTests(); FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
+        public NarrowPaneTests() { System.IO.Directory.CreateDirectory(_root); FlareAI.Core.Paths.Root = _root; FlareAI.Core.Settings.GuidedTour.Stop(); ResetPaneSession(); }
+        public void Dispose() { ResetPaneSession(); FlareAI.Core.Paths.Root = _prevRoot; try { System.IO.Directory.Delete(_root, true); } catch (Exception) { } }
+
+        // What the pane keeps for a whole Flare session, as a new session has it. An earlier test's notice would be offered
+        // in a line of its own, which takes a row of the list.
+        private static void ResetPaneSession()
+        {
+            FindingsPanel.ResetDrawerForTests();
+            Toast.E2EClose();
+            typeof(Toast).GetProperty("Last").SetValue(null, null);
+            typeof(FindingsPanel).GetField("_widthTipShown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, false);
+        }
 
         [Fact]
         public void TheIgnoreList_IsTheOneOfTheDataFolderInUse()

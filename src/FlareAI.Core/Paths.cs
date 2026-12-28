@@ -1,6 +1,14 @@
 using System;
 using System.IO;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Bench.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.CorpusKit.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Flare.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.GuideCompiler.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Integration.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Labeler.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.RuleFixtures.Tests")]
+
 namespace FlareAI.Core
 {
     /// <summary>
@@ -12,10 +20,10 @@ namespace FlareAI.Core
         private static string _root;
 
         /// <summary>
-        /// Set by the test projects. Every folder of the writer's then comes from under it, in any app domain or child
-        /// process of the run, so no test can write to the real ones.
+        /// The test projects' folder. Only they can set it (see InternalsVisibleTo above): nothing the writer's computer
+        /// holds, such as an environment variable or a file, moves these folders.
         /// </summary>
-        public const string TestProfileVariable = "HOUSESTYLE_TEST_PROFILE";
+        internal static string TestProfile;
 
         /// <summary>
         /// One of Windows' folders for the writer (AppData, Documents). Ask here, never
@@ -23,8 +31,7 @@ namespace FlareAI.Core
         /// </summary>
         public static string Folder(Environment.SpecialFolder folder)
         {
-            var profile = Environment.GetEnvironmentVariable(TestProfileVariable);
-            return string.IsNullOrEmpty(profile) ? Environment.GetFolderPath(folder) : Path.Combine(profile, folder.ToString());
+            return TestProfile == null ? Environment.GetFolderPath(folder) : Path.Combine(TestProfile, folder.ToString());
         }
 
         /// <summary>The default root: <c>%APPDATA%\FlareAI</c>.</summary>

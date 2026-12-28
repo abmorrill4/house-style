@@ -20,8 +20,7 @@ namespace FlareAI.TestIsolation
         {
             var root = Path.Combine(Path.GetTempPath(), "flareai-tests-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(root);
-            Environment.SetEnvironmentVariable(Paths.TestProfileVariable, root);   // app domains and child processes too
-            Paths.Root = Path.Combine(root, "data");
+            TestFolders.Use(root);
             DisposalTracker.Add(new Cleanup(root));
             AppDomain.CurrentDomain.ProcessExit += (o, e) => new Cleanup(root).Dispose();   // the runner may not dispose the framework
         }
@@ -34,6 +33,30 @@ namespace FlareAI.TestIsolation
         }
     }
 
+    /// <summary>The redirect, in each app domain of the run: statics of one domain say nothing to another.</summary>
+    internal static class TestFolders
+    {
+        private const string RootKey = "HouseStyleTestRoot";
+
+        public static void Use(string root)
+        {
+            AppDomain.CurrentDomain.SetData(RootKey, root);
+            Paths.TestProfile = root;
+            Paths.Root = Path.Combine(root, "data");
+        }
+
+        /// <summary>A new app domain with this run's folders. Tests create app domains only through here.</summary>
+        public static AppDomain CreateDomain(string name, AppDomainSetup setup)
+        {
+            var domain = AppDomain.CreateDomain(name, null, setup);
+            domain.SetData(RootKey, AppDomain.CurrentDomain.GetData(RootKey));
+            domain.DoCallBack(UseInherited);
+            return domain;
+        }
+
+        private static void UseInherited() { Use((string)AppDomain.CurrentDomain.GetData(RootKey)); }
+    }
+
     /// <summary>
     /// Fails when the run's folders are not redirected. It reads only this process's own settings: other test runs and
     /// Flare itself write the real folders at any time, so what is on disk there says nothing about this run.
@@ -43,8 +66,7 @@ namespace FlareAI.TestIsolation
         [Fact]
         public void TestRun_DoesNotTouchTheRealDataFolder()
         {
-            var profile = Environment.GetEnvironmentVariable(Paths.TestProfileVariable);
-            Assert.False(string.IsNullOrEmpty(profile), "the writer's folders are not redirected");
+            Assert.False(string.IsNullOrEmpty(Paths.TestProfile), "the writer's folders are not redirected");
             Assert.True(Paths.IsRedirected, "Paths.Root is not redirected to a temp folder");
             foreach (var folder in new[] { Paths.Root, Paths.DefaultRoot, Paths.DefaultReviews, Paths.Changes, PracticeProject.DefaultFolder, UpdateLayout.Default.Root })
                 Assert.StartsWith(Path.GetTempPath(), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase);

@@ -13,7 +13,9 @@
   The largest classes are dealt out one test method at a time. Shards 1 and up name their classes and methods. Shard 0 runs everything the other shards don't name, so a class this script fails to find still runs.
 
   The last lines name every failed test in full, and obj\test-results\failed.txt holds the same list (empty when all
-  passed). Nothing is rerun.
+  passed). Nothing is rerun. A test that runs for more than five minutes ends its run, and the output names it.
+
+  On GitHub's machines, where nothing else runs, the run also fails if anything was written to the plugin's real folders.
 #>
 [CmdletBinding()]
 param(
@@ -92,10 +94,12 @@ $trx = Join-Path $repo 'obj\test-results'
 if (Test-Path $trx) { Remove-Item $trx -Recurse -Force }
 New-Item -ItemType Directory -Force $trx | Out-Null
 
+$started = [DateTime]::UtcNow
 $watch.Restart()
 $results = $runs | ForEach-Object -ThrottleLimit 64 -Parallel {
     $report = Join-Path $using:trx "$($_.Name)-$($_.Shard).trx"
-    $testArgs = @('test', $_.Dll, '--nologo', '--logger', "trx;LogFileName=$report")
+    $testArgs = @('test', $_.Dll, '--nologo', '--logger', "trx;LogFileName=$report", '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none',
+        '--results-directory', $using:trx)
     if ($_.Filter) { $testArgs += '--filter', $_.Filter }
     $out = & dotnet @testArgs 2>&1 | Out-String
     [pscustomobject]@{ Run = $_; Exit = $LASTEXITCODE; Out = $out; Report = $report }
@@ -117,6 +121,20 @@ $names = @(foreach ($r in $failed) {
     if ($bad) { $bad | ForEach-Object { "$($_.testName) ($where)" } }
     else { "no failed test reported, see its output above ($where)" }
 })
+# Tests redirect the writer's folders. A developer's PC can't be checked, because Flare and other runs write them.
+if ($env:GITHUB_ACTIONS) {
+    $real = @(
+        "$([Environment]::GetFolderPath('ApplicationData'))\FlareAI"
+        "$([Environment]::GetFolderPath('LocalApplicationData'))\FlareAI"
+        "$([Environment]::GetFolderPath('LocalApplicationData'))\HouseStyle"
+        "$([Environment]::GetFolderPath('MyDocuments'))\House Style*"
+    )
+    $written = @(Get-ChildItem $real -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $started })
+    if ($written) {
+        $written | ForEach-Object { $names += "a test wrote to the real $($_.FullName)" }
+        $failed += 'real folders'
+    }
+}
 Set-Content (Join-Path $trx 'failed.txt') $names
 Write-Host ("{0} tests in {1:0} s, {2} failed run(s)" -f $total, $watch.Elapsed.TotalSeconds, $failed.Count)
 foreach ($n in $names) { Write-Host "FAILED $n" }
