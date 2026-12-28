@@ -13,7 +13,7 @@ namespace FlareAI.Core.Style
         private const string Determiners = " a an the this that these those your its their our my his her each every any some no all both another one ";
         // Words a clause can start after, so that the next word can be its subject.
         private const string Openers = " if when because that unless until as while where once and but so which whether then after before although since whereas ";
-        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle");
+        private static readonly HashSet<string> Adjectives = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle present back ready absent blank dry welcome");
         // Bare verbs that are as often adjectives after "is", or nouns after "be".
         private static readonly HashSet<string> NotAfterBe = GrammarLexicon.Set("open close clean clear complete correct free live separate secure safe empty idle " +
             "access support control view type time change use need limit result list name note order place plan point process program result review route scale " +
@@ -49,7 +49,13 @@ namespace FlareAI.Core.Style
                 {
                     if (GrammarLexicon.Thirds.TryGetValue(w.Low, out v) || GrammarLexicon.Gerunds.TryGetValue(w.Low, out v) && !"thing".Contains(w.Low)
                         || GrammarLexicon.Pasts.TryGetValue(w.Low, out v) || GrammarLexicon.Participles.TryGetValue(w.Low, out v))
-                        add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    {
+                        // "The key can used by any client" has lost "be", and "can restored the contact" has the wrong form.
+                        var passive = v.Participle == w.Low && v.Participle != v.Base && !GrammarLexicon.Bases.ContainsKey(w.Low)
+                            && (follower == null || GrammarText.EndsSentence(follower) || follower.Is(" by for as in on with to from at if when after before until automatically "));
+                        if (passive) add(VerbForm, w.At, 0, "be ");
+                        else add(VerbForm, w.At, w.Raw.Length, Cased(w.Raw, v.Base));
+                    }
                 }
                 else if (lead.Is(" do does did don't doesn't didn't ") && (negated || lead.Low.EndsWith("n't", StringComparison.Ordinal)))
                 {

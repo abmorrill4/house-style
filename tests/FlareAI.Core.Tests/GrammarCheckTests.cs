@@ -104,6 +104,7 @@ namespace FlareAI.Core.Tests
         [InlineData("The change has no affect on the file.", "The change has no effect on the file.")]
         [InlineData("You might loose your settings.", "You might lose your settings.")]
         [InlineData("Type a word in the serch field.", "Type a word in the search field.")]
+        [InlineData("The key can used by any client.", "The key can be used by any client.")]
         public void AnErrorOfFormIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Checked(typed));
@@ -126,6 +127,10 @@ namespace FlareAI.Core.Tests
         [InlineData("Click the ? icon to open help.")]
         [InlineData("Open the linkifiers page and select one.")]
         [InlineData("Set up Sales Sales work in the app.")]
+        [InlineData("Both options are present.")]
+        [InlineData("It runs on an x64 device with an RJ45 port and an HTML5 player.")]
+        [InlineData("The hub supplies 1.6 A of power.")]
+        [InlineData("It is done.  Changes follow in the next release.")]
         public void WhatIsCorrectStays(string typed)
         {
             Assert.Equal(typed, Checked(typed));

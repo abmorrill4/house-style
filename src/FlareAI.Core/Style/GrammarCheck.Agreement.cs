@@ -11,7 +11,7 @@ namespace FlareAI.Core.Style
             "analysis basis status axis thesis this its his yes plus bus alias canvas atlas bias focus radius virus campus corpus consensus surplus apparatus " +
             "windows kubernetes analytics settings mathematics physics logistics means headquarters lens gas");
         private static readonly HashSet<string> NounVerbs = GrammarLexicon.Set("run work set file share name state order sign view log list link load lock change check " +
-            "build update download upload request report query test release branch merge commit push pull review route result process program record return");
+            "build update download upload request report query test release branch merge commit push pull review route result process program record return debug");
 
         // Words that stand where a subject's noun would and aren't one, with every -ed, -ing and -ly word.
         private static readonly HashSet<string> NotHead = GrammarLexicon.Set("below above following here there afterwards shown sought means put both like all rest");
