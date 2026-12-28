@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
 using Newtonsoft.Json;
@@ -94,6 +95,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Replies recorded by this run: the live calls it made.</summary>
         public int Added;
 
+        /// <summary>Calls tried again after a failure, and calls that never succeeded.</summary>
+        public int Retries, Unresolved;
+
         public void Add(Reply r)
         {
             lock (_gate)
@@ -159,17 +163,33 @@ namespace FlareAI.Bench.Grammar
             return reply.Response();
         }
 
-        // The gateway limits how fast a key may call, and a measurement should wait and not lose the passage.
+        /// <summary>How long one call is tried before it counts as never answered.</summary>
+        private static readonly TimeSpan GiveUp = TimeSpan.FromMinutes(30);
+
+        // A call that fails would score as a passage the model left alone, which lowers recall and raises the clean share. So
+        // one that the gateway turns away, cuts off or answers with nothing is tried again until it answers.
         private LlmResponse Send(LlmRequest request)
         {
+            var since = Stopwatch.StartNew();
             for (var attempt = 0; ; attempt++)
             {
-                try { return _live.Complete(request); }
-                catch (LlmException ex) when (attempt < 8 && (ex.Failure == LlmFailure.Network || ex.StatusCode == 429 || ex.StatusCode >= 500))
+                try
                 {
+                    var response = _live.Complete(request);
+                    if (string.IsNullOrWhiteSpace(response.Text)) throw new LlmException("The reply was empty.", 0, null, LlmFailure.Network);
+                    return response;
+                }
+                catch (LlmException ex) when ((ex.Failure == LlmFailure.Network || ex.StatusCode == 429 || ex.StatusCode >= 500) && since.Elapsed < GiveUp)
+                {
+                    Interlocked.Increment(ref _recording.Retries);
                     // Longer each time, and spread out so that the waiting calls don't come back together.
-                    var wait = Math.Min(30000, 1000 << attempt);
-                    System.Threading.Thread.Sleep(wait + Math.Abs(Guid.NewGuid().GetHashCode() % wait));
+                    var wait = Math.Min(30000, 1000 << Math.Min(attempt, 5));
+                    Thread.Sleep(wait + Math.Abs(Guid.NewGuid().GetHashCode() % wait));
+                }
+                catch (LlmException)
+                {
+                    Interlocked.Increment(ref _recording.Unresolved);
+                    throw;
                 }
             }
         }
