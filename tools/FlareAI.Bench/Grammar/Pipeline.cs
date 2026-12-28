@@ -44,6 +44,9 @@ namespace FlareAI.Bench.Grammar
         /// <summary>Whether the runner asks its second question about split sentences.</summary>
         public virtual bool Splits { get { return false; } }
 
+        /// <summary>What the runner asks, run by run, to leave only the changes that stay corrections; null to leave it be.</summary>
+        public virtual Func<RunMap, XmlNode, string, string, string, string> Prover(VariantContext context) { return null; }
+
         /// <summary>The variant's parts, among them the evidence a correction needs.</summary>
         public virtual HashSet<string> Proofs { get { return null; } }
 
@@ -65,6 +68,8 @@ namespace FlareAI.Bench.Grammar
         public string Asked;
         /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
         public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
+        /// <summary>Words a change may be offered for and not made: "was>now".</summary>
+        public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
         public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
         public void Step(string name, RunMap map, IDictionary<string, string> text) { Steps.Add(new KeyValuePair<string, string>(name, Stages.Text(Paragraph, map, text))); }
@@ -171,6 +176,13 @@ namespace FlareAI.Bench.Grammar
                 runner.SplitSentences = variant.Splits;
                 if (variant.Proofs != null && Evidence.Wanted(variant.Proofs))
                     runner.Prove = new Evidence(variant.Proofs, context, model.Complete, _settings.Model, _settings.MaxTokens).Keep;
+                var prover = variant.Prover(context);
+                if (prover != null)
+                {
+                    // What the second call demoted is no correction, whatever evidence there is for the rest.
+                    var evidence = runner.Prove;
+                    runner.Prove = evidence == null ? prover : (m, block, id, old, made) => prover(m, block, id, old, evidence(m, block, id, old, made));
+                }
                 var proposal = FixGrammar(runner, path, topic, paragraph);
 
                 var seen = new HashSet<string>();

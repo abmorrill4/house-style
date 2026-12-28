@@ -148,6 +148,7 @@ The three harms without the rule are a space put in the wrong place, a wrong ver
 text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
 every time, so neither is evidence on its own.
 
+
 ## Precision (track D), test part of 250 passages (135 clean), three runs
 Each on `e0+w1+det+mask+keep`. Clean untouched %, unasked and harmful per 100 (proposed), planted errors fixed %.
 
@@ -171,6 +172,11 @@ Each on `e0+w1+det+mask+keep`. Clean untouched %, unasked and harmful per 100 (p
 | `+listed` errors listed before the changes | 91.6 | 9.2 | 3.9 | 84.7 | 1.01 |
 
 
+
+## Evidence a correction needs
+`ev-*` keeps a change in Change All only with evidence, and offers it as a suggestion otherwise. Test part, 250
+passages, three runs, on `+kinds+split`. The rows above the line were measured before track A's checks were merged.
+
 ## Recall: finding the errors Luna misses
 One line a variant, added to `e0+w1+det+mask+keep+kinds+split`. Dev is one run, so differences under 2 points are noise.
 
@@ -189,3 +195,7 @@ One line a variant, added to `e0+w1+det+mask+keep+kinds+split`. Dev is one run, 
 | `+temp0` | dev | 84.3 / 81.0 | 9.9 | 1.0 | 1.05 | 0.00015 | no gain |
 | no `mask` | dev | 82.1 / 78.9 | 7.7 | 1.3 | 1.04 | 0.00015 | drop, masking helps |
 | examples of each kind, checklist, finding call, boundary and article calls | dev, earlier base | under +1.5 | +3 to +11 | | | | drop |
+
+The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
+text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
+every time, so neither is evidence on its own.

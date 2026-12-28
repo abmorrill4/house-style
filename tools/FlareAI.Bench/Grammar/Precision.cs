@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
 using Newtonsoft.Json;
@@ -26,9 +27,15 @@ namespace FlareAI.Bench.Grammar
     ///   fcomma  drops a comma put in                                 fins    drops two or more words put in
     ///   agree   a second correction call; a change is kept only when both make it (strict: the second asked as strictly)
     ///   conf    a second call rules on each change: error or preference
+    ///   conf2   the same, told which kinds are errors                 confany drops only what both wordings reject
+    ///   confq   the check is asked whether the original is wrong      conf3   two of three wordings must reject
+    ///   confx   rules only on changes no rule can vouch for           conflow the check at low effort
+    ///   confdem a rejected one-word agreement, verb, article or apostrophe change is offered as a suggestion
+    ///   confs   sentence breaks are not ruled on                      confk   nor are swaps between listed confusable words
+    ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -36,13 +43,31 @@ namespace FlareAI.Bench.Grammar
         public Precise(Variant inner, HashSet<string> parts) { _inner = inner; _parts = parts; }
 
         public override bool Splits { get { return _inner.Splits; } }
+
         public override HashSet<string> Proofs { get { return _inner.Proofs; } }
+
+        // A demoted change stays in the answer, so the runner offers what it is told not to make.
+        public override Func<RunMap, XmlNode, string, string, string, string> Prover(VariantContext context)
+        {
+            if (!_parts.Contains("confdem")) return null;
+            return (map, block, id, old, made) =>
+                ChangeScore.Apply(old, ChangeScore.Diff(old, made).Where(c => !context.Demoted.Contains(Pair(old, c))).ToList());
+        }
+
+        // The words a change touches, before and after.
+        private static string Pair(string was, Change c)
+        {
+            int from = c.Start, to = c.End;
+            while (from > 0 && InWord(was[from - 1])) from--;
+            while (to < was.Length && InWord(was[to])) to++;
+            return was.Substring(from, to - from).Trim() + ">" + (was.Substring(from, c.Start - from) + c.Text + was.Substring(c.End, to - c.End)).Trim();
+        }
 
         public override LlmResponse Complete(LlmRequest request, VariantContext context)
         {
             return _inner.Complete(request, new VariantContext
             {
-                Model = new Between(this, context), Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge, Chosen = context.Chosen, Steps = context.Steps
+                Model = new Between(this, context), Demoted = context.Demoted, Chosen = context.Chosen, Steps = context.Steps, Paragraph = context.Paragraph, Spelling = context.Spelling, Glossary = context.Glossary, Judge = context.Judge
             });
         }
 
@@ -111,7 +136,7 @@ namespace FlareAI.Bench.Grammar
                 };
                 var response = _context.Model.Complete(asked);
                 JObject second = null;
-                if (parts.Contains("agree") || parts.Contains("double"))
+                if (parts.Contains("agree") || parts.Contains("double") || parts.Contains("union"))
                 {
                     // The same question asked so that it isn't the same request: what only one answer changes was a matter of taste.
                     var again = new LlmRequest
@@ -127,6 +152,11 @@ namespace FlareAI.Bench.Grammar
                 catch (JsonException) { return response; }
 
                 var shown = Shown(request.User);
+                // A piece only the second answer touched starts from the text as shown.
+                if (parts.Contains("union") && second != null && json["changes"] is JArray)
+                    foreach (var other in (second["changes"] ?? new JArray()).ToList())
+                        if (!json["changes"].Any(c => (string)c["run_id"] == (string)other["run_id"]) && shown.ContainsKey((string)other["run_id"] ?? ""))
+                            ((JArray)json["changes"]).Add(new JObject { ["run_id"] = other["run_id"], ["text"] = shown[(string)other["run_id"]] });
                 var changes = new JArray();
                 if (!(parts.Contains("noerr") && (bool?)json["has_error"] == false))
                     foreach (var c in json["changes"] ?? new JArray())
@@ -137,7 +167,7 @@ namespace FlareAI.Bench.Grammar
                         var now = RunText.Unescape((string)c["text"] ?? "", was);
                         var all = ChangeScore.Diff(was, now);
                         var kept = all.Where(x => !Drop(was, x, json)).ToList();
-                        if (second != null)
+                        if (second != null && !parts.Contains("union"))
                         {
                             var other = (second["changes"] ?? new JArray()).FirstOrDefault(o => (string)o["run_id"] == id);
                             var theirs = other == null ? new List<Change>() : ChangeScore.Diff(was, RunText.Unescape((string)other["text"] ?? "", was));
@@ -145,20 +175,148 @@ namespace FlareAI.Bench.Grammar
                             kept = kept.Where(x => theirs.Any(t => t.Key == x.Key) || parts.Contains("double") && x.Text != "," && !(x.Start == x.End && x.Text.Any(char.IsLetter))).ToList();
                         }
                         if (kept.Count < all.Count) now = ChangeScore.Apply(was, kept);
-                        if (parts.Contains("conf") && now != was) now = Confirm(request, was, ChangeScore.Diff(was, now));
+                        if (parts.Contains("union") && second != null)
+                        {
+                            var other = (second["changes"] ?? new JArray()).FirstOrDefault(o => (string)o["run_id"] == id);
+                            var theirs = other == null ? new List<Change>() : ChangeScore.Diff(was, RunText.Unescape((string)other["text"] ?? "", was));
+                            // Where the two differ over the same words the first answer stands.
+                            now = ChangeScore.Apply(was, kept.Concat(theirs.Where(t => !Drop(was, t, json) && !kept.Any(k => t.Start <= k.End && k.Start <= t.End))));
+                        }
+                        if (parts.Any(p => p.StartsWith("conf", StringComparison.Ordinal)) && now != was) now = Confirm(request, was, ChangeScore.Diff(was, now));
                         if (now != was) changes.Add(new JObject { ["run_id"] = id, ["text"] = now });
                     }
                 return new LlmResponse
                 {
-                    Text = new JObject { ["changes"] = changes }.ToString(Formatting.None), StopReason = response.StopReason, Model = response.Model
+                    Text = new JObject { ["changes"] = changes }.ToString(Newtonsoft.Json.Formatting.None), StopReason = response.StopReason, Model = response.Model
                 };
             }
+
+            private const string Ruling =
+                "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong true when the " +
+                "original breaks a rule of spelling, grammar, or punctuation and the change mends it without altering the meaning. Answer " +
+                "false when the original is acceptable as written and the change is a preference of wording, style, or punctuation.";
+
+            private const string RulingByKind =
+                "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong false only when the " +
+                "original is correct as written, so that a careful proofreader would leave it, or when the change alters the meaning. A missing " +
+                "article or word, a wrong verb form or agreement, a confused word, a missing apostrophe, a comma splice, a run-on, a fragment, " +
+                "bad spacing, and a missing comma or mark that a sentence needs are errors. Wording, tone, the capitals of product and tool " +
+                "names, number formats, and optional punctuation are not.";
+
+            private const string RulingOnOriginal =
+                "You check US English technical documentation. Each item shows a place in the paragraph and one way of rewriting it. Answer only " +
+                "whether the original is wrong there: was_wrong true when the original, as written, has an error of spelling, grammar, or " +
+                "punctuation at that place, and false when it is acceptable as it stands.";
 
             // One call rules on every change at once: was the text wrong as it stood?
             private string Confirm(LlmRequest request, string was, List<Change> changes)
             {
-                var no = Preferences(_context.Model, request, was, changes);
-                return ChangeScore.Apply(was, changes.Where(c => !no.Contains(c.Key)));
+                var parts = _v._parts;
+                var asked = Enumerable.Range(0, changes.Count).Where(i => !(parts.Contains("confx") && Vouched(was, changes[i]) || parts.Contains("confs") && Break(was, changes, i)
+                                                               || parts.Contains("confk") && Confused(was, changes[i]))).ToList();
+                if (asked.Count == 0) return ChangeScore.Apply(was, changes);
+                var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
+                foreach (var i in asked)
+                {
+                    int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
+                    user.Append(i + 1).Append(". \"").Append(was.Substring(from, to - from)).Append("\" becomes \"")
+                        .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
+                }
+                var first = parts.Contains("conf2") ? RulingByKind : parts.Contains("confq") ? RulingOnOriginal : Ruling;
+                var no = Rejected(request, user.ToString(), first);
+                if (parts.Contains("confany") && no.Count > 0) no.IntersectWith(Rejected(request, user.ToString(), RulingByKind));
+                if (parts.Contains("conf3"))
+                {
+                    var votes = new[]
+                    {
+                        no, Rejected(request, user.ToString(), first + " Judge each change on its own."),
+                        Rejected(request, user.ToString(), first + " Read the whole paragraph before you judge.")
+                    };
+                    no = new HashSet<int>(votes.SelectMany(v => v).GroupBy(n => n).Where(g => g.Count() >= 2).Select(g => g.Key));
+                }
+                if (parts.Contains("confdem"))
+                    foreach (var i in asked.Where(i => no.Contains(i + 1) && Demotable(was, changes[i])).ToList())
+                    {
+                        _context.Demoted.Add(Pair(was, changes[i]));
+                        no.Remove(i + 1);
+                    }
+                return ChangeScore.Apply(was, changes.Where((c, i) => !no.Contains(i + 1)));
+            }
+
+            private HashSet<int> Rejected(LlmRequest request, string user, string system)
+            {
+                var item = new JObject
+                {
+                    ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("n", "was_wrong"),
+                    ["properties"] = new JObject { ["n"] = new JObject { ["type"] = "integer" }, ["was_wrong"] = new JObject { ["type"] = "boolean" } }
+                };
+                var response = _context.Model.Complete(new LlmRequest
+                {
+                    System = system, User = user, Task = "verify", Model = request.Model, MaxTokens = request.MaxTokens,
+                    Effort = _v._parts.Contains("conflow") ? "low" : request.Effort,
+                    Schema = new JObject
+                    {
+                        ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("verdicts"),
+                        ["properties"] = new JObject { ["verdicts"] = new JObject { ["type"] = "array", ["items"] = item } }
+                    }
+                });
+                try { return new HashSet<int>(JObject.Parse(response.Text)["verdicts"].Where(v => (bool?)v["was_wrong"] == false).Select(v => (int)v["n"])); }
+                catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return new HashSet<int>(); }
+            }
+
+            // A sentence ended where two ran together or a comma joined them, and the capital that then starts the next.
+            private static bool Break(string was, List<Change> changes, int i)
+            {
+                var c = changes[i];
+                Func<Change, bool> ends = e =>
+                {
+                    var x = was.Substring(e.Start, e.End - e.Start).Trim();
+                    var y = e.Text.Trim();
+                    return (y == "." || y == ";") && (x.Length == 0 || x == ",") && was.Substring(e.End).Trim().Length > 0;
+                };
+                if (ends(c)) return true;
+                var old = was.Substring(c.Start, c.End - c.Start);
+                return old.Length > 0 && c.Text == char.ToUpperInvariant(old[0]) + old.Substring(1) && c.Text != old
+                       && changes.Any(e => e != c && ends(e) && e.End <= c.Start && was.Substring(e.End, c.Start - e.End).Trim().Length == 0);
+            }
+
+            private static bool Confused(string was, Change c)
+            {
+                var pair = Pair(was, c).Split('>');
+                return pair.Length == 2 && Corrections.IsConfusablePair(pair[0], pair[1]);
+            }
+
+            // One word's agreement, verb form, article or apostrophe.
+            private static bool Demotable(string was, Change c)
+            {
+                var pair = Pair(was, c).Split('>');
+                List<string> a = Words(pair[0]), b = Words(pair[pair.Length - 1]);
+                var gone = Minus(a, b);
+                var come = Minus(b, a);
+                if (gone.Count > 1 || come.Count > 1 || gone.Count + come.Count == 0) return false;
+                if (gone.Concat(come).All(w => Articles.Contains(w.ToLowerInvariant()))) return true;
+                return gone.Count == 1 && come.Count == 1 && Related(gone[0], come[0]);
+            }
+
+            // A change a rule can vouch for without asking: a non-word made a word, a doubled word, an apostrophe, spacing, a or
+            // an, the mark the paragraph ends without, the capital that starts it.
+            private bool Vouched(string was, Change c)
+            {
+                var pair = Pair(was, c).Split('>');
+                string old = pair[0], now = pair[pair.Length - 1];
+                string x = was.Substring(c.Start, c.End - c.Start), y = c.Text;
+                if (Regex.Replace(x, @"\s", "") == Regex.Replace(y, @"\s", "")) return true;
+                if (old != now && Regex.Replace(old, @"['’]", "") == Regex.Replace(now, @"['’]", "")) return true;
+                if ((old == "a" && now == "an") || (old == "an" && now == "a") || (old == "A" && now == "An") || (old == "An" && now == "A")) return true;
+                if (x.Length == 0 && (y == "." || y == "?") && was.Substring(c.End).Trim().Length == 0 && was.TrimEnd().Length > 0) return true;
+                if (c.Start == 0 && x.Length > 0 && y.Length > 0 && x != y && y == char.ToUpperInvariant(x[0]) + x.Substring(1)) return true;
+                List<string> a = Words(old), b = Words(now);
+                var spelling = _context.Spelling;
+                if (spelling != null && a.Count == 1 && b.Count == 1 && a[0].All(char.IsLower) && spelling.IsWord(a[0], "en-US") == false
+                    && spelling.IsWord(b[0], "en-US") == true && Related(a[0], b[0])) return true;
+                var gone = Minus(a, b);
+                return b.Count < a.Count && Minus(b, a).Count == 0
+                    && gone.All(w => Regex.IsMatch(was, @"\b" + Regex.Escape(w) + @"\s+" + Regex.Escape(w) + @"\b", RegexOptions.IgnoreCase));
             }
 
             // The pieces the request marks, as the text they were shown as.
@@ -225,41 +383,6 @@ namespace FlareAI.Bench.Grammar
                     && !gone.All(w => Articles.Contains(w.ToLowerInvariant()) || Regex.IsMatch(was, @"\b" + Regex.Escape(w) + @"\s+" + Regex.Escape(w) + @"\b", RegexOptions.IgnoreCase))) return true;
                 return false;
             }
-        }
-
-        /// <summary>The keys of the changes a second call rules to be preferences rather than the mending of an error.</summary>
-        internal static HashSet<string> Preferences(ILlmClient model, LlmRequest request, string was, List<Change> changes)
-        {
-            var user = new StringBuilder("Paragraph:\n" + was + "\n\nProposed changes:\n");
-            for (var i = 0; i < changes.Count; i++)
-            {
-                int from = Math.Max(0, changes[i].Start - 30), to = Math.Min(was.Length, changes[i].End + 30);
-                user.Append(i + 1).Append(". \"").Append(was.Substring(from, to - from)).Append("\" becomes \"")
-                    .Append(was.Substring(from, changes[i].Start - from)).Append(changes[i].Text).Append(was.Substring(changes[i].End, to - changes[i].End)).Append("\"\n");
-            }
-            var item = new JObject
-            {
-                ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("n", "was_wrong"),
-                ["properties"] = new JObject { ["n"] = new JObject { ["type"] = "integer" }, ["was_wrong"] = new JObject { ["type"] = "boolean" } }
-            };
-            var response = model.Complete(new LlmRequest
-            {
-                System = "You check changes a proofreader proposes to US English technical documentation. For each, answer was_wrong true when the " +
-                         "original breaks a rule of spelling, grammar, or punctuation and the change mends it without altering the meaning. Answer " +
-                         "false when the original is acceptable as written and the change is a preference of wording, style, or punctuation.",
-                User = user.ToString(), Task = "verify", Model = request.Model, MaxTokens = request.MaxTokens, Effort = request.Effort,
-                Schema = new JObject
-                {
-                    ["type"] = "object", ["additionalProperties"] = false, ["required"] = new JArray("verdicts"),
-                    ["properties"] = new JObject { ["verdicts"] = new JObject { ["type"] = "array", ["items"] = item } }
-                }
-            });
-            try
-            {
-                var no = new HashSet<int>(JObject.Parse(response.Text)["verdicts"].Where(v => (bool?)v["was_wrong"] == false).Select(v => (int)v["n"]));
-                return new HashSet<string>(changes.Where((c, i) => no.Contains(i + 1)).Select(c => c.Key));
-            }
-            catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NullReferenceException) { return new HashSet<string>(); }
         }
 
         private static readonly HashSet<string> Articles = new HashSet<string>(new[] { "a", "an", "the" });

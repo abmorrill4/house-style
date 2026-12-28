@@ -26,7 +26,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "ev-place", "vote", "rule" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "ev-place" };
 
         public static Variant Named(string name)
         {
@@ -262,9 +262,6 @@ namespace FlareAI.Bench.Grammar
             var made = Read(response, job, edits, editable, shown, masks, partial);
             // Stage attribution is told what the first answer said.
             var said = editable.ToDictionary(p => p, p => p.Said);
-            if (job.Narrow == null && _parts.Contains("vote")) Vote(context, map, asked, made, job, edits, editable, shown, masks, partial);
-            else if (job.Narrow == null && _parts.Contains("rule"))
-                foreach (var p in editable) made[p] = Ruled(context, map, asked, p, made[p], ChangeScore.Diff(p.Text, made[p]));
             foreach (var p in editable) { p.Text = made[p]; p.Said = said[p]; }
             return response;
         }
@@ -323,53 +320,6 @@ namespace FlareAI.Bench.Grammar
                 result[p] = now;
             }
             return result;
-        }
-
-        // Two more answers to the same question. A change stays when two of the three make it, or when the first makes it and
-        // there is evidence for it that needs no model; what has no such evidence is then ruled on.
-        private void Vote(VariantContext context, RunMap map, LlmRequest asked, Dictionary<Piece, string> made, Job job, bool edits, List<Piece> editable,
-            Dictionary<Piece, string> shown, List<string> masks, bool partial)
-        {
-            var answers = new List<Dictionary<Piece, string>> { new Dictionary<Piece, string>(made) };
-            for (var sample = 2; sample <= 3; sample++)
-                answers.Add(Read(context.Model.Complete(new LlmRequest
-                {
-                    System = asked.System, User = asked.User, Schema = asked.Schema, Task = asked.Task + "#" + sample,
-                    Model = asked.Model, MaxTokens = asked.MaxTokens, Effort = asked.Effort, Temperature = asked.Temperature
-                }), job, edits, editable, shown, masks, partial));
-            foreach (var p in editable)
-            {
-                var changes = answers.Select(a => ChangeScore.Diff(p.Text, a[p])).ToList();
-                var proven = Proven(context, map, p, answers[0][p]);
-                var votes = changes.SelectMany(c => c.GroupBy(x => x.Key).Select(x => x.First())).GroupBy(x => x.Key)
-                    .Select(x => new { Change = x.First(), Count = x.Count(), Sure = proven.Contains(x.Key) })
-                    .Where(x => x.Sure || x.Count >= 2).OrderByDescending(x => x.Sure).ThenByDescending(x => x.Count).ToList();
-                var kept = new List<Change>();
-                foreach (var v in votes)
-                    if (!kept.Any(k => k.Start < v.Change.End && v.Change.Start < k.End || k.Start == v.Change.Start)) kept.Add(v.Change);
-                var now = ChangeScore.Apply(p.Text, kept);
-                made[p] = _parts.Contains("rule") ? Ruled(context, map, asked, p, now, ChangeScore.Diff(p.Text, now)) : now;
-            }
-        }
-
-        private static readonly HashSet<string> Deterministic = new HashSet<string> { "ev-a", "ev-b", "ev-c", "ev-nosp" };
-
-        // The keys of the changes that the lists, the mechanical kinds or the no-AI checks show to be corrections.
-        private static HashSet<string> Proven(VariantContext context, RunMap map, Piece p, string now)
-        {
-            var kept = new Evidence(Deterministic, context, null, null, 0).Keep(map, context.Paragraph, p.Run, p.Text, now);
-            return new HashSet<string>(ChangeScore.Diff(p.Text, kept).Select(c => c.Key));
-        }
-
-        // The piece with the unproven changes the second call rules to be preferences taken back.
-        private static string Ruled(VariantContext context, RunMap map, LlmRequest asked, Piece p, string now, List<Change> changes)
-        {
-            if (changes.Count == 0) return now;
-            var proven = Proven(context, map, p, now);
-            var open = changes.Where(c => !proven.Contains(c.Key)).ToList();
-            if (open.Count == 0) return now;
-            var no = Precise.Preferences(context.Model, asked, p.Text, open);
-            return no.Count == 0 ? now : ChangeScore.Apply(p.Text, changes.Where(c => !no.Contains(c.Key)));
         }
 
         private static string Unmask(string s, List<string> masks)

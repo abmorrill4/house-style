@@ -104,7 +104,7 @@ namespace FlareAI.Bench.Grammar
         public static string Line(List<List<Outcome>> runs, string model, string variant)
         {
             var b = new StringBuilder(variant);
-            foreach (var part in new[] { "test", "dev" })
+            foreach (var part in new[] { "test", "dev", "analysis", "sealed" })
             {
                 var parted = runs.Select(r => r.Where(o => o.Passage.Part == part).ToList()).Where(r => r.Count > 0).ToList();
                 if (parted.Count == 0) continue;
@@ -112,10 +112,15 @@ namespace FlareAI.Bench.Grammar
                 Func<string, double> mean = path => s.Average(x => (double)x.SelectToken(path));
                 var texts = parted.Select(r => r.Select(o => ChangeScore.Apply(o.Passage.Input, o.Offered)).ToList()).ToList();
                 var same = Enumerable.Range(0, texts[0].Count).Count(i => texts.All(t => t[i] == texts[0][i]));
-                b.AppendFormat(" | {0}: clean {1:0.0}% unasked {2:0.0}/{3:0.0} harm {4:0.0}/{5:0.0} fixed {6:0.0}/{7:0.0} same {8:0} calls {9:0.00} $ {10:0.000000} ms {11:0}",
-                    part, 100.0 * mean("cleanUntouched") / Math.Max(1, mean("cleanPassages")), mean("proposed.unaskedPer100"), mean("offered.unaskedPer100"),
-                    mean("proposed.harmfulPer100"), mean("offered.harmfulPer100"), mean("recall"), mean("recallOffered"),
+                Func<string, double> clean = path => 100.0 * mean(path) / Math.Max(1, mean("cleanPassages"));
+                var made = parted.Average(r => 100.0 * r.Count(o => o.Passage.Clean && o.Corrections.All(c => c.Class == "optional")) / Math.Max(1, r.Count(o => o.Passage.Clean)));
+                b.AppendFormat(" | {0}: clean {1:0.0}/{2:0.0}/{3:0.0} unasked {4:0.0}/{5:0.0}/{6:0.0} harm {7:0.0}/{8:0.0}/{9:0.0} fixed {10:0.0}/{11:0.0}/{12:0.0} same {13:0} calls {14:0.00} usd {15:0.000000} ms {16:0}",
+                    part, clean("cleanUntouched"), clean("cleanUnchangedOffered"), made,
+                    mean("proposed.unaskedPer100"), mean("offered.unaskedPer100"), mean("changeAll.unaskedPer100"),
+                    mean("proposed.harmfulPer100"), mean("offered.harmfulPer100"), mean("changeAll.harmfulPer100"),
+                    mean("recall"), mean("recallOffered"), mean("recallChangeAll"),
                     100.0 * same / texts[0].Count, mean("callsPerPassage"), mean("usdPerPassage"), mean("msPerPassage"));
+                b.Append(" kinds ").Append(string.Join(",", ((JObject)s[0]["byKind"]).Properties().Select(k => k.Name + ":" + Math.Round(s.Average(x => (double)x["byKind"][k.Name]["offered"]), 1) + "/" + k.Value["planted"]).ToArray()));
             }
             return b.ToString();
         }
