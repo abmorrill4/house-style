@@ -87,7 +87,7 @@ namespace FlareAI.Bench.Grammar
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
         }
 
-        // The checks that did harm on the analysis or sealed part (grammar-checks). What they find is offered.
+        // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.
         private static readonly HashSet<string> Offered = new HashSet<string>
         {
             GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave

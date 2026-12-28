@@ -11,7 +11,7 @@ namespace FlareAI.Bench.Grammar
 {
     /// <summary>
     /// What each no-AI check did by itself, by rule id: the changes it made, the planted errors they fixed, and those that
-    /// did harm or changed what nobody asked. It asks no model. Only totals are printed, so it may run on the sealed part.
+    /// did harm or changed what nobody asked. It asks no model. Only totals are printed, so it may run on the validation part.
     /// </summary>
     internal static class CheckTable
     {

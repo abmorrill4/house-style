@@ -23,7 +23,7 @@ namespace FlareAI.Bench.Grammar
             var pipeline = new Pipeline(repo, "openai/gpt-6-luna");
             var data = Path.Combine(repo, "tests", "grammar");
             var spelling = new RecordedSpelling(Path.Combine(data, "spelling.json"));
-            var passages = Passage.Load(Path.Combine(data, args[1])).Where(p => p.Part != "test" && p.Part != "sealed").ToDictionary(p => p.Id);
+            var passages = Passage.Load(Path.Combine(data, args[1])).Where(p => p.Part != "test" && p.Part != "validation").ToDictionary(p => p.Id);
             var found = new List<Tuple<string, string, string>>();
             var runs = 0;
             foreach (var dir in args.Skip(2))
