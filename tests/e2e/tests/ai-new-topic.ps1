@@ -143,13 +143,16 @@ Wait-Until { -not (Dialog) } 15 "the window to close" | Out-Null
 Start-Sleep -Seconds 2
 Assert-E2E ((Content) -ceq $files) "closing created no file"
 
-# Cancel while drafting: there is no draft yet, so it closes at once, and the answer that was on its way shows nothing.
+# Cancel while drafting: the notes would be lost, so it asks first. OK closes, and the answer that was on its way shows nothing.
 Open-NewTopic
 Send-E2E dialogClick "Draft" -Extra @{ title = "New Topic" } | Out-Null
 $busy = Dialog
 Assert-E2E ([bool]($busy.text | Where-Object { $_ -like "Writing the draft*" })) "the window is drafting"
 $watch = [Diagnostics.Stopwatch]::StartNew()
-Send-E2E dialogClick "Cancel" -Extra @{ title = "New Topic" } | Out-Null
+Send-E2E dialogClick "Cancel" -Extra @{ title = "New Topic" } -NoWait
+Wait-Until { [NewTopicWindows]::Boxes($flare).Count -eq 1 } 15 "the question before closing while drafting" | Out-Null
+Save-E2EScreenshot "new-topic-drafting-question"
+Confirm-MessageBox "New Topic" "OK"
 Wait-Until { -not (Dialog) } 5 "the window to close while drafting" | Out-Null
 Write-Host "  closed while drafting in $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s"
 Start-Sleep -Seconds 20
