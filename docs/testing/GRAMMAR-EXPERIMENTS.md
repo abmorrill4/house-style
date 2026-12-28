@@ -144,3 +144,25 @@ One line a variant, added to `e0+w1+det+mask+keep+kinds+split`. Dev is one run, 
 | `+temp0` | dev | 84.3 / 81.0 | 9.9 | 1.0 | 1.05 | 0.00015 | no gain |
 | no `mask` | dev | 82.1 / 78.9 | 7.7 | 1.3 | 1.04 | 0.00015 | drop, masking helps |
 | examples of each kind, checklist, finding call, boundary and article calls | dev, earlier base | under +1.5 | +3 to +11 | | | | drop |
+
+## Evidence a correction needs
+`ev-*` keeps a change in Change All only with evidence, and offers it as a suggestion otherwise. Test part, 250
+passages, three runs, on `+kinds+split`. The rows above the line were measured before track A's checks were merged.
+
+| Evidence | Harmful in Change All | Change All alone % | Change All fixed % | Rows a passage |
+|---|---|---|---|---|
+| a b c | 1 | 36.3 | 43.6 | 0.30 |
+| a | 1 | 26.9 | 34.7 | 0.34 |
+| b | 0 | 16.8 | 19.2 | 0.41 |
+| c | 1 | 16.9 | 24.5 | 0.39 |
+| v (verifier alone) | 1 | 56.3 | 60.3 | 0.20 |
+| a b c and v | 0 | 36.3 | 43.6 | 0.30 |
+| with track A's checks: none | 3 | 68.9 | 66.9 | 0.15 |
+| a b c | 1 | 41.4 | 48.4 | 0.28 |
+| a b c nosp (deterministic only) | 0 | 39.8 | 45.7 | 0.30 |
+| a b c nosp d | 1 | 51.8 | 57.3 | 0.23 |
+| a b c nosp d nostem | 0 | 44.8 | 49.5 | 0.27 |
+
+The three harms without the rule are a space put in the wrong place, a wrong verb form, and a change to protected
+text. The verifier agrees with the wrong verb form, and track F found Luna makes its harmful changes the same way
+every time, so neither is evidence on its own.
