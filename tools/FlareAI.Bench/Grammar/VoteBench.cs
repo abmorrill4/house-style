@@ -326,7 +326,7 @@ namespace FlareAI.Bench.Grammar
                         Console.WriteLine(string.Join(" | ", name, part, policy.Item1, f("recallOffered"), f("recallChangeAll"), f("proposed.unaskedPer100"),
                             f("proposed.harmfulPer100"), g(r => 100.0 * (double)r["changeAll"]["harmfulCount"] / (double)r["passages"]) + " (" + f("changeAll.harmfulCount") + ")",
                             g(r => 100.0 * (double)r["cleanUntouched"] / (double)r["cleanPassages"]), f("changeAllAlone"), f("rowsPerPassage"),
-                            string.Join(" ", rows.SelectMany(r => ((JObject)r["changeAll"]["harmful"]).Properties()).GroupBy(p => p.Name).Select(g => g.Key + ":" + Math.Round(g.Sum(p => (double)p.Value) / rows.Count, 1)).ToArray()),
+                            string.Join(" ", rows.SelectMany(r => ((JObject)r["changeAll"]["harmful"]).Properties()).GroupBy(p => p.Name).Select(q => q.Key + ":" + Math.Round(q.Sum(p => (double)p.Value) / rows.Count, 1)).ToArray()),
                             Math.Round(all.Average(s => s.UsdPerTopic), 4).ToString(), ((int)all.Average(s => s.MedianMs)).ToString(), ((int)all.Average(s => s.P90Ms)).ToString()));
                     }
             }
