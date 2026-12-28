@@ -87,6 +87,14 @@ namespace FlareAI.Core.Tests
             return text;
         }
 
+        [Fact]
+        public void EveryFindingHasALevelAndAMessage()
+        {
+            var found = GrammarCheck.Of("The the file are locked.", new GrammarContext { Spelling = new AllWords(), Language = "en-US" });
+            Assert.NotEmpty(found);
+            Assert.All(found, f => { Assert.False(string.IsNullOrEmpty(f.Message)); Assert.Contains(f.Level, new[] { "Error", "Warning" }); });
+        }
+
         [Theory]
         [InlineData("The host must admits each user.", "The host must admit each user.")]
         [InlineData("The palette does not opened here.", "The palette does not open here.")]

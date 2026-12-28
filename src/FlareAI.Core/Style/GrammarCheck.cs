@@ -13,6 +13,10 @@ namespace FlareAI.Core.Style
         public int Start { get; set; }
         public int Length { get; set; }
         public string Replacement { get; set; }
+        /// <summary>"Error", or "Warning" where a writer may mean what is there.</summary>
+        public string Level { get { return RuleId == GrammarCheck.EndMark || RuleId == GrammarCheck.Capital || RuleId == GrammarCheck.Doubled ? "Warning" : "Error"; } }
+        /// <summary>What is wrong, in a sentence a writer reads.</summary>
+        public string Message { get { return GrammarCheck.Says(RuleId); } }
     }
 
     /// <summary>What a paragraph's text is judged against.</summary>
@@ -80,6 +84,26 @@ namespace FlareAI.Core.Style
         private static readonly Regex ConsonantSoundVowel = new Regex(@"^(?:uni(?!m|n)|use|usa|usu|uti|ubi|ukr|eu|ewe|one(?!r)|once|url|uuid|utf)", RegexOptions.IgnoreCase);
 
         private static Tuple<Regex, string> Pair(string pattern, string right) { return Tuple.Create(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled), right); }
+
+        internal static string Says(string rule)
+        {
+            switch (rule)
+            {
+                case Doubled: return "This word is written twice.";
+                case Article: return "Use \"a\" before a consonant sound and \"an\" before a vowel sound.";
+                case Spacing: return "Check the spacing here.";
+                case Capital: return "Start the sentence with a capital letter.";
+                case EndMark: return "The sentence has no period.";
+                case Spelling: return "This word is misspelled.";
+                case Confused: return "This looks like the wrong word.";
+                case Apostrophe: return "Check the apostrophe.";
+                case Agreement: return "The verb does not agree with its subject.";
+                case VerbForm: return "Use another form of this verb.";
+                case NounNumber: return "Check whether this noun is singular or plural.";
+                case MissingWord: return "A word is missing.";
+                default: return null;
+            }
+        }
 
         public static List<GrammarFinding> Of(string text, GrammarContext context)
         {
