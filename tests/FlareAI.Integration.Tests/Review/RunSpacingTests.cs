@@ -46,6 +46,9 @@ namespace FlareAI.Integration.Tests.Review
         /// </summary>
         private static readonly int[] OnlyCorrections = { 0, 1, 2, 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 17 };
 
+        /// <summary>Cases whose answer swaps or adds a word, which Fix Grammar doesn't do.</summary>
+        private static readonly int[] NotCorrections = { 10, 11 };
+
         public static IEnumerable<object[]> Table()
         {
             foreach (var preset in new[] { RewritePresets.FixGrammar, RewritePresets.Shorten, RewritePresets.Simplify })
@@ -68,7 +71,8 @@ namespace FlareAI.Integration.Tests.Review
                 var before = blocks[0].InnerText;
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
-                Assert.Equal(!p.CorrectsOnly && OnlyCorrections.Contains(i) ? before : c[3], proposal.ProposedBlocks[0].InnerText);
+                var unchanged = p.CorrectsOnly ? NotCorrections.Contains(i) : OnlyCorrections.Contains(i);
+                Assert.Equal(unchanged ? before : c[3], proposal.ProposedBlocks[0].InnerText);
             }
         }
 

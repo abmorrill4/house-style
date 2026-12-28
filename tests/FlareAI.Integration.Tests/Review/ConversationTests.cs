@@ -37,7 +37,7 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         [InlineData("", false)]                 // only the change Flare can't make
-        [InlineData(" Then you is done.", true)]  // and one it can, further on
+        [InlineData(" Then you is done.", true)]  // and one it can: a rewording is all or nothing
         public void AChangeRightAfterALink_IsNotOffered(string more, bool somethingLeft)
         {
             // The first answer rewords the start of the text after the link, the second text after the bold word.
@@ -54,11 +54,11 @@ namespace FlareAI.Integration.Tests.Review
                 var conv = new Conversation(new List<XmlNode> { FirstParagraph(fx) });
                 var turn = fx.Runner.Converse(fx.Doc, conv, "Fix it.");
 
-                if (!somethingLeft) Assert.StartsWith("No wording changes. ", turn.Answer);
+                Assert.StartsWith("No wording changes. ", turn.Answer);
                 Assert.Contains("Flare can't make a tracked change directly after a link. Make that change yourself.", turn.Answer);
-                Assert.Equal(somethingLeft, turn.IsChange);
-                if (somethingLeft) Assert.StartsWith("Applied as", fx.Runner.ApplyTurn(fx.Doc, conv, turn, "x"));
-                Assert.Contains("payments pageand choose your account Save" + (somethingLeft ? " Then you are done." : ""), fx.AcceptedText);
+                Assert.False(turn.IsChange);
+                if (somethingLeft) Assert.Contains("as it was because only part of the suggested change could be made.", turn.Answer);
+                Assert.Contains("payments pageand choose your account Save" + more, fx.AcceptedText);
             }
         }
 

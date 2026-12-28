@@ -178,7 +178,7 @@ namespace FlareAI.Core.Actions
 
         private static List<string> Words(string s) { return Word.Matches(s).Cast<Match>().Select(m => m.Value).ToList(); }
 
-        private static int Distance(string a, string b)
+        internal static int Distance(string a, string b)
         {
             var d = new int[a.Length + 1, b.Length + 1];
             for (var i = 0; i <= a.Length; i++) d[i, 0] = i;

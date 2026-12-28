@@ -611,6 +611,30 @@ namespace FlareAI.Core.Style
             return Compose(project).Layers.SelectMany(l => l.Glossary).Select(g => g.Term).Where(t => !string.IsNullOrEmpty(t)).ToList();
         }
 
+        /// <summary>The words the bundled guide is written in: correctly spelled, for judging a spelling correction.</summary>
+        public ICollection<string> BundledWords()
+        {
+            lock (_gate)
+            {
+                if (_words != null) return _words;
+                var words = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    if (!string.IsNullOrEmpty(_bundled) && Directory.Exists(_bundled))
+                        foreach (var file in Directory.GetFiles(_bundled, "*", SearchOption.AllDirectories)
+                                 .Where(f => f.EndsWith(".htm", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".flglo", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            var text = System.Net.WebUtility.HtmlDecode(Regex.Replace(File.ReadAllText(file), "<[^>]+>", " "));
+                            foreach (Match m in Regex.Matches(text, @"[A-Za-z]+(?:['’][a-z]+)?")) words.Add(m.Value);
+                        }
+                }
+                catch (Exception ex) { Diagnostics.Log("bundled words", ex); }
+                return _words = words;
+            }
+        }
+
+        private HashSet<string> _words;
+
         /// <summary>The role names the team's guide lists (empty when it lists none).</summary>
         public IList<string> RoleNames(string project) { return Compose(project).RoleNames; }
 

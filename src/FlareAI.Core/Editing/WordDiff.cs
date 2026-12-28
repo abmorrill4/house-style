@@ -129,30 +129,48 @@ namespace FlareAI.Core.Editing
         {
             var chunks = (long)ta.Count * tb.Count <= MaxCells ? Chunks(ta, tb) : new List<int[]> { new[] { 0, ta.Count, 0, tb.Count } };
 
-            var widened = new List<int[]>();
-            foreach (var c in chunks)
+            // Each change as the words it selects. A pure insertion has nothing to select: it is widened over the previous
+            // word, or the next one.
+            var spans = new List<int[]>();   // [from, to, first chunk, last chunk], from and to counted in the old tokens
+            for (var at = 0; at < chunks.Count; at++)
             {
-                int oa = c[0], ob = c[1], pa = c[2], pb = c[3];
-                // A pure insertion has nothing to select: widen it over the previous word (or the next one).
+                int oa = chunks[at][0], ob = chunks[at][1];
                 if (oa == ob)
                 {
                     var k = oa - 1;
                     while (k >= 0 && IsSpace(ta[k])) k--;
-                    if (k >= 0) { pa -= oa - k; oa = k; }
+                    if (k >= 0) oa = k;
                     else
                     {
                         k = ob;
                         while (k < ta.Count && IsSpace(ta[k])) k++;
                         if (k >= ta.Count) return null; // empty slot: cannot be edited in place
-                        pb += k + 1 - ob; ob = k + 1;
+                        ob = k + 1;
                     }
                 }
-                // Changes separated only by whitespace (or overlapping after widening) read better as one change.
-                var last = widened.Count > 0 ? widened[widened.Count - 1] : null;
-                if (last != null && OnlySpace(ta, last[1], oa)) { last[1] = Math.Max(last[1], ob); last[3] = Math.Max(last[3], pb); }
-                else widened.Add(new[] { oa, ob, pa, pb });
+                var span = new[] { oa, ob, at, at };
+                // Changes that overlap, or are separated only by whitespace, read better as one. A widened insertion can
+                // reach into the change before or after it, and the two then have to be written together.
+                while (spans.Count > 0 && OnlySpace(ta, spans[spans.Count - 1][1], span[0]))
+                {
+                    var last = spans[spans.Count - 1];
+                    span = new[] { Math.Min(last[0], span[0]), Math.Max(last[1], span[1]), last[2], span[3] };
+                    spans.RemoveAt(spans.Count - 1);
+                }
+                while (span[3] + 1 < chunks.Count && chunks[span[3] + 1][0] < span[1])
+                {
+                    span[3]++;
+                    span[1] = Math.Max(span[1], chunks[span[3]][1]);
+                    at = span[3];
+                }
+                spans.Add(span);
             }
-            return widened;
+
+            // The same stretch in the new tokens: moved along by what the changes before it, and inside it, added or removed.
+            var shift = new int[chunks.Count + 1];
+            for (var i = 0; i < chunks.Count; i++)
+                shift[i + 1] = shift[i] + (chunks[i][3] - chunks[i][2]) - (chunks[i][1] - chunks[i][0]);
+            return spans.ConvertAll(s => new[] { s[0], s[1], s[0] + shift[s[2]], s[1] + shift[s[3] + 1] });
         }
 
         /// <summary>Maps [start,end) in the slot onto its runs; the first run piece carries the replacement.</summary>

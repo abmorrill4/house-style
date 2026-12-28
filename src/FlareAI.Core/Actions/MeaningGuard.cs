@@ -18,7 +18,7 @@ namespace FlareAI.Core.Actions
     {
         // Only the modal verbs: "required" or "optional" as adjectives change too often in honest rewording to hold.
         private static readonly string[] Modals = { "must", "shall", "should", "may", "might" };
-        private static readonly Regex Word = new Regex(@"[A-Za-z]+(?:['’‘ʼ][a-z]+)?", RegexOptions.Compiled);
+        private static readonly Regex Word = new Regex(@"[A-Za-z]+(?:['’‘ʼ`][a-z]+)?", RegexOptions.Compiled);
         // How a rewording's modal verbs are counted: a curly or missing apostrophe leaves "mustn’t" uncounted, so turning it
         // into "must" is held. A correction counts the words contractions stand for instead, and checks negatives too.
         private static readonly Regex AsWritten = new Regex(@"[A-Za-z]+(?:'[a-z]+)?", RegexOptions.Compiled);
@@ -30,11 +30,11 @@ namespace FlareAI.Core.Actions
         {
             { "cannot", "can not" }, { "can't", "can not" }, { "cant", "can not" }, { "won't", "will not" }, { "wont", "will not" }, { "shan't", "shall not" }, { "shant", "shall not" },
             { "ain't", "is not" }, { "aint", "is not" }, { "neednt", "need not" }, { "oughtnt", "ought not" },
-            { "dont", "do not" }, { "doesnt", "does not" }, { "didnt", "did not" }, { "isnt", "is not" }, { "arent", "are not" }, { "wasnt", "was not" },
+            { "dont", "do not" }, { "doesnt", "does not" }, { "dosent", "does not" }, { "didnt", "did not" }, { "isnt", "is not" }, { "arent", "are not" }, { "wasnt", "was not" },
             { "werent", "were not" }, { "wouldnt", "would not" }, { "couldnt", "could not" }, { "shouldnt", "should not" }, { "mustnt", "must not" },
             { "mightnt", "might not" }, { "hasnt", "has not" }, { "havent", "have not" }, { "hadnt", "had not" }
         };
-        private static readonly HashSet<string> Negations = new HashSet<string> { "not", "no", "never", "nor", "none", "neither", "without" };
+        private static readonly HashSet<string> Negations = new HashSet<string> { "not", "no", "never", "nor", "none", "neither", "without", "nobody", "nothing", "nowhere" };
         // Dropping one of these changes what the reader may or will do, so a correction may not.
         private static readonly string[] Dropped = { "must", "shall", "should", "may", "might", "can", "could", "will", "would" };
 
@@ -51,13 +51,15 @@ namespace FlareAI.Core.Actions
         /// <param name="lead">How the reason starts ("House Style didn't apply this change because it", or "This edit" for one the author reviews whole).</param>
         /// <param name="correctsOnly">The change was only meant to correct errors, so a dropped "not" or modal, or a changed number, needs the author too.</param>
         /// <param name="terms">Glossary terms a correction must leave in place.</param>
+        /// <param name="context">What a correction is judged against (<see cref="Corrections"/>).</param>
         public static string Check(string before, string after, bool inCode = false, string lead = "House Style didn't apply this change because it",
-                                   bool correctsOnly = false, IEnumerable<string> terms = null)
+                                   bool correctsOnly = false, IEnumerable<string> terms = null, CorrectionContext context = null)
         {
             before = before ?? ""; after = after ?? "";
             if (before == after) return null;
             if (inCode) return "House Style left this code as it is. Change it yourself if you need to.";
-            if (correctsOnly) before = AsGlossaryWrites(Undoubled(before, after), after, terms);
+            // A link's or bold words are a name, so even a doubled one stays.
+            if (correctsOnly) before = AsGlossaryWrites(context != null && context.Marked ? before : Undoubled(before, after), after, terms);
             var was = correctsOnly ? Count(before) : CountAsWritten(before);
             var now = correctsOnly ? Count(after) : CountAsWritten(after);
             // A modal gained is the danger ("should" → "must", or a new "must"). One only dropped is usually the style fix
@@ -72,7 +74,7 @@ namespace FlareAI.Core.Actions
             var names = CodeTerm.Matches(before).Cast<Match>().Select(m => m.Value).Distinct().Where(t => after.IndexOf(t, StringComparison.Ordinal) < 0).ToList();
             if (names.Count > 0)
                 return lead + " drops the term " + Quote(names) + ", which looks like a code or API name. Edit it yourself if that is meant.";
-            return correctsOnly ? CheckCorrection(before, after, lead, terms) : null;
+            return correctsOnly ? CheckCorrection(before, after, lead, terms, context ?? new CorrectionContext(glossary: terms)) : null;
         }
 
         /// <summary>
@@ -80,7 +82,8 @@ namespace FlareAI.Core.Actions
         /// out only the ones that need the author. Returns <paramref name="before"/> when none can.
         /// </summary>
         /// <param name="reasons">Why each change left out needs the author.</param>
-        public static string WithoutHeld(string before, string after, string lead, IEnumerable<string> terms, out List<string> reasons)
+        public static string WithoutHeld(string before, string after, string lead, IEnumerable<string> terms, out List<string> reasons,
+                                         CorrectionContext context = null)
         {
             reasons = new List<string>();
             var a = WordDiff.Tokens(before);
@@ -89,6 +92,10 @@ namespace FlareAI.Core.Actions
             var chunks = Together(a, b, WordDiff.Chunks(a, b));
             var made = new bool[chunks.Count];
             var why = new string[chunks.Count];
+            // Half of a move reads as an added article or a removed duplicate, so neither half is made.
+            var moved = Corrections.Moved(before, after);
+            var half = chunks.Select(c => Corrections.Tokens(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()))
+                .Concat(Corrections.Tokens(string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray()))).Any(t => moved.Contains(t.Key))).ToArray();
             var kept = before;
             // Again after each one made: a change can depend on the one after it.
             for (var more = true; more;)
@@ -99,13 +106,29 @@ namespace FlareAI.Core.Actions
                     if (made[i]) continue;
                     made[i] = true;
                     var next = Join(a, b, chunks, made);
-                    why[i] = Check(before, next, false, lead, true, terms);
+                    why[i] = Check(before, next, false, lead, true, terms, context);
+                    if (why[i] == null && half[i]) why[i] = lead + " moves a word. Edit it yourself if that is meant.";
                     if (why[i] == null) { kept = next; more = true; }
                     else made[i] = false;
                 }
             }
             reasons = why.Where((w, i) => !made[i]).Distinct().ToList();
             return kept;
+        }
+
+        /// <summary>
+        /// <paramref name="after"/> without the changes that add or remove one of <paramref name="marks"/>: punctuation
+        /// whose other half couldn't be made.
+        /// </summary>
+        internal static string WithoutMarks(string before, string after, ICollection<char> marks)
+        {
+            var a = WordDiff.Tokens(before);
+            var b = WordDiff.Tokens(after);
+            if ((long)a.Count * b.Count > WordDiff.MaxCells) return before;
+            var chunks = WordDiff.Chunks(a, b);
+            var made = chunks.Select(c => !Corrections.MarkChanges(string.Concat(a.GetRange(c[0], c[1] - c[0]).ToArray()),
+                                                                  string.Concat(b.GetRange(c[2], c[3] - c[2]).ToArray())).Keys.Any(marks.Contains)).ToArray();
+            return Join(a, b, chunks, made);
         }
 
         /// <summary>
@@ -187,7 +210,7 @@ namespace FlareAI.Core.Actions
 
         private static int Times(string text, string pair) { return Doubled.Matches(text).Cast<Match>().Count(m => m.Value == pair); }
 
-        private static string CheckCorrection(string before, string after, string lead, IEnumerable<string> terms)
+        private static string CheckCorrection(string before, string after, string lead, IEnumerable<string> terms, CorrectionContext context)
         {
             var gone = Dropped.Where(m => CountOf(after, m) < CountOf(before, m)).ToList();
             if (gone.Count > 0) return lead + " removes " + Quote(gone) + ". Edit it yourself if that is meant.";
@@ -197,23 +220,26 @@ namespace FlareAI.Core.Actions
             if (!Numbers(before).SequenceEqual(Numbers(after))) return lead + " changes a number. Edit it yourself if that is meant.";
             var lost = (terms ?? new string[0]).Where(t => !string.IsNullOrEmpty(t) && Uses(after, t) < Uses(before, t)).Distinct().ToList();
             if (lost.Count > 0) return lead + " changes the glossary term " + Quote(lost) + ". Edit it yourself if that is meant.";
-            return null;
+            return Corrections.Check(before, after, lead, context);
         }
 
         /// <summary>The words in lower case, each contraction written out.</summary>
         private static IEnumerable<string> Words(string text)
         {
-            foreach (Match m in Word.Matches(text))
-            {
-                var w = m.Value.ToLowerInvariant().Replace('’', '\'').Replace('‘', '\'').Replace('ʼ', '\'');
-                string full;
-                if (Contractions.TryGetValue(w, out full)) { }
-                else if (w.EndsWith("n't", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " not";
-                else if (w.EndsWith("'ve", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " have";
-                else if (w.EndsWith("'ll", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " will";
-                else full = w;
-                foreach (var part in full.Split(' ')) yield return part;
-            }
+            return Word.Matches(text).Cast<Match>().SelectMany(m => WrittenOut(m.Value));
+        }
+
+        /// <summary>The word in lower case, or the words a contraction stands for.</summary>
+        internal static string[] WrittenOut(string word)
+        {
+            var w = word.ToLowerInvariant().Replace('’', '\'').Replace('‘', '\'').Replace('ʼ', '\'').Replace('`', '\'');
+            string full;
+            if (Contractions.TryGetValue(w, out full)) { }
+            else if (w.EndsWith("n't", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " not";
+            else if (w.EndsWith("'ve", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " have";
+            else if (w.EndsWith("'ll", StringComparison.Ordinal)) full = w.Substring(0, w.Length - 3) + " will";
+            else full = w;
+            return full.Split(' ');
         }
 
         private static int Negated(string text) { return Words(text).Count(w => Negations.Contains(w)); }
@@ -223,7 +249,7 @@ namespace FlareAI.Core.Actions
         private static List<string> Numbers(string text)
         {
             return Number.Matches(Grouped.Replace(text, m => m.Value.Replace(",", ""))).Cast<Match>()
-                         .Select(m => m.Value.ToLowerInvariant().Replace("-", "").Replace(" ", "")).OrderBy(n => n, StringComparer.Ordinal).ToList();
+                         .Select(m => m.Value.ToLowerInvariant().Replace("-", "").Replace(" ", "")).ToList();
         }
 
         /// <summary>How often the term is written as the glossary has it, plurals included. A term with capitals keeps its case.</summary>

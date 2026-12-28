@@ -235,16 +235,16 @@ namespace FlareAI.Integration.Tests.Review
         {
             // Both hits belong to one rule, so a count per rule would see nothing new.
             var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Please wait here. Open the file.", "Wait here. Open the file. Simply close it."))
-                .Then(ScriptedReview.RewriteRun("Open the file.", "Open the file."));
-            using (var fx = ReviewFixture.Scratch("<p>Please wait here. Open the file.</p>", llm))
+                .Then(ScriptedReview.RewriteRun("Open the web site. Send an email.", "Open the website. Send an e-mail."))
+                .Then(ScriptedReview.RewriteRun("Open the web site. Send an email.", "Open the web site. Send an email."));
+            using (var fx = ReviewFixture.Scratch("<p>Open the web site. Send an email.</p>", llm))
             {
                 Run(fx, "fixgrammar");
 
                 Assert.Equal(2, llm.Calls);
                 var asked = llm.Requests[1].User;
                 Assert.Contains("Your first version added these.", asked);
-                Assert.Matches(new Regex("Don't add them:\\s+- \"Simply"), asked);
+                Assert.Matches(new Regex("Don't add them:\\s+- "), asked);
             }
         }
     }

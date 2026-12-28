@@ -1666,7 +1666,8 @@ namespace FlareAI.Core.Actions
         /// markup, so it isn't offered, and says so in <paramref name="held"/>. A rewording loses the run's whole change.
         /// Returns the runs left with no change.
         /// </summary>
-        private List<string> LeaveOutUnwritable(RunMap map, Dictionary<string, string> changes, List<string> held, bool correctsOnly, List<string> terms)
+        private List<string> LeaveOutUnwritable(RunMap map, Dictionary<string, string> changes, List<string> held, bool correctsOnly, List<string> terms,
+                                                CorrectionContext judged = null)
         {
             var dropped = new List<string>();
             foreach (var id in changes.Keys.ToList())
@@ -1688,10 +1689,70 @@ namespace FlareAI.Core.Actions
                 }
                 held.Add(NotAfter(before, was, now));
                 // What is left must still pass on its own.
-                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms) == null) changes[id] = rest;
+                if (rest != old && MeaningGuard.Check(old, rest, false, LeftOutLead, correctsOnly, terms, judged == null ? null : judged.For(InLinkOrBold(map.Runs[id]))) == null) changes[id] = rest;
                 else { changes.Remove(id); dropped.Add(id); }
             }
             return dropped;
+        }
+
+        /// <summary>What Fix Grammar's changes are judged against: the guide's words, the glossary and the topic.</summary>
+        private CorrectionContext Judge(XmlNode block, List<string> terms)
+        {
+            var engine = _style as StyleEngine;
+            var body = block.OwnerDocument == null ? null : BlockSelector.FindBody(block.OwnerDocument);
+            return new CorrectionContext(engine == null ? null : engine.BundledWords(), terms, body == null ? block.InnerText : body.InnerText);
+        }
+
+        private static bool InLinkOrBold(XmlNode run)
+        {
+            for (var n = run.ParentNode; n != null && n.NodeType == XmlNodeType.Element; n = n.ParentNode)
+                if (n.LocalName == "a" || n.LocalName == "xref" || n.LocalName == "b" || n.LocalName == "strong") return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Paired punctuation (the commas around a clause, brackets, quotes) is changed together or not at all. Takes out
+        /// of <paramref name="changes"/> the marks whose other half isn't being made, and returns the runs left with no change.
+        /// </summary>
+        private static List<string> KeepPairsTogether(RunMap map, Dictionary<string, string> asked, Dictionary<string, string> changes, List<string> held)
+        {
+            var missing = new HashSet<char>();
+            foreach (var kv in asked)
+            {
+                string made;
+                var old = map.Texts[kv.Key];
+                var wanted = Corrections.MarkChanges(old, kv.Value);
+                var got = Corrections.MarkChanges(old, changes.TryGetValue(kv.Key, out made) ? made : old);
+                foreach (var mark in wanted.Keys.Where(k => !got.ContainsKey(k) || got[k] != wanted[k]))
+                    foreach (var c in Corrections.WithPartner(mark)) missing.Add(c);
+            }
+            // A bracket or a quote the answer itself leaves open.
+            Func<bool, string> all = changed => string.Concat(map.Ids.Select(id => changed && changes.ContainsKey(id) ? changes[id] : map.Texts[id]).ToArray());
+            var was = Corrections.Unpaired(all(false));
+            foreach (var mark in Corrections.Unpaired(all(true)).Where(c => was.IndexOf(c) < 0)) missing.Add(mark);
+
+            var dropped = new List<string>();
+            if (missing.Count == 0) return dropped;
+            var said = false;
+            foreach (var id in changes.Keys.ToList())
+            {
+                var old = map.Texts[id];
+                if (!Corrections.MarkChanges(old, changes[id]).Keys.Any(missing.Contains)) continue;
+                said = true;
+                var rest = MeaningGuard.WithoutMarks(old, changes[id], missing);
+                if (rest != old) changes[id] = rest;
+                else { changes.Remove(id); dropped.Add(id); }
+            }
+            if (said) held.Add("House Style left out a punctuation change because its other half couldn't be made. Make both changes yourself.");
+            return dropped;
+        }
+
+        /// <summary>Tells the writer a paragraph was left alone because only part of its rewording could be made.</summary>
+        private static string NotPartly(XmlNode block)
+        {
+            var text = block.InnerText.Trim();
+            return "House Style left \"" + (text.Length > 40 ? text.Substring(0, 37) + "…" : text) +
+                   "\" as it was because only part of the suggested change could be made.";
         }
 
         /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
@@ -1787,18 +1848,22 @@ namespace FlareAI.Core.Actions
 
             // Changes only the author may make (a modal verb, a code term, text inside code) are held back, with the reason.
             var terms = correctsOnly ? GlossaryWords() : null;
+            var judged = correctsOnly ? Judge(units[0].Block, terms) : null;
+            var asked = changes.Select(c => new Dictionary<string, string>(c)).ToArray();
+            var refused = new bool[units.Count];
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
                 {
+                    var context = judged == null ? null : judged.For(InLinkOrBold(units[i].Map.Runs[id]));
                     var old = units[i].Map.Texts[id];
                     var inCode = MeaningGuard.InCode(units[i].Map.Runs[id]);
-                    var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms);
+                    var held = MeaningGuard.Check(old, changes[i][id], inCode, KeptLead, correctsOnly, terms, context);
                     if (held == null) { proposal.Changed[i + "/" + id] = old; continue; }
                     // Corrections stand on their own, so only the one that needs the author is left out.
                     if (correctsOnly && !inCode)
                     {
                         List<string> reasons;
-                        var rest = MeaningGuard.WithoutHeld(old, changes[i][id], LeftOutLead, terms, out reasons);
+                        var rest = MeaningGuard.WithoutHeld(old, changes[i][id], LeftOutLead, terms, out reasons, context);
                         if (rest != old)
                         {
                             changes[i][id] = rest;
@@ -1808,12 +1873,29 @@ namespace FlareAI.Core.Actions
                         }
                     }
                     changes[i].Remove(id);
+                    refused[i] = true;
                     proposal.Held.Add(held);
                 }
 
             for (var i = 0; i < units.Count; i++)
-                foreach (var id in LeaveOutUnwritable(units[i].Map, changes[i], proposal.Held, correctsOnly, terms))
+            {
+                var said = proposal.Held.Count;
+                foreach (var id in LeaveOutUnwritable(units[i].Map, changes[i], proposal.Held, correctsOnly, terms, judged))
                     proposal.Changed.Remove(i + "/" + id);
+                refused[i] |= proposal.Held.Count > said || rejected[i].Any(r => !changes[i].ContainsKey(r));
+                if (correctsOnly)
+                {
+                    foreach (var id in KeepPairsTogether(units[i].Map, asked[i], changes[i], proposal.Held))
+                        proposal.Changed.Remove(i + "/" + id);
+                }
+                else if (refused[i] && changes[i].Count > 0)
+                {
+                    // A rewording moves words between the runs, so part of it would be text nobody wrote.
+                    proposal.Held.Add(NotPartly(units[i].Block));
+                    foreach (var id in changes[i].Keys) proposal.Changed.Remove(i + "/" + id);
+                    changes[i].Clear();
+                }
+            }
 
             var proposed = new List<XmlNode>();
             for (var i = 0; i < units.Count; i++)

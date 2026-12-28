@@ -103,9 +103,9 @@ namespace FlareAI.Integration.Tests.Review
         public void AnIssueTheCorrectionAddsGetsASecondTry()
         {
             var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Save the file", "Please save the file, e.g. now"))
-                .Then(ScriptedReview.RewriteRun("Save the file", "Save the file"));
-            using (var fx = ReviewFixture.Scratch("<p>Save the file.</p>", llm))
+                .Then(ScriptedReview.RewriteRun("Send an email.", "Send an e-mail."))
+                .Then(ScriptedReview.RewriteRun("Send an email.", "Send an email."));
+            using (var fx = ReviewFixture.Scratch("<p>Send an email.</p>", llm))
             {
                 var proposal = Fix(fx);
 
