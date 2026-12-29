@@ -11,6 +11,37 @@ namespace FlareAI.Core.Tests
 {
     public class FixListTests
     {
+        // A table of its own, so that a new measurement changes no test.
+        public FixListTests()
+        {
+            FixConfidence.Table = new List<FixMeasure>
+            {
+                Measured("Spelling", FixConfidence.Proof, 200, 200, 100),
+                Measured("Missing word", FixConfidence.Chosen, 80, 100, 100),
+                Measured("Comma", FixConfidence.Chosen, 90, 100, 100),
+                Measured("Article", FixConfidence.Chosen, 20, 20, 100),
+                Measured("Hyphen", FixConfidence.Chosen, 200, 200, 97),
+                Measured("Capital", FixConfidence.Chosen, 200, 200, 79),
+                Measured("grammar:spelling", FixConfidence.Check, 200, 200, 100)
+            };
+        }
+
+        private static FixMeasure Measured(string kind, string source, int right, int total, int left)
+        {
+            return new FixMeasure { Kind = kind, Source = source, Right = right, Total = total, Left = left, Aimed = 100 };
+        }
+
+        [Fact]
+        public void HighNeedsEnoughRightOnRealText_AndCorrectSentencesLeftAlone()
+        {
+            Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Proof, null));
+            Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Check, null, "grammar:spelling"));
+            Assert.Equal(FixLevel.Medium, FixConfidence.Level("Article", FixConfidence.Chosen, null));   // all right, but of too few
+            Assert.Equal(FixLevel.Medium, FixConfidence.Level("Hyphen", FixConfidence.Chosen, null));    // 97 of 100 left alone
+            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Capital", FixConfidence.Chosen, null));   // 79 of 100 left alone
+            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Word order", FixConfidence.Chosen, null));   // never aimed at
+        }
+
         private static string Folder()
         {
             var path = Path.Combine(Path.GetTempPath(), "fix-" + Guid.NewGuid().ToString("N"));
@@ -37,9 +68,8 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void ProofIsHigh_AndAFewChoicesMoveNothing()
+        public void AFewChoicesMoveNothing()
         {
-            Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Proof, null));
             var shipped = FixConfidence.Level("Missing word", FixConfidence.Chosen, null);
             Assert.Equal(FixLevel.Medium, shipped);
             Assert.Equal(shipped, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 9)));
@@ -49,7 +79,7 @@ namespace FlareAI.Core.Tests
         public void EnoughIgnoresHideAKind_AndEnoughChangesMakeItHigh()
         {
             Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 40)));
-            Assert.Equal(FixLevel.High, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 200, 0)));
+            Assert.Equal(FixLevel.High, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 400, 0)));
         }
 
         [Fact]

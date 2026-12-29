@@ -39,6 +39,8 @@ namespace FlareAI.Core.Actions
         public string Kind { get; internal set; }
         /// <summary>Why it is on the list (<see cref="FixConfidence"/>).</summary>
         public string Source { get; internal set; }
+        /// <summary>The check that also found it, when <see cref="Source"/> is a check.</summary>
+        public string Check { get; internal set; }
         /// <summary>The sentence as it reads now, with the changes marked.</summary>
         public List<DiffSegment> Context { get; set; }
     }
@@ -184,7 +186,7 @@ namespace FlareAI.Core.Actions
                 var suggestion = new Suggestion
                 {
                     Edits = edits, Reason = Reason(group, terms, spelling), Variables = Variables(edits[0].Element),
-                    Kind = FixKind.Of(edits, spelling), Source = SourceOf(group),
+                    Kind = FixKind.Of(edits, spelling), Source = SourceOf(group, out var check), Check = check,
                     // A pair balances only with the half that is already a correction.
                     Corrections = group.Any(h => h.Pair)
                         ? proposal.Corrections.Where(c => c.Element == edits[0].Element && PairMarks(c.Text) != PairMarks(c.Original.Substring(c.Start, c.Length))).ToList()
@@ -196,15 +198,21 @@ namespace FlareAI.Core.Actions
         }
 
         // A check's finding outranks the choice: it is what was judged when the table was made.
-        private static string SourceOf(List<Held> group)
+        private static string SourceOf(List<Held> group, out string check)
         {
+            check = null;
             var split = false;
             foreach (var h in group)
             {
                 var a = WordDiff.Tokens(h.Run.Old);
                 var start = Offset(a, h.Chunk[0]);
                 var end = Offset(a, h.Chunk[1]);
-                if (h.Run.Checks != null && h.Run.Checks.Any(f => f.Start <= end && start <= f.Start + f.Length)) return FixConfidence.Check;
+                var found = h.Run.Checks == null ? null : h.Run.Checks.FirstOrDefault(f => f.Start <= end && start <= f.Start + f.Length);
+                if (found != null)
+                {
+                    check = found.RuleId;
+                    return FixConfidence.Check;
+                }
                 var now = Join(WordDiff.Tokens(h.Run.Asked), h.Chunk[2], h.Chunk[3]);
                 split |= h.Run.Unpassed != null && h.Run.Unpassed.Contains(GrammarEvidence.Key(h.Run.Id, h.Run.Old.Substring(0, start), now));
             }

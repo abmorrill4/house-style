@@ -35,13 +35,13 @@ namespace FlareAI.Core.Actions
             var list = new FixList();
             foreach (var change in all.OrderBy(s => Order(proposal, s)).ThenBy(s => s.Edits[0].Start))
             {
-                var level = FixConfidence.Level(change.Kind, change.Source, counts);
+                var level = FixConfidence.Level(change.Kind, change.Source, counts, change.Check);
                 var row = new FixRow { Change = change, Level = level };
                 if (stopped != null && stopped(change)) list.Hidden.Add(row);
                 else if (level == FixLevel.Hidden)
                 {
                     list.Hidden.Add(row);
-                    if (FixConfidence.Level(change.Kind, change.Source, null) != FixLevel.Hidden && !list.LearnedAway.Contains(change.Kind)) list.LearnedAway.Add(change.Kind);
+                    if (FixConfidence.Level(change.Kind, change.Source, null, change.Check) != FixLevel.Hidden && !list.LearnedAway.Contains(change.Kind)) list.LearnedAway.Add(change.Kind);
                 }
                 else list.Rows.Add(row);
             }
@@ -155,51 +155,84 @@ namespace FlareAI.Core.Actions
         }
     }
 
+    /// <summary>One line of the confidence table: what was measured of one kind of fix from one source.</summary>
+    public sealed class FixMeasure
+    {
+        /// <summary>A kind, or for a change a check also found, the check's rule id.</summary>
+        public string Kind, Source;
+        /// <summary>How many judged changes on real text were right.</summary>
+        public int Right, Total;
+        /// <summary>How many correct sentences written to draw such a change were left alone.</summary>
+        public int Left, Aimed;
+    }
+
     /// <summary>
-    /// How often fixes of a kind and source were right on the natural set, from the table the bench writes
-    /// (FlareAI.Bench grammar --confidence), blended with the writer's own choices.
+    /// How sure Fix Grammar is of a fix, from the table the bench writes (FlareAI.Bench grammar --confidence): how often
+    /// such a fix was right on real text, and how often a correct sentence written to draw one was left alone. The writer's
+    /// own choices are blended in.
     /// </summary>
     public static class FixConfidence
     {
         /// <summary>Why a fix is on the list: proven, picked both times by the blind choice, picked only once, or found by a check.</summary>
         public const string Proof = "proof", Chosen = "chosen", Split = "split", Check = "check";
 
-        internal const double High = 0.95, Medium = 0.70;
+        internal const double High = 0.95, HighAtLeast = 0.90, HighLeft = 0.98, Medium = 0.70, MediumLeft = 0.80;
         // How many judged changes of the source's own rate stand behind each kind, and how many the shipped rate weighs.
         internal const int Smoothing = 10, PriorWeight = 40, FewestChoices = 10;
 
-        private static List<Tuple<string, string, int, int>> _table;
+        private static List<FixMeasure> _table;
 
-        private static List<Tuple<string, string, int, int>> Table
+        /// <summary>The table shipped with the plugin, unless a test gives its own.</summary>
+        internal static List<FixMeasure> Table
         {
             get
             {
                 if (_table != null) return _table;
                 using (var stream = typeof(FixConfidence).Assembly.GetManifestResourceStream("FlareAI.Core.Actions.fix-confidence.json"))
                 using (var reader = new System.IO.StreamReader(stream))
-                    return _table = JObject.Parse(reader.ReadToEnd())["rows"]
-                        .Select(r => Tuple.Create((string)r["kind"], (string)r["source"], (int)r["right"], (int)r["total"])).ToList();
+                    return _table = JObject.Parse(reader.ReadToEnd())["rows"].Select(r => new FixMeasure
+                    {
+                        Kind = (string)r["kind"], Source = (string)r["source"], Right = (int)r["right"], Total = (int)r["total"],
+                        Left = (int?)r["left"] ?? 0, Aimed = (int?)r["aimed"] ?? 0
+                    }).ToList();
             }
+            set { _table = value; }
         }
 
-        /// <summary>The share of this kind and source that was right, leaning on the source's rate where there are few.</summary>
-        public static double Shipped(string kind, string source)
+        public static FixLevel Level(string kind, string source, FixCounts counts, string check = null)
         {
-            var same = Table.Where(r => r.Item2 == source).ToList();
-            var total = same.Sum(r => r.Item4);
-            var rate = total == 0 ? Medium : (double)same.Sum(r => r.Item3) / total;
-            var row = same.FirstOrDefault(r => r.Item1 == kind);
-            var shipped = ((row == null ? 0 : row.Item3) + Smoothing * rate) / ((row == null ? 0 : row.Item4) + Smoothing);
-            return source == Proof ? Math.Max(High, shipped) : shipped;
-        }
+            var key = source == Check && check != null ? check : kind;
+            var row = Table.FirstOrDefault(r => r.Source == source && r.Kind == key);
+            var same = Table.Where(r => r.Source == source).ToList();
+            var all = same.Sum(r => r.Total);
+            var usual = all == 0 ? 0 : (double)same.Sum(r => r.Right) / all;
+            var right = row == null ? 0 : row.Right;
+            var total = row == null ? 0 : row.Total;
+            var rate = all == 0 ? 0 : (right + Smoothing * usual) / (total + Smoothing);
+            var measured = total == 0 ? 0 : (double)right / total;
 
-        public static FixLevel Level(string kind, string source, FixCounts counts)
-        {
-            var rate = Shipped(kind, source);
             int changed, ignored;
             if (counts != null && counts.Get(kind, source, out changed, out ignored) && changed + ignored >= FewestChoices)
+            {
                 rate = (rate * PriorWeight + changed) / (PriorWeight + changed + ignored);
-            return rate >= High ? FixLevel.High : rate >= Medium ? FixLevel.Medium : FixLevel.Hidden;
+                measured = (measured * PriorWeight + changed) / (PriorWeight + changed + ignored);
+                right += changed;
+                total += changed + ignored;
+            }
+
+            // Nothing aimed at it, so nothing says a correct sentence would be left alone.
+            var left = row == null || row.Aimed == 0 ? 0 : (double)row.Left / row.Aimed;
+            if (measured >= High && LowerEnd(right, total) > HighAtLeast && left >= HighLeft) return FixLevel.High;
+            return rate >= Medium && left >= MediumLeft ? FixLevel.Medium : FixLevel.Hidden;
+        }
+
+        /// <summary>The low end of the 95% interval of a rate (Wilson).</summary>
+        internal static double LowerEnd(int right, int total)
+        {
+            if (total == 0) return 0;
+            const double z = 1.96;
+            var p = (double)right / total;
+            return (p + z * z / (2 * total) - z * Math.Sqrt((p * (1 - p) + z * z / (4 * total)) / total)) / (1 + z * z / total);
         }
     }
 }

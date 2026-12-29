@@ -167,8 +167,15 @@ namespace FlareAI.Bench.Grammar
             if (o.Confidence)
             {
                 if (o.Split != "natural" || o.Limit > 0) { Console.Error.WriteLine("The confidence table is made from the natural set."); return 1; }
-                ConfidenceTable.Write(o.Repo, runs);
+                // The aimed sentences go through the same pipeline, into a recording of their own that isn't committed.
+                var aimed = ConfidenceTable.Aimed(o.Repo);
+                Recording more = null;
+                var answers = Answer(o, aimed, Path.Combine(o.Repo, "bench-out", "grammar", "aimed.jsonl"), spelling, r => more = r);
+                if (o.Live) spelling.Save();
+                if (Unanswered(answers, new[] { more }) || more.Missing > 0 || spelling.Missing > 0) return 1;
+                ConfidenceTable.Write(o.Repo, runs, answers);
             }
+            ConfidenceTable.Levels(outcomes);
             if (o.Check && o.Split == "natural") return Floors(o, runs);
             // The baseline is of the planted passages. The other splits have none.
             if (!o.Check || o.OwnFile) return 0;

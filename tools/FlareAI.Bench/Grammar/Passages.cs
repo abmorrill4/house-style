@@ -62,6 +62,16 @@ namespace FlareAI.Bench.Grammar
             return File.ReadAllLines(file, Encoding.UTF8).Where(l => l.Trim().Length > 0).Select(l => Read(JObject.Parse(l))).ToList();
         }
 
+        /// <summary>A passage of one sentence with nothing wrong in it.</summary>
+        public static Passage Sentence(string id, string topic, string text)
+        {
+            return Read(new JObject
+            {
+                ["id"] = id, ["part"] = "dev", ["topic"] = topic, ["element"] = "p", ["protected"] = new JArray(),
+                ["text"] = System.Security.SecurityElement.Escape(text)
+            });
+        }
+
         private static Passage Read(JObject o)
         {
             var p = new Passage

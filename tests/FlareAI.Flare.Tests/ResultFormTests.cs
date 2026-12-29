@@ -47,8 +47,21 @@ namespace FlareAI.Flare.Tests
 
         private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body) { Open(new PluginSettings { FixLearning = "off", FixChangeAllHighOnly = highOnly }, body); }
 
+        // A table of its own: spelling is High and everything the model picked is Medium.
+        private static void Measured()
+        {
+            var rows = new List<FixMeasure>();
+            foreach (var kind in FixKind.All)
+                foreach (var source in new[] { FixConfidence.Chosen, FixConfidence.Split })
+                    rows.Add(new FixMeasure { Kind = kind, Source = source, Right = 80, Total = 100, Left = 100, Aimed = 100 });
+            rows.Add(new FixMeasure { Kind = "Spelling", Source = FixConfidence.Proof, Right = 200, Total = 200, Left = 100, Aimed = 100 });
+            rows.Add(new FixMeasure { Kind = "grammar:spelling", Source = FixConfidence.Check, Right = 200, Total = 200, Left = 100, Aimed = 100 });
+            FixConfidence.Table = rows;
+        }
+
         private static void Open(PluginSettings settings, Action<ResultForm, FlareSimDocument> body)
         {
+            Measured();
             var llm = new ScriptedLlmClient().WhenTask("rewrite",
                 "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}")
                 // Asked which of two is right, the model takes "must" and "was" and refuses "within".

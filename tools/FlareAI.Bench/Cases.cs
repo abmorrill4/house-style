@@ -311,7 +311,7 @@ namespace FlareAI.Bench
             return "The check is the constant " + name + ".\n\n" + b;
         }
 
-        private static string Hash(string text)
+        internal static string Hash(string text)
         {
             using (var sha = SHA256.Create()) return string.Concat(sha.ComputeHash(Encoding.UTF8.GetBytes(text)).Take(8).Select(x => x.ToString("x2")).ToArray());
         }

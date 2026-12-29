@@ -15,6 +15,15 @@ using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Bench.Grammar
 {
+    /// <summary>One line of the writer's list, and whether all it changes is right.</summary>
+    internal sealed class FixLine
+    {
+        public string Kind, Source, Check;
+        public FlareAI.Core.Actions.FixLevel Level;
+        public List<Change> Changes;
+        public bool Right;
+    }
+
     /// <summary>What the feature made of one passage.</summary>
     internal sealed class Outcome
     {
@@ -24,8 +33,7 @@ namespace FlareAI.Bench.Grammar
         public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
         public int Rows, Held;
         /// <summary>The writer's list: each line's kind, source and changes, and whether it was judged right.</summary>
-        public List<Tuple<string, string, List<Change>>> FixRows = new List<Tuple<string, string, List<Change>>>();
-        public List<Tuple<string, string, bool>> FixJudged = new List<Tuple<string, string, bool>>();
+        public List<FixLine> FixRows = new List<FixLine>();
         /// <summary>What the guard said of each change it held or left out, and what the runner could not use.</summary>
         public List<string> Why = new List<string>();
         /// <summary>The suggestion rows with a fix in them and nothing unasked or harmful.</summary>
@@ -158,8 +166,11 @@ namespace FlareAI.Bench.Grammar
                 o.Rows = proposal.Suggestions.Count;
                 var list = FixList.Of(proposal, spelling);
                 foreach (var row in list.Rows.Concat(list.Hidden))
-                    o.FixRows.Add(Tuple.Create(row.Kind, row.Change.Source,
-                        ChangeScore.Diff(before, Edited(before, row.Change.Edits.Where(e => e.Element == paragraph).ToList()))));
+                    o.FixRows.Add(new FixLine
+                    {
+                        Kind = row.Kind, Source = row.Change.Source, Check = row.Change.Check, Level = row.Level,
+                        Changes = ChangeScore.Diff(before, Edited(before, row.Change.Edits.Where(e => e.Element == paragraph).ToList()))
+                    });
                 foreach (var s in proposal.Suggestions)o.RowChanges.Add(ChangeScore.Diff(before, Edited(before, s.Edits.Where(e => e.Element == paragraph).ToList())));
                 o.Held = proposal.Held.Count + proposal.LeftOut.Count;
                 o.Why.AddRange(proposal.Held.Concat(proposal.LeftOut.Values));
@@ -175,11 +186,11 @@ namespace FlareAI.Bench.Grammar
                 if (row.Any(c => c.Class == "fix") && row.All(c => c.Class == "fix" || c.Class == "optional")) o.RowsWorth++;
             }
             // Each line of the writer's list, judged the same way: it is right when all it changes is.
-            foreach (var row in o.FixRows.Where(r => r.Item3.Count > 0))
+            foreach (var row in o.FixRows.Where(r => r.Changes.Count > 0))
             {
-                var changes = row.Item3;
+                var changes = row.Changes;
                 ChangeScore.Score(p, o.Corrections.Select(c => new Change { Start = c.Start, End = c.End, Text = c.Text }).Where(c => changes.All(r => r.Key != c.Key)).Concat(changes).OrderBy(c => c.Start).ToList());
-                o.FixJudged.Add(Tuple.Create(row.Item1, row.Item2, changes.All(c => c.Class == "fix" || c.Class == "optional")));
+                row.Right = changes.All(c => c.Class == "fix" || c.Class == "optional");
             }
             Stages.Attribute(o);
             if (o.Error == null) o.Types = EditType.Count(o, spelling);
