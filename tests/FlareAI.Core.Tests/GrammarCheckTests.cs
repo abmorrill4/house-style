@@ -184,5 +184,32 @@ namespace FlareAI.Core.Tests
         {
             Assert.Equal(typed, Checked(typed));
         }
+
+        [Theory]
+        [InlineData("Use a tool, eg. a linter.", "Use a tool, e.g. a linter.")]
+        [InlineData("Pick a format (ie: XML).", "Pick a format (i.e.: XML).")]
+        [InlineData("It handles tabs, spaces, etc..", "It handles tabs, spaces, etc.")]
+        [InlineData("Is this the tab?.", "Is this the tab?")]
+        public void AbbreviationsAndMarksAreSetRight(string typed, string right)
+        {
+            Assert.Equal(right, Checked(typed));
+        }
+
+        [Theory]
+        [InlineData("Wait... then open IE and etc.")]
+        [InlineData("Open the file at ../config.")]
+        public void EllipsesAndPathsStay(string typed)
+        {
+            Assert.Equal(typed, Checked(typed));
+        }
+
+        [Fact]
+        public void TheTopicTellsAnAcronymsCapitals()
+        {
+            var written = GrammarCheck.Forms("The API is new. Call the API, not an Api.", new[] { "JWT" });
+            Assert.Equal("API", written("api"));
+            Assert.Equal("JWT", written("jwt"));
+            Assert.Null(written("new"));
+        }
     }
 }

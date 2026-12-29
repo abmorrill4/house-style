@@ -13,7 +13,7 @@ namespace FlareAI.Core.Style
         private static readonly Regex EtCetera = new Regex(@"(?<![\w./-])[Ee]tc(?:\.{2,}|(?=\)|,\s|$))", RegexOptions.Compiled);
         // Two marks where one belongs. An ellipsis and a path keep theirs.
         private static readonly Regex DoubledMark = new Regex(@"(?<=[\p{Ll}\p{N}\)])(?:\.\.(?!\.)|[!?]\.|\. \.|,,)(?=\s|$)", RegexOptions.Compiled);
-        private static readonly Regex AnyWord = new Regex(@"(?<![\w./\\@#$_{<-])\p{L}+(?![\w/\\@_}>(]|[.-]\w)", RegexOptions.Compiled);
+        private static readonly Regex AnyWord = new Regex(@"(?<![\w./\\@#$_{<-])\p{L}+(?![\w/\\@_}>(]|[.-]\w|://)", RegexOptions.Compiled);
 
         /// <summary>
         /// How a text and its glossary write each acronym, such as "API", by the word in lowercase. A word written more often
@@ -54,9 +54,11 @@ namespace FlareAI.Core.Style
                     // The dictionary's first offer differs by its capitals alone.
                     right = context.Spelling.Suggest(word, context.Language).FirstOrDefault();
                     // "Boolean" may be written either way, and "GZip" is one vendor's way. "URL", "macOS" and "GitHub" are not.
-                    if (!string.Equals(right, word, StringComparison.OrdinalIgnoreCase)
-                        || !(right.TrimEnd('s').All(char.IsUpper) || right.Skip(1).Any(char.IsUpper) && (char.IsLower(right[0]) || !Regex.IsMatch(right, @"\p{Lu}{2}"))
-                            || word.Skip(1).Any(char.IsUpper))) continue;
+                    if (!string.Equals(right, word, StringComparison.OrdinalIgnoreCase)) continue;
+                    // A name typed with a capital inside ("CloudFlare") only ever loses it. "WiFi" is not to become "WIFI".
+                    var sure = word.Skip(1).Any(char.IsUpper) ? word.Skip(1).Count(char.IsUpper) == 1 && !right.Skip(1).Any(char.IsUpper)
+                        : right.TrimEnd('s').All(char.IsUpper) || right.Skip(1).Any(char.IsUpper) && (char.IsLower(right[0]) || !Regex.IsMatch(right, @"\p{Lu}{2}"));
+                    if (!sure) continue;
                 }
                 if (right != word) add(KnownCasing, m.Index, m.Length, right);
             }
