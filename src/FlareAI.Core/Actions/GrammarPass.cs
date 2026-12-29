@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -63,7 +64,24 @@ namespace FlareAI.Core.Actions
             return new JObject { ["type"] = "object", ["properties"] = properties, ["additionalProperties"] = false, ["required"] = new JArray(properties.Properties().Select(p => (object)p.Name).ToArray()) };
         }
 
-        private static string Prompt(string name) { return PromptBuilder.BuiltIn(name).Replace("\r\n", "\n").TrimEnd(); }
+        private string Prompt(string name)
+        {
+            return PromptBuilder.BuiltIn(name).Replace("\r\n", "\n").TrimEnd()
+                .Replace("{language}", Named(Language, false)).Replace("{tongue}", Named(Language, true));
+        }
+
+        // The topic's language as the model is told it: with its country for the text, without for the standard judged by.
+        private static string Named(string code, bool tongue)
+        {
+            if (string.IsNullOrEmpty(code) || string.Equals(code, "en-US", StringComparison.OrdinalIgnoreCase)) return tongue ? "English" : "US English";
+            try
+            {
+                var culture = CultureInfo.GetCultureInfo(code);
+                while (tongue && !culture.IsNeutralCulture && culture.Parent.Name.Length > 0) culture = culture.Parent;
+                return culture.EnglishName;
+            }
+            catch (ArgumentException) { return code; }
+        }
 
         public Result Run(XmlElement paragraph)
         {
@@ -111,7 +129,11 @@ namespace FlareAI.Core.Actions
             user.Append("Text:\n" + Marked(map, editable, text, shown));
 
             var after = Answered(user.ToString(), editable, shown, masks);
-            if (after == null) return;
+            if (after == null)
+            {
+                result.Refused.Add("House Style couldn't check \"" + Short(paragraph.InnerText) + "\" because the AI's answer wasn't complete. Run Fix Grammar again.");
+                return;
+            }
             // An answer that empties a run or loses a marker is asked for once more, and only those runs are taken from it.
             var lost = editable.Where(run => after[run] != shown[run] && !Usable(after[run], shown[run], masks)).ToList();
             if (lost.Count > 0)
@@ -136,9 +158,9 @@ namespace FlareAI.Core.Actions
         private Dictionary<string, string> Answered(string user, List<string> editable, Dictionary<string, string> shown, List<string> masks)
         {
             var json = Ask(Request(Prompt("action-fix-grammar.md"), user, ChangesSchema));
-            if (json == null) return null;
+            if (json == null || !(json["changes"] is JArray)) return null;
             var after = new Dictionary<string, string>(shown);
-            foreach (var c in json["changes"] as JArray ?? new JArray())
+            foreach (var c in (JArray)json["changes"])
             {
                 int n;
                 var id = (string)c["run_id"] ?? "";
@@ -163,15 +185,19 @@ namespace FlareAI.Core.Actions
         // A run the answer emptied is often a stray mark between two links, which only the writer can take out.
         private static string NotOffered(string text, bool removed)
         {
-            var quote = text.Trim();
-            if (quote.Length > 40)
-            {
-                var cut = quote.LastIndexOf(' ', 40);
-                quote = quote.Substring(0, cut > 0 ? cut : 40) + "…";
-            }
+            var quote = Short(text);
             return removed
                 ? "The AI suggested removing \"" + quote + "\" next to a link or formatted text. House Style can't offer that, so check it yourself."
                 : "House Style left \"" + quote + "\" as it was. The AI's correction changed a name, number, or code in it.";
+        }
+
+        // The start of a text, as a line to the writer quotes it.
+        private static string Short(string text)
+        {
+            var quote = text.Trim();
+            if (quote.Length <= 40) return quote;
+            var cut = quote.LastIndexOf(' ', 40);
+            return quote.Substring(0, cut > 0 ? cut : 40) + "…";
         }
 
         // The paragraph with markers around the runs the call may edit, the rest of its text as context.
@@ -397,6 +423,7 @@ namespace FlareAI.Core.Actions
         private static string Text(XmlNode element, RunMap map, IDictionary<string, string> changes)
         {
             var sb = new StringBuilder();
+            var removed = TrackedChanges.RemoveIds(element.OwnerDocument);
             Action<XmlNode> walk = null;
             walk = n =>
             {
@@ -408,7 +435,7 @@ namespace FlareAI.Core.Actions
                         string changed;
                         sb.Append(id != null && changes.TryGetValue(id, out changed) ? changed : c.Value);
                     }
-                    else if (c.NodeType == XmlNodeType.Element) walk(c);
+                    else if (c.NodeType == XmlNodeType.Element && !TrackedChanges.IsDeleted(c, removed)) walk(c);
             };
             walk(element);
             return sb.ToString();
@@ -424,12 +451,12 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Each change is shown beside the text without it, in both orders. The text as written chosen both times leaves the
-        /// change out; the changed text chosen both times passes it; anything between is offered. What the no-AI checks made
-        /// isn't asked about.
+        /// change out; the changed text chosen both times passes it; anything between is offered. What a check made is asked about
+        /// too, unless the check is one that changes text without asking.
         /// </summary>
         private void Choose(XmlElement paragraph, RunMap map, Dictionary<string, string> text, Result result)
         {
-            var checks = Findings(paragraph, map);
+            var trusted = Findings(paragraph, map).Where(f => !GrammarEvidence.Offered.Contains(f.Item2.RuleId)).ToList();
             var asMade = new Dictionary<string, string>(text);
             var choices = new List<Choice>();
             foreach (var id in map.Ids)
@@ -437,11 +464,17 @@ namespace FlareAI.Core.Actions
                 var old = map.Texts[id];
                 if (text[id] == old) continue;
                 var all = TextChanges.Diff(old, asMade[id]);
+                var sure = trusted.Where(f => f.Item1 == id).Select(f => f.Item2).ToList();
+                // The run as each of those findings, and each pair of them, would leave it.
+                var made = new HashSet<string>(StringComparer.Ordinal);
+                for (var i = 0; i < sure.Count; i++)
+                    for (var j = i; j < sure.Count; j++)
+                        made.Add(TextChanges.Apply(old, (i == j ? new[] { sure[i] } : new[] { sure[j], sure[i] }).OrderBy(f => f.Start).Select(Change)));
                 foreach (var c in all)
                 {
-                    if (checks.Any(f => f.Item1 == id && f.Item2.Start < c.End + 1 && c.Start < f.Item2.Start + f.Item2.Length + 1)) continue;
+                    if (made.Contains(TextChanges.Apply(old, new[] { c }))) continue;
                     // Both versions carry every other change, so that a second error nearby can't make both read wrong.
-                    var without = new Dictionary<string, string>(asMade) { [id] = TextChanges.Apply(old, all.Where(x => x.Key != c.Key)) };
+                    var without = new Dictionary<string, string>(asMade) { [id] = Without(old, all, new[] { c.Key }, sure) };
                     var before = Text(paragraph, map, without);
                     var after = Text(paragraph, map, asMade);
                     // The sentence the change stands in, found in the text as written.
@@ -478,10 +511,23 @@ namespace FlareAI.Core.Actions
             foreach (var id in refused.Select(r => r.Id).Distinct().ToList())
             {
                 var old = map.Texts[id];
-                var drop = new HashSet<string>(refused.Where(r => r.Id == id).Select(r => r.Change.Key), StringComparer.Ordinal);
-                text[id] = TextChanges.Apply(old, TextChanges.Diff(old, asMade[id]).Where(c => !drop.Contains(c.Key)));
+                text[id] = Without(old, TextChanges.Diff(old, asMade[id]), refused.Where(r => r.Id == id).Select(r => r.Change.Key),
+                                   trusted.Where(f => f.Item1 == id).Select(f => f.Item2).ToList());
             }
             foreach (var r in refused) result.Refused.Add(LeftAs(map.Texts[r.Id], r.Change));
+        }
+
+        private static TextChange Change(GrammarFinding f) { return new TextChange { Start = f.Start, End = f.Start + f.Length, Text = f.Replacement }; }
+
+        // The run with every change but those dropped. A check's own correction that a dropped change had written over stays.
+        private static string Without(string old, List<TextChange> all, IEnumerable<string> dropped, List<GrammarFinding> sure)
+        {
+            var drop = new HashSet<string>(dropped, StringComparer.Ordinal);
+            var kept = all.Where(c => !drop.Contains(c.Key)).ToList();
+            var gone = all.Where(c => drop.Contains(c.Key)).ToList();
+            foreach (var f in sure.Select(Change))
+                if (gone.Any(c => f.Start <= c.End && c.Start <= f.End) && !kept.Any(c => f.Start <= c.End && c.Start <= f.End)) kept.Add(f);
+            return TextChanges.Apply(old, kept.OrderBy(c => c.Start));
         }
 
         private string Picked(string system, string a, string b)

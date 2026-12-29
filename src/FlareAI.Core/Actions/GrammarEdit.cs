@@ -105,10 +105,5 @@ namespace FlareAI.Core.Actions
             foreach (var w in b) left.Remove(w);
             return left;
         }
-
-        /// <summary>
-        /// Counts a passage's changes by where they stand ("offered", "changeall", "checks", "model"), type and source:
-        /// right, then wrong. A change a reader would take either way is not counted.
-        /// </summary>
     }
 }

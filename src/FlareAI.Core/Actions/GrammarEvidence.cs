@@ -114,7 +114,7 @@ namespace FlareAI.Core.Actions
         private static readonly Regex Sentence = new Regex(@"^\s*\p{Lu}[^.!?:]*(?:\s+[^\s.!?:]+){4,}\s*$");
 
         // The checks not judged right often enough on natural text to change anything without asking. What they find is offered.
-        private static readonly HashSet<string> Offered = new HashSet<string>
+        internal static readonly HashSet<string> Offered = new HashSet<string>
         {
             GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave,
             GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Capital, GrammarCheck.Agreement, GrammarCheck.Spacing
@@ -177,7 +177,7 @@ namespace FlareAI.Core.Actions
             return _pass.Spelling != null && _pass.Spelling.IsWord(was, _pass.Language) == false && _pass.Spelling.IsWord(now, _pass.Language) == true;
         }
 
-        private static bool Mechanical(RunMap map, string id, string before, string was, string now, string after)
+        private bool Mechanical(RunMap map, string id, string before, string was, string now, string after)
         {
             var x = was.Trim();
             var y = now.Trim();
@@ -185,7 +185,10 @@ namespace FlareAI.Core.Actions
             if (y.Length == 0 && x.Length > 0 && x.All(char.IsLetter) && (Regex.IsMatch(before, @"(?<![\p{L}])" + x + @"\s*$", RegexOptions.IgnoreCase) || Regex.IsMatch(after, @"^\s*" + x + @"(?![\p{L}])", RegexOptions.IgnoreCase))) return true;
             var a = x.ToLowerInvariant();
             var b = y.ToLowerInvariant();
-            if (a == "a" && b == "an" || a == "an" && b == "a") return true;
+            // An article only where the word after it shows the one written was wrong.
+            if (a == "a" && b == "an" || a == "an" && b == "a")
+                return GrammarCheck.Of(x + after, new GrammarContext { Spelling = _pass.Spelling, Language = _pass.Language })
+                    .Any(f => f.RuleId == GrammarCheck.Article && f.Start == 0);
             // The mark at the end of a block that has none.
             if (x.Length == 0 && (y == "." || y == "?" || y == ":") && after.Trim().Length == 0 && map.After[id] == '\0') return true;
             if (Agrees(map, id, before, x, y, after)) return true;

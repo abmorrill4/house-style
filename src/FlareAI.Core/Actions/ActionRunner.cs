@@ -1783,7 +1783,9 @@ namespace FlareAI.Core.Actions
             LlmResponse response;
             try { response = Send(task, request, request.Schema); }
             catch (LlmException ex) when (ex.Failure == LlmFailure.Contract) { return null; }
-            if (key != null && response.Json != null) Answers.PutAnswer(key, response.Json.ToString(Newtonsoft.Json.Formatting.None));
+            // An answer without what was asked for is not saved, so that running again asks again.
+            var whole = response.Json != null && (request.Schema?["required"] ?? new JArray()).All(name => response.Json[(string)name] != null);
+            if (key != null && whole) Answers.PutAnswer(key, response.Json.ToString(Newtonsoft.Json.Formatting.None));
             return response.Json;
         }
 

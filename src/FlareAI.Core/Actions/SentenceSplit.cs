@@ -60,7 +60,9 @@ namespace FlareAI.Core.Actions
                 var first = all.Substring(from + 1, cut - from - 1).Trim();
                 var second = (end < 0 ? all.Substring(cut + 1) : all.Substring(cut + 1, end - cut)).Trim();
                 if (first.Length == 0 || second.Length == 0) continue;
-                if ((bool?)ask("First: " + first + "\nSecond: " + second)["both_complete"] == true) text = split;
+                // No answer that can be read leaves the sentence whole.
+                var answer = ask("First: " + first + "\nSecond: " + second);
+                if (answer != null && (bool?)answer["both_complete"] == true) text = split;
             }
             return text;
         }
