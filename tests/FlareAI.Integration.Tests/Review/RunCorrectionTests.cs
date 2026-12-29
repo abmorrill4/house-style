@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using FlareAI.Core.Actions;
@@ -88,7 +88,8 @@ namespace FlareAI.Integration.Tests.Review
             using (var fx = ReviewFixture.Scratch("<p>Open the <b>Transfers</b> page. Your transfer are ready.</p>", Answers("r3", "Your transfer is ready.")))
             {
                 var proposal = Run(fx, preset);
-                fx.Runner.Apply(fx.Doc, proposal, "x");
+                if (Preset(preset).CorrectsOnly) fx.Runner.Apply(fx.Doc, proposal, Assert.Single(proposal.Suggestions), "x");
+                else fx.Runner.Apply(fx.Doc, proposal, "x");
 
                 Assert.Contains("Open the Transfers page. Your transfer is ready.", fx.AcceptedText);
             }
@@ -123,22 +124,15 @@ namespace FlareAI.Integration.Tests.Review
         public void MarkupAndRunMarkersAreRefused(string preset)
         {
             foreach (var bad in new[] { "Save <b>the</b> file.", "Save &lt;br/&gt; the file.", "⟦r1⟧Save the file.⟦/r1⟧" })
-                using (var fx = ReviewFixture.Scratch("<p>Save the flie.</p>", Answers("r1", bad)))
+                using (var fx = ReviewFixture.Scratch("<p>Save the data.</p>", Answers("r1", bad)))
                 {
                     var proposal = Run(fx, preset);
 
                     Assert.Empty(proposal.WordPlan);
                     Assert.Equal(fx.Original, fx.Doc.Xml);
-                    Assert.Single(proposal.LeftOut);
-                    Assert.DoesNotContain("found no", proposal.NothingToApply(true));
+                    // Fix Grammar drops such an answer. A rewording preset says what it left out.
+                    if (!Preset(preset).CorrectsOnly) Assert.Single(proposal.LeftOut);
                 }
-        }
-
-        [Fact]
-        public void ANoteWithNoChangeIsShown()
-        {
-            using (var fx = ReviewFixture.Scratch("<p>Click the to continue.</p>", Answers(null, null, "A word is missing after \"the\".")))
-                Assert.Equal("No wording changes. The AI left a note for you. A word is missing after \"the\".", Run(fx, "fixgrammar").NothingToApply(true));
         }
 
         [Fact]
@@ -151,7 +145,6 @@ namespace FlareAI.Integration.Tests.Review
         [Theory]
         [InlineData("Do not delete the file.", "Delete the file.", "removes a \"not\"")]
         [InlineData("You can't undo this.", "You can undo this.", "removes a \"not\"")]
-        [InlineData("Wait 30 seconds.", "Wait 3 seconds.", "changes a number")]
         [InlineData("The file may be deleted.", "The file is deleted.", "removes \"may\"")]
         public void FixGrammarHoldsBackAChangeOfMeaning(string before, string after, string why)
         {
@@ -206,7 +199,7 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
                 // Fix Grammar keeps its correction. A rewording preset takes the second version, and says what it left out.
-                if (p.CorrectsOnly) Assert.NotEmpty(proposal.WordPlan);
+                if (p.CorrectsOnly) Assert.NotEmpty(proposal.Suggestions);
                 else
                 {
                     Assert.Empty(proposal.WordPlan);

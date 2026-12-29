@@ -39,19 +39,19 @@ $bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
 & $bench grammar --model openai/gpt-6-luna           # replay the recorded replies, no calls
 & $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
 ```
-Other options are `--variant <name>[,<name>...]`, `--split dev|test|screen|analysis|validation|natural|all`, `--runs <n>`,
+The bench measures the pipeline the plugin ships, which is `GrammarPass` and `GrammarEvidence` in `FlareAI.Core`. Other
+options are `--split dev|test|screen|analysis|validation|natural|all`, `--runs <n>`,
 `--limit <n>`, `--parallel <n>`, `--judge-file <file>`, `--check` and `--update-baseline`. A live run uses the gateway key
 kept on this PC (`tests/e2e/README.md`). A failed call is tried again until it answers, and a run with a passage
 unanswered writes no summary.
 
 ## Results and comparisons
 Each measurement writes a new folder under `bench-out/grammar` named for the time, commit and part. `summary.json` and
-every line of `scores.jsonl` (counts only) carry a stamp with the commit, the variant and a hash of its prompts, the
+every line of `scores.jsonl` (counts only) carry a stamp with the commit and a hash of the prompts, the
 labels, the scorer version, the part, the run and the time. `passages.jsonl`, with the text of every change, is written
 for the dev, analysis and natural parts only.
 
-With several variants, each is compared with the first, passage by passage, with a 95% interval on every difference.
-`grammar-compare <folder> <folder>` does the same for two saved results and refuses results with different labels or
+`grammar-compare <folder> <folder>` compares two saved results passage by passage and refuses results with different labels or
 scorer versions. A difference whose interval includes zero reads "no difference".
 
 ## Changes the key does not list
@@ -93,11 +93,11 @@ The feature is built for Luna (`openai/gpt-6-luna`), so that is the one model ra
 adding it to the ratchet is one row in `GrammarBenchTests`.
 
 `tests/baselines/grammar-<model>.json` is the baseline and `tests/grammar/replies/<model>.jsonl` the replies it was
-measured on. `GrammarBenchTests` replays them (the plugin's request and the best experiment, both on Luna), so `pwsh scripts/test.ps1` fails when a number gets worse.
+measured on. `GrammarBenchTests` replays them (the plugin's pipeline on Luna), so `pwsh scripts/test.ps1` fails when a number gets worse.
 
 A change to the prompt, the schema or the request settings leaves passages with no recorded reply, and the test says so.
 Run with `--live --update-baseline`, read the new numbers and commit both files. A change to a style rule keeps the
 recording, because the key leaves out the guide's rules. A change to the scoring or the passages needs
 `--update-baseline` only.
 
-Variants are in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).
+What was tried on the way is in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).

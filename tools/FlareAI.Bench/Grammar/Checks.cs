@@ -29,9 +29,9 @@ namespace FlareAI.Bench.Grammar
                 {
                     XmlElement paragraph;
                     var topic = pipeline.Topic(p, out paragraph);
-                    var context = pipeline.Context(p, topic, paragraph, null, spelling);
+                    var pass = pipeline.Pass(p, topic, spelling);
                     var map = RunMap.Of(new List<XmlNode> { paragraph });
-                    foreach (var found in Small.Findings(context, map))
+                    foreach (var found in pass.Findings(paragraph, map))
                     {
                         var f = found.Item2;
                         var made = map.Texts[found.Item1].Remove(f.Start, f.Length).Insert(f.Start, f.Replacement);

@@ -3,176 +3,168 @@
   "variant": "product",
   "passages": 562,
   "planted": 519,
-  "recall": 76.9,
-  "recallOffered": 74.4,
-  "recallChangeAll": 56.6,
-  "editPrecision": 79.6,
-  "editRecall": 74.4,
-  "f05": 78.5,
+  "recall": 85.9,
+  "recallOffered": 82.9,
+  "recallChangeAll": 41.0,
+  "editPrecision": 93.7,
+  "editRecall": 82.9,
+  "f05": 91.3,
   "words": 10338,
   "errorsPer1000Words": 50.2,
-  "wrongPer1000Words": 9.58,
+  "wrongPer1000Words": 2.81,
   "harmPer1000Words": 0.0,
   "tastePer1000Words": 0.0,
-  "unjudgedPer1000Words": 9.58,
-  "wrongPer1000WordsChangeAll": 0.97,
+  "unjudgedPer1000Words": 2.81,
+  "wrongPer1000WordsChangeAll": 0.19,
   "topics": [],
   "natural": {
     "errors": 15,
-    "recall": 40.0,
-    "recallOffered": 26.7,
+    "recall": 60.0,
+    "recallOffered": 40.0,
     "recallChangeAll": 0.0
   },
   "plantedOnly": {
     "errors": 504,
-    "recall": 78.0,
-    "recallOffered": 75.8,
-    "recallChangeAll": 58.3
+    "recall": 86.7,
+    "recallOffered": 84.1,
+    "recallChangeAll": 42.3
   },
-  "shown": 499,
-  "worthShowing": 78.4,
-  "shownPer40": 35.5,
-  "rowsPer40": 11.7,
+  "shown": 444,
+  "worthShowing": 92.6,
+  "shownPer40": 31.6,
+  "rowsPer40": 16.2,
   "proposed": {
-    "changes": 582,
-    "precision": 79.0,
-    "unasked": 60,
-    "unaskedPer100": 10.7,
-    "optionalPer100": 6.2,
-    "harmfulCount": 55,
+    "changes": 495,
+    "precision": 94.1,
+    "unasked": 11,
+    "unaskedPer100": 2.0,
+    "optionalPer100": 1.2,
+    "harmfulCount": 18,
     "harmfulConfirmed": 0,
-    "harmfulUnjudged": 55,
-    "harmfulPassages": 50,
-    "harmfulPassagesUpper95": 11.07,
-    "harmfulPer100": 9.8,
+    "harmfulUnjudged": 18,
+    "harmfulPassages": 17,
+    "harmfulPassagesUpper95": 4.46,
+    "harmfulPer100": 3.2,
     "harmful": {
-      "dropped": 3,
       "inflected": 2,
-      "number": 2,
-      "protected": 22,
-      "replaced": 20,
-      "wrong-correction": 6
+      "replaced": 1,
+      "wrong-correction": 15
     }
   },
   "offered": {
-    "changes": 550,
-    "precision": 80.9,
-    "unasked": 51,
-    "unaskedPer100": 9.1,
-    "optionalPer100": 5.9,
-    "harmfulCount": 48,
+    "changes": 478,
+    "precision": 93.8,
+    "unasked": 11,
+    "unaskedPer100": 2.0,
+    "optionalPer100": 1.2,
+    "harmfulCount": 18,
     "harmfulConfirmed": 0,
-    "harmfulUnjudged": 48,
-    "harmfulPassages": 45,
-    "harmfulPassagesUpper95": 10.1,
-    "harmfulPer100": 8.5,
+    "harmfulUnjudged": 18,
+    "harmfulPassages": 17,
+    "harmfulPassagesUpper95": 4.46,
+    "harmfulPer100": 3.2,
     "harmful": {
-      "dropped": 3,
       "inflected": 2,
-      "protected": 18,
-      "replaced": 20,
-      "wrong-correction": 5
+      "replaced": 1,
+      "wrong-correction": 15
     }
   },
   "changeAll": {
-    "changes": 334,
-    "precision": 96.9,
-    "unasked": 7,
-    "unaskedPer100": 1.2,
-    "optionalPer100": 2.3,
-    "harmfulCount": 3,
+    "changes": 216,
+    "precision": 99.1,
+    "unasked": 2,
+    "unaskedPer100": 0.4,
+    "optionalPer100": 0.2,
+    "harmfulCount": 0,
     "harmfulConfirmed": 0,
-    "harmfulUnjudged": 3,
-    "harmfulPassages": 3,
-    "harmfulPassagesUpper95": 1.33,
-    "harmfulPer100": 0.5,
-    "harmful": {
-      "inflected": 2,
-      "wrong-correction": 1
-    }
+    "harmfulUnjudged": 0,
+    "harmfulPassages": 0,
+    "harmfulPassagesUpper95": 0.53,
+    "harmfulPer100": 0.0,
+    "harmful": {}
   },
   "cleanPassages": 210,
-  "cleanUntouched": 173,
-  "cleanUnchangedOffered": 178,
-  "changedPassages": 333,
-  "falsePer100Clean": 21.4,
-  "falsePer100Technical": 23.0,
-  "changeAllAlone": 51.4,
-  "rowsPerPassage": 0.294,
-  "calls": 564,
-  "callsPerPassage": 1.004,
-  "inputTokens": 27820,
-  "cachedTokens": 4711,
-  "outputTokens": 332,
-  "msPerPassage": 3349,
-  "medianCallMs": 2626,
-  "usdPerPassage": 0.003102,
+  "cleanUntouched": 208,
+  "cleanUnchangedOffered": 208,
+  "changedPassages": 328,
+  "falsePer100Clean": 1.0,
+  "falsePer100Technical": 4.9,
+  "changeAllAlone": 34.5,
+  "rowsPerPassage": 0.406,
+  "calls": 1162,
+  "callsPerPassage": 2.068,
+  "inputTokens": 617,
+  "cachedTokens": 0,
+  "outputTokens": 252,
+  "msPerPassage": 5494,
+  "medianCallMs": 2472,
+  "usdPerPassage": 0.000188,
   "byKind": {
     "a-an": {
       "planted": 43,
-      "proposed": 33,
-      "offered": 33,
-      "changeAll": 33
+      "proposed": 39,
+      "offered": 39,
+      "changeAll": 39
     },
     "agreement": {
       "planted": 89,
-      "proposed": 65,
-      "offered": 64,
-      "changeAll": 64
+      "proposed": 76,
+      "offered": 76,
+      "changeAll": 13
     },
     "apostrophe": {
       "planted": 25,
-      "proposed": 21,
-      "offered": 21,
-      "changeAll": 11
+      "proposed": 23,
+      "offered": 23,
+      "changeAll": 12
     },
     "capital": {
       "planted": 21,
-      "proposed": 17,
-      "offered": 16,
-      "changeAll": 13
+      "proposed": 16,
+      "offered": 14,
+      "changeAll": 11
     },
     "comma-splice": {
       "planted": 26,
-      "proposed": 21,
-      "offered": 19,
-      "changeAll": 16
+      "proposed": 23,
+      "offered": 21,
+      "changeAll": 0
     },
     "confusable": {
       "planted": 47,
-      "proposed": 38,
-      "offered": 38,
-      "changeAll": 30
+      "proposed": 45,
+      "offered": 45,
+      "changeAll": 35
     },
     "doubled-word": {
       "planted": 23,
-      "proposed": 16,
-      "offered": 16,
-      "changeAll": 15
+      "proposed": 22,
+      "offered": 22,
+      "changeAll": 21
     },
     "end-mark": {
       "planted": 30,
-      "proposed": 24,
-      "offered": 23,
+      "proposed": 25,
+      "offered": 24,
       "changeAll": 18
     },
     "extra-article": {
       "planted": 1,
-      "proposed": 1,
-      "offered": 1,
+      "proposed": 0,
+      "offered": 0,
       "changeAll": 0
     },
     "fragment": {
       "planted": 18,
-      "proposed": 16,
-      "offered": 16,
-      "changeAll": 8
+      "proposed": 4,
+      "offered": 4,
+      "changeAll": 0
     },
     "missing-article": {
       "planted": 42,
-      "proposed": 26,
-      "offered": 25,
-      "changeAll": 21
+      "proposed": 28,
+      "offered": 27,
+      "changeAll": 0
     },
     "missing-word": {
       "planted": 3,
@@ -182,45 +174,45 @@
     },
     "misspelling": {
       "planted": 65,
-      "proposed": 54,
-      "offered": 53,
-      "changeAll": 46
+      "proposed": 65,
+      "offered": 64,
+      "changeAll": 55
     },
     "noun-number": {
       "planted": 5,
-      "proposed": 2,
-      "offered": 2,
+      "proposed": 3,
+      "offered": 3,
       "changeAll": 2
     },
     "run-on": {
       "planted": 21,
-      "proposed": 15,
-      "offered": 15,
-      "changeAll": 1
+      "proposed": 18,
+      "offered": 17,
+      "changeAll": 0
     },
     "spacing": {
       "planted": 28,
-      "proposed": 20,
-      "offered": 14,
-      "changeAll": 11
+      "proposed": 25,
+      "offered": 17,
+      "changeAll": 0
     },
     "verb-form": {
       "planted": 32,
-      "proposed": 29,
-      "offered": 29,
-      "changeAll": 6
+      "proposed": 32,
+      "offered": 32,
+      "changeAll": 7
     }
   },
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "df51b5b04d",
+    "commit": "807930ea47+098faf3c5cc7add4",
     "variant": "product",
-    "config": "a739c9ad98bc5a47",
+    "config": "4b03f339b65e2dd6",
     "labels": "94cca042c3dfc61c",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T09:13:41Z"
+    "time": "2026-12-29T10:12:49Z"
   }
 }

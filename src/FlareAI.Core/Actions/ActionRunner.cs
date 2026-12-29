@@ -194,11 +194,11 @@ namespace FlareAI.Core.Actions
         /// <summary>The dictionary Fix Grammar tells a misspelling from another word with.</summary>
         public ISpelling Spelling { get; set; } = WindowsSpelling.Instance;
 
-        /// <summary>Asks about the sentences Fix Grammar split and the guard held. The grammar bench turns it on to measure it.</summary>
-        internal bool SplitSentences;
+        /// <summary>Where Fix Grammar's answers are saved, so the same text gets the same answer and no second call. Null saves none.</summary>
+        public ReviewCache Answers { get; set; }
 
-        /// <summary>Gives back a run's text with only the changes proven to be corrections. The grammar bench sets it to measure the rule.</summary>
-        internal Func<RunMap, XmlNode, string, string, string, string> Prove;
+        /// <summary>Told a paragraph's text after each step of Fix Grammar. The grammar bench reads it.</summary>
+        internal Action<string, RunMap, IDictionary<string, string>> GrammarTrace;
 
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
@@ -238,6 +238,11 @@ namespace FlareAI.Core.Actions
             if (system != null) { req.System = system; req.SystemPacks = null; req.SystemTerms = null; }
             if (effort != null) req.Effort = effort;
             req.Cancel = cancel;
+            return Send(task, req, schema);
+        }
+
+        private LlmResponse Send(string task, LlmRequest req, JObject schema)
+        {
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
@@ -1607,7 +1612,7 @@ namespace FlareAI.Core.Actions
         /// <param name="task">Route: "rewrite", or "draft" for owner edits to the style guide.</param>
         /// <param name="correctsOnly">
         /// The instruction only corrects errors (<see cref="RewritePreset.CorrectsOnly"/>): the model isn't told to fix lint findings,
-        /// and it gets a second try only for issues its own wording added.
+        /// and each paragraph goes through <see cref="GrammarPass"/> in place of the rewrite request.
         /// </param>
         public RewriteProposal Rewrite(IDocumentAdapter doc, IList<XmlNode> blocks, string instruction, bool lint, string task = "rewrite", bool correctsOnly = false)
         {
@@ -1626,21 +1631,18 @@ namespace FlareAI.Core.Actions
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
             var had = correctsOnly ? Significant(found) : new List<StyleFinding>();
             var fix = Beyond(left, had, proposal.ProposedBlocks, blocks);
-            if (fix.Count > 0)
+            // Fix Grammar asks the model nothing about style, so a second try would be the first one again.
+            if (fix.Count > 0 && !correctsOnly)
             {
-                var ask = correctsOnly ? "Your first version added these. Don't add them:\n" : "Also fix these, which your first version left in:\n";
+                var ask = "Also fix these, which your first version left in:\n";
                 var repaired = RewriteRuns(blocks, (string.IsNullOrEmpty(instruction) ? "" : instruction + "\n") + ask + Summarize(fix), forModel, task, correctsOnly);
                 var leftAfter = Significant(SafeLint(repaired.ProposedBlocks, notes, blocks));
-                // Correcting: a second version may take back a change only where the first one added an issue. Giving up the
-                // other corrections adds no issues either, and isn't the better version. A rewording may be taken back anywhere.
-                var faulty = new HashSet<string>(fix.Select(f => proposal.ProposedBlocks.ToList().FindIndex(b => Contains(b, f)) + "/"), StringComparer.Ordinal);
                 var dropped = proposal.Changed.Where(kv => !repaired.Changed.ContainsKey(kv.Key)).ToList();
-                var gaveUp = correctsOnly && dropped.Any(kv => !faulty.Contains(kv.Key.Substring(0, kv.Key.IndexOf('/') + 1)));
-                if (!gaveUp && Beyond(leftAfter, had, repaired.ProposedBlocks, blocks).Count < fix.Count)
+                if (Beyond(leftAfter, had, repaired.ProposedBlocks, blocks).Count < fix.Count)
                 {
                     foreach (var kv in proposal.LeftOut) if (!repaired.Changed.ContainsKey(kv.Key)) repaired.LeftOut[kv.Key] = kv.Value;
                     // Said when the writer would otherwise read that there was nothing to change.
-                    if (correctsOnly || repaired.WordPlan.Count == 0) foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
+                    if (repaired.WordPlan.Count == 0) foreach (var kv in dropped) repaired.LeftOut[kv.Key] = NotMade(kv.Value);
                     if (string.IsNullOrEmpty(repaired.RestructureNote)) repaired.RestructureNote = proposal.RestructureNote;
                     repaired.Suggested |= proposal.Suggested;
                     repaired.Notes = notes; proposal = repaired; left = leftAfter;
@@ -1754,6 +1756,42 @@ namespace FlareAI.Core.Actions
                 string was, wouldBe;
                 return WordDiff.WithoutStartChange(old, now, out was, out wouldBe) == now ? null : NotAfter(before, was, wouldBe);
             });
+        }
+
+        /// <summary>Fix Grammar's pass, over this runner's guide, glossary, dictionary and model.</summary>
+        private GrammarPass Grammar(string task, List<string> terms, CorrectionContext judged, int parallelism)
+        {
+            var route = Routing.For(task);
+            return new GrammarPass
+            {
+                Model = route.Model, Effort = route.Effort, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens), Parallelism = parallelism,
+                Glossary = terms, Names = VariableValues(), Spelling = judged.HasDictionary ? Spelling : null, Language = judged.Language, InProject = judged.InProject, Trace = GrammarTrace,
+                Ask = request => Saved(task, request)
+            };
+        }
+
+        /// <summary>A request's answer as JSON: the saved one, or a call's. Null when the answer isn't in the format asked for.</summary>
+        private JObject Saved(string task, LlmRequest request)
+        {
+            var key = Answers == null ? null : Identity(request);
+            var saved = key == null ? null : Answers.GetAnswer(key);
+            if (saved != null)
+                try { return JObject.Parse(saved); }
+                catch (Newtonsoft.Json.JsonException) { }
+            LlmResponse response;
+            try { response = Send(task, request, request.Schema); }
+            catch (LlmException ex) when (ex.Failure == LlmFailure.Contract) { return null; }
+            if (key != null && response.Json != null) Answers.PutAnswer(key, response.Json.ToString(Newtonsoft.Json.Formatting.None));
+            return response.Json;
+        }
+
+        /// <summary>The values of the guide's and the project's variables.</summary>
+        private List<string> VariableValues()
+        {
+            var engine = _style as StyleEngine;
+            if (engine == null) return new List<string>();
+            try { return engine.Compose(_project).Layers.SelectMany(l => l.Variables).Select(v => v.Value).ToList(); }
+            catch (Exception ex) { Diagnostics.Log("variables", ex); return new List<string>(); }
         }
 
         /// <summary>What Fix Grammar's changes are judged against: the guide's words, the glossary and the topic.</summary>
@@ -1893,12 +1931,23 @@ namespace FlareAI.Core.Actions
             var restructure = new bool[units.Count];
             var restructureNotes = new string[units.Count];
             var rejected = new HashSet<string>[units.Count];
+            var terms = correctsOnly ? GlossaryWords() : null;
+            var judged = correctsOnly ? Judge(units[0].Block, terms) : null;
+            var grammar = correctsOnly ? Grammar(task, terms, judged, units.Count == 1 ? Parallelism : 1) : null;
+            var passed = new GrammarPass.Result[units.Count];
             Each(units.Count, i =>
             {
                 rejected[i] = new HashSet<string>(StringComparer.Ordinal);
                 if (units[i].Map.Ids.Count == 0) { changes[i] = new Dictionary<string, string>(); return; }
-                var schema = Contracts.RewriteSchema;
                 var errors = new List<string>();
+                if (correctsOnly)
+                {
+                    passed[i] = grammar.Run((XmlElement)units[i].Block);
+                    changes[i] = Contracts.ReadRewrite(passed[i].Answer, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], true);
+                    GrammarTrace?.Invoke("spacing", units[i].Map, changes[i]);
+                    return;
+                }
+                var schema = Contracts.RewriteSchema;
                 changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
                 {
@@ -1918,7 +1967,7 @@ namespace FlareAI.Core.Actions
             // A change that couldn't be used, in either answer, and isn't made some other way: the writer is told.
             for (var i = 0; i < units.Count; i++)
             {
-                proposal.Suggested |= changes[i].Count > 0 || rejected[i].Count > 0;
+                proposal.Suggested |= changes[i].Count > 0 || rejected[i].Count > 0 || passed[i] != null && passed[i].Refused.Count > 0;
                 foreach (var id in rejected[i].Where(r => !changes[i].ContainsKey(r)))
                 {
                     proposal.LeftOut[i + "/" + id] = NotMade(units[i].Map, id);
@@ -1926,9 +1975,7 @@ namespace FlareAI.Core.Actions
             }
 
             // Changes only the author may make (a modal verb, a code term, text inside code) are held back, with the reason.
-            var terms = correctsOnly ? GlossaryWords() : null;
-            var judged = correctsOnly ? Judge(units[0].Block, terms) : null;
-            var asked = changes.Select(c => new Dictionary<string, string>(c)).ToArray();
+            var asked =changes.Select(c => new Dictionary<string, string>(c)).ToArray();
             var refused = new bool[units.Count];
             for (var i = 0; i < units.Count; i++)
                 foreach (var id in changes[i].Keys.ToList())
@@ -1958,7 +2005,7 @@ namespace FlareAI.Core.Actions
                 }
 
             // A sentence the answer split is one the guard can't judge by rule, so one narrow question does.
-            if (correctsOnly && SplitSentences)
+            if (correctsOnly)
             {
                 var split = PromptBuilder.BuiltIn("action-fix-grammar-split.md");
                 for (var i = 0; i < units.Count; i++)
@@ -1967,25 +2014,36 @@ namespace FlareAI.Core.Actions
                         var old = units[i].Map.Texts[id];
                         string made;
                         if (!changes[i].TryGetValue(id, out made)) made = old;
-                        var now = SentenceSplit.Apply(units[i].Map, units[i].Block, id, made, asked[i][id],
-                                                      user => Ask(task, user, SentenceSplit.Schema, system: split, effort: "low").Json);
-                        if (now == made) continue;
+                        var now = SentenceSplit.Apply(units[i].Map, units[i].Block, id, made, asked[i][id], user =>
+                        {
+                            var request = Request(task, user, SentenceSplit.Schema, guide: false);
+                            request.System = split;
+                            request.SystemPacks = request.SystemTerms = null;
+                            request.Effort = "low";
+                            return Saved(task, request);
+                        });
+                        if (now == null || now == made) continue;
                         changes[i][id] = now;
                         proposal.Changed[i + "/" + id] = old;
                     }
             }
 
-            // What isn't proven to be a correction goes back to being the writer's call.
-            if (correctsOnly && Prove != null)
+            // What isn't proven to be a correction goes back to being the writer's call. What the second check refused is said.
+            if (correctsOnly)
                 for (var i = 0; i < units.Count; i++)
+                {
+                    if (passed[i] == null) continue;
+                    var evidence = new GrammarEvidence(grammar, passed[i].Unpassed);
                     foreach (var id in changes[i].Keys.ToList())
                     {
                         var old = units[i].Map.Texts[id];
-                        changes[i][id] = Prove(units[i].Map, units[i].Block, id, old, changes[i][id]);
+                        changes[i][id] = evidence.Keep(units[i].Map, units[i].Block, id, old, changes[i][id]);
                         if (changes[i][id] != old) continue;
                         changes[i].Remove(id);
                         proposal.Changed.Remove(i + "/" + id);
                     }
+                    proposal.Held.AddRange(passed[i].Refused);
+                }
 
             for (var i = 0; i < units.Count; i++)
             {

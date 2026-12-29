@@ -39,7 +39,7 @@ namespace FlareAI.Bench.Grammar
                         if (c is XmlCharacterData)
                         {
                             if (c.NodeType == XmlNodeType.Comment) continue;
-                            var writable = c is XmlText && !MeaningGuard.InCode((XmlText)c) && !Small.InLabel(c);
+                            var writable = c is XmlText && !MeaningGuard.InCode((XmlText)c) && !GrammarPass.InLabel(c);
                             bounds.Add(readable.Length);
                             foreach (var ch in c.Value) { readable.Append(ch); places.Add(plain++); open.Add(writable); }
                             bounds.Add(readable.Length);

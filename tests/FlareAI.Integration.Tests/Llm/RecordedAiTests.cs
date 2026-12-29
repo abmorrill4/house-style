@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -123,7 +123,7 @@ namespace FlareAI.Integration.Tests.Llm
                     // What the live test clicks through: one correction and two suggestions.
                     Assert.Single(proposal.WordPlan);
                     Assert.Equal(2, proposal.Suggestions.Count);
-                    Assert.Single(proposal.Held);   // the number
+                    Assert.Single(proposal.Held);   // the change the second check refused
                 }
             }
             finally

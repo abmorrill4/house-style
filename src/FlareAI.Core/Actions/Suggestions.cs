@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -428,7 +428,14 @@ namespace FlareAI.Core.Actions
             {
                 int s = 0, offset = 0;
                 while (s < a.Count && offset < e.Start) offset += a[s++].Length;
-                if (offset != e.Start) return null;
+                if (offset != e.Start)
+                {
+                    // A space missing between a link and the words after it is added inside what reads as one word.
+                    if (e.Length != 0 || map[s - 1] < 0) return null;
+                    var inside = Offset(b, map[s - 1]) + a[s - 1].Length - (offset - e.Start);
+                    ranges.Add(new[] { inside, inside });
+                    continue;
+                }
                 int n = 0, length = 0;
                 while (length < e.Length && s + n < a.Count) length += a[s + n++].Length;
                 if (length != e.Length) return null;
@@ -477,8 +484,10 @@ namespace FlareAI.Core.Actions
                         {
                             node = text;
                             inside = from - at;
-                            // An insertion goes at the end of the node with the word before it, where there is one.
-                            if (from != to || from > at) break;
+                            // An insertion goes at the end of the node with the word before it, where there is one. A space goes
+                            // outside a link or bold text, at the start of the words after it.
+                            var space = from == to && stop == from && t.ParentNode != element.Key && e.Text.Length > 0 && char.IsWhiteSpace(e.Text[0]);
+                            if ((from != to || from > at) && !space) break;
                         }
                         if (at > from) break;
                         at = stop;

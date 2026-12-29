@@ -1,0 +1,1 @@
+You are shown two versions of the same text from US English technical documentation. Say which is written in correct standard English: "A", "B", "both" when a careful proofreader would accept either, or "neither". Headings, labels, list items and table cells may leave out articles and subjects.

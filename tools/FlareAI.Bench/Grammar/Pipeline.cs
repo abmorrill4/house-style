@@ -35,70 +35,15 @@ namespace FlareAI.Bench.Grammar
         public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
-        public List<Tuple<string, string, string, string>> Choices = new List<Tuple<string, string, string, string>>();
-        /// <summary>Each detector's own changes to the text as typed, and the errors they fix.</summary>
-        public Dictionary<string, Tuple<List<Change>, List<Planted>>> Detected = new Dictionary<string, Tuple<List<Change>, List<Planted>>>();
         /// <summary>The changes counted by type and source (<see cref="EditType.Count"/>).</summary>
         public Dictionary<string, int[]> Types = new Dictionary<string, int[]>();
         /// <summary>With --verify, what the second call said of each offered change, and whether the guard had held it.</summary>
         public List<Tuple<Change, bool, bool>> Verdicts = new List<Tuple<Change, bool, bool>>();
     }
 
-    /// <summary>One way of putting Fix Grammar's request to the model. The plugin's own is <see cref="Variant.Product"/>.</summary>
-    internal abstract class Variant
-    {
-        public static readonly Variant Product = new AsBuilt();
-
-        /// <summary>Answers one request of the runner, calling the context's model as often as it needs.</summary>
-        public abstract LlmResponse Complete(LlmRequest request, VariantContext context);
-
-        /// <summary>Whether the runner asks its second question about split sentences.</summary>
-        public virtual bool Splits { get { return false; } }
-
-        /// <summary>What the runner asks, run by run, to leave only the changes that stay corrections; null to leave it be.</summary>
-        public virtual Func<RunMap, XmlNode, string, string, string, string> Prover(VariantContext context) { return null; }
-
-        /// <summary>The variant's parts, among them the evidence a correction needs.</summary>
-        public virtual HashSet<string> Proofs { get { return null; } }
-
-        private sealed class AsBuilt : Variant
-        {
-            public override LlmResponse Complete(LlmRequest request, VariantContext context) { return context.Model.Complete(request); }
-        }
-    }
-
-    /// <summary>The passage a request is about, and the model the request goes to.</summary>
-    internal sealed class VariantContext
-    {
-        public ILlmClient Model;
-        public XmlElement Paragraph;
-        public ISpelling Spelling;
-        public List<string> Glossary;
-        /// <summary>The values of the project's variables.</summary>
-        public List<string> Names = new List<string>();
-        public CorrectionContext Judge;
-        /// <summary>What a variable shows, by name.</summary>
-        public Func<string, string> Value;
-        /// <summary>The text the model was shown, with its markers.</summary>
-        public string Asked;
-        /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
-        public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
-        /// <summary>The paragraph's text with one detector's corrections alone, by detector (<see cref="Small.ShardParts"/>).</summary>
-        public Dictionary<string, string> Detected = new Dictionary<string, string>(StringComparer.Ordinal);
-        /// <summary>For each change the blind choice asked about: its key and the answer in each order.</summary>
-        public List<Tuple<string, string, string, string>> Verdicts = new List<Tuple<string, string, string, string>>();
-        /// <summary>Changes released as corrections: the run, the word before, and the new word.</summary>
-        public HashSet<string> Released = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>Words a change may be offered for and not made: "was>now".</summary>
-        public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
-        public List<KeyValuePair<string, string>> Steps = new List<KeyValuePair<string, string>>();
-        public void Step(string name, RunMap map, IDictionary<string, string> text) { Steps.Add(new KeyValuePair<string, string>(name, Stages.Text(Paragraph, map, text))); }
-    }
-
     /// <summary>
     /// Runs Fix Grammar as the plugin does: the paragraph in its topic and project, the bundled style guide, the plugin's
-    /// settings for a gateway connection and its ActionRunner. A variant stands between the runner and the model.
+    /// settings for a gateway connection and its ActionRunner, which holds Fix Grammar itself.
     /// </summary>
     internal sealed class Pipeline
     {
@@ -176,22 +121,15 @@ namespace FlareAI.Bench.Grammar
             return runner.Rewrite(doc, new List<XmlNode> { paragraph }, runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
         }
 
-        /// <summary>What a variant is told of a passage.</summary>
-        public VariantContext Context(Passage p, XmlDocument topic, XmlElement paragraph, ILlmClient model, ISpelling spelling)
+        /// <summary>Fix Grammar's pass over a passage, with what the runner would give it. For measuring the no-AI checks.</summary>
+        public GrammarPass Pass(Passage p, XmlDocument topic, ISpelling spelling)
         {
             var path = PathOf(p);
-            var context = new VariantContext { Model = model, Paragraph = paragraph, Spelling = spelling };
-            context.Glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
-            var variables = Variables(path);
-            context.Names = variables.Values.ToList();
-            Func<string, string> value = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
-            var text = string.Join("\u2029", TextLines.Of(new List<XmlNode> { BlockSelector.FindBody(topic) }, value).Select(l => l.Text).ToArray());
-            context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };
-            context.Value = value;
-            return context;
+            var glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
+            return new GrammarPass { Spelling = spelling, Glossary = glossary, Names = Variables(path).Values.ToList(), InProject = ProjectVocabulary.ElsewhereThan(path) };
         }
 
-        public Outcome Run(Passage p, RecordedClient model, Variant variant, ISpelling spelling, bool verify = false)
+        public Outcome Run(Passage p, RecordedClient model, ISpelling spelling, bool verify = false)
         {
             var o = new Outcome { Passage = p };
             try
@@ -200,40 +138,18 @@ namespace FlareAI.Bench.Grammar
                 var topic = Topic(p, out paragraph);
                 var path = PathOf(p);
                 var before = Passage.Readable(paragraph);
-                var context = Context(p, topic, paragraph, model, spelling);
-                var variables = Variables(path);
-
-                var client = new Watched(r => variant.Complete(r, context), model);
+                var client = new Watched(model);
                 var runner = Runner(client, path, spelling);
-                runner.SplitSentences = variant.Splits;
-                if (variant.Proofs != null && Evidence.Wanted(variant.Proofs))
-                    runner.Prove = new Evidence(variant.Proofs, context, model.Complete, _settings.Model, _settings.MaxTokens).Keep;
-                var prover = variant.Prover(context);
-                if (prover != null)
-                {
-                    // What the second call demoted is no correction, whatever evidence there is for the rest.
-                    var evidence = runner.Prove;
-                    runner.Prove = evidence == null ? prover : (m, block, id, old, made) => prover(m, block, id, old, evidence(m, block, id, old, made));
-                }
+                runner.GrammarTrace = (step, map, text) => o.Steps.Add(new KeyValuePair<string, string>(step, Stages.Text(paragraph, map, text)));
                 var proposal = FixGrammar(runner, path, topic, paragraph);
 
-                var seen = new HashSet<string>();
-                foreach (var answer in client.Answers)
-                    foreach (var c in ChangeScore.Diff(before, Asked(paragraph, answer)))
-                        if (seen.Add(c.Key)) o.Proposed.Add(c);
+                var answered = o.Steps.LastOrDefault(x => x.Key == Stages.Read).Value ?? before;
+                o.Proposed.AddRange(ChangeScore.Diff(before, answered));
+                o.Asked = client.First;
                 var corrections = proposal.Corrections.Where(e => e.Element == paragraph).ToList();
                 var offered = corrections.Concat(proposal.Suggestions.SelectMany(s => s.Edits).Where(e => e.Element == paragraph)).ToList();
                 o.Corrections = ChangeScore.Diff(before, Edited(before, corrections));
                 o.Offered = ChangeScore.Diff(before, Edited(before, offered));
-                o.Asked = context.Asked;
-                o.Choices = context.Verdicts.ToList();
-                foreach (var d in context.Detected)
-                {
-                    var changes = ChangeScore.Diff(before, d.Value);
-                    o.Detected[d.Key] = Tuple.Create(changes, ChangeScore.Score(p, changes));
-                }
-                o.Steps.AddRange(context.Steps);
-                o.Steps.Add(new KeyValuePair<string, string>(Stages.Read, client.Answers.Any(a => a["changes"] != null) ? Asked(paragraph, client.Answers.Last(a => a["changes"] != null)) : before));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.Offered, Edited(before, offered)));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.ChangeAll, Edited(before, corrections)));
                 o.Rows = proposal.Suggestions.Count;
@@ -289,30 +205,19 @@ namespace FlareAI.Bench.Grammar
             return sb.ToString();
         }
 
-        // The paragraph's text with every run an answer asked to change, before any guard.
-        private static string Asked(XmlElement paragraph, JObject answer)
-        {
-            var map = RunMap.Of(new List<XmlNode> { paragraph });
-            bool restructure;
-            string note;
-            var changes = Contracts.ReadRewrite(answer, map, new List<string>(), out restructure, out note, null, true);
-            return Stages.Text(paragraph, map, changes);
-        }
-
         private sealed class Watched : ILlmClient
         {
-            private readonly Func<LlmRequest, LlmResponse> _answer;
             private readonly ILlmClient _wire;
-            public readonly List<JObject> Answers = new List<JObject>();
-            public Watched(Func<LlmRequest, LlmResponse> answer, ILlmClient wire) { _answer = answer; _wire = wire; }
+            /// <summary>The text of the first request, after the lines that tell the model about it.</summary>
+            public string First;
+            public Watched(ILlmClient wire) { _wire = wire; }
             public string Wire(LlmRequest request) { return _wire.Wire(request); }
 
             public LlmResponse Complete(LlmRequest request)
             {
-                var response = _answer(request);
-                try { Answers.Add(response.Json ?? JObject.Parse(response.Text)); }
-                catch (Newtonsoft.Json.JsonException) { }
-                return response;
+                var at = request.User.IndexOf("Text:\n", StringComparison.Ordinal);
+                if (First == null && at >= 0) First = request.User.Substring(at + 6);
+                return _wire.Complete(request);
             }
         }
     }

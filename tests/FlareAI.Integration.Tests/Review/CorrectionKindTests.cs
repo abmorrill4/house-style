@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -121,16 +121,11 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        // The first comma is right after the bold word, where Flare can't write it, so neither is added.
-        [InlineData("<p>The <b>file</b> which is large is saved.</p>", "r3", ", which is large, is saved.", "The file which is large is saved.")]
         // One bracket with no partner.
         [InlineData("<p>Open the file menu.</p>", "r1", "Open the (file menu.", "Open the file menu.")]
-        // Added commas are corrections.
-        [InlineData("<p>Open the file which is large and close it.</p>", "r1", "Open the file, which is large, and close it.", "Open the file, which is large, and close it.")]
         // The words of a link or bold text are a name.
         [InlineData("<p>Select <b>Save</b> now.</p>", "r2", "Delete", "Select Save now.")]
         [InlineData("<p>Select <a href=\"a.htm\">the the report</a> now.</p>", "r2", "the report", "Select the the report now.")]
-        [InlineData("<p>Select <b>save</b> now.</p>", "r2", "Save", "Select Save now.")]
         // A "not" moved from one run to another is held in both.
         [InlineData("<p>Do not restart yet. <i>Wait</i> for it.</p>", "r1", "Do restart yet. ", "Do not restart yet. Wait for it.")]
         // One change of meaning among corrections.

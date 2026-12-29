@@ -65,7 +65,7 @@ namespace FlareAI.Bench.Tests
             var doc = new System.Xml.XmlDocument();
             var block = doc.CreateElement(element);
             block.InnerText = text;
-            Assert.Equal(clipped, Small.Clipped(block, text.Length / 2));
+            Assert.Equal(clipped, FlareAI.Core.Actions.GrammarPass.Clipped(block, text.Length / 2));
         }
 
         [Fact]
@@ -153,16 +153,15 @@ namespace FlareAI.Bench.Tests
 
         /// <summary>The ratchet: the recorded replies replayed through today's code do no worse than the baselines.</summary>
         [Theory]
-        [InlineData(Luna, "product")]
-        [InlineData(Luna, "e0+w1+det+mask+keep")]
-        public void FixGrammarDoesNoWorseThanItsBaseline(string model, string variant)
+        [InlineData(Luna)]
+        public void FixGrammarDoesNoWorseThanItsBaseline(string model)
         {
-            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model, Variant = variant };
+            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = model };
             var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
             ChangeScore.Load(GrammarBench.Judgments(o));
             var outcomes = GrammarBench.Measure(o, passages, o.Replies);
-            var summary = Report.Summarize(outcomes, o.Model, o.Variant);
-            summary["stamp"] = Stamp.Of("", o.Variant, o.Model, Stamp.Labels(GrammarBench.File_(o), GrammarBench.Judgments(o)), o.Split, 1, outcomes);
+            var summary = Report.Summarize(outcomes, o.Model, GrammarBench.Product);
+            summary["stamp"] = Stamp.Of("", GrammarBench.Product, o.Model, Stamp.Labels(GrammarBench.File_(o), GrammarBench.Judgments(o)), o.Split, 1, outcomes);
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             var unrecorded = outcomes.Count(x => x.Error != null);
             Assert.True(unrecorded == 0, unrecorded + " passages have no recorded reply. Record again (docs/testing/GRAMMAR.md).");

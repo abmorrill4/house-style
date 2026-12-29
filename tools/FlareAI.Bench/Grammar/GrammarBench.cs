@@ -16,7 +16,7 @@ namespace FlareAI.Bench.Grammar
     /// <summary>
     /// Fix Grammar over the passages of tests/grammar, scored by rule (docs/testing/GRAMMAR.md).
     ///
-    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--variant product] [--split all|dev|test|screen|analysis|validation] [--runs 1] [--live]
+    ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--split all|dev|test|screen|analysis|validation] [--runs 1] [--live]
     ///                         [--check | --update-baseline] [--parallel 24] [--repo .] [--out bench-out\grammar]
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
@@ -27,7 +27,7 @@ namespace FlareAI.Bench.Grammar
     {
         internal sealed class Options
         {
-            public string Repo = ".", Model = "openai/gpt-6-luna", Variant = "product", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
+            public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
             public bool Live, Check, UpdateBaseline, Verify;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
@@ -36,7 +36,7 @@ namespace FlareAI.Bench.Grammar
             /// <summary>Calls in flight in each run; the runs of --runs go at once.</summary>
             public int Parallel = 24, Limit, Runs = 1;
 
-            public string Name { get { return Model.Substring(Model.IndexOf('/') + 1) + (Variant == "product" ? "" : "." + Variant.Replace('+', '-')); } }
+            public string Name { get { return Model.Substring(Model.IndexOf('/') + 1); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
             public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + ".jsonl"); } }
             public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
@@ -44,6 +44,9 @@ namespace FlareAI.Bench.Grammar
 
         /// <summary>The part's passages file.</summary>
         public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "").Replace("-third", "") + ".jsonl" : "passages.jsonl"); }
+
+        /// <summary>What results and baselines name the pipeline measured: the plugin's own.</summary>
+        public const string Product = "product";
 
         public static string Judgments(Options o) { return Path.Combine(o.Data, "judgments.jsonl"); }
 
@@ -55,7 +58,6 @@ namespace FlareAI.Bench.Grammar
                 {
                     case "--repo": o.Repo = args[++i]; break;
                     case "--model": o.Model = args[++i]; break;
-                    case "--variant": o.Variant = args[++i]; break;
                     case "--split": o.Split = args[++i]; break;
                     case "--out": o.Out = args[++i]; break;
                     case "--key-config": o.KeyConfig = args[++i]; break;
@@ -102,7 +104,6 @@ namespace FlareAI.Bench.Grammar
             var commit = Stamp.Commit(o.Repo);
             var results = Path.Combine(o.Out, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + commit.Split('+')[0] + "-" + o.Split + "-" + Guid.NewGuid().ToString("N").Substring(0, 4));
             var labels = Stamp.Labels(File_(o), Judgments(o));
-            if (o.Variant.IndexOf(',') >= 0) return Compare(o, passages, commit, results, labels);
             // Each further run asks the model again, into its own recording, so that the spread between runs is seen.
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var measured = new Task<List<Outcome>>[Math.Max(1, o.Runs)];
@@ -118,19 +119,19 @@ namespace FlareAI.Bench.Grammar
             var runs = measured.Select(t => t.Result).ToList();
             var outcomes = runs[0];
             if (Unanswered(runs.SelectMany(r => r), tries)) return 1;
-            var summary = Counted(Report.Summarize(outcomes, o.Model, o.Variant), tries[0]);
-            Report.Write(Path.Combine(results, o.Variant.Replace('+', '-'), "r1"), outcomes, summary,
-                         Stamp.Of(commit, o.Variant, o.Model, labels, o.Split, 1, outcomes));
+            var summary = Counted(Report.Summarize(outcomes, o.Model, Product), tries[0]);
+            Report.Write(Path.Combine(results, Product, "r1"), outcomes, summary,
+                         Stamp.Of(commit, Product, o.Model, labels, o.Split, 1, outcomes));
             Console.WriteLine("results " + results);
             if (o.JudgeFile != null) Console.WriteLine(Report.ToJudge(o.JudgeFile, runs.SelectMany(r => r)) + " changes added for the readers");
             Console.Write(Report.Text(summary));
             if (o.Verify) Console.Write(Report.Verdicts(outcomes));
-            Console.Write(Report.Spread(runs, o.Model, o.Variant));
-            Console.WriteLine(Report.Line(runs, o.Model, o.Variant));
-            if (o.Variant.Split('+').Contains("det")) Console.Write(CheckTable.Text(o.Repo, passages, spelling, new Pipeline(o.Repo, o.Model, null)));
+            Console.Write(Report.Spread(runs, o.Model, Product));
+            Console.WriteLine(Report.Line(runs, o.Model, Product));
+            Console.Write(CheckTable.Text(o.Repo, passages, spelling, new Pipeline(o.Repo, o.Model, null)));
             for (var run = 2; run <= runs.Count; run++)
-                Report.Write(Path.Combine(results, o.Variant.Replace('+', '-'), "r" + run), runs[run - 1], Counted(Report.Summarize(runs[run - 1], o.Model, o.Variant), tries[run - 1]),
-                             Stamp.Of(commit, o.Variant, o.Model, labels, o.Split, run, runs[run - 1]));
+                Report.Write(Path.Combine(results, Product, "r" + run), runs[run - 1], Counted(Report.Summarize(runs[run - 1], o.Model, Product), tries[run - 1]),
+                             Stamp.Of(commit, Product, o.Model, labels, o.Split, run, runs[run - 1]));
             Console.WriteLine("calls tried again " + tries.Sum(t => t.Retries) + ", never answered 0");
             if (o.UpdateBaseline)
             {
@@ -141,45 +142,6 @@ namespace FlareAI.Bench.Grammar
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             foreach (var line in worse) Console.WriteLine("WORSE " + line);
             return worse.Count == 0 ? 0 : 1;
-        }
-
-        // Several variants in one process, so that each project is read once: one line for each. A run's recording is shared
-        // by the variants, so two that ask the same get the same answer and only what differs between them shows.
-        private static int Compare(Options o, List<Passage> passages, string commit, string results, string labels)
-        {
-            var names = o.Variant.Split(',');
-            string url = null, key = null;
-            if (o.Live) Key(o.KeyConfig, out url, out key);
-            var pipeline = new Pipeline(o.Repo, o.Model, url);
-            var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
-            var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
-            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
-            var recordings = Enumerable.Range(1, o.Runs).Select(run => new Recording(
-                run == 1 ? o.Replies : o.Shared == null ? Path.Combine(o.Out, "replies.r" + run + ".jsonl") : o.Shared + ".r" + run)).ToArray();
-            var variants = names.Select(Variants.Named).ToArray();
-            var outcomes = names.Select(n => recordings.Select(r => new Outcome[passages.Count]).ToArray()).ToArray();
-            var jobs = (from i in Enumerable.Range(0, passages.Count) from r in Enumerable.Range(0, o.Runs) from v in Enumerable.Range(0, names.Length) select new { i, r, v }).ToList();
-            Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(jobs, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering),
-                new ParallelOptions { MaxDegreeOfParallelism = o.Parallel },
-                j => outcomes[j.v][j.r][j.i] = pipeline.Run(passages[j.i], new RecordedClient(recordings[j.r], live, wire), variants[j.v], spelling, o.Verify));
-            if (o.Live) spelling.Save();
-            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls, tried again " + recordings.Sum(r => r.Retries) + ", never answered " + recordings.Sum(r => r.Unresolved)
-                + ", $" + recordings.Sum(r => r.Usd).ToString("0.000", CultureInfo.InvariantCulture) + " at list price");
-            if (Unanswered(outcomes.SelectMany(v => v).SelectMany(r => r), recordings)) return 1;
-            Console.WriteLine("results " + results);
-            if (o.JudgeFile != null) Console.WriteLine(Report.ToJudge(o.JudgeFile, outcomes.SelectMany(v => v).SelectMany(r => r)) + " changes added for the readers");
-            var scores = outcomes.Select(v => v.Select(r => r.Select(Score.Of).ToList()).ToList()).ToList();
-            for (var v = 1; v < names.Length; v++)
-                Console.Write(names[v] + " against " + names[0] + "\r\n" + Paired.Text(scores[0], scores[v]));
-            for (var v = 0; v < names.Length; v++)
-            {
-                var runs = outcomes[v].Select(r => r.ToList()).ToList();
-                Console.WriteLine(Report.Line(runs, o.Model, names[v]));
-                for (var run = 0; run < runs.Count; run++)
-                    Report.Write(Path.Combine(results, names[v].Replace('+', '-'), "r" + (run + 1)), runs[run], Counted(Report.Summarize(runs[run], o.Model, names[v]), recordings[run]),
-                                 Stamp.Of(commit, names[v], o.Model, labels, o.Split, run + 1, runs[run]));
-            }
-            return 0;
         }
 
         // A passage with no answer scores as one the model left alone, so no number is written while there is one.
@@ -207,7 +169,6 @@ namespace FlareAI.Bench.Grammar
             var recording = new Recording(replies);
             recorded?.Invoke(recording);
             if (spelling == null) spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
-            var variant = Variants.Named(o.Variant);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
             var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
             var outcomes = new Outcome[passages.Count];
@@ -217,7 +178,7 @@ namespace FlareAI.Bench.Grammar
                 // A computer busy with other work can push a match past the product's two seconds. The answers are recorded, so
                 // the passage is run again and costs no call.
                 for (var attempt = 0; ; attempt++)
-                    try { outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), variant, spelling, o.Verify); break; }
+                    try { outcomes[i] = pipeline.Run(passages[i], new RecordedClient(recording, live, wire), spelling, o.Verify); break; }
                     catch (System.Text.RegularExpressions.RegexMatchTimeoutException) when (attempt < 20) { Thread.Sleep(1000); }
                 if (o.Live && Interlocked.Increment(ref done) % 50 == 0) Console.WriteLine(done + " of " + passages.Count);
             };

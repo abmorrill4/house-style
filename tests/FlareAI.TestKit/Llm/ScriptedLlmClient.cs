@@ -10,6 +10,8 @@ namespace FlareAI.TestKit.Llm
     /// wording does not matter. Queued replies are used first, in order; then the first matching rule; otherwise the call
     /// fails loudly. Every answer goes through the live contract check (<see cref="AnthropicClient.Check"/>), so a
     /// <c>max_tokens</c> or <c>refusal</c> stop reason, or text that isn't the requested JSON, fails exactly as live.
+    /// Fix Grammar's choice between two versions is answered for the test, taking no queued reply: the changed version
+    /// passes, unless <see cref="Choosing"/> says otherwise.
     /// </summary>
     public sealed class ScriptedLlmClient : ILlmClient
     {
@@ -17,6 +19,12 @@ namespace FlareAI.TestKit.Llm
         private readonly Queue<Func<LlmRequest, LlmResponse>> _queue = new Queue<Func<LlmRequest, LlmResponse>>();
         private readonly List<KeyValuePair<Func<LlmRequest, bool>, Func<LlmRequest, LlmResponse>>> _rules = new List<KeyValuePair<Func<LlmRequest, bool>, Func<LlmRequest, LlmResponse>>>();
         private readonly List<LlmRequest> _requests = new List<LlmRequest>();
+
+        private readonly HashSet<string> _shown = new HashSet<string>(StringComparer.Ordinal);
+        private Func<string, string, string> _choose;
+
+        /// <summary>Answers Fix Grammar's choice: "A", "B", "both" or "neither" for the two versions shown.</summary>
+        public ScriptedLlmClient Choosing(Func<string, string, string> choose) { _choose = choose; return this; }
 
         public IList<LlmRequest> Requests { get { lock (_gate) return _requests.ToArray(); } }
         public int Calls { get { lock (_gate) return _requests.Count; } }
@@ -53,6 +61,7 @@ namespace FlareAI.TestKit.Llm
         public LlmResponse Complete(LlmRequest request)
         {
             Func<LlmRequest, LlmResponse> reply = null;
+            if (request.Schema?["properties"]?["correct"] != null) return AnthropicClient.Check(Reply.Text(Choice(request.User))(request), request);
             lock (_gate)
             {
                 _requests.Add(request);
@@ -62,6 +71,17 @@ namespace FlareAI.TestKit.Llm
             if (reply == null) throw new InvalidOperationException("ScriptedLlmClient has no answer for a '" + request.Task + "' request.");
             return AnthropicClient.Check(reply(request), request);
         }
+
+        // The pair is asked in both orders, the text as written first.
+        private string Choice(string user)
+        {
+            var at = user.IndexOf("\nB: ", StringComparison.Ordinal);
+            string a = user.Substring(3, at - 3), b = user.Substring(at + 4), pick;
+            lock (_gate) pick = _choose != null ? _choose(a, b) : _shown.Remove(b + "\0" + a) ? "A" : Remember(a + "\0" + b);
+            return "{\"correct\":\"" + pick + "\"}";
+        }
+
+        private string Remember(string pair) { _shown.Add(pair); return "B"; }
 
         /// <summary>Ready-made replies, including one for every <see cref="LlmFailure"/>.</summary>
         public static class Reply

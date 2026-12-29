@@ -1,7 +1,27 @@
 # Fix Grammar experiments
 
-Variants of how Fix Grammar asks the model, measured with the [Fix Grammar bench](GRAMMAR.md). Each runs behind
-`--variant` and none of them ships yet.
+Ways of asking the model that were measured with the [Fix Grammar bench](GRAMMAR.md) on the way to what ships. The code
+that ran them has been removed, so a variant named below is in the history of this file's commits.
+
+## What ships
+One call with the errors-only prompt, after the no-AI checks and with names, code and numbers sent as markers. Each change
+it proposes is then shown to the model beside the text as written, in both orders, and is left out when both orders choose
+the text as written. A comma or hyphen change needs a no-AI check to agree. Change All takes a change only when it passed
+and a no-AI check agrees.
+
+Natural part, `openai/gpt-6-luna`, three runs, 573 errors. An added article is not in Change All, since it measured 93.6%
+right with its interval reaching 87.
+
+| Measure | Value |
+|---|---|
+| Errors fixed by what is offered | 64.2% |
+| Errors fixed by Change All | 4.7% |
+| Change All changes that are right | 87.4% [74, 94] |
+| Wrong changes per 1,000 words | 0.43 |
+| Changes of taste per 1,000 words | 1.32 |
+| Calls per paragraph | 1.39 |
+| Cost per topic | about $0.024 |
+| Offered changes that differ between runs, per 100 paragraphs | 8.8 |
 
 The tables that stood here were measured with earlier labels and an earlier scorer, so their rows can't be compared with
 new ones and have been removed. A row is added here only from a stamped result (commit, labels, scorer version, part and

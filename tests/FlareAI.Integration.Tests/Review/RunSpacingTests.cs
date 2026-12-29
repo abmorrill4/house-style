@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -46,8 +46,8 @@ namespace FlareAI.Integration.Tests.Review
         /// </summary>
         private static readonly int[] OnlyCorrections = { 0, 1, 2, 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 17 };
 
-        /// <summary>Cases whose answer swaps or adds a word, changes a comma, dash, bracket or apostrophe, or a spelling it isn't sure of.</summary>
-        private static readonly int[] NotCorrections = { 0, 1, 2, 4, 7, 9, 10, 11, 13, 15 };
+        /// <summary>Cases whose answer Change All leaves alone, since no check without AI says the same.</summary>
+        private static readonly int[] NotCorrections = { 0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 15, 17 };
 
         public static IEnumerable<object[]> Table()
         {
@@ -72,7 +72,9 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(p), true, "rewrite", p.CorrectsOnly);
 
                 var unchanged = p.CorrectsOnly ? NotCorrections.Contains(i) : OnlyCorrections.Contains(i);
-                Assert.Equal(unchanged ? before : c[3], proposal.ProposedBlocks[0].InnerText);
+                // In 16 the spelling is certain and the missing space is not.
+                var expected = i == 16 && p.CorrectsOnly ? before.Replace("youre", "your") : unchanged ? before : c[3];
+                Assert.Equal(expected, proposal.ProposedBlocks[0].InnerText);
             }
         }
 
@@ -93,6 +95,7 @@ namespace FlareAI.Integration.Tests.Review
                 var blocks = new List<XmlNode> { at.LocalName == "ul" ? at.FirstChild : at };
                 var proposal = fx.Runner.Rewrite(fx.Doc, blocks, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
                 if (proposal.WordPlan.Count > 0) Assert.StartsWith("Applied as", fx.Runner.Apply(fx.Doc, proposal, "x"));   // nothing offered that Flare refuses
+                foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
 
                 Assert.Contains(reads, fx.AcceptedText);
                 if (why == null) Assert.Empty(proposal.Held);

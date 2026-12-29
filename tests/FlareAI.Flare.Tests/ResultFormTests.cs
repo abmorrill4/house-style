@@ -19,7 +19,7 @@ namespace FlareAI.Flare.Tests
     public class ResultFormTests
     {
         private const string Sentence = "You can see and recieve a balance. The list is empty. Select Save in 5 minutes.";
-        private const string Answer = "You must see and receive a balance. The list was empty. Select Save in 6 minutes.";
+        private const string Answer = "You must see and receive a balance. The list was empty. Select Save within {{1}} minutes.";   // {{1}} is how the model is shown the number
 
         [DllImport("user32.dll")]
         private static extern int GetWindowLong(IntPtr window, int index);
@@ -53,7 +53,10 @@ namespace FlareAI.Flare.Tests
         private static void Open(Action<ResultForm> body)
         {
             var llm = new ScriptedLlmClient().WhenTask("rewrite",
-                "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}");
+                "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}")
+                // Asked which of two is right, the model takes "must" and "was" and refuses "within".
+                .Choosing((a, b) => a.Contains("within") ? "B" : b.Contains("within") ? "A"
+                                    : a.Contains("must") || a.Contains("was") ? "A" : "B");
             var doc = FlareSimDocument.FromXml("<html><body><p>" + Sentence + "</p></body></html>");
             var runner = new ActionRunner(llm, new PromptBuilder(null), 1024);
             var blocks = new List<XmlNode> { doc.Document.SelectSingleNode("//p") };

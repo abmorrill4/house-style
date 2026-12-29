@@ -1366,6 +1366,7 @@ namespace FlareAI.Flare
             {
                 Parallelism = settings.Parallelism > 0 ? settings.Parallelism : 6,
                 VariableValue = adapter.VariableValue,
+                Answers = Reviews,
                 OpenTopics = OpenTopics()
             };
         }

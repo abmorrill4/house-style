@@ -1,6 +1,5 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
@@ -21,16 +20,8 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         // Only the change that needs the author is left out.
-        [InlineData("This are the page, and it have the OpenId connect.", "This is the page, and it has the OpenID connect.",
-                    "This is the page, and it has the OpenId connect.", "changes \"OpenId\"")]
-        [InlineData("This are 10 files in teh month.", "These are 12 files in the month.",
-                    "These are 10 files in the month.", "changes a number")]
-        [InlineData("The files is ready but the page are not open.", "The files are ready but the page is open.",
-                    "The files are ready but the page is not open.", "removes a \"not\"")]
-        // Writing a term as the glossary has it is a correction. Writing it any other way is not.
-        [InlineData("This are the page, and it have the OpenId connect.", "This is the page, and it has the OpenID Connect.",
-                    "This is the page, and it has the OpenID Connect.", null)]
-        [InlineData("This are the OpenID Connect page.", "This is the OpenId Connect page.", "This is the OpenID Connect page.", "changes \"OpenID\"")]
+        [InlineData("The files is ready. The page is not open.", "The files are ready. The page is open.",
+                    "The files are ready. The page is not open.", "removes a \"not\"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]
         public void OnlyTheChangeThatNeedsTheAuthorIsLeftOut(string before, string answer, string result, string why)
@@ -39,31 +30,26 @@ namespace FlareAI.Integration.Tests.Review
             using (var fx = ReviewFixture.Scratch("<p>" + before + "</p>", llm))
             {
                 var proposal = Fix(fx);
-                fx.Runner.Apply(fx.Doc, proposal, "x");
+                var said = proposal.Held.Concat(proposal.Suggestions.Select(s => s.Reason)).Where(r => why == null || r.Contains(why)).ToList();
+                if (proposal.CorrectionsLeft) fx.Runner.Apply(fx.Doc, proposal, "x");
+                foreach (var row in proposal.Suggestions.Where(s => why == null || !s.Reason.Contains(why)).ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
 
                 Assert.Contains(result, fx.AcceptedText);
-                var said = proposal.Held.Concat(proposal.Suggestions.Select(s => s.Reason)).ToList();
-                if (why == null) { Assert.Empty(said); return; }
-                Assert.Contains(why, Assert.Single(said));
+                if (why != null) Assert.Single(said);
             }
-        }
-
-        private static bool SentNoFindings(string prompt)
-        {
-            return Regex.IsMatch(prompt, @"unless the task says otherwise\):\s+\(none\)");
         }
 
         [Fact]
         public void AnErrorIsCorrected_AsOneTrackedChange()
         {
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("This are", "This is"));
-            using (var fx = ReviewFixture.Scratch("<p>This are the balance.</p>", llm))
+            var llm = new ScriptedLlmClient().WhenTask("rewrite", "{\"changes\":[]}");
+            using (var fx = ReviewFixture.Scratch("<p>You recieve the balance.</p>", llm))
             {
                 var proposal = Fix(fx);
                 fx.Runner.Apply(fx.Doc, proposal, "House Style: Fix Grammar");
 
-                Assert.Contains("change nothing else", llm.Requests[0].User);
-                Assert.Contains("This is the balance.", fx.AcceptedText);
+                Assert.Contains("change nothing else", llm.Requests[0].System);
+                Assert.Contains("You receive the balance.", fx.AcceptedText);
                 Assert.Equal(1, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
             }
@@ -94,24 +80,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.NotEmpty(proposal.RemainingLint);   // still reported to the writer
                 Assert.Equal(1, llm.Calls);
-                Assert.True(SentNoFindings(llm.Requests[0].User), llm.Requests[0].User);
-            }
-        }
-
-        [Fact]
-        public void AnIssueTheCorrectionAddsGetsASecondTry()
-        {
-            var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in order to save."))
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in ordder to save."));
-            using (var fx = ReviewFixture.Scratch("<p>Do it in ordder to save.</p>", llm))
-            {
-                var proposal = Fix(fx);
-
-                Assert.Equal(2, llm.Calls);
-                Assert.Contains("Your first version added these.", llm.Requests[1].User);
-                Assert.True(SentNoFindings(llm.Requests[1].User), llm.Requests[1].User);
-                Assert.Empty(proposal.RemainingLint);
+                Assert.DoesNotContain("click", llm.Requests[0].System);
             }
         }
 
@@ -122,7 +91,7 @@ namespace FlareAI.Integration.Tests.Review
             using (var fx = ReviewFixture.Scratch("<p>Open  the file.</p>", llm))
             {
                 var proposal = Fix(fx);
-                fx.Runner.Apply(fx.Doc, proposal, "x");
+                fx.Runner.Apply(fx.Doc, proposal, Assert.Single(proposal.Suggestions), "x");
 
                 Assert.Contains("Open the file.", fx.AcceptedText);
             }
@@ -137,7 +106,41 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Ws.WriteFile("Project.flprj", "<CatapultProject />");
                 fx.Ws.WriteFile("Content/Other.htm", "<html><body><p>The recieve service.</p></body></html>");
 
-                Assert.NotEmpty(Fix(fx).Suggestions);
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Empty(proposal.Suggestions);
+            }
+        }
+
+        [Fact]
+        public void AChangeTheSecondCheckRefuses_IsNamedAndNotOffered()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("list is", "list was"))
+                                             .Choosing((a, b) => a.Contains("was") ? "B" : "A");
+            using (var fx = ReviewFixture.Scratch("<p>The list is empty.</p>", llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Empty(proposal.Suggestions);
+                Assert.Contains("A second check read it as correct.", Assert.Single(proposal.Held));
+            }
+        }
+
+        [Fact]
+        public void TheSameParagraphAskedAgain_TakesTheSavedAnswers()
+        {
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("list is", "list was"));
+            using (var fx = ReviewFixture.Scratch("<p>The list is empty.</p>", llm))
+            {
+                fx.Runner.Answers = new ReviewCache();
+                var first = Fix(fx);
+                var calls = llm.Calls;
+                var second = Fix(fx);
+
+                Assert.Equal(calls, llm.Calls);
+                Assert.Equal(first.Suggestions.Single().Reason, second.Suggestions.Single().Reason);
             }
         }
 

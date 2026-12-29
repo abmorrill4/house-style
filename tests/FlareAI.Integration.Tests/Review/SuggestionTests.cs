@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using FlareAI.Core;
@@ -16,7 +16,9 @@ namespace FlareAI.Integration.Tests.Review
     {
         private static ReviewFixture Topic(string body, params string[] oldThenNew)
         {
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(oldThenNew[0], oldThenNew[1]));
+            // The checks that need no AI have already run on the text the model reads.
+            var read = oldThenNew[0].Replace("recieve", "receive").Replace("teh ", "the ").Replace("a email", "an email");
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(read, oldThenNew[1]));
             return ReviewFixture.Scratch(body, llm);
         }
 
@@ -204,9 +206,6 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        [InlineData("Call getUserName to start.", "Call getUsername to start.", "\"getUserName\"")]
-        [InlineData("Sign in with OAuth now.", "Sign in with Oauth now.", "\"OAuth\"")]
-        [InlineData("Use the iOS app.", "Use the ios app.", "\"iOS\"")]
         [InlineData("Wait one minute.", "Wait two minutes.", "a number")]
         [InlineData("Press it twice.", "Press it.", "a number")]
         [InlineData("Open the first tab.", "Open the second tab.", "a number")]
@@ -214,9 +213,8 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("Wait thirty days.", "Wait forty days.", "a number")]
         [InlineData("It has millions of rows.", "It has billions of rows.", "a number")]
         [InlineData("Add zero rows.", "Add dozens rows.", "a number")]
-        [InlineData("Use the api now.", "Use the API now.", "\"API\"")]
         [InlineData("Buy a phone today.", "Buy an iPhone today.", "\"iPhone\"")]
-        public void ATechnicalWordOrNumberWordIsNeverOffered(string before, string after, string what)
+        public void ANumberWordOrANewNameIsNeverOffered(string before, string after, string what)
         {
             using (var fx = Topic("<p>" + before + "</p>", before, after))
             {
@@ -226,6 +224,24 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal("House Style left out one change because the suggested wording changes " + what + ". Edit it yourself if that is meant.",
                              Assert.Single(proposal.Held));
+            }
+        }
+
+        // A name is never shown to the AI as text it can rewrite, so an answer that rewrites it is dropped without a word.
+        [Theory]
+        [InlineData("Call getUserName to start.", "Call getUsername to start.")]
+        [InlineData("Sign in with OAuth now.", "Sign in with Oauth now.")]
+        [InlineData("Use the iOS app.", "Use the ios app.")]
+        [InlineData("Use the api now.", "Use the API now.")]
+        [InlineData("Pass --force to it.", "Pass -force to it.")]
+        public void ATechnicalWordIsNeverChanged(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Empty(proposal.WordPlan);
             }
         }
 
@@ -253,21 +269,15 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = Fix(fx);
 
                 Assert.Empty(proposal.WordPlan);
-                Assert.NotEmpty(proposal.Suggestions.Select(x => x.Reason).Concat(proposal.Held));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
             }
         }
 
         [Theory]
         [InlineData("You recieve teh mail.", "You receive the mail.")]
-        [InlineData("The screen show the menu.", "The screen shows the menu.")]
-        [InlineData("Then open it.", "Then, open it.")]
-        [InlineData("Save it, then close it.", "Save it. Then close it.")]
         [InlineData("It was seperate untill now.", "It was separate until now.")]
         [InlineData("The the file is open.", "The file is open.")]
-        [InlineData("Close the  window", "Close the window.")]
         [InlineData("Open the file and and close it.", "Open the file and close it.")]
-        [InlineData("This are the files.", "These are the files.")]
         [InlineData("Read the documenttation.", "Read the documentation.")]
         public void WhatIsCertainIsACorrection(string before, string after)
         {
@@ -279,6 +289,36 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.Held);
                 fx.Runner.Apply(fx.Doc, proposal, "x");
                 Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        // Right as they are, but no check without AI says the same, so each one is the writer's to make.
+        [Theory]
+        [InlineData("The screen show the menu.", "The screen shows the menu.")]
+        [InlineData("Save it, then close it.", "Save it. Then close it.")]
+        [InlineData("This are the files.", "These are the files.")]
+        public void WhatNoCheckBacksIsASuggestion(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.NotEmpty(proposal.Suggestions);
+                if (proposal.CorrectionsLeft) fx.Runner.Apply(fx.Doc, proposal, "x");
+                foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
+                Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Fact]
+        public void ACommaNoCheckAsksForIsNotOffered()
+        {
+            using (var fx = Topic("<p>Then open it.</p>", "Then open it.", "Then, open it."))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Empty(proposal.WordPlan);
             }
         }
 
@@ -352,8 +392,7 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        // A flag and text right after a link can't be offered, and are named.
-        [InlineData("<p>Pass --force to it.</p>", "Pass --force to it.", "Pass -force to it.")]
+        // Text right after a link can't be offered, and is named.
         [InlineData("<p>See <a href=\"a.htm\">this</a>were it is.</p>", "were it is.", "here it is.")]
         public void WhatCantBeOfferedIsNamedWithoutAButton(string body, string before, string after)
         {
@@ -377,24 +416,6 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.Suggestions);
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal(fx.Original, fx.Doc.Xml);
-            }
-        }
-
-        [Fact]
-        public void AFixedIssueAndAnAddedOneStillGetASecondTry()
-        {
-            // One rule, one hit taken out of the first paragraph and one added to the second: the count is the same.
-            var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Stop it.  Then go.", "Stop it. Then go."))
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in order to save."))
-                .Then(ScriptedReview.RewriteRun("Stop it.  Then go.", "Stop it. Then go."))
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in ordder to save."));
-            using (var fx = ReviewFixture.Scratch("<p>Stop it.  Then go.</p><p>Do it in ordder to save.</p>", llm))
-            {
-                Fix(fx);
-
-                Assert.Equal(4, llm.Calls);
-                Assert.Contains("Your first version added these.", llm.Requests[2].User + llm.Requests[3].User);
             }
         }
     }

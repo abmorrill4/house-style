@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -45,7 +45,9 @@ namespace FlareAI.Bench.Tests
             var model = Regex.Match(script, "(?m)^\\$model = \"([^\"]+)\"").Groups[1].Value;
             var sentence = Regex.Match(script, "(?m)^\\$sentence = \"([^\"]+)\"").Groups[1].Value;
             var xml = Regex.Match(script, "(?s)@\"\n(<\\?xml.*?</html>)\n\"@").Groups[1].Value.Replace("$sentence", sentence);
-            var recorded = JObject.Parse(File.ReadAllText(Directory.GetFiles(Path.Combine(tests, "ai-fix-grammar-suggestions.recording"), "*.request.json").Single()));
+            // The first request of the recording. The others ask which of two versions is right.
+            var recorded = Directory.GetFiles(Path.Combine(tests, "ai-fix-grammar-suggestions.recording"), "*.request.json")
+                .Select(f => JObject.Parse(File.ReadAllText(f))).Single(r => ((string)r["messages"].Last["content"]).Contains("Text:\n"));
 
             var pipeline = new Pipeline(Repo(), model);
             var path = Path.Combine(Repo(), "corpus", "DigitalBanking", "Content", "alerts", "fix-grammar-suggestions.htm");

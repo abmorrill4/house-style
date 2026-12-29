@@ -52,7 +52,7 @@ namespace FlareAI.Integration.Tests.Support
         {
             Style = _newStyle();
             Runner = new ActionRunner(Llm, PromptBuilder.For(Style, Doc.SourcePath), _settings == null ? 16000 : _settings.MaxTokens, Style, Doc.SourcePath,
-                                      _settings == null ? null : _settings.Routing(null)) { VariableValue = Doc.VariableValue };
+                                      _settings == null ? null : _settings.Routing(null)) { VariableValue = Doc.VariableValue, Parallelism = 1 };
             Session = NewSession(_projectReport);
         }
 

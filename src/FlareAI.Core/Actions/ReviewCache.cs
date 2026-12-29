@@ -30,10 +30,10 @@ namespace FlareAI.Core.Actions
     public sealed class ReviewCache
     {
         /// <summary>
-        /// Reviews kept, least recently used dropped first. A review is about 1 KB of text and takes one 4 KB block on disk,
-        /// so this is a budget of 8 MB.
+        /// Files kept, least recently used dropped first: reviews of sections, and Fix Grammar's answers, about two to a
+        /// paragraph. Each is about 1 KB of text and takes one 4 KB block on disk, so this is a budget of 32 MB.
         /// </summary>
-        public const int DefaultCapacity = 2000;
+        public const int DefaultCapacity = 8000;
 
         /// <summary>The format of a saved review. A file of any other version is deleted when read.</summary>
         private const int Version = 2;
@@ -302,6 +302,33 @@ namespace FlareAI.Core.Actions
                             fixes.Add(new Fix { Segment = seg, At = at, Excerpt = f.Excerpt, Replacement = f.Replacement });
             }
             return fixes;
+        }
+
+        /// <summary>The answer saved for a request's identity (<see cref="RequestKey"/>), or null.</summary>
+        public string GetAnswer(string identity)
+        {
+            var name = identity + ".answer";
+            lock (_gate)
+            {
+                if (_folder == null ? !_memory.ContainsKey(name) : !File.Exists(FileOf(name))) return null;
+                try
+                {
+                    var answer = _folder == null ? _memory[name].Key : File.ReadAllText(FileOf(name), Encoding.UTF8);
+                    Touch(name);
+                    return answer;
+                }
+                catch (IOException ex) { Diagnostics.Log("saved answer " + name, ex); return null; }
+                catch (UnauthorizedAccessException ex) { Diagnostics.Log("saved answer " + name, ex); return null; }
+            }
+        }
+
+        public void PutAnswer(string identity, string json)
+        {
+            lock (_gate)
+            {
+                Write(identity + ".answer", json);
+                Trim();
+            }
         }
 
         /// <summary>Deletes every saved review (Settings). False when any could not be deleted.</summary>

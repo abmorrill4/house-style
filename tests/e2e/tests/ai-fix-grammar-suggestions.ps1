@@ -2,7 +2,7 @@
 # is then changed or ignored on its own, and Ctrl+Z takes the changes back. The AI answer is replayed from
 # ai-fix-grammar-suggestions.recording and was written by hand, because the test is about the window, not about what a live
 # model says. After the prompt, the Google rules or the topic below change, RecordedAiTests (FlareAI.Integration.Tests)
-# fails and names the new request. Copy it over the recording's request and rename the three files to its key.
+# fails and names the new request. Copy it over the recording's request and rename that request's three files to its key.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-fix-grammar-suggestions.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "recording"   # a copy, so the request log stays out of the checkout
