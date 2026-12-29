@@ -252,16 +252,16 @@
     },
     "settings-ai": {
       "asset": "docs-site/src/assets/screenshots/settings-ai.png",
-      "commit": "c717b40",
-      "date": "2026-12-27",
+      "commit": "5ce0fc8f",
+      "date": "2026-12-29",
       "size": [
         645,
         712
       ],
       "definition": "a427a8e3699958b3",
       "files": {
-        "src/FlareAI.Core/Settings/AiChoice.cs": "bc49de84be1e6fbd",
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "6df7c5822a70fba6"
+        "src/FlareAI.Core/Settings/AiChoice.cs": "a0b6d5260274380f",
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "7b4de0f7608b1797"
       },
       "strings": {
         "src/FlareAI.Core/Settings/AiChoice.cs": "e07cb798d973f46c",
@@ -270,15 +270,15 @@
     },
     "settings-style-guide": {
       "asset": "docs-site/src/assets/screenshots/settings-style-guide.png",
-      "commit": "c717b40",
-      "date": "2026-12-27",
+      "commit": "5ce0fc8f",
+      "date": "2026-12-29",
       "size": [
         645,
         712
       ],
       "definition": "52b2ab35b1dd5400",
       "files": {
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "6df7c5822a70fba6"
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "7b4de0f7608b1797"
       },
       "strings": {
         "src/FlareAI.Flare/UI/SettingsForm.cs": "3b3bd136c5552bc0"
@@ -286,16 +286,16 @@
     },
     "setup-ai": {
       "asset": "docs-site/src/assets/screenshots/setup-ai.png",
-      "commit": "c717b40",
-      "date": "2026-12-27",
+      "commit": "5ce0fc8f",
+      "date": "2026-12-29",
       "size": [
         604,
         731
       ],
       "definition": "40dc33305bb30a0d",
       "files": {
-        "src/FlareAI.Core/Settings/AiChoice.cs": "bc49de84be1e6fbd",
-        "src/FlareAI.Flare/UI/SetupForm.cs": "76458c94413a12cb"
+        "src/FlareAI.Core/Settings/AiChoice.cs": "a0b6d5260274380f",
+        "src/FlareAI.Flare/UI/SetupForm.cs": "803f2be4c3bf7262"
       },
       "strings": {
         "src/FlareAI.Core/Settings/AiChoice.cs": "e07cb798d973f46c",
@@ -304,15 +304,15 @@
     },
     "setup-guide": {
       "asset": "docs-site/src/assets/screenshots/setup-guide.png",
-      "commit": "c717b40",
-      "date": "2026-12-27",
+      "commit": "5ce0fc8f",
+      "date": "2026-12-29",
       "size": [
         604,
         434
       ],
       "definition": "fc9074be68ea1e8c",
       "files": {
-        "src/FlareAI.Flare/UI/SetupForm.cs": "76458c94413a12cb"
+        "src/FlareAI.Flare/UI/SetupForm.cs": "803f2be4c3bf7262"
       },
       "strings": {
         "src/FlareAI.Flare/UI/SetupForm.cs": "2a103f2e930fd877"
