@@ -29,13 +29,34 @@
     "recallOffered": 86.7,
     "recallChangeAll": 69.4
   },
-  "shown": 482,
-  "worthShowing": 92.5,
-  "shownPer40": 34.3,
-  "rowsPer40": 7.1,
+  "shown": 485,
+  "worthShowing": 92.0,
+  "shownPer40": 34.5,
+  "rowsPer40": 7.3,
   "proposed": {
-    "changes": 518,
+    "changes": 519,
     "precision": 94.2,
+    "unasked": 16,
+    "unaskedPer100": 2.8,
+    "optionalPer100": 2.8,
+    "harmfulCount": 13,
+    "harmfulConfirmed": 0,
+    "harmfulUnjudged": 13,
+    "harmfulPassages": 11,
+    "harmfulPassagesUpper95": 3.17,
+    "harmfulPer100": 2.3,
+    "harmful": {
+      "doubled": 1,
+      "dropped": 1,
+      "inflected": 2,
+      "protected": 2,
+      "replaced": 3,
+      "wrong-correction": 4
+    }
+  },
+  "offered": {
+    "changes": 505,
+    "precision": 94.1,
     "unasked": 16,
     "unaskedPer100": 2.8,
     "optionalPer100": 2.7,
@@ -54,33 +75,12 @@
       "wrong-correction": 4
     }
   },
-  "offered": {
-    "changes": 501,
-    "precision": 94.1,
-    "unasked": 16,
-    "unaskedPer100": 2.8,
-    "optionalPer100": 2.0,
-    "harmfulCount": 13,
-    "harmfulConfirmed": 0,
-    "harmfulUnjudged": 13,
-    "harmfulPassages": 11,
-    "harmfulPassagesUpper95": 3.17,
-    "harmfulPer100": 2.3,
-    "harmful": {
-      "doubled": 1,
-      "dropped": 1,
-      "inflected": 2,
-      "protected": 2,
-      "replaced": 3,
-      "wrong-correction": 4
-    }
-  },
   "changeAll": {
-    "changes": 382,
+    "changes": 383,
     "precision": 96.8,
     "unasked": 8,
     "unaskedPer100": 1.4,
-    "optionalPer100": 1.4,
+    "optionalPer100": 1.6,
     "harmfulCount": 4,
     "harmfulConfirmed": 0,
     "harmfulUnjudged": 4,
@@ -96,11 +96,11 @@
   "cleanPassages": 210,
   "cleanUntouched": 205,
   "cleanUnchangedOffered": 205,
-  "changedPassages": 333,
+  "changedPassages": 334,
   "falsePer100Clean": 3.8,
   "falsePer100Technical": 4.6,
-  "changeAllAlone": 70.3,
-  "rowsPerPassage": 0.178,
+  "changeAllAlone": 69.8,
+  "rowsPerPassage": 0.181,
   "calls": 565,
   "callsPerPassage": 1.005,
   "inputTokens": 460,
@@ -216,13 +216,13 @@
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "66d9dfe26d",
+    "commit": "df51b5b04d",
     "variant": "e0+w1+det+mask+keep",
     "config": "9004756b31854816",
-    "labels": "b60657d05372264f",
+    "labels": "94cca042c3dfc61c",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T07:26:59Z"
+    "time": "2026-12-29T09:13:48Z"
   }
 }
