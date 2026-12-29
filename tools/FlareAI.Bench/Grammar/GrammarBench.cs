@@ -29,7 +29,7 @@ namespace FlareAI.Bench.Grammar
     {
         internal sealed class Options
         {
-            public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
+            public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Corpus, Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
             public bool Live, Check, UpdateBaseline, Verify, Checks, Confidence;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
@@ -227,11 +227,19 @@ namespace FlareAI.Bench.Grammar
             return outcomes;
         }
 
+        /// <summary>The passages answered as <see cref="Measure"/> answers them, with the recording, which counts the calls.</summary>
+        internal static Tuple<List<Outcome>, Recording> Answered(Options o, List<Passage> passages, string replies, RecordedSpelling spelling)
+        {
+            Recording recording = null;
+            var outcomes = Answer(o, passages, replies, spelling, r => recording = r);
+            return Tuple.Create(outcomes, recording);
+        }
+
         private static List<Outcome> Answer(Options o, List<Passage> passages, string replies, RecordedSpelling spelling, Action<Recording> recorded)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
-            var pipeline = new Pipeline(o.Repo, o.Model, url);
+            var pipeline = new Pipeline(o.Repo, o.Model, url, o.Corpus);
             var recording = new Recording(replies);
             recorded(recording);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;

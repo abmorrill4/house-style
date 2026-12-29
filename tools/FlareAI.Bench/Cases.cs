@@ -431,7 +431,37 @@ namespace FlareAI.Bench
             return failed == 0 ? 0 : 1;
         }
 
-        private static JArray Ask(ILlmClient client, string model, string system, string user, string name, string type, ref double usd, object gate)
+        // The places of the sentences the second model calls correct, asked in groups small enough to be read with care.
+        private static HashSet<int> Correct(ILlmClient checker, IList<string> sentences, ref double usd, object gate)
+        {
+            var correct = new HashSet<int>();
+            for (var from = 0; from < sentences.Count; from += 25)
+            {
+                var numbered = string.Join("\n", sentences.Skip(from).Take(25).Select((s, i) => (i + 1) + ". " + s).ToArray());
+                foreach (var n in Ask(checker, Checker, CheckSystem, string.Format(CheckUser, numbered), "correct", "integer", ref usd, gate))
+                    if ((int)n >= 1 && (int)n <= 25) correct.Add(from + (int)n - 1);
+            }
+            return correct;
+        }
+
+        /// <summary>
+        /// FlareAI.Bench confirm &lt;in.jsonl&gt; &lt;out.jsonl&gt;: keeps the lines whose "sentence" the attack's second model calls
+        /// correct.
+        /// </summary>
+        public static int RunConfirm(string[] args)
+        {
+            string url, key;
+            GrammarBench.Key(new GrammarBench.Options().KeyConfig, out url, out key);
+            var checker = new BifrostClient(url, key, Checker, 300);
+            var lines = File.ReadAllLines(args[0], Encoding.UTF8).Where(l => l.Trim().Length > 0).ToList();
+            var usd = 0.0;
+            var correct = Correct(checker, lines.Select(l => (string)JObject.Parse(l)["sentence"]).ToList(), ref usd, new object());
+            File.WriteAllText(args[1], string.Concat(lines.Where((l, i) => correct.Contains(i)).Select(l => l + "\n").ToArray()), new UTF8Encoding(false));
+            Console.WriteLine(correct.Count + " of " + lines.Count + " confirmed correct. $" + usd.ToString("0.000"));
+            return 0;
+        }
+
+        private static JArray Ask(ILlmClient client, string model, string system, string user, string name, string type, ref double usd, object gate, int maxTokens = 4000)
         {
             var schema = new JObject
             {
@@ -440,7 +470,7 @@ namespace FlareAI.Bench
                 ["required"] = new JArray(name),
                 ["additionalProperties"] = false
             };
-            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = 16000, Effort = "low" });
+            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = Math.Max(16000, maxTokens), Effort = "low" });
             bool priced;
             var cost = Usage.Usd(model, response, out priced);
             lock (gate) usd += cost;

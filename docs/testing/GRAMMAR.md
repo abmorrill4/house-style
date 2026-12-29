@@ -169,3 +169,28 @@ that asks the model something new, record it and commit the replies and `spellin
 & $bench grammar --split natural --runs 3 --live
 & $bench grammar --live --check
 ```
+
+## Large sets
+A measurement on far more text than the sets above, scored for Harper, LanguageTool with and without its n-gram data, the
+checks alone and the full pipeline. The documentation is third-party text, so it stays in a work folder outside the
+repository, and only scores come back. The scripts are in `tools/FlareAI.Bench/Grammar/large`.
+
+The work folder holds `clones`, `split.json`, `sets`, `runs`, `miss` and `judge`. `HS_LARGE` names it, and `HS_TOOLS`
+names the folder with Harper, LanguageTool, Java and the n-grams. From the repository root, after Release builds of the
+bench and CorpusKit:
+
+1. `sh clone.sh <work>` clones the projects of `projects.txt`.
+2. `python -I split.py <work>/split.json` puts each project in the open or the sealed half. Read and improve from the open
+   half only. Nobody reads a sentence or a single result of the sealed half.
+3. `python -I -X utf8 prep.py` and `sh import.sh <work>` make each half's projects.
+4. `python -I written_sets.py` lays out `tests/grammar/heldout-*.jsonl`, the written sets, which have an open and a sealed
+   half too.
+5. `sh run.sh <work>` cuts the blocks and runs the checks and the full pipeline. `outside.py harper|lt|ltn <set>...` runs
+   the outside tools. The written sets take `grammar-propose` with `corpus` as their projects folder.
+6. `pool.py <work>` pools every proposal into files for readers who aren't told which system made it. Two read each file by
+   `readers.md`. `score.py <work> third` writes what a third reader has to decide.
+7. `score.py <work> report` writes the tables, with 95% intervals resampled by project.
+
+A right fix by any system is an error for all of them. That can't see an error no system found, so two readers also
+proofread a random 3% of the blocks (`miss/sample.json`) and mark errors as the natural passages do, in
+`miss/marks-r1.jsonl` and `marks-r2.jsonl`. The report gives the share of those that no system proposed.
