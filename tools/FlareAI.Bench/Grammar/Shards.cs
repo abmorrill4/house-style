@@ -397,9 +397,10 @@ namespace FlareAI.Bench.Grammar
                 var old = map.Texts[id];
                 if (text[id] == old) continue;
                 var kept = new List<Change>();
+                var offered = new List<Change>();
                 foreach (var c in ChangeScore.Diff(old, text[id]))
                 {
-                    if (checks.Any(f => f.Item1 == id && f.Item2.Start < c.End + 1 && c.Start < f.Item2.Start + f.Item2.Length + 1)) { kept.Add(c); continue; }
+                    if (checks.Any(f => f.Item1 == id && f.Item2.Start < c.End + 1 && c.Start < f.Item2.Start + f.Item2.Length + 1)) { kept.Add(c); offered.Add(c); continue; }
                     var one = new Dictionary<string, string>(map.Texts.ToDictionary(t => t.Key, t => t.Value)) { [id] = ChangeScore.Apply(old, new[] { c }) };
                     var after = Stages.Text(context.Paragraph, map, one);
                     // The sentence the change stands in, found in the text as written.
@@ -411,8 +412,16 @@ namespace FlareAI.Bench.Grammar
                         else if (m.Index > at + (c.End - c.Start)) { end = m.Index; break; }
                     var was = before.Substring(start, end - start).Trim();
                     var now = after.Substring(start, Math.Max(0, Math.Min(after.Length, end + after.Length - before.Length) - start)).Trim();
-                    if (was == now || Picked(request, context, system, was, now) == "B" && Picked(request, context, system, now, was) == "A") kept.Add(c);
+                    if (was == now) { kept.Add(c); offered.Add(c); continue; }
+                    var first = Picked(request, context, system, was, now);
+                    var second = Picked(request, context, system, now, was);
+                    foreach (var whole in ChangeScore.Diff(before, after)) context.Verdicts.Add(Tuple.Create(whole.Key, first, second));
+                    if (first == "B" && second == "A") kept.Add(c);
+                    // The original picked in both orders leaves the change out. Anything between is a suggestion.
+                    if (!(first == "A" && second == "B")) offered.Add(c);
                 }
+                text[id] = ChangeScore.Apply(old, offered);
+                context.Detected["offer"] = Stages.Text(context.Paragraph, map, text);
                 text[id] = ChangeScore.Apply(old, kept);
             }
             context.Detected["stage2"] = Stages.Text(context.Paragraph, map, text);

@@ -257,11 +257,13 @@ namespace FlareAI.Bench.Grammar
             if (all.Any(o => o.Detected.Count > 0))
                 File.WriteAllLines(Path.Combine(dir, "detectors.jsonl"), all.Select(o => new JObject
                 {
-                    ["id"] = o.Passage.Id, ["topic"] = o.Passage.Topic,
+                    ["id"] = o.Passage.Id, ["topic"] = o.Passage.Topic, ["element"] = o.Passage.Tag,
+                    ["choices"] = new JArray(o.Choices.Select(c => (object)new JArray(c.Item1, c.Item2, c.Item3)).ToArray()),
                     ["kinds"] = new JArray(o.Passage.Errors.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray()),
                     ["detectors"] = new JObject(o.Detected.Select(d => new JProperty(d.Key, new JObject
                     {
                         ["classes"] = new JArray(d.Value.Item1.Select(c => (object)c.Class).ToArray()), ["keys"] = new JArray(d.Value.Item1.Select(c => (object)c.Key).ToArray()),
+                        ["types"] = new JArray(d.Value.Item1.Select(c => (object)EditType.Of(o.Passage.Input, c, null)).ToArray()),
                         ["caught"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)o.Passage.Errors.IndexOf(e)).ToArray()),
                         ["kinds"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray())
                     })))
