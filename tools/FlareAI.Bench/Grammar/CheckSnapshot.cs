@@ -70,7 +70,7 @@ namespace FlareAI.Bench.Grammar
             return lines.Where(l => { int n; if (!left.TryGetValue(l, out n) || n == 0) return true; left[l] = n - 1; return false; }).ToList();
         }
 
-        private static Outcome Of(Pipeline pipeline, RecordedSpelling spelling, Passage p)
+        internal static Outcome Of(Pipeline pipeline, RecordedSpelling spelling, Passage p)
         {
             XmlElement paragraph;
             var topic = pipeline.Topic(p, out paragraph);

@@ -25,7 +25,7 @@ Send-E2E dialogClick "Run" -Extra @{ title = "Ask AI" } -NoWait
 # The preview opens with the new text and an enabled Insert button once the model has answered.
 Wait-Until { $d = Dialog; $d -and ($d.buttons | Where-Object { $_.text -eq "Insert" -and $_.enabled }) } 180 "the draft and its Insert button" | Out-Null
 $d = Dialog
-Assert-E2E (@($d.boxes | Where-Object { $_.text.Length -gt 10 }).Count -ge 0) "the preview is open"
+Assert-E2E (@($d.boxes | Where-Object { $_.text.Length -gt 10 }).Count -ge 1) "the preview shows the draft"
 Save-E2EScreenshot "ai-insert-preview"
 Send-E2E dialogClick "Insert" -Extra @{ title = "Ask AI" } | Out-Null
 Wait-Until { -not (Dialog) } 15 "the preview to close" | Out-Null

@@ -88,7 +88,7 @@ namespace FlareAI.Core.Style
                     var low = w.Low;
                     var be = Finite.Contains(low);
                     // "Errors caught by Flutter are": past a preposition, "of" aside, either noun may be the subject.
-                    if (w.Is(Modals) || w.Is(" and or but that which who than as following wont dont cant doesnt within into about between through across under over during against ") || low != "of" && w.In(Prepositions)) break;
+                    if (w.Is(Modals) || w.Is(" and or but that which who than as following wont dont cant doesnt within into about between through across under over during against there ") || low != "of" && w.In(Prepositions)) break;
                     // What follows "does" or "don't" is bare, whatever the subject.
                     if (v - 1 > s && text[v - 1].Is(" do does don't doesn't ")) break;
                     // A pronoun further on is the subject of what follows it, and "probably" hides which word is.

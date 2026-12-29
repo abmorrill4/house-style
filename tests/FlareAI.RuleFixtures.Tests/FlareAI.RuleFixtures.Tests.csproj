@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\FlareAI.Core\FlareAI.Core.csproj" />
     <ProjectReference Include="..\..\tools\FlareAI.FixtureGen\FlareAI.FixtureGen.csproj" />
+    <ProjectReference Include="..\..\tools\FlareAI.Bench\FlareAI.Bench.csproj" />
   </ItemGroup>
 
 </Project>

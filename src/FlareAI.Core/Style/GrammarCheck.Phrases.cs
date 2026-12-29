@@ -11,14 +11,10 @@ namespace FlareAI.Core.Style
     // Slips told by the few words around them, product names told by the glossary, and the places a check leaves alone.
     public static partial class GrammarCheck
     {
-        /// <summary>One check's sentences, and the places it leaves alone, as grammar-checks.json lists them.</summary>
+        /// <summary>One check's entry in grammar-checks.json. Its sentences are in tests/cases/grammar.</summary>
         public sealed class Listed
         {
             public string Rule;
-            /// <summary>A sentence with the slip, and the same sentence corrected.</summary>
-            public string[][] Bad;
-            /// <summary>Sentences the check says nothing about.</summary>
-            public string[] Clean;
             /// <summary>Patterns of text the check never changes.</summary>
             public string[] Antipatterns;
         }
@@ -37,11 +33,11 @@ namespace FlareAI.Core.Style
             }
         }
 
-        private static bool Antipattern(string text, string rule, int start, int length)
+        private static bool Antipattern(string text, string rule, int start, int length, string without)
         {
             var all = _leftAlone ?? (_leftAlone = Examples.ToDictionary(e => e.Rule, e => (e.Antipatterns ?? new string[0]).Select(p => new Regex(p)).ToArray(), StringComparer.Ordinal));
             Regex[] patterns;
-            return all.TryGetValue(rule, out patterns) && patterns.Any(p => p.Matches(text).Cast<Match>().Any(m => start >= m.Index && start + length <= m.Index + m.Length));
+            return all.TryGetValue(rule, out patterns) && patterns.Any(p => p.ToString() != without && p.Matches(text).Cast<Match>().Any(m => start >= m.Index && start + length <= m.Index + m.Length));
         }
 
         /// <summary>
@@ -86,22 +82,22 @@ namespace FlareAI.Core.Style
         private static void Phrases(string text, GrammarContext context, Action<string, int, int, string> add)
         {
             foreach (var phrase in Fixed)
-                foreach (Match m in phrase.Item2.Matches(text))
+                foreach (Match m in context.Use(phrase.Item2).Matches(text))
                     add(phrase.Item1, m.Index, m.Length, m.Result(phrase.Item3));
-            foreach (Match m in Twice.Matches(text))
+            foreach (Match m in context.Use(Twice).Matches(text))
             {
                 var first = m.Groups["w"].Value;
                 if (TwiceIsFine.Contains(first) && char.IsLower(first[0]) && SlippedRepeat(first, text.Substring(m.Index + m.Length)))
                     add(RepeatedPhrase, m.Index, m.Length, first);
             }
-            foreach (Match m in Quantified.Matches(text))
+            foreach (Match m in context.Use(Quantified).Matches(text))
             {
                 var verb = m.Groups["verb"];
                 var other = verb.Value == "does" ? "do" : verb.Value == "needs" ? "need" : verb.Value == "has" ? "have" : "are";
                 add(SentenceVerb, verb.Index, verb.Length, other);
             }
             if (context.AsNamed == null || context.Spelling == null) return;
-            foreach (Match m in AnyWord.Matches(text))
+            foreach (Match m in context.Use(AnyWord).Matches(text))
             {
                 var name = context.AsNamed(m.Value);
                 if (name != null && (Composition.InUrlOrPath(text, m.Index) || Composition.InAddress(text, m.Index, m.Index + m.Length))) continue;

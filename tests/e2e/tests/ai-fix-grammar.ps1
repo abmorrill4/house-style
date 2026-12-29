@@ -1,8 +1,10 @@
 # Fix Grammar (#573) from the ribbon's Rewrite arrow and from the right-click Rewrite menu. Each run corrects a paragraph as
-# a tracked change, and Ctrl+Z takes it back.
+# a tracked change, and Ctrl+Z takes it back. The last paragraph has ten everyday errors and must read exactly right.
 param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Ai -Force
 $topic = Join-Path $run.Project "Content\alerts\fix-grammar.htm"
+# definately, a email, the the, This are, doesnt, seperate, can views, larger then, a space before the period, acount
+$many = "You will definately get a email when the the report is ready. This are the new payments. The portal doesnt keep a seperate copy. You can views it here. The file is larger then the limit . Select the acount to continue."
 [IO.File]::WriteAllText($topic, @"
 <?xml version="1.0" encoding="utf-8"?>
 <html xmlns:MadCap="http://www.madcapsoftware.com/Schemas/MadCap.xsd">
@@ -11,6 +13,7 @@ $topic = Join-Path $run.Project "Content\alerts\fix-grammar.htm"
         <h1>Fix grammar</h1>
         <p>You will recieve your account balance.</p>
         <p>This are the recent payments.</p>
+        <p>$many</p>
     </body>
 </html>
 "@, (New-Object Text.UTF8Encoding $true))
@@ -62,3 +65,8 @@ Send-E2E select $second | Out-Null
 (Find-MenuItem "Fix Grammar").Click()
 Approve-Change "These are"
 Save-E2EScreenshot "ai-fix-grammar"
+
+Send-E2E select $many | Out-Null
+Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
+# The space before the period is only offered, so Change All leaves it.
+Approve-Change "You will definitely get an email when the report is ready. These are the new payments. The portal doesn't keep a separate copy. You can view it here. The file is larger than the limit . Select the account to continue."

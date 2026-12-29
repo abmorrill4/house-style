@@ -9,17 +9,9 @@ using Xunit;
 
 namespace FlareAI.Core.Tests
 {
-    /// <summary>
-    /// Every grammar check carries its sentences in grammar-checks.json: ones with the slip and their corrections, ones it
-    /// says nothing about, and patterns it leaves alone.
-    /// </summary>
+    /// <summary>Every grammar check is listed with a message. Its sentences are in tests/cases/grammar (QualityTests).</summary>
     public class GrammarExampleTests
     {
-        public static IEnumerable<object[]> Rules()
-        {
-            return GrammarCheck.Examples.Select(e => new object[] { e.Rule });
-        }
-
         [Fact]
         public void Every_check_is_listed_once_with_a_message()
         {
@@ -30,49 +22,20 @@ namespace FlareAI.Core.Tests
             Assert.All(ids, id => Assert.NotNull(GrammarCheck.Says(id)));
         }
 
+        // The same judgement lets Change All make a change, so a name must not be proven a plural there either.
         [Theory]
-        [MemberData(nameof(Rules))]
-        public void Its_sentences_hold(string rule)
+        [InlineData("Teams", "shows", "show", " a notification.")]
+        [InlineData("Pages", "has", "have", " a template.")]
+        [InlineData("Actions", "requires", "require", " a file.")]
+        public void A_product_name_proves_no_change(string subject, string was, string now, string rest)
         {
-            var listed = GrammarCheck.Examples.Single(e => e.Rule == rule);
-            Assert.NotEmpty(listed.Clean);
-            foreach (var pair in listed.Bad)
-            {
-                var found = Of(pair[0]).Where(f => f.RuleId == rule).OrderByDescending(f => f.Start);
-                var now = found.Aggregate(pair[0], (t, f) => t.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement));
-                Assert.True(now == pair[1], pair[0] + " became " + now + " | found " + Said(pair[0]));
-            }
-            foreach (var clean in listed.Clean) Assert.False(Of(clean).Any(f => f.RuleId == rule), clean + " | found " + Said(clean));
-            foreach (var pattern in listed.Antipatterns) new Regex(pattern);
+            Assert.False(GrammarCheck.Proves(subject + " ", was, now, rest, new AnyWordSpeller(), "en-US"));
         }
 
-        private static string Said(string text)
+        private sealed class AnyWordSpeller : ISpelling
         {
-            return string.Join(", ", Of(text).Select(f => f.RuleId + " '" + text.Substring(f.Start, f.Length) + "' to '" + f.Replacement + "'").ToArray());
-        }
-
-        // Every word is one but the slips the sentences plant.
-        private sealed class Speller : ISpelling
-        {
-            private static readonly string[] Wrong = { "recieve", "doesnt", "MacOS", "macos", "linux" };
-            public bool? IsWord(string word, string language) { return !Wrong.Contains(word) && !word.Equals("recieve", StringComparison.OrdinalIgnoreCase); }
-            public IList<string> Suggest(string word, string language)
-            {
-                return word == "recieve" ? new[] { "receive" } : word == "doesnt" ? new[] { "doesn't" } : new string[0];
-            }
-        }
-
-        private static List<GrammarFinding> Of(string text)
-        {
-            var glossary = new[] { "macOS", "Linux" };
-            return GrammarCheck.Of(text, new GrammarContext
-            {
-                Language = "en-US",
-                IsParagraph = true,
-                Spelling = new Speller(),
-                AsNamed = GrammarCheck.Names(glossary),
-                AsWritten = GrammarCheck.Forms(text, glossary)
-            });
+            public bool? IsWord(string word, string language) { return true; }
+            public IList<string> Suggest(string word, string language) { return new string[0]; }
         }
     }
 }

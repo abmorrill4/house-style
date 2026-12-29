@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="FlareAI.Bench.Tests" />
+    <InternalsVisibleTo Include="FlareAI.RuleFixtures.Tests" />
   </ItemGroup>
 
   <ItemGroup>

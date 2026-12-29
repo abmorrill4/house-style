@@ -24,6 +24,9 @@ The natural part holds errors nobody planted, at the rate documentation has them
 the other parts `natural` lists the marks that were in the source. Recall is given for natural and planted errors apart, and
 the natural one is the result. Findings are in [Why Fix Grammar fails](GRAMMAR-DIAGNOSIS.md).
 
+`tests/quality.json` lists each set with its size and each AI feature with its sets, floor and case files. `QualityTests`
+fails when a set on disk and the list differ.
+
 ### Labels version
 The labels are frozen at **version 2** (28 December 2026, commit d930f4c3). A change to any passages file or to
 `judgments.jsonl` raises the number here, says why, and makes older results incomparable. Every result carries the hash of the
@@ -117,10 +120,33 @@ change they make on the natural and development sentences. With `--check` it fai
 `GrammarReplayTests` runs it. Read those lines, then run `--checks --update-baseline`. The fresh sentences are left out, so
 that working on a rule never shows how it does on them.
 
-Each check's rule id has an entry in `src/FlareAI.Core/Style/grammar-checks.json` with sentences it corrects, sentences it
-says nothing about, and patterns of text it leaves alone. `GrammarExampleTests` reads them, and a new rule id without an
-entry fails. The checks are code in `GrammarCheck*.cs`. A separate rule engine wasn't needed, since what they test (the
-word forms of the lexicon and the proofs of `GrammarCheck.Proof.cs`) can't be written as patterns.
+## Beside other checkers
+`FlareAI.Bench grammar-outside` scores the no-AI checks and, on the same sentences, what LanguageTool and Harper would
+change, from their answers in `tmp\grammar-trial\compare` above the repository. It says nothing when that folder isn't
+there, and the build doesn't use it.
+
+## Case files
+Each check has a case file, `tests/cases/grammar/<check>.json`, and `QualityTests` (in `FlareAI.RuleFixtures.Tests`, so
+`scripts/test.ps1` and the `build` check run it) holds the check to it, with no model and no spell checker asked.
+`FlareAI.Bench cases` prints the same list, and `--record` adds the spell checker's answers to `tests/cases/spelling.json`.
+
+| The check must have | How |
+|---|---|
+| 2 sentences it fires on, with the exact correction | `fires` |
+| 5 correct sentences no check says anything about | `silent`, a string, or `{"text", "fragment": true}` for a heading or label |
+| 3 near misses among them | Each holds what the check changes in `fires`, or the check fires on it once an exception is removed |
+| A case for every exception | Removing a negative lookaround, or an antipattern of `grammar-checks.json`, changes at least one sentence's findings |
+| A current attack | `definition` matches the check's message, antipatterns and the `GrammarCheck*.cs` files that name it |
+
+The attack writes the silent sentences. `FlareAI.Bench attack <check|all|stale>` sends one model the check's message and one
+sentence it fires on, never its code or its cases, and asks for 20 correct sentences likely to trip it. A second vendor's
+model, not told why, says which are correct. Those are added to `silent`. One that fires is a bug to fix. It costs about
+half a cent a check and needs the gateway key kept on this PC. A change to a `GrammarCheck*.cs` file makes every check
+it holds stale, so run `attack stale` last. A tester's false alarm becomes a `silent` sentence in the pull request that fixes it.
+
+Lint rules can take the same form later: one file a guide page under `tests/cases/<layer>`, one entry a rule, a fixture's
+Bad and Good pairs as `fires`, `definition` a hash of the guide row, and lookarounds in the row's pattern as the exceptions.
+
 
 A check that isn't judged right often enough on natural text goes in `GrammarEvidence.Offered`. It becomes a suggestion, and
 Change All takes it only where `GrammarEvidence.Proven` agrees.
