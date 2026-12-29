@@ -23,7 +23,6 @@ namespace FlareAI.Bench.Grammar
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
     ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
     ///   keep-gram  keep lets a comma go where the sentence's grammar says it is wrong
-    ///   keep-nocap keep leaves capitals to the guard
     ///   clip       a block written in clipped style gets no article and no subject put in
     ///   side       the checks and the model both read the text as typed, and their changes are merged; where they differ
     ///              the model's stands
@@ -32,7 +31,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "keep-gram", "keep-nocap" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "keep-gram" };
 
         public static Variant Named(string name)
         {
@@ -168,7 +167,7 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Alone, map, text);
                 Merge(map, text, found);
             }
-            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"), _parts.Contains("keep-nocap"));
+            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             if (_parts.Contains("clip") && Clipped(context.Paragraph)) NoFillers(map, text, context);
             context.Step(Stages.Kept, map, text);
@@ -235,7 +234,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
-        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar, bool noCapitals)
+        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar)
         {
             foreach (var id in map.Ids)
             {
@@ -245,7 +244,6 @@ namespace FlareAI.Bench.Grammar
                 {
                     var was = old.Substring(c.Start, c.End - c.Start);
                     if (was == "," && c.Text.Length == 0) return byGrammar && CommaError(old, c.Start);
-                    if (noCapitals) return true;
                     if (was.Length == 0 || was == c.Text || !string.Equals(was, c.Text, StringComparison.OrdinalIgnoreCase)) return true;
                     // A sentence that starts here before or after the fix: a run-on gains its period, a fragment loses it.
                     var before = ChangeScore.Apply(old, changes.Where(x => x != c && x.End <= c.Start), 0, c.Start).TrimEnd();

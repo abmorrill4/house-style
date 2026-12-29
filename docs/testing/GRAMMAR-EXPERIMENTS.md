@@ -33,3 +33,14 @@ corrected labels, guard sorting. Each cell is fixed % / unasked per 100 / harmfu
 Unanimous changes put into Change All without the guard still include harmful ones (5 to 7 a run on the sealed part),
 mostly in the same passages every run. The gateway made about $0.0027 a topic of 20 paragraphs with one answer, $0.0083
 with three and $0.014 with five.
+
+## Corrections our own steps lose
+On `e0+w1+det+mask+keep+split+kinds`, three runs, paired 95% intervals.
+
+`+keep-gram` lets a comma go where the grammar says it is wrong (before "that", between a subject and its verb, before a
+second predicate, after a word that needs what follows), where `keep` put every dropped comma back. On the natural part,
+fixed offered goes 60.4% to 61.3% (+0.9 [+0.2, +1.7]) with wrong changes at 4.7 per 1,000 words both ways. The analysis
+and validation parts show no difference.
+
+The runner no longer refuses a whole run when only its first words break the sentence, or when it joins two words. No
+measure moves by more than its interval; on the analysis part the refusals fall from 2.7 to 0 a run.
