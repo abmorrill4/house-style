@@ -23,7 +23,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Stages
     {
-        public const string Checks = "checks", Model = "model", Markers = "markers", Kept = "kept", Read = "spacing", Offered = "guard", ChangeAll = "change-all";
+        public const string Checks = "checks", Alone = "alone", Model = "model", Markers = "markers", Kept = "kept", Read = "spacing", Offered = "guard", ChangeAll = "change-all";
         // The kinds with a test on the letters or the marks alone.
         private static readonly HashSet<string> Mechanical = new HashSet<string> { "a-an", "doubled-word", "misspelling", "spacing", "capital", "end-mark" };
 
