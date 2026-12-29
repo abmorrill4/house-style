@@ -128,7 +128,14 @@ Change All takes it only where `GrammarEvidence.Proven` agrees.
 ## Replayed by the tests
 `GrammarReplayTests` (in `FlareAI.Bench.Tests`, so `scripts/test.ps1` and the `build` check run it) replays the obvious
 errors, the fresh sentences and the three runs of the natural part from `tests/grammar/replies`, with no call made and the
-spell checker not asked. It fails when the obvious errors fall under 95% or when an answer isn't recorded. After a change
+spell checker not asked. It fails when the obvious errors fall under 95%, when any replayed request or spelling question has
+no recorded answer, or when the natural set crosses a floor or ceiling of `tests/baselines/grammar-natural-floor.json`.
+
+Those bounds are on the mean of the three runs. Each is the measured mean less (or plus) the widest gap between two single
+runs, so that recording again, which draws three new runs, doesn't fail by chance: offered recall 65.0 (runs 63.7 to 65.8),
+Change All share 8.3 (8.0 to 8.4), offered precision 70.9 (69.8 to 71.6), wrong changes per 1,000 words 1.95 (1.90 to 2.03).
+Change All precision, 98.0 of about 50 changes, is bounded at 96.0, one more wrong change. A replay gives the same numbers
+every time, so a fall smaller than the margin passes. Move the bounds up when the numbers rise. After a change
 that asks the model something new, record it and commit the replies and `spelling.json`:
 ```powershell
 & $bench grammar --split obvious --live --check

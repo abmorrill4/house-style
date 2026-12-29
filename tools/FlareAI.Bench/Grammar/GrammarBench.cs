@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -122,7 +122,7 @@ namespace FlareAI.Bench.Grammar
                 var replies = i == 0 ? o.Replies : o.Shared != null ? o.Shared + ".r" + (i + 1)
                     : o.Source == "natural" ? Path.ChangeExtension(o.Replies, ".r" + (i + 1) + ".jsonl") : Path.Combine(o.Out, "replies.r" + (i + 1) + ".jsonl");
                 var run = i;
-                measured[i] = Task.Factory.StartNew(() => Measure(o, passages, replies, spelling, r => tries[run] = r), TaskCreationOptions.LongRunning);
+                measured[i] = Task.Factory.StartNew(() => Answer(o, passages, replies, spelling, r => tries[run] = r), TaskCreationOptions.LongRunning);
             }
             Task.WaitAll(measured);
             if (o.Live) spelling.Save();
@@ -163,11 +163,23 @@ namespace FlareAI.Bench.Grammar
             if (o.Split == "obvious") return Obvious.Gate(outcomes, true) || !o.Check ? 0 : 1;
             // The fresh sentences were written after the fixes and are only counted, so that nothing is tuned on them.
             if (o.Split == "obvious-fresh") Obvious.Gate(outcomes, false);
+            if (o.Check && o.Split == "natural") return Floors(o, runs);
             // The baseline is of the planted passages. The other splits have none.
             if (!o.Check || o.OwnFile) return 0;
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             foreach (var line in worse) Console.WriteLine("WORSE " + line);
             return worse.Count == 0 ? 0 : 1;
+        }
+
+        // Real documentation, the mean of its runs against the least and most it may be (docs/testing/GRAMMAR.md).
+        private static int Floors(Options o, List<List<Outcome>> runs)
+        {
+            var floors = JObject.Parse(File.ReadAllText(Path.Combine(o.Repo, "tests", "baselines", "grammar-natural-floor.json")));
+            if (runs.Count != (int)floors["runs"]) { Console.WriteLine("The natural floors are set for --runs " + floors["runs"] + "."); return 1; }
+            var summaries = runs.Select(r => Report.Summarize(r, o.Model, Product)).ToList();
+            var broken = Report.OutOfBounds(floors, summaries);
+            foreach (var line in broken) Console.WriteLine("WORSE " + line);
+            return broken.Count == 0 ? 0 : 1;
         }
 
         // A passage with no answer scores as one the model left alone, so no number is written while there is one.
@@ -187,14 +199,28 @@ namespace FlareAI.Bench.Grammar
             return summary;
         }
 
-        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null, Action<Recording> recorded = null)
+        /// <summary>
+        /// The passages answered from the recording (or live). Without --live an answer that isn't recorded fails here: the
+        /// product goes on without it, so what it scores would not be today's code's.
+        /// </summary>
+        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies)
+        {
+            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"), o.Live);
+            Recording recording = null;
+            var outcomes = Answer(o, passages, replies, spelling, r => recording = r);
+            if (!o.Live && (recording.Missing > 0 || spelling.Missing > 0))
+                throw new InvalidOperationException(recording.Missing + " request(s) with no recorded reply and " + spelling.Missing +
+                                                    " spelling question(s) with no recorded answer. Run the grammar bench with --live.");
+            return outcomes;
+        }
+
+        private static List<Outcome> Answer(Options o, List<Passage> passages, string replies, RecordedSpelling spelling, Action<Recording> recorded)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
             var pipeline = new Pipeline(o.Repo, o.Model, url);
             var recording = new Recording(replies);
-            recorded?.Invoke(recording);
-            if (spelling == null) spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"), o.Live);
+            recorded(recording);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
             var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
             var outcomes = new Outcome[passages.Count];

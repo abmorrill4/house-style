@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using Xunit;
@@ -24,9 +24,9 @@ namespace FlareAI.Bench.Tests
         [Fact]
         public void FreshSentencesRun() { Replay("--split obvious-fresh"); }
 
-        // Real documentation at its own rate of errors, three runs. Prints the table.
+        // Real documentation at its own rate of errors, three runs, held to tests/baselines/grammar-natural-floor.json.
         [Fact]
-        public void TheNaturalSetRuns() { Replay("--split natural --runs 3"); }
+        public void TheNaturalSetKeepsItsFloors() { Replay("--split natural --runs 3 --check"); }
 
         // The checks alone. Every match they gain or lose on the natural and development sets is in checks-snapshot.txt.
         [Fact]

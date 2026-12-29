@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -134,6 +134,21 @@ namespace FlareAI.Bench.Grammar
                     k + " " + Math.Round(summaries.Average(s => (double)s["byKind"][k]["offered"]), 1) + "/" + summaries[0]["byKind"][k]["planted"]).ToArray()));
             }
             return b.ToString();
+        }
+
+        /// <summary>Each figure whose mean over the runs is under its floor or over its ceiling.</summary>
+        public static List<string> OutOfBounds(JObject floors, IList<JObject> runs)
+        {
+            var broken = new List<string>();
+            foreach (var side in new[] { "atLeast", "atMost" })
+                foreach (var figure in ((JObject)floors[side]).Properties())
+                {
+                    var mean = Math.Round(runs.Average(s => (double)s.SelectToken(figure.Name)), 3);
+                    var bound = (double)figure.Value;
+                    if (side == "atLeast" ? mean < bound : mean > bound)
+                        broken.Add(figure.Name + " is " + mean + ", " + (side == "atLeast" ? "under its floor " : "over its ceiling ") + bound);
+                }
+            return broken;
         }
 
         /// <summary>One line a variant: each part's means over the runs, and how often the runs gave the same text.</summary>

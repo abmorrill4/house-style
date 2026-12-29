@@ -1,4 +1,5 @@
-using System.IO;
+﻿using System.IO;
+using System;
 using System.Linq;
 using FlareAI.Bench.Grammar;
 using Newtonsoft.Json.Linq;
@@ -150,6 +151,35 @@ namespace FlareAI.Bench.Tests
 
         // The model the feature is built for. Another is added as a row, with its recorded replies and baseline.
         private const string Luna = "openai/gpt-6-luna";
+
+        [Fact]
+        public void AFigureUnderItsFloorOrOverItsCeilingIsNamed()
+        {
+            var floors = JObject.Parse("{\"atLeast\":{\"recall\":60},\"atMost\":{\"wrong\":2}}");
+            var runs = new[] { JObject.Parse("{\"recall\":59,\"wrong\":2}"), JObject.Parse("{\"recall\":60,\"wrong\":2.2}") };
+            Assert.Equal(new[] { "recall is 59.5, under its floor 60", "wrong is 2.1, over its ceiling 2" }, Report.OutOfBounds(floors, runs));
+        }
+
+        // A request with no recorded answer leaves a score that isn't today's code's, however the product takes the miss.
+        [Theory]
+        [InlineData("\"correct\"")]
+        [InlineData("\"changes\"")]
+        public void AMissingAnswerFailsTheRun(string kind)
+        {
+            var o = new GrammarBench.Options { Repo = GrammarRequestTests.Repo(), Model = Luna };
+            var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
+            ChangeScore.Load(GrammarBench.Judgments(o));
+            var lines = File.ReadAllLines(o.Replies);
+            var short_ = Path.GetTempFileName();
+            try
+            {
+                // Without the answers to one kind of request: the first call for a passage, or a follow-up question.
+                File.WriteAllLines(short_, lines.Where(l => !l.Contains("\\\"" + kind.Trim('"') + "\\\"")));
+                var thrown = Assert.ThrowsAny<Exception>(() => GrammarBench.Measure(o, passages, short_));
+                Assert.Contains("no recorded reply", thrown.Message);
+            }
+            finally { File.Delete(short_); }
+        }
 
         /// <summary>The ratchet: the recorded replies replayed through today's code do no worse than the baselines.</summary>
         [Theory]
