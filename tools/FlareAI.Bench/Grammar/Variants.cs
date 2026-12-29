@@ -41,7 +41,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third", "route", "nocap", "oldcap" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third", "route", "nocap", "oldcap", "names" };
 
         public static Variant Named(string name)
         {
@@ -189,6 +189,7 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("places")) Listed(request, context, map, text);
             if (_parts.Contains("blind") || _parts.Contains("sort")) Choose(request, context, map, text);
             if (_parts.Contains("route")) Route(map, text, context);
+            if (_parts.Contains("names")) Named(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -291,6 +292,27 @@ namespace FlareAI.Bench.Grammar
                 foreach (var word in (name ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                     if (word.Any(char.IsUpper)) forms.Add(word);
             return forms;
+        }
+
+        private static readonly Regex Name = new Regex(@"(?<![\p{L}\d_/\\.@#$<{-])\p{L}[\p{L}\d]*(?![\p{L}\d_/\\@>}-]|\.[\p{L}\d])");
+
+        // A name the guide or a variable writes its own way, put that way with no call. A form that only takes a first
+        // capital is left alone where the lower-case word is a word of its own, as "windows" and "stop" are.
+        private static void Named(RunMap map, Dictionary<string, string> text, VariantContext context)
+        {
+            var forms = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in (context.Glossary ?? new List<string>()).Concat(context.Names))
+                if (name != null && name.Length > 1 && name.Any(char.IsUpper) && name.All(char.IsLetterOrDigit)) forms[name] = name;
+            if (forms.Count == 0) return;
+            foreach (var id in map.Ids)
+                text[id] = Name.Replace(text[id], m =>
+                {
+                    string form;
+                    if (!forms.TryGetValue(m.Value, out form) || form == m.Value) return m.Value;
+                    var lower = m.Value.ToLowerInvariant();
+                    var plain = context.Spelling == null || context.Spelling.IsWord(lower, "en-US") != false;
+                    return form.Skip(1).Any(char.IsUpper) || !plain ? form : m.Value;
+                });
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
