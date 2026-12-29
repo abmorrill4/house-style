@@ -180,6 +180,24 @@ namespace FlareAI.Bench.Grammar
 
         // A call that fails would score as a passage the model left alone, which lowers recall and raises the clean share. So
         // one that the gateway turns away, cuts off or answers with nothing is tried again until it answers.
+        // The gateway is shared, so live calls leave no faster than this, retries included. HS_BENCH_PER_MINUTE sets it.
+        private static readonly double Spacing = 60000.0 / Math.Max(1, int.TryParse(Environment.GetEnvironmentVariable("HS_BENCH_PER_MINUTE"), out var rate) ? rate : 100);
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static double _next;
+
+        private static void Pace()
+        {
+            double wait;
+            lock (Clock)
+            {
+                var now = Clock.Elapsed.TotalMilliseconds;
+                _next = Math.Max(_next, now);
+                wait = _next - now;
+                _next += Spacing;
+            }
+            if (wait > 0) Thread.Sleep((int)wait);
+        }
+
         private LlmResponse Send(LlmRequest request)
         {
             var since = Stopwatch.StartNew();
@@ -187,6 +205,7 @@ namespace FlareAI.Bench.Grammar
             {
                 try
                 {
+                    Pace();
                     var response = _live.Complete(request);
                     if (string.IsNullOrWhiteSpace(response.Text)) throw new LlmException("The reply was empty.", 0, null, LlmFailure.Network);
                     return response;
