@@ -380,6 +380,25 @@ namespace FlareAI.Bench.Grammar
             catch (Newtonsoft.Json.JsonException) { return null; }
         }
 
+        private const string Different =
+            "You are shown a text from US English technical documentation as written, and a changed version of it. Say whether the text as " +
+            "written is incorrect, or only different from the changed version: \"incorrect\" when a proofreader must change it, \"different\" " +
+            "when it is acceptable as written. Headings, labels, list items and table cells may leave out articles and subjects.";
+
+        private static readonly JObject DifferentSchema = Obj(new JObject { ["written"] = Choice("incorrect", "different") });
+
+        private static string Differs(LlmRequest like, VariantContext context, string system, string was, string now)
+        {
+            var at = system.IndexOf(" This text is", StringComparison.Ordinal);
+            var response = context.Model.Complete(new LlmRequest
+            {
+                Task = like.Task, System = Different + (at < 0 ? "" : system.Substring(at)), User = "As written: " + was + "\nChanged: " + now,
+                Schema = DifferentSchema, Model = like.Model, MaxTokens = like.MaxTokens, Effort = like.Effort
+            });
+            try { return (string)JObject.Parse(response.Text)["written"]; }
+            catch (Newtonsoft.Json.JsonException) { return null; }
+        }
+
         /// <summary>
         /// The second stage: each change stands only if the model picks the changed version over the text as written, asked
         /// twice with the order swapped. What the no-AI checks made is not asked about.
@@ -420,12 +439,14 @@ namespace FlareAI.Bench.Grammar
                     var first = Picked(request, context, system, was, now);
                     var second = Picked(request, context, system, now, was);
                     var alone = new Dictionary<string, string>(map.Texts.ToDictionary(t => t.Key, t => t.Value)) { [id] = ChangeScore.Apply(old, new[] { c }) };
-                    foreach (var whole in ChangeScore.Diff(asTyped, Stages.Text(context.Paragraph, map, alone))) context.Verdicts.Add(Tuple.Create(whole.Key, first, second));
+                    // Recorded only, to see whether it tells a fix from a change of taste.
+                    var third = _parts.Contains("third") ? Differs(request, context, system, was, now) : "";
+                    foreach (var whole in ChangeScore.Diff(asTyped, Stages.Text(context.Paragraph, map, alone))) context.Verdicts.Add(Tuple.Create(whole.Key, first, second, third));
                     if (first == "B" && second == "A")
                     {
                         kept.Add(c);
-                        // Sorting: a passed change of a type judged right often enough is a correction.
-                        if (_parts.Contains("sort") && EditType.Of(old, c, context.Spelling) == "article-added")
+                        // Sorting: a passed change of a type judged right often enough is a correction. No type is yet.
+                        if (_parts.Contains("release") && EditType.Of(old, c, context.Spelling) == "article-added")
                             context.Released.Add(id + "|" + Evidence.LastWord(old.Substring(0, c.Start)) + "|" + c.Text.Trim());
                     }
                     // The original picked in both orders leaves the change out. Anything between is a suggestion.

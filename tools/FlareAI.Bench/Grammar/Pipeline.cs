@@ -35,7 +35,7 @@ namespace FlareAI.Bench.Grammar
         public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
-        public List<Tuple<string, string, string>> Choices = new List<Tuple<string, string, string>>();
+        public List<Tuple<string, string, string, string>> Choices = new List<Tuple<string, string, string, string>>();
         /// <summary>Each detector's own changes to the text as typed, and the errors they fix.</summary>
         public Dictionary<string, Tuple<List<Change>, List<Planted>>> Detected = new Dictionary<string, Tuple<List<Change>, List<Planted>>>();
         /// <summary>The changes counted by type and source (<see cref="EditType.Count"/>).</summary>
@@ -84,7 +84,7 @@ namespace FlareAI.Bench.Grammar
         /// <summary>The paragraph's text with one detector's corrections alone, by detector (<see cref="Small.ShardParts"/>).</summary>
         public Dictionary<string, string> Detected = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>For each change the blind choice asked about: its key and the answer in each order.</summary>
-        public List<Tuple<string, string, string>> Verdicts = new List<Tuple<string, string, string>>();
+        public List<Tuple<string, string, string, string>> Verdicts = new List<Tuple<string, string, string, string>>();
         /// <summary>Changes released as corrections: the run, the word before, and the new word.</summary>
         public HashSet<string> Released = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Words a change may be offered for and not made: "was>now".</summary>

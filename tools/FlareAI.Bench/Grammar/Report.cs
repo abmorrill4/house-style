@@ -258,7 +258,7 @@ namespace FlareAI.Bench.Grammar
                 File.WriteAllLines(Path.Combine(dir, "detectors.jsonl"), all.Select(o => new JObject
                 {
                     ["id"] = o.Passage.Id, ["topic"] = o.Passage.Topic, ["element"] = o.Passage.Tag,
-                    ["choices"] = new JArray(o.Choices.Select(c => (object)new JArray(c.Item1, c.Item2, c.Item3)).ToArray()),
+                    ["choices"] = new JArray(o.Choices.Select(c => (object)new JArray(c.Item1, c.Item2, c.Item3, c.Item4)).ToArray()),
                     ["kinds"] = new JArray(o.Passage.Errors.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray()),
                     ["detectors"] = new JObject(o.Detected.Select(d => new JProperty(d.Key, new JObject
                     {

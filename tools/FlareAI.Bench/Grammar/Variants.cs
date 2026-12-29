@@ -27,7 +27,8 @@ namespace FlareAI.Bench.Grammar
     ///              chooses at each, "as written" among the choices
     ///   blind      each change is kept only if the model picks it over the text as written, asked in both orders
     ///   sort       the same two questions, used to sort: a change the model picked in both orders is offered as before and,
-    ///              for an added article, made; one where it picked the original both times is left out
+    ///              for an added article with release, made; one where it picked the original both times is left out
+    ///   third      a third question for each change asked about, recorded only: incorrect as written, or only different
     ///   keep-gram  keep lets a comma go where the sentence's grammar says it is wrong
     ///   clip       a block written in clipped style gets no article and no subject put in
     ///   regca      an article or subject put into a sentence that is certainly written in full is a correction
@@ -38,7 +39,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third" };
 
         public static Variant Named(string name)
         {
