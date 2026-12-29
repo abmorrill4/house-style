@@ -77,6 +77,24 @@ namespace FlareAI.Bench.Tests
         [Fact]
         public void NoneSeenIsStillAnUpperBound() { Assert.Equal(0.36, Report.Upper95(0, 822)); }
 
+        [Theory]
+        [InlineData("Open file.", "Open the file.", "article-added")]
+        [InlineData("Open a file.", "Open the file.", "article-replaced")]
+        [InlineData("Can be set to true.", "It can be set to true.", "subject-added")]
+        [InlineData("You can open file.", "You can to open file.", "word-added")]
+        [InlineData("Open file.", "You can open file.", "words-added")]
+        [InlineData("The files is open.", "The files are open.", "verb-number")]
+        [InlineData("Open these file.", "Open these files.", "noun-number")]
+        [InlineData("The app start.", "The app starts.", "verb-number")]
+        [InlineData("It was save.", "It was saved.", "verb-form")]
+        [InlineData("The users guide.", "The user's guide.", "apostrophe")]
+        [InlineData("It opens It closes.", "It opens. It closes.", "punct-period")]
+        [InlineData("then select OK.", "Then select OK.", "capital")]
+        public void EveryChangeHasAType(string was, string now, string type)
+        {
+            Assert.Equal(type, EditType.Of(was, Assert.Single(ChangeScore.Diff(was, now)), null));
+        }
+
         [Fact]
         public void EveryPassageReadsAndEachKindHasEnoughCases()
         {

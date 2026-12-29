@@ -22,6 +22,10 @@ missing period at the end of a cell, heading, label or list item, lowercase prod
 or clumsy wording. When you hesitate between error and taste, it is taste. A missing period at the end of a full paragraph of whole
 sentences is an error, but not after a line that leads in to a list or ends with a link or code.
 
+An article (a, an, the) is missing only in a full sentence, one with its own subject and verb or an instruction to the reader. In clipped text (a
+heading, label, cell phrase, list fragment, or changelog entry that opens with a bare verb such as "Added" or "Fixed an issue where") putting one in is
+taste, so don't mark it at all.
+
 With each mark replaced by its `typed` part the line must be character for character what it was. A mark may hold markup only as whole
 elements, the same on both sides. `|`, `~`, `[[` and `]]` can't be inside a mark's texts. Marks never nest. If a line is too broken to have
 an answer key, write `{"id": "...", "drop": true}`.

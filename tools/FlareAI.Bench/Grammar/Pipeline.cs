@@ -33,6 +33,8 @@ namespace FlareAI.Bench.Grammar
         public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
+        /// <summary>The changes counted by type and source (<see cref="EditType.Count"/>).</summary>
+        public Dictionary<string, int[]> Types = new Dictionary<string, int[]>();
         /// <summary>With --verify, what the second call said of each offered change, and whether the guard had held it.</summary>
         public List<Tuple<Change, bool, bool>> Verdicts = new List<Tuple<Change, bool, bool>>();
     }
@@ -229,6 +231,7 @@ namespace FlareAI.Bench.Grammar
                 if (row.Any(c => c.Class == "fix") && row.All(c => c.Class == "fix" || c.Class == "optional")) o.RowsWorth++;
             }
             Stages.Attribute(o);
+            if (o.Error == null) o.Types = EditType.Count(o, spelling);
             if (verify)
                 foreach (var change in o.Offered)
                 {

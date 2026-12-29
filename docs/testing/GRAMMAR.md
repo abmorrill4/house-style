@@ -14,8 +14,23 @@ would take either way, and they score neither way.
 | test | `passages.jsonl`, `test` | no |
 | analysis | `passages-analysis.jsonl`, `analysis` | yes |
 | validation | `passages-validation.jsonl`, `validation` | no |
+| natural | `passages-natural.jsonl`, `natural` | yes |
 
 The validation part has been used to choose rules, so it is no final exam. The final set is held outside the repository.
+
+The natural part holds errors nobody planted, at the rate documentation has them, and 29 whole topics (`"whole": true`). In
+the other parts `natural` lists the marks that were in the source. Recall is given for natural and planted errors apart, and
+the natural one is the result. Findings are in [Why Fix Grammar fails](GRAMMAR-DIAGNOSIS.md).
+
+### Labels version
+The labels are frozen at **version 2** (28 December 2026, commit d930f4c3). A change to any passages file or to
+`judgments.jsonl` raises the number here, says why, and makes older results incomparable. Every result carries the hash of the
+labels it used.
+
+| Version | Change |
+|---|---|
+| 1 | The natural part added, 624 errors |
+| 2 | An article is missing only in a full sentence, import errors score neither way, generated text taken out, verdicts on the natural part added. 573 errors |
 
 ## Run it
 ```powershell
@@ -24,7 +39,7 @@ $bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
 & $bench grammar --model openai/gpt-6-luna           # replay the recorded replies, no calls
 & $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
 ```
-Other options are `--variant <name>[,<name>...]`, `--split dev|test|screen|analysis|validation|all`, `--runs <n>`,
+Other options are `--variant <name>[,<name>...]`, `--split dev|test|screen|analysis|validation|natural|all`, `--runs <n>`,
 `--limit <n>`, `--parallel <n>`, `--judge-file <file>`, `--check` and `--update-baseline`. A live run uses the gateway key
 kept on this PC (`tests/e2e/README.md`). A failed call is tried again until it answers, and a run with a passage
 unanswered writes no summary.
@@ -33,7 +48,7 @@ unanswered writes no summary.
 Each measurement writes a new folder under `bench-out/grammar` named for the time, commit and part. `summary.json` and
 every line of `scores.jsonl` (counts only) carry a stamp with the commit, the variant and a hash of its prompts, the
 labels, the scorer version, the part, the run and the time. `passages.jsonl`, with the text of every change, is written
-for the dev and analysis parts only.
+for the dev, analysis and natural parts only.
 
 With several variants, each is compared with the first, passage by passage, with a 95% interval on every difference.
 `grammar-compare <folder> <folder>` does the same for two saved results and refuses results with different labels or
@@ -41,7 +56,8 @@ scorer versions. A difference whose interval includes zero reads "no difference"
 
 ## Changes the key does not list
 `--judge-file <file>` adds every unlisted change to a file that names no variant. Two readers judge each on the sentence it
-leaves, and their verdicts go to `tests/grammar/judgments.jsonl`, one `{"key", "reader", "verdict": "ok"|"harm"}` a line.
+leaves, and their verdicts go to `tests/grammar/judgments.jsonl`, one `{"key", "reader", "verdict": "ok"|"taste"|"harm"}` a line.
+"ok" corrects a real error, "taste" is right either way and counts as unasked.
 Two agreeing readers settle a change. Harm is reported as confirmed and unjudged. None seen is reported with its 95% upper
 bound.
 
@@ -59,10 +75,17 @@ the harms below, or **unasked**.
 | meaning | adds or removes a negation or a modal verb |
 | number | changes a number |
 | dropped, replaced | loses a word, or puts an unlike word in its place |
+| inflected, doubled, spaced, half-split | puts a new mistake into text that was right |
+| judged | two readers agreed it does harm |
 
 - **Proposed** is every change the model's answers asked for. **Offered** is what reaches the window, as corrections and
   suggestions. **Change All** is the corrections alone.
 - Recall, precision and the unasked and harmful counts per 100 passages are given for each.
+- **Edit precision, recall and F0.5** count what is offered. **Wrong changes per 1,000 words** is the measure for clean text.
+- **Worth showing** is the share of corrections and suggestion rows that hold a fix and nothing wrong. **Shown per 40** and
+  **rows per 40** are what a writer reads in 40 paragraphs.
+- **Topics** gives each whole topic's errors, fixes, wrong changes, rows, calls and seconds.
+- `missedAt` names the step that lost each error, and `stage` the step a bad change came from.
 - **Change All alone** is the share of changed passages with no suggestion rows.
 
 ## The ratchet
