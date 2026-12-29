@@ -28,6 +28,8 @@ namespace FlareAI.Bench.Grammar
     ///   blind      each change is kept only if the model picks it over the text as written, asked in both orders
     ///   sort       the same two questions, used to sort: a change the model picked in both orders is offered as before and,
     ///              for an added article with release, made; one where it picked the original both times is left out
+    ///   route      by type: an added article the choice passed is made, and a comma or a hyphen changed is shown only
+    ///              where code backs it
     ///   third      a third question for each change asked about, recorded only: incorrect as written, or only different
     ///   keep-gram  keep lets a comma go where the sentence's grammar says it is wrong
     ///   clip       a block written in clipped style gets no article and no subject put in
@@ -39,7 +41,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third", "route", "nocap", "oldcap" };
 
         public static Variant Named(string name)
         {
@@ -181,11 +183,12 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Alone, map, text);
                 Merge(map, text, found);
             }
-            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"));
+            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"), _parts.Contains("nocap") ? null : _parts.Contains("oldcap") ? new HashSet<string>() : Forms(context));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             if (_parts.Contains("clip")) NoFillers(map, text, context);
             if (_parts.Contains("places")) Listed(request, context, map, text);
             if (_parts.Contains("blind") || _parts.Contains("sort")) Choose(request, context, map, text);
+            if (_parts.Contains("route")) Route(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -195,14 +198,12 @@ namespace FlareAI.Bench.Grammar
             };
         }
 
-        private static readonly Regex Entry = new Regex(@"^\W*(fix|fixed|add|added|change|changed|remove|removed|improve|improved|update|updated|deprecate|deprecated|bump|bumped|get|post|patch|put|delete)\b", RegexOptions.IgnoreCase);
-
-        private static readonly Regex Determiner = new Regex(@"\b(a|an|the|this|that|these|those|each|every|your|its|their)\b", RegexOptions.IgnoreCase);
+        private static readonly Regex Entry = new Regex(@"^\W*(fix|fixed|add|added|change|changed|remove|removed|improve|improved|update|updated|deprecate|deprecated|bump|bumped)\b", RegexOptions.IgnoreCase);
 
         /// <summary>
         /// Whether the sentence at a place leaves articles and subjects out on purpose. A paragraph is written in full and a
         /// heading is not. A list item or a table cell is judged sentence by sentence: full where the sentence ends in a
-        /// mark, has its subject and verb or gives an instruction, and the block uses determiners. A changelog line is not.
+        /// mark and has its subject and verb or gives an instruction. A changelog line is not.
         /// </summary>
         internal static bool Clipped(XmlElement block, int at)
         {
@@ -217,7 +218,7 @@ namespace FlareAI.Bench.Grammar
                 if (m.Index + m.Length <= at) start = m.Index + m.Length;
                 else { end = m.Index; break; }
             var sentence = text.Substring(start, end - start).Trim().TrimEnd('"', '\u201D', ')');
-            if (sentence.Length == 0 || ".?!".IndexOf(sentence[sentence.Length - 1]) < 0 || !Determiner.IsMatch(text)) return true;
+            if (sentence.Length == 0 || ".?!".IndexOf(sentence[sentence.Length - 1]) < 0) return true;
             if (tag == "li" && Entry.IsMatch(text)) return true;
             return Register.IsClipped(text, Math.Min(at, text.Length), tag);
         }
@@ -250,6 +251,26 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
+        // A comma or a hyphen changed is shown only where code backs it: a comma dropped where the grammar says it is
+        // wrong, or a place the no-AI checks found. Alone, the model is right about one such change in eight.
+        private void Route(RunMap map, Dictionary<string, string> text, VariantContext context)
+        {
+            var checks = Findings(context, map);
+            foreach (var id in map.Ids)
+            {
+                var old = map.Texts[id];
+                var changes = ChangeScore.Diff(old, text[id]);
+                var kept = changes.Where(c =>
+                {
+                    var type = EditType.Of(old, c, context.Spelling);
+                    if (type != "punct-comma" && type != "punct-hyphen") return true;
+                    if (old.Substring(c.Start, c.End - c.Start) == "," && c.Text.Length == 0 && CommaError(old, c.Start)) return true;
+                    return checks.Any(f => f.Item1 == id && f.Item2.Start < c.End + 1 && c.Start < f.Item2.Start + f.Item2.Length + 1);
+                }).ToList();
+                if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
+            }
+        }
+
         // Two words or more put in at one place were never a correction often enough to offer.
         private static void NoAdditions(RunMap map, Dictionary<string, string> text, VariantContext context)
         {
@@ -262,8 +283,18 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
+        // How the guide's glossary and the project's variables write their names: a word put in one of these forms is a fix.
+        private static HashSet<string> Forms(VariantContext context)
+        {
+            var forms = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var name in (context.Glossary ?? new List<string>()).Concat(context.Names))
+                foreach (var word in (name ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (word.Any(char.IsUpper)) forms.Add(word);
+            return forms;
+        }
+
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
-        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar)
+        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar, HashSet<string> forms)
         {
             foreach (var id in map.Ids)
             {
@@ -274,6 +305,8 @@ namespace FlareAI.Bench.Grammar
                     var was = old.Substring(c.Start, c.End - c.Start);
                     if (was == "," && c.Text.Length == 0) return byGrammar && CommaError(old, c.Start);
                     if (was.Length == 0 || was == c.Text || !string.Equals(was, c.Text, StringComparison.OrdinalIgnoreCase)) return true;
+                    if (forms == null) return true;
+                    if (forms.Contains(c.Text.Trim().Trim('.', ',', ';', ':', ')', '(', '"'))) return true;
                     // A sentence that starts here before or after the fix: a run-on gains its period, a fragment loses it.
                     var before = ChangeScore.Apply(old, changes.Where(x => x != c && x.End <= c.Start), 0, c.Start).TrimEnd();
                     // At a run's start the sentence may have begun before the markup.

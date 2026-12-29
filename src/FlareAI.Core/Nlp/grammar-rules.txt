@@ -73,7 +73,7 @@ data people police staff personnel equipment evidence media criteria children ne
 [list always-singular]
 information software hardware content feedback
 [list changelog-openers]
-fix fixed add added change changed remove removed improve improved update updated deprecate deprecated bump bumped get post patch put delete allow support
+fix fixed add added change changed remove removed improve improved update updated deprecate deprecated bump bumped allow support
 [list either-number]
 number couple lot set group pair majority variety range total rest half none all some most any part bunch handful series kind type sort
 [list not-a-head]

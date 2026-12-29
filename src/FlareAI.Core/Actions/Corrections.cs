@@ -288,10 +288,16 @@ namespace FlareAI.Core.Actions
                 // A sentence's own punctuation after a path or a number is no part of it: "3.5.0." names the same version.
                 var chunk = m.Value.TrimEnd('.', ',', ';', ':', '!', '?');
                 if (!chunk.Any(char.IsLetterOrDigit)) chunk = m.Value;
+                // "e.g." is prose however it was typed, so writing it in full changes no term.
+                if (LatinShort.IsMatch(chunk)) continue;
+                // A dash between words is punctuation, however it is typed.
+                if (chunk == "-" || chunk == "–" || chunk == "—") continue;
                 // "third-party" holds the number word "third part" does.
                 var parts = Hyphenated.IsMatch(chunk) ? chunk.Split('-') : null;
                 if (parts != null && parts.Any(p => Word.Matches(p).Cast<Match>().Any(w => FixedNumbers.Contains(Key(w.Value)))))
                     list.AddRange(parts.SelectMany(p => Word.Matches(p).Cast<Match>()).Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
+                // "real-time" and "real time" hold the same words. A command such as "apt-get" names a tool, and stays as typed.
+                else if (parts != null && !parts.Any(p => IsTechnicalName(Key(p.Trim('(', ')', '"', '\'', '“', '”', '‘', '’'))))) continue;
                 else if (Prose.IsMatch(chunk)) list.AddRange(Word.Matches(chunk).Cast<Match>().Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
                 // Words joined by a slash take a capital where they start a sentence.
                 else if (Slashed.IsMatch(chunk) && StartsSentence(text, m.Index)) list.Add(char.ToLowerInvariant(chunk[0]) + chunk.Substring(1));
@@ -300,13 +306,16 @@ namespace FlareAI.Core.Actions
             return list;
         }
 
-        private static readonly Regex Chunks = new Regex(@"\S+", RegexOptions.Compiled);
+        private static readonly Regex LatinShort = new Regex(@"^[(""'“‘]*(?:e\.g|i\.e)[)""'”’]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex Chunks = new Regex(@"[^\s—]+", RegexOptions.Compiled);
         private static readonly Regex Hyphenated = new Regex(@"^[(""'“‘]*\p{L}+(?:-\p{L}+)+[)""'”’]*$", RegexOptions.Compiled);
         private static readonly Regex Slashed = new Regex(@"^\p{L}+(?:/\p{L}+)+$", RegexOptions.Compiled);
 
         private static List<string> InnerCapitals(string text)
         {
-            return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper)).ToList();
+            return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper))
+                // "CA's" and "CAs" spell the name alike.
+                .Select(w => w.Replace("'", "").Replace("’", "")).ToList();
         }
 
         // What can follow a singular noun without owning it or being named by it.

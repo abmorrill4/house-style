@@ -18,6 +18,11 @@ namespace FlareAI.Core.Tests
         [InlineData("Install the third part library.", "Install the third-party library.")]
         [InlineData("Check the first requests latency.", "Check the first-request latency.")]
         [InlineData("Open the queue. Whereas logistics/inventory updates run nightly.", "Open the queue. Logistics/inventory updates run nightly.")]
+        [InlineData("Updates show in real time.", "Updates show in real-time.")]
+        [InlineData("Open the command-line tool.", "Open the command line tool.")]
+        [InlineData("Versions 3 - 6 are affected.", "Versions 3—6 are affected.")]
+        [InlineData("Core v1.1, Eg. the first one.", "Core v1.1, E.g. the first one.")]
+        [InlineData("Trust those CA's now.", "Trust those CAs now.")]
         public void ASentenceMarkOrAHyphenIsNoChangeToAName(string before, string after)
         {
             Assert.Null(Corrections.Technical(MeaningGuard.SpacedAfterMarks(before, after), after, "x"));

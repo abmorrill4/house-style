@@ -44,6 +44,8 @@ namespace FlareAI.Core.Nlp
             return true;
         }
 
+        private static readonly HashSet<string> Joins = new HashSet<string> { "and", "but", "so" };
+
         // In the main clause: a subject inside "if" or "that" doesn't make "Present if the stream is open" a full sentence.
         private static bool HasSubjectAndVerb(IList<Tagged> words, int first)
         {
@@ -54,12 +56,21 @@ namespace FlareAI.Core.Nlp
             for (var i = from + 1; i < words.Count; i++)
             {
                 var w = words[i];
-                if (i > from + 1 && (words[i - 1].Tag == Pos.WH || GrammarData.In("clause-openers", words[i - 1].Low))) return false;
+                // A verb of a subordinate clause says nothing, so the walk goes on after its comma. "and", "but" and "so" also
+                // join two nouns, so they open no such clause here.
+                if (i > from + 1 && (words[i - 1].Tag == Pos.WH || GrammarData.In("clause-openers", words[i - 1].Low) && !Joins.Contains(words[i - 1].Low)))
+                {
+                    while (i < words.Count && words[i].Raw != ",") i++;
+                    if (i >= words.Count) return false;
+                    from = i;
+                    continue;
+                }
                 if (w.Opaque) continue;
-                var finite = w.Tag == Pos.MD || w.Sure && (w.Tag & (Pos.VB | Pos.VBZ | Pos.VBD)) != 0;
+                // A determiner after it shows a verb too: "get_source() now return an error".
+                var finite = w.Tag == Pos.MD || (w.Tag & (Pos.VB | Pos.VBZ | Pos.VBD)) != 0 && (w.Sure || i + 1 < words.Count && words[i + 1].Tag == Pos.DT);
                 if (!finite) continue;
                 var at = i - 1;
-                while (at >= 0 && words[at].Tag == Pos.RB) at--;
+                while (at >= 0 && (words[at].Tag == Pos.RB || words[at].Raw == "(" || words[at].Raw == ")")) at--;
                 if (at >= 0 && (words[at].Tag & (Pos.NN | Pos.NNS | Pos.PRP | Pos.DT | Pos.EX | Pos.WH | Pos.NUM)) != 0) return true;
             }
             return false;

@@ -74,6 +74,8 @@ namespace FlareAI.Bench.Grammar
         public XmlElement Paragraph;
         public ISpelling Spelling;
         public List<string> Glossary;
+        /// <summary>The values of the project's variables.</summary>
+        public List<string> Names = new List<string>();
         public CorrectionContext Judge;
         /// <summary>What a variable shows, by name.</summary>
         public Func<string, string> Value;
@@ -181,6 +183,7 @@ namespace FlareAI.Bench.Grammar
             var context = new VariantContext { Model = model, Paragraph = paragraph, Spelling = spelling };
             context.Glossary = _style.Glossary(path).SelectMany(g => new[] { g.Term, g.Abbr }).Where(t => !string.IsNullOrEmpty(t)).ToList();
             var variables = Variables(path);
+            context.Names = variables.Values.ToList();
             Func<string, string> value = n => { string v; return n != null && variables.TryGetValue(n, out v) ? v : null; };
             var text = string.Join("\u2029", TextLines.Of(new List<XmlNode> { BlockSelector.FindBody(topic) }, value).Select(l => l.Text).ToArray());
             context.Judge = new CorrectionContext(context.Glossary, text, false, spelling, "en-US") { InProject = ProjectVocabulary.ElsewhereThan(path) };

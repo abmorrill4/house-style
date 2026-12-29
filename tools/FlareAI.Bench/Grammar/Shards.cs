@@ -446,7 +446,7 @@ namespace FlareAI.Bench.Grammar
                     {
                         kept.Add(c);
                         // Sorting: a passed change of a type judged right often enough is a correction. No type is yet.
-                        if (_parts.Contains("release") && EditType.Of(old, c, context.Spelling) == "article-added")
+                        if ((_parts.Contains("release") || _parts.Contains("route")) && EditType.Of(old, c, context.Spelling) == "article-added")
                             context.Released.Add(id + "|" + Evidence.LastWord(old.Substring(0, c.Start)) + "|" + c.Text.Trim());
                     }
                     // The original picked in both orders leaves the change out. Anything between is a suggestion.
