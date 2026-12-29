@@ -57,7 +57,8 @@ namespace FlareAI.Bench.Grammar
                 var elsewhere = ProjectVocabulary.ElsewhereThan(path);
                 var found = GrammarCheck.Of(all, new GrammarContext
                 {
-                    Spelling = spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(paragraph),
+                    Spelling = spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(paragraph) || Probe.Item(paragraph, all),
+                    AsWritten = GrammarCheck.Forms(paragraph.OwnerDocument.DocumentElement.InnerText, glossary),
                     IsName = w => glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || elsewhere != null && elsewhere(w),
                     IsProtected = i => !open[i],
                     IsBoundary = i => i > 0 && i < all.Length && bounds.Contains(i)
@@ -73,6 +74,7 @@ namespace FlareAI.Bench.Grammar
                 {
                     var keys = ChangeScore.Diff(p.Input, apply(new[] { f })).Select(c => c.Key).ToList();
                     var classes = together.Where(c => keys.Contains(c.Key)).Select(c => c.Class).ToList();
+                    Probe.Note(p, f, classes, apply(new[] { f }), paragraph.LocalName);
                     Row row;
                     if (!rows.TryGetValue(f.RuleId, out row)) rows[f.RuleId] = row = new Row();
                     row.Made++;
@@ -86,6 +88,34 @@ namespace FlareAI.Bench.Grammar
             foreach (var r in rows)
                 table.AppendLine(string.Format("  {0,-24}{1,9}{2,7}{3,9}{4,9}", r.Key, r.Value.Made, r.Value.Fixes, r.Value.Harmful, r.Value.Unasked));
             return table.ToString();
+        }
+    }
+}
+
+namespace FlareAI.Bench.Grammar
+{
+    internal static class Probe
+    {
+        public static bool Item(System.Xml.XmlElement e, string all)
+        {
+            var mode = Environment.GetEnvironmentVariable("LI");
+            var item = e.LocalName == "li" ? e : e.ParentNode != null && e.ParentNode.LocalName == "li" ? (System.Xml.XmlElement)e.ParentNode : null;
+            if (mode == null || item == null || e.LocalName != "p" && e.LocalName != "li") return false;
+            if (mode == "any") return true;
+            var others = item.ParentNode.ChildNodes.OfType<System.Xml.XmlElement>().Where(x => x != item && x.LocalName == "li").Select(x => x.InnerText.Trim()).Where(t => t.Length > 0).ToList();
+            var ended = others.Count(t => System.Text.RegularExpressions.Regex.IsMatch(t, @"[.!?][""')]?$"));
+            var sentences = System.Text.RegularExpressions.Regex.IsMatch(all, @"\p{Ll}[.!?]\s+\p{Lu}");
+            if (mode == "siblings") return ended * 2 > others.Count;
+            if (mode == "two") return sentences;
+            return sentences || ended * 2 > others.Count;
+        }
+
+        public static void Note(Passage p, GrammarFinding f, List<string> classes, string after, string element)
+        {
+            var file = Environment.GetEnvironmentVariable("LIST");
+            if (file == null) return;
+            var cls = classes.Count == 0 ? "none" : string.Join("+", classes.ToArray());
+            File.AppendAllText(file, Newtonsoft.Json.JsonConvert.SerializeObject(new { id = p.Id, rule = f.RuleId.Substring(8), cls = cls, element = element, before = p.Input, after = after }) + "\n");
         }
     }
 }

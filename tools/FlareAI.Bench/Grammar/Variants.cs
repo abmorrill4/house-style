@@ -423,6 +423,7 @@ namespace FlareAI.Bench.Grammar
             var found = GrammarCheck.Of(all, new GrammarContext
             {
                 Spelling = context.Spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(context.Paragraph),
+                AsWritten = GrammarCheck.Forms(context.Paragraph.OwnerDocument.DocumentElement.InnerText, context.Glossary),
                 IsName = w => context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || context.Judge.InProject != null && context.Judge.InProject(w),
                 // Code, labels and variables: whatever isn't in a run a correction may write to.
                 IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1])),

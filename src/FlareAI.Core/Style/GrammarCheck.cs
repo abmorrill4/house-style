@@ -34,6 +34,8 @@ namespace FlareAI.Core.Style
         /// headings and labels are fragments by design.
         /// </summary>
         public bool IsParagraph { get; set; }
+        /// <summary>How the topic and the glossary write a word, ignoring its capitals, or null. See <see cref="GrammarCheck.Forms"/>.</summary>
+        public Func<string, string> AsWritten { get; set; }
         /// <summary>Whether inline markup starts or ends at a place of the text, where no spacing is judged.</summary>
         public Func<int, bool> IsBoundary { get; set; }
     }
@@ -50,6 +52,7 @@ namespace FlareAI.Core.Style
         // Ids of their own for the corrections that rest on a judgment about the words around them, so each is proven by itself.
         public const string SpellingGuess = "grammar:spelling-by-common-word", ConfusedByPlace = "grammar:confused-word-by-place", Possessive = "grammar:possessive",
             VerbAfterHave = "grammar:verb-form-after-have", VerbElsewhere = "grammar:verb-form-by-place";
+        public const string Abbreviation = "grammar:abbreviation", Punctuation = "grammar:punctuation", KnownCasing = "grammar:known-casing";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
         private static readonly Regex Twice = new Regex(@"(?<![\w.'’-])(?<w>\p{L}+)(?<gap>\s+)\k<w>(?![\w'’-]|\.\w)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -104,6 +107,9 @@ namespace FlareAI.Core.Style
                 case EndMark: return "The sentence has no period.";
                 case Spelling:
                 case SpellingGuess: return "This word is misspelled.";
+                case Abbreviation: return "Check the punctuation of this abbreviation.";
+                case Punctuation: return "Use one punctuation mark here.";
+                case KnownCasing: return "Check the capitals in this word.";
                 case Confused:
                 case ConfusedByPlace: return "This looks like the wrong word.";
                 case Apostrophe:
@@ -209,6 +215,8 @@ namespace FlareAI.Core.Style
                 }
                 if (near != null) add(guessed ? SpellingGuess : Spelling, m.Index, m.Length, Cased(word, near));
             }
+
+            Casing(text, context, add);
 
             var words = new GrammarText(text, context.IsProtected);
             Verbs(words, add);
