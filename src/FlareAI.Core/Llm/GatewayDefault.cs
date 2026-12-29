@@ -21,6 +21,8 @@ namespace FlareAI.Core.Llm
         private const int TimeoutSeconds = 15;
         private static readonly object Gate = new object();
         private static readonly Dictionary<string, string> Known = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>The gateways whose list couldn't be read, so their default is a guess.</summary>
+        private static readonly HashSet<string> Guessed = new HashSet<string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, HashSet<string>> RefusedModels = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
         /// <summary>The default before the gateway has been asked: OpenAI's default model, in the gateway's form.</summary>
@@ -44,15 +46,20 @@ namespace FlareAI.Core.Llm
             lock (Gate)
             {
                 // Without a list the guess is kept too, so a gateway whose list is slow or broken doesn't hold up every request.
-                // If the guess is wrong the gateway refuses it, and Refused asks for the list again.
-                if (!Known.TryGetValue(id, out model)) Known[id] = model = Wanted().FirstOrDefault(m => !WasRefused(id, m)) ?? Preferred;
-                return model;
+                // If the guess is wrong the gateway refuses it, and Refused goes on from there.
+                if (Known.TryGetValue(id, out model)) return model;
+                Guessed.Add(id);
+                return Known[id] = Guess(id) ?? Preferred;
             }
         }
 
+        /// <summary>The first of the models wanted that this gateway hasn't refused, or null.</summary>
+        private static string Guess(string id) { return Wanted().FirstOrDefault(m => !WasRefused(id, m)); }
+
         /// <summary>
         /// The gateway refused its default: the next one to ask for, from its list as it is now, or null when it has refused
-        /// them all. After that the first one is asked for again, in case the key is allowed more by then.
+        /// them all. After that the first one is asked for again, in case the key is allowed more by then. A list that couldn't
+        /// be read is tried again only once there is nothing left to guess.
         /// </summary>
         public static string Refused(string baseUrl, string key, string model, Fetcher fetch = null, CancellationToken cancel = default(CancellationToken))
         {
@@ -63,6 +70,8 @@ namespace FlareAI.Core.Llm
                 if (!RefusedModels.TryGetValue(id, out refused)) RefusedModels[id] = refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 refused.Add(model);
                 Known.Remove(id);
+                var guess = Guessed.Contains(id) ? Guess(id) : null;
+                if (guess != null) return Known[id] = guess;
             }
             Diagnostics.Log("Gateway: the default " + model + " was refused");
             var next = Resolve(baseUrl, key, fetch, cancel);
@@ -70,7 +79,7 @@ namespace FlareAI.Core.Llm
             {
                 if (!WasRefused(id, next)) return next;
                 RefusedModels.Remove(id);
-                Known.Remove(id);
+                Known[id] = Preferred;
                 return null;
             }
         }
@@ -120,7 +129,7 @@ namespace FlareAI.Core.Llm
             lock (Gate) pick = Pick(all.Where(m => !WasRefused(id, m.Id))) ?? Pick(all);
             if (pick != null)
             {
-                lock (Gate) Known[id] = pick;
+                lock (Gate) { Known[id] = pick; Guessed.Remove(id); }
                 Diagnostics.Log("Gateway: " + all.Count + " models allowed, default " + pick);
             }
             return all;
@@ -163,7 +172,7 @@ namespace FlareAI.Core.Llm
         /// </summary>
         private static bool Is(string id, string bare)
         {
-            return Regex.IsMatch(Last(id), @"(^|\.)" + Regex.Escape(bare) + @"($|[:@]|-v\d|-\d{8}($|\D)|-\d{4}-\d\d-\d\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return Regex.IsMatch(Last(id), @"(^|\.)" + Regex.Escape(bare) + @"(-\d{8}|-\d{4}-\d\d-\d\d)?(-v\d+)?([:@].*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
         private static string Last(string id) { return id.Substring(id.LastIndexOf('/') + 1); }

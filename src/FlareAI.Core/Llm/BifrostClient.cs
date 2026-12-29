@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -104,7 +105,7 @@ namespace FlareAI.Core.Llm
         private bool ByDefault(LlmRequest request) { return request.DefaultModel || string.IsNullOrEmpty(request.Model) && string.IsNullOrEmpty(_model); }
 
         /// <summary>The gateway's default model. The first time, it asks the gateway, so call it off the UI thread.</summary>
-        public string FindDefault() { return GatewayDefault.Resolve(_baseUrl, _virtualKey); }
+        public string FindDefault(CancellationToken cancel) { return GatewayDefault.Resolve(_baseUrl, _virtualKey, null, cancel); }
 
         public string Wire(LlmRequest request)
         {

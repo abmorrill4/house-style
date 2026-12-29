@@ -48,11 +48,16 @@ namespace FlareAI.Integration.Tests.Review
             return fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks)).Count;
         }
 
-        [Fact]
-        public void TheFirstReview_BeforeTheGatewaySaidWhichModelsItAllows_IsFoundAgain()
+        [Theory]
+        [InlineData("haiku")]          // the list holds Haiku only
+        [InlineData("luna refused")]   // Luna is listed, and refused
+        [InlineData("no list")]        // Luna is guessed, and refused
+        public void TheFirstReview_BeforeTheGatewaySaidWhichModelsItAllows_IsFoundAgain(string gateway)
         {
-            using (var server = new MockLlmServer { Models = new[] { "anthropic/claude-haiku-5-5" }, Default = MockReply.Ok("{\"findings\":[]}") })
+            const string haiku = "anthropic/claude-haiku-5-5";
+            using (var server = new MockLlmServer { Models = gateway == "haiku" ? new[] { haiku } : gateway == "no list" ? null : new[] { "openai/gpt-6-luna", haiku }, Default = MockReply.Ok("{\"findings\":[]}") })
             {
+                if (gateway != "haiku") server.Enqueue(MockReply.ModelDenied());
                 var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
                 s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
                 using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
@@ -65,8 +70,27 @@ namespace FlareAI.Integration.Tests.Review
                     fx.Restart();
                     fx.PaneCheck(Store(), out second);
                     Assert.Equal(0, second);
-                    Assert.All(server.Received, r => Assert.Contains("claude-haiku-5-5", r.Body));
+                    Assert.Equal(gateway == "haiku" ? 0 : 1, server.Received.Count(r => r.Body.Contains("gpt-6-luna")));
                 }
+            }
+        }
+
+        [Fact]
+        public void Stop_EndsTheWaitForAGatewaysModelList_AndNothingIsSent()
+        {
+            using (var server = new MockLlmServer { ListNeverEnds = true })
+            using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+            {
+                var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                var fx = new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s);
+                var blocks = fx.Runner.PickCheckBlocks(fx.Doc);
+                var units = fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks));
+                var clock = Stopwatch.StartNew();
+                fx.Runner.ReviewUnits(Store(), units, false, true, () => clock.ElapsedMilliseconds > 500, (unit, raw, outcome) => { });
+                Assert.InRange(clock.Elapsed.TotalSeconds, 0.4, 8);
+                Assert.Empty(server.Received);
             }
         }
 

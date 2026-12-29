@@ -33,6 +33,7 @@ namespace FlareAI.Core.Tests
         [InlineData("bedrock/us.anthropic.claude-haiku-5-5-v1:0", "bedrock/amazon.titan-embed-text-v2:0", "bedrock/us.anthropic.claude-haiku-5-5-v1:0")]
         [InlineData("azure/gpt-6-luna-2026-07-09", "azure/gpt-6-luna-2026-07-09", Haiku)]
         [InlineData(Haiku, "custom/gpt-6-luna-mini", "custom/my-gpt-6-luna", Haiku)]                               // another model whose name holds Luna's
+        [InlineData(Haiku, "openai/gpt-6-luna-2026-07-09-audio", "openai/gpt-6-luna-v2-embed", Haiku)]
         [InlineData("ollama/llama3.1", "ollama/nomic-embed-text", "ollama/llama3.1")]
         [InlineData(null)]
         public void Pick_IsLuna_ThenHaiku_ThenAnotherAllowedModel(string expected, params string[] allowed)
@@ -97,10 +98,34 @@ namespace FlareAI.Core.Tests
         {
             using (var server = new MockLlmServer { ListNeverEnds = true })
             {
-                var clock = System.Diagnostics.Stopwatch.StartNew();
-                Assert.Equal(LlmFailure.Network, Assert.Throws<LlmException>(() => GatewayDefault.List(server.BaseUrl, NewKey(), 1)).Failure);
-                Assert.InRange(clock.Elapsed.TotalSeconds, 0.9, 8);
+                LlmException failed = null;
+                var list = new System.Threading.Thread(() => { try { GatewayDefault.List(server.BaseUrl, NewKey(), 1); } catch (LlmException ex) { failed = ex; } }) { IsBackground = true };
+                list.Start();
+                Assert.True(list.Join(10000), "The list was still being read after 10 seconds.");
+                Assert.Equal(LlmFailure.Network, failed.Failure);
             }
+        }
+
+        [Fact]
+        public void TheTimeout_IsForAllThePagesTogether()
+        {
+            var asked = 0;
+            Assert.Throws<LlmException>(() => GatewayDefault.List("https://gw.example.com", NewKey(), 1, (url, k, t) => { asked++; System.Threading.Thread.Sleep(400); return Page("more", Haiku); }));
+            Assert.InRange(asked, 1, 4);
+        }
+
+        [Fact]
+        public void WithoutAList_ARefusedLunaDoesNotWaitForTheListAgain_ButWithNothingLeftToGuessItIsTried()
+        {
+            const string gw = "https://gw.example.com";
+            var key = NewKey();
+            var asked = 0;
+            GatewayDefault.Fetcher fetch = (url, k, t) => { if (++asked == 1) throw new LlmException("slow"); return Page(null, "xai/grok-4.7"); };
+            Assert.Equal(Luna, GatewayDefault.Resolve(gw, key, fetch));
+            Assert.Equal(Haiku, GatewayDefault.Refused(gw, key, Luna, fetch));
+            Assert.Equal(1, asked);
+            Assert.Equal("xai/grok-4.7", GatewayDefault.Refused(gw, key, Haiku, fetch));
+            Assert.Equal(2, asked);
         }
 
         [Fact]

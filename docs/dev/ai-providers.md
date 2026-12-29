@@ -37,9 +37,9 @@ Every tier has one default per provider, in `providers.json`. A new install star
 (`Providers.Preferred`). Anthropic and Bedrock default to Haiku 5.5. On a gateway the default is `GatewayDefault`, which reads
 the allowed models from `GET /v1/models` once per address and key while Flare is open and picks Luna, then Haiku, then the listed
 model with the lowest output price. A request says `LlmRequest.DefaultModel` when nobody chose its model, so a model a writer or
-a team's `models.json` names is always sent as named. If the gateway refuses the default, the list is read again and the same
-request goes to the next model, once. The refused one isn't asked for again until Flare restarts or every model was refused. A
-list that fails or takes more than 15 seconds isn't tried again either, so a broken list costs one wait.
+a team's `models.json` names is always sent as named. If the gateway refuses the default, the same request goes to the
+next model, once, from the list as it is then. The refused one isn't asked for again until Flare restarts or every model was
+refused. A list that fails or takes more than 15 seconds is tried again only after the gateway has refused both Luna and Haiku.
 
 Settings from version 0.3.24 and earlier hold `claude-sonnet-5-5` where nobody chose a model. On a gateway the box showed that
 as Default, so it means Default (`PluginSettings.FromOlderVersion`). With an Anthropic key the box showed the name, so it stays.

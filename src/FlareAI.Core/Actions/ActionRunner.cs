@@ -66,6 +66,8 @@ namespace FlareAI.Core.Actions
         public string Context { get; set; }
         /// <summary>Works out both hashes again, for when the model asked for has changed since the unit was prepared.</summary>
         internal Action Identify { get; set; }
+        /// <summary>The model both hashes were made with.</summary>
+        internal string Model { get; set; }
         /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
         public List<UnitHeading> Above { get; set; }
         /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
@@ -179,6 +181,22 @@ namespace FlareAI.Core.Actions
         {
             var req = Request(task, user, schema, images, scope, guide, history, documents);
             req.Cancel = cancel;
+            return Ask(req);
+        }
+
+        /// <param name="asked">The model that answered: a gateway's default can change while it is asked.</param>
+        private LlmResponse Ask(string task, string user, JObject schema, out string asked, GuideScope scope)
+        {
+            var req = Request(task, user, schema, null, scope);
+            var resp = Ask(req);
+            asked = req.Model;
+            return resp;
+        }
+
+        private LlmResponse Ask(LlmRequest req)
+        {
+            var task = req.Task;
+            var schema = req.Schema;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
@@ -700,7 +718,9 @@ namespace FlareAI.Core.Actions
                 var content = own[i];
                 u.Identify = () =>
                 {
-                    u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags }));
+                    var request = Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags });
+                    u.Identity = Identity(request);
+                    u.Model = request.Model;   // a gateway's default is filled in when the request is written
                     u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = content, AllWords = true, Tags = u.Scope.Tags }));
                 };
                 u.Identify();
@@ -753,7 +773,10 @@ namespace FlareAI.Core.Actions
         /// <summary>Step 2 (no DOM access; runs off the UI thread, several at once): the model's findings for one unit.</summary>
         public List<StyleFinding> CallReview(ReviewUnit unit)
         {
-            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, null, unit.Scope);
+            string asked;
+            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, out asked, unit.Scope);
+            // The gateway refused the default the unit was prepared with: save the review under the model that wrote it.
+            if (Routing.For("review").IsDefault && unit.Identify != null && asked != unit.Model) unit.Identify();
             int dropped;
             var raw = Contracts.ReadReview(resp.Json, unit.Runs, out dropped);
             if (dropped > 0) Diagnostics.Log("Review: dropped " + Plural.Of(dropped, "finding") + " that broke the contract");
@@ -806,20 +829,28 @@ namespace FlareAI.Core.Actions
         public void ReviewUnits(ReviewCache cache, IList<ReviewUnit> units, bool fresh, bool call, Func<bool> stopped,
                                 Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
         {
-            // Until a gateway has said which models it allows, its default is a guess, and a review saved under the guess
-            // would not be found again.
-            var gateway = _llm as BifrostClient;
-            var guess = Routing.For("review");
-            if (call && gateway != null && guess.IsDefault && units.Count > 0 && gateway.FindDefault() != guess.Model)
-                foreach (var unit in units) unit.Identify();
             var send = new List<ReviewUnit>();
-            foreach (var unit in units)
+            Action<IEnumerable<ReviewUnit>> answer = these =>
             {
-                var saved = fresh ? null : SavedReview(cache, unit);
-                if (saved != null) found(unit, saved, ReviewOutcome.Saved);
-                else send.Add(unit);
-            }
+                foreach (var unit in these)
+                {
+                    var saved = fresh ? null : SavedReview(cache, unit);
+                    if (saved != null) found(unit, saved, ReviewOutcome.Saved);
+                    else send.Add(unit);
+                }
+            };
+            answer(units);
             if (!call) return;
+            // Until a gateway has said which models it allows, its default is a guess, and a review is saved under the model
+            // that wrote it. So the units left are looked up again once the default is known.
+            var gateway = _llm as BifrostClient;
+            if (gateway != null && Routing.For("review").IsDefault && send.Count > 0)
+            {
+                var model = FindDefault(gateway, stopped);
+                var changed = send.Where(u => model != null && u.Model != model).ToList();
+                foreach (var unit in changed) unit.Identify();
+                if (changed.Count > 0) { var left = send.ToList(); send.Clear(); answer(left); }
+            }
             var sent = new bool[send.Count];
             WarmThenParallel(send.Count, Parallelism, i =>
             {
@@ -837,6 +868,15 @@ namespace FlareAI.Core.Actions
                 send[i].Allowed = Citable(send[i]);
                 found(send[i], earlier, ReviewOutcome.Earlier);
             }
+        }
+
+        /// <summary>The gateway's default model, or null when the writer stopped the check before the gateway answered.</summary>
+        private static string FindDefault(BifrostClient gateway, Func<bool> stopped)
+        {
+            var cancel = new System.Threading.CancellationTokenSource();   // not disposed: the timer can still be calling it
+            using (new System.Threading.Timer(_ => { if (stopped()) cancel.Cancel(); }, null, 0, 100))
+                try { return gateway.FindDefault(cancel.Token); }
+                catch (OperationCanceledException) { return null; }
         }
 
         private void Reused(ReviewUnit unit, List<StyleFinding> raw)
