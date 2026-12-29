@@ -12,3 +12,4 @@ Assert-E2E (@((Get-E2EState).dialogs).Count -eq 0) "saving an empty topic showed
 Invoke-Ribbon "Lint Topic"
 Start-Sleep -Seconds 3
 Save-E2EScreenshot "empty-topic-no-error"
+Assert-E2E (@((Get-E2EState).dialogs).Count -eq 0) "linting an empty topic showed no error dialog"

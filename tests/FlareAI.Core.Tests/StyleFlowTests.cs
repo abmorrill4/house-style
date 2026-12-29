@@ -27,6 +27,7 @@ namespace FlareAI.Core.Tests
             var utilize = findings.Single(f => f.Rule == "plain-words.utilize");
             Assert.Equal("lint", utilize.Source);
             Assert.True(utilize.CanFix);
+            Assert.Contains(findings, f => f.Rule == "person.the-user");
             Assert.All(findings.Where(f => f.Rule == "person.the-user"), f => Assert.False(f.CanFix));
 
             Assert.Equal(1, runner.ApplyFixes(doc, findings, "FlareAI fix"));

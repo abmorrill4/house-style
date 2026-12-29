@@ -87,6 +87,7 @@ try {
     Open-Settings
     Assert-E2E (Shows "No key yet*") "saving a new address drops the old address's key"
     $diag = Get-ChildItem $run.AppData -Recurse -Filter diag.log | Get-Content -Raw
+    Assert-E2E ($diag) "the diagnostics log was written"
     Assert-E2E ($diag -notlike "*not-a-real-key*") "the diagnostics log holds no key"
 }
 finally { $jobs | Stop-Job -PassThru | Remove-Job }

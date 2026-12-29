@@ -161,6 +161,7 @@ namespace FlareAI.CorpusKit.Tests
             {
                 var a = Build(t, "a", 1.0);
                 var imgs = Topic(a, "Content/guide/install.htm").Descendants("img").ToList();
+                Assert.NotEmpty(imgs);
                 Assert.All(imgs, i => Assert.Null(i.Attribute("alt")));
                 var m = Manifest.Load(a);
                 Assert.True(m.AltDropped.Count >= 2);
@@ -493,6 +494,7 @@ namespace FlareAI.CorpusKit.Tests
             {
                 var proj = Build(t);
                 var r = Injector.Run(new InjectOptions { Project = proj, Seed = 1, Density = 1.0, ProjectId = "k", Kinds = new HashSet<string> { "please" } });
+                Assert.NotEmpty(r.ByKind.Keys);
                 Assert.All(r.ByKind.Keys, k => Assert.Equal("please", k));
             }
         }
@@ -609,6 +611,7 @@ namespace FlareAI.CorpusKit.Tests
                 LabelIO.Write(path, labels);
                 Assert.Equal(0, Program.Main(new[] { "contexts", "--project", proj, "--update" }));
                 var after = LabelIO.Read(path);
+                Assert.NotEmpty(after);
                 Assert.All(after, l => Assert.NotEmpty(l.Context.Line));
             }
         }

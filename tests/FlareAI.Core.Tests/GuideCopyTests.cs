@@ -125,7 +125,7 @@ namespace FlareAI.Core.Tests
             var g = ProjectGuide();
             var outside = Path.Combine(_dir, "Outside");
             Write(outside, "Secret.htm", Topic("secret"));
-            if (!Junction(Path.Combine(g, @"Content\Resources\StyleGuide\Linked"), outside)) return;   // no junctions here
+            Assert.True(Junction(Path.Combine(g, @"Content\Resources\StyleGuide\Linked"), outside), "couldn't make the junction");
             Assert.True(_copies.Refresh(g));
             Assert.DoesNotContain(Files(_copies.Find(g).Path), f => f.Contains("Secret"));
         }
@@ -138,7 +138,7 @@ namespace FlareAI.Core.Tests
             var outside = Path.Combine(_dir, "Outside");
             Write(outside, "Secret.htm", Topic("secret"));
             Directory.CreateDirectory(Path.Combine(g, @"Content\Resources"));
-            if (!Junction(Path.Combine(g, @"Content\Resources\StyleGuide"), outside)) return;
+            Assert.True(Junction(Path.Combine(g, @"Content\Resources\StyleGuide"), outside), "couldn't make the junction");
             Assert.True(_copies.Refresh(g));
             Assert.Equal(new[] { "Guide.flprj" }, Files(_copies.Find(g).Path).ToArray());
         }
@@ -150,7 +150,10 @@ namespace FlareAI.Core.Tests
             var outside = Path.Combine(_dir, @"Outside\Secret.htm");
             Write(Path.GetDirectoryName(outside), "Secret.htm", Topic("secret"));
             var link = Path.Combine(g, @"Content\Resources\StyleGuide\Company\Secret.htm");
-            if (!CreateSymbolicLink(link, outside, 2 /* allow unprivileged */) || !File.Exists(link)) return;   // symlinks need Developer Mode or admin
+            var linked = CreateSymbolicLink(link, outside, 2 /* allow unprivileged */) && File.Exists(link);
+            // Symlinks need Developer Mode or admin. GitHub's runners have it, so there the test must run.
+            Assert.True(linked || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == null, "couldn't make the symlink");
+            if (!linked) return;
             Assert.True(_copies.Refresh(g));
             Assert.DoesNotContain(Files(_copies.Find(g).Path), f => f.Contains("Secret"));
         }

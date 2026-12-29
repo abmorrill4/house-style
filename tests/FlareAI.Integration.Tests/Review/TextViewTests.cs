@@ -203,6 +203,7 @@ namespace FlareAI.Integration.Tests.Review
             {
                 var found = CheckWithTypedText(fx, TextView.TextEditor);
 
+                Assert.NotEmpty(found);
                 fx.Session.RecheckEdited();
 
                 Assert.All(found, f => Assert.False(f.IsFixed));

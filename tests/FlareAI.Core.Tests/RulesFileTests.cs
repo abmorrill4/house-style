@@ -277,7 +277,8 @@ namespace FlareAI.Core.Tests
             var csv = File.ReadAllText(Path.Combine(Templates, RulesTemplate.CsvFile)).Replace(RulesFile.ExampleMarker, "");
             var r = RulesFile.TryReadText(csv);
             Assert.Equal(new[] { "word", "term", "guideline", "pattern" }, r.Rules.Select(c => c.Form).ToArray());
-            Assert.All(r.Notes, n => Assert.EndsWith("saved yet.", n));
+            Assert.Empty(r.NotImported);
+            Assert.Empty(r.Notes);
         }
 
         [Fact]
@@ -285,6 +286,7 @@ namespace FlareAI.Core.Tests
         {
             var r = Csv("Guideline,,,Write headings in Title Case.,,,Set up your account,Set Up Your Account,",
                         "Guideline,,,Write headings in sentence case.,,,Set Up Your Account,Set up your account,");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.NotNull(c.Doubt));
             Assert.Contains("Row 2 and row 3 disagree. Both are in the list, so select the one you want.", r.Notes);
         }
@@ -294,6 +296,7 @@ namespace FlareAI.Core.Tests
         {
             var r = Csv("Guideline,,,Use contractions.,,,Do not stop.,Don't stop.,",
                         "Guideline,,,Spell out warnings in full.,,,Don't stop.,Do not stop.,");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.Null(c.Doubt));
         }
 
@@ -301,6 +304,7 @@ namespace FlareAI.Core.Tests
         public void RowsThatSwapTheSameWordsBothWays_AreBothHeldForTheWriter()
         {
             var r = Csv("Word,select,click,,,,,,", "Word,click,select,,,,,,");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.NotNull(c.Doubt));
         }
 
@@ -310,6 +314,7 @@ namespace FlareAI.Core.Tests
             var r = Csv("Term,Ledger,Northwind Ledger,,,,,,", "Term,NorthWind,Northwind Ledger,,,,,,",
                         "Guideline,,,Use sentence case in headings.,,,Set Up Alerts,Set up alerts,",
                         "Guideline,,,Omit end punctuation from headings.,,,Set up alerts.,Set up alerts,");
+            Assert.Equal(4, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.Null(c.Doubt));
         }
 
@@ -321,6 +326,7 @@ namespace FlareAI.Core.Tests
         {
             var r = Csv("Guideline,,,Use the Oxford comma.,,,\"One, two, and three.\",\"One, two and three.\",",
                         "Guideline,,," + exception + ",,,\"One, two and three.\",\"One, two, and three.\",");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.Null(c.Doubt));
         }
 

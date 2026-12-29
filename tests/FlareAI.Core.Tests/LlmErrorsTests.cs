@@ -115,7 +115,9 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void Clients_NormalizeTheBaseUrl_AndRejectGarbage()
         {
-            Assert.NotNull(new BifrostClient("gw.example.com/v1/", "vk", "claude-sonnet-5-5", 30));
+            var client = new BifrostClient("gw.example.com/v1/", "vk", "claude-sonnet-5-5", 30);
+            var url = typeof(BifrostClient).GetField("_baseUrl", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(client);
+            Assert.Equal("https://gw.example.com", url);   // the client adds /v1 itself
             Assert.Throws<LlmException>(() => new BifrostClient("ftp://x", "vk", "claude-sonnet-5-5", 30));
         }
     }

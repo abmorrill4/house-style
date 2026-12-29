@@ -326,6 +326,7 @@ namespace FlareAI.Integration.Tests.Guide
             {
                 var style = new StyleEngine(new[] { Files.TeamGuide(ws.Root) }, Repo.StyleGuide);
                 var r = Csv("Word,whitelist,allowlist,,", "Word,whitelist,safe list,,");
+                Assert.Equal(2, r.Rules.Count);
                 Assert.All(r.Rules, c => Assert.NotNull(c.Doubt));
                 RulesFile.LeaveOutKnown(r, style, null);
                 Assert.Null(r.Rules.Single().Doubt);
@@ -337,6 +338,7 @@ namespace FlareAI.Integration.Tests.Guide
         public void UseAndAvoidContractions_Disagree()
         {
             var r = Csv("Guideline,,,Use contractions.,", "Guideline,,,Avoid contractions.,");
+            Assert.Equal(2, r.Rules.Count);
             Assert.All(r.Rules, c => Assert.Contains("disagrees", c.Doubt));
         }
 
