@@ -844,7 +844,8 @@ namespace FlareAI.Core.Actions
             // Until a gateway has said which models it allows, its default is a guess, and a review is saved under the model
             // that wrote it. So the units left are looked up again once the default is known.
             var gateway = _llm as BifrostClient;
-            if (gateway != null && Routing.For("review").IsDefault && send.Count > 0)
+            var byDefault = gateway != null && Routing.For("review").IsDefault;
+            if (byDefault && send.Count > 0)
             {
                 var model = FindDefault(gateway, stopped);
                 var changed = send.Where(u => model != null && u.Model != model).ToList();
@@ -856,6 +857,8 @@ namespace FlareAI.Core.Actions
             {
                 if (stopped()) return;
                 sent[i] = true;
+                // The gateway may have refused the default for the first unit: the rest can have a review saved under the next one.
+                if (byDefault && gateway.FindDefault(System.Threading.CancellationToken.None) != send[i].Model) send[i].Identify();
                 bool reused;
                 var raw = ReviewWith(cache, send[i], fresh, out reused);
                 found(send[i], raw, reused ? ReviewOutcome.Saved : ReviewOutcome.Reviewed);

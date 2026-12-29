@@ -79,7 +79,7 @@ namespace FlareAI.Core.Llm
             {
                 if (!WasRefused(id, next)) return next;
                 RefusedModels.Remove(id);
-                Known[id] = Preferred;
+                Known.Remove(id);   // the next request reads the list: a model guessed here could be one the gateway doesn't have
                 return null;
             }
         }

@@ -76,6 +76,27 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
+        public void AfterFlareRestarts_AGatewayThatRefusesLunaAgain_CostsOneCall_NotTheWholeTopic()
+        {
+            using (var server = new MockLlmServer { Models = new[] { "openai/gpt-6-luna", "anthropic/claude-haiku-5-5" }, Default = MockReply.Ok("{\"findings\":[]}") })
+            using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+            {
+                ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                var calls = new int[2];
+                for (var start = 0; start < 2; start++)
+                {
+                    // The default is remembered per key, so a new key stands for a new Flare session. The key isn't part of a saved review.
+                    var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                    s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                    server.Enqueue(MockReply.ModelDenied());
+                    new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s).PaneCheck(Store(), out calls[start]);
+                }
+                Assert.True(calls[0] > 1);
+                Assert.Equal(1, calls[1]);
+            }
+        }
+
+        [Fact]
         public void Stop_EndsTheWaitForAGatewaysModelList_AndNothingIsSent()
         {
             using (var server = new MockLlmServer { ListNeverEnds = true })

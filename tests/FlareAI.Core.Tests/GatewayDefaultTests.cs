@@ -86,6 +86,20 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void WhenTheOnlyModelIsRefusedOnce_TheNextRequestAsksForItAgain_NotForOneTheGatewayDoesNotHave()
+        {
+            const string opus = "anthropic/claude-opus-5-5";
+            using (var server = new MockLlmServer { Models = new[] { opus }, Default = MockReply.Ok("OK") })
+            {
+                server.Enqueue(MockReply.ModelDenied());
+                var client = new BifrostClient(server.BaseUrl, NewKey(), null, 30);
+                Assert.Equal(LlmFailure.ModelDenied, Assert.Throws<LlmException>(() => client.Complete(new LlmRequest { User = "x", DefaultModel = true })).Failure);
+                client.Complete(new LlmRequest { User = "x", DefaultModel = true });
+                Assert.Equal(new[] { opus, opus }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+            }
+        }
+
+        [Fact]
         public void AListThatNeverEnds_IsReadTwentyTimes()
         {
             var asked = 0;
