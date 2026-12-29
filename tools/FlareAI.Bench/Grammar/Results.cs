@@ -67,7 +67,7 @@ namespace FlareAI.Bench.Grammar
     /// <summary>One passage's score in one run, in counts only, so that it can be kept for every part.</summary>
     internal sealed class Score
     {
-        public string Id;
+        public string Id, Topic;
         /// <summary>Right and wrong changes by where they stand, type and source.</summary>
         public Dictionary<string, int[]> Types;
         public int Words, Wrong, WrongHarm, WrongTaste, WrongChangeAll, Shown, Worth;
@@ -78,6 +78,7 @@ namespace FlareAI.Bench.Grammar
             return new Score
             {
                 Id = o.Passage.Id,
+                Topic = o.Passage.Topic,
                 Words = o.Passage.Words,
                 Wrong = o.Offered.Count(c => c.Class != "fix" && c.Class != "optional"),
                 WrongHarm = o.Offered.Count(c => c.Judged && c.Harm),
@@ -170,7 +171,10 @@ namespace FlareAI.Bench.Grammar
             if (ids.Count != a.Count || ids.Count != b.Count) return "Not compared: the two did not score the same passages.\r\n";
             var text = new StringBuilder();
             var random = new Random(1);
-            var draws = Enumerable.Range(0, Draws).Select(d => Enumerable.Range(0, ids.Count).Select(i => random.Next(ids.Count)).ToArray()).ToArray();
+            // Blocks of one topic stand or fall together, so whole topics are drawn.
+            var topics = first.SelectMany(r => r).GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First().Topic ?? g.Key);
+            var clusters = Enumerable.Range(0, ids.Count).GroupBy(i => topics[ids[i]]).Select(g => g.ToArray()).ToArray();
+            var draws = Enumerable.Range(0, Draws).Select(d => Enumerable.Range(0, clusters.Length).SelectMany(i => clusters[random.Next(clusters.Length)]).ToArray()).ToArray();
             for (var m = 0; m < Metrics.Length; m++)
             {
                 var metric = Metrics[m];
