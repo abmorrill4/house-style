@@ -630,7 +630,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, false);
                 if (runner == null) return;
-                if (RefusedAsEmpty(runner, adapter, title)) return;
+                if (Refused(runner.TextRefusal(adapter), title)) return;
                 runner.LogChecks = "rules+ai";
                 var blocks = runner.PickBlocks(adapter);
                 using (var f = new ConversationForm(title, runner, adapter, blocks, firstMessage)) f.ShowDialog();
@@ -1002,7 +1002,7 @@ namespace FlareAI.Flare
                 var adapter = TopicToChange(Commands.TopicMetadata.Label);
                 if (adapter == null) return;
                 var runner = NewRunner(adapter);
-                if (runner == null || RefusedAsEmpty(runner, adapter, Commands.TopicMetadata.Label)) return;
+                if (runner == null || Refused(runner.TopicRefusal(adapter), Commands.TopicMetadata.Label)) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
             }
             catch (Exception ex)
@@ -1286,10 +1286,9 @@ namespace FlareAI.Flare
             return null;
         }
 
-        /// <summary>Says the topic is empty, and returns true, when a command that needs text has none.</summary>
-        private bool RefusedAsEmpty(ActionRunner runner, IDocumentAdapter adapter, string title)
+        /// <summary>Says why a command that needs text can't start, and returns true.</summary>
+        private bool Refused(string refusal, string title)
         {
-            var refusal = runner.TextRefusal(adapter);
             if (refusal != null) Notify.Info(Owner, refusal, title);
             return refusal != null;
         }
@@ -1309,7 +1308,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, kind == ActionKind.CheckStyle);
                 if (runner == null) return;
-                if (kind != ActionKind.CheckStyle && RefusedAsEmpty(runner, adapter, title)) return;
+                if (kind != ActionKind.CheckStyle && Refused(kind == ActionKind.Question ? runner.QuestionRefusal(adapter) : runner.TextRefusal(adapter), title)) return;
                 if (preset != null) instruction = runner.PresetInstruction(preset);
                 runner.LogChecks = rulesOnly ? "rules" : "rules+ai";
                 if (kind == ActionKind.CheckStyle)

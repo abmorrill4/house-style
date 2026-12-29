@@ -40,3 +40,13 @@ Start-Sleep -Seconds 2
 $xml = (Send-E2E bodyXml).value.xml
 Assert-E2E ($xml -match 'MadCap:change' -and $xml -match '>use<') "Change made a tracked change outside a paragraph: $xml"
 Save-E2EScreenshot "loose-text-change"
+
+# The space alone between two inline elements is kept outside a paragraph too. Lost, these would read "login" and "in orderto".
+Topic "loose-inline-600.htm" "You can <i>log</i> <i>in</i> to the form. Click Save <span>in order</span> <span>to</span> keep it."
+Send-E2E command "rulesonly" -NoWait
+Start-Sleep -Seconds 2
+$rows = @((Wait-PaneDone).pane.panel.rows)
+$found = ($rows | ForEach-Object { $_.excerpt }) -join ' | '
+Save-E2EScreenshot "loose-inline-lint"
+Assert-E2E (@($rows | Where-Object { $_.excerpt -eq "log" }).Count -eq 1) "'log in' is read as two words: $found"
+Assert-E2E (@($rows | Where-Object { $_.excerpt -eq "in order" }).Count -eq 1) "'in order to' is read as three words: $found"

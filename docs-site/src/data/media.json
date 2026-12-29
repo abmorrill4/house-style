@@ -61,7 +61,7 @@
       "definition": "adfbb7be17882c67",
       "files": {
         "src/FlareAI.Flare/UI/DiffView.cs": "d1cc7f157d554e67",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
@@ -420,7 +420,7 @@
       "definition": "79961a9dd68e60e1",
       "files": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "c28bbc5ced61d70f",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde",
@@ -436,7 +436,7 @@
       "files": {
         "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
