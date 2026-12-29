@@ -80,6 +80,7 @@ namespace FlareAI.Bench.Tests
         [Theory]
         [InlineData("Open file.", "Open the file.", "article-added")]
         [InlineData("Open a file.", "Open the file.", "article-replaced")]
+        [InlineData("Can be set to true.", "It can be set to true.", "subject-added")]
         [InlineData("You can open file.", "You can to open file.", "word-added")]
         [InlineData("Open file.", "You can open file.", "words-added")]
         [InlineData("The files is open.", "The files are open.", "verb-number")]

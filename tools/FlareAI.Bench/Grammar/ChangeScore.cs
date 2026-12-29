@@ -31,7 +31,7 @@ namespace FlareAI.Bench.Grammar
     internal static class ChangeScore
     {
         /// <summary>Raised with every change to how a change is classed. Results of two versions are not compared.</summary>
-        public const int Version = 3;
+        public const int Version = 4;
 
         /// <summary>
         /// The readers' verdicts on changes the key does not list, by <see cref="KeyOf"/>: each reader's "ok" (it corrects
@@ -166,7 +166,13 @@ namespace FlareAI.Bench.Grammar
                 var top = readers.Values.GroupBy(v => v).OrderByDescending(g => g.Count()).First();
                 if (2 * top.Count() - readers.Count < 2) continue;
                 c.Judged = true;
-                if (top.Key == "ok") c.Class = "optional";
+                if (top.Key == "ok")
+                {
+                    // At a marked error it is a correction the key did not list, and elsewhere an error the key missed.
+                    var error = p.Errors.FirstOrDefault(e => !e.Optional && !fixedOnes.Contains(e) && Touches(c, e));
+                    c.Class = error == null ? "optional" : "fix";
+                    if (error != null) fixedOnes.Add(error);
+                }
                 else if (top.Key == "taste") c.Class = "unasked";
                 else if (!c.Harm) c.Class = "judged";
             }

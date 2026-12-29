@@ -73,6 +73,10 @@ namespace FlareAI.Bench.Grammar
                 ["editPrecision"] = Round(100 * p), ["editRecall"] = Round(100 * r), ["f05"] = Round(p + r == 0 ? 0 : 100 * 1.25 * p * r / (0.25 * p + r)),
                 ["words"] = words, ["errorsPer1000Words"] = Math.Round(1000.0 * errors.Count / words, 2),
                 ["wrongPer1000Words"] = Math.Round(1000.0 * wrong / words, 2),
+                // Of the wrong ones, what two readers called harm, what they called taste, and what none has judged.
+                ["harmPer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => c.Judged && c.Harm)) / words, 2),
+                ["tastePer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => c.Judged && c.Class == "unasked")) / words, 2),
+                ["unjudgedPer1000Words"] = Math.Round(1000.0 * all.Sum(o => o.Offered.Count(c => !c.Judged && c.Class != "fix" && c.Class != "optional")) / words, 2),
                 ["wrongPer1000WordsChangeAll"] = Math.Round(1000.0 * all.Sum(o => o.Corrections.Count(c => c.Class != "fix" && c.Class != "optional")) / words, 2),
                 ["topics"] = Topics(all),
                 ["natural"] = origin(true), ["plantedOnly"] = origin(false),

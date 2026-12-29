@@ -15,7 +15,7 @@ namespace FlareAI.Bench.Grammar
     /// What kind of edit a change is, by a closed list read from the words and marks alone, the same for a change of the
     /// no-AI checks and one of the model.
     ///
-    ///   article-added article-removed article-replaced word-added words-added word-removed word-replaced reorder
+    ///   article-added article-removed article-replaced subject-added word-added words-added word-removed word-replaced reorder
     ///   verb-form verb-number noun-number confused-word spelling apostrophe punct-&lt;mark&gt; capital spacing
     ///
     ///   FlareAI.Bench grammar-types &lt;variant folder&gt;...
@@ -29,6 +29,7 @@ namespace FlareAI.Bench.Grammar
         // Words after which an "s" put on or taken off counts a noun.
         private static readonly HashSet<string> Determiners = new HashSet<string>(
             "a an the this that these those each every one two three four five many several some all both few more other another its your their our no multiple various".Split(' '));
+        private static readonly HashSet<string> Subjects = new HashSet<string> { "it", "you", "this", "they", "we", "there" };
         private static readonly string[] Numbers = { "is are", "was were", "has have", "does do", "am are" };
 
         public static string Of(string text, Change c, ISpelling spelling)
@@ -63,7 +64,7 @@ namespace FlareAI.Bench.Grammar
             var added = Minus(y, x);
             var gone = Minus(x, y);
             if (gone.Count == 0 && added.Count == 0) return "reorder";
-            if (gone.Count == 0) return added.Count > 1 ? "words-added" : Articles.Contains(added[0]) ? "article-added" : "word-added";
+            if (gone.Count == 0) return added.Count > 1 ? "words-added" : Articles.Contains(added[0]) ? "article-added" : Subjects.Contains(added[0]) ? "subject-added" : "word-added";
             if (added.Count == 0) return gone.Count == 1 && Articles.Contains(gone[0]) ? "article-removed" : "word-removed";
             if (added.Count - gone.Count >= 2) return "words-added";
             if (added.Count != 1 || gone.Count != 1) return "word-replaced";
