@@ -99,9 +99,6 @@ namespace FlareAI.Core.Actions
 
         private bool Proven(RunMap map, XmlNode block, string id, List<string> checks, string before, string was, string now, string after)
         {
-            // A paragraph that is a sentence and stops with no mark lacks one, whatever the choice said.
-            if (was.Trim().Length == 0 && now.Trim() == "." && after.Trim().Length == 0 && map.After[id] == '\0' && block.LocalName == "p" &&
-                Sentence.IsMatch(before)) return true;
             if (_unpassed.Contains(Key(id, before, now))) return false;
             var type = GrammarEdit.TypeOf(was, now, "", _pass.Spelling);
             if (type == "article-added" || type == "subject-added") return false;
@@ -109,9 +106,6 @@ namespace FlareAI.Core.Actions
             return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, before, was, now, after) ||
                    _pass.English && GrammarCheck.Proves(before, was, now, after, _pass.Spelling, _pass.Language);
         }
-
-        // A capital, then at least four more words.
-        private static readonly Regex Sentence = new Regex(@"^\s*\p{Lu}[^.!?:]*(?:\s+[^\s.!?:]+){4,}\s*$");
 
         // The checks not judged right often enough on natural text to change anything without asking. What they find is offered.
         internal static readonly HashSet<string> Offered = new HashSet<string>

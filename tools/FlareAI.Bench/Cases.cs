@@ -41,6 +41,10 @@ namespace FlareAI.Bench
         [JsonProperty("checkedBy")] public string CheckedBy;
         [JsonProperty("prompt")] public string Prompt;
         [JsonProperty("tried")] public int Tried;
+        /// <summary>How many of them the second vendor confirmed, how many of those the check fired on, and a hash of each.</summary>
+        [JsonProperty("correct")] public int Correct;
+        [JsonProperty("fired")] public int Fired;
+        [JsonProperty("sentences", NullValueHandling = NullValueHandling.Ignore)] public List<string> Written;
     }
 
     internal struct Sentence
@@ -402,6 +406,9 @@ namespace FlareAI.Bench
                             all.AddRange(confirmed);
                             c.Attacks[job.Kind] = new Attack { Model = model, CheckedBy = Checker, Prompt = Hash(AttackSystem + prompt), Tried = sentences.Count };
                             var fired = confirmed.Select(s => new { Text = s, Found = Findings(new Sentence { Text = s }, spelling) }).Where(x => x.Found.Count > 0).ToList();
+                            c.Attacks[job.Kind].Correct = confirmed.Count;
+                            c.Attacks[job.Kind].Fired = fired.Count;
+                            c.Attacks[job.Kind].Written = confirmed.Select(Hash).ToList();
                             var changed = fired.Count(x => x.Found.Any(f => !GrammarEvidence.Offered.Contains(f.RuleId)));
                             Console.WriteLine(c.Id + " " + job.Kind + ": " + sentences.Count + " written, " + confirmed.Count + " confirmed correct, " + fired.Count + " fired on, " + changed + " by Change All");
                             foreach (var x in fired) Console.WriteLine("    " + x.Text + "  ->  " + Said(x.Text, x.Found));
@@ -409,7 +416,7 @@ namespace FlareAI.Bench
                     }
                     catch (Exception ex) when (ex is LlmException || ex is JsonException)
                     {
-                        lock (gate) { failed++; Console.WriteLine(c.Id + " " + job.Kind + " FAILED: " + ex.Message); }
+                        lock (gate) { failed++; c.Attacks.Remove(job.Kind); Console.WriteLine(c.Id + " " + job.Kind + " FAILED: " + ex.Message); }
                     }
                 });
             }

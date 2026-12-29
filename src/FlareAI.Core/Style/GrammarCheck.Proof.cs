@@ -16,6 +16,7 @@ namespace FlareAI.Core.Style
         private static readonly HashSet<string> Prepositions = GrammarLexicon.Set("of in on for to with from at by below above under about between after before during without inside");
         // A clause starts after one of these, so its subject does too.
         private static readonly HashSet<string> ClauseOpeners = GrammarLexicon.Set("if when because unless until once while although since whereas whether where after before as");
+        private static readonly HashSet<string> Measures = GrammarLexicon.Set("seconds minutes hours days weeks months years bytes kilobytes megabytes gigabytes terabytes pixels points percent dollars miles meters characters words kb mb gb tb ms");
         // Words whose number a noun's form doesn't say.
         private static readonly HashSet<string> Uncounted = GrammarLexicon.Set("number majority lot rest half none all some most any couple pair total variety range series set group list");
         private static readonly HashSet<string> Several = GrammarLexicon.Set("two three four five six seven eight nine ten several many multiple both these those");
@@ -86,12 +87,22 @@ namespace FlareAI.Core.Style
                 }
                 if (now == verb.Participle && was != verb.Participle)
                 {
-                    if (lead.Is(" has have had having ") && !(follower != null && follower.Low == "of")) return true;
+                    // "Have write permission" and "have access controls": the word may describe the noun after it.
+                    if (lead.Is(" has have had having ") && !(follower != null && follower.Low == "of") && !BeforeANoun(follower)) return true;
                     if (lead.In(BeForms) && !Adjectives.Contains(was) && was != verb.Gerund) return true;
                 }
-                if (now == verb.Gerund && (was == verb.Base || was == verb.Third) && lead.In(BeForms) && !Adjectives.Contains(was)) return true;
+                // "What you have is read only" says what it is, not what it does.
+                if (now == verb.Gerund && (was == verb.Base || was == verb.Third) && lead.In(BeForms) && !Adjectives.Contains(was) &&
+                    !(follower != null && follower.Low == "only")) return true;
             }
             return false;
+        }
+
+        private static bool BeforeANoun(Token next)
+        {
+            return next != null && next.Word && !next.In(Prepositions) && !next.In(Pronouns) &&
+                   !next.Is(" a an the this that these those your its their our my his her all each every some any no and or ") &&
+                   !next.Low.EndsWith("ly", StringComparison.Ordinal);
         }
 
         // The verbs a word can be a form of. The list of verbs is short, so a regular verb that isn't on it is read from the
@@ -140,7 +151,7 @@ namespace FlareAI.Core.Style
             var end = i - 1;
             while (end >= 0 && Skipped(text[end])) end--;
             // After a modal, "to" or "do" the form isn't the subject's to set.
-            if (end < 0 || text[end].Is(Modals) || text[end].Is(" to do does did ")) return false;
+            if (end < 0 || text[end].Is(Modals) || text[end].Is(" to do does did ") || text[end].In(Several)) return false;
             // "Every response" holds a noun where the verb would be.
             if (text[end].Is(Determiners) || text[end].In(Prepositions)) return false;
             // A word a verb follows is a noun.
@@ -188,11 +199,14 @@ namespace FlareAI.Core.Style
                 // "The setup a new user sees": a second noun phrase starts a clause about the first.
                 if (k > start && t.Is(" a an the ") && !text[k - 1].In(Prepositions)) return 0;
                 if (t.Is(Modals) || t.Is(" is are was were has have had does do did or ")) return 0;
-                if (t.Low == "and") return one ? 1 : 2;
+                // "Drag and drop is": two words joined by "and" are as often one thing.
+                if (t.Low == "and") return one ? 1 : first.Low == "both" ? 2 : 0;
             }
             if (one) return 1;
             if (first.Low == "both") return 2;
             var head = text[last];
+            // "Ten minutes is" and "Two gigabytes is" count one amount.
+            if ((first.In(Several) || first.Low.Length > 0 && char.IsDigit(first.Low[0]) || first.Is(" one eleven twelve twenty thirty fifty hundred thousand ")) && head.In(Measures)) return 0;
             if (head.Opaque || head.In(Uncounted) && head.Low != "list" && head.Low != "set" && head.Low != "group") return 0;
             if (head.In(IrregularPlurals) || head.In(CountedPlurals) && first.Is(" these those your the all ")) return 2;
             // "Teams shows" and "Pages has" name a product. A plural with no word such as "the" before it and a capital
@@ -245,8 +259,11 @@ namespace FlareAI.Core.Style
             var many = before.In(Several);
             if (!one && !many) return false;
             var next = text[i + 1];
+            // "Both client and server" names two things, one of each.
+            if (before.Low == "both" && next != null && next.Low == "and") return false;
+            // After a plural no verb ends in "s", so "several file types" describes a type.
             if (!(next == null || !next.Word || next.In(Prepositions) || next.Is(Modals) || next.Is(" is are was were has have as and or that which ") ||
-                  GrammarLexicon.Thirds.ContainsKey(next.Low))) return false;
+                  one && GrammarLexicon.Thirds.ContainsKey(next.Low))) return false;
             if (many) return (now == was + "s" || now == was + "es") && context.Spelling.IsWord(was, context.Language) == true && !noun.Opaque;
             return (was == now + "s" || was == now + "es") && Plural(noun, context);
         }

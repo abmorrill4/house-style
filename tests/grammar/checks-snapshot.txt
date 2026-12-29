@@ -89,14 +89,12 @@ natural r3201 grammar:one-word-or-two fix | , just as you did when you set[| ]up
 natural r3211 grammar:agreement-at-start fix | . The meaning of these fields [are|is] consistent with the tradition
 natural r3249 grammar:end-mark fix | have to do so in Mail settings[|.]
 natural r3307 grammar:doubled-word optional | ed a new endpoint to create a [a |]meeting service video call URL
-natural r3315 grammar:apostrophe fix | he TTL of the key-auth plugin [didnt|didn't] work in DB-less and Hybrid mo
 natural r3393 grammar:agreement-at-start fix | eate breakout rooms, the user [need|needs] to be a moderator in a group 
 natural r3456 grammar:known-casing fix | ou can get away with Notepad, [Textedit|TextEdit], Vi, or whatever default text
 natural r3521 grammar:a-an fix | Fixed [an|a] bug that AI semantic cache ca
 natural r3524 grammar:abbreviation fix |  Full Name, Date, Risk-level. [Eg|E.g.]:
 dev m000 grammar:agreement-at-start fix | Select Save. If the user [delete|deletes] the verification method, it c
 dev m000 grammar:apostrophe fix | e the verification method, it [cant|can't] be restored.
-dev m002 grammar:spelling-by-common-word fix | You can remove a [verificaton|verification] method at any time. Contact y
 dev m002 grammar:confused-word-by-place fix | n method at any time. Contact [you're|your] bank if a verification method
 dev m003 grammar:doubled-word fix | Members can add, change, and [and |]remove a dispute from the Disp
 dev m003 grammar:agreement-at-start fix | he Disputes page. Each change [appear|appears] in the account history.
@@ -152,7 +150,6 @@ dev m054 grammar:end-mark fix |  confirm that the pod is ready[|.]
 dev m055 grammar:doubled-word fix | es gives members one place to [to |]manage each dispute in . The p
 dev m056 grammar:end-mark fix | check the logs with journalctl[|.]
 dev m057 grammar:spelling-by-common-word fix | ay uses traefik to route each [reqest|request].
-dev m058 grammar:spelling-by-common-word fix | Find the [verificaton|verification] method, and then select Histo
 dev m058 grammar:agreement-at-start fix | elect History. Each container [are|is] started by containerd, not by
 dev m059 grammar:verb-form fix | t Pay a Person. Customers can [sees|see] each contact for 18 months. Y
 dev m062 grammar:a-an fix |  as an empty list resulted in [a|an] error. If nmcli reports no co
@@ -246,7 +243,6 @@ dev a142 grammar:possessive fix | Each [users|user's] password is stored as a ha
 dev a143 grammar:apostrophe fix | [Dont|Don't] admit participants guests wit
 dev a144 grammar:apostrophe fix | The contacts details [arent|aren't] shared.
 dev a165 grammar:known-casing optional | The app supports [saml|SAML] 2.0. it also supports OpenID 
-dev a168 grammar:spelling-by-common-word fix | Type flutter in the plugin [serch|search] field and wiat.
 dev a168 grammar:spelling-by-common-word fix | in the plugin serch field and [wiat|wait].
 dev a170 grammar:spelling-by-common-word fix | hat the chargeing voltage was [corretly|correctly] set.
 dev a171 grammar:spelling fix | Review these changes [befor|before] you upgade.
