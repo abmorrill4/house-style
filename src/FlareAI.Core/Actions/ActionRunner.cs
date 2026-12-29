@@ -1733,7 +1733,8 @@ namespace FlareAI.Core.Actions
         }
 
         private void SortSuggestions(List<RunMap> maps, Dictionary<string, string>[] asked, Dictionary<string, string>[] changes,
-                                     List<string> terms, CorrectionContext judged, RewriteProposal proposal)
+                                     List<string> terms, CorrectionContext judged, GrammarPass.Result[] passed, GrammarPass grammar,
+                                     RewriteProposal proposal)
         {
             var runs = new List<Actions.Suggestions.Run>();
             for (var i = 0; i < maps.Count; i++)
@@ -1746,10 +1747,11 @@ namespace FlareAI.Core.Actions
                     runs.Add(new Actions.Suggestions.Run
                     {
                         Node = node, Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
-                        Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node))
+                        Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node)),
+                        Checks = passed[i] == null ? null : passed[i].Checks.Where(f => f.Item1 == kv.Key).Select(f => f.Item2).ToList()
                     });
                 }
-            Actions.Suggestions.Sort(runs, terms, proposal, (node, old, now) =>
+            Actions.Suggestions.Sort(runs, terms, grammar?.Spelling, proposal, (node, old, now) =>
             {
                 var before = TextRuns.SplitsBlockAfter(node);
                 if (before == null) return null;
@@ -2065,7 +2067,7 @@ namespace FlareAI.Core.Actions
                 }
             }
 
-            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, proposal);
+            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, passed, grammar, proposal);
 
             if (judged != null && !judged.HasDictionary && (proposal.Held.Count > 0 || proposal.Suggestions.Count > 0))
                 proposal.Held.Add("Your PC has no spell checker for this topic's language, so House Style left spelling corrections for you to make.");

@@ -18,3 +18,10 @@ paths = [
   '''^tests/FlareAI\.Core\.Tests/LogTests\.cs$''',
   '''^tests/factory/Hardening\.Tests\.ps1$''',
 ]
+
+[[allowlists]]
+description = "Recorded model replies for the grammar bench. Each line opens with the hash of its request, in a field named Key."
+condition = "AND"
+paths = ['''^tests/grammar/replies/[^/]+\.jsonl$''']
+regexTarget = "match"
+regexes = ['''^Key":"[0-9a-f]{32}"$''']

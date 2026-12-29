@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using FlareAI.Core;
@@ -17,7 +17,7 @@ namespace FlareAI.Integration.Tests.Review
         private static ReviewFixture Topic(string body, params string[] oldThenNew)
         {
             // The checks that need no AI have already run on the text the model reads.
-            var read = oldThenNew[0].Replace("recieve", "receive").Replace("teh ", "the ").Replace("a email", "an email");
+            var read = oldThenNew[0].Replace("recieve", "receive").Replace("teh ", "the ").Replace("a email", "an email.");
             var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(read, oldThenNew[1]));
             return ReviewFixture.Scratch(body, llm);
         }
@@ -152,7 +152,7 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
-        public void TheHeldChangesInOneSentenceAreOneSuggestion()
+        public void EachHeldChangeInASentenceIsItsOwnSuggestion()
         {
             const string before = "Open it. The file is saved and the list is not empty and it will stay. Close it.";
             const string after = "Open it. The file was saved and the list is empty and it would stay. Close it.";
@@ -160,12 +160,13 @@ namespace FlareAI.Integration.Tests.Review
             {
                 var proposal = Fix(fx);
 
-                var row = Assert.Single(proposal.Suggestions);
-                Assert.Equal("The suggestion replaces \"is\" with \"was\". The suggestion removes a \"not\" or other negative. And 1 more change.", row.Reason);
-                Assert.Equal("The file is saved and the list is not empty and it will stay.", Shown(row, DiffKind.Inserted));
-                fx.Runner.Apply(fx.Doc, proposal, row, "x");
+                Assert.Equal(3, proposal.Suggestions.Count);
+                Assert.Equal(new[] { "The suggestion replaces \"is\" with \"was\".", "The suggestion removes a \"not\" or other negative." },
+                             proposal.Suggestions.Take(2).Select(s => s.Reason).ToArray());
+                Assert.All(proposal.Suggestions, s => Assert.Equal("The file is saved and the list is not empty and it will stay.", Shown(s, DiffKind.Inserted)));
+                foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
                 Assert.Contains(after, fx.AcceptedText);
-                Assert.Equal(1, fx.Doc.UndoCount);
+                Assert.Equal(3, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
             }
         }
@@ -185,7 +186,7 @@ namespace FlareAI.Integration.Tests.Review
                 var row = Assert.Single(proposal.Suggestions);
                 Assert.NotEmpty(proposal.WordPlan);
                 Assert.Equal("You recieve the list and it is not empty.", Shown(row, DiffKind.Inserted));
-                Assert.Equal("You receive the list and it is empty.", Shown(row, DiffKind.Deleted));
+                Assert.Equal("You recieve the list and it is empty.", Shown(row, DiffKind.Deleted));
 
                 if (correctionsFirst)
                 {
@@ -196,8 +197,9 @@ namespace FlareAI.Integration.Tests.Review
                 }
                 else
                 {
-                    fx.Runner.Apply(fx.Doc, proposal, row, "x");   // takes the sentence's correction with it
-                    Assert.False(proposal.CorrectionsLeft);
+                    fx.Runner.Apply(fx.Doc, proposal, row, "x");   // the sentence's correction stays for Change All
+                    Assert.True(proposal.CorrectionsLeft);
+                    fx.Runner.Apply(fx.Doc, proposal, "x");
                 }
 
                 Assert.Contains(MixedAsked, fx.AcceptedText);
@@ -307,6 +309,34 @@ namespace FlareAI.Integration.Tests.Review
                 if (proposal.CorrectionsLeft) fx.Runner.Apply(fx.Doc, proposal, "x");
                 foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
                 Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Fact]
+        public void AnAnswerThatLosesANameIsAskedForAgain_AndThenNamed()
+        {
+            const string body = "<p>They is ready for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They are ready."));
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Equal("House Style left \"They is ready for the API.\" as it was. The AI's correction changed a name, number, or code in it.",
+                             Assert.Single(proposal.Held));
+                Assert.Equal(2, llm.Requests.Count);
+            }
+        }
+
+        [Fact]
+        public void AMarkerWithABraceDroppedIsPutBack()
+        {
+            const string body = "<p>They is ready for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They are ready for the {{1}."));
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var row = Assert.Single(Fix(fx).Suggestions);
+                Assert.Equal("They are ready for the API.", Shown(row, DiffKind.Deleted));
             }
         }
 

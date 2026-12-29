@@ -13,7 +13,7 @@ namespace FlareAI.Core.Actions
     /// Which of Fix Grammar's changes are corrections, made by Change All, and which stay the writer's call. A change is a
     /// correction only when it passed the choice against the text as written and there is evidence of its own for it: the
     /// no-AI checks make the same change, the old word isn't a word or the two are a known pair, or it is of a closed
-    /// mechanical kind. An added article or subject and a change of spacing never are.
+    /// mechanical kind. An added article or subject, a change of capitals only and a change of spacing never are.
     /// </summary>
     internal sealed class GrammarEvidence
     {
@@ -49,19 +49,19 @@ namespace FlareAI.Core.Actions
                 var before = Join(a, 0, c[0]);
                 var after = Join(a, c[1], a.Count);
                 // A capital starts a sentence after a period only when that period was itself proven.
-                result.Append(Proven(map, id, checks, before, result.ToString(), was, now, after) ? now : was);
+                result.Append(Proven(map, id, checks, before, was, now, after) ? now : was);
                 at = c[1];
             }
             return result.Append(Join(a, at, a.Count)).ToString();
         }
 
-        private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
+        private bool Proven(RunMap map, string id, List<string> checks, string before, string was, string now, string after)
         {
             if (_unpassed.Contains(Key(id, before, now))) return false;
             var type = GrammarEdit.TypeOf(was, now, "", _pass.Spelling);
             if (type == "article-added" || type == "subject-added") return false;
-            if (was != now && Squeeze(was) == Squeeze(now)) return false;
-            return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, made, was, now, after);
+            if (was != now && (Squeeze(was) == Squeeze(now) || string.Equals(was, now, StringComparison.OrdinalIgnoreCase))) return false;
+            return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, before, was, now, after);
         }
 
         // The checks not judged right often enough on natural text to change anything without asking. What they find is offered.
@@ -139,12 +139,6 @@ namespace FlareAI.Core.Actions
             if (a == "a" && b == "an" || a == "an" && b == "a") return true;
             // The mark at the end of a block that has none.
             if (x.Length == 0 && (y == "." || y == "?" || y == ":") && after.Trim().Length == 0 && map.After[id] == '\0') return true;
-            // The capital that starts a sentence.
-            if (x.Length > 0 && x != y && y == char.ToUpperInvariant(x[0]) + x.Substring(1))
-            {
-                var lead = before.TrimEnd();
-                if (lead.Length == 0 ? map.Before[id] == '\0' || ".!?".IndexOf(map.Before[id]) >= 0 : ".!?".IndexOf(lead[lead.Length - 1]) >= 0) return true;
-            }
             var contraction = Corrections.Contraction(x);
             return contraction != null && string.Equals(contraction, y.Replace('’', '\''), StringComparison.OrdinalIgnoreCase);
         }

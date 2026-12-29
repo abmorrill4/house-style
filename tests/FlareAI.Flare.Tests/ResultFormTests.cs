@@ -96,8 +96,10 @@ namespace FlareAI.Flare.Tests
                 Assert.True(row.Height <= sentence.Height + reason.Height + form.Font.Height / 2, "a row is " + row.Height + " high at " + width);
             }
 
-            // The first Change makes the only correction with it.
+            // A row makes its own change only, and Change All still has the correction.
             Click(first);
+            Assert.False(Shows(form, "Corrections made"));
+            Click(Named(form, "Change All"));
             Assert.True(Shows(form, "Corrections made"));
             Click(Named(form, "Change, suggestion 1 of 1"));
             Assert.True(form.Visible);

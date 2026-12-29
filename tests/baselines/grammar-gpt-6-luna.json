@@ -5,16 +5,16 @@
   "planted": 519,
   "recall": 85.9,
   "recallOffered": 82.9,
-  "recallChangeAll": 41.0,
-  "editPrecision": 93.7,
+  "recallChangeAll": 38.9,
+  "editPrecision": 93.5,
   "editRecall": 82.9,
-  "f05": 91.3,
+  "f05": 91.1,
   "words": 10338,
   "errorsPer1000Words": 50.2,
-  "wrongPer1000Words": 2.81,
+  "wrongPer1000Words": 2.9,
   "harmPer1000Words": 0.0,
   "tastePer1000Words": 0.0,
-  "unjudgedPer1000Words": 2.81,
+  "unjudgedPer1000Words": 2.9,
   "wrongPer1000WordsChangeAll": 0.19,
   "topics": [],
   "natural": {
@@ -27,12 +27,12 @@
     "errors": 504,
     "recall": 86.7,
     "recallOffered": 84.1,
-    "recallChangeAll": 42.3
+    "recallChangeAll": 40.1
   },
-  "shown": 444,
-  "worthShowing": 92.6,
-  "shownPer40": 31.6,
-  "rowsPer40": 16.2,
+  "shown": 464,
+  "worthShowing": 92.5,
+  "shownPer40": 33.0,
+  "rowsPer40": 18.5,
   "proposed": {
     "changes": 495,
     "precision": 94.1,
@@ -53,28 +53,28 @@
   },
   "offered": {
     "changes": 478,
-    "precision": 93.8,
+    "precision": 93.6,
     "unasked": 11,
     "unaskedPer100": 2.0,
-    "optionalPer100": 1.2,
-    "harmfulCount": 18,
+    "optionalPer100": 1.1,
+    "harmfulCount": 19,
     "harmfulConfirmed": 0,
-    "harmfulUnjudged": 18,
-    "harmfulPassages": 17,
-    "harmfulPassagesUpper95": 4.46,
-    "harmfulPer100": 3.2,
+    "harmfulUnjudged": 19,
+    "harmfulPassages": 18,
+    "harmfulPassagesUpper95": 4.67,
+    "harmfulPer100": 3.4,
     "harmful": {
       "inflected": 2,
       "replaced": 1,
-      "wrong-correction": 15
+      "wrong-correction": 16
     }
   },
   "changeAll": {
-    "changes": 216,
-    "precision": 99.1,
+    "changes": 204,
+    "precision": 99.0,
     "unasked": 2,
     "unaskedPer100": 0.4,
-    "optionalPer100": 0.2,
+    "optionalPer100": 0.0,
     "harmfulCount": 0,
     "harmfulConfirmed": 0,
     "harmfulUnjudged": 0,
@@ -86,11 +86,11 @@
   "cleanPassages": 210,
   "cleanUntouched": 208,
   "cleanUnchangedOffered": 208,
-  "changedPassages": 328,
+  "changedPassages": 329,
   "falsePer100Clean": 1.0,
   "falsePer100Technical": 4.9,
-  "changeAllAlone": 34.5,
-  "rowsPerPassage": 0.406,
+  "changeAllAlone": 31.9,
+  "rowsPerPassage": 0.463,
   "calls": 1162,
   "callsPerPassage": 2.068,
   "inputTokens": 617,
@@ -122,7 +122,7 @@
       "planted": 21,
       "proposed": 16,
       "offered": 14,
-      "changeAll": 11
+      "changeAll": 0
     },
     "comma-splice": {
       "planted": 26,
@@ -206,13 +206,13 @@
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "807930ea47+098faf3c5cc7add4",
+    "commit": "cecc525b5a+fae7bf987ccac53e",
     "variant": "product",
     "config": "4b03f339b65e2dd6",
     "labels": "94cca042c3dfc61c",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T10:12:49Z"
+    "time": "2026-12-29T11:39:16Z"
   }
 }

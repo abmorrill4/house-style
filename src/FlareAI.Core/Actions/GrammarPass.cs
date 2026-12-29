@@ -40,8 +40,11 @@ namespace FlareAI.Core.Actions
             public JObject Answer;
             /// <summary>Changes offered that didn't pass in both orders: never made without asking (<see cref="GrammarEvidence"/>).</summary>
             public readonly HashSet<string> Unpassed = new HashSet<string>(StringComparer.Ordinal);
-            /// <summary>What to tell the writer about each change left out because the text as written was chosen both times.</summary>
+            /// <summary>What to tell the writer about each change left out: the text as written was chosen both times, or the answer
+            /// couldn't be used.</summary>
             public readonly List<string> Refused = new List<string>();
+            /// <summary>What the no-AI checks found in the text as written, by run.</summary>
+            public List<Tuple<string, GrammarFinding>> Checks;
         }
 
         private static readonly JObject ChangesSchema = Object(new JObject
@@ -67,14 +70,14 @@ namespace FlareAI.Core.Actions
             var map = RunMap.Of(new List<XmlNode> { paragraph });
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
-            Check(paragraph, map, text, done);
+            var result = new Result { Checks = Findings(paragraph, map) };
+            Check(map, text, result.Checks, done);
             Step("checks", map, text);
-            Propose(paragraph, map, text, done);
+            Propose(paragraph, map, text, done, result);
             Step("model", map, text);
             KeepWriters(map, text);
             NoAdditions(map, text);
             NoFillers(paragraph, map, text);
-            var result = new Result();
             Choose(paragraph, map, text, result);
             Route(paragraph, map, text);
             UseNames(map, text);
@@ -93,7 +96,7 @@ namespace FlareAI.Core.Actions
 
         // ---- The call that proposes ----
 
-        private void Propose(XmlElement paragraph, RunMap map, Dictionary<string, string> text, List<string> done)
+        private void Propose(XmlElement paragraph, RunMap map, Dictionary<string, string> text, List<string> done, Result result)
         {
             var editable = map.Ids.Where(id => text[id].Trim().Length > 0).ToList();
             if (editable.Count == 0) return;
@@ -107,8 +110,33 @@ namespace FlareAI.Core.Actions
             if (masks.Count == 0 && done.Count == 0 && map.Ids.Count > 1) { var heads = Contracts.DescribeContinuations(map); if (heads.Length > 0) user.Append(heads + "\n"); }
             user.Append("Text:\n" + Marked(map, editable, text, shown));
 
-            var json = Ask(Request(Prompt("action-fix-grammar.md"), user.ToString(), ChangesSchema));
-            if (json == null) return;
+            var after = Answered(user.ToString(), editable, shown, masks);
+            if (after == null) return;
+            // An answer that empties a run or loses a marker is asked for once more, and only those runs are taken from it.
+            var lost = editable.Where(run => after[run] != shown[run] && !Usable(after[run], shown[run], masks)).ToList();
+            if (lost.Count > 0)
+            {
+                user.Append("\nYour last answer lost a marker, removed all of a run's text, or answered under the wrong run_id. Keep every marker, and give each text under its own run_id.");
+                var again = Answered(user.ToString(), editable, shown, masks);
+                foreach (var run in lost)
+                {
+                    if (again != null && again[run] != shown[run] && Usable(again[run], shown[run], masks)) after[run] = again[run];
+                    else
+                    {
+                        result.Refused.Add(NotOffered(text[run], after[run].Trim().Length == 0));
+                        after[run] = shown[run];
+                    }
+                }
+            }
+            foreach (var run in editable)
+                if (after[run] != shown[run]) text[run] = masks.Count > 0 ? Unmask(after[run], masks) : after[run];
+        }
+
+        // One answer's text for each run, the runs it says nothing about as shown; null when the answer can't be read.
+        private Dictionary<string, string> Answered(string user, List<string> editable, Dictionary<string, string> shown, List<string> masks)
+        {
+            var json = Ask(Request(Prompt("action-fix-grammar.md"), user, ChangesSchema));
+            if (json == null) return null;
             var after = new Dictionary<string, string>(shown);
             foreach (var c in json["changes"] as JArray ?? new JArray())
             {
@@ -117,21 +145,33 @@ namespace FlareAI.Core.Actions
                 if (!id.StartsWith("r", StringComparison.Ordinal) || !int.TryParse(id.Substring(1), out n) || n < 1 || n > editable.Count) continue;
                 var run = editable[n - 1];
                 var now = RunText.Unescape((string)c["text"] ?? "", shown[run]);
-                if (now.Trim().Length == 0 || RunText.AddsMarkup(now, shown[run])) continue;
+                // A brace of a marker dropped beside a bracket or a period is put back.
+                if (masks.Count > 0) now = HalfMarker.Replace(now, "{{$1}}");
                 after[run] = now;
             }
-            foreach (var run in editable)
+            return after;
+        }
+
+        private static readonly Regex HalfMarker = new Regex(@"\{\{(\d+)\}(?!\})|(?<!\{)\{(\d+)\}\}");
+
+        private static bool Usable(string now, string shown, List<string> masks)
+        {
+            return now.Trim().Length > 0 && !RunText.AddsMarkup(now, shown) &&
+                   Enumerable.Range(1, masks.Count).All(i => Count(now, "{{" + i + "}}") == Count(shown, "{{" + i + "}}"));
+        }
+
+        // A run the answer emptied is often a stray mark between two links, which only the writer can take out.
+        private static string NotOffered(string text, bool removed)
+        {
+            var quote = text.Trim();
+            if (quote.Length > 40)
             {
-                var now = after[run];
-                if (now == shown[run]) continue;
-                // A marker lost, doubled or invented leaves the run as it was.
-                if (masks.Count > 0)
-                {
-                    if (Enumerable.Range(1, masks.Count).Any(i => Count(now, "{{" + i + "}}") != Count(shown[run], "{{" + i + "}}"))) continue;
-                    now = Unmask(now, masks);
-                }
-                text[run] = now;
+                var cut = quote.LastIndexOf(' ', 40);
+                quote = quote.Substring(0, cut > 0 ? cut : 40) + "…";
             }
+            return removed
+                ? "The AI suggested removing \"" + quote + "\" next to a link or formatted text. House Style can't offer that, so check it yourself."
+                : "House Style left \"" + quote + "\" as it was. The AI's correction changed a name, number, or code in it.";
         }
 
         // The paragraph with markers around the runs the call may edit, the rest of its text as context.
@@ -184,9 +224,9 @@ namespace FlareAI.Core.Actions
 
         // ---- The checks that need no AI ----
 
-        private void Check(XmlElement paragraph, RunMap map, Dictionary<string, string> text, List<string> done)
+        private static void Check(RunMap map, Dictionary<string, string> text, List<Tuple<string, GrammarFinding>> findings, List<string> done)
         {
-            foreach (var found in Findings(paragraph, map))
+            foreach (var found in findings)
             {
                 var old = text[found.Item1];
                 var f = found.Item2;

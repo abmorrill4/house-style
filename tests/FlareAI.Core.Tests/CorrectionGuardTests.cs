@@ -272,7 +272,7 @@ namespace FlareAI.Core.Tests
             text.Value = before;
             var proposal = new RewriteProposal();
             Suggestions.Sort(new[] { new Suggestions.Run { Node = text, Old = before, Asked = after, Final = Written(before, after, marked), Context = new CorrectionContext(null, before, marked, WindowsSpelling.Instance) } },
-                             null, proposal, (node, old, now) => null);
+                             null, null, proposal, (node, old, now) => null);
             return proposal;
         }
 

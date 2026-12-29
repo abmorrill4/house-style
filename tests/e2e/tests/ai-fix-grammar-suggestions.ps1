@@ -70,18 +70,19 @@ Wait-Until { (Body) -eq $corrected } 30 "undo to take the first suggestion back"
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
 
-# Again, with a suggestion's Change first: it makes the only correction with it, and the other one is ignored.
+# Again, with a suggestion's Change first: it makes only its own change, and the other one is ignored.
 Send-E2E select $sentence | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
 Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 "the suggestions again" | Out-Null
 Click "Change, suggestion 1 of 2"
 Wait-Until { (Body) -ne $before } 30 "the suggestion" | Out-Null
-Assert-E2E (@((Dialog).text) -contains "Corrections made" -and (Buttons) -notcontains "Change All") "the heading says the corrections are made (labels: $(((Dialog).text) -join ' | '))"
+Assert-E2E (Reads "You must see and recieve a balance.") "the correction is left for Change All"
+Assert-E2E (@((Dialog).text) -notcontains "Corrections made" -and (Buttons) -contains "Change All") "Change All is still there (labels: $(((Dialog).text) -join ' | '))"
 Click "Ignore"
 Assert-E2E ((Dialog).focus -eq "Close") "after the last Ignore the focus is on Close (focus: $((Dialog).focus))"
 Click "Close"
 [System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion and its correction back" | Out-Null
+Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion back" | Out-Null
 
 $unused = [ReplayGateway]::Misses
 [ReplayGateway]::Stop()
