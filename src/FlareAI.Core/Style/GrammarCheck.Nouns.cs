@@ -37,6 +37,10 @@ namespace FlareAI.Core.Style
                 if (!lead.Is(Counts) && !lead.Is(Ones) && at > 0 && lead.Word && !lead.Opaque && !lead.Is(Closes) && !lead.Is(Determiners)
                     && !Counted.Contains(lead.Low) && !lead.Low.EndsWith("s", StringComparison.Ordinal)) lead = t[--at];
                 var low = w.Low;
+                // "These feature is" and "this options are": the verb agrees with the noun, so the word before it is the slip.
+                var verb = text[i + 1];
+                var plural = low.EndsWith("s", StringComparison.Ordinal);
+                if (verb != null && (lead.Is(" these those this ")) && (plural ? verb.Is(" are were have ") : verb.Is(" is was has "))) continue;
                 if (lead.Is(Counts) && Counted.Contains(low))
                 {
                     // "Set these type" and "one or two", and not "for these reasons" already plural.

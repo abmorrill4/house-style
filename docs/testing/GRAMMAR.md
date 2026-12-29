@@ -101,3 +101,9 @@ recording, because the key leaves out the guide's rules. A change to the scoring
 `--update-baseline` only.
 
 What was tried on the way is in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).
+
+## Obvious errors
+
+`--split obvious` runs `passages-obvious.jsonl`, everyday errors any grammar checker fixes, and prints what Change All fixes
+by kind with the step that loses each failure. With `--check` it fails under 95%. Run it after any change to Fix Grammar.
+Add a case for each everyday error found to slip through.

@@ -13,7 +13,8 @@ namespace FlareAI.Core.Actions
     /// Which of Fix Grammar's changes are corrections, made by Change All, and which stay the writer's call. A change is a
     /// correction only when it passed the choice against the text as written and there is evidence of its own for it: the
     /// no-AI checks make the same change, the old word isn't a word or the two are a known pair, or it is of a closed
-    /// mechanical kind. An added article or subject, a change of capitals only and a change of spacing never are.
+    /// mechanical kind, among them "this", "that", "these" or "those" put in agreement with its verb. An added article or
+    /// subject, a change of capitals only and a change of spacing never are.
     /// </summary>
     internal sealed class GrammarEvidence
     {
@@ -39,30 +40,78 @@ namespace FlareAI.Core.Actions
             var b = WordDiff.Tokens(made);
             if ((long)a.Count * b.Count > WordDiff.MaxCells) return old;
             var checks = Checks(map, block, id);
-            var result = new StringBuilder();
-            var at = 0;
-            foreach (var c in WordDiff.Chunks(a, b, true))
+            var chunks = WordDiff.Chunks(a, b, true);
+            var keep = new bool[chunks.Count];
+            // A change can be what proves the one beside it, as "features" does "are", so each pass reads what is kept so far.
+            for (var more = true; more;)
             {
-                result.Append(Join(a, at, c[0]));
-                var was = Join(a, c[0], c[1]);
-                var now = Join(b, c[2], c[3]);
-                var before = Join(a, 0, c[0]);
-                var after = Join(a, c[1], a.Count);
-                // A capital starts a sentence after a period only when that period was itself proven.
-                result.Append(Proven(map, id, checks, before, was, now, after) ? now : was);
-                at = c[1];
+                more = false;
+                for (var i = 0; i < chunks.Count; i++)
+                {
+                    var c = chunks[i];
+                    if (keep[i]) continue;
+                    var before = Applied(a, b, chunks, keep, 0, i);
+                    var after = Applied(a, b, chunks, keep, i + 1, chunks.Count);
+                    keep[i] = Proven(map, block, id, checks, before, Join(a, c[0], c[1]), Join(b, c[2], c[3]), after);
+                    more |= keep[i];
+                }
             }
-            return result.Append(Join(a, at, a.Count)).ToString();
+            // Two changes of form or number a word or two apart were made to agree, so one of them alone can leave them not.
+            for (var more = true; more;)
+            {
+                more = false;
+                for (var i = 0; i < chunks.Count; i++)
+                    foreach (var j in new[] { i - 1, i + 1 })
+                        if (keep[i] && j >= 0 && j < chunks.Count && !keep[j] && Agreeing(a, b, chunks[i]) && Agreeing(a, b, chunks[j]) &&
+                            Words(a, chunks[Math.Min(i, j)][1], chunks[Math.Max(i, j)][0]) <= 1)
+                        {
+                            keep[i] = false;
+                            more = true;
+                        }
+            }
+            return Applied(a, b, chunks, keep, 0, chunks.Count);
         }
 
-        private bool Proven(RunMap map, string id, List<string> checks, string before, string was, string now, string after)
+        // The text from the end of chunk from-1 to the start of chunk to, with the chunks kept between them made.
+        private static string Applied(List<string> a, List<string> b, List<int[]> chunks, bool[] keep, int from, int to)
         {
+            var result = new StringBuilder();
+            var at = from == 0 ? 0 : chunks[from - 1][1];
+            for (var i = from; i < to; i++)
+            {
+                var c = chunks[i];
+                result.Append(Join(a, at, c[0])).Append(keep[i] ? Join(b, c[2], c[3]) : Join(a, c[0], c[1]));
+                at = c[1];
+            }
+            return result.Append(Join(a, at, to < chunks.Count ? chunks[to][0] : a.Count)).ToString();
+        }
+
+        private bool Agreeing(List<string> a, List<string> b, int[] c)
+        {
+            var was = Join(a, c[0], c[1]).Trim();
+            var now = Join(b, c[2], c[3]).Trim();
+            if (IsDemonstrative(was) && IsDemonstrative(now)) return true;
+            var type = GrammarEdit.TypeOf(was, now, "", _pass.Spelling);
+            return type == "noun-number" || type == "verb-number" || type == "verb-form";
+        }
+
+        private static int Words(List<string> tokens, int from, int to) { return tokens.GetRange(from, to - from).Count(t => t.Any(char.IsLetterOrDigit)); }
+
+        private bool Proven(RunMap map, XmlNode block, string id, List<string> checks, string before, string was, string now, string after)
+        {
+            // A paragraph that is a sentence and stops with no mark lacks one, whatever the choice said.
+            if (was.Trim().Length == 0 && now.Trim() == "." && after.Trim().Length == 0 && map.After[id] == '\0' && block.LocalName == "p" &&
+                Sentence.IsMatch(before)) return true;
             if (_unpassed.Contains(Key(id, before, now))) return false;
             var type = GrammarEdit.TypeOf(was, now, "", _pass.Spelling);
             if (type == "article-added" || type == "subject-added") return false;
             if (was != now && (Squeeze(was) == Squeeze(now) || string.Equals(was, now, StringComparison.OrdinalIgnoreCase))) return false;
-            return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, before, was, now, after);
+            return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, before, was, now, after) ||
+                   _pass.English && GrammarCheck.Proves(before, was, now, after, _pass.Spelling, _pass.Language);
         }
+
+        // A capital, then at least four more words.
+        private static readonly Regex Sentence = new Regex(@"^\s*\p{Lu}[^.!?:]*(?:\s+[^\s.!?:]+){4,}\s*$");
 
         // The checks not judged right often enough on natural text to change anything without asking. What they find is offered.
         private static readonly HashSet<string> Offered = new HashSet<string>
@@ -139,9 +188,52 @@ namespace FlareAI.Core.Actions
             if (a == "a" && b == "an" || a == "an" && b == "a") return true;
             // The mark at the end of a block that has none.
             if (x.Length == 0 && (y == "." || y == "?" || y == ":") && after.Trim().Length == 0 && map.After[id] == '\0') return true;
+            if (Agrees(map, id, before, x, y, after)) return true;
             var contraction = Corrections.Contraction(x);
             return contraction != null && string.Equals(contraction, y.Replace('’', '\''), StringComparison.OrdinalIgnoreCase);
         }
+
+        private static readonly string[] Singular = { "this", "that", "is", "was", "has" };
+        private static readonly string[] Plurals = { "these", "those", "are", "were", "have" };
+
+        /// <summary>
+        /// "This are" to "These are" or "This is": a demonstrative that starts a sentence and the verb right after it can't
+        /// disagree. Inside a sentence they can, as in "the settings for this are", so nothing is taken from there.
+        /// </summary>
+        private static bool Agrees(RunMap map, string id, string before, string was, string now, string after)
+        {
+            var x = was.ToLowerInvariant();
+            var y = now.ToLowerInvariant();
+            var demonstrative = IsDemonstrative(x) && IsDemonstrative(y);
+            string first, second, lead;
+            if (demonstrative)
+            {
+                first = y;
+                second = Regex.Match(after, @"^\s+(is|are|was|were|has|have)\b").Groups[1].Value;
+                lead = before;
+            }
+            else
+            {
+                var m = Regex.Match(before, @"(?<![\p{L}'’-])(this|that|these|those)\s+$", RegexOptions.IgnoreCase);
+                first = m.Groups[1].Value.ToLowerInvariant();
+                second = y;
+                lead = m.Success ? before.Substring(0, m.Index) : before;
+            }
+            var other = demonstrative ? second : x;
+            // The words disagreed before and agree after.
+            if (first.Length == 0 || second.Length == 0 || Number(first) == 0 || Number(first) != Number(second)) return false;
+            if (demonstrative ? Number(x) == Number(other) : Number(other) == 0 || Number(other) == Number(first)) return false;
+            lead = lead.TrimEnd();
+            return lead.Length == 0 ? map.Before[id] == '\0' || ".!?".IndexOf(map.Before[id]) >= 0 : ".!?".IndexOf(lead[lead.Length - 1]) >= 0;
+        }
+
+        internal static bool IsDemonstrative(string word)
+        {
+            word = word.ToLowerInvariant();
+            return word == "this" || word == "that" || word == "these" || word == "those";
+        }
+
+        private static int Number(string word) { return Singular.Contains(word) ? 1 : Plurals.Contains(word) ? 2 : 0; }
 
         private static string Squeeze(string s) { return Regex.Replace(s, @"\s+", ""); }
 

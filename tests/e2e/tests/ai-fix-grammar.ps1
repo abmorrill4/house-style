@@ -40,6 +40,8 @@ function Approve-Change([string]$Expected) {
     Wait-Until { (Body) -ne $before } 30 "the paragraph to change" | Out-Null
     # A live model may add suggestions, and the window then stays open for them.
     try { Send-E2E dialogClick "Close" -Extra @{ title = "Fix Grammar" } | Out-Null } catch { }
+    # The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
+    Wait-Until { -not ((Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" }) } 30 "the result window to close" | Out-Null
     Assert-E2E ((Body) -match "MadCap:change") "the correction is a tracked change"
     Assert-E2E ((Send-E2E acceptedText $Expected).value -like "*$Expected*") "the paragraph reads: $Expected"
     [System.Windows.Forms.SendKeys]::SendWait("^z")

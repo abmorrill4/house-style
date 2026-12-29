@@ -68,6 +68,27 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
+        public void EachUndoTakesBackOneStepExactly_WithNoSpaceLeftBehind()
+        {
+            const string typed = "You can see and recieve a balance. The list is empty. Select Save.";
+            const string asked = "You must see and receive a balance. The list was empty. Select Save.";
+            using (var fx = Topic("<p>" + typed + "</p>", typed, asked))
+            {
+                var proposal = Fix(fx);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+                var corrected = fx.Doc.Xml;
+                fx.Runner.Apply(fx.Doc, proposal, proposal.Suggestions[0], "x");
+                Assert.Contains("You must see and receive a balance. The list is empty.", fx.AcceptedText);
+                Assert.DoesNotContain("  ", fx.AcceptedText.Trim().Split('\n').Last().Trim());
+
+                fx.Doc.Undo();
+                Assert.Equal(corrected, fx.Doc.Xml);
+                fx.Doc.Undo();
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+            }
+        }
+
+        [Fact]
         public void SuggestionsAndCorrectionsGoInInAnyOrder()
         {
             using (var fx = Topic("<p>" + Before + "</p>", Before, Asked))
@@ -296,9 +317,7 @@ namespace FlareAI.Integration.Tests.Review
 
         // Right as they are, but no check without AI says the same, so each one is the writer's to make.
         [Theory]
-        [InlineData("The screen show the menu.", "The screen shows the menu.")]
         [InlineData("Save it, then close it.", "Save it. Then close it.")]
-        [InlineData("This are the files.", "These are the files.")]
         public void WhatNoCheckBacksIsASuggestion(string before, string after)
         {
             using (var fx = Topic("<p>" + before + "</p>", before, after))
@@ -309,6 +328,35 @@ namespace FlareAI.Integration.Tests.Review
                 if (proposal.CorrectionsLeft) fx.Runner.Apply(fx.Doc, proposal, "x");
                 foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
                 Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Theory]
+        [InlineData("This are the recent payments.", "These are the recent payments.")]
+        [InlineData("Done. These is the last step.", "Done. This is the last step.")]
+        public void ADemonstrativeThatStartsASentenceAndDisagreesIsACorrection(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+                Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Fact]
+        public void ADemonstrativeInsideASentenceIsTheWritersCall()
+        {
+            const string before = "The settings for this are on the menu.";
+            const string after = "The settings for these are on the menu.";
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Equal("The suggestion changes \"this\" to \"these\" to agree with \"are\".", Assert.Single(proposal.Suggestions).Reason);
             }
         }
 
@@ -332,11 +380,11 @@ namespace FlareAI.Integration.Tests.Review
         public void AMarkerWithABraceDroppedIsPutBack()
         {
             const string body = "<p>They is ready for the API.</p>";
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They are ready for the {{1}."));
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They were ready for the {{1}."));
             using (var fx = ReviewFixture.Scratch(body, llm))
             {
                 var row = Assert.Single(Fix(fx).Suggestions);
-                Assert.Equal("They are ready for the API.", Shown(row, DiffKind.Deleted));
+                Assert.Equal("They were ready for the API.", Shown(row, DiffKind.Deleted));
             }
         }
 

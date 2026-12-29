@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using FlareAI.Core.Style;
 using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Actions
@@ -34,6 +35,8 @@ namespace FlareAI.Core.Actions
 
         /// <summary>The topic's language.</summary>
         internal string Language { get { return _language; } }
+
+        internal ISpelling Spelling { get { return _spelling; } }
 
         public bool Marked { get; private set; }
 
@@ -337,7 +340,7 @@ namespace FlareAI.Core.Actions
             var gaps = Gaps(a, b);
             foreach (var gap in gaps)
             {
-                if (Allowed(a, b, gap, context)) continue;
+                if (Allowed(before, a, b, gap, context)) continue;
                 var was = Quoted(a, gap[0], gap[1]);
                 var now = Quoted(b, gap[2], gap[3]);
                 var what = was.Length == 0 ? "adds \"" + now + "\"" : now.Length == 0 ? "removes \"" + was + "\"" : "replaces \"" + was + "\" with \"" + now + "\"";
@@ -598,7 +601,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>Every word of the stretch is accounted for by one of the kinds of correction.</summary>
-        private static bool Allowed(List<Token> a, List<Token> b, int[] gap, CorrectionContext context)
+        private static bool Allowed(string before, List<Token> a, List<Token> b, int[] gap, CorrectionContext context)
         {
             int n = gap[1] - gap[0], m = gap[3] - gap[2];
             var done = new bool[n + 1, m + 1];
@@ -608,16 +611,23 @@ namespace FlareAI.Core.Actions
                 {
                     if (!done[i, j]) continue;
                     int x = gap[0] + i, y = gap[2] + j;
-                    if (i < n && j < m && SameWord(a, x, b[y], context)) done[i + 1, j + 1] = true;
+                    if (i < n && j < m && (SameWord(a, x, b[y], context) || Proven(before, a[x], b[y], context))) done[i + 1, j + 1] = true;
                     // Only the listed compounds are parted or joined: "setup" and "set up".
                     if (i < n && j + 1 < m && Compound(a[x], b[y], b[y + 1])) done[i + 1, j + 2] = true;
                     if (i + 1 < n && j < m && Compound(b[y], a[x], a[x + 1])) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
                     if (j < m && Missable.Contains(b[y].Key) && !b[y].Identifier && (b[y].Start || b[y].Raw == b[y].Key)) done[i, j + 1] = true;
                     // Only the repeat goes, never the first of the two, so that no run of changes takes both.
-                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && x > 0 && Twice(a[x - 1], a[x])) done[i + 1, j] = true;
+                    if (i < n && (!IsDuplicateToKeep(a[x].Raw) || GrammarCheck.SlippedRepeat(a[x].Raw, before.Substring(a[x].At + a[x].Raw.Length))) && x > 0 && Twice(a[x - 1], a[x])) done[i + 1, j] = true;
                 }
             return done[n, m];
+        }
+
+        // A change of form or number that the sentence's grammar settles.
+        private static bool Proven(string before, Token from, Token to, CorrectionContext context)
+        {
+            return context.HasDictionary && !from.Identifier && !to.Identifier && SameCapital(from, to) &&
+                   GrammarCheck.Proves(before.Substring(0, from.At), from.Raw, to.Raw, before.Substring(from.At + from.Raw.Length), context.Spelling, context.Language);
         }
 
         private static bool Twice(Token a, Token b) { return string.Equals(a.Raw, b.Raw, StringComparison.OrdinalIgnoreCase); }

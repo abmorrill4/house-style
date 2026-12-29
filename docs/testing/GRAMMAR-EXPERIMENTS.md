@@ -8,7 +8,9 @@ One call with the errors-only prompt, after the no-AI checks and with names, cod
 that loses a marker or empties a run is asked for once more, and what still can't be used is listed as left out. Each
 change it proposes is then shown to the model beside the text as written, in both orders, and is left out when both orders
 choose the text as written. A comma or hyphen change needs a no-AI check to agree. Change All takes a change only when it
-passed and a no-AI check agrees. Each other change is its own suggestion. Changes to neighbouring words stay one.
+passed and a no-AI check agrees. A change of verb form or of number is in Change All too where the grammar of the sentence settles it
+(`GrammarCheck.Proof.cs`), as in "can viewed", "the report show" or "these setting". Each
+other change is its own suggestion. Changes to neighbouring words stay one.
 
 Natural part, `openai/gpt-6-luna`, three runs, 573 errors. Change All takes no capitals, which measured 65.6% right. It
 takes no added article either. In sentences the stricter clipped-text test calls full, added articles measured 95.4%
@@ -18,8 +20,8 @@ right [88.4, 98.3] on 80 a run, and the low end does not pass 90. The ones only 
 | Measure | Value |
 |---|---|
 | Errors fixed by what is offered | 64.0% |
-| Errors fixed by Change All | 4.4% |
-| Change All changes that are right | 94.7% [81, 99] |
+| Errors fixed by Change All | 8.1% |
+| Change All changes that are right | 97.0% [89, 99] |
 | Wrong changes per 1,000 words | 0.43 |
 | Changes of taste per 1,000 words | 1.32 |
 | Calls per paragraph | 1.39 |
@@ -29,6 +31,17 @@ right [88.4, 98.3] on 80 a run, and the low end does not pass 90. The ones only 
 The tables that stood here were measured with earlier labels and an earlier scorer, so their rows can't be compared with
 new ones and have been removed. A row is added here only from a stamped result (commit, labels, scorer version, part and
 runs), and a difference is stated only from a paired comparison with its interval.
+
+By kind, on the natural part, three runs: verb or noun number 59 of 59 right, punctuation and apostrophes 46 of 46,
+spelling and words 33 of 35, verb form 12 of 12, this or these 3 of 3, a removed word 9 of 12. The proofs were written
+after reading failures on this part, so its figures for them lean high. The analysis part, which was not read for them,
+gives 338 of 339 right and 40.5% of its planted errors fixed by Change All.
+
+### The obvious-errors gate
+
+`tests/grammar/passages-obvious.jsonl` holds 150 everyday errors any grammar checker fixes. A case passes when Change All
+alone puts it right. `FlareAI.Bench grammar --split obvious --check` fails under 95%. It passes 146 of 150. Rules were
+written from its failures, so a second set of 42 sentences was written afterwards and run once: 40 of 42.
 
 ## Decided before stamped results, to be retested before anything rests on them
 | Kept | Dropped |

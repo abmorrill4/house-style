@@ -38,12 +38,12 @@ namespace FlareAI.Bench.Grammar
 
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
-            public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + ".jsonl"); } }
+            public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + (Split == "obvious" ? "-obvious" : "") + ".jsonl"); } }
             public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "").Replace("-third", "") + ".jsonl" : "passages.jsonl"); }
+        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split == "obvious" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "").Replace("-third", "") + ".jsonl" : "passages.jsonl"); }
 
         /// <summary>What results and baselines name the pipeline measured: the plugin's own.</summary>
         public const string Product = "product";
@@ -81,7 +81,7 @@ namespace FlareAI.Bench.Grammar
             // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
             // be read failure by failure; the validation part is only ever scored. It has been used to
             // choose rules, so it is no exam.
-            var large = o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural");
+            var large = o.Split == "analysis" || o.Split == "validation" || o.Split == "obvious" || o.Split.StartsWith("natural");
             var passages = Passage.Load(File_(o));
             ChangeScore.Load(Judgments(o));
             // For trying variants at less cost: every natural block with an error, and the same 1,500 of those without.
@@ -138,6 +138,8 @@ namespace FlareAI.Bench.Grammar
                 if (o.Split != "all" || o.Limit > 0) { Console.Error.WriteLine("A baseline needs every passage."); return 1; }
                 File.WriteAllText(o.Baseline, summary.ToString(Formatting.Indented).Replace("\r\n", "\n") + "\n");
             }
+            // Everyday errors any grammar checker fixes. It is a gate and nothing is chosen on it beyond pass or fail.
+            if (o.Split == "obvious") return Obvious.Gate(outcomes) || !o.Check ? 0 : 1;
             if (!o.Check) return 0;
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             foreach (var line in worse) Console.WriteLine("WORSE " + line);

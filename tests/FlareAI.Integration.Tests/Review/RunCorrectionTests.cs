@@ -88,8 +88,7 @@ namespace FlareAI.Integration.Tests.Review
             using (var fx = ReviewFixture.Scratch("<p>Open the <b>Transfers</b> page. Your transfer are ready.</p>", Answers("r3", "Your transfer is ready.")))
             {
                 var proposal = Run(fx, preset);
-                if (Preset(preset).CorrectsOnly) fx.Runner.Apply(fx.Doc, proposal, Assert.Single(proposal.Suggestions), "x");
-                else fx.Runner.Apply(fx.Doc, proposal, "x");
+                fx.Runner.Apply(fx.Doc, proposal, "x");
 
                 Assert.Contains("Open the Transfers page. Your transfer is ready.", fx.AcceptedText);
             }

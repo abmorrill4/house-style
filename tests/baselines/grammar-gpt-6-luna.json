@@ -5,7 +5,7 @@
   "planted": 519,
   "recall": 85.9,
   "recallOffered": 82.9,
-  "recallChangeAll": 38.9,
+  "recallChangeAll": 48.9,
   "editPrecision": 93.5,
   "editRecall": 82.9,
   "f05": 91.1,
@@ -15,7 +15,7 @@
   "harmPer1000Words": 0.0,
   "tastePer1000Words": 0.0,
   "unjudgedPer1000Words": 2.9,
-  "wrongPer1000WordsChangeAll": 0.19,
+  "wrongPer1000WordsChangeAll": 0.29,
   "topics": [],
   "natural": {
     "errors": 15,
@@ -27,12 +27,12 @@
     "errors": 504,
     "recall": 86.7,
     "recallOffered": 84.1,
-    "recallChangeAll": 40.1
+    "recallChangeAll": 50.4
   },
   "shown": 464,
   "worthShowing": 92.5,
   "shownPer40": 33.0,
-  "rowsPer40": 18.5,
+  "rowsPer40": 14.7,
   "proposed": {
     "changes": 495,
     "precision": 94.1,
@@ -70,18 +70,20 @@
     }
   },
   "changeAll": {
-    "changes": 204,
-    "precision": 99.0,
+    "changes": 257,
+    "precision": 98.8,
     "unasked": 2,
     "unaskedPer100": 0.4,
     "optionalPer100": 0.0,
-    "harmfulCount": 0,
+    "harmfulCount": 1,
     "harmfulConfirmed": 0,
-    "harmfulUnjudged": 0,
-    "harmfulPassages": 0,
-    "harmfulPassagesUpper95": 0.53,
-    "harmfulPer100": 0.0,
-    "harmful": {}
+    "harmfulUnjudged": 1,
+    "harmfulPassages": 1,
+    "harmfulPassagesUpper95": 0.79,
+    "harmfulPer100": 0.2,
+    "harmful": {
+      "inflected": 1
+    }
   },
   "cleanPassages": 210,
   "cleanUntouched": 208,
@@ -89,8 +91,8 @@
   "changedPassages": 329,
   "falsePer100Clean": 1.0,
   "falsePer100Technical": 4.9,
-  "changeAllAlone": 31.9,
-  "rowsPerPassage": 0.463,
+  "changeAllAlone": 43.2,
+  "rowsPerPassage": 0.368,
   "calls": 1162,
   "callsPerPassage": 2.068,
   "inputTokens": 617,
@@ -110,7 +112,7 @@
       "planted": 89,
       "proposed": 76,
       "offered": 76,
-      "changeAll": 13
+      "changeAll": 48
     },
     "apostrophe": {
       "planted": 25,
@@ -146,7 +148,7 @@
       "planted": 30,
       "proposed": 25,
       "offered": 24,
-      "changeAll": 18
+      "changeAll": 19
     },
     "extra-article": {
       "planted": 1,
@@ -200,19 +202,19 @@
       "planted": 32,
       "proposed": 32,
       "offered": 32,
-      "changeAll": 7
+      "changeAll": 23
     }
   },
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "cecc525b5a+fae7bf987ccac53e",
+    "commit": "d5ef3b2834+7ae3b0641a080a1f",
     "variant": "product",
     "config": "4b03f339b65e2dd6",
     "labels": "94cca042c3dfc61c",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T11:39:16Z"
+    "time": "2026-12-29T12:57:38Z"
   }
 }

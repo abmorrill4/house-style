@@ -250,11 +250,17 @@ namespace FlareAI.Core.Actions
             var was = Join(a, h1.Chunk[0], h1.Chunk[1]);
             var now = Join(b, h1.Chunk[2], h1.Chunk[3]);
             var type = GrammarEdit.TypeOf(run.Old, new TextChange { Start = start, End = end, Text = now }, spelling);
+            var verb = Regex.Match(run.Old.Substring(end), @"^\s+(is|are|was|were|has|have)\b").Groups[1].Value;
+            if (GrammarEvidence.IsDemonstrative(was.Trim()) && GrammarEvidence.IsDemonstrative(now.Trim()))
+                return Lead + " changes \"" + was.Trim() + "\" to \"" + now.Trim() + "\" to agree with " + (verb.Length > 0 ? "\"" + verb + "\"." : "the noun.");
             return Lead + " " + Does(type, was, now) + ".";
         }
 
+        // The words themselves, so that the writer sees what is wrong without comparing the two sentences.
         private static string Does(string type, string was, string now)
         {
+            var from = "\"" + was.Trim() + "\"";
+            var to = "\"" + now.Trim() + "\"";
             if (type.StartsWith("punct-", StringComparison.Ordinal))
             {
                 var mark = type.Substring(6);
@@ -264,25 +270,26 @@ namespace FlareAI.Core.Actions
                 if (now.Length == was.Length) return "changes the punctuation";
                 return (added ? "adds " : "removes ") + (mark == "apostrophe" ? "an " : "a ") + mark;
             }
+            var named = was.Trim().Length > 0 && now.Trim().Length > 0;
             switch (type)
             {
                 case "capital": return "changes a capital";
                 case "spacing": return "changes the spacing";
                 case "apostrophe": return "changes an apostrophe";
-                case "spelling": return "corrects a spelling";
-                case "confused-word": return "uses a word that is easy to mix up with this one";
+                case "spelling": return named ? "corrects the spelling of " + from : "corrects a spelling";
+                case "confused-word": return named ? "replaces " + from + " with " + to + ", which is easy to mix up" : "uses a word that is easy to mix up with this one";
                 case "article-added": return "adds an article";
                 case "article-removed": return "removes an article";
                 case "article-replaced": return "changes an article";
                 case "subject-added": return "adds a subject";
-                case "word-added": return "adds a word";
-                case "word-removed": return "removes a word";
+                case "word-added": return now.Trim().Length > 0 && was.Trim().Length == 0 ? "adds " + to : "adds a word";
+                case "word-removed": return was.Trim().Length > 0 && now.Trim().Length == 0 ? "removes " + from : "removes a word";
                 case "words-added": return "adds words";
-                case "verb-number": return "changes whether the verb is singular or plural";
-                case "noun-number": return "changes a noun between singular and plural";
-                case "verb-form": return "changes the form of a word";
+                case "verb-number": return named ? "changes " + from + " to " + to + " to agree with the subject" : "changes whether the verb is singular or plural";
+                case "noun-number": return named ? "changes " + from + " to " + to : "changes a noun between singular and plural";
+                case "verb-form": return named ? "changes " + from + " to " + to : "changes the form of a word";
                 case "reorder": return "moves a word";
-                default: return "replaces a word";
+                default: return named ? "replaces " + from + " with " + to : "replaces a word";
             }
         }
 

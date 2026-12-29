@@ -30,6 +30,8 @@ function Reads([string]$Expected) { (Send-E2E acceptedText $Expected).value -lik
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" } }
 function Buttons { @((Dialog).buttons | ForEach-Object { $_.text }) }
 function Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Fix Grammar" } | Out-Null }
+# The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
+function Close-Result { Click "Close"; Wait-Until { -not (Dialog) } 30 "the result window to close" | Out-Null }
 
 Send-E2E open $topic | Out-Null
 Send-E2E select $sentence | Out-Null
@@ -61,7 +63,7 @@ Wait-Until { (Body) -ne $suggested } 30 "the last suggestion" | Out-Null
 Assert-E2E (@((Dialog).text) -contains "Left out") "the window stays open with what was left out after the last suggestion"
 Assert-E2E ((Buttons) -notcontains "Change All" -and (Dialog).focus -eq "Close") "with no suggestions left the focus is on Close (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-suggestions-done"
-Click "Close"
+Close-Result
 
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $suggested } 30 "undo to take the last suggestion back" | Out-Null
@@ -80,7 +82,7 @@ Assert-E2E (Reads "You must see and recieve a balance.") "the correction is left
 Assert-E2E (@((Dialog).text) -notcontains "Corrections made" -and (Buttons) -contains "Change All") "Change All is still there (labels: $(((Dialog).text) -join ' | '))"
 Click "Ignore"
 Assert-E2E ((Dialog).focus -eq "Close") "after the last Ignore the focus is on Close (focus: $((Dialog).focus))"
-Click "Close"
+Close-Result
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion back" | Out-Null
 
