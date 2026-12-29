@@ -25,3 +25,10 @@ condition = "AND"
 paths = ['''^tests/grammar/replies/[^/]+\.jsonl$''']
 regexTarget = "match"
 regexes = ['''^Key":"[0-9a-f]{32}"$''']
+
+[[allowlists]]
+description = "Readers' verdicts for the grammar bench. Each line opens with the hash of the change judged, in a field named key."
+condition = "AND"
+paths = ['''^tests/grammar/judgments\.jsonl$''']
+regexTarget = "match"
+regexes = ['''^key": ?"[0-9a-f]{16}"$''']
