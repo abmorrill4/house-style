@@ -113,6 +113,8 @@ namespace FlareAI.TestKit.Llm
         /// for the list is counted in <see cref="ListRequests"/> and is not in <see cref="Received"/>.
         /// </summary>
         public string[] Models { get; set; }
+        /// <summary>The list starts to arrive and then the connection is dropped, or (true) goes on a byte at a time without an end.</summary>
+        public bool? ListNeverEnds { get; set; }
         private int _listRequests;
         public int ListRequests { get { return Thread.VolatileRead(ref _listRequests); } }
 
@@ -153,6 +155,13 @@ namespace FlareAI.TestKit.Llm
                 if (req.Method == "GET" && req.Path == "/v1/models" && req.Headers.ContainsKey("x-bf-vk"))
                 {
                     Interlocked.Increment(ref _listRequests);
+                    if (ListNeverEnds != null)
+                    {
+                        ctx.Response.SendChunked = true;
+                        do { ctx.Response.OutputStream.WriteByte((byte)' '); ctx.Response.OutputStream.Flush(); } while (ListNeverEnds == true && !_stopping.WaitOne(100));
+                        ctx.Response.Abort();
+                        return;
+                    }
                     var models = Models;
                     var list = Encoding.UTF8.GetBytes(models == null ? "{}" : new JObject { ["data"] = new JArray(Array.ConvertAll(models, m => (object)new JObject { ["id"] = m })) }.ToString(Formatting.None));
                     ctx.Response.StatusCode = models == null ? 404 : 200;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Llm
@@ -73,19 +74,25 @@ namespace FlareAI.Core.Llm
             });
         }
 
-        /// <summary>One GET of a model list, with failures in words Settings can show. A gateway's list is read here too.</summary>
-        internal static string Get(string url, int timeoutSeconds, string who, string apiKey, Action<HttpWebRequest> authorize)
+        /// <summary>
+        /// One GET of a model list, with failures in words Settings can show. A gateway's list is read here too. The timeout is
+        /// for the whole answer, because the ones on the request start again with every byte that arrives.
+        /// </summary>
+        internal static string Get(string url, int timeoutSeconds, string who, string apiKey, Action<HttpWebRequest> authorize, CancellationToken cancel = default(CancellationToken))
         {
             var name = char.ToUpperInvariant(who[0]) + who.Substring(1);
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch (Exception) { }
             var http = (HttpWebRequest)WebRequest.Create(url);
             http.Method = "GET";
             http.Accept = "application/json";
-            http.Timeout = http.ReadWriteTimeout = Math.Max(10, timeoutSeconds) * 1000;
+            http.Timeout = http.ReadWriteTimeout = timeoutSeconds * 1000;
             http.UserAgent = "FlareAI/0.1 (MadCap Flare plugin)";
             http.AllowAutoRedirect = false;
             FlareAI.Core.Update.LoopbackProxy.Apply(http);
             authorize(http);
+            cancel.ThrowIfCancellationRequested();
+            using (cancel.Register(http.Abort))
+            using (new Timer(_ => http.Abort(), null, timeoutSeconds * 1000, Timeout.Infinite))
             try
             {
                 using (var r = (HttpWebResponse)http.GetResponse())
@@ -95,9 +102,13 @@ namespace FlareAI.Core.Llm
                         return s.ReadToEnd();
                 }
             }
-            catch (WebException wex)
+            catch (Exception) when (cancel.IsCancellationRequested) { throw new OperationCanceledException(cancel); }
+            catch (LlmException) { throw; }
+            catch (Exception ex)
             {
-                var r = wex.Response as HttpWebResponse;
+                // A connection dropped or stopped while the answer is read is an IOException, not a WebException.
+                var wex = ex as WebException;
+                var r = wex == null ? null : wex.Response as HttpWebResponse;
                 if (r == null) throw new LlmException("Couldn't reach " + who + ". Check your connection.", 0, null, LlmFailure.Network);
                 var code = (int)r.StatusCode;
                 if (code == 401 || code == 403) throw new LlmException("The key was rejected.", code);

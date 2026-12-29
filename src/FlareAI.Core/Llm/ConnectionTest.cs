@@ -43,11 +43,17 @@ namespace FlareAI.Core.Llm
             foreach (var tier in new[] { Routing.Standard, Routing.Fast, Routing.Deep })
             {
                 var model = routing.Tier(tier).Model;
-                if (gateway) model = BifrostClient.ModelName(routing.Tier(tier).IsDefault ? GatewayDefault.Resolve(probe.BaseUrl, key) : model);
+                var byDefault = gateway && routing.Tier(tier).IsDefault;
+                if (gateway) model = BifrostClient.ModelName(byDefault ? GatewayDefault.Resolve(probe.BaseUrl, key) : model);
                 if (tried.Contains(model, StringComparer.OrdinalIgnoreCase)) continue;
                 // Reasoning models spend part of the ceiling before the first word, so only Anthropic's is tight.
                 string name;
                 var result = Send(() => client, key, gateway || compatible ? 512 : 16, model, out name);
+                if (byDefault && result.Outcome == ConnectionOutcome.ModelNotAllowed)   // as an AI command would go on to the next one
+                {
+                    var next = GatewayDefault.Refused(probe.BaseUrl, key, model);
+                    if (next != null) result = Send(() => client, key, 512, model = next, out name);
+                }
                 if (!result.Ok)
                 {
                     // An address or a key that fails on the first request is not about that model.

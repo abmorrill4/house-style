@@ -48,6 +48,28 @@ namespace FlareAI.Integration.Tests.Review
             return fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks)).Count;
         }
 
+        [Fact]
+        public void TheFirstReview_BeforeTheGatewaySaidWhichModelsItAllows_IsFoundAgain()
+        {
+            using (var server = new MockLlmServer { Models = new[] { "anthropic/claude-haiku-5-5" }, Default = MockReply.Ok("{\"findings\":[]}") })
+            {
+                var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+                {
+                    ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                    var fx = new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s);
+                    int first, second;
+                    fx.PaneCheck(Store(), out first);
+                    Assert.True(first > 0);
+                    fx.Restart();
+                    fx.PaneCheck(Store(), out second);
+                    Assert.Equal(0, second);
+                    Assert.All(server.Received, r => Assert.Contains("claude-haiku-5-5", r.Body));
+                }
+            }
+        }
+
         /// <summary>One lint of the topic with <paramref name="runner"/>; returns the calls it made.</summary>
         private static int Lint(ReviewFixture fx, ScriptedLlmClient ai, ActionRunner runner, ReviewCache cache)
         {

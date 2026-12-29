@@ -30,6 +30,10 @@ namespace FlareAI.Core.Tests
         [InlineData("claude-haiku-5-5", "claude-opus-5-5", "claude-haiku-5-5")]                                // listed without a provider
         [InlineData("anthropic/claude-sonnet-5-5", "anthropic/claude-opus-5-5", "ollama/embed", "anthropic/claude-sonnet-5-5")]   // the lower list price
         [InlineData("ollama/llama3.1", "ollama/llama3.1")]
+        [InlineData("bedrock/us.anthropic.claude-haiku-5-5-v1:0", "bedrock/amazon.titan-embed-text-v2:0", "bedrock/us.anthropic.claude-haiku-5-5-v1:0")]
+        [InlineData("azure/gpt-6-luna-2026-07-09", "azure/gpt-6-luna-2026-07-09", Haiku)]
+        [InlineData(Haiku, "custom/gpt-6-luna-mini", "custom/my-gpt-6-luna", Haiku)]                               // another model whose name holds Luna's
+        [InlineData("ollama/llama3.1", "ollama/nomic-embed-text", "ollama/llama3.1")]
         [InlineData(null)]
         public void Pick_IsLuna_ThenHaiku_ThenAnotherAllowedModel(string expected, params string[] allowed)
         {
@@ -64,24 +68,132 @@ namespace FlareAI.Core.Tests
             Assert.Equal(1, asked);
             Assert.Equal(Luna, GatewayDefault.Resolve("https://gw.example.com", two, fetch));
             Assert.Equal(2, asked);
+        }
 
-            GatewayDefault.Forget("https://gw.example.com", one);
-            GatewayDefault.Resolve("https://gw.example.com", one, fetch);
-            Assert.Equal(3, asked);
+        [Fact]
+        public void ARefusedDefault_IsNotPickedAgain_UntilEveryOtherWasRefusedToo()
+        {
+            const string gw = "https://gw.example.com";
+            var key = NewKey();
+            GatewayDefault.Fetcher fetch = (url, k, t) => Page(null, Luna, Haiku);
+            Assert.Equal(Luna, GatewayDefault.Resolve(gw, key, fetch));
+            Assert.Equal(Haiku, GatewayDefault.Refused(gw, key, Luna, fetch));
+            GatewayDefault.List(gw, key, 30, fetch);                                  // Refresh in Settings
+            Assert.Equal(Haiku, GatewayDefault.Resolve(gw, key, fetch));
+            Assert.Null(GatewayDefault.Refused(gw, key, Haiku, fetch));
+            Assert.Equal(Luna, GatewayDefault.Resolve(gw, key, fetch));
+        }
+
+        [Fact]
+        public void AListThatNeverEnds_IsReadTwentyTimes()
+        {
+            var asked = 0;
+            GatewayDefault.List("https://gw.example.com", NewKey(), 30, (url, k, t) => { asked++; return Page("more", Haiku); });
+            Assert.Equal(20, asked);
+        }
+
+        [Fact]
+        public void AListThatArrivesSlowly_IsGivenUpOn_AfterTheWholeTimeout()
+        {
+            using (var server = new MockLlmServer { ListNeverEnds = true })
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                Assert.Equal(LlmFailure.Network, Assert.Throws<LlmException>(() => GatewayDefault.List(server.BaseUrl, NewKey(), 1)).Failure);
+                Assert.InRange(clock.Elapsed.TotalSeconds, 0.9, 8);
+            }
+        }
+
+        [Fact]
+        public void AListThatIsCutOff_DoesNotStopTheRequest_AndIsNotAskedForAgain()
+        {
+            using (var server = new MockLlmServer { ListNeverEnds = false, Default = MockReply.Ok("OK") })
+            {
+                var client = new BifrostClient(server.BaseUrl, NewKey(), null, 30);
+                for (var i = 0; i < 2; i++) client.Complete(new LlmRequest { User = "x", DefaultModel = true });
+                Assert.Equal(new[] { Luna, Luna }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+                Assert.Equal(1, server.ListRequests);
+            }
+        }
+
+        [Fact]
+        public void Stop_AlsoStopsTheWaitForTheList()
+        {
+            using (var server = new MockLlmServer { ListNeverEnds = true })
+            using (var stop = new System.Threading.CancellationTokenSource())
+            using (new System.Threading.Timer(_ => stop.Cancel(), null, 300, -1))
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                Assert.Throws<OperationCanceledException>(() => new BifrostClient(server.BaseUrl, NewKey(), null, 30).Complete(new LlmRequest { User = "x", DefaultModel = true, Cancel = stop.Token }));
+                Assert.InRange(clock.Elapsed.TotalSeconds, 0.2, 8);
+                Assert.Empty(server.Received);
+            }
         }
 
         [Theory]
-        [InlineData(404, 1)]   // a gateway without a list: Luna from then on
-        [InlineData(0, 2)]     // unreachable or busy: ask again next time
-        [InlineData(429, 2)]
-        public void WithoutAList_LunaIsAskedFor(int status, int asks)
+        [InlineData(true)]    // listed, but the key may not use it
+        [InlineData(false)]   // no list to go by
+        public void WhenLunaIsRefused_TheSameRequestGoesToHaiku(bool lists)
+        {
+            using (var server = new MockLlmServer { Models = lists ? new[] { Luna, Haiku } : null, Default = MockReply.Ok("OK") })
+            {
+                server.Enqueue(MockReply.ModelDenied());
+                var client = new BifrostClient(server.BaseUrl, NewKey(), null, 30);
+                for (var i = 0; i < 2; i++) client.Complete(new LlmRequest { User = "x", DefaultModel = true });
+                Assert.Equal(new[] { Luna, Haiku, Haiku }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+            }
+        }
+
+        [Fact]
+        public void AChosenModelThatIsRefused_IsNotReplaced()
+        {
+            using (var server = new MockLlmServer { Models = new[] { Luna, Haiku }, Default = MockReply.ModelDenied() })
+            {
+                var client = new BifrostClient(server.BaseUrl, NewKey(), null, 30);
+                Assert.Equal(LlmFailure.ModelDenied, Assert.Throws<LlmException>(() => client.Complete(new LlmRequest { User = "x", Model = Luna })).Failure);
+                Assert.Single(server.Received);
+                Assert.Equal(0, server.ListRequests);
+            }
+        }
+
+        [Fact]
+        public void TestConnection_TriesTheDefaultTheKeyAllows()
+        {
+            using (var server = new MockLlmServer { Models = new[] { Luna, Haiku }, Default = MockReply.Ok("OK") })
+            {
+                server.Enqueue(MockReply.ModelDenied());
+                Assert.True(ConnectionTest.Run(new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl }, NewKey()).Ok);
+                Assert.Equal(new[] { Luna, Haiku }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+            }
+        }
+
+        [Theory]
+        [InlineData(false, null, 1)]
+        [InlineData(true, null, 0)]                             // No AI
+        [InlineData(false, "anthropic/claude-sonnet-5-5", 0)]   // every model chosen
+        public void AtStart_TheListIsRead_OnlyIfADefaultWillBeAskedFor(bool off, string chosen, int asks)
+        {
+            using (var server = new MockLlmServer { Models = new[] { Haiku } })
+            {
+                var s = new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl, AiOff = off, Model = chosen, FastModel = chosen, DeepModel = chosen };
+                s.SetApiKey(NewKey());
+                GatewayDefault.Warm(s);
+                System.Threading.SpinWait.SpinUntil(() => server.ListRequests > 0, asks > 0 ? 10000 : 700);
+                Assert.Equal(asks, server.ListRequests);
+            }
+        }
+
+        [Theory]
+        [InlineData(404)]
+        [InlineData(0)]
+        [InlineData(429)]
+        public void WithoutAList_LunaIsAskedFor_AndTheListIsNotTriedForEveryRequest(int status)
         {
             var key = NewKey();
             var asked = 0;
             GatewayDefault.Fetcher fetch = (url, k, t) => { asked++; throw new LlmException("no " + k, status); };
             Assert.Equal(Luna, GatewayDefault.Resolve("https://gw.example.com", key, fetch));
             Assert.Equal(Luna, GatewayDefault.Resolve("https://gw.example.com", key, fetch));
-            Assert.Equal(asks, asked);
+            Assert.Equal(1, asked);
         }
 
         [Fact]
@@ -107,17 +219,17 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void ARefusedDefault_IsForgotten_SoTheNextRequestAsksWhatIsAllowedNow()
+        public void ARefusedDefault_IsForgotten_SoTheGatewayIsAskedWhatIsAllowedNow()
         {
             using (var server = new MockLlmServer { Models = new[] { Luna } })
             {
                 var client = new BifrostClient(server.BaseUrl, NewKey(), null, 30);
-                server.Enqueue(MockReply.ModelDenied());
                 server.Default = MockReply.Ok("OK");
-                Assert.Equal(LlmFailure.ModelDenied, Assert.Throws<LlmException>(() => client.Complete(new LlmRequest { User = "x", DefaultModel = true })).Failure);
+                client.Complete(new LlmRequest { User = "x", DefaultModel = true });
+                server.Enqueue(MockReply.ModelDenied());
                 server.Models = new[] { Haiku };
                 client.Complete(new LlmRequest { User = "x", DefaultModel = true });
-                Assert.Equal(new[] { Luna, Haiku }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
+                Assert.Equal(new[] { Luna, Luna, Haiku }, server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
             }
         }
 

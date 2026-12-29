@@ -14,7 +14,7 @@ namespace FlareAI.Core.Tests
             return new LlmRequest
             {
                 Task = "review-section", System = "S", SystemPacks = "P", SystemTerms = "T", User = "U", CacheTtl = ttl, Effort = "medium",
-                History = new List<LlmTurn> { new LlmTurn("user", "Q1"), new LlmTurn("assistant", "A1"), new LlmTurn("user", "Q2"), new LlmTurn("assistant", "A2") },
+                History = new List<LlmTurn> { new LlmTurn("user", "Q0"), new LlmTurn("assistant", "A0"), new LlmTurn("user", "Q1"), new LlmTurn("assistant", "A1"), new LlmTurn("user", "Q2"), new LlmTurn("assistant", "A2") },
                 Schema = JObject.Parse("{'type':'object'}")
             };
         }
@@ -32,13 +32,13 @@ namespace FlareAI.Core.Tests
             Assert.Equal("{\"mode\":\"explicit\"}", body["prompt_cache_options"].ToString(Newtonsoft.Json.Formatting.None));
             Assert.Equal("{\"mode\":\"explicit\"}", system[0]["prompt_cache_breakpoint"].ToString(Newtonsoft.Json.Formatting.None));
 
-            // Each of the writer's earlier messages is marked, the answers and the new message are not.
+            // The writer's last two messages are marked. Earlier ones, the answers and the new message are not.
             var turns = body["messages"].Skip(1).ToArray();
-            Assert.Equal(new[] { true, false, true, false, false }, turns.Select(t => t["content"] is JArray && Marked(t["content"][0])).ToArray());
-            Assert.Equal(new[] { "Q1", "Q2" }, new[] { turns[0], turns[2] }.Select(t => (string)t["content"][0]["text"]).ToArray());
-            Assert.Equal("A1", (string)turns[1]["content"]);
+            Assert.Equal(new[] { false, false, true, false, true, false, false }, turns.Select(t => t["content"] is JArray && Marked(t["content"][0])).ToArray());
+            Assert.Equal(new[] { "Q1", "Q2" }, new[] { turns[2], turns[4] }.Select(t => (string)t["content"][0]["text"]).ToArray());
+            Assert.Equal("A1", (string)turns[3]["content"]);
             // OpenAI takes at most four breakpoints that write.
-            Assert.True(body.Descendants().OfType<JProperty>().Count(p => p.Name == "prompt_cache_breakpoint") <= 4);
+            Assert.Equal(4, body.Descendants().OfType<JProperty>().Count(p => p.Name == "prompt_cache_breakpoint"));
         }
 
         [Fact]
@@ -99,8 +99,13 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void ASavedReview_IsFoundWhateverIsCached()
         {
-            foreach (var body in new System.Func<LlmRequest, string>[] { r => OpenAiClient.BuildBody(Providers.Get("openai"), "gpt-6-luna", r), r => BifrostClient.BuildBody("anthropic/claude-haiku-5-5", r) })
-                Assert.Equal(RequestKey.Of(body(Request("1h"))), RequestKey.Of(body(Request("5m"))));
+            Assert.Equal(RequestKey.Of(BifrostClient.BuildBody("anthropic/claude-haiku-5-5", Request("1h"))), RequestKey.Of(BifrostClient.BuildBody("anthropic/claude-haiku-5-5", Request("5m"))));
+            // OpenAI has one lifetime, so the marks themselves are what could change.
+            var marked = Direct("openai", "gpt-6-luna", Request());
+            var bare = (JObject)marked.DeepClone();
+            foreach (var p in bare.Descendants().OfType<JProperty>().Where(p => p.Name.StartsWith("prompt_cache_b") || p.Name == "prompt_cache_options").ToList()) p.Remove();
+            Assert.NotEqual(marked.ToString(), bare.ToString());
+            Assert.Equal(RequestKey.Of("openai\n" + bare), RequestKey.Of("openai\n" + marked));
         }
 
         [Theory]

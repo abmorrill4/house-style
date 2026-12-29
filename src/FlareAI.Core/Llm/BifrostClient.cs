@@ -100,25 +100,40 @@ namespace FlareAI.Core.Llm
             return body.ToString(Formatting.None);
         }
 
-        public string Wire(LlmRequest request) { return "gateway\n" + BuildBody(_model, request); }
+        /// <summary>Whether nobody chose the model, so the gateway's default is asked for.</summary>
+        private bool ByDefault(LlmRequest request) { return request.DefaultModel || string.IsNullOrEmpty(request.Model) && string.IsNullOrEmpty(_model); }
+
+        /// <summary>The gateway's default model. The first time, it asks the gateway, so call it off the UI thread.</summary>
+        public string FindDefault() { return GatewayDefault.Resolve(_baseUrl, _virtualKey); }
+
+        public string Wire(LlmRequest request)
+        {
+            if (ByDefault(request)) request.Model = GatewayDefault.Current(_baseUrl, _virtualKey);
+            return "gateway\n" + BuildBody(_model, request);
+        }
 
         public LlmResponse Complete(LlmRequest request)
         {
-            var byDefault = request.DefaultModel || string.IsNullOrEmpty(request.Model) && string.IsNullOrEmpty(_model);
-            if (byDefault) request.Model = GatewayDefault.Resolve(_baseUrl, _virtualKey);
+            if (!ByDefault(request)) return Send(request);
+            request.Model = GatewayDefault.Resolve(_baseUrl, _virtualKey, null, request.Cancel);
+            try { return Send(request); }
+            catch (LlmException ex) when (ex.Failure == LlmFailure.ModelDenied)
+            {
+                // The gateway gave no list, or lists a model it doesn't let the key use.
+                var next = GatewayDefault.Refused(_baseUrl, _virtualKey, request.Model, null, request.Cancel);
+                if (next == null) throw;
+                request.Model = next;
+            }
+            return Send(request);
+        }
+
+        private LlmResponse Send(LlmRequest request)
+        {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
-            try
-            {
-                var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _virtualKey, true, null,
-                                          http => http.Headers["x-bf-vk"] = _virtualKey,
-                                          json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); }, request.Cancel);
-                return AnthropicClient.Check(result, request);
-            }
-            catch (LlmException ex) when (byDefault && ex.Failure == LlmFailure.ModelDenied)
-            {
-                GatewayDefault.Forget(_baseUrl, _virtualKey);   // the allowed models changed: the next request asks again
-                throw;
-            }
+            var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _virtualKey, true, null,
+                                      http => http.Headers["x-bf-vk"] = _virtualKey,
+                                      json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); }, request.Cancel);
+            return AnthropicClient.Check(result, request);
         }
 
         public static LlmResponse Parse(string json) { return OpenAiClient.Parse(json); }

@@ -64,6 +64,8 @@ namespace FlareAI.Core.Actions
         /// that could apply to it and the model. A review carries over applied fixes only when this hasn't changed.
         /// </summary>
         public string Context { get; set; }
+        /// <summary>Works out both hashes again, for when the model asked for has changed since the unit was prepared.</summary>
+        internal Action Identify { get; set; }
         /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
         public List<UnitHeading> Above { get; set; }
         /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
@@ -638,8 +640,13 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
+                var content = own[i];
+                u.Identify = () =>
+                {
+                    u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags }));
+                    u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = content, AllWords = true, Tags = u.Scope.Tags }));
+                };
+                u.Identify();
             }
             return units;
         }
@@ -742,6 +749,12 @@ namespace FlareAI.Core.Actions
         public void ReviewUnits(ReviewCache cache, IList<ReviewUnit> units, bool fresh, bool call, Func<bool> stopped,
                                 Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
         {
+            // Until a gateway has said which models it allows, its default is a guess, and a review saved under the guess
+            // would not be found again.
+            var gateway = _llm as BifrostClient;
+            var guess = Routing.For("review");
+            if (call && gateway != null && guess.IsDefault && units.Count > 0 && gateway.FindDefault() != guess.Model)
+                foreach (var unit in units) unit.Identify();
             var send = new List<ReviewUnit>();
             foreach (var unit in units)
             {

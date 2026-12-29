@@ -15,8 +15,8 @@ In first-run setup, or **House Style > Settings** on the **AI** tab:
 The three model boxes take any model the gateway offers, in Bifrost's `provider/model` form, for example
 `openai/gpt-6-luna`. A box left on Default uses a model the key allows. House Style reads the list with
 `GET /v1/models`, and takes `openai/gpt-6-luna`, else `anthropic/claude-haiku-5-5`, else the listed model with the lowest
-output price in `providers.json`, else the first one listed. If the gateway can't give a list, it asks for
-`openai/gpt-6-luna`. A team sets the models for everyone in the guide's `FlareAI/models.json`.
+output price in `providers.json`, else the first one listed. If the gateway can't give a list within 15 seconds, it asks for
+`openai/gpt-6-luna`. If the gateway refuses the default, the same request goes to the next model in that order. A team sets the models for everyone in the guide's `FlareAI/models.json`.
 
 ## Gateway key checklist
 Before you give a writer a gateway key:

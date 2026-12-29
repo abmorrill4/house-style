@@ -55,12 +55,16 @@ namespace FlareAI.Flare.UI
             var preset = def.DefaultModel(tier);
             value = (value ?? "").Trim();
             c.DropDownStyle = anthropic ? ComboBoxStyle.DropDownList : ComboBoxStyle.DropDown;
+            var items = new List<Item>();
+            if (preset != null) items.Add(new Item { Value = "", Text = "Default (" + preset + ")" });
+            if (listed != null) foreach (var m in listed) items.Add(new Item { Value = m.Id, Text = m.ToString() });
+            else foreach (var name in def.ModelNames) items.Add(new Item { Value = name, Text = name });
+            var pick = items.FirstOrDefault(i => string.Equals(i.Value, value, StringComparison.OrdinalIgnoreCase));
+            if (pick == null && value.Length > 0) { pick = new Item { Value = value, Text = value }; items.Add(pick); }
+            c.BeginUpdate();
             c.Items.Clear();
-            if (preset != null) c.Items.Add(new Item { Value = "", Text = "Default (" + preset + ")" });
-            if (listed != null) foreach (var m in listed) c.Items.Add(new Item { Value = m.Id, Text = m.ToString() });
-            else foreach (var name in def.ModelNames) c.Items.Add(new Item { Value = name, Text = name });
-            var pick = c.Items.Cast<Item>().FirstOrDefault(i => string.Equals(i.Value, value, StringComparison.OrdinalIgnoreCase));
-            if (pick == null && value.Length > 0) { pick = new Item { Value = value, Text = value }; c.Items.Add(pick); }
+            c.Items.AddRange(items.ToArray());   // one at a time, a gateway with thousands of models held up the window for seconds
+            c.EndUpdate();
             c.SelectedItem = pick;
             if (pick == null) c.Text = "";
         }
