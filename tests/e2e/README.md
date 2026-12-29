@@ -17,6 +17,10 @@ to `history.log` in the guest's `HouseStyle\e2e` folder. On this PC, read `run.l
 results folder that `vm.ps1 test` names.
 
 To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Test <name>`.
+- Assert on the outcome, such as the topic text, the issues listed and any dialog that opened. A screenshot alone tests
+  nothing.
+- Cover the obvious cases, the empty topic and no open topic included.
+- Follow "Tests and claims" and the VM rules under "The loop" in the root `CLAUDE.md`.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
