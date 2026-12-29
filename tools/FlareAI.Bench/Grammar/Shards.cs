@@ -421,13 +421,19 @@ namespace FlareAI.Bench.Grammar
                     var second = Picked(request, context, system, now, was);
                     var alone = new Dictionary<string, string>(map.Texts.ToDictionary(t => t.Key, t => t.Value)) { [id] = ChangeScore.Apply(old, new[] { c }) };
                     foreach (var whole in ChangeScore.Diff(asTyped, Stages.Text(context.Paragraph, map, alone))) context.Verdicts.Add(Tuple.Create(whole.Key, first, second));
-                    if (first == "B" && second == "A") kept.Add(c);
+                    if (first == "B" && second == "A")
+                    {
+                        kept.Add(c);
+                        // Sorting: a passed change of a type judged right often enough is a correction.
+                        if (_parts.Contains("sort") && EditType.Of(old, c, context.Spelling) == "article-added")
+                            context.Released.Add(id + "|" + Evidence.LastWord(old.Substring(0, c.Start)) + "|" + c.Text.Trim());
+                    }
                     // The original picked in both orders leaves the change out. Anything between is a suggestion.
                     if (!(first == "A" && second == "B")) offered.Add(c);
                 }
                 text[id] = ChangeScore.Apply(old, offered);
                 context.Detected["offer"] = Stages.Text(context.Paragraph, map, text);
-                text[id] = ChangeScore.Apply(old, kept);
+                text[id] = ChangeScore.Apply(old, _parts.Contains("sort") ? offered : kept);
             }
             context.Detected["stage2"] = Stages.Text(context.Paragraph, map, text);
         }

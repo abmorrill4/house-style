@@ -85,6 +85,8 @@ namespace FlareAI.Bench.Grammar
         public Dictionary<string, string> Detected = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>For each change the blind choice asked about: its key and the answer in each order.</summary>
         public List<Tuple<string, string, string>> Verdicts = new List<Tuple<string, string, string>>();
+        /// <summary>Changes released as corrections: the run, the word before, and the new word.</summary>
+        public HashSet<string> Released = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Words a change may be offered for and not made: "was>now".</summary>
         public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
