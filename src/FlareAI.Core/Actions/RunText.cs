@@ -80,7 +80,9 @@ namespace FlareAI.Core.Actions
                 var rest = Words(old.TrimStart().Substring(head.Length));
                 if (rest.Count > 0 && string.Equals(rest[0], was[0], StringComparison.OrdinalIgnoreCase)) return false;
             }
-            var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1]);
+            var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1])
+                // Two words written as one, or one as two ("can not", "cannot").
+                || was.Count > 1 && string.Equals(was[0] + was[1], now[0], StringComparison.OrdinalIgnoreCase);
             var left = now.ToList();
             var kept = 0;
             foreach (var w in was)

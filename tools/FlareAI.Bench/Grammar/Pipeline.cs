@@ -23,6 +23,8 @@ namespace FlareAI.Bench.Grammar
         public List<Change> Proposed = new List<Change>(), Corrections = new List<Change>(), Offered = new List<Change>();
         public List<Planted> FixedProposed = new List<Planted>(), FixedCorrections = new List<Planted>(), FixedOffered = new List<Planted>();
         public int Rows, Held;
+        /// <summary>What the guard said of each change it held or left out, and what the runner could not use.</summary>
+        public List<string> Why = new List<string>();
         /// <summary>The suggestion rows with a fix in them and nothing unasked or harmful.</summary>
         public int RowsWorth;
         /// <summary>Each row's edits, as the changes they make.</summary>
@@ -216,6 +218,7 @@ namespace FlareAI.Bench.Grammar
                 o.Rows = proposal.Suggestions.Count;
                 foreach (var s in proposal.Suggestions) o.RowChanges.Add(ChangeScore.Diff(before, Edited(before, s.Edits.Where(e => e.Element == paragraph).ToList())));
                 o.Held = proposal.Held.Count + proposal.LeftOut.Count;
+                o.Why.AddRange(proposal.Held.Concat(proposal.LeftOut.Values));
             }
             catch (LlmException ex) { o.Error = ex.Message; }
             o.FixedProposed = ChangeScore.Score(p, o.Proposed);

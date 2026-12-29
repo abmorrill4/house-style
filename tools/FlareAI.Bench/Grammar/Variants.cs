@@ -22,6 +22,7 @@ namespace FlareAI.Bench.Grammar
     ///   temp0      temperature 0                 low    low effort
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
     ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
+    ///   keep-gram  keep lets a comma go where the sentence's grammar says it is wrong
     ///   clip       a block written in clipped style gets no article and no subject put in
     ///   reg        an article or subject put into a sentence that is certainly written in full is a correction
     ///   side       the checks and the model both read the text as typed, and their changes are merged; where they differ
@@ -31,7 +32,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "reg" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "reg", "keep-gram" };
 
         public static Variant Named(string name)
         {
@@ -167,7 +168,7 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Alone, map, text);
                 Merge(map, text, found);
             }
-            if (_parts.Contains("keep")) Keep(map, text);
+            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             if (_parts.Contains("clip") && Clipped(context.Paragraph)) NoFillers(map, text, context);
             context.Step(Stages.Kept, map, text);
@@ -234,7 +235,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
-        private static void Keep(RunMap map, Dictionary<string, string> text)
+        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar)
         {
             foreach (var id in map.Ids)
             {
@@ -243,7 +244,7 @@ namespace FlareAI.Bench.Grammar
                 var kept = changes.Where(c =>
                 {
                     var was = old.Substring(c.Start, c.End - c.Start);
-                    if (was == "," && c.Text.Length == 0) return false;
+                    if (was == "," && c.Text.Length == 0) return byGrammar && CommaError(old, c.Start);
                     if (was.Length == 0 || was == c.Text || !string.Equals(was, c.Text, StringComparison.OrdinalIgnoreCase)) return true;
                     // A sentence that starts here before or after the fix: a run-on gains its period, a fragment loses it.
                     var before = ChangeScore.Apply(old, changes.Where(x => x != c && x.End <= c.Start), 0, c.Start).TrimEnd();
@@ -252,6 +253,27 @@ namespace FlareAI.Bench.Grammar
                 }).ToList();
                 if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
             }
+        }
+
+        private static readonly Regex That = new Regex(@"^,\s*that\s+(?!said\b|is,)");
+        private static readonly Regex Predicate = new Regex(@"^,\s*(?:(?:also|then|now|only)\s+)?(?:is|are|was|were|will|can|cannot|has|have|does|do|must|may|should|could|would|exists?)\b");
+        private static readonly Regex Second = new Regex(@"^,\s*(?:and|or|but)\s+(?:(?:also|then)\s+)?(?:to|is|are|was|were|will|can|cannot|has|have|does|must|may|should|could|would)\b");
+        private static readonly Regex Introduces = new Regex(@"^\W*(?:if|when|whenever|while|after|before|once|unless|until|because|since|although|though|as|for|in|on|at|to|with|without|by|from|during|however|also|then|first|next|finally|otherwise|instead|so|but|and|or)\b", RegexOptions.IgnoreCase);
+        private static readonly Regex Leaves = new Regex(@"\b(?:a|an|the|to|of|for|with)\s*$", RegexOptions.IgnoreCase);
+
+        // Whether the comma at this place is wrong by the sentence's grammar: before "that", or cutting a subject from its
+        // verb or one predicate from the next, or left after a word that needs what follows. A list's comma and one after
+        // an opening phrase are the writer's to choose.
+        private static bool CommaError(string text, int at)
+        {
+            var from = text.Substring(at);
+            var before = text.Substring(0, at);
+            var clause = before.Substring(before.LastIndexOfAny(new[] { '.', '!', '?', ':', ';' }) + 1);
+            if (Leaves.IsMatch(before)) return true;
+            // With another comma in the sentence this one may be half of a pair, or one of a list.
+            if (clause.IndexOf(',') >= 0) return false;
+            if (That.IsMatch(from)) return true;
+            return !Introduces.IsMatch(clause) && (Predicate.IsMatch(from) || Second.IsMatch(from));
         }
 
         private static bool Starts(string before, char beforeRun)

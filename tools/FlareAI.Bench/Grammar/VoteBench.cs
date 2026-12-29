@@ -71,8 +71,10 @@ namespace FlareAI.Bench.Grammar
                 }
             o.Repo = Path.GetFullPath(o.Repo);
             if (data == null) data = Path.Combine(o.Repo, "bench-out", "vote");
-            var passages = Passage.Load(Path.Combine(o.Data, "passages.jsonl"));
-            if (split != null && split != "all") passages = passages.Where(p => p.Part == split).ToList();
+            // One part or several, comma between. The analysis and sealed parts have files of their own.
+            var passages = (split == null || split == "all" ? new[] { "dev", "test" } : split.Split(',')).SelectMany(part =>
+                part == "analysis" || part == "sealed" ? Passage.Load(Path.Combine(o.Data, "passages-" + part + ".jsonl"))
+                    : Passage.Load(Path.Combine(o.Data, "passages.jsonl")).Where(p => p.Part == part).ToList()).ToList();
             var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"));
             var wire = new BifrostClient("http://127.0.0.1:9", "none", Model, 30);
             var recordings = new Dictionary<string, Recording>();
@@ -168,6 +170,7 @@ namespace FlareAI.Bench.Grammar
         // Many cells vote the same answer for a paragraph, and the runner and guard need judging it only once.
         private sealed class Memo
         {
+            private readonly HashSet<string> _proofs;
             private readonly VoteVariant _vote;
             private readonly Passage _passage;
             private readonly Pipeline _pipeline;
@@ -177,15 +180,16 @@ namespace FlareAI.Bench.Grammar
             public List<VoteVariant.Voted> Kept { get { return _vote.Kept; } }
 
             public Memo(VoteVariant vote, Passage passage, Pipeline pipeline, RecordedSpelling spelling, ILlmClient wire,
-                System.Collections.Concurrent.ConcurrentDictionary<string, Outcome> seen)
+                System.Collections.Concurrent.ConcurrentDictionary<string, Outcome> seen, HashSet<string> proofs)
             {
+                _proofs = proofs;
                 _vote = vote; _passage = passage; _pipeline = pipeline; _spelling = spelling; _wire = wire; _seen = seen;
             }
 
             public Outcome Run()
             {
                 // The vote needs no runner: only the paragraph and what the checks and the mask ask of the project.
-                var context = Contexts.GetOrAdd(_passage.Id, id => new Lazy<VariantContext>(() =>
+                var context = Contexts.GetOrAdd(_passage.Part + _passage.Id, id => new Lazy<VariantContext>(() =>
                 {
                     System.Xml.XmlElement paragraph;
                     var path = _pipeline.PathOf(_passage);
@@ -197,8 +201,8 @@ namespace FlareAI.Bench.Grammar
                     };
                 })).Value;
                 var answer = _vote.Complete(new LlmRequest { Model = Model, MaxTokens = _template.MaxTokens, Effort = _template.Effort }, context);
-                var made = _seen.GetOrAdd(_passage.Id + "\n" + answer.Text, k =>
-                    _pipeline.Run(_passage, new RecordedClient(new Recording(Path.Combine(Path.GetTempPath(), "vote-unused")), null, _wire), new Fixed(answer), _spelling));
+                var made = _seen.GetOrAdd(_passage.Part + _passage.Id + (_proofs == null ? "" : string.Join("+", _proofs.ToArray())) + "\n" + answer.Text, k =>
+                    _pipeline.Run(_passage, new RecordedClient(new Recording(Path.Combine(Path.GetTempPath(), "vote-unused")), null, _wire), new Fixed(answer, _proofs), _spelling));
                 return new Outcome
                 {
                     Passage = _passage, Proposed = made.Proposed, Corrections = made.Corrections, Offered = made.Offered, FixedProposed = made.FixedProposed,
@@ -210,7 +214,9 @@ namespace FlareAI.Bench.Grammar
         private sealed class Fixed : Variant
         {
             private readonly LlmResponse _answer;
-            public Fixed(LlmResponse answer) { _answer = answer; }
+            private readonly HashSet<string> _proofs;
+            public Fixed(LlmResponse answer, HashSet<string> proofs) { _answer = answer; _proofs = proofs; }
+            public override HashSet<string> Proofs { get { return _proofs; } }
             public override LlmResponse Complete(LlmRequest request, VariantContext context) { return _answer; }
         }
 
@@ -248,12 +254,14 @@ namespace FlareAI.Bench.Grammar
             var cells = File.ReadAllLines(file).Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).Select(l => l.Split('|')).ToList();
             var memo = new System.Collections.Concurrent.ConcurrentDictionary<string, Outcome>(StringComparer.Ordinal);
             var parts = passages.Select(p => p.Part).Distinct().OrderBy(x => x).ToList();
-            Console.WriteLine("cell | part | sort | offeredFix | changeAllFix | unasked | harmful | CAharm(n) | clean | CAalone | rows | CAclasses | usd/topic | ms50 | ms90");
+            Console.WriteLine("cell | part | sort | harmStable | offeredFix | changeAllFix | unasked | harmful | CAharm(n) | clean | CAalone | rows | CAclasses | usd/topic | ms50 | ms90");
             foreach (var cell in cells)
             {
                 var name = cell[0];
                 var needs = cell[2].Split('/').Select(int.Parse).ToArray();
-                var gate = cell.Length > 3 ? int.Parse(cell[3]) : 0;
+                var gate = cell.Length > 3 && cell[3].Length > 0 ? int.Parse(cell[3]) : 0;
+                // Variant parts the runner is to apply to the voted answer: the evidence a correction needs.
+                var proofs = cell.Length > 4 ? new HashSet<string>(cell[4].Split('+')) : null;
                 var all = new List<Scored>();
                 for (var run = 0; run < runs; run++)
                 {
@@ -267,7 +275,7 @@ namespace FlareAI.Bench.Grammar
                     Parallel.For(0, passages.Count, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
                     {
                         var clients = members.Select(m => Tuple.Create(m.Prompt, new RecordedClient(recording(m), null, wire) { Name = m.Name })).ToList();
-                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate) { Passage = passages[i].Id }, passages[i], pipeline, spelling, wire, memo);
+                        var variant = new Memo(new VoteVariant(clients, needs[0], needs[needs.Length - 1], gate) { Passage = passages[i].Part + passages[i].Id }, passages[i], pipeline, spelling, wire, memo, proofs);
                         // A busy computer can run a pattern out of its time, which says nothing about the passage.
                         for (var attempt = 0; ; attempt++)
                         {
@@ -312,7 +320,8 @@ namespace FlareAI.Bench.Grammar
                 foreach (var part in parts)
                     foreach (var policy in policies)
                     {
-                        var rows = all.Select(s => Sorted(s, part, policy.Item2, policy.Item3, spelling)).ToList();
+                        var harms = new List<string>();
+                        var rows = all.Select(s => Sorted(s, part, policy.Item2, policy.Item3, spelling, harms)).ToList();
                         Func<string, string> f = path =>
                         {
                             var v = rows.Select(r => (double)r.SelectToken(path)).ToList();
@@ -323,7 +332,9 @@ namespace FlareAI.Bench.Grammar
                             var v = rows.Select(pick).ToList();
                             return Math.Round(v.Average(), 1) + (v.Count > 1 ? " [" + Math.Round(v.Min(), 1) + "-" + Math.Round(v.Max(), 1) + "]" : "");
                         };
-                        Console.WriteLine(string.Join(" | ", name, part, policy.Item1, f("recallOffered"), f("recallChangeAll"), f("proposed.unaskedPer100"),
+                        var harmed = harms.GroupBy(h => h).GroupBy(h => h.Count()).ToDictionary(h => h.Key, h => h.Count());
+                        var stable = string.Join("/", Enumerable.Range(0, runs).Select(k => (harmed.ContainsKey(runs - k) ? harmed[runs - k] : 0).ToString()).ToArray());
+                        Console.WriteLine(string.Join(" | ", name, part, policy.Item1, "harmedPassagesInAll/fewer=" + stable, f("recallOffered"), f("recallChangeAll"), f("proposed.unaskedPer100"),
                             f("proposed.harmfulPer100"), g(r => 100.0 * (double)r["changeAll"]["harmfulCount"] / (double)r["passages"]) + " (" + f("changeAll.harmfulCount") + ")",
                             g(r => 100.0 * (double)r["cleanUntouched"] / (double)r["cleanPassages"]), f("changeAllAlone"), f("rowsPerPassage"),
                             string.Join(" ", rows.SelectMany(r => ((JObject)r["changeAll"]["harmful"]).Properties()).GroupBy(p => p.Name).Select(q => q.Key + ":" + Math.Round(q.Sum(p => (double)p.Value) / rows.Count, 1)).ToArray()),
@@ -402,14 +413,18 @@ namespace FlareAI.Bench.Grammar
         private static readonly Regex SentenceEnd = new Regex(@"[.!?][""”)]?\s+(?=[""“(]?\p{Lu})");
 
         // The outcomes with Change All re-sorted: the guard's corrections, or everything offered, that enough answers made.
-        private static JObject Sorted(Scored s, string part, bool guard, int need, RecordedSpelling spelling)
+        private static JObject Sorted(Scored s, string part, bool guard, int need, RecordedSpelling spelling, List<string> harms)
         {
             var list = new List<Outcome>();
             for (var i = 0; i < s.Outcomes.Count; i++)
             {
                 var x = s.Outcomes[i];
                 if (x.Passage.Part != part) continue;
-                if (need == 0) { list.Add(x); continue; }
+                if (need == 0)
+                {
+                    if (x.Corrections.Any(c => c.Harm)) harms.Add(x.Passage.Id);
+                    list.Add(x); continue;
+                }
                 var votes = s.Votes[i];
                 Func<Change, bool> enough = c => votes.Where(v => v.Start <= c.End && v.End >= c.Start).All(v => v.Votes >= need);
                 var y = new Outcome
@@ -424,6 +439,7 @@ namespace FlareAI.Bench.Grammar
                         .Select(c => new Change { Start = c.Start, End = c.End, Text = c.Text }).ToList()
                 };
                 y.FixedCorrections = ChangeScore.Score(x.Passage, y.Corrections);
+                if (y.Corrections.Any(c => c.Harm)) harms.Add(x.Passage.Id);
                 var ends = SentenceEnd.Matches(x.Passage.Input).Cast<Match>().Select(m => m.Index).ToList();
                 y.Rows = x.Offered.Where(c => !y.Corrections.Any(k => k.Start == c.Start && k.End == c.End)).Select(c => ends.Count(e => e < c.Start)).Distinct().Count();
                 list.Add(y);

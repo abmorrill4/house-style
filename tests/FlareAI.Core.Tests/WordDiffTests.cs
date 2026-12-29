@@ -4,6 +4,7 @@ using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace FlareAI.Core.Tests
@@ -68,11 +69,32 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData("will work in tests, this is a detail, so tests shouldnt rely on it.", "will work in tests. This is a detail, so tests shouldn't rely on it.", true)]
+        [InlineData("can not work with this.", "cannot work with this.", true)]
         [InlineData("this is where routing is done.", ". This is where routing is done.", true)]
         [InlineData("page of the wizard lists each transfer.", "Each change is saved. The list grows.", false)]
         public void ARunThatFinishesASentence_MayBeSplit_ButNotReplaced(string head, string answer, bool finishes)
         {
             Assert.Equal(finishes, RunText.StillFinishes(head, " " + head, answer));
+        }
+
+        [Theory]
+        // "'s" added after code, and the period after bold dropped. Neither can be written, and the rest still can.
+        [InlineData("<p><code>ttl</code> default to 1 hour so it can used.</p>", "'s default to 1 hour so it can be used.", " default to 1 hour so it can be used.")]
+        [InlineData("<p><code>true</code>. This is to avoid session from reading.</p>", "This is to avoid the session from reading.", ". This is to avoid the session from reading.")]
+        public void ARunAfterMarkup_KeepsItsCorrections_WhenOnlyItsFirstWordsBreakTheSentence(string xml, string answer, string expected)
+        {
+            var doc = new XmlDocument { PreserveWhitespace = true };
+            doc.LoadXml(xml);
+            var map = RunMap.Of(new List<XmlNode> { doc.DocumentElement });
+            var id = map.Ids.Last();
+            var errors = new List<string>();
+            bool restructure; string note;
+            var json = new JObject { ["changes"] = new JArray(new JObject { ["run_id"] = id, ["text"] = answer }) };
+
+            var changes = Contracts.ReadRewrite(json, map, errors, out restructure, out note, correctsOnly: true);
+
+            Assert.Empty(errors);
+            Assert.Equal(expected, changes[id]);
         }
 
         [Fact]
