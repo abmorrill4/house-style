@@ -21,7 +21,9 @@ Select **House Style > Reopen Issues**. It brings back your last results without
 
 ## Buttons or issues are hidden in a short pane
 
-Drag the pane taller, or scroll. In a short pane, the buttons and filters scroll to make room for the list.
+::next-release[A short pane has a More Options button.]{version="0.3.25"}
+
+Select **More Options** to see the buttons and filters that don't fit, and **Back to Issues** to return to the list. Or drag the pane taller.
 
 ## A disabled rule still shows
 
@@ -38,8 +40,6 @@ Open a topic in the XML Editor, and then try again.
 ## "Switch to the XML Editor"
 
 **Change**, **Change All**, **Go To**, **Rewrite**, **Ask AI** changes, **Topic Metadata** and **Write an Introduction** don't work on a topic that's open as text. Switch from the Text Editor to the XML Editor. If the message says to close the file in the Internal Text Editor, close it there and open it in the XML Editor.
-
-::next-release[House Style leaves a topic that's open as text unchanged and asks you to use the XML Editor.]{version="0.3.23"}
 
 ## "Couldn't read your unsaved changes"
 

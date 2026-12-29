@@ -1,7 +1,8 @@
 # A short House Style Issues pane (#523): at pane heights of about 500, 360 and 250 the list still shows three issue
-# rows, also with the details pulled up tall; the buttons and filters that don't fit scroll; keyboard focus stays on Lint
-# Again and Close while the docked pane is resized; and at full height they are back under the list. Flare keeps the
-# docked pane's size from paneSize, so the whole window is resized.
+# rows, also with the details pulled up tall; in a pane too short for the buttons and filters they move under More
+# Options, where Lint Again and Close can be reached from the keyboard and Esc goes back; keyboard focus follows while the
+# docked pane is resized; and at full height they are back under the list. Flare keeps the docked pane's size from
+# paneSize, so the whole window is resized.
 param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Force
 function Bounds([string]$kind, [string]$arg) { (Send-E2E bounds $arg -Extra @{ kind = $kind }).value }
@@ -30,6 +31,7 @@ public static class PaneShortWin {
 $flare = @(Get-Process Flare | Where-Object { $_.MainWindowTitle -like "* - MadCap Flare*" })[0].MainWindowHandle
 function Size-Window([int]$height) { [void][PaneShortWin]::ShowWindow($flare, 9); [void][PaneShortWin]::MoveWindow($flare, 0, 0, 1100, $height, $true); Start-Sleep -Seconds 2 }
 function Maximize { [void][PaneShortWin]::ShowWindow($flare, 3); Start-Sleep -Seconds 2 }
+function Shows([string]$button) { try { [void](Bounds "button" $button); $true } catch { $false } }
 function PaneSize { (Get-E2EState).pane.size }
 # The window height that leaves the pane about $target pixels tall.
 function Size-Pane([int]$target) {
@@ -52,8 +54,8 @@ function Assert-Rows([string]$what) {
     Assert-E2E ($list.height -ge 3 * $row.height) "$what`: the list has room for three issue rows (list $($list.height) px, rows $($row.height))"
     Assert-E2E ($row.y -ge $list.y -and ($row.y + $row.height) -le ($list.y + $list.height)) "$what`: a whole issue row is inside the list"
 }
-# Tabs from the list until the focus is on the button, forwards in a tall pane. In a short pane the buttons sit above
-# the list, so Shift+Tab goes back to them.
+# Tabs from the list until the focus is on the button, forwards to the buttons under the list. More Options is above the
+# list, so Shift+Tab goes back to it.
 function Focus-Button([string]$name, [string]$key = "{TAB}") {
     [void][PaneShortWin]::SetForegroundWindow($flare)
     Assert-E2E ((Send-E2E paneFocus).value.focused) "the list took the focus"
@@ -94,36 +96,44 @@ foreach ($scope in "Lint Topic", "Lint Project") {
     }
 }
 
-# Keyboard focus stays on the bottom strip's buttons while the pane goes from tall to short and back.
+# Keyboard focus stays on a bottom button in a tall pane. In a short pane, where the button is under More Options, the
+# focus is on More Options, and it goes back to the button when the pane is tall again.
 foreach ($name in "Lint Again", "Close") {
     Maximize
     Focus-Button $name
     foreach ($target in 500, 250, 360) {
         $size = Size-Pane $target
-        Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "focus stays on $name at pane height $($size.height) (is on '$([PaneShortWin]::FocusText($flare))')"
+        $want = if (Shows "More Options") { "More Options" } else { $name }
+        Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $want) "focus is on $want at pane height $($size.height) (is on '$([PaneShortWin]::FocusText($flare))')"
     }
     Maximize
-    Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "focus stays on $name back at full height (is on '$([PaneShortWin]::FocusText($flare))')"
+    Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "focus is back on $name at full height (is on '$([PaneShortWin]::FocusText($flare))')"
 }
 
-# The buttons that don't fit are reached by scrolling: at 250, tabbing to Lint Again brings it into the window, and the
-# mouse wheel over the top of the pane moves the strip.
+# At 250 the buttons are under More Options: open it, tab to each, and go back with Esc.
 Maximize
 $size = Size-Pane 250
-Focus-Button "Lint Again" "+{TAB}"
-$r = [PaneShortWin]::FocusRect($flare)
-$list = Bounds "box" "Issues"
-Assert-E2E ($r.Bottom -le $list.y -and $r.Top -ge ($list.y - $size.height)) "Lint Again is scrolled into view above the list ($($r.Top) to $($r.Bottom), list at $($list.y))"
-Save-E2EScreenshot "pane-short-250-scrolled-to-lint-again"
-[void][PaneShortWin]::SetCursorPos($list.x + 40, $list.y - 10)
-[PaneShortWin]::mouse_event(0x800, 0, 0, 2400, [IntPtr]::Zero)
-Start-Sleep -Seconds 1
-Save-E2EScreenshot "pane-short-250-wheel-top"
-[PaneShortWin]::mouse_event(0x800, 0, 0, -2400, [IntPtr]::Zero)
-Start-Sleep -Seconds 1
-Save-E2EScreenshot "pane-short-250-wheel-bottom"
+Assert-E2E (-not (Shows "Lint Again")) "Lint Again is not drawn over or under the list at pane height $($size.height)"
+Focus-Button "More Options" "+{TAB}"
+[System.Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep -Seconds 1
+Assert-E2E (Shows "Back to Issues") "More Options opens"
+Save-E2EScreenshot "pane-short-250-more-options"
+foreach ($name in "Lint Again", "Close") {
+    foreach ($i in 1..60) {
+        if ([PaneShortWin]::FocusText($flare) -eq $name) { break }
+        [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 100
+    }
+    Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "Tab reaches $name under More Options"
+    $r = [PaneShortWin]::FocusRect($flare)
+    $pane = Bounds "pane" ""
+    Assert-E2E ($r.Top -ge $pane.y -and $r.Bottom -le ($pane.y + $pane.height)) "$name is scrolled into view ($($r.Top) to $($r.Bottom), pane $($pane.y) to $($pane.y + $pane.height))"
+}
+[System.Windows.Forms.SendKeys]::SendWait("{ESC}"); Start-Sleep -Seconds 1
+Assert-E2E (Shows "More Options") "Esc closes More Options"
+Assert-Rows "after More Options"
 
 Maximize
+Assert-E2E (-not (Shows "More Options")) "a tall pane has no More Options"
 $list = Bounds "box" "Issues"
 foreach ($name in "Lint Again", "Close") {
     $b = Bounds "button" $name
