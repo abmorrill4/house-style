@@ -41,14 +41,18 @@ namespace FlareAI.Bench.Grammar
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
             /// <summary>Whether the split has a passages file of its own, and so a recording of its own.</summary>
-            public bool OwnFile { get { return Split == "analysis" || Split == "validation" || Split.StartsWith("obvious") || Split.StartsWith("natural"); } }
+            public bool OwnFile { get { return Split == "analysis" || Split == "validation" || Split.StartsWith("obvious") || Split.StartsWith("natural") || Split.StartsWith("heldout"); } }
             public string Source { get { return Split.Replace("-screen", "").Replace("-third", ""); } }
             public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + (OwnFile ? "-" + Source : "") + ".jsonl"); } }
             public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.OwnFile ? "passages-" + o.Source + ".jsonl" : "passages.jsonl"); }
+        // The written sets of the large comparison (docs/testing/GRAMMAR.md) keep their own names.
+        public static string File_(Options o)
+        {
+            return Path.Combine(o.Data, o.Source.StartsWith("heldout") ? o.Source + ".jsonl" : o.OwnFile ? "passages-" + o.Source + ".jsonl" : "passages.jsonl");
+        }
 
         /// <summary>What results and baselines name the pipeline measured: the plugin's own.</summary>
         public const string Product = "product";
@@ -163,7 +167,7 @@ namespace FlareAI.Bench.Grammar
             if (o.Split == "obvious") return Obvious.Gate(outcomes, true) || !o.Check ? 0 : 1;
             // The fresh sentences were written after the fixes and are only counted, so that nothing is tuned on them.
             if (o.Split == "obvious-fresh") Obvious.Gate(outcomes, false);
-            if (o.Check && o.Split == "natural") return Floors(o, runs);
+            if (o.Check && (o.Split == "natural" || o.Split.StartsWith("heldout"))) return Floors(o, runs);
             // The baseline is of the planted passages. The other splits have none.
             if (!o.Check || o.OwnFile) return 0;
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
@@ -171,11 +175,11 @@ namespace FlareAI.Bench.Grammar
             return worse.Count == 0 ? 0 : 1;
         }
 
-        // Real documentation, the mean of its runs against the least and most it may be (docs/testing/GRAMMAR.md).
+        // A set's mean over its runs against the least and most it may be (docs/testing/GRAMMAR.md).
         private static int Floors(Options o, List<List<Outcome>> runs)
         {
-            var floors = JObject.Parse(File.ReadAllText(Path.Combine(o.Repo, "tests", "baselines", "grammar-natural-floor.json")));
-            if (runs.Count != (int)floors["runs"]) { Console.WriteLine("The natural floors are set for --runs " + floors["runs"] + "."); return 1; }
+            var floors = JObject.Parse(File.ReadAllText(Path.Combine(o.Repo, "tests", "baselines", "grammar-" + o.Source + "-floor.json")));
+            if (runs.Count != (int)floors["runs"]) { Console.WriteLine("The " + o.Source + " floors are set for --runs " + floors["runs"] + "."); return 1; }
             var summaries = runs.Select(r => Report.Summarize(r, o.Model, Product)).ToList();
             var broken = Report.OutOfBounds(floors, summaries);
             foreach (var line in broken) Console.WriteLine("WORSE " + line);

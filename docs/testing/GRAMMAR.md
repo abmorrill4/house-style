@@ -194,3 +194,21 @@ bench and CorpusKit:
 A right fix by any system is an error for all of them. That can't see an error no system found, so two readers also
 proofread a random 3% of the blocks (`miss/sample.json`) and mark errors as the natural passages do, in
 `miss/marks-r1.jsonl` and `marks-r2.jsonl`. The report gives the share of those that no system proposed.
+
+The build replays the open halves of the written sets (`--split heldout-obvious-open` and `heldout-correct-open`, held to
+`tests/baselines/grammar-heldout-*-floor.json`). The smaller sets above stay as regression cases.
+
+## The confidence table
+Fix Grammar shows each fix as High or Medium, or leaves it out, from `src/FlareAI.Core/Actions/fix-confidence.json`. For
+each kind of fix and source the table holds how many on the open half of the real documentation were right, and how many
+of the correct sentences written to draw one were left alone. Never type a number into it. Make it again after a change
+to the checks or the pipeline, and only from the open half:
+
+```
+python -I -X utf8 tools/FlareAI.Bench/Grammar/large/score.py <work> key open
+& $bench grammar-confidence <work> --live
+python -I -X utf8 tools/FlareAI.Bench/Grammar/large/score.py <work> levels
+```
+
+The second command prints the table. The third prints what High alone, and High with Medium, do on the open sets. A line
+with no verdict is left out of the counts, so judge new lines before trusting a table that has many of them.

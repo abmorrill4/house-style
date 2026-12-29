@@ -368,7 +368,7 @@ def levels(work, path):
         rows = work.rows[name]
         words = sum(r["words"] for r in rows.values())
         total = sum(len(errors[name, i]) for i in rows)
-        for label, wanted in (("High", {"High"}), ("High and Medium", {"High", "Medium"})):
+        for label, wanted in (("High", {"High"}), ("High and Medium", {"High", "Medium"}), ("every line, hidden ones too", {"High", "Medium", "Hidden"})):
             count, fixed = collections.Counter(), collections.defaultdict(set)
             for line in lines:
                 if line["set"] != name or line["level"] not in wanted:

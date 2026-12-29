@@ -18,7 +18,7 @@ namespace FlareAI.Flare.UI
         private sealed class Line : Panel
         {
             public FixRow Fix;
-            public CardTextBox Text;
+            public CardTextBox Sentence;
             public Label Kind, Confidence;
             public FlowLayoutPanel Buttons;
             public Button Change, Ignore;
@@ -61,7 +61,7 @@ namespace FlareAI.Flare.UI
             var n = 0;
             foreach (var line in Lines)
             {
-                Paint(line);   // the sentence may have been corrected since the row was made
+                ShowSentence(line);   // the sentence may have been corrected since the row was made
                 line.Change.AccessibleDescription = line.Ignore.AccessibleDescription = Spoken(line.Fix);
                 line.TabIndex = n++;
                 var of = ", " + n + " of " + rows.Count;
@@ -105,8 +105,8 @@ namespace FlareAI.Flare.UI
         private Line NewLine(FixRow row)
         {
             var line = new Line { Fix = row };
-            line.Text = DiffView.CreateFull();
-            line.Text.TabStop = false;
+            line.Sentence = DiffView.CreateFull();
+            line.Sentence.TabStop = false;
             line.Kind = new Label { Text = row.Kind, AutoSize = false, UseMnemonic = false };
             line.Confidence = new Label { Text = row.Level.ToString(), AutoSize = false, ForeColor = SystemColors.GrayText };
             // The size and spacing of Change and Ignore in the House Style Issues pane.
@@ -119,16 +119,16 @@ namespace FlareAI.Flare.UI
             _tips.SetToolTip(line.Ignore, "Leave the text as it is.");
             line.Buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = Padding.Empty };
             line.Buttons.Controls.AddRange(new Control[] { line.Change, line.Ignore });
-            line.Controls.AddRange(new Control[] { line.Text, line.Kind, line.Confidence, line.Buttons });
-            var handle = line.Text.Handle;   // the marks and the height need the box's own handle
+            line.Controls.AddRange(new Control[] { line.Sentence, line.Kind, line.Confidence, line.Buttons });
+            var handle = line.Sentence.Handle;   // the marks and the height need the box's own handle
             return line;
         }
 
-        private static void Paint(Line line)
+        private static void ShowSentence(Line line)
         {
-            line.Text.Clear();
-            DiffView.Segments(line.Text, line.Fix.Change.Context, false);
-            line.Text.Select(0, 0);
+            line.Sentence.Clear();
+            DiffView.Segments(line.Sentence, line.Fix.Change.Context, false);
+            line.Sentence.Select(0, 0);
         }
 
         /// <summary>The change as a screen reader hears it, where the struck and underlined words can't be seen.</summary>
@@ -187,10 +187,10 @@ namespace FlareAI.Flare.UI
                 foreach (var line in lines)
                 {
                     var size = line.Buttons.PreferredSize;
-                    line.Text.SetBounds(0, 0, column, Font.Height + 4);
-                    line.Text.RightMargin = Math.Max(1, column - 4);   // a box made narrower doesn't wrap again by itself
-                    var text = Math.Max(Font.Height + 4, line.Text.ContentHeight());
-                    line.Text.Height = text;
+                    line.Sentence.SetBounds(0, 0, column, Font.Height + 4);
+                    line.Sentence.RightMargin = Math.Max(1, column - 4);   // a box made narrower doesn't wrap again by itself
+                    var text = Math.Max(Font.Height + 4, line.Sentence.ContentHeight());
+                    line.Sentence.Height = text;
                     var row = Font.Height + 2;
                     if (wide)
                     {

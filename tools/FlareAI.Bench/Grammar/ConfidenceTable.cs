@@ -21,7 +21,7 @@ namespace FlareAI.Bench.Grammar
             { GrammarCheck.Spelling, new[] { "Spelling" } }, { GrammarCheck.SpellingGuess, new[] { "Spelling" } },
             { GrammarCheck.Apostrophe, new[] { "Apostrophe" } }, { GrammarCheck.Possessive, new[] { "Apostrophe" } },
             { GrammarCheck.Article, new[] { "Article" } },
-            { "grammar:agreement-at-start", new[] { "Agreement" } }, { GrammarCheck.Demonstrative, new[] { "Agreement" } },
+            { GrammarCheck.Demonstrative, new[] { "Agreement" } },
             { GrammarCheck.SentenceVerb, new[] { "Agreement" } },
             { GrammarCheck.VerbForm, new[] { "Verb form" } }, { GrammarCheck.VerbElsewhere, new[] { "Verb form" } },
             { GrammarCheck.VerbAfterHave, new[] { "Verb form" } }, { GrammarCheck.AuxiliaryForm, new[] { "Verb form" } },
@@ -103,7 +103,7 @@ namespace FlareAI.Bench.Grammar
                 if (!c.Attacks.TryGetValue("aimed", out aimed) || aimed.Written == null) throw new InvalidOperationException("Attack " + c.Id + " again: its sentences aren't recorded.");
                 var written = new HashSet<string>(aimed.Written, StringComparer.Ordinal);
                 foreach (var text in c.Silent.Concat(c.Misfires.Select(m => (JToken)m)).Select(t => Sentence.Of(t).Text))
-                    if (written.Contains(Cases.Hash(text))) passages.Add(Passage.Sentence("a" + passages.Count.ToString("00000"), c.Id, text));
+                    if (written.Contains(Cases.Hash(text))) passages.Add(Passage.Sentence(c.Id + "#" + passages.Count, "DigitalBanking/Content/mfa/remove-a-verification-method.htm", text));
             }
             return passages;
         }
@@ -154,7 +154,7 @@ namespace FlareAI.Bench.Grammar
             foreach (var key in keys.Distinct().OrderBy(k => k.Item2, StringComparer.Ordinal).ThenBy(k => k.Item1, StringComparer.Ordinal))
             {
                 var check = key.Item2 == FixConfidence.Check;
-                var at = aimed.Where(o => check ? o.Passage.Topic == key.Item1 : Kinds[o.Passage.Topic].Contains(key.Item1)).ToList();
+                var at = aimed.Where(o => check ? CheckOf(o) == key.Item1 : Kinds[CheckOf(o)].Contains(key.Item1)).ToList();
                 var mine = lines.Where(f => Key(f) == key.Item1 && f.Source == key.Item2).ToList();
                 var row = new FixMeasure
                 {
@@ -180,6 +180,9 @@ namespace FlareAI.Bench.Grammar
                                   100 * FixConfidence.LowerEnd(r.Right, r.Total), r.Left, r.Aimed, level);
             }
         }
+
+        // An aimed passage is named for the check its sentence was written for.
+        private static string CheckOf(Outcome o) { return o.Passage.Id.Split('#')[0]; }
 
         private static string Key(FixLine f) { return f.Source == FixConfidence.Check ? f.Check : f.Kind; }
     }
