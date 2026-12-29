@@ -43,7 +43,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "") + ".jsonl" : "passages.jsonl"); }
+        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "").Replace("-third", "") + ".jsonl" : "passages.jsonl"); }
 
         public static string Judgments(Options o) { return Path.Combine(o.Data, "judgments.jsonl"); }
 
@@ -87,6 +87,12 @@ namespace FlareAI.Bench.Grammar
             {
                 var clean = new HashSet<string>(passages.Where(p => p.Clean).OrderBy(p => Stamp.Hash(p.Id), StringComparer.Ordinal).Take(1500).Select(p => p.Id));
                 passages = passages.Where(p => !p.Clean || clean.Contains(p.Id)).ToList();
+            }
+            // A third of the natural topics, taken in order of their names: a first reading at a third of the cost.
+            if (o.Split == "natural-third")
+            {
+                var third = new HashSet<string>(passages.Select(p => p.Topic).Distinct().OrderBy(t => t, StringComparer.Ordinal).Where((t, i) => i % 3 == 0));
+                passages = passages.Where(p => third.Contains(p.Topic)).ToList();
             }
             if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.

@@ -35,6 +35,8 @@ namespace FlareAI.Bench.Grammar
         public Dictionary<Planted, string> MissedAt = new Dictionary<Planted, string>();
         public List<Reply> Calls = new List<Reply>();
         public double Usd;
+        /// <summary>Each detector's own changes to the text as typed, and the errors they fix.</summary>
+        public Dictionary<string, Tuple<List<Change>, List<Planted>>> Detected = new Dictionary<string, Tuple<List<Change>, List<Planted>>>();
         /// <summary>The changes counted by type and source (<see cref="EditType.Count"/>).</summary>
         public Dictionary<string, int[]> Types = new Dictionary<string, int[]>();
         /// <summary>With --verify, what the second call said of each offered change, and whether the guard had held it.</summary>
@@ -78,6 +80,8 @@ namespace FlareAI.Bench.Grammar
         public string Asked;
         /// <summary>The changes choices at marked places made: the run, the word before, and the new word.</summary>
         public List<Tuple<string, string, string>> Chosen = new List<Tuple<string, string, string>>();
+        /// <summary>The paragraph's text with one detector's corrections alone, by detector (<see cref="Small.ShardParts"/>).</summary>
+        public Dictionary<string, string> Detected = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>Words a change may be offered for and not made: "was>now".</summary>
         public HashSet<string> Demoted = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The paragraph's text after each step the variant took, in order (<see cref="Stages"/>).</summary>
@@ -214,6 +218,11 @@ namespace FlareAI.Bench.Grammar
                 o.Corrections = ChangeScore.Diff(before, Edited(before, corrections));
                 o.Offered = ChangeScore.Diff(before, Edited(before, offered));
                 o.Asked = context.Asked;
+                foreach (var d in context.Detected)
+                {
+                    var changes = ChangeScore.Diff(before, d.Value);
+                    o.Detected[d.Key] = Tuple.Create(changes, ChangeScore.Score(p, changes));
+                }
                 o.Steps.AddRange(context.Steps);
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.Read, client.Answers.Any(a => a["changes"] != null) ? Asked(paragraph, client.Answers.Last(a => a["changes"] != null)) : before));
                 o.Steps.Add(new KeyValuePair<string, string>(Stages.Offered, Edited(before, offered)));

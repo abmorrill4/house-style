@@ -254,6 +254,18 @@ namespace FlareAI.Bench.Grammar
                 ["stamp"] = JObject.Parse(mark)
             }.ToString(Formatting.None)).ToArray();
             if (lines.Length > 0) File.WriteAllLines(Path.Combine(dir, "passages.jsonl"), lines);
+            if (all.Any(o => o.Detected.Count > 0))
+                File.WriteAllLines(Path.Combine(dir, "detectors.jsonl"), all.Select(o => new JObject
+                {
+                    ["id"] = o.Passage.Id, ["topic"] = o.Passage.Topic,
+                    ["kinds"] = new JArray(o.Passage.Errors.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray()),
+                    ["detectors"] = new JObject(o.Detected.Select(d => new JProperty(d.Key, new JObject
+                    {
+                        ["classes"] = new JArray(d.Value.Item1.Select(c => (object)c.Class).ToArray()),
+                        ["caught"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)o.Passage.Errors.IndexOf(e)).ToArray()),
+                        ["kinds"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray())
+                    })))
+                }.ToString(Newtonsoft.Json.Formatting.None)));
         }
 
         /// <summary>

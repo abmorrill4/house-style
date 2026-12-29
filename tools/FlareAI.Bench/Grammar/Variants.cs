@@ -41,7 +41,7 @@ namespace FlareAI.Bench.Grammar
             var parts = new HashSet<string>(name.Split('+'));
             var precise = new HashSet<string>(parts.Where(p => Precise.Parts.Contains(p)));
             parts.ExceptWith(precise);
-            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p) && !Small.RecallParts.Contains(p));
+            var unknown = parts.FirstOrDefault(p => !Parts.Contains(p) && !Small.RecallParts.Contains(p) && !Small.ShardParts.Contains(p));
             if (unknown != null) throw new ArgumentException("No variant part named " + unknown + ".");
             return precise.Count == 0 ? (Variant)new Small(parts) : new Precise(new Small(parts), precise);
         }
@@ -133,7 +133,7 @@ namespace FlareAI.Bench.Grammar
             var text = map.Ids.ToDictionary(id => id, id => map.Texts[id]);
             var done = new List<string>();
             var side = _parts.Contains("side");
-            if (_parts.Contains("det")) Check(context, map, text, done);
+            if (_parts.Contains("det") && !ShardParts.Any(_parts.Contains)) Check(context, map, text, done);
             var found = side ? new Dictionary<string, string>(text) : null;
             if (side)
             {
@@ -150,7 +150,13 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Checks, map, text);
             }
             var answered = new LlmResponse { StopReason = "stop" };
-            if (!_parts.Contains("none"))
+            if (ShardParts.Any(_parts.Contains))
+            {
+                Shard(request, context, map, text);
+                context.Step(Stages.Model, map, text);
+                context.Step(Stages.Markers, map, text);
+            }
+            else if (!_parts.Contains("none"))
             {
                 var pieces = Pieces(map, text, _parts.Contains("sent"));
                 foreach (var p in pieces) p.Said = p.Text;
