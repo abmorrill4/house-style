@@ -261,7 +261,7 @@ namespace FlareAI.Bench.Grammar
                     ["kinds"] = new JArray(o.Passage.Errors.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray()),
                     ["detectors"] = new JObject(o.Detected.Select(d => new JProperty(d.Key, new JObject
                     {
-                        ["classes"] = new JArray(d.Value.Item1.Select(c => (object)c.Class).ToArray()),
+                        ["classes"] = new JArray(d.Value.Item1.Select(c => (object)c.Class).ToArray()), ["keys"] = new JArray(d.Value.Item1.Select(c => (object)c.Key).ToArray()),
                         ["caught"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)o.Passage.Errors.IndexOf(e)).ToArray()),
                         ["kinds"] = new JArray(d.Value.Item2.Where(e => !e.Optional).Select(e => (object)e.Kind).ToArray())
                     })))

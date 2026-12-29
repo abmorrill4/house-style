@@ -357,6 +357,61 @@ namespace FlareAI.Bench.Grammar
                     yield return Tuple.Create((string)f["kind"], fix);
         }
 
+        private const string Blind =
+            "You are shown two versions of the same text from US English technical documentation. Say which is written in correct standard " +
+            "English: \"A\", \"B\", \"both\" when a careful proofreader would accept either, or \"neither\". Headings, labels, list items and " +
+            "table cells may leave out articles and subjects.";
+
+        private static readonly JObject BlindSchema = Obj(new JObject { ["correct"] = Choice("A", "B", "both", "neither") });
+
+        private static string Picked(LlmRequest like, VariantContext context, string system, string a, string b)
+        {
+            var response = context.Model.Complete(new LlmRequest
+            {
+                Task = like.Task, System = system, User = "A: " + a + "\nB: " + b, Schema = BlindSchema, Model = like.Model, MaxTokens = like.MaxTokens, Effort = like.Effort
+            });
+            try { return (string)JObject.Parse(response.Text)["correct"]; }
+            catch (Newtonsoft.Json.JsonException) { return null; }
+        }
+
+        /// <summary>
+        /// The second stage: each change stands only if the model picks the changed version over the text as written, asked
+        /// twice with the order swapped. What the no-AI checks made is not asked about.
+        /// </summary>
+        private void Choose(LlmRequest request, VariantContext context, RunMap map, Dictionary<string, string> text)
+        {
+            context.Detected["stage1"] = Stages.Text(context.Paragraph, map, text);
+            var checks = _parts.Contains("det") ? Findings(context, map) : new List<Tuple<string, GrammarFinding>>();
+            var before = Stages.Text(context.Paragraph, map, map.Texts);
+            var tag = context.Paragraph.LocalName;
+            var system = Blind + (tag == "li" ? " This text is a list item." : tag == "td" || tag == "th" ? " This text is a table cell."
+                : tag.Length == 2 && tag[0] == 'h' ? " This text is a heading." : "");
+            foreach (var id in map.Ids.ToList())
+            {
+                var old = map.Texts[id];
+                if (text[id] == old) continue;
+                var kept = new List<Change>();
+                foreach (var c in ChangeScore.Diff(old, text[id]))
+                {
+                    if (checks.Any(f => f.Item1 == id && f.Item2.Start < c.End + 1 && c.Start < f.Item2.Start + f.Item2.Length + 1)) { kept.Add(c); continue; }
+                    var one = new Dictionary<string, string>(map.Texts.ToDictionary(t => t.Key, t => t.Value)) { [id] = ChangeScore.Apply(old, new[] { c }) };
+                    var after = Stages.Text(context.Paragraph, map, one);
+                    // The sentence the change stands in, found in the text as written.
+                    var at = 0;
+                    while (at < before.Length && at < after.Length && before[at] == after[at]) at++;
+                    int start = 0, end = before.Length;
+                    foreach (System.Text.RegularExpressions.Match m in SentenceEnd.Matches(before))
+                        if (m.Index + m.Length <= at) start = m.Index + m.Length;
+                        else if (m.Index > at + (c.End - c.Start)) { end = m.Index; break; }
+                    var was = before.Substring(start, end - start).Trim();
+                    var now = after.Substring(start, Math.Max(0, Math.Min(after.Length, end + after.Length - before.Length) - start)).Trim();
+                    if (was == now || Picked(request, context, system, was, now) == "B" && Picked(request, context, system, now, was) == "A") kept.Add(c);
+                }
+                text[id] = ChangeScore.Apply(old, kept);
+            }
+            context.Detected["stage2"] = Stages.Text(context.Paragraph, map, text);
+        }
+
         // Puts the fixes of the given detectors into the runs: of two about the same words, the first detector's.
         private static Dictionary<string, string> Put(RunMap map, List<Tuple<string, int, int>> spans, IEnumerable<Fix> fixes)
         {

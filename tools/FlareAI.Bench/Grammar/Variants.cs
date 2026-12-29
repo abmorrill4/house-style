@@ -23,6 +23,7 @@ namespace FlareAI.Bench.Grammar
     ///   temp0      temperature 0                 low    low effort
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
     ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
+    ///   blind      each change is kept only if the model picks it over the text as written, asked in both orders
     ///   keep-gram  keep lets a comma go where the sentence's grammar says it is wrong
     ///   clip       a block written in clipped style gets no article and no subject put in
     ///   regca      an article or subject put into a sentence that is certainly written in full is a correction
@@ -33,7 +34,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind" };
 
         public static Variant Named(string name)
         {
@@ -178,6 +179,7 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             if (_parts.Contains("clip")) NoFillers(map, text, context);
+            if (_parts.Contains("blind")) Choose(request, context, map, text);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
