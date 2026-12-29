@@ -306,8 +306,22 @@ namespace FlareAI.Bench
 
         public static int RunAttack(string[] args)
         {
-            var which = args.Length > 0 ? args[0] : "stale";
-            var repo = Path.GetFullPath(args.Length > 1 ? args[1] : ".");
+            // With --count and --report the attack only measures: that many sentences a check, what fires written to the report,
+            // and no case file changed.
+            var rest = args.ToList();
+            Func<string, string> option = name =>
+            {
+                var at = rest.IndexOf(name);
+                if (at < 0) return null;
+                var value = rest[at + 1];
+                rest.RemoveRange(at, 2);
+                return value;
+            };
+            var count = int.Parse(option("--count") ?? "20");
+            var report = option("--report");
+            if (count != 20 && report == null) throw new ArgumentException("--count needs --report: the case files hold attacks of 20.");
+            var which = rest.Count > 0 ? rest[0] : "stale";
+            var repo = Path.GetFullPath(rest.Count > 1 ? rest[1] : ".");
             var spelling = new RecordedSpelling(Path.Combine(Folder(repo), "spelling.json"), true);
             string url, key;
             GrammarBench.Key(new GrammarBench.Options().KeyConfig, out url, out key);
@@ -323,18 +337,32 @@ namespace FlareAI.Bench
             Parallel.ForEach(chosen.SelectMany(f => f.Cases), new ParallelOptions { MaxDegreeOfParallelism = 8 }, c =>
             {
                 var prompt = string.Format(AttackUser, GrammarCheck.Says(c.Id), c.Fires[0][0]);
-                var first = Ask(writer, Writer, AttackSystem, prompt, "sentences", "string", ref usd, gate);
+                var asked = count == 20 ? prompt : prompt.Replace("Write 20 sentences", "Write " + count + " sentences");
+                var first = Ask(writer, Writer, AttackSystem, asked, "sentences", "string", ref usd, gate, count * 160);
                 var sentences = first.Select(t => ((string)t).Trim()).Where(t => t.Length > 0).Distinct().ToList();
-                var numbered = string.Join("\n", sentences.Select((s, i) => (i + 1) + ". " + s).ToArray());
-                var correct = new HashSet<int>(Ask(checker, Checker, CheckSystem, string.Format(CheckUser, numbered), "correct", "integer", ref usd, gate).Select(t => (int)t));
+                var correct = Correct(checker, sentences, ref usd, gate);
                 lock (gate)
                 {
-                    written[c.Id] = sentences.Where((s, i) => correct.Contains(i + 1)).ToList();
+                    written[c.Id] = sentences.Where((s, i) => correct.Contains(i)).ToList();
                     rejected[c.Id] = sentences.Count - written[c.Id].Count;
                     c.Attack = new Attack { Model = Writer, CheckedBy = Checker, Prompt = Hash(AttackSystem + prompt), Tried = sentences.Count };
                     c.Definition = Definition(repo, c.Id);
                 }
             });
+            if (report != null)
+            {
+                var measured = new JArray();
+                foreach (var c in chosen.SelectMany(f => f.Cases).Where(c => written.ContainsKey(c.Id)))
+                {
+                    var fired = new JArray(written[c.Id].Select(s => new { s, found = Findings(new Sentence { Text = s }, spelling) })
+                        .Where(x => x.found.Count > 0).Select(x => (object)new JObject { ["sentence"] = x.s, ["said"] = Said(x.s, x.found) }).ToArray());
+                    measured.Add(new JObject { ["check"] = c.Id, ["written"] = c.Attack.Tried, ["correct"] = written[c.Id].Count, ["fired"] = fired });
+                    Console.WriteLine(c.Id + ": " + c.Attack.Tried + " written, " + written[c.Id].Count + " confirmed correct, " + fired.Count + " fired on");
+                }
+                File.WriteAllText(report, measured.ToString(Formatting.Indented));
+                Console.WriteLine("Cost of the calls at list price: $" + usd.ToString("0.000"));
+                return 0;
+            }
             foreach (var f in chosen)
             {
                 foreach (var c in f.Cases.Where(c => written.ContainsKey(c.Id)))
@@ -357,7 +385,37 @@ namespace FlareAI.Bench
             return 0;
         }
 
-        private static JArray Ask(ILlmClient client, string model, string system, string user, string name, string type, ref double usd, object gate)
+        // The places of the sentences the second model calls correct, asked in groups small enough to be read with care.
+        private static HashSet<int> Correct(ILlmClient checker, IList<string> sentences, ref double usd, object gate)
+        {
+            var correct = new HashSet<int>();
+            for (var from = 0; from < sentences.Count; from += 25)
+            {
+                var numbered = string.Join("\n", sentences.Skip(from).Take(25).Select((s, i) => (i + 1) + ". " + s).ToArray());
+                foreach (var n in Ask(checker, Checker, CheckSystem, string.Format(CheckUser, numbered), "correct", "integer", ref usd, gate))
+                    if ((int)n >= 1 && (int)n <= 25) correct.Add(from + (int)n - 1);
+            }
+            return correct;
+        }
+
+        /// <summary>
+        /// FlareAI.Bench confirm &lt;in.jsonl&gt; &lt;out.jsonl&gt;: keeps the lines whose "sentence" the attack's second model calls
+        /// correct.
+        /// </summary>
+        public static int RunConfirm(string[] args)
+        {
+            string url, key;
+            GrammarBench.Key(new GrammarBench.Options().KeyConfig, out url, out key);
+            var checker = new BifrostClient(url, key, Checker, 300);
+            var lines = File.ReadAllLines(args[0], Encoding.UTF8).Where(l => l.Trim().Length > 0).ToList();
+            var usd = 0.0;
+            var correct = Correct(checker, lines.Select(l => (string)JObject.Parse(l)["sentence"]).ToList(), ref usd, new object());
+            File.WriteAllText(args[1], string.Concat(lines.Where((l, i) => correct.Contains(i)).Select(l => l + "\n").ToArray()), new UTF8Encoding(false));
+            Console.WriteLine(correct.Count + " of " + lines.Count + " confirmed correct. $" + usd.ToString("0.000"));
+            return 0;
+        }
+
+        private static JArray Ask(ILlmClient client, string model, string system, string user, string name, string type, ref double usd, object gate, int maxTokens = 4000)
         {
             var schema = new JObject
             {
@@ -366,7 +424,7 @@ namespace FlareAI.Bench
                 ["required"] = new JArray(name),
                 ["additionalProperties"] = false
             };
-            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = 4000, Effort = "low" });
+            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = Math.Max(4000, maxTokens), Effort = "low" });
             bool priced;
             var cost = Usage.Usd(model, response, out priced);
             lock (gate) usd += cost;

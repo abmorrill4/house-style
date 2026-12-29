@@ -47,16 +47,18 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal sealed class Pipeline
     {
-        private readonly string _root;
+        private readonly string _root, _corpus;
         private readonly StyleEngine _style;
         private readonly PluginSettings _settings;
         private readonly Dictionary<string, Dictionary<string, string>> _variables = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
-        public Pipeline(string repo, string model, string gatewayUrl = null)
+        /// <param name="corpus">Where the passages' topics are, the repository's corpus folder unless given.</param>
+        public Pipeline(string repo, string model, string gatewayUrl = null, string corpus = null)
         {
             // Without it a request quietly loses the effort and the name of the limit field, and measures another product.
             if (Providers.Find("openai") == null) throw new InvalidOperationException("providers.json isn't beside FlareAI.Core.dll. Build the bench again.");
             _root = repo;
+            _corpus = corpus ?? Path.Combine(repo, "corpus");
             var guide = Path.Combine(repo, "styleguide");
             _style = new StyleEngine(new[] { guide }, guide);
             _settings = new PluginSettings { Provider = LlmProvider.Bifrost, Model = model, FastModel = model, DeepModel = model, BaseUrl = gatewayUrl };
@@ -64,7 +66,7 @@ namespace FlareAI.Bench.Grammar
 
         public PluginSettings Settings { get { return _settings; } }
 
-        public string PathOf(Passage p) { return Path.Combine(_root, "corpus", p.Topic.Replace('/', '\\')); }
+        public string PathOf(Passage p) { return Path.Combine(_corpus, p.Topic.Replace('/', '\\')); }
 
         /// <summary>The passage's topic with the paragraph as typed in it.</summary>
         public XmlDocument Topic(Passage p, out XmlElement paragraph)

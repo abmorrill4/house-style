@@ -49,6 +49,9 @@ namespace FlareAI.Bench
                 if (args.Length > 0 && args[0] == "grammar") return Grammar.GrammarBench.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "cases") return Cases.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "attack") return Cases.RunAttack(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-blocks") return Grammar.Large.Blocks(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-propose") return Grammar.Large.Propose(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "confirm") return Cases.RunConfirm(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-outside") return Grammar.Outside.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-checks") return Grammar.Checks.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-types") return Grammar.EditType.Run(args.Skip(1).ToArray());
