@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Windows.Forms;
 using FlareAI.Core.Actions;
 using FlareAI.Flare.UI;
@@ -24,10 +23,8 @@ namespace FlareAI.Flare.Tests
 
         private static void Run(Action<FindingsPanel, FindingsPanel> body, bool withProject)
         {
-            Exception error = null;
-            var t = new Thread(() =>
+            UiThread.Run(() =>
             {
-                UiThread.Enter();
                 PanelHost.ForceFloating = true;
                 PanelHost.ResetForTests();
                 try
@@ -40,19 +37,13 @@ namespace FlareAI.Flare.Tests
                         : null;
                     body(topicPanel, projectPanel);
                 }
-                catch (Exception ex) { error = ex; }
                 finally
                 {
                     try { PanelHost.BeginClose(); } catch (Exception) { }
                     PanelHost.ForceFloating = false;
                     PanelHost.ResetForTests();
                 }
-            });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(60000)) throw new TimeoutException("The panel host test didn't finish in 60 s.");
-            if (error != null) throw new Exception(error.Message, error);
+            }, 60000);
         }
 
         // Installing the pane handles waiting messages, so every way of putting a panel up must say it is doing so.

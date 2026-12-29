@@ -271,8 +271,7 @@ namespace FlareAI.Flare.Tests
                 Assert.Equal("old", System.IO.File.ReadAllText(path));
                 Assert.Equal(new[] { path }, System.IO.Directory.GetFiles(dir));
                 Assert.Contains("House Style couldn't export the issues to issues.csv.", All(panel).OfType<Label>().Select(l => l.Text));
-                if (System.IO.File.Exists(FlareAI.Core.Diagnostics.LogPath))
-                    Assert.DoesNotContain("ZQX-excerpt", System.IO.File.ReadAllText(FlareAI.Core.Diagnostics.LogPath));
+                Assert.DoesNotContain("ZQX-excerpt", System.IO.File.ReadAllText(FlareAI.Core.Diagnostics.LogPath));
             });
         }
 
@@ -458,12 +457,8 @@ namespace FlareAI.Flare.Tests
                 var noHeading = Assert.Throws<InvalidOperationException>(() => E2EHook.Bounds(panel, "group", "Nope")).Message;
                 Assert.StartsWith("No heading Nope", noHeading);
                 Assert.Contains("Transfers", noHeading);   // the topic's section is the list's one heading
-                try
-                {
-                    var group = RectOf(E2EHook.Bounds(panel, "group", "Transfers"));
-                    Assert.True(group.Height > 0 && group.Bottom <= list.RectangleToScreen(list.Items[0].Bounds).Top + 1, "the heading " + group + " isn't above the first row");
-                }
-                catch (InvalidOperationException ex) when (ex.Message.StartsWith("The list didn't report", StringComparison.Ordinal)) { }   // no visual styles in this test host
+                var group = RectOf(E2EHook.Bounds(panel, "group", "Transfers"));
+                Assert.True(group.Height > 0 && group.Bottom <= list.RectangleToScreen(list.Items[0].Bounds).Top + 1, "the heading " + group + " isn't above the first row");
                 Assert.True(list.Items[0].Selected, "reading bounds changed the selection");
 
                 var kind = Assert.Throws<ArgumentException>(() => E2EHook.Bounds(panel, "nope", "x")).Message;
@@ -1510,16 +1505,7 @@ namespace FlareAI.Flare.Tests
             if (done != null) throw new TimeoutException("The check didn't finish: " + (state == null ? "" : state()));
         }
 
-        private static void Sta(Action body)
-        {
-            Exception error = null;
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(60000)) throw new TimeoutException("The pane kept laying itself out (no idle message loop in 60 s).");
-            if (error != null) throw new Exception(error.Message, error);
-        }
+        private static void Sta(Action body) { UiThread.Run(body, 60000); }
 
         // ---- Order 2: Tab bar for This Topic / Project (pane-tabs.md) -------------------------------------------------
 

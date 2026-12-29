@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace FlareAI.Flare.Tests
 {
-    /// <summary>What every UI test's STA thread does first.</summary>
+    /// <summary>The one way a UI test gets an STA thread.</summary>
     internal static class UiThread
     {
         // A Windows desktop has one keyboard focus, and the test shards run side by side: on the desktop the person
@@ -28,16 +28,50 @@ namespace FlareAI.Flare.Tests
         private static extern bool SetThreadDesktop(IntPtr desktop);
 
         /// <summary>
-        /// Moves the thread to the tests' own desktop (before its first window), and gives it a Windows Forms context that
-        /// stays. Windows Forms installs one itself with the first control, and takes it away again when a message loop
-        /// ends, Application.DoEvents included. After that a BackgroundWorker finishes on a pool thread and touches the
-        /// dialog from there, which is what hung Setup_FeedbackStatus_ChecksAWritableAndAnUnwritableFolder on the hosted
-        /// runner (#295). In Flare the UI thread keeps its context, so this is how the dialogs really run.
+        /// Runs <paramref name="body"/> on a new STA thread set up for UI, and waits for it. Every UI test goes through here:
+        /// anything thrown while setting the thread up, in the body, or in a window's event handler fails the test. The
+        /// test host runs with legacyUnhandledExceptionPolicy, so an exception that escapes a thread ends that thread
+        /// without a word and the test would pass, which is why nothing may run outside the try.
         /// </summary>
-        public static void Enter()
+        /// <param name="stuck">Says more about a thread that didn't finish in time.</param>
+        public static void Run(Action body, int timeoutMs = 180000, Func<Thread, string> stuck = null)
+        {
+            Exception error = null;
+            var thread = new Thread(() =>
+            {
+                Exception raised = null;
+                try
+                {
+                    Enter();
+                    // A handler's exception would otherwise show Windows Forms' dialog on a desktop nobody sees.
+                    Application.ThreadException += (s, e) => { if (raised == null) raised = e.Exception; };
+                    body();
+                }
+                catch (Exception ex) { error = ex; }
+                if (raised != null) error = raised;   // the handler's came first; what the body threw after it follows from it
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.IsBackground = true;
+            thread.Start();
+            if (!thread.Join(timeoutMs))
+                throw new TimeoutException("The UI test didn't finish in " + timeoutMs / 1000 + " s." + (stuck == null ? "" : " " + stuck(thread)));
+            if (error != null) throw new Exception(error.Message, error);
+        }
+
+        /// <summary>
+        /// Moves the thread to the tests' own desktop (before its first window), turns on visual styles as Flare has them,
+        /// and gives the thread a Windows Forms context that stays. Windows Forms installs one itself with the first control,
+        /// and takes it away again when a message loop ends, Application.DoEvents included. After that a BackgroundWorker
+        /// finishes on a pool thread and touches the dialog from there, which is what hung
+        /// Setup_FeedbackStatus_ChecksAWritableAndAnUnwritableFolder on the hosted runner (#295). In Flare the UI thread
+        /// keeps its context, so this is how the dialogs really run.
+        /// </summary>
+        private static void Enter()
         {
             ImmDisableIME(-1);   // a desktop of its own has no input method service, and each first window waited for one
             if (!SetThreadDesktop(Desktop.Value)) throw new Win32Exception();
+            Application.EnableVisualStyles();
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);   // for this thread
             WindowsFormsSynchronizationContext.AutoInstall = false;
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         }
