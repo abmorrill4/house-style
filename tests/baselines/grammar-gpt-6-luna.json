@@ -5,7 +5,7 @@
   "planted": 519,
   "recall": 87.5,
   "recallOffered": 84.4,
-  "recallChangeAll": 42.0,
+  "recallChangeAll": 40.7,
   "editPrecision": 95.6,
   "editRecall": 84.4,
   "f05": 93.2,
@@ -27,12 +27,12 @@
     "errors": 504,
     "recall": 88.3,
     "recallOffered": 85.7,
-    "recallChangeAll": 43.3
+    "recallChangeAll": 41.9
   },
   "shown": 464,
   "worthShowing": 94.2,
   "shownPer40": 33.0,
-  "rowsPer40": 17.5,
+  "rowsPer40": 18.0,
   "proposed": {
     "changes": 496,
     "precision": 96.1,
@@ -70,7 +70,7 @@
     }
   },
   "changeAll": {
-    "changes": 218,
+    "changes": 211,
     "precision": 100.0,
     "unasked": 0,
     "unaskedPer100": 0.0,
@@ -89,15 +89,15 @@
   "changedPassages": 330,
   "falsePer100Clean": 1.0,
   "falsePer100Technical": 3.1,
-  "changeAllAlone": 35.8,
-  "rowsPerPassage": 0.438,
+  "changeAllAlone": 34.5,
+  "rowsPerPassage": 0.45,
   "calls": 1598,
   "callsPerPassage": 2.843,
   "inputTokens": 729,
   "cachedTokens": 0,
   "outputTokens": 286,
-  "msPerPassage": 6970,
-  "medianCallMs": 2378,
+  "msPerPassage": 6965,
+  "medianCallMs": 2375,
   "usdPerPassage": 0.000216,
   "byKind": {
     "a-an": {
@@ -110,7 +110,7 @@
       "planted": 89,
       "proposed": 76,
       "offered": 76,
-      "changeAll": 47
+      "changeAll": 46
     },
     "apostrophe": {
       "planted": 25,
@@ -146,7 +146,7 @@
       "planted": 30,
       "proposed": 25,
       "offered": 24,
-      "changeAll": 5
+      "changeAll": 0
     },
     "extra-article": {
       "planted": 1,
@@ -176,7 +176,7 @@
       "planted": 65,
       "proposed": 65,
       "offered": 64,
-      "changeAll": 54
+      "changeAll": 53
     },
     "noun-number": {
       "planted": 5,
@@ -206,13 +206,13 @@
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "26ba840182+9129bf71a7aa7cdd",
+    "commit": "c71c547744+49dcb604f1639df1",
     "variant": "product",
     "config": "4b03f339b65e2dd6",
     "labels": "73d8bffb169b2fd5",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T18:18:55Z"
+    "time": "2026-12-29T20:21:54Z"
   }
 }

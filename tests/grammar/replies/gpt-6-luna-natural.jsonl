@@ -537,7 +537,6 @@
 {"Key":"16b36090098ee488311f79f072178ec6","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":416,"Output":329,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2733}
 {"Key":"16b3e268434adc181df96f32af5617dd","Text":"{\"correct\":\"both\"}","Model":"gpt-6-luna","Stop":"stop","Input":136,"Output":94,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1905}
 {"Key":"16bc1ae0697c88e7c51672a300f47c90","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":196,"Output":194,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4307}
-{"Key":"16c618009f8a945220ac278f1c005422","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Fix an issue where the {{1}} of the key-auth plugin didn't work in {{2}}-less and Hybrid mode ({{3}}).\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":439,"Output":301,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3161}
 {"Key":"16c91297bd97049947ea11fed08be1f1","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" is a string representing the hex value of the user's display color for the channel. For all other properties above, \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":503,"Output":259,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3625}
 {"Key":"16cc65104b6b40f6af0264212df23be7","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":478,"Output":253,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2157}
 {"Key":"16da8963ae8f55b63e99bc26f552c344","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":456,"Output":160,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2434}
@@ -2615,6 +2614,7 @@
 {"Key":"6bba9ee0ebe9bcfde73c1193983f1285","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":384,"Output":69,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3535}
 {"Key":"6bd6ce35492dba7ede603b497bd9849b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":422,"Output":95,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1422}
 {"Key":"6bdbe0b1de128877eccde8a06a297bd3","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\": When a user is deactivated, send \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":495,"Output":97,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1330}
+{"Key":"6be3fe69092628902d5a1eb7bae3de2e","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":43,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1017}
 {"Key":"6be4a4e98275c8a0ae3216accd05c21d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":454,"Output":127,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1657}
 {"Key":"6bf21ce2a475db77e2e133c698fc2bdb","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":170,"Output":83,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2229}
 {"Key":"6bf246159f7d204f0bb433e164d03b71","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Check or uncheck the corresponding boxes to enable or disable notifications for each activity type. Add a short label, e.g., the purpose of the item.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":402,"Output":267,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2302}
@@ -3354,7 +3354,6 @@
 {"Key":"8acd5181e1bf73c82556d8ea466caf96","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":378,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1337}
 {"Key":"8ad014f034f0d1f8bbdd401e9e91bf3f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":490,"Output":145,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1953}
 {"Key":"8ad3ed3ad6925f8f26ce69f1640710b6","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":483,"Output":188,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3535}
-{"Key":"8ad711104ae3392aa17420013363e121","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":135,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2234}
 {"Key":"8afb0575a350afad6a8a0f1ac972df55","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":382,"Output":116,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1290}
 {"Key":"8b0370254ab776f5ca52058b89c3959d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":469,"Output":75,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1052}
 {"Key":"8b09adc36bd92e3fe159e2cb929e9c3e","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":191,"Output":94,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1990}
@@ -3742,6 +3741,7 @@
 {"Key":"9c5a0b41cb8b6f1e39738980b1a77048","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":403,"Output":55,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1793}
 {"Key":"9c6bc69240eb613b50def10de505897a","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" functions now work in the log phase on external Plugins. Before \"},{\"run_id\":\"r3\",\"text\":\" functions required data from the response object, which was not accessible in the post-log timer used to call log handlers in external Plugins. Now these functions work by accessing the required data from the set saved at the start of the log phase. See \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":562,"Output":756,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6054}
 {"Key":"9c74a56113d567e81f4306218445329b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":477,"Output":136,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1903}
+{"Key":"9c854d6ba2068caf9763a36a3b590a62","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Fix an issue that the {{1}} of the key-auth plugin didn't work in {{2}}-less and Hybrid mode ({{3}}).\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":426,"Output":117,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2686}
 {"Key":"9c8c4246eef2717b6baa76add65e1100","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":473,"Output":129,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1503}
 {"Key":"9c90fdc933c07777beeb68a31e476148","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":378,"Output":42,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":922}
 {"Key":"9c94c05eab14093c56b37b57bcf1eaee","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":442,"Output":112,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3785}
@@ -4041,6 +4041,7 @@
 {"Key":"a9d4fd6544c5ba23642f9eb858e08623","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":592,"Output":337,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3575}
 {"Key":"a9ffa8b7ef40a7576ef084065f89038a","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":152,"Output":57,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1231}
 {"Key":"aa0a58fc05968b532c0ad9110412db8e","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":479,"Output":180,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1869}
+{"Key":"aa0c5d86fa82c160742e3ac9a12dfd6f","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1353}
 {"Key":"aa0d82f95b1cd30f090e274b3334d853","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":431,"Output":97,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1761}
 {"Key":"aa0e0e53e566fc90c36e45bcec28492c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":402,"Output":67,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1847}
 {"Key":"aa1586aabadba71ac273c3581ea50ca8","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":383,"Output":49,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1529}
@@ -5140,7 +5141,6 @@
 {"Key":"d78553ff9a81f24aaca13eaaa70632ae","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"This is particularly handy because you can then use the built-in functionality of the page to leverage thumbnails, access metadata and modify the media dynamically (e.g. resizing images, setting the display size for videos, {{1}}) as you need them.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":447,"Output":323,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3850}
 {"Key":"d789da51b634b96d49d7970cbafb0659","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":474,"Output":106,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1441}
 {"Key":"d78ac0c6e5eb000ecdcb4936cf96cc59","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":432,"Output":359,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3484}
-{"Key":"d78d085c65f7c04dc0b506d1b4838eb8","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":138,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1665}
 {"Key":"d796ee5f0c0d10d0fb10cdc2be640115","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":171,"Output":42,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1200}
 {"Key":"d7a2c6e4bc171fc3b1d7a70b6f38ce36","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":383,"Output":51,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1390}
 {"Key":"d7c435e9a99c44964f2662e776536671","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\", only calendar syncing will be made available.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":466,"Output":160,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1714}

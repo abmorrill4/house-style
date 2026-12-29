@@ -551,7 +551,6 @@
 {"Key":"16b36090098ee488311f79f072178ec6","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Only lowercase chars, digits, dashes, and underscores. {{1}} - {{2}} chars\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":416,"Output":298,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2523}
 {"Key":"16b3e268434adc181df96f32af5617dd","Text":"{\"correct\":\"both\"}","Model":"gpt-6-luna","Stop":"stop","Input":136,"Output":143,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2079}
 {"Key":"16bc1ae0697c88e7c51672a300f47c90","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":196,"Output":166,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4330}
-{"Key":"16c618009f8a945220ac278f1c005422","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":439,"Output":269,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3029}
 {"Key":"16c91297bd97049947ea11fed08be1f1","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" is a string representing the hex value of the user's display color for the channel. For all other properties above, \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":503,"Output":448,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4787}
 {"Key":"16cc65104b6b40f6af0264212df23be7","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Append the page's extension in Page URLs (e.g. \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":478,"Output":193,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1875}
 {"Key":"16da8963ae8f55b63e99bc26f552c344","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":456,"Output":145,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2254}
@@ -2648,6 +2647,7 @@
 {"Key":"6bba9ee0ebe9bcfde73c1193983f1285","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":384,"Output":95,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1809}
 {"Key":"6bd6ce35492dba7ede603b497bd9849b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":422,"Output":95,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1139}
 {"Key":"6bdbe0b1de128877eccde8a06a297bd3","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\": When a user is deactivated, send \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":495,"Output":162,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1782}
+{"Key":"6be3fe69092628902d5a1eb7bae3de2e","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":801}
 {"Key":"6be4a4e98275c8a0ae3216accd05c21d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":454,"Output":125,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1698}
 {"Key":"6bf21ce2a475db77e2e133c698fc2bdb","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":170,"Output":86,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1923}
 {"Key":"6bf246159f7d204f0bb433e164d03b71","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":402,"Output":134,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1238}
@@ -3778,6 +3778,7 @@
 {"Key":"9c5a0b41cb8b6f1e39738980b1a77048","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":403,"Output":53,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1460}
 {"Key":"9c6bc69240eb613b50def10de505897a","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" functions now work in the log phase on external Plugins. Before, \"},{\"run_id\":\"r3\",\"text\":\" functions required data from the response object, which was not accessible in the post-log timer used to call log handlers in external Plugins. Now these functions work by accessing the required data from the set saved at the start of the log phase. See \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":562,"Output":796,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6625}
 {"Key":"9c74a56113d567e81f4306218445329b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":477,"Output":128,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1364}
+{"Key":"9c854d6ba2068caf9763a36a3b590a62","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Fix an issue that the {{1}} of the key-auth plugin didn't work in {{2}}-less and Hybrid mode ({{3}}).\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":426,"Output":91,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1314}
 {"Key":"9c8c4246eef2717b6baa76add65e1100","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":473,"Output":130,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2020}
 {"Key":"9c90fdc933c07777beeb68a31e476148","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":378,"Output":42,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":913}
 {"Key":"9c94c05eab14093c56b37b57bcf1eaee","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":442,"Output":117,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1608}
@@ -4072,6 +4073,7 @@
 {"Key":"a9d4fd6544c5ba23642f9eb858e08623","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":592,"Output":339,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2883}
 {"Key":"a9ffa8b7ef40a7576ef084065f89038a","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":152,"Output":68,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1107}
 {"Key":"aa0a58fc05968b532c0ad9110412db8e","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":479,"Output":129,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1542}
+{"Key":"aa0c5d86fa82c160742e3ac9a12dfd6f","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":168,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":772}
 {"Key":"aa0d82f95b1cd30f090e274b3334d853","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":431,"Output":147,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2218}
 {"Key":"aa0e0e53e566fc90c36e45bcec28492c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":402,"Output":53,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2035}
 {"Key":"aa1586aabadba71ac273c3581ea50ca8","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":383,"Output":62,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2587}

@@ -115,6 +115,26 @@ namespace FlareAI.Core.Style
 
         private static Tuple<Regex, string> Pair(string pattern, string right) { return Tuple.Create(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled), right); }
 
+        private static readonly Regex AfterTitle = new Regex(@"\b(?:Dr|Mr|Mrs|Ms|Prof|St)\.\s+$", RegexOptions.Compiled);
+        private const string IdentifierNoun = @"(?:alias|flag|command|function|method|file|column|field|variable|parameter|option|package|library|branch|repository|repo|plugin|lexer|key|tag|keyword|property|table|module|script|class|node|directory|folder)";
+        private static readonly Regex IdentifierBefore = new Regex(@"\b(?:" + IdentifierNoun + @"|named|called)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // A field or a column is as often named in words, so only nouns of code follow a name.
+        private static readonly Regex IdentifierAfter = new Regex(@"^\s+(?:flag|command|function|method|variable|parameter|package|library|branch|repository|repo|plugin|lexer)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Determiner = new Regex(@"\b(?:the|a|an|its|this|your)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Words without an apostrophe that are also commands, branches and names.
+        private static readonly HashSet<string> NamesWithoutApostrophes = new HashSet<string>(new[] { "whos", "shant", "aint" }, StringComparer.OrdinalIgnoreCase);
+
+        // A word that is there as itself: after a title, in quotation marks, or naming something in code.
+        private static bool Literal(string text, int start, int length)
+        {
+            var before = text.Substring(0, start);
+            var after = text.Substring(start + length);
+            if (AfterTitle.IsMatch(before) || IdentifierBefore.IsMatch(before)) return true;
+            if (before.Length > 0 && "\"\u201C\u2018'`".IndexOf(before[before.Length - 1]) >= 0 || after.Length > 0 && "\"\u201D`".IndexOf(after[0]) >= 0) return true;
+            if (before.Count(c => c == '"') % 2 == 1 || before.Count(c => c == '\u201C') > before.Count(c => c == '\u201D')) return true;
+            return IdentifierAfter.IsMatch(after) && (Determiner.IsMatch(before) || char.IsUpper(text[start]));
+        }
+
         private static bool PronounThenVerb(string text, int at, int length)
         {
             var next = Regex.Match(text.Substring(at + length), @"^\s+(\p{L}+)");
@@ -228,13 +248,13 @@ namespace FlareAI.Core.Style
             {
                 var typed = Corrections.Contraction(m.Value);
                 // "Cant" and "wont" are words of their own, except between a pronoun and a verb: "you cant save".
-                if (typed != null && (!m.Value.Equals("cant", StringComparison.OrdinalIgnoreCase) && !m.Value.Equals("wont", StringComparison.OrdinalIgnoreCase) || PronounThenVerb(text, m.Index, m.Length)) && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
+                if (typed != null && !NamesWithoutApostrophes.Contains(m.Value) && !Literal(text, m.Index, m.Length) && !(char.IsUpper(m.Value[0]) && !Opening.IsMatch(text.Substring(0, m.Index))) && (!m.Value.Equals("cant", StringComparison.OrdinalIgnoreCase) && !m.Value.Equals("wont", StringComparison.OrdinalIgnoreCase) || PronounThenVerb(text, m.Index, m.Length)) && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
             }
 
             foreach (Match m in context.Use(Word).Matches(text))
             {
                 var word = m.Value;
-                if (word.Length < 3 || word.Skip(1).Any(char.IsUpper) || name(word)) continue;
+                if (word.Length < 3 || word.Skip(1).Any(char.IsUpper) || name(word) || Literal(text, m.Index, m.Length)) continue;
                 var startsSentence = context.Use(SentenceStart).IsMatch(text.Substring(0, m.Index) + word.ToLowerInvariant()) && Regex.IsMatch(text.Substring(0, m.Index), @"(?:^\s*|[.!?]\s+)$");
                 if (char.IsUpper(word[0]) && !startsSentence) continue;
                 if (context.Spelling == null || context.Spelling.IsWord(word, context.Language) != false) continue;
