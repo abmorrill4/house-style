@@ -41,7 +41,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third", "route", "nocap", "oldcap", "names" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "regca", "keep-gram", "blind", "places", "sort", "release", "third", "route", "nocap", "oldcap", "names", "upcase", "down", "norelease", "passca" };
 
         public static Variant Named(string name)
         {
@@ -183,7 +183,7 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Alone, map, text);
                 Merge(map, text, found);
             }
-            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"), _parts.Contains("nocap") ? null : _parts.Contains("oldcap") ? new HashSet<string>() : Forms(context));
+            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"), _parts.Contains("nocap") ? null : _parts.Contains("oldcap") ? new HashSet<string>() : Forms(context), _parts.Contains("upcase"), _parts.Contains("down"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             if (_parts.Contains("clip")) NoFillers(map, text, context);
             if (_parts.Contains("places")) Listed(request, context, map, text);
@@ -316,7 +316,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
-        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar, HashSet<string> forms)
+        private static void Keep(RunMap map, Dictionary<string, string> text, bool byGrammar, HashSet<string> forms, bool addedOnly, bool loweredOnly)
         {
             foreach (var id in map.Ids)
             {
@@ -325,9 +325,9 @@ namespace FlareAI.Bench.Grammar
                 var kept = changes.Where(c =>
                 {
                     var was = old.Substring(c.Start, c.End - c.Start);
-                    if (was == "," && c.Text.Length == 0) return byGrammar && CommaError(old, c.Start);
+                    if (was == "," && c.Text.Length == 0) return addedOnly || byGrammar && CommaError(old, c.Start);
                     if (was.Length == 0 || was == c.Text || !string.Equals(was, c.Text, StringComparison.OrdinalIgnoreCase)) return true;
-                    if (forms == null) return true;
+                    if (forms == null || addedOnly && c.Text.Count(char.IsUpper) <= was.Count(char.IsUpper) || loweredOnly && c.Text.Count(char.IsUpper) >= was.Count(char.IsUpper)) return true;
                     if (forms.Contains(c.Text.Trim().Trim('.', ',', ';', ':', ')', '(', '"'))) return true;
                     // A sentence that starts here before or after the fix: a run-on gains its period, a fragment loses it.
                     var before = ChangeScore.Apply(old, changes.Where(x => x != c && x.End <= c.Start), 0, c.Start).TrimEnd();

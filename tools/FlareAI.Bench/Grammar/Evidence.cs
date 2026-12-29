@@ -73,6 +73,7 @@ namespace FlareAI.Bench.Grammar
         private bool Proven(RunMap map, string id, List<string> checks, string before, string made, string was, string now, string after)
         {
             var only = before + now + after;
+            if (_context.Released.Contains("not|" + id + "|" + LastWord(before) + "|" + now.Trim())) return false;
             if (_context.Released.Contains(id + "|" + LastWord(before) + "|" + now.Trim())) return true;
             if (_parts.Contains("typed"))
             {

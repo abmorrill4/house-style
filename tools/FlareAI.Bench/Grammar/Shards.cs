@@ -446,11 +446,12 @@ namespace FlareAI.Bench.Grammar
                     {
                         kept.Add(c);
                         // Sorting: a passed change of a type judged right often enough is a correction. No type is yet.
-                        if ((_parts.Contains("release") || _parts.Contains("route")) && EditType.Of(old, c, context.Spelling) == "article-added")
+                        if ((_parts.Contains("release") || _parts.Contains("route")) && !_parts.Contains("norelease") && EditType.Of(old, c, context.Spelling) == "article-added")
                             context.Released.Add(id + "|" + Evidence.LastWord(old.Substring(0, c.Start)) + "|" + c.Text.Trim());
                     }
                     // The original picked in both orders leaves the change out. Anything between is a suggestion.
                     if (!(first == "A" && second == "B")) offered.Add(c);
+                    if (_parts.Contains("passca") && !(first == "B" && second == "A")) context.Released.Add("not|" + id + "|" + Evidence.LastWord(old.Substring(0, c.Start)) + "|" + c.Text.Trim());
                 }
                 text[id] = ChangeScore.Apply(old, offered);
                 context.Detected["offer"] = Stages.Text(context.Paragraph, map, text);
