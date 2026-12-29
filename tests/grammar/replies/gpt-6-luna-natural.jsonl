@@ -3490,6 +3490,7 @@
 {"Key":"92e31ab03ec4ba2989015bc63cd1721f","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":165,"Output":95,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3635}
 {"Key":"92e4eec68b2abca81c87974f02446c03","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":526,"Output":117,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1335}
 {"Key":"92f07b575d623902fd81bcf6e93f050a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":442,"Output":251,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2271}
+{"Key":"92f0fb1e13ee6a7957eddadf9f34fe30","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" directive is set up with \"},{\"run_id\":\"r11\",\"text\":\" needs to be set in the Options directive. Simply add on the same line '+{{6}}' after 'Options'\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":727,"Output":499,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4358}
 {"Key":"92fc42fc8a0451c72f45cb71ee77c7f8","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":433,"Output":269,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2830}
 {"Key":"93055e1c57b13ad84844357c3c92288d","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Example: fixed asset depreciation over time\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":381,"Output":166,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2799}
 {"Key":"930d580a847109adad2159663f42b10f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":465,"Output":184,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1612}
@@ -4402,7 +4403,6 @@
 {"Key":"b9ce544b515bbeaa26c81c081ce7c4fe","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":162,"Output":47,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2141}
 {"Key":"b9d921696f8700c782e55a1f18f8a195","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":408,"Output":286,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2598}
 {"Key":"b9ebbacff7b939e21df2377626280b81","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":162,"Output":56,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2241}
-{"Key":"b9f97c579528bedb241ee2d4ea7f8ecd","Text":"{\"changes\":[{\"run_id\":\"r11\",\"text\":\" or {{4}} or {{5}} needs to be set in the Options directive. Simply add on the same line '+{{6}}' after 'Options'\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":742,"Output":571,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4075}
 {"Key":"ba045fc9db3e4722ffb1cfeeb0a3c6cd","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":160,"Output":57,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2100}
 {"Key":"ba09371492c0a62203817f4042e327c1","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":584,"Output":637,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6346}
 {"Key":"ba2071a6b8fc3f72a02b2186590343aa","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":74,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2442}
@@ -4723,7 +4723,6 @@
 {"Key":"c88328a5fd89e8ff9375c66eee0e4ff0","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":407,"Output":364,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3043}
 {"Key":"c88c1b31f1e2fb08b65385794ae3a107","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":406,"Output":59,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2063}
 {"Key":"c891d0b0d66e61ee93d28f385274cf82","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":157,"Output":54,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2270}
-{"Key":"c8940b112a0a6f782e48220f6c111157","Text":"{\"changes\":[{\"run_id\":\"r11\",\"text\":\" needs to be set in the Options directive. Simply add on the same line '+{{6}}' after 'Options'\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":779,"Output":422,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2960}
 {"Key":"c8980bed33593d25683e2cd72b955110","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":175,"Output":136,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3644}
 {"Key":"c8a2002373708a6684f394d12ab1113c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":492,"Output":205,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1847}
 {"Key":"c8a9ffb87dfbb0905b05b805cd939061","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":189,"Output":56,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5882}

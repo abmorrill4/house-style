@@ -66,10 +66,10 @@ namespace FlareAI.Core.Style
         {
             Phrase(RepeatedPhrase, @"\b(?<p>(?:which|that|it|there) (?:is|are|was)) \k<p>\b", "${p}"),
             Phrase(RepeatedPhrase, @"(?<=\b(?:if|that|when) )(?<p>you) \k<p>\b", "${p}"),
-            Phrase(TwoWords, @"(?<=\b(?:to|you|we|can|and|is|are) )setup(?= (?:the|a|an|your|their|this|with)\b)", "set up"),
-            Phrase(TwoWords, @"(?<=\b(?:to|can|cannot|you|user) )login(?= to\b)", "log in"),
+            Phrase(TwoWords, @"(?<=\b(?:to|you|we|can) )setup(?= (?:the|a|an|your|their|this|with)\b)", "set up"),
+            Phrase(TwoWords, @"(?<=\b(?:to|can|cannot|you) )login(?= to\b)", "log in"),
             Phrase(LookAlike, @"(?<=\b(?:[Ww]orks?|[Bb]ehaves?) )similar(?= to\b)", "similarly"),
-            Phrase(LookAlike, @"(?<=\b[Ff]ix(?:es|ed)? )and(?= (?:issue|bug)\b)", "an"),
+            Phrase(LookAlike, @"(?<=\b[Ff]ix(?:es|ed)? )and(?= (?:issue|bug)(?:[.,;:)]|$| (?:with|in|on|where|that|which|when)\b))", "an"),
             Phrase(LookAlike, @"(?<=\b(?:[Rr]emove|[Dd]elete|[Cc]opy|[Ii]mport|[Ee]xport|[Mm]ove) (?:it |them |files |data )?)form(?= (?:the|a|an|your|this)\b)", "from"),
             Phrase(LookAlike, @"\bspecially(?= (?:if|when)\b)", "especially"),
             Phrase(Possessive, @"(?<=\b(?:[Tt]hose|[Tt]hese) \p{Lu}{2,})['’](?=s (?:have|are|were|can|will)\b)", ""),
@@ -104,6 +104,7 @@ namespace FlareAI.Core.Style
             foreach (Match m in AnyWord.Matches(text))
             {
                 var name = context.AsNamed(m.Value);
+                if (name != null && (Composition.InUrlOrPath(text, m.Index) || Composition.InAddress(text, m.Index, m.Index + m.Length))) continue;
                 // A heading in capitals keeps them, and a word the dictionary has in lowercase is a word of its own.
                 if (name == null || name == m.Value || m.Value.All(char.IsUpper) || context.Spelling.IsWord(m.Value.ToLowerInvariant(), context.Language) == true) continue;
                 add(ProductName, m.Index, m.Length, name);

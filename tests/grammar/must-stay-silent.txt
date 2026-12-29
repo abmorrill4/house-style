@@ -1,0 +1,64 @@
+# Correct technical sentences that the grammar checks must say nothing about. One per line.
+Teams shows a notification.
+Pages has a built-in template.
+Sheets requires a Google account.
+Actions requires a workflow file.
+Rails requires Ruby 3.0 or later.
+Kubernetes schedules the pod on a node.
+Windows installs the update overnight.
+Jenkins runs the pipeline on every push.
+Postgres stores the rows in pages.
+Keynote and Pages use the same file picker.
+Forms sends a receipt to each respondent.
+Flows triggers a run when a file changes.
+Workers runs your code close to the user.
+Pipelines supports YAML definitions.
+Maps displays the route in blue.
+Slides saves every change.
+AWS returns a signed URL.
+Redis keeps the data in memory.
+If Teams is open, the call starts there.
+When Sheets opens a CSV file, it keeps the commas.
+Fixes and issue templates are stored here.
+Fixes and bug reports are listed in the changelog.
+Enter the user login to the server.
+Copy the admin login to the clipboard.
+The login to the portal expires after an hour.
+Installation and setup the first time take about ten minutes.
+The next step is setup with the wizard.
+Login, setup, and backup are covered in this guide.
+Run the setup script.
+The setup a new user sees is different.
+See the setup your team uses.
+Clone it from github.com/contoso/app.
+The runner keeps its files in /home/github/runner.
+The link uses javascript:void(0) as its target.
+Add your key for git@github.com to the agent.
+Open C:\Windows\System32\powershell.exe as an administrator.
+The workflow uses actions/github-script.
+Download the file from https://example.com/linux/macos/readme.txt.
+Set the path to ~/projects/javascript/app.
+Send mail to ios@example.com to request access.
+Run powershell -NoProfile -File build.ps1.
+The package name is linux-headers.
+Edit the .github folder.
+GET /users returns a list of accounts.
+The endpoint accepts POST/PUT requests.
+Configuring the servers
+Setting up accounts
+Files and folders
+Reports, charts, and exports
+Teams and channels
+Before you begin
+What the settings do
+A list of supported browsers
+Settings shows your profile and preferences.
+News is published every week.
+The series has three parts.
+The analytics shows a spike on Monday.
+Cisco ios devices support the command.
+The form the user fills in is saved.
+It is specially formatted for printing.
+The file keeps its name and its owner.
+Check that both this and that are selected.
+Make sure all of these settings are correct.

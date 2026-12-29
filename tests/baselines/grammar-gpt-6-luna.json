@@ -5,7 +5,7 @@
   "planted": 519,
   "recall": 87.5,
   "recallOffered": 84.4,
-  "recallChangeAll": 49.3,
+  "recallChangeAll": 49.1,
   "editPrecision": 95.6,
   "editRecall": 84.4,
   "f05": 93.2,
@@ -27,12 +27,12 @@
     "errors": 504,
     "recall": 88.3,
     "recallOffered": 85.7,
-    "recallChangeAll": 50.8
+    "recallChangeAll": 50.6
   },
   "shown": 465,
   "worthShowing": 94.0,
   "shownPer40": 33.1,
-  "rowsPer40": 14.8,
+  "rowsPer40": 14.9,
   "proposed": {
     "changes": 496,
     "precision": 96.1,
@@ -70,7 +70,7 @@
     }
   },
   "changeAll": {
-    "changes": 257,
+    "changes": 256,
     "precision": 100.0,
     "unasked": 0,
     "unaskedPer100": 0.0,
@@ -89,8 +89,8 @@
   "changedPassages": 330,
   "falsePer100Clean": 1.0,
   "falsePer100Technical": 3.1,
-  "changeAllAlone": 43.3,
-  "rowsPerPassage": 0.37,
+  "changeAllAlone": 43.0,
+  "rowsPerPassage": 0.372,
   "calls": 1318,
   "callsPerPassage": 2.345,
   "inputTokens": 657,
@@ -110,7 +110,7 @@
       "planted": 89,
       "proposed": 76,
       "offered": 76,
-      "changeAll": 49
+      "changeAll": 48
     },
     "apostrophe": {
       "planted": 25,
@@ -206,13 +206,13 @@
   "retries": 0,
   "unresolvedCalls": 0,
   "stamp": {
-    "commit": "bff2da6ab2+628f6e16703e230f",
+    "commit": "f832a3dc8b+3e9b06428520a362",
     "variant": "product",
     "config": "4b03f339b65e2dd6",
-    "labels": "1fea90f5f06b997e",
+    "labels": "73d8bffb169b2fd5",
     "scorer": 4,
     "part": "all",
     "run": 1,
-    "time": "2026-12-29T15:11:09Z"
+    "time": "2026-12-29T16:05:17Z"
   }
 }

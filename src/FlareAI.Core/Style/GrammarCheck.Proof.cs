@@ -185,6 +185,8 @@ namespace FlareAI.Core.Style
             {
                 var t = text[k];
                 if (!t.Word && !t.Opaque) return 0;
+                // "The setup a new user sees": a second noun phrase starts a clause about the first.
+                if (k > start && t.Is(" a an the ") && !text[k - 1].In(Prepositions)) return 0;
                 if (t.Is(Modals) || t.Is(" is are was were has have had does do did or ")) return 0;
                 if (t.Low == "and") return one ? 1 : 2;
             }
@@ -193,6 +195,9 @@ namespace FlareAI.Core.Style
             var head = text[last];
             if (head.Opaque || head.In(Uncounted) && head.Low != "list" && head.Low != "set" && head.Low != "group") return 0;
             if (head.In(IrregularPlurals) || head.In(CountedPlurals) && first.Is(" these those your the all ")) return 2;
+            // "Teams shows" and "Pages has" name a product. A plural with no word such as "the" before it and a capital
+            // can't be told from such a name.
+            if (last == start && char.IsUpper(head.Raw[0]) && Plural(head, context)) return 0;
             if (Plural(head, context)) return first.Is(" a an this that ") && last > start && !text[last - 1].Word ? 0 : first.Is(" a an ") ? 0 : 2;
             if (!Singular(head) || context.Spelling.IsWord(head.Raw, context.Language) != true || first.Is(" these those ")) return 0;
             return 1;
