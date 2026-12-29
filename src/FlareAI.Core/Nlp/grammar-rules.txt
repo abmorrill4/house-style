@@ -1,0 +1,118 @@
+# The grammar layer's data: closed word classes, tagging rules, the lists the checks read and example sentences.
+# Sections start with [name]. A line starting with # is a comment.
+
+[closed MD]
+can cannot could may might must shall should will would can't couldn't mightn't mustn't shan't shouldn't won't wouldn't ca wo
+[closed DT]
+a an the this these those each every some any no another either neither all both such
+[closed PRPS]
+my your his its our their
+[closed PRP]
+i you he she it we they me him us them yourself itself themselves myself himself herself ourselves something anything nothing everything someone anyone everyone nobody
+[closed IN]
+of in on for with from by at into onto over under about after before between through during without within as if than because while since until unless like via per upon against toward towards across behind beyond except although though whereas whether once that
+[closed TO]
+to
+[closed CC]
+and or but nor
+[closed WH]
+which who whom whose what when where why how whenever wherever whatever whichever
+[closed EX]
+there
+[closed RB]
+not n't also then only now still never always already just often please too very again however therefore instead here soon even ever rather quite so
+[closed VB]
+be am are 're 've have do don't haven't aren't
+[closed VBZ]
+is has does isn't hasn't doesn't 's
+[closed VBD]
+was were had did wasn't weren't hadn't didn't
+[closed VBN]
+been
+[closed VBG]
+being having doing
+
+# A rule picks a class the word can have, when every condition holds. The first rule that holds wins.
+# prev and next are the classes beside the word, past adverbs on the left. prevword and nextword are words.
+# prevlemma is the verb the word before belongs to. start is the first word of a sentence, list item or clause.
+[tag rules]
+VB prev=MD
+VB prev=TO
+VB prevword=do|does|did|don't|doesn't|didn't
+VBN prevlemma=have
+VBG prevlemma=be
+VBN prevlemma=be
+JJ prevlemma=be next=PUNCT,IN,CC,TO,END
+JJ prevlemma=be
+VB start next=DT,PRPS,PRP,NUM
+VB prevword=i|you|we|they
+VBZ prevword=he|she|it
+VBD prevword=i|he|she|it|you|we|they
+NN prev=DT next=NN,NNS
+JJ prev=DT,PRPS next=NN,NNS
+NNS prev=DT,PRPS,NUM,JJ
+NN prev=DT,PRPS,JJ
+NNS prev=IN next=PUNCT,IN,CC,END
+NN prev=IN next=PUNCT,IN,CC,END
+VBZ prevword=that|which|who
+VBZ prev=NN,NNS next=DT,PRPS,PRP
+VBZ prev=NN,NNS next=IN,TO,RB
+VB prev=NNS next=DT,PRPS,PRP,TO,IN
+VBD prev=NN,NNS,PRP next=DT,PRPS,PRP
+VBN prev=NN,NNS next=IN
+VBN prev=NN,NNS next=PUNCT,END
+VB prev=CC start next=DT,PRPS
+RB next=JJ,VBN
+NNS prev=VB,VBZ,VBD,VBG
+NN prev=VB,VBZ,VBD,VBG
+
+[list clause-openers]
+if when because that unless until as while where once and but so which whether then after before although since whereas
+[list mass-or-collective]
+data people police staff personnel equipment evidence media criteria children news series species analysis basis status axis thesis this its his yes plus bus alias canvas atlas bias focus radius virus campus corpus consensus surplus apparatus windows kubernetes analytics mathematics physics logistics means headquarters lens gas sms https dns tls access process address class pass
+[list always-singular]
+information software hardware content feedback
+[list changelog-openers]
+fix fixed add added change changed remove removed improve improved update updated deprecate deprecated bump bumped get post patch put delete allow support
+[list either-number]
+number couple lot set group pair majority variety range total rest half none all some most any part bunch handful series kind type sort
+[list not-a-head]
+below above following here there afterwards shown put both like all rest one other another same such more less much many few each
+[list subjunctive]
+recommend recommends require requires request requests suggest suggests insist ensure important essential necessary
+[list have-object]
+access control support need use change limit view time list name note order place plan point process result review route scale schedule search share sign start state step store test track transfer work help issue link log lock load label group grant force format flag filter feature export end delay count copy contact conflict commit check charge capture call cache block balance audit attempt approve act run set read show cut hold mean pay build offer output map mark match request query purchase preview prompt report reply respect warning upload download monitor mirror measure like interact host guide fill draft debug convert compare bundle archive amount type
+[list ditransitive]
+give send assign grant show tell offer pay ask deny allow teach award
+[list after-to]
+you need needs want wants try able how permission order field dropdown have has going plan choose like required
+[list gerund-takers]
+recommend recommends suggest suggests avoid avoids consider
+
+# Each check's examples. A bad line marks the word it must find with *stars*.
+[good]
+The server logs each request.
+The settings of the project are saved.
+We recommend that each user have one account.
+If the file is present, delete it.
+The number of users is limited.
+Click the button to open the file.
+Make sure that the logs are complete.
+You can use the key to sign in.
+The list of names has changed.
+What can cause this?
+You have access to the folder.
+The images in the folder that you chose are large.
+Run the installer and follow the steps.
+[bad]
+The server *require* a token.
+The files *contains* the settings.
+Collectives *is* a feature of the app.
+The settings of the project *is* saved.
+You *uses* the key to sign in.
+It *require* a restart.
+The file must *converted* before you upload it.
+The key can *used* by any client.
+You can *restored* the contact.
+The update has *install* the files.
+The page does not *loads* the image.

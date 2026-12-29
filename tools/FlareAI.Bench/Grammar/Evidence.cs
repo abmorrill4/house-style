@@ -76,7 +76,7 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("typed"))
             {
                 var type = EditType.Of(was, now, "", _context.Spelling);
-                if (type == "article-added" || type == "subject-added") return false;
+                if (type == "article-added" || type == "subject-added") return _parts.Contains("reg") && Full(map, id, before.Length);
             }
             // A choice the model made between a few texts at a place found without it is offered and never made: nothing
             // tells its wrong choices from its right ones.
@@ -91,6 +91,15 @@ namespace FlareAI.Bench.Grammar
             if (Split(was, now)) return true;
             if (families && !found) return false;
             return !_parts.Contains("ev-v") || Agrees(before + was + after, only);
+        }
+
+        // Written in full by both judges: the block's shape and the sentence's words. Either one saying clipped is enough not
+        // to change the text without asking.
+        private bool Full(RunMap map, string id, int at)
+        {
+            if (Small.Clipped(_context.Paragraph)) return false;
+            var offset = map.Ids.TakeWhile(i => i != id).Sum(i => map.Texts[i].Length) + at;
+            return !FlareAI.Core.Nlp.Register.IsClipped(Passage.Readable(_context.Paragraph), offset, _context.Paragraph.LocalName);
         }
 
         // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.

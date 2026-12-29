@@ -23,6 +23,7 @@ namespace FlareAI.Bench.Grammar
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
     ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
     ///   clip       a block written in clipped style gets no article and no subject put in
+    ///   reg        an article or subject put into a sentence that is certainly written in full is a correction
     ///   side       the checks and the model both read the text as typed, and their changes are merged; where they differ
     ///              the model's stands
     ///   kinds      the prompt names run-ons, comma splices, missing articles and possessives, with an example each
@@ -30,7 +31,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip", "reg" };
 
         public static Variant Named(string name)
         {
