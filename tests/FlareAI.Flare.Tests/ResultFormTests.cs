@@ -45,7 +45,9 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.ToString(), error);
         }
 
-        private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body)
+        private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body) { Open(new PluginSettings { FixLearning = "off", FixChangeAllHighOnly = highOnly }, body); }
+
+        private static void Open(PluginSettings settings, Action<ResultForm, FlareSimDocument> body)
         {
             var llm = new ScriptedLlmClient().WhenTask("rewrite",
                 "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}")
@@ -56,7 +58,7 @@ namespace FlareAI.Flare.Tests
             var runner = new ActionRunner(llm, new PromptBuilder(null), 1024);
             var blocks = new List<XmlNode> { doc.Document.SelectSingleNode("//p") };
             using (var form = new ResultForm("Fix Grammar", runner, doc, ActionKind.Rewrite, runner.PresetInstruction(RewritePresets.FixGrammar), blocks)
-                { CorrectsOnly = true, FixSettings = new PluginSettings { FixLearning = "off", FixChangeAllHighOnly = highOnly } })
+                { CorrectsOnly = true, FixSettings = settings })
             {
                 form.Show();
                 var clock = Stopwatch.StartNew();
@@ -136,6 +138,39 @@ namespace FlareAI.Flare.Tests
             Assert.DoesNotContain("must", text);
             Assert.Equal(2, Rows(form));
             Assert.True(form.Visible);
+        }
+
+        [Fact]
+        public void AKindIgnoredOftenIsNoLongerShown_AndUndoShowsItAgain()
+        {
+            var was = FlareAI.Core.Paths.Root;
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "fix-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(root);
+            try
+            {
+                FlareAI.Core.Paths.Root = root;
+                var memory = FixMemory.Open(null, null);
+                var other = new XmlDocument();
+                other.LoadXml("<p>a b</p>");
+                var ignored = new Suggestion
+                {
+                    Kind = "Word choice", Source = FixConfidence.Chosen, Corrections = new List<TextEdit>(),
+                    Edits = new List<TextEdit> { new TextEdit { Element = other.DocumentElement, Original = "a b", Start = 2, Length = 1, Text = "c" } }
+                };
+                for (var i = 0; i < 40; i++) memory.Record(ignored, false);
+                Sta(() => Open(new PluginSettings { FixLearning = "local" }, Told));
+            }
+            finally { FlareAI.Core.Paths.Root = was; }
+        }
+
+        private static void Told(ResultForm form, FlareSimDocument doc)
+        {
+            Assert.Contains(All(form).OfType<Label>(), l => l.Visible && l.Text == "Word choice fixes are no longer shown.");
+            var shown = Rows(form);
+            var undo = All(form).OfType<LinkLabel>().Single(l => l.Text == "Undo");
+            typeof(LinkLabel).GetMethod("OnLinkClicked", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(undo, new object[] { new LinkLabelLinkClickedEventArgs(undo.Links[0]) });
+            Assert.True(Rows(form) > shown, "the kind did not come back");
         }
     }
 }

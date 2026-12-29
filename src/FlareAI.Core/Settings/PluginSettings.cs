@@ -359,6 +359,7 @@ namespace FlareAI.Core.Settings
             ShowMarkers = LiveCheck = CheckOnSave = ReportBeforeBuild = true;
             LintChecks = "rules-ai";
             AutoUpdate = true;
+            FixChangeAllHighOnly = true;
         }
 
         // ---- key handling -------------------------------------------------------------
