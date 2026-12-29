@@ -1147,8 +1147,11 @@ namespace FlareAI.Flare.Tests
                 Assert.Contains(controls, c => c is Button && c.Text == "All Rules");
                 foreach (var c in controls) Assert.True(walk.ClientRectangle.Contains(c.Bounds), "'" + c.Text + "' is cut off " + c.Bounds + " of " + walk.ClientSize);
 
-                form.ClientSize = new Size(320, 900); Pump(null, 500);
-                Assert.True(list.ShowGroups, "no headings in a tall pane");
+                // Windows holds a window to the screen's height, which on a build runner is short of a tall pane. A control
+                // inside the window isn't held, so the pane is given its height itself.
+                panel.Dock = DockStyle.None; panel.Size = new Size(320, 900); Pump(null, 500);
+                Assert.Equal(900, panel.Height);
+                Assert.True(list.ShowGroups, "no headings in a tall pane, list " + list.Height);
                 Assert.All(list.Items.Cast<ListViewItem>().ToList(), i => Assert.True(i.Bounds.Height > 0));   // Bounds throws for a row Windows doesn't draw
             });
         }
