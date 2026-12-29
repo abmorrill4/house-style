@@ -283,19 +283,14 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
-        private static IEnumerable<Fix> Ask(Detector d, LlmRequest like, VariantContext context, List<Sentence> all, int i)
+        private static IEnumerable<Fix> Articles(Sentence s, List<Tuple<int, int>> places, JArray answers)
         {
-            var s = all[i];
             var fixes = new List<Fix>();
-            if (d.Places == "article")
-            {
-                var places = ArticleGaps(s.Shown);
-                if (places.Count == 0) return fixes;
-                foreach (var f in Answer(like, context, Proof + ArticlePlaces + Keep_, Around(all, i, Numbered(s.Shown, places.Select(p => p.Item1))), ArticleSchema))
+            foreach (var f in answers)
                 {
                     var n = ((int?)f["place"] ?? 0) - 1;
                     var word = (string)f["word"];
-                    if (n < 0 || n >= places.Count || word == null) continue;
+                    if (n < 0 || n >= places.Count || word == null || word == "as written") continue;
                     var at = places[n].Item1;
                     var rest = s.Shown.Substring(at);
                     var old = Regex.Match(rest, @"^(a|an|the)\b(\s*)", RegexOptions.IgnoreCase);
@@ -315,7 +310,18 @@ namespace FlareAI.Bench.Grammar
                         else fixes.Add(new Fix { Start = start, End = start, Text = word + " " });
                     }
                 }
-                return fixes;
+            return fixes;
+        }
+
+        private static IEnumerable<Fix> Ask(Detector d, LlmRequest like, VariantContext context, List<Sentence> all, int i)
+        {
+            var s = all[i];
+            var fixes = new List<Fix>();
+            if (d.Places == "article")
+            {
+                var places = ArticleGaps(s.Shown);
+                if (places.Count == 0) return fixes;
+                return Articles(s, places, Answer(like, context, Proof + ArticlePlaces + Keep_, Around(all, i, Numbered(s.Shown, places.Select(p => p.Item1))), ArticleSchema));
             }
             if (d.Places == "comma")
             {
@@ -430,12 +436,10 @@ namespace FlareAI.Bench.Grammar
             return text;
         }
 
-        /// <summary>Runs the detectors over the paragraph and leaves what they agree on in <paramref name="text"/>.</summary>
-        private void Shard(LlmRequest request, VariantContext context, RunMap map, Dictionary<string, string> text)
+        // The paragraph's text as the checks see it, where each run stands in it, and which characters nothing may change.
+        private static string Readable(VariantContext context, RunMap map, List<Tuple<string, int, int>> spans, List<bool> closed)
         {
-            var spans = new List<Tuple<string, int, int>>();
             var readable = new StringBuilder();
-            var closed = new List<bool>();
             Action<XmlNode> walk = null;
             walk = n =>
             {
@@ -456,7 +460,103 @@ namespace FlareAI.Bench.Grammar
                     }
             };
             walk(context.Paragraph);
-            var all = readable.ToString();
+            return readable.ToString();
+        }
+
+        private const string PlacesAsk = " Answer for every numbered place, and answer \"as written\" wherever the text is correct.";
+
+        private static readonly JObject ArticleAsk = Schema("fixes", new JObject { ["place"] = Type("integer"), ["word"] = Choice("as written", "a", "an", "the", "none") });
+        private static readonly JObject CommaAsk = Schema("fixes", new JObject { ["place"] = Type("integer"), ["mark"] = Choice("as written", ".", ";") });
+        private static readonly JObject VerbAsk = Schema("fixes", new JObject { ["place"] = Type("integer"), ["form"] = Type("string") });
+
+        /// <summary>
+        /// Code lists the places in a sentence something already flagged, and the model chooses what stands at each, "as
+        /// written" among the choices: articles before noun phrases in full sentences, commas, and verbs after a subject.
+        /// What it chooses is added where stage one changed nothing.
+        /// </summary>
+        private void Listed(LlmRequest request, VariantContext context, RunMap map, Dictionary<string, string> text)
+        {
+            var spans = new List<Tuple<string, int, int>>();
+            var closed = new List<bool>();
+            var all = Readable(context, map, spans, closed);
+            var made = new List<Fix>();
+            foreach (var id in map.Ids)
+            {
+                var span = spans.First(x => x.Item1 == id);
+                made.AddRange(ChangeScore.Diff(map.Texts[id], text[id]).Select(c => new Fix { Start = span.Item2 + c.Start, End = span.Item2 + c.End, Text = c.Text, Order = 0 }));
+            }
+            if (made.Count == 0) return;
+            var sentences = Cut(context, all, closed);
+            var added = new List<Fix>();
+            for (var i = 0; i < sentences.Count; i++)
+            {
+                var s = sentences[i];
+                var end = i + 1 < sentences.Count ? sentences[i + 1].Start : all.Length + 1;
+                if (!made.Any(m => m.Start >= s.Start && m.Start < end)) continue;
+                if (s.Register == Written.Full) added.AddRange(ListedArticles(request, context, sentences, i));
+                if (s.Shown.IndexOf(',') >= 0 && s.Register != Written.Heading) added.AddRange(Ask(Detectors.First(d => d.Name == "comma-splice"), request, context, sentences, i));
+                added.AddRange(ListedVerbs(request, context, sentences, i));
+            }
+            foreach (var a in added) a.Order = 1;
+            var merged = Put(map, spans, made.Concat(added));
+            foreach (var id in map.Ids) text[id] = merged[id];
+        }
+
+        private static IEnumerable<Fix> ListedArticles(LlmRequest like, VariantContext context, List<Sentence> all, int i)
+        {
+            var s = all[i];
+            var places = ArticleGaps(s.Shown);
+            if (places.Count == 0) return new Fix[0];
+            var answers = Answer(like, context, Proof + "The sentence is shown with numbered places, such as [3], before the words where an article can stand. " +
+                "For each, say what belongs there: \"a\", \"an\", \"the\", \"none\" for no article, or \"as written\"." + PlacesAsk + Keep_.Replace(" Most sentences have no error: then answer with an empty list.", ""),
+                Around(all, i, Numbered(s.Shown, places.Select(p => p.Item1))), ArticleAsk);
+            return Articles(s, places, answers);
+        }
+
+        private static IEnumerable<Fix> ListedVerbs(LlmRequest like, VariantContext context, List<Sentence> all, int i)
+        {
+            var s = all[i];
+            var tokens = Piece_.Matches(s.Shown).Cast<System.Text.RegularExpressions.Match>().ToList();
+            var tagged = tokens.Select(m => new Tagged { Raw = m.Value, Low = m.Value.ToLowerInvariant(), Opaque = m.Value.StartsWith("{{", StringComparison.Ordinal) }).ToList();
+            Tagger.Tag(tagged);
+            var places = new List<Tuple<System.Text.RegularExpressions.Match, List<string>>>();
+            var subject = false;
+            for (var n = 0; n < tagged.Count; n++)
+            {
+                var w = tagged[n];
+                var verb = w.Opaque ? null : Lexicon.VerbOf(w.Low);
+                if (verb != null && subject && (w.Tag & (Pos.VB | Pos.VBZ | Pos.VBD | Pos.VBN | Pos.VBG)) != 0)
+                {
+                    var forms = new[] { verb.Base, verb.Third, verb.Past, verb.Participle, verb.Gerund }.Where(f => !string.IsNullOrEmpty(f) && f != w.Low).Distinct().ToList();
+                    if (forms.Count > 0) places.Add(Tuple.Create(tokens[n], forms));
+                }
+                if (w.Opaque || (w.Tag & (Pos.NN | Pos.NNS | Pos.PRP | Pos.EX)) != 0) subject = true;
+            }
+            var fixes = new List<Fix>();
+            if (places.Count == 0) return fixes;
+            var list = string.Join("\n", places.Select((p, k) => "[" + (k + 1) + "] " + p.Item1.Value + ": as written, " + string.Join(", ", p.Item2.ToArray())).ToArray());
+            var answers = Answer(like, context, Proof + "The sentence is shown with numbered verbs. For each, choose the form that belongs there from its list." + PlacesAsk +
+                Keep_.Replace(" Most sentences have no error: then answer with an empty list.", ""),
+                Around(all, i, Numbered(s.Shown, places.Select(p => p.Item1.Index))) + "\n" + list, VerbAsk);
+            foreach (var f in answers)
+            {
+                var n = ((int?)f["place"] ?? 0) - 1;
+                var form = (string)f["form"];
+                if (n < 0 || n >= places.Count || form == null || !places[n].Item2.Contains(form.ToLowerInvariant())) continue;
+                var m = places[n].Item1;
+                var start = s.Real(m.Index);
+                if (start < 0) continue;
+                fixes.Add(new Fix { Start = start, End = start + m.Length, Text = char.IsUpper(m.Value[0]) ? char.ToUpperInvariant(form[0]) + form.Substring(1) : form.ToLowerInvariant() });
+            }
+            return fixes;
+        }
+
+        /// <summary>Runs the detectors over the paragraph and leaves what they agree on in <paramref name="text"/>.</summary>
+        private void Shard(LlmRequest request, VariantContext context, RunMap map, Dictionary<string, string> text)
+        {
+            var spans = new List<Tuple<string, int, int>>();
+            var closed = new List<bool>();
+            var all = Readable(context, map, spans, closed);
             var fixes = new List<Fix>();
             // The no-AI checks are one more detector, and come first.
             if (_parts.Contains("det"))
