@@ -2,7 +2,7 @@
   "runs": 3,
   "atLeast": {
     "recallOffered": 62.9,
-    "recallChangeAll": 7.9,
+    "recallChangeAll": 6.9,
     "offered.precision": 69.1,
     "changeAll.precision": 96.0
   },

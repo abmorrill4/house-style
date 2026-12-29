@@ -104,11 +104,23 @@ namespace FlareAI.Core.Style
         private static readonly Regex AfterThen = new Regex(@"\bthen\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SaysSomething = new Regex(@"[.!?]\s|\b(?:is|are|was|were|be|been|can|cannot|will|would|may|might|must|should|could|has|have|had|does|do|if|when|you|we|it|they)\b|^\s*(?:The|This|These|A|An|To|Click|Select|Choose|Enter|Press|Type|Open|Use|Go|Make|For|In|After|Before)\b|\b(?:the|your)\b.*\b(?:the|your)\b", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> TwiceIsFine = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "that", "had", "is", "do", "very", "no", "so", "bye" };
+        private static readonly Regex Opening = new Regex(@"(?:^|[.!?])\s*$", RegexOptions.Compiled);
+        private static readonly Regex NamesALetter = new Regex(@"\b(?:letter|variable|term|value|values|name|character|coefficient|sequence|double|call|write|let)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Words no article stands before.
+        private static readonly HashSet<string> NotAfterArticle = new HashSet<string>(
+            "and or of in on to for with at by from as if is are was be been has have had can may will would should must versus than then into onto".Split(' '));
         private static readonly Regex VowelSoundConsonant = new Regex(@"^(?:hour|honest|honor|honour|heir)", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> SaidAsLetters = new HashSet<string>("AI FTP HDMI HTML HTTP LED MFA NFS RSA SD SDK SMS SMTP SSD SSH XML XSS".Split(' '));
-        private static readonly Regex ConsonantSoundVowel = new Regex(@"^(?:uni(?!m|n)|use|usa|usu|uti|ubi|ukr|eu|ewe|one(?!r)|once|url|uuid|utf)", RegexOptions.IgnoreCase);
+        private static readonly Regex ConsonantSoundVowel = new Regex(@"^(?:uni(?!m|n|d(?!irection|imens)|ss|ta)|unanim|unar|use|usa|usu|uti|ubi|ukr|eu|ewe|one(?!r)|once|url|uuid|utf)", RegexOptions.IgnoreCase);
 
         private static Tuple<Regex, string> Pair(string pattern, string right) { return Tuple.Create(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled), right); }
+
+        private static bool PronounThenVerb(string text, int at, int length)
+        {
+            var next = Regex.Match(text.Substring(at + length), @"^\s+(\p{L}+)");
+            return next.Success && GrammarLexicon.Bases.ContainsKey(next.Groups[1].Value.ToLowerInvariant())
+                && Regex.IsMatch(text.Substring(0, at), @"\b(?:I|you|we|they|it|he|she)\s+$", RegexOptions.IgnoreCase);
+        }
 
         internal static string Says(string rule)
         {
@@ -179,6 +191,11 @@ namespace FlareAI.Core.Style
             foreach (Match m in context.Use(AAn).Matches(text))
             {
                 var next = m.Groups["next"].Value;
+                // "Part A HTML templates": a capital A is the article only where a sentence starts.
+                if (char.IsUpper(m.Groups["a"].Value[0]) && !context.Use(Opening).IsMatch(text.Substring(0, m.Index))) continue;
+                // "Type the letter a" and "the term an grows": a letter or a symbol is named, and no noun follows it.
+                if (context.Use(NamesALetter).IsMatch(text.Substring(0, m.Index)) || NotAfterArticle.Contains(next.ToLowerInvariant()) && !text.Substring(m.Groups["next"].Index + next.Length).StartsWith("-", StringComparison.Ordinal)
+                    || next.EndsWith("s", StringComparison.Ordinal) && GrammarLexicon.Thirds.ContainsKey(next.ToLowerInvariant())) continue;
                 // Initials a reader says letter by letter, and "AI", take "an" whether or not the dictionary knows them.
                 if (m.Groups["a"].Value.Length == 1 && SaidAsLetters.Contains(next)) { add(Article, m.Index, 1, m.Groups["a"].Value + "n"); continue; }
                 var vowel = VowelSound(next, context);
@@ -194,7 +211,8 @@ namespace FlareAI.Core.Style
                 if (a.Length == 2 && "aefhilmnorsx".IndexOf(char.ToLowerInvariant(next[0])) >= 0 && (next.Any(char.IsDigit) || next.Skip(1).Any(char.IsUpper))) continue;
                 // "A" opening a clause can be a letter or a label.
                 if (vowel == true && a.Length == 1) add(Article, m.Index, 1, a + "n");
-                else if (vowel == false && a.Length == 2) add(Article, m.Index, 2, a.Substring(0, 1));
+                // "An ls command" is said by its letters, and "an converges" is about a term called an.
+                else if (vowel == false && a.Length == 2 && next.Length > 2 && !next.EndsWith("s", StringComparison.Ordinal)) add(Article, m.Index, 2, a.Substring(0, 1));
             }
 
             foreach (Match m in context.Use(SpaceBeforeMark).Matches(text)) add(Spacing, m.Index, m.Length, "");
@@ -209,7 +227,8 @@ namespace FlareAI.Core.Style
             foreach (Match m in context.Use(Word).Matches(text))
             {
                 var typed = Corrections.Contraction(m.Value);
-                if (typed != null && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
+                // "Cant" and "wont" are words of their own, except between a pronoun and a verb: "you cant save".
+                if (typed != null && (!m.Value.Equals("cant", StringComparison.OrdinalIgnoreCase) && !m.Value.Equals("wont", StringComparison.OrdinalIgnoreCase) || PronounThenVerb(text, m.Index, m.Length)) && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
             }
 
             foreach (Match m in context.Use(Word).Matches(text))

@@ -49,9 +49,9 @@ namespace FlareAI.Integration.Tests.Review
         [Fact]
         public void AChangeOnTopOfACheckIsAskedAbout_AndTheChecksOwnCorrectionStays()
         {
-            var llm = Rejecting(Proposes("Open an account in the menu.", "Open the account in the menu."), "the account");
-            using (var fx = ReviewFixture.Scratch("<p>Open a account in the menu.</p>", llm))
-                Assert.Contains("Open an account in the menu.", Corrected(fx, Fix(fx)));
+            var llm = Rejecting(Proposes("Select receive in the menu.", "Select receiving in the menu."), "receiving");
+            using (var fx = ReviewFixture.Scratch("<p>Select recieve in the menu.</p>", llm))
+                Assert.Contains("Select receive in the menu.", Corrected(fx, Fix(fx)));
         }
 
         [Fact]
