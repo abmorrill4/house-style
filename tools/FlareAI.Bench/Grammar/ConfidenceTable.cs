@@ -75,7 +75,10 @@ namespace FlareAI.Bench.Grammar
                     if (found == null) unjudged++;
                 }
             Console.WriteLine("lines on the open half " + all + ", with no verdict " + unjudged);
-            Write(repo, real, aimed);
+            var more = More(repo, work, output, live, real, verdicts);
+            if (more == null) return 1;
+            var fitted = real.Concat(more).ToList();
+            Write(repo, fitted, aimed);
 
             // The lines again, at the levels the new table gives them.
             var lines = new List<string>();
@@ -84,8 +87,63 @@ namespace FlareAI.Bench.Grammar
                     foreach (var f in o.FixRows.Where(r => r.Changes.Count > 0))
                         lines.Add(Line(set.Item1, o, f));
             File.WriteAllLines(Path.Combine(work, "fix-lines.jsonl"), lines.ToArray());
-            HeldOut(work, real, aimed);
+            HeldOut(work, real, fitted, aimed);
             return 0;
+        }
+
+        // How many judged cases a thin kind is brought up to, where the text has them.
+        private const int Wanted = 100;
+
+        /// <summary>
+        /// The further open-half text (sets/open-more*), for the kinds the first sample holds too few of to judge. For each,
+        /// lines are drawn in a fixed order that no verdict touches, up to <see cref="Wanted"/> with the first sample's. Those
+        /// with no verdict yet go to to-judge.jsonl for the readers, and their verdicts come back in verdicts-open-more.jsonl.
+        /// </summary>
+        private static List<Outcome> More(string repo, string work, string output, bool live, List<Outcome> real, Dictionary<string, string> verdicts)
+        {
+            var sets = Directory.GetDirectories(Path.Combine(work, "sets"), "open-more*").Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal).ToList();
+            var more = new List<Outcome>();
+            foreach (var set in sets)
+            {
+                var answered = Answered(repo, work, output, set, Path.Combine(work, "sets", set, "corpus"), live, null);
+                if (answered == null) return null;
+                more.AddRange(answered);
+            }
+            var extra = Path.Combine(work, "verdicts-open-more.jsonl");
+            if (File.Exists(extra))
+                foreach (var v in File.ReadAllLines(extra).Where(l => l.Length > 0).Select(JObject.Parse))
+                    verdicts[(string)v["id"] + "\n" + (string)v["after"]] = (string)v["verdict"];
+
+            var first = real.SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0 && f.Judged)
+                .GroupBy(f => Key(f) + "|" + f.Source).ToDictionary(g => g.Key, g => g.Count());
+            double words = real.Concat(more).Sum(o => (long)o.Passage.Words);
+            var ask = new List<string>();
+            var found = more.SelectMany(o => o.FixRows.Where(r => r.Changes.Count > 0).Select(f => new { o, f, after = ChangeScore.Apply(o.Passage.Input, f.Changes) }))
+                .GroupBy(x => Key(x.f) + "|" + x.f.Source).OrderBy(g => g.Key, StringComparer.Ordinal);
+            Console.WriteLine("thin kind | source            first sample  further lines  drawn  judged  per 100,000 words");
+            foreach (var group in found)
+            {
+                int had;
+                first.TryGetValue(group.Key, out had);
+                if (had >= FixConfidence.Thin) continue;
+                var drawn = group.OrderBy(x => Stamp.Hash(x.o.Passage.Id + "\n" + x.after), StringComparer.Ordinal).Take(Wanted - had).ToList();
+                var judged = 0;
+                foreach (var x in drawn)
+                {
+                    var verdict = Verdict(verdicts, x.o.Passage, x.f.Changes);
+                    if (verdict == null)
+                        ask.Add(new JObject { ["id"] = x.o.Passage.Id, ["after"] = x.after, ["element"] = x.o.Passage.Tag, ["input"] = x.o.Passage.Input }
+                            .ToString(Newtonsoft.Json.Formatting.None));
+                    else judged++;
+                    x.f.Judged = verdict == "ok" || verdict == "harm" || verdict == "taste";
+                    x.f.Right = verdict == "ok";
+                }
+                var every = had + group.Count();
+                Console.WriteLine("{0,-44} {1,6} {2,12} {3,6} {4,7}  {5:0.00}", group.Key, had, group.Count(), drawn.Count, judged, 100000 * every / words);
+            }
+            File.WriteAllLines(Path.Combine(work, "to-judge.jsonl"), ask.ToArray());
+            Console.WriteLine("further words " + more.Sum(o => (long)o.Passage.Words) + ", lines to judge " + ask.Count);
+            return more;
         }
 
         /// <summary>The sentences the aimed attack wrote for each check and the second vendor confirmed correct.</summary>
@@ -150,15 +208,16 @@ namespace FlareAI.Bench.Grammar
         /// The open half again, held out: the projects are dealt into two halves, and each half's lines get their levels from
         /// a table measured on the other half alone.
         /// </summary>
-        private static void HeldOut(string work, List<Outcome> real, List<Outcome> aimed)
+        private static void HeldOut(string work, List<Outcome> real, List<Outcome> fitted, List<Outcome> aimed)
         {
-            var project = File.ReadAllLines(Path.Combine(work, "sets", "open", "inputs.jsonl")).Where(l => l.Length > 0)
+            var project = Directory.GetDirectories(Path.Combine(work, "sets"), "open*").Where(d => Path.GetFileName(d) != "open-obvious")
+                .SelectMany(d => File.ReadAllLines(Path.Combine(d, "inputs.jsonl"))).Where(l => l.Length > 0)
                 .Select(JObject.Parse).ToDictionary(r => (string)r["id"], r => (string)r["project"], StringComparer.Ordinal);
             var names = project.Values.Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();
             var written = new List<string>();
             for (var half = 0; half < 2; half++)
             {
-                FixConfidence.Table = Measure(real.Where(o => names.IndexOf(project[o.Passage.Id]) % 2 != half).ToList(), aimed);
+                FixConfidence.Table = Measure(fitted.Where(o => names.IndexOf(project[o.Passage.Id]) % 2 != half).ToList(), aimed);
                 foreach (var o in real.Where(x => names.IndexOf(project[x.Passage.Id]) % 2 == half))
                     written.AddRange(o.FixRows.Where(r => r.Changes.Count > 0).Select(f => Line("open", o, f)));
             }

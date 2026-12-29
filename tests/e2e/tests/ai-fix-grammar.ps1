@@ -46,7 +46,8 @@ function Approve-Change([string]$Expected) {
     # The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
     Wait-Until { -not ((Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" }) } 30 "the result window to close" | Out-Null
     Assert-E2E ((Body) -match "MadCap:change") "the correction is a tracked change"
-    Assert-E2E ((Send-E2E acceptedText $Expected).value -like "*$Expected*") "the paragraph reads: $Expected"
+    # A * in the expected text stands for what may differ, and the block is found by the words before it.
+    Assert-E2E ((Send-E2E acceptedText $Expected.Split("*")[0]).value -like "*$Expected*") "the paragraph reads: $Expected"
     [System.Windows.Forms.SendKeys]::SendWait("^z")
     Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
 }

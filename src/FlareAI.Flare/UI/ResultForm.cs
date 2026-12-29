@@ -289,6 +289,7 @@ namespace FlareAI.Flare.UI
             _keep = new LinkLabel { Text = "Undo", AutoSize = true, Visible = tell, TabStop = true };
             _keep.LinkClicked += (s, e) => KeepShowing();
             _list = new FixListView();
+            if (_fixes.Rows.Count == 0 && _fixes.Below > 0) _list.Empty = "";
             _list.ChangeClicked += OnChange;
             _list.IgnoreClicked += OnIgnore;
             _hidden = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = SystemColors.Window, Visible = false };

@@ -72,6 +72,9 @@ namespace FlareAI.Flare.UI
             Arrange();
         }
 
+        /// <summary>What the list says with no rows. Nothing, where the line above already says why.</summary>
+        public string Empty { set { _empty.Text = value; } }
+
         /// <summary>Each row's Change and Ignore, in the order they are read.</summary>
         public IEnumerable<Button> RowButtons { get { return Lines.SelectMany(l => new[] { l.Change, l.Ignore }); } }
 
