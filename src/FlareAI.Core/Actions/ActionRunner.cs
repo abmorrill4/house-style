@@ -50,6 +50,10 @@ namespace FlareAI.Core.Actions
         public Dictionary<string, string> Changed { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
         /// <summary>Fix Grammar's changes that the writer decides on, one at a time.</summary>
         public List<Suggestion> Suggestions { get; set; } = new List<Suggestion>();
+        /// <summary>The corrections as rows of the Fix Grammar list (<see cref="FixList"/>).</summary>
+        internal List<Suggestion> Proven { get; } = new List<Suggestion>();
+        /// <summary>The rows written to the topic, whole or in part.</summary>
+        public HashSet<Suggestion> Taken { get; } = new HashSet<Suggestion>();
         /// <summary>The changes in <see cref="WordPlan"/>, placed so they can still be made after a suggestion is applied.</summary>
         internal List<TextEdit> Corrections { get; } = new List<TextEdit>();
         /// <summary>Those already in the topic.</summary>
@@ -1746,7 +1750,7 @@ namespace FlareAI.Core.Actions
                     string made;
                     runs.Add(new Actions.Suggestions.Run
                     {
-                        Node = node, Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
+                        Node = node, Id = kv.Key, Unpassed = passed[i] == null ? null : passed[i].Unpassed, Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
                         Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node)),
                         Checks = passed[i] == null ? null : passed[i].Checks.Where(f => f.Item1 == kv.Key).Select(f => f.Item2).ToList()
                     });
@@ -2250,15 +2254,35 @@ namespace FlareAI.Core.Actions
             if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make this change in the topic yourself.");
             proposal.SuggestionApplied = true;
             proposal.Suggestions.Remove(suggestion);
+            proposal.Taken.Add(suggestion);
             if (n < plan.Count) throw new ChangeNotMadeException("Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.");
             Written(proposal, edits.Where(proposal.Corrections.Contains));
+        }
+
+        /// <summary>
+        /// Makes every listed fix as one tracked operation, so one Ctrl+Z takes them all back. Nothing is written when
+        /// the text they change is no longer there.
+        /// </summary>
+        public string ApplyAll(IDocumentAdapter doc, RewriteProposal proposal, IList<Suggestion> listed, string operationName)
+        {
+            TextViews.RequireWritable(doc);
+            var edits = listed.SelectMany(s => s.Edits.Concat(s.Corrections)).Distinct().Where(e => !proposal.Made.Contains(e)).ToList();
+            var plan = Actions.Suggestions.Plan(doc.Document, edits);
+            if (plan == null) throw new ChangeNotMadeException("The text has changed since House Style checked it, so nothing was changed. Run Fix Grammar again.");
+            var n = ApplyFixes(doc, plan, operationName);
+            if (n == 0) throw new ChangeNotMadeException("Flare couldn't select the text to change, so nothing was changed. Make these changes in the topic yourself.");
+            proposal.SuggestionApplied = true;
+            foreach (var s in listed.ToList()) proposal.Suggestions.Remove(s);
+            if (n < plan.Count) return proposal.Shortfall = "Made " + n + " of " + plan.Count + " changes. Flare couldn't select the text for the rest. Check the topic, or press Ctrl+Z to undo.";
+            Written(proposal, edits.Where(proposal.Corrections.Contains));
+            return "Applied as " + Plural.Of(n, "word-level tracked change") + ".";
         }
 
         /// <summary>Records corrections now in the topic and shows the rows that are left as their sentences read.</summary>
         private static void Written(RewriteProposal proposal, IEnumerable<TextEdit> corrections)
         {
             foreach (var c in corrections.ToList()) proposal.Made.Add(c);
-            foreach (var s in proposal.Suggestions) s.Context = Actions.Suggestions.Context(s, proposal.Made);
+            foreach (var s in proposal.Suggestions.Concat(proposal.Proven)) s.Context = Actions.Suggestions.Context(s, proposal.Made);
         }
 
         // ---- helpers -----------------------------------------------------------------------------

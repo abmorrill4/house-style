@@ -25,6 +25,8 @@
     <EmbeddedResource Include="Prompts\*.md" LogicalName="FlareAI.Core.Prompts.%(Filename)%(Extension)" />
     <!-- The words Fix Grammar may change into one another. -->
     <EmbeddedResource Include="Actions\correction-words.json" LogicalName="FlareAI.Core.Actions.correction-words.json" />
+    <!-- How often each kind of Fix Grammar fix was right, written by the bench. -->
+    <EmbeddedResource Include="Actions\fix-confidence.json" LogicalName="FlareAI.Core.Actions.fix-confidence.json" />
     <EmbeddedResource Include="Style\common-words.txt" LogicalName="FlareAI.Core.Style.common-words.txt" />
     <!-- Each grammar check's examples, and the places it leaves alone. -->
     <EmbeddedResource Include="Style\grammar-checks.json" LogicalName="FlareAI.Core.Style.grammar-checks.json" />

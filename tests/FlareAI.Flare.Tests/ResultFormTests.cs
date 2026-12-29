@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
 using FlareAI.Core.Actions;
+using FlareAI.Core.Settings;
 using FlareAI.Flare.UI;
 using FlareAI.TestKit.Editor;
 using FlareAI.TestKit.Llm;
@@ -14,15 +14,12 @@ using Xunit;
 
 namespace FlareAI.Flare.Tests
 {
-    /// <summary>Fix Grammar's result window, from the answer to the last suggestion.</summary>
+    /// <summary>Fix Grammar's list: every fix in one place, Change All, Change, Ignore and what isn't shown.</summary>
     [Collection("Panes")]
     public class ResultFormTests
     {
         private const string Sentence = "You can see and recieve a balance. The list is empty. Select Save in 5 minutes.";
         private const string Answer = "You must see and receive a balance. The list was empty. Select Save within {{1}} minutes.";   // {{1}} is how the model is shown the number
-
-        [DllImport("user32.dll")]
-        private static extern int GetWindowLong(IntPtr window, int index);
 
         private static IEnumerable<Control> All(Control root)
         {
@@ -37,8 +34,6 @@ namespace FlareAI.Flare.Tests
                 .Invoke(b, new object[] { EventArgs.Empty });
         }
 
-        private static bool Shows(Form f, string label) { return All(f).OfType<Label>().Any(l => l.Visible && l.Text == label); }
-
         /// <summary>The body runs in a method of its own, so no control type is loaded before the thread is on the tests' desktop.</summary>
         private static void Sta(Action body)
         {
@@ -50,7 +45,7 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.ToString(), error);
         }
 
-        private static void Open(Action<ResultForm> body)
+        private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body)
         {
             var llm = new ScriptedLlmClient().WhenTask("rewrite",
                 "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}")
@@ -60,67 +55,87 @@ namespace FlareAI.Flare.Tests
             var doc = FlareSimDocument.FromXml("<html><body><p>" + Sentence + "</p></body></html>");
             var runner = new ActionRunner(llm, new PromptBuilder(null), 1024);
             var blocks = new List<XmlNode> { doc.Document.SelectSingleNode("//p") };
-            using (var form = new ResultForm("Fix Grammar", runner, doc, ActionKind.Rewrite, runner.PresetInstruction(RewritePresets.FixGrammar), blocks) { CorrectsOnly = true })
+            using (var form = new ResultForm("Fix Grammar", runner, doc, ActionKind.Rewrite, runner.PresetInstruction(RewritePresets.FixGrammar), blocks)
+                { CorrectsOnly = true, FixSettings = new PluginSettings { FixLearning = "off", FixChangeAllHighOnly = highOnly } })
             {
                 form.Show();
                 var clock = Stopwatch.StartNew();
                 while (!All(form).OfType<Button>().Any(b => b.Text == "Ignore"))
                 {
-                    Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), "no suggestions");
+                    Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), "no list");
                     Application.DoEvents();
                     Thread.Sleep(10);
                 }
                 Application.DoEvents();
-                body(form);
+                body(form, doc);
             }
         }
 
-        [Fact]
-        public void TheWindowStaysForWhatWasLeftOut() { Sta(() => Open(LeftOutStays)); }
+        private static int Rows(Form f) { return All(f).OfType<Button>().Count(b => b.Text == "Ignore"); }
 
-        private static void LeftOutStays(ResultForm form)
+        [Fact]
+        public void EveryFixIsOneRow_AndFitsAtAnyWidth() { Sta(() => Open(false, Listed)); }
+
+        private static void Listed(ResultForm form, FlareSimDocument doc)
         {
-            var corrections = All(form).OfType<RichTextBox>().First(b => b.Parent == form);
-            var first = Named(form, "Change, suggestion 1 of 2");
+            Assert.Equal(3, Rows(form));
+            Assert.Contains(All(form).OfType<LinkLabel>(), l => l.Text.StartsWith("Not shown (", StringComparison.Ordinal));
+            Assert.DoesNotContain(All(form).OfType<Label>(), l => l.Text == "Corrections" || l.Text == "Suggestions" || l.Text == "Left out");
+            var first = Named(form, "Change, 1 of 3");
             var row = first.Parent.Parent;
-            // As opened, then as narrow as the window goes.
             foreach (var width in new[] { form.Width, form.MinimumSize.Width })
             {
                 form.Width = width;
                 Application.DoEvents();
-                Assert.Equal(0, GetWindowLong(corrections.Handle, -16) & 0x00200000 /* WS_VSCROLL: text that fits has no scroll bar */);
-                // Two lines a row, with Change and Ignore to the right of them.
                 var sentence = row.Controls.OfType<RichTextBox>().Single();
-                var reason = row.Controls.OfType<Label>().Single();
-                Assert.True(first.Parent.Left >= sentence.Right && first.Parent.Left >= reason.Right, "buttons are not beside the text at " + width);
-                Assert.True(row.Height <= sentence.Height + reason.Height + form.Font.Height / 2, "a row is " + row.Height + " high at " + width);
+                Assert.True(first.Parent.Left >= sentence.Right, "buttons are not beside the text at " + width);
+                Assert.All(row.Controls.OfType<Label>(), l => Assert.True(l.Bounds.Right <= first.Parent.Left, l.Text + " runs under the buttons at " + width));
+                Assert.Equal(2, row.Controls.OfType<Label>().Count());
             }
-
-            // A row makes its own change only, and Change All still has the correction.
-            Click(first);
-            Assert.False(Shows(form, "Corrections made"));
-            Click(Named(form, "Change All"));
-            Assert.True(Shows(form, "Corrections made"));
-            Click(Named(form, "Change, suggestion 1 of 1"));
-            Assert.True(form.Visible);
-            Assert.True(Shows(form, "Left out"));
-            var close = Named(form, "Close");
-            Assert.Equal("Close", close.Text);
-            Assert.Same(close, form.ActiveControl);
         }
 
         [Fact]
-        public void ChangeAll_RenamesItsButtons_AndTheLastIgnoreLeavesTheWindow() { Sta(() => Open(ChangeAll)); }
+        public void ChangeAllChangesEveryRow_AndOneUndoTakesThemBack() { Sta(() => Open(false, ChangesAll)); }
 
-        private static void ChangeAll(ResultForm form)
+        private static void ChangesAll(ResultForm form, FlareSimDocument doc)
+        {
+            var before = doc.Document.OuterXml;
+            Click(Named(form, "Change All"));
+            Assert.False(form.Visible);
+            Assert.Equal(DialogResult.OK, form.DialogResult);
+            var text = doc.Document.SelectSingleNode("//p").InnerText;
+            Assert.Contains("must", text);
+            Assert.Contains("receive", text);
+            Assert.Contains("was", text);
+            doc.Undo();
+            Assert.Equal(before, doc.Document.OuterXml);
+        }
+
+        [Fact]
+        public void HighOnly_ChangeAllLeavesTheMediumRows() { Sta(() => Open(true, HighOnly)); }
+
+        private static void HighOnly(ResultForm form, FlareSimDocument doc)
         {
             Click(Named(form, "Change All"));
-            Assert.True(Shows(form, "Corrections made"));
-            Assert.Equal("Close", Named(form, "Close").Text);
-            Click(Named(form, "Ignore, suggestion 1 of 2"));
-            Click(Named(form, "Ignore, suggestion 1 of 1"));
+            Assert.True(form.Visible);
+            Assert.Equal(2, Rows(form));
+            Assert.False(Named(form, "Change All").Enabled);
+            Click(Named(form, "Ignore, 1 of 2"));
+            Click(Named(form, "Ignore, 1 of 1"));
             Assert.True(form.Visible);
             Assert.Same(Named(form, "Close"), form.ActiveControl);
+        }
+
+        [Fact]
+        public void ARowChangesOnlyItself() { Sta(() => Open(false, OneRow)); }
+
+        private static void OneRow(ResultForm form, FlareSimDocument doc)
+        {
+            Click(Named(form, "Change, 1 of 3"));   // the High row, the spelling
+            var text = doc.Document.SelectSingleNode("//p").InnerText;
+            Assert.DoesNotContain("must", text);
+            Assert.Equal(2, Rows(form));
+            Assert.True(form.Visible);
         }
     }
 }

@@ -78,6 +78,12 @@ namespace FlareAI.Core.Settings
         /// is decided where it is used.
         /// </summary>
         public string LintChecks { get; set; }
+        /// <summary>Change All in Fix Grammar leaves the Medium rows. Off, it changes every row listed.</summary>
+        public bool FixChangeAllHighOnly { get; set; }
+        /// <summary>Where Fix Grammar learns from Change and Ignore: "off", "team", or this computer (empty).</summary>
+        public string FixLearning { get; set; }
+        /// <summary>Fix Grammar doesn't say when the writer's choices take a kind of fix off the list.</summary>
+        public bool FixQuietWhenHidden { get; set; }
         /// <summary>After saving a topic, show how many style issues it has (never blocks the save).</summary>
         public bool CheckOnSave { get; set; }
         /// <summary>When a build starts, lint the project and show a report (never blocks the build).</summary>

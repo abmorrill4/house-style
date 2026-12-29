@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
+using Xunit;
+
+namespace FlareAI.Core.Tests
+{
+    public class FixListTests
+    {
+        private static string Folder()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "fix-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(path);
+            return path;
+        }
+
+        private static Suggestion Change(string was, string now, string source = FixConfidence.Chosen, string kind = "Comma")
+        {
+            var document = new XmlDocument();
+            document.LoadXml("<p>a " + was + " b</p>");
+            return new Suggestion
+            {
+                Kind = kind, Source = source, Corrections = new List<TextEdit>(),
+                Edits = new List<TextEdit> { new TextEdit { Element = document.DocumentElement, Original = "a " + was + " b", Start = 2, Length = was.Length, Text = now } }
+            };
+        }
+
+        private static FixCounts Counts(string kind, string source, int changed, int ignored)
+        {
+            var counts = new FixCounts();
+            counts.Add(kind, source, changed, ignored);
+            return counts;
+        }
+
+        [Fact]
+        public void ProofIsHigh_AndAFewChoicesMoveNothing()
+        {
+            Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Proof, null));
+            var shipped = FixConfidence.Level("Missing word", FixConfidence.Chosen, null);
+            Assert.Equal(FixLevel.Medium, shipped);
+            Assert.Equal(shipped, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 9)));
+        }
+
+        [Fact]
+        public void EnoughIgnoresHideAKind_AndEnoughChangesMakeItHigh()
+        {
+            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 40)));
+            Assert.Equal(FixLevel.High, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 200, 0)));
+        }
+
+        [Fact]
+        public void TheSameReplacementIgnoredThreeTimesStops_InThatProjectOnly_AndTheFileHoldsNoWords()
+        {
+            Core.Paths.Root = Folder();
+            var memory = FixMemory.Open(null, @"C:\one");
+            var change = Change("kumquat", "persimmon");
+            for (var i = 0; i < 2; i++) memory.Record(change, false);
+            Assert.False(memory.Stopped(change));
+            memory.Record(change, false);
+            Assert.True(FixMemory.Open(null, @"C:\one").Stopped(change));
+            Assert.False(FixMemory.Open(null, @"C:\two").Stopped(change));
+            var file = File.ReadAllText(Path.Combine(Core.Paths.Root, "fix-choices.json"));
+            Assert.DoesNotContain("kumquat", file);
+            Assert.DoesNotContain("persimmon", file);
+            Assert.DoesNotContain("one", file.Replace("None", ""));
+        }
+
+        [Fact]
+        public void KeepingAKindIgnoresItsCounts()
+        {
+            Core.Paths.Root = Folder();
+            var memory = FixMemory.Open(null, null);
+            for (var i = 0; i < 40; i++) memory.Record(Change("x" + i, "y", FixConfidence.Chosen, "Missing word"), false);
+            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, memory.Counts()));
+            memory.Keep("Missing word");
+            Assert.Equal(FixLevel.Medium, FixConfidence.Level("Missing word", FixConfidence.Chosen, FixMemory.Open(null, null).Counts()));
+        }
+
+        [Fact]
+        public void TheTeamsCountsAreRead_AndNothingElseInTheirFilesIsTrusted()
+        {
+            Core.Paths.Root = Folder();
+            var guide = Folder();
+            var team = Path.Combine(guide, @"FlareAI\fix-choices");
+            Directory.CreateDirectory(team);
+            Action<string, string> write = (name, text) => File.WriteAllText(Path.Combine(team, name), text);
+            write(Guid.NewGuid().ToString("N") + ".json", "{\"counts\":{\"Comma|chosen\":[1000000,3]}}");
+            write(Guid.NewGuid().ToString("N") + ".json", "{\"counts\":{\"Comma|chosen\":[-5,1],\"Comma|split\":[\"9\",9],\"../..|chosen\":[1,1],\"Comma|chosen|x\":[1,1]}}");
+            write(Guid.NewGuid().ToString("N") + ".json", "not json");
+            write(Guid.NewGuid().ToString("N") + ".json", "{\"counts\":{\"Comma|chosen\":[999999999999999999999,1]}}");
+            write(Guid.NewGuid().ToString("N") + ".json", "{\"counts\":{\"Comma|chosen\":[7,7]}," + new string(' ', 70000) + "\"x\":1}");
+            write("evil.json", "{\"counts\":{\"Comma|chosen\":[50,50]}}");
+
+            var memory = FixMemory.Open(guide, null);
+            int changed, ignored;
+            Assert.True(memory.Counts().Get("Comma", FixConfidence.Chosen, out changed, out ignored));
+            Assert.Equal(100, changed);
+            Assert.Equal(3, ignored);
+            Assert.False(memory.Counts().Get("Comma", FixConfidence.Split, out changed, out ignored));
+
+            memory.Record(Change("x", "y"), true);
+            Assert.True(memory.Counts().Get("Comma", FixConfidence.Chosen, out changed, out ignored));
+            Assert.Equal(101, changed);   // the writer's own, once
+            Assert.Equal(7, Directory.GetFiles(team).Length);
+        }
+    }
+}

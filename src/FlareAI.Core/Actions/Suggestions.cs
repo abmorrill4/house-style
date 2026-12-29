@@ -35,6 +35,10 @@ namespace FlareAI.Core.Actions
         internal SortedDictionary<int, string> Variables { get; set; }
         /// <summary>Why it is the writer's call.</summary>
         public string Reason { get; set; }
+        /// <summary>What it changes, in a term a writer knows (<see cref="FixKind"/>).</summary>
+        public string Kind { get; internal set; }
+        /// <summary>Why it is on the list (<see cref="FixConfidence"/>).</summary>
+        public string Source { get; internal set; }
         /// <summary>The sentence as it reads now, with the changes marked.</summary>
         public List<DiffSegment> Context { get; set; }
     }
@@ -55,6 +59,9 @@ namespace FlareAI.Core.Actions
             public CorrectionContext Context;
             /// <summary>What the no-AI checks found in <see cref="Old"/>.</summary>
             public IList<GrammarFinding> Checks;
+            /// <summary>The changes the blind choice didn't pick both times (<see cref="GrammarEvidence.Key"/>).</summary>
+            public ICollection<string> Unpassed;
+            public string Id;
         }
 
         private sealed class Held
@@ -177,6 +184,7 @@ namespace FlareAI.Core.Actions
                 var suggestion = new Suggestion
                 {
                     Edits = edits, Reason = Reason(group, terms, spelling), Variables = Variables(edits[0].Element),
+                    Kind = FixKind.Of(edits, spelling), Source = SourceOf(group),
                     // A pair balances only with the half that is already a correction.
                     Corrections = group.Any(h => h.Pair)
                         ? proposal.Corrections.Where(c => c.Element == edits[0].Element && PairMarks(c.Text) != PairMarks(c.Original.Substring(c.Start, c.Length))).ToList()
@@ -185,6 +193,22 @@ namespace FlareAI.Core.Actions
                 suggestion.Context = Context(suggestion, new List<TextEdit>());
                 proposal.Suggestions.Add(suggestion);
             }
+        }
+
+        // A check's finding outranks the choice: it is what was judged when the table was made.
+        private static string SourceOf(List<Held> group)
+        {
+            var split = false;
+            foreach (var h in group)
+            {
+                var a = WordDiff.Tokens(h.Run.Old);
+                var start = Offset(a, h.Chunk[0]);
+                var end = Offset(a, h.Chunk[1]);
+                if (h.Run.Checks != null && h.Run.Checks.Any(f => f.Start <= end && start <= f.Start + f.Length)) return FixConfidence.Check;
+                var now = Join(WordDiff.Tokens(h.Run.Asked), h.Chunk[2], h.Chunk[3]);
+                split |= h.Run.Unpassed != null && h.Run.Unpassed.Contains(GrammarEvidence.Key(h.Run.Id, h.Run.Old.Substring(0, start), now));
+            }
+            return split ? FixConfidence.Split : FixConfidence.Chosen;
         }
 
         private static List<TextEdit> Edits(IEnumerable<Held> held) { return held.Select(h => h.Edit).OrderBy(e => e.Start).ToList(); }
@@ -391,7 +415,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The variables in an element by their place in its readable text.</summary>
-        private static SortedDictionary<int, string> Variables(XmlElement element)
+        internal static SortedDictionary<int, string> Variables(XmlElement element)
         {
             var names = new SortedDictionary<int, string>();
             var removed = TrackedChanges.RemoveIds(element.OwnerDocument);
