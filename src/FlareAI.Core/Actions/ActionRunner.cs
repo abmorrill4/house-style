@@ -194,6 +194,12 @@ namespace FlareAI.Core.Actions
         /// <summary>The dictionary Fix Grammar tells a misspelling from another word with.</summary>
         public ISpelling Spelling { get; set; } = WindowsSpelling.Instance;
 
+        /// <summary>Asks about the sentences Fix Grammar split and the guard held. The grammar bench turns it on to measure it.</summary>
+        internal bool SplitSentences;
+
+        /// <summary>Gives back a run's text with only the changes proven to be corrections. The grammar bench sets it to measure the rule.</summary>
+        internal Func<RunMap, XmlNode, string, string, string, string> Prove;
+
         /// <summary>How many model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; } = 6;
 
@@ -225,9 +231,12 @@ namespace FlareAI.Core.Actions
         /// One model call for a task (<see cref="Request"/>). The token ceiling is a safety net only; a cut-off answer is
         /// retried once with more room.
         /// </summary>
-        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
+        private LlmResponse Ask(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken), string system = null, string effort = null)
         {
-            var req = Request(task, user, schema, images, scope, guide, history, documents);
+            var req = Request(task, user, schema, images, scope, guide && system == null, history, documents);
+            // A task with its own whole prompt sends nothing else ahead of its text.
+            if (system != null) { req.System = system; req.SystemPacks = null; req.SystemTerms = null; }
+            if (effort != null) req.Effort = effort;
             req.Cancel = cancel;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
@@ -1947,6 +1956,36 @@ namespace FlareAI.Core.Actions
                     refused[i] = true;
                     proposal.Held.Add(held);
                 }
+
+            // A sentence the answer split is one the guard can't judge by rule, so one narrow question does.
+            if (correctsOnly && SplitSentences)
+            {
+                var split = PromptBuilder.BuiltIn("action-fix-grammar-split.md");
+                for (var i = 0; i < units.Count; i++)
+                    foreach (var id in asked[i].Keys.Where(k => !MeaningGuard.InCode(units[i].Map.Runs[k])).ToList())
+                    {
+                        var old = units[i].Map.Texts[id];
+                        string made;
+                        if (!changes[i].TryGetValue(id, out made)) made = old;
+                        var now = SentenceSplit.Apply(units[i].Map, units[i].Block, id, made, asked[i][id],
+                                                      user => Ask(task, user, SentenceSplit.Schema, system: split, effort: "low").Json);
+                        if (now == made) continue;
+                        changes[i][id] = now;
+                        proposal.Changed[i + "/" + id] = old;
+                    }
+            }
+
+            // What isn't proven to be a correction goes back to being the writer's call.
+            if (correctsOnly && Prove != null)
+                for (var i = 0; i < units.Count; i++)
+                    foreach (var id in changes[i].Keys.ToList())
+                    {
+                        var old = units[i].Map.Texts[id];
+                        changes[i][id] = Prove(units[i].Map, units[i].Block, id, old, changes[i][id]);
+                        if (changes[i][id] != old) continue;
+                        changes[i].Remove(id);
+                        proposal.Changed.Remove(i + "/" + id);
+                    }
 
             for (var i = 0; i < units.Count; i++)
             {

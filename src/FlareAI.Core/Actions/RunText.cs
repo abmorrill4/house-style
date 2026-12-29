@@ -70,6 +70,8 @@ namespace FlareAI.Core.Actions
             if (was.Count == 0) return t.StartsWith(head, StringComparison.Ordinal);
             var end = t.IndexOfAny(Ends);
             var now = Words(end < 0 ? t : t.Substring(0, end + 1));
+            // A period put inside the sentence splits it, and its words are still there after the period.
+            if (now.Count < was.Count) now = Words(t).Take(was.Count).ToList();
             if (now.Count == 0) return false;
             if (char.IsUpper(t[0]))
             {
@@ -78,7 +80,9 @@ namespace FlareAI.Core.Actions
                 var rest = Words(old.TrimStart().Substring(head.Length));
                 if (rest.Count > 0 && string.Equals(rest[0], was[0], StringComparison.OrdinalIgnoreCase)) return false;
             }
-            var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1]);
+            var inPlace = Similar(was[0], now[0]) || was.Count > 1 && now.Count > 1 && Similar(was[1], now[1])
+                // Two words written as one, or one as two ("can not", "cannot").
+                || was.Count > 1 && string.Equals(was[0] + was[1], now[0], StringComparison.OrdinalIgnoreCase);
             var left = now.ToList();
             var kept = 0;
             foreach (var w in was)
@@ -119,7 +123,10 @@ namespace FlareAI.Core.Actions
 
             if (lead.Length > 0)
             {
-                if (text[0] != core[0] && IsClosing(text, 0)) lead = "";
+                // A space before a mark that closes a sentence or a clause goes when the mark is new, or when the answer
+                // itself took the space out of "code , and". A trimmed ellipsis keeps its space.
+                if (IsClosing(text, 0) && !text.StartsWith("..", StringComparison.Ordinal)
+                    && (text[0] != core[0] || !char.IsWhiteSpace(answer[0]) && (char.IsLetterOrDigit(before) || Closers.IndexOf(before) >= 0))) lead = "";
             }
             else if ((char.IsLetterOrDigit(before) || Closers.IndexOf(before) >= 0) && char.IsLetterOrDigit(text[0]))
             {

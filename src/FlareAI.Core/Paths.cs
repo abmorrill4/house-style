@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Bench")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Bench.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.Core.Tests")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FlareAI.CorpusKit.Tests")]

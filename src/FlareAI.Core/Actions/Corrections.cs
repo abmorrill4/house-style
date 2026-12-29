@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,6 +31,9 @@ namespace FlareAI.Core.Actions
             _language = string.IsNullOrEmpty(language) ? "en-US" : language;
             HasDictionary = _spelling != null && _spelling.IsWord("the", _language) != null;
         }
+
+        /// <summary>The topic's language.</summary>
+        internal string Language { get { return _language; } }
 
         public bool Marked { get; private set; }
 
@@ -166,6 +169,21 @@ namespace FlareAI.Core.Actions
             return Enumerable.Range(0, words.Length / 2).ToDictionary(i => words[2 * i], i => words[2 * i + 1], StringComparer.Ordinal);
         }
 
+        /// <summary>The verbs the grammar checks read a subject's number and a form from.</summary>
+        internal static readonly HashSet<string> GrammarVerbs = Words("grammarVerbs");
+        /// <summary>Those of them that are seldom nouns, so that a noun before one is its subject.</summary>
+        internal static readonly HashSet<string> SureVerbs = Words("sureVerbs");
+        /// <summary>The past participle of a verb that a passive takes ("be use" for "be used"), and of a wrong one after "have".</summary>
+        internal static readonly Dictionary<string, string> PassiveVerbs = InPairs("passiveVerbs"), Participles = InPairs("participles");
+
+        /// <summary>A contraction typed without its apostrophe, but for "its", which is a word of its own.</summary>
+        internal static string Contraction(string word)
+        {
+            var key = word.ToLowerInvariant();
+            var found = key == "its" ? null : Apostrophes.FirstOrDefault(a => a[0] == key);
+            return found == null ? null : found[1];
+        }
+
         internal static bool IsDuplicateToKeep(string word)
         {
             var key = Key(word);
@@ -177,6 +195,16 @@ namespace FlareAI.Core.Actions
         {
             string right;
             return Misspellings.TryGetValue(from, out right) && right == to;
+        }
+
+        /// <summary>A pair of words the bundled lists name as confused with each other.</summary>
+        internal static bool IsConfusablePair(string from, string to)
+        {
+            var x = Key(from);
+            var y = Key(to);
+            return ConfusedAsWritten.Any(p => string.Equals(p[0], from, StringComparison.OrdinalIgnoreCase) && string.Equals(p[1], to, StringComparison.OrdinalIgnoreCase) ||
+                                              string.Equals(p[1], from, StringComparison.OrdinalIgnoreCase) && string.Equals(p[0], to, StringComparison.OrdinalIgnoreCase)) ||
+                   x != y && (Listed(Confused, x, y) || ConfusedOneWay.Any(p => p[0] == x && p[1] == y));
         }
 
         internal static bool IsTechnicalName(string key) { return TechnicalNames.Contains(key); }
@@ -215,7 +243,9 @@ namespace FlareAI.Core.Actions
             var i = at - 1;
             while (i >= 0 && text[i] != '\u2029' && (char.IsWhiteSpace(text[i]) || "([{\"'“‘".IndexOf(text[i]) >= 0)) i--;
             // The period of an abbreviation ends no sentence.
-            if (i >= 0 && Abbreviation.IsMatch(text.Substring(0, i + 1))) return false;
+            // Only the last few characters are read: the text is a whole topic, and this runs before every word of it.
+            var tail = Math.Max(0, i - 4);
+            if (i >= 0 && Abbreviation.IsMatch(text.Substring(tail, i + 1 - tail))) return false;
             // Text that opens with a space carries on from what is before it.
             if (i < 0) return text.Length == 0 || !char.IsWhiteSpace(text[0]);
             return ".!?\u2029".IndexOf(text[i]) >= 0;
@@ -253,18 +283,47 @@ namespace FlareAI.Core.Actions
         private static List<string> TechnicalTokens(string text)
         {
             var list = new List<string>();
-            foreach (var chunk in Regex.Split(text, @"\s+").Where(t => t.Length > 0))
+            foreach (Match m in Chunks.Matches(text))
             {
-                if (!Prose.IsMatch(chunk)) list.Add(chunk);
-                else list.AddRange(Word.Matches(chunk).Cast<Match>().Select(m => Key(m.Value)).Where(FixedNumbers.Contains));
+                // A sentence's own punctuation after a path or a number is no part of it: "3.5.0." names the same version.
+                var chunk = m.Value.TrimEnd('.', ',', ';', ':', '!', '?');
+                if (!chunk.Any(char.IsLetterOrDigit)) chunk = m.Value;
+                // "e.g." is prose however it was typed, so writing it in full changes no term.
+                if (LatinShort.IsMatch(chunk)) continue;
+                // A dash between words is punctuation, however it is typed.
+                if (chunk == "-" || chunk == "–" || chunk == "—") continue;
+                // "third-party" holds the number word "third part" does.
+                var parts = Hyphenated.IsMatch(chunk) ? chunk.Split('-') : null;
+                if (parts != null && parts.Any(p => Word.Matches(p).Cast<Match>().Any(w => FixedNumbers.Contains(Key(w.Value)))))
+                    list.AddRange(parts.SelectMany(p => Word.Matches(p).Cast<Match>()).Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
+                // "real-time" and "real time" hold the same words. A command such as "apt-get" names a tool, and stays as typed.
+                else if (parts != null && !parts.Any(p => IsTechnicalName(Key(p.Trim('(', ')', '"', '\'', '“', '”', '‘', '’'))))) continue;
+                else if (Prose.IsMatch(chunk)) list.AddRange(Word.Matches(chunk).Cast<Match>().Select(w => Key(w.Value)).Where(FixedNumbers.Contains));
+                // Words joined by a slash take a capital where they start a sentence.
+                else if (Slashed.IsMatch(chunk) && StartsSentence(text, m.Index)) list.Add(char.ToLowerInvariant(chunk[0]) + chunk.Substring(1));
+                else list.Add(chunk);
             }
             return list;
         }
 
+        private static readonly Regex LatinShort = new Regex(@"^[(""'“‘]*(?:e\.g|i\.e)[)""'”’]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex Chunks = new Regex(@"[^\s—]+", RegexOptions.Compiled);
+        private static readonly Regex Hyphenated = new Regex(@"^[(""'“‘]*\p{L}+(?:-\p{L}+)+[)""'”’]*$", RegexOptions.Compiled);
+        private static readonly Regex Slashed = new Regex(@"^\p{L}+(?:/\p{L}+)+$", RegexOptions.Compiled);
+
         private static List<string> InnerCapitals(string text)
         {
-            return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper)).ToList();
+            return Word.Matches(text).Cast<Match>().Select(m => m.Value).Where(w => w.Skip(1).Any(char.IsUpper))
+                // "CA's" and "CAs" spell the name alike.
+                .Select(w => w.Replace("'", "").Replace("’", "")).ToList();
         }
+
+        // What can follow a singular noun without owning it or being named by it.
+        private static readonly HashSet<string> AfterSingular = new HashSet<string>(
+            "of to in on for with from and or at by that which who can will must should may is was has does when if before after the a an".Split(' '), StringComparer.Ordinal);
+        // After one of these comes a noun, not a verb.
+        private static readonly HashSet<string> NounOpeners = new HashSet<string>("the a an each every this that your their its my our".Split(' '), StringComparer.Ordinal);
+        private static readonly HashSet<string> SentenceOpeners = new HashSet<string>("the a an it you this that these they we each then if when".Split(' '), StringComparer.Ordinal);
 
         /// <summary>Why the change from <paramref name="before"/> to <paramref name="after"/> isn't a correction, or null when it is.</summary>
         internal static string Check(string before, string after, string lead, CorrectionContext context)
@@ -456,6 +515,8 @@ namespace FlareAI.Core.Actions
                 if (char.IsUpper(y[0]))
                 {
                     if (!raised || at > 0 && a[at - 1].Key.Any(char.IsDigit)) return false;
+                    // "the" takes a capital only where a sentence starts, whatever a title elsewhere in the topic writes.
+                    if (!to.Start && SentenceOpeners.Contains(x)) return false;
                     return to.Start && !IsTechnicalName(Key(x)) && context.Correct(new Token { Raw = x, Key = Key(x) }) || to.Start && context.WritesAnywhere(y) || x == "i" || context.Writes(y);
                 }
                 return joined && x != "I" && !context.Writes(x) && context.Correct(new Token { Raw = y, Key = Key(y) });
@@ -553,7 +614,8 @@ namespace FlareAI.Core.Actions
                     if (i + 1 < n && j < m && Compound(b[y], a[x], a[x + 1])) done[i + 2, j + 1] = true;
                     if (context.Marked) continue;
                     if (j < m && Missable.Contains(b[y].Key) && !b[y].Identifier && (b[y].Start || b[y].Raw == b[y].Key)) done[i, j + 1] = true;
-                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && (x > 0 && Twice(a[x - 1], a[x]) || x + 1 < a.Count && Twice(a[x + 1], a[x]))) done[i + 1, j] = true;
+                    // Only the repeat goes, never the first of the two, so that no run of changes takes both.
+                    if (i < n && !IsDuplicateToKeep(a[x].Raw) && x > 0 && Twice(a[x - 1], a[x])) done[i + 1, j] = true;
                 }
             return done[n, m];
         }
@@ -592,6 +654,8 @@ namespace FlareAI.Core.Actions
                 if (char.IsUpper(from.Raw[0]) && !from.Start) return false;   // a name
                 if (!plural) return true;
                 if (at + 1 < a.Count && NumberVerbs.Contains(a[at + 1].Key)) return false;
+                // "The users password" is missing an apostrophe, not a plural too many: an s taken off before another word is the writer's call.
+                if (x.Length > y.Length && at > 0 && NounOpeners.Contains(a[at - 1].Key) && (at + 1 >= a.Count || !AfterSingular.Contains(a[at + 1].Key))) return false;
                 // "1 minute" and "two files": the number says which it is.
                 return !(at > 0 && (a[at - 1].Raw.Any(char.IsDigit) || NumberWords.Contains(a[at - 1].Key)));
             }

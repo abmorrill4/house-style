@@ -91,6 +91,7 @@ namespace FlareAI.Core.Llm
                 ["stream"] = false
             };
             if (!string.IsNullOrEmpty(req.Effort)) body["reasoning_effort"] = req.Effort;
+            if (req.Temperature != null) body["temperature"] = req.Temperature.Value;
             if (req.Schema != null)
                 body["response_format"] = new JObject
                 {
