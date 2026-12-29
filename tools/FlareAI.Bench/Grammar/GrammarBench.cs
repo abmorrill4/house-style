@@ -43,7 +43,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split == "natural" ? "passages-" + o.Split + ".jsonl" : "passages.jsonl"); }
+        public static string File_(Options o) { return Path.Combine(o.Data, o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural") ? "passages-" + o.Split.Replace("-screen", "") + ".jsonl" : "passages.jsonl"); }
 
         public static string Judgments(Options o) { return Path.Combine(o.Data, "judgments.jsonl"); }
 
@@ -79,9 +79,15 @@ namespace FlareAI.Bench.Grammar
             // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
             // be read failure by failure; the validation part is only ever scored. It has been used to
             // choose rules, so it is no exam.
-            var large = o.Split == "analysis" || o.Split == "validation" || o.Split == "natural";
+            var large = o.Split == "analysis" || o.Split == "validation" || o.Split.StartsWith("natural");
             var passages = Passage.Load(File_(o));
             ChangeScore.Load(Judgments(o));
+            // For trying variants at less cost: every natural block with an error, and the same 1,500 of those without.
+            if (o.Split == "natural-screen")
+            {
+                var clean = new HashSet<string>(passages.Where(p => p.Clean).OrderBy(p => Stamp.Hash(p.Id), StringComparer.Ordinal).Take(1500).Select(p => p.Id));
+                passages = passages.Where(p => !p.Clean || clean.Contains(p.Id)).ToList();
+            }
             if (o.Split != "all" && !large) passages = passages.Where(p => p.Part == (o.Split == "test" ? "test" : "dev")).ToList();
             // Three in four of the development passages, spread over every kind, for trying variants at less cost.
             if (o.Split == "screen") passages = passages.Where(p => p.Part == "dev" && int.Parse(p.Id.Substring(1)) % 4 != 3).ToList();

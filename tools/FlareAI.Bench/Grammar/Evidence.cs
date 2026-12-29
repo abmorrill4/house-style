@@ -76,7 +76,7 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("typed"))
             {
                 var type = EditType.Of(was, now, "", _context.Spelling);
-                if (type == "article-added" || type == "subject-added") return _parts.Contains("reg") && Full(map, id, before.Length);
+                if (type == "article-added" || type == "subject-added") return _parts.Contains("regca") && Full(map, id, before.Length);
             }
             // A choice the model made between a few texts at a place found without it is offered and never made: nothing
             // tells its wrong choices from its right ones.

@@ -60,6 +60,43 @@ namespace FlareAI.Bench.Grammar
             "Each place is one word, and the other choices are words or forms often written in its place by mistake. Choose another " +
             "only when the word as written is wrong in this sentence. Answer only for the places you change.";
 
+        // In place of w1: the error as what an editor corrects, which takes in a wrong form or a missing word.
+        public const string CopyEditor =
+            "\n\nAn error is anything a careful copy editor would have to correct before publication: a wrong form of a word, such as a " +
+            "noun used where a verb belongs or one word written as two; a wrong word, such as who for whom; a word that is missing or " +
+            "left over; a wrong number, tense, or preposition; as well as spelling, grammar, and punctuation. Fix each with the fewest " +
+            "words that make it correct. What only a matter of taste would change stays as written: politeness, tone, optional commas, " +
+            "words such as simply or just, the capitals of product and command names, and how numbers and units are written.";
+
+        public const string FindAsEditor =
+            "You are a careful copy editor marking up one paragraph of US English technical documentation before publication. List every " +
+            "error you would have to correct: wrong forms of words, wrong words, words missing or left over, wrong number, tense, or " +
+            "preposition, run-together or broken sentences, spelling, grammar, and punctuation. For each give the words as written, with a " +
+            "neighboring word, and what is wrong. Matters of taste are not errors, and neither are names, code, or numbers. If there are " +
+            "no errors, answer with an empty list.";
+
+        public const string Clipped =
+            " Labels, headings, table cells, and list items are often written in a clipped style, with no article, subject, or period, " +
+            "such as \"Added new option\" or \"Path to file\". That is their style, so add nothing to it.";
+
+        private const string Certain =
+            " List only what is certainly wrong: where a careful writer could have meant the words as written, leave them out. Labels, " +
+            "headings, table cells, and list items are often clipped, with no article, subject, or period, and that is not an error. Names, " +
+            "code, numbers, optional commas, and matters of taste are not errors. For each give the words as written, with a neighboring " +
+            "word, and what is wrong. Most paragraphs have no error, and then the list is empty.";
+
+        public const string FindCertain =
+            "You are a careful copy editor checking one paragraph of US English technical documentation before publication. List the errors " +
+            "that must be corrected: wrong forms of words, wrong words, words missing or left over, wrong number or tense, broken " +
+            "sentences, spelling, grammar, and punctuation." + Certain;
+
+        // Only what a spelling and grammar checker does not catch.
+        public const string FindWords =
+            "You are a careful copy editor checking one paragraph of US English technical documentation before publication. A checker has " +
+            "already covered spelling and punctuation. List only these errors: a wrong word, such as who for whom or filing for filling; a " +
+            "wrong or unclear pronoun form; a wrong preposition; a word left over; a word missing from a whole sentence; and a noun or verb " +
+            "in the wrong form or number." + Certain;
+
         public const string Walk =
             "\n\nRead the text once for each of these, in turn, before you answer: sentences run together or joined by a comma; " +
             "sentence fragments; missing a, an, or the; possessive apostrophes; subject and verb agreement; verb forms; a and an; " +

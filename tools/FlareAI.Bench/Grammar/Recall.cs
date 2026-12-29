@@ -28,7 +28,9 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal sealed partial class Small
     {
-        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx", "w4", "w5", "plain", "sa", "sv", "sp", "splow", "each", "vf", "cs", "cf", "nn", "fr" };
+        private static readonly System.Text.RegularExpressions.Regex Sentences = new System.Text.RegularExpressions.Regex(@"[.?!][""')]?\s*$");
+
+        internal static readonly string[] RecallParts = { "examples", "walk", "list", "find", "again", "recheck", "bound", "art", "gate", "high", "med", "ctx", "w4", "w5", "plain", "sa", "sv", "sp", "splow", "each", "vf", "cs", "cf", "nn", "fr", "w6", "find2", "w7", "find3", "find4", "fulls" };
 
         /// <summary>What one call adds to the small request.</summary>
         private sealed class Job
@@ -47,6 +49,20 @@ namespace FlareAI.Bench.Grammar
             if (_parts.Contains("examples")) job.System += Prompts.Kinds;
             if (_parts.Contains("w4")) job.System += Prompts.Proofreader;
             if (_parts.Contains("w5")) job.System += Prompts.Underline;
+            if (_parts.Contains("w6")) job.System += Prompts.CopyEditor;
+            if (_parts.Contains("w7")) job.System += Prompts.CopyEditor + Prompts.Clipped;
+            // A finding call with one of three lists to make; "fulls" makes it only where the text is whole sentences.
+            var finder = _parts.Contains("find3") ? Prompts.FindCertain : _parts.Contains("find4") ? Prompts.FindWords : null;
+            if (finder != null && (!_parts.Contains("fulls") || Sentences.IsMatch(string.Concat(all.Select(p => p.Text).ToArray()))))
+            {
+                var found = Find(request, context, map, all, editable, finder, Marked(map, all, editable, p => p.Text));
+                if (found.Count > 0) job.User += Prompts.Found + string.Join("\n", found.ToArray()) + "\n";
+            }
+            if (_parts.Contains("find2"))
+            {
+                var found = Find(request, context, map, all, editable, Prompts.FindAsEditor, Marked(map, all, editable, p => p.Text));
+                if (found.Count > 0) job.User += Prompts.Found + string.Join("\n", found.ToArray()) + "\n";
+            }
             if (_parts.Contains("walk")) job.System += Prompts.Walk;
             if (_parts.Contains("list")) { job.System += Prompts.List; job.Schema = ListSchema; }
             if (_parts.Contains("high")) job.Effort = "high";
