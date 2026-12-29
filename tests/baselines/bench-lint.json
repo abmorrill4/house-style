@@ -6,10 +6,10 @@
   "topics": 1224,
   "splits": {
     "all": {
-      "findings": 5109,
+      "findings": 5112,
       "labelsScored": 3965,
       "unanchoredLabels": 0,
-      "coverage": 1.0,
+      "coverage": 0.9994,
       "overall": {
         "tp": 3508,
         "fp": 1225,
@@ -17,7 +17,7 @@
         "fn": 585,
         "wrongRuleOnly": 0,
         "ambiguous": 364,
-        "unscored": 0,
+        "unscored": 3,
         "unpositioned": 0,
         "support": 3965,
         "detected": 3380,
@@ -26,6 +26,21 @@
         "f1": 0.7919
       },
       "rule": {
+        "(lint)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 3,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "ai:marketing": {
           "tp": 0,
           "fp": 0,
@@ -2653,6 +2668,21 @@
           "recall": 0.9291,
           "f1": 0.7232
         },
+        "other": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 3,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "project": {
           "tp": 188,
           "fp": 7,
@@ -2685,6 +2715,21 @@
         }
       },
       "context.line": {
+        "(none)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 3,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "dropdown-head": {
           "tp": 0,
           "fp": 0,
@@ -2919,7 +2964,7 @@
           "fn": 482,
           "wrongRuleOnly": 0,
           "ambiguous": 340,
-          "unscored": 0,
+          "unscored": 3,
           "unpositioned": 0,
           "support": 3468,
           "detected": 2986,
@@ -3116,7 +3161,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 24,
-          "unscored": 0,
+          "unscored": 3,
           "unpositioned": 0,
           "support": 512,
           "detected": 512,
@@ -3238,7 +3283,7 @@
           "fn": 385,
           "wrongRuleOnly": 0,
           "ambiguous": 223,
-          "unscored": 0,
+          "unscored": 2,
           "unpositioned": 0,
           "support": 2438,
           "detected": 2053,
@@ -3253,7 +3298,7 @@
           "fn": 200,
           "wrongRuleOnly": 0,
           "ambiguous": 141,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 1527,
           "detected": 1327,
@@ -3270,7 +3315,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 364,
-          "unscored": 0,
+          "unscored": 3,
           "unpositioned": 0,
           "support": 0,
           "detected": 0,
@@ -5307,10 +5352,10 @@
       }
     },
     "dev": {
-      "findings": 3265,
+      "findings": 3267,
       "labelsScored": 2438,
       "unanchoredLabels": 0,
-      "coverage": 1.0,
+      "coverage": 0.9993,
       "overall": {
         "tp": 2139,
         "fp": 891,
@@ -5318,7 +5363,7 @@
         "fn": 385,
         "wrongRuleOnly": 0,
         "ambiguous": 223,
-        "unscored": 0,
+        "unscored": 2,
         "unpositioned": 0,
         "support": 2438,
         "detected": 2053,
@@ -5327,6 +5372,21 @@
         "f1": 0.7664
       },
       "rule": {
+        "(lint)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 2,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "ai:marketing": {
           "tp": 0,
           "fp": 0,
@@ -7639,6 +7699,21 @@
           "recall": 0.9156,
           "f1": 0.6592
         },
+        "other": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 2,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "project": {
           "tp": 135,
           "fp": 3,
@@ -7671,6 +7746,21 @@
         }
       },
       "context.line": {
+        "(none)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 2,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "dropdown-head": {
           "tp": 0,
           "fp": 0,
@@ -7905,7 +7995,7 @@
           "fn": 312,
           "wrongRuleOnly": 0,
           "ambiguous": 204,
-          "unscored": 0,
+          "unscored": 2,
           "unpositioned": 0,
           "support": 2100,
           "detected": 1788,
@@ -8102,7 +8192,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 11,
-          "unscored": 0,
+          "unscored": 2,
           "unpositioned": 0,
           "support": 250,
           "detected": 250,
@@ -8224,7 +8314,7 @@
           "fn": 385,
           "wrongRuleOnly": 0,
           "ambiguous": 223,
-          "unscored": 0,
+          "unscored": 2,
           "unpositioned": 0,
           "support": 2438,
           "detected": 2053,
@@ -8241,7 +8331,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 223,
-          "unscored": 0,
+          "unscored": 2,
           "unpositioned": 0,
           "support": 0,
           "detected": 0,
@@ -9944,10 +10034,10 @@
       }
     },
     "test": {
-      "findings": 1844,
+      "findings": 1845,
       "labelsScored": 1527,
       "unanchoredLabels": 0,
-      "coverage": 1.0,
+      "coverage": 0.9994,
       "overall": {
         "tp": 1369,
         "fp": 334,
@@ -9955,7 +10045,7 @@
         "fn": 200,
         "wrongRuleOnly": 0,
         "ambiguous": 141,
-        "unscored": 0,
+        "unscored": 1,
         "unpositioned": 0,
         "support": 1527,
         "detected": 1327,
@@ -9964,6 +10054,21 @@
         "f1": 0.8352
       },
       "rule": {
+        "(lint)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "ai:passive": {
           "tp": 0,
           "fp": 0,
@@ -12111,6 +12216,21 @@
           "recall": 0.9459,
           "f1": 0.8196
         },
+        "other": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "project": {
           "tp": 53,
           "fp": 4,
@@ -12143,6 +12263,21 @@
         }
       },
       "context.line": {
+        "(none)": {
+          "tp": 0,
+          "fp": 0,
+          "wrongRule": 0,
+          "fn": 0,
+          "wrongRuleOnly": 0,
+          "ambiguous": 0,
+          "unscored": 1,
+          "unpositioned": 0,
+          "support": 0,
+          "detected": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "glossary-def": {
           "tp": 15,
           "fp": 0,
@@ -12362,7 +12497,7 @@
           "fn": 170,
           "wrongRuleOnly": 0,
           "ambiguous": 136,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 1368,
           "detected": 1198,
@@ -12544,7 +12679,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 13,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 262,
           "detected": 262,
@@ -12666,7 +12801,7 @@
           "fn": 200,
           "wrongRuleOnly": 0,
           "ambiguous": 141,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 1527,
           "detected": 1327,
@@ -12683,7 +12818,7 @@
           "fn": 0,
           "wrongRuleOnly": 0,
           "ambiguous": 141,
-          "unscored": 0,
+          "unscored": 1,
           "unpositioned": 0,
           "support": 0,
           "detected": 0,
