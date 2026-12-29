@@ -97,6 +97,8 @@ namespace FlareAI.Flare.Tests
         private static void Listed(ResultForm form, FlareSimDocument doc)
         {
             Assert.Equal(3, Rows(form));
+            // Nothing is waiting to be cancelled once the list is up.
+            Assert.Equal("Close", ((Button)form.CancelButton).Text);
             Assert.Contains(All(form).OfType<LinkLabel>(), l => l.Text.StartsWith("Not shown (", StringComparison.Ordinal));
             Assert.DoesNotContain(All(form).OfType<Label>(), l => l.Text == "Corrections" || l.Text == "Suggestions" || l.Text == "Left out");
             var first = Named(form, "Change, 1 of 3");

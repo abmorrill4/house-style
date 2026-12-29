@@ -43,7 +43,7 @@ foreach ($round in 1..3) {
     Wait-Rows "the list, time $round"
     Assert-E2E ((Rows) -eq 3) "time $round the list has all three fixes (rows: $(Rows))"
     Click "Ignore, 3 of 3"
-    Click "Cancel"
+    Click "Close"
     Wait-Closed
 }
 Send-E2E select $sentence | Out-Null
@@ -51,7 +51,7 @@ Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
 Wait-Rows "the list after three times"
 Assert-E2E ((Rows) -eq 2) "the fix ignored three times is not offered (rows: $(Rows))"
 Save-E2EScreenshot "ai-fix-grammar-learned"
-Click "Cancel"
+Click "Close"
 Wait-Closed
 Assert-E2E ((Body) -eq $before) "ignoring changes nothing"
 

@@ -301,6 +301,7 @@ namespace FlareAI.Flare.UI
             ((TableLayoutPanel)_bar).Controls.Add(_notShown, 0, 0);
             _diff.Visible = false;
             _apply.Text = "Change All";
+            _close.Text = "Close";
             _tips.SetToolTip(_apply, FixCopy.ChangeAllTip(_settings.FixChangeAll));
             _status.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             MinimumSize = new Size(Font.Height * 28, Font.Height * 18);

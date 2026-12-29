@@ -31,6 +31,20 @@ namespace FlareAI.Core.Tests
             return new FixMeasure { Kind = kind, Source = source, Right = right, Total = total, Left = left, Aimed = 100 };
         }
 
+        [Theory]
+        [InlineData("This are new.", 0, 4, "These", "Agreement")]
+        [InlineData("I saw these item.", 6, 5, "this", "Agreement")]
+        [InlineData("Those file is old.", 0, 5, "That", "Agreement")]
+        [InlineData("Open this item.", 5, 4, "that", "Word choice")]
+        [InlineData("Then this is done.", 5, 4, "it", "Word choice")]
+        public void ADemonstrativeThatChangesNumberIsAgreement(string text, int start, int length, string now, string kind)
+        {
+            var doc = new XmlDocument();
+            doc.LoadXml("<p>" + text + "</p>");
+            var edit = new TextEdit { Element = doc.DocumentElement, Original = text, Start = start, Length = length, Text = now };
+            Assert.Equal(kind, FixKind.Of(edit, null));
+        }
+
         [Fact]
         public void HighNeedsEnoughRightOnRealText_AndCorrectSentencesLeftAlone()
         {

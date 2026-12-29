@@ -127,11 +127,20 @@ namespace FlareAI.Core.Actions
             return kinds.FirstOrDefault(k => k != "Capital") ?? kinds[0];
         }
 
+        // One for "this" and "that", less one for "these" and "those", nothing for any other word.
+        private static int Number(string word)
+        {
+            word = word.Trim().ToLowerInvariant();
+            return word == "this" || word == "that" ? 1 : word == "these" || word == "those" ? -1 : 0;
+        }
+
         internal static string Of(TextEdit edit, ISpelling spelling)
         {
             var type = GrammarEdit.TypeOf(edit.Original, new TextChange { Start = edit.Start, End = edit.Start + edit.Length, Text = edit.Text }, spelling);
             var was = edit.Original.Substring(edit.Start, edit.Length);
             if (type == "spacing" && (was + edit.Text).IndexOf('-') >= 0) return "Hyphen";
+            // "This are" made "These are" is made to agree, though no noun or verb changed.
+            if (Number(was) * Number(edit.Text) < 0) return Agreement;
             switch (type)
             {
                 case "punct-comma": return "Comma";
