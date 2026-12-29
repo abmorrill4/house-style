@@ -151,7 +151,8 @@ namespace FlareAI.Bench.Grammar
                 new ParallelOptions { MaxDegreeOfParallelism = o.Parallel },
                 j => outcomes[j.v][j.r][j.i] = pipeline.Run(passages[j.i], new RecordedClient(recordings[j.r], live, wire), variants[j.v], spelling, o.Verify));
             if (o.Live) spelling.Save();
-            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls, tried again " + recordings.Sum(r => r.Retries) + ", never answered " + recordings.Sum(r => r.Unresolved));
+            Console.WriteLine(recordings.Sum(r => r.Added) + " live calls, tried again " + recordings.Sum(r => r.Retries) + ", never answered " + recordings.Sum(r => r.Unresolved)
+                + ", $" + recordings.Sum(r => r.Usd).ToString("0.000", CultureInfo.InvariantCulture) + " at list price");
             if (Unanswered(outcomes.SelectMany(v => v).SelectMany(r => r), recordings)) return 1;
             Console.WriteLine("results " + results);
             if (o.JudgeFile != null) Console.WriteLine(Report.ToJudge(o.JudgeFile, outcomes.SelectMany(v => v).SelectMany(r => r)) + " changes added for the readers");

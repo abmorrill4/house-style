@@ -101,10 +101,12 @@ namespace FlareAI.Bench.Grammar
             return !Small.Clipped(_context.Paragraph, offset) && !FlareAI.Core.Nlp.Register.IsClipped(Passage.Readable(_context.Paragraph), offset, _context.Paragraph.LocalName);
         }
 
-        // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.
+        // The checks that did harm on the analysis or validation part (grammar-checks), and those not judged right often
+        // enough on natural text to change anything without asking. What they find is offered.
         private static readonly HashSet<string> Offered = new HashSet<string>
         {
-            GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave
+            GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave,
+            GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Capital, GrammarCheck.Agreement, GrammarCheck.Spacing
         };
 
         // The run as each finding of the checks, and each pair of them, would leave it.
@@ -139,6 +141,7 @@ namespace FlareAI.Bench.Grammar
             var found = GrammarCheck.Of(readable.ToString(), new GrammarContext
             {
                 Spelling = _context.Spelling, Language = "en-US", IsParagraph = block is XmlElement && GrammarCheck.IsRunningText((XmlElement)block),
+                AsWritten = GrammarCheck.Forms(block.OwnerDocument.DocumentElement.InnerText, _context.Glossary),
                 IsName = w => _context.Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || _context.Judge.InProject != null && _context.Judge.InProject(w),
                 IsProtected = i => spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && MeaningGuard.InCode((XmlText)(s.Item1 as XmlText ?? run)))
             }).Where(f => !Offered.Contains(f.RuleId) && f.Start >= span.Item2 && f.Start + f.Length <= span.Item2 + span.Item3).OrderByDescending(f => f.Start).ToList();

@@ -103,8 +103,9 @@ namespace FlareAI.Bench.Grammar
             }
         }
 
-        /// <summary>Replies recorded by this run: the live calls it made.</summary>
+        /// <summary>Replies recorded by this run: the live calls it made, and what their tokens cost at list price.</summary>
         public int Added;
+        public double Usd;
 
         /// <summary>Calls tried again after a failure, and calls that never succeeded.</summary>
         public int Retries, Unresolved;
@@ -114,6 +115,8 @@ namespace FlareAI.Bench.Grammar
             lock (_gate)
             {
                 Added++;
+                bool priced;
+                Usd += Usage.Usd(r.Model, r.Response(), out priced);
                 _replies[r.Key] = r;
                 _used.Add(r.Key);
                 Directory.CreateDirectory(Path.GetDirectoryName(_file));

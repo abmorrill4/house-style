@@ -517,7 +517,8 @@ namespace FlareAI.Bench.Grammar
                 IsBoundary = i => i > 0 && i < all.Length && spans.Any(s => s.Item2 == i || s.Item2 + s.Item3 == i)
             });
             var placed = new List<Tuple<string, GrammarFinding>>();
-            foreach (var f in found.OrderByDescending(f => f.Start))
+            // Judged right too rarely on natural text to be shown at all (capital 3 of 32, agreement 10 of 40).
+            foreach (var f in found.Where(f => f.RuleId != GrammarCheck.Capital && f.RuleId != GrammarCheck.Agreement).OrderByDescending(f => f.Start))
             {
                 var span = spans.FirstOrDefault(s => f.Start >= s.Item2 && f.Start + f.Length <= s.Item2 + s.Item3);
                 if (span != null) placed.Add(Tuple.Create(span.Item1, new GrammarFinding { RuleId = f.RuleId, Start = f.Start - span.Item2, Length = f.Length, Replacement = f.Replacement }));
