@@ -90,7 +90,8 @@ rules or the linter that changes a request fails the pull request.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example
-`@{ Model = "anthropic/claude-sonnet-5-5" }` (and `FastModel`, `DeepModel`). With `ANTHROPIC_API_KEY` in the shell or
+`@{ Model = "anthropic/claude-sonnet-5-5" }` (and `FastModel`, `DeepModel`). `ai-default-model` leaves the three names blank, so
+House Style picks the model from the gateway's list. With `ANTHROPIC_API_KEY` in the shell or
 `.env` in use, the tests run on Claude.
 
 A test can send the gateway key to another provider on the same gateway, such as Custom (OpenAI-compatible), by naming it in

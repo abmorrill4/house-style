@@ -43,7 +43,7 @@ namespace FlareAI.Core.Llm
             foreach (var tier in new[] { Routing.Standard, Routing.Fast, Routing.Deep })
             {
                 var model = routing.Tier(tier).Model;
-                if (gateway) model = BifrostClient.ModelName(model);
+                if (gateway) model = BifrostClient.ModelName(routing.Tier(tier).IsDefault ? GatewayDefault.Resolve(probe.BaseUrl, key) : model);
                 if (tried.Contains(model, StringComparer.OrdinalIgnoreCase)) continue;
                 // Reasoning models spend part of the ceiling before the first word, so only Anthropic's is tight.
                 string name;

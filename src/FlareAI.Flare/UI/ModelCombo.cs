@@ -26,39 +26,39 @@ namespace FlareAI.Flare.UI
         public static string ProviderId(ComboBox providers)
         {
             var def = providers.SelectedItem as ProviderDef;
-            return def == null ? Providers.Anthropic : def.Id;
+            return def == null ? Providers.Preferred : def.Id;
         }
 
         public static void SelectProvider(ComboBox providers, string id)
         {
-            var def = Providers.Find(id) ?? Providers.Find(Providers.Anthropic);
+            var def = Providers.Find(id) ?? Providers.Find(Providers.Preferred);
             providers.SelectedItem = def;
         }
 
         /// <summary>The entry whose models the boxes offer: the provider's, or the gateway's.</summary>
-        public static ProviderDef Models(string id) { return id == Providers.Gateway ? Providers.GatewayModels : Providers.Find(id); }
+        /// <param name="gatewayDefault">The gateway's default model, once its list has been read.</param>
+        public static ProviderDef Models(string id, string gatewayDefault = null)
+        {
+            return id == Providers.Gateway ? Providers.GatewayModels(gatewayDefault ?? GatewayDefault.Preferred) : Providers.Find(id);
+        }
 
         public static ComboBox New() { return new ComboBox { DropDownWidth = 480 }; }
 
         /// <summary>
         /// Fills one model box. Anthropic's is a pick list; another provider's can also be typed in, as their names change
-        /// more often than the plugin does. Fast and deep, and every tier with a default, offer "Default (name)".
+        /// more often than the plugin does. Every tier with a default offers "Default (name)".
         /// </summary>
         /// <param name="listed">The models the key can use, when loaded; null uses the names in providers.json.</param>
         public static void Fill(ComboBox c, ProviderDef def, string tier, string value, IList<ModelInfo> listed)
         {
             var anthropic = def.Id == Providers.Anthropic;
             var preset = def.DefaultModel(tier);
-            var optional = tier != Routing.Standard || (!anthropic && preset != null);
             value = (value ?? "").Trim();
-            // Gateway settings hold the Claude default until the writer picks: show it as Default.
-            if (def.Id == Providers.Gateway && value == PluginSettings.DefaultModel) value = "";
             c.DropDownStyle = anthropic ? ComboBoxStyle.DropDownList : ComboBoxStyle.DropDown;
             c.Items.Clear();
-            if (optional && preset != null) c.Items.Add(new Item { Value = "", Text = "Default (" + preset + ")" });
+            if (preset != null) c.Items.Add(new Item { Value = "", Text = "Default (" + preset + ")" });
             if (listed != null) foreach (var m in listed) c.Items.Add(new Item { Value = m.Id, Text = m.ToString() });
             else foreach (var name in def.ModelNames) c.Items.Add(new Item { Value = name, Text = name });
-            if (value.Length == 0 && !optional && anthropic) value = PluginSettings.DefaultModel;
             var pick = c.Items.Cast<Item>().FirstOrDefault(i => string.Equals(i.Value, value, StringComparison.OrdinalIgnoreCase));
             if (pick == null && value.Length > 0) { pick = new Item { Value = value, Text = value }; c.Items.Add(pick); }
             c.SelectedItem = pick;

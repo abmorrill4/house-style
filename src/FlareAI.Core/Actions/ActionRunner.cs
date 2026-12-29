@@ -151,16 +151,16 @@ namespace FlareAI.Core.Actions
         private LlmRequest Request(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
         {
             var route = Routing.For(task);
-            // The cached prefix is (model, output schema, system prompt): the schema sits ahead of the system prompt, and
-            // caches are per model. So tasks share a cache entry only when all three match: review, rewrite and restructure
-            // do (Sonnet, Contracts.EditSchema, the same always-on block); refine (Haiku), draft (Opus) and extract (its own
-            // schema) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
+            // The cached prefix is (model, effort, output schema, system prompt): the schema sits ahead of the system prompt, and
+            // caches are per model and, at OpenAI, per effort. So tasks share a cache entry only when all four match: review,
+            // rewrite and restructure do (Contracts.EditSchema, the same always-on block); refine and extract (their own schema)
+            // and draft (a higher effort) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
             scope = scope ?? new GuideScope();
             if (scope.Always.Count == 0) scope.Always = new HashSet<string>(Routing.AlwaysPacks ?? new List<string>());
             var system = guide ? _prompts.BuildSystemParts(scope) : new[] { _prompts.BuildPlainSystem(), null, null };
             return new LlmRequest
             {
-                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
+                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, DefaultModel = route.IsDefault, Effort = route.Effort,
                 CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
@@ -195,21 +195,21 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
-                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
-                    Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(req.Model) : req.Model;
+                    Logging.Log.Current.Warn("ai_call", "task", task, "model", req.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }
                 catch (Exception) { }
                 throw;
             }
-            Usage.Record(task, route.Model, resp, sw.Elapsed.TotalSeconds);
+            Usage.Record(task, req.Model, resp, sw.Elapsed.TotalSeconds);
             try
             {
-                Logging.Log.Current.Info("ai_call", "task", task, "model", route.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
+                Logging.Log.Current.Info("ai_call", "task", task, "model", req.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
                     "output_tokens", resp.OutputTokens, "cached_tokens", resp.CacheReadTokens, "ms", sw.ElapsedMilliseconds, "result", "ok");
             }
             catch (Exception) { }
-            Diagnostics.Log(task + ": " + route.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
+            Diagnostics.Log(task + ": " + req.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
                             " out=" + resp.OutputTokens + " stop=" + resp.StopReason + " " + sw.ElapsedMilliseconds + "ms");
             if (schema != null && resp.Json == null)
             {

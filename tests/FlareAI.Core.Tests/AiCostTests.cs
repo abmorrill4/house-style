@@ -565,6 +565,12 @@ namespace FlareAI.Core.Tests
         [InlineData("Open the page. Each transfer shows its date and amount.", "Open the page. Every transfer lists its date and amount.", false)]
         [InlineData("Open the page. Each transfer shows its date and amount.", "Open the page.", true)]
         [InlineData("Click OK. Done.", "Click OK.", false)]   // too short to judge
+        // A wordy sentence cut to what it says was reworded (#589).
+        [InlineData("It is important to note that in order to view the fees, you will need to make use of the History page.", "Use the History page to view the fees.", false)]
+        // Near misses: another sentence that shares a word or two doesn't stand in for the one that went.
+        [InlineData("Open the History page. It is important to note that transfers over the daily limit are held for review.", "Open the History page.", true)]
+        [InlineData("Select the account you want to close. The remaining balance is sent to your linked account within five days.", "Select the account you want to close.", true)]
+        [InlineData("Members see their statements for eighteen months after the account closes.", "", true)]
         public void LostSentence_FindsADeletedSentence_NotARewordedOne(string before, string after, bool lost)
         {
             Assert.Equal(lost, ActionRunner.LostSentence(before, after) != null);
@@ -686,7 +692,7 @@ namespace FlareAI.Core.Tests
                     "{\"tiers\":{\"fast\":{\"model\":\"claude-haiku-5-5\",\"effort\":\"low\"},\"standard\":{\"model\":\"x y; drop\",\"effort\":\"ludicrous\"}},\"review_unit\":\"everything\"}");
                 var routing = new FlareAI.Core.Llm.Routing().WithTeamFile(dir);
                 Assert.Equal("low", routing.For("refine").Effort);                       // a good value is applied
-                Assert.Equal("claude-sonnet-5-5", routing.For("review").Model);         // a bad model name keeps the default
+                Assert.Equal("gpt-6-luna", routing.For("review").Model);                // a bad model name keeps the default
                 Assert.Equal("medium", routing.For("review").Effort);                   // an unknown effort keeps the default
                 Assert.Equal("section", routing.ReviewUnit);                            // an unknown review unit keeps the default
             }

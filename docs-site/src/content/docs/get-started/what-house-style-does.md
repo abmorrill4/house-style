@@ -15,7 +15,7 @@ Flare marks each change as a tracked change, so you can accept it, reject it, or
 |---|---|---|
 | Style rules | Words to avoid, spellings, product names and other rules from the style guide's tables. Each comes with an exact fix. | Free |
 | Structure | Images without alt text, skipped heading levels, tables without a header row, vague link text, and phone numbers, email addresses and URLs typed instead of a variable. | Free |
-| AI review | What a table can't express, such as passive voice, wordiness or unclear steps. Each issue names the rule it applies. | A few cents per topic |
+| AI review | What a table can't express, such as passive voice, wordiness or unclear steps. Each issue names the rule it applies. | From less than 1 cent to about 14 cents per topic, by model and length |
 
 Style rules and structure checks run on your computer. The AI review is optional. You can use House Style with no AI at all.
 

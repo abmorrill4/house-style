@@ -71,6 +71,8 @@ public static class ReplayGateway
                 var body = new byte[len]; int got = 0;
                 while (got < len) { int n = stream.Read(body, got, len - got); if (n <= 0) break; got += n; }
                 string path = reqLine.Length > 1 ? reqLine[1] : "/";
+                // House Style asks which models the gateway allows. Answer as a gateway without a list, so it asks for its default model.
+                if (reqLine[0] == "GET") { Respond(stream, 404, "{\"error\":{\"message\":\"replay gateway: no model list\"}}"); return; }
                 string key = Hash(body);
                 int status; string text; long ms;
                 // Record mode keeps what it has: a request already recorded is replayed, so the AI output stays the one first recorded.

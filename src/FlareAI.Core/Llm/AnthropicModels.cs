@@ -66,6 +66,17 @@ namespace FlareAI.Core.Llm
 
         private static string Http(string url, string apiKey, int timeoutSeconds)
         {
+            return Get(url, timeoutSeconds, "Anthropic", apiKey, http =>
+            {
+                http.Headers["x-api-key"] = apiKey;
+                http.Headers["anthropic-version"] = AnthropicClient.ApiVersion;
+            });
+        }
+
+        /// <summary>One GET of a model list, with failures in words Settings can show. A gateway's list is read here too.</summary>
+        internal static string Get(string url, int timeoutSeconds, string who, string apiKey, Action<HttpWebRequest> authorize)
+        {
+            var name = char.ToUpperInvariant(who[0]) + who.Substring(1);
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch (Exception) { }
             var http = (HttpWebRequest)WebRequest.Create(url);
             http.Method = "GET";
@@ -74,8 +85,7 @@ namespace FlareAI.Core.Llm
             http.UserAgent = "FlareAI/0.1 (MadCap Flare plugin)";
             http.AllowAutoRedirect = false;
             FlareAI.Core.Update.LoopbackProxy.Apply(http);
-            http.Headers["x-api-key"] = apiKey;
-            http.Headers["anthropic-version"] = AnthropicClient.ApiVersion;
+            authorize(http);
             try
             {
                 using (var r = (HttpWebResponse)http.GetResponse())
@@ -88,12 +98,12 @@ namespace FlareAI.Core.Llm
             catch (WebException wex)
             {
                 var r = wex.Response as HttpWebResponse;
-                if (r == null) throw new LlmException("Couldn't reach Anthropic. Check your connection.", 0, null, LlmFailure.Network);
+                if (r == null) throw new LlmException("Couldn't reach " + who + ". Check your connection.", 0, null, LlmFailure.Network);
                 var code = (int)r.StatusCode;
                 if (code == 401 || code == 403) throw new LlmException("The key was rejected.", code);
                 if (code == 404) throw new LlmException("This address doesn't offer a model list.", code);
-                if (code == 429) throw new LlmException("Anthropic is busy. Try again in a moment.", code);
-                throw new LlmException("Anthropic couldn't list models (error " + code + ").", code);
+                if (code == 429) throw new LlmException(name + " is busy. Try again in a moment.", code);
+                throw new LlmException(name + " couldn't list models (error " + code + ").", code);
             }
         }
 

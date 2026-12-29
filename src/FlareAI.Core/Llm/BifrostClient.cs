@@ -16,13 +16,13 @@ namespace FlareAI.Core.Llm
         private readonly int _timeoutMs;
 
         /// <summary>
-        /// The name the gateway is asked for, in Bifrost's provider/model form ("openai/gpt-6-luna"). A bare Claude name (the
-        /// built-in defaults, a team's models.json) is Anthropic's; any other name is sent as written. Blank is the default model.
+        /// The name the gateway is asked for, in Bifrost's provider/model form ("openai/gpt-6-luna"). A bare Claude name (as in
+        /// a team's models.json) is Anthropic's; any other name is sent as written. Blank is the default model (<see cref="GatewayDefault"/>).
         /// </summary>
         public static string ModelName(string model)
         {
             var m = (model ?? "").Trim();
-            if (m.Length == 0) m = Settings.PluginSettings.DefaultModel;
+            if (m.Length == 0) return GatewayDefault.Preferred;
             return m.IndexOf('/') < 0 && m.StartsWith("claude-", StringComparison.OrdinalIgnoreCase) ? "anthropic/" + m : m;
         }
 
@@ -104,11 +104,21 @@ namespace FlareAI.Core.Llm
 
         public LlmResponse Complete(LlmRequest request)
         {
+            var byDefault = request.DefaultModel || string.IsNullOrEmpty(request.Model) && string.IsNullOrEmpty(_model);
+            if (byDefault) request.Model = GatewayDefault.Resolve(_baseUrl, _virtualKey);
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
-            var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _virtualKey, true, null,
-                                      http => http.Headers["x-bf-vk"] = _virtualKey,
-                                      json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); }, request.Cancel);
-            return AnthropicClient.Check(result, request);
+            try
+            {
+                var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _virtualKey, true, null,
+                                          http => http.Headers["x-bf-vk"] = _virtualKey,
+                                          json => { LlmErrors.ThrowIfErrorReply(json, true, _virtualKey); return Parse(json); }, request.Cancel);
+                return AnthropicClient.Check(result, request);
+            }
+            catch (LlmException ex) when (byDefault && ex.Failure == LlmFailure.ModelDenied)
+            {
+                GatewayDefault.Forget(_baseUrl, _virtualKey);   // the allowed models changed: the next request asks again
+                throw;
+            }
         }
 
         public static LlmResponse Parse(string json) { return OpenAiClient.Parse(json); }
