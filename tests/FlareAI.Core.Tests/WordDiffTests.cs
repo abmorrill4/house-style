@@ -69,6 +69,7 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [InlineData("will work in tests, this is a detail, so tests shouldnt rely on it.", "will work in tests. This is a detail, so tests shouldn't rely on it.", true)]
+        [InlineData("can not work with this.", "cannot work with this.", true)]
         [InlineData("this is where routing is done.", ". This is where routing is done.", true)]
         [InlineData("page of the wizard lists each transfer.", "Each change is saved. The list grows.", false)]
         public void ARunThatFinishesASentence_MayBeSplit_ButNotReplaced(string head, string answer, bool finishes)

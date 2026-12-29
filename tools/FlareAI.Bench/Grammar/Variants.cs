@@ -29,7 +29,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "keep-and", "keep-nocap" };
 
         public static Variant Named(string name)
         {
@@ -165,7 +165,7 @@ namespace FlareAI.Bench.Grammar
                 context.Step(Stages.Alone, map, text);
                 Merge(map, text, found);
             }
-            if (_parts.Contains("keep")) Keep(map, text);
+            if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-and"), _parts.Contains("keep-nocap"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
@@ -201,7 +201,7 @@ namespace FlareAI.Bench.Grammar
         }
 
         // Two changes a writer didn't ask for and no error needs: a comma dropped, and a word recapitalized mid-sentence.
-        private static void Keep(RunMap map, Dictionary<string, string> text)
+        private static void Keep(RunMap map, Dictionary<string, string> text, bool joiningOnly, bool noCapitals)
         {
             foreach (var id in map.Ids)
             {
@@ -210,7 +210,8 @@ namespace FlareAI.Bench.Grammar
                 var kept = changes.Where(c =>
                 {
                     var was = old.Substring(c.Start, c.End - c.Start);
-                    if (was == "," && c.Text.Length == 0) return false;
+                    if (was == "," && c.Text.Length == 0) return joiningOnly && !KeptBefore.IsMatch(old.Substring(c.End));
+                    if (noCapitals) return true;
                     if (was.Length == 0 || was == c.Text || !string.Equals(was, c.Text, StringComparison.OrdinalIgnoreCase)) return true;
                     // A sentence that starts here before or after the fix: a run-on gains its period, a fragment loses it.
                     var before = ChangeScore.Apply(old, changes.Where(x => x != c && x.End <= c.Start), 0, c.Start).TrimEnd();
@@ -220,6 +221,9 @@ namespace FlareAI.Bench.Grammar
                 if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
             }
         }
+
+        // A comma here is a list's or sets off what follows, and taking it out is a matter of taste.
+        private static readonly Regex KeptBefore = new Regex(@"^\s*(?:and|or|but|yet|so|nor|which|who)\b");
 
         private static bool Starts(string before, char beforeRun)
         {
