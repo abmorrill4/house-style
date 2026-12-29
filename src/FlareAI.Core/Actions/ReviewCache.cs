@@ -210,6 +210,7 @@ namespace FlareAI.Core.Actions
         /// <param name="reused">True when no call was made for this caller.</param>
         public List<StyleFinding> GetOrReview(ReviewUnit unit, bool fresh, Func<List<StyleFinding>> review, out bool reused)
         {
+            var asked = unit.Identity;   // the review can change it, when a gateway answers with another model
             while (true)
             {
                 Flight flight;
@@ -218,7 +219,7 @@ namespace FlareAI.Core.Actions
                 {
                     var saved = fresh ? null : Get(unit);
                     if (saved != null) { reused = true; return saved; }
-                    if (!_flights.TryGetValue(unit.Identity, out flight)) { _flights[unit.Identity] = flight = new Flight(); mine = true; }
+                    if (!_flights.TryGetValue(asked, out flight)) { _flights[asked] = flight = new Flight(); mine = true; }
                 }
                 if (mine)
                 {
@@ -232,7 +233,7 @@ namespace FlareAI.Core.Actions
                     }
                     finally
                     {
-                        lock (_gate) _flights.Remove(unit.Identity);
+                        lock (_gate) _flights.Remove(asked);
                         flight.Done.Set();
                     }
                 }

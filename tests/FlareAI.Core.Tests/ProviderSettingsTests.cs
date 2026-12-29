@@ -12,6 +12,7 @@ namespace FlareAI.Core.Tests
         public void EachProvider_KeepsItsOwnKeyAndModels_AndTheyRoundTrip()
         {
             var s = new PluginSettings();
+            s.SelectProvider("anthropic");
             s.SetApiKey("sk-ant-one-1234567890");
             AiChoices.Apply(s, AiChoice.OwnKey, "openai");
             Assert.False(s.HasStoredKey);                       // another provider's key is never carried over
@@ -29,7 +30,8 @@ namespace FlareAI.Core.Tests
             AiChoices.Apply(back, AiChoice.OwnKey, "anthropic");
             Assert.Equal("sk-ant-one-1234567890", back.ResolveApiKey());
             Assert.Equal(LlmProvider.AnthropicDirect, back.Provider);
-            Assert.Equal(PluginSettings.DefaultModel, back.Model);
+            Assert.Null(back.Model);
+            Assert.Equal("claude-haiku-5-5", back.Routing(null).For("review").Model);
             AiChoices.Apply(back, AiChoice.OwnKey, "openai");
             Assert.Equal("gpt-6.1-terra", back.Model);
 

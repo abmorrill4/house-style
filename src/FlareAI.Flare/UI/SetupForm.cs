@@ -422,7 +422,7 @@ namespace FlareAI.Flare.UI
             _draft.SelectProvider(id);
             _shownProvider = id;
             _baseUrl.Text = _draft.BaseUrl ?? "";
-            var def = ModelCombo.Models(id);
+            var def = ModelCombo.Models(id, GatewayDefault.Current(_draft.BaseUrl, _draft.ResolveApiKey()));
             if (def == null) return;
             ModelCombo.Fill(_model, def, Routing.Standard, _draft.Model, null);
             ModelCombo.Fill(_fastModel, def, Routing.Fast, _draft.FastModel, null);
@@ -456,7 +456,7 @@ namespace FlareAI.Flare.UI
                     _baseUrl.Text = url;
                     probe.SetAddress(url);
                 }
-                probe.Model = _answers.Model.Length > 0 ? _answers.Model : probe.Provider == LlmProvider.AnthropicDirect ? PluginSettings.DefaultModel : null;
+                probe.Model = _answers.Model.Length > 0 ? _answers.Model : null;
                 probe.FastModel = _answers.FastModel.Length > 0 ? _answers.FastModel : null;
                 probe.DeepModel = _answers.DeepModel.Length > 0 ? _answers.DeepModel : null;
             }

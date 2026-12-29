@@ -13,12 +13,14 @@ namespace FlareAI.Core.Llm
         public string Tier { get; set; }
         public string Model { get; set; }
         public string Effort { get; set; }
+        /// <summary>Nobody chose the model: it is the default for the connection.</summary>
+        public bool IsDefault { get; set; }
         public override string ToString() { return Tier + " (" + Model + ", " + Effort + ")"; }
     }
 
     /// <summary>
     /// Which model and effort each AI task uses. Tasks map to three tiers (fast / standard / deep); tiers map to a model
-    /// and effort. Defaults are built in; Settings pick the tier models; a style guide can pin both for the whole team in
+    /// and effort. The default model is the provider's in providers.json; Settings pick the tier models; a style guide can pin both for the whole team in
     /// FlareAI\models.json:
     /// <code>{ "tiers": { "fast": { "model": "claude-haiku-5-5", "effort": "low" } }, "tasks": { "review": "fast" }, "review_unit": "section" }</code>
     /// </summary>
@@ -37,7 +39,7 @@ namespace FlareAI.Core.Llm
             { "assist", Fast },            // description, keywords, synonyms, micro content, glossary
             { "extract", Standard },       // rules from notes
             { "answer", Standard },        // a question about the text, answered in words
-            { "draft", Deep },             // owner-only edits to the shared style guide
+            { "draft", Deep },             // the deep tier's higher effort: owner-only edits to the shared style guide
             { "compose", Standard },       // new text written at the cursor, same cached prefix as restructure
             { "converse", Standard },      // Ask AI as a conversation: answers and proposed changes over several turns
             { "newtopic", Standard },      // New Topic: a whole topic drafted from pasted text and files
@@ -46,9 +48,10 @@ namespace FlareAI.Core.Llm
         /// <summary>
         /// How long each task's system prompt stays cached (see <see cref="LlmRequest.CacheTtl"/>). Review and rewrite run
         /// all day, minutes apart: an hour. They share one cache entry (same system prompt, same schema: Contracts.EditSchema),
-        /// and restructure has the same prefix, so it reads that entry instead of writing its own. Draft (Opus), extract and
-        /// refine (Haiku) have their own model or schema and run in short bursts: five minutes. Alt text and topic assists
-        /// don't carry the style guide at all, so there is nothing worth caching. Team: "cache": { "task": "5m" }.
+        /// and restructure has the same prefix, so it reads that entry instead of writing its own. Draft, extract and refine have
+        /// their own effort or schema and run in short bursts: five minutes. Alt text and topic assists don't carry the style
+        /// guide at all, so there is nothing worth caching. OpenAI has one lifetime, 30 minutes, for everything but "none".
+        /// Team: "cache": { "task": "5m" }.
         /// </summary>
         public static readonly Dictionary<string, string> DefaultCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -80,11 +83,13 @@ namespace FlareAI.Core.Llm
         /// <summary>Where the routing came from, for Diagnostics ("built-in", "settings", "team: …\models.json").</summary>
         public string Source { get; private set; }
 
-        public Routing(string fastModel = null, string standardModel = null, string deepModel = null)
+        /// <param name="defaultModel">The model of each tier without one; null is the default of the provider a new install starts on.</param>
+        public Routing(string fastModel = null, string standardModel = null, string deepModel = null, string defaultModel = null)
         {
-            _tiers[Fast] = new Route { Tier = Fast, Model = fastModel ?? "claude-haiku-5-5", Effort = "medium" };
-            _tiers[Standard] = new Route { Tier = Standard, Model = standardModel ?? "claude-sonnet-5-5", Effort = "medium" };
-            _tiers[Deep] = new Route { Tier = Deep, Model = deepModel ?? "claude-opus-5-5", Effort = "high" };
+            if (defaultModel == null) defaultModel = (Providers.Find(Providers.Preferred) ?? Providers.Find(Providers.Anthropic)).DefaultModel(Standard);
+            _tiers[Fast] = new Route { Tier = Fast, Model = fastModel ?? defaultModel, IsDefault = fastModel == null, Effort = "medium" };
+            _tiers[Standard] = new Route { Tier = Standard, Model = standardModel ?? defaultModel, IsDefault = standardModel == null, Effort = "medium" };
+            _tiers[Deep] = new Route { Tier = Deep, Model = deepModel ?? defaultModel, IsDefault = deepModel == null, Effort = "high" };
             ReviewUnit = "section";
             AlwaysPacks = new List<string> { "Headings", "UI", "Lists", "Steps" };
             Source = fastModel == null && standardModel == null && deepModel == null ? "built-in" : "settings";
@@ -129,7 +134,7 @@ namespace FlareAI.Core.Llm
                 {
                     Route r;
                     if (!_tiers.TryGetValue(t.Name, out r)) continue;
-                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) { r.Model = m; _teamModels.Add(m); } else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
+                    if (t.Value["model"] != null) { var m = (string)t.Value["model"]; if (!models) { } else if (gateway ? IsGatewayModelName(m) : IsModelName(m)) { r.Model = m; r.IsDefault = false; _teamModels.Add(m); } else Diagnostics.Log("models.json: ignored model for tier " + t.Name); }
                     if (t.Value["effort"] != null) { var e = (string)t.Value["effort"]; if (Efforts.Contains(e)) r.Effort = e; else Diagnostics.Log("models.json: ignored effort for tier " + t.Name); }
                 }
                 foreach (var t in (o["tasks"] as JObject ?? new JObject()).Properties())

@@ -29,7 +29,8 @@ problems (288 lint-type, 87 judgment, 54 structure). Headless harness: `tools/Fl
 - Recall saturates: the planted judgment problems are too easy to separate the models. Noise, cost and rewrite fidelity
   are what differ.
 
-**Routing decisions taken:**
+**Routing decisions taken** (replaced in 0.3.25, when gpt-6-luna and Claude Haiku 5.5 became the defaults for every tier, see
+`docs/dev/ai-providers.md`):
 
 - Review and rewrites stay on Sonnet 5.5 at medium effort.
 - The fast tier (refine, assists) moves to Haiku 5.5 at **medium**: half the noise of low at the same price.

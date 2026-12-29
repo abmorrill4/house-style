@@ -148,7 +148,7 @@ header row, "click here", typed phone numbers and URLs). One shared snippet (`Le
 ```
 dotnet build tools/FlareAI.Bench
 tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai               # style rules and structure, free
-tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --sample 40 --rewrites 8   # AI review, about $1 on Sonnet
+tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --sample 40 --rewrites 8   # AI review, about $0.20 on gpt-6-luna, about $4.50 on Sonnet
 tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe summarize bench-out
 ```
 

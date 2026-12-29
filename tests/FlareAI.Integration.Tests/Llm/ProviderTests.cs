@@ -161,7 +161,11 @@ namespace FlareAI.Integration.Tests.Llm
                 Assert.Equal(header == "api-key" ? Key : "Bearer " + Key, sent.Headers[header]);
                 var body = JObject.Parse(sent.Body);
                 Assert.Equal("system", (string)body["messages"][0]["role"]);
-                Assert.Equal("Rules.\n\nPacks.\n\nTerms.", (string)body["messages"][0]["content"]);
+                var system = body["messages"][0]["content"];
+                Assert.Equal("Rules.\n\nPacks.\n\nTerms.", system is JArray ? string.Join("\n\n", system.Select(p => (string)p["text"])) : (string)system);
+                // Only GPT models take cache breakpoints. The Azure deployment here has a name of its own.
+                Assert.Equal(id == "openai", body["prompt_cache_options"] != null);
+                Assert.Equal(id == "openai", sent.Body.Contains("prompt_cache_breakpoint"));
                 Assert.Equal(new[] { "system", "user", "assistant", "user" }, body["messages"].Select(m => (string)m["role"]).ToArray());
                 Assert.Equal(800, (int)body[ceiling]);
                 Assert.Equal(effort, (string)body["reasoning_effort"]);
@@ -214,7 +218,7 @@ namespace FlareAI.Integration.Tests.Llm
                 Assert.Equal("/v1/messages", sent.Path);
                 Assert.Equal(Key, sent.Headers["x-api-key"]);
                 var body = JObject.Parse(sent.Body);
-                Assert.Equal("anthropic.claude-sonnet-5-5", (string)body["model"]);
+                Assert.Equal("anthropic.claude-haiku-5-5", (string)body["model"]);
                 Assert.Null(body["fallbacks"]);
                 Assert.Equal("bedrock", response.Provider);
             }

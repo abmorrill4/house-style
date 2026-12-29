@@ -64,6 +64,10 @@ namespace FlareAI.Core.Actions
         /// that could apply to it and the model. A review carries over applied fixes only when this hasn't changed.
         /// </summary>
         public string Context { get; set; }
+        /// <summary>Works out both hashes again, for when the model asked for has changed since the unit was prepared.</summary>
+        internal Action Identify { get; set; }
+        /// <summary>The model both hashes were made with.</summary>
+        internal string Model { get; set; }
         /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
         public List<UnitHeading> Above { get; set; }
         /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
@@ -151,16 +155,16 @@ namespace FlareAI.Core.Actions
         private LlmRequest Request(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
         {
             var route = Routing.For(task);
-            // The cached prefix is (model, output schema, system prompt): the schema sits ahead of the system prompt, and
-            // caches are per model. So tasks share a cache entry only when all three match: review, rewrite and restructure
-            // do (Sonnet, Contracts.EditSchema, the same always-on block); refine (Haiku), draft (Opus) and extract (its own
-            // schema) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
+            // The cached prefix is (model, effort, output schema, system prompt): the schema sits ahead of the system prompt, and
+            // caches are per model and, at OpenAI, per effort. So tasks share a cache entry only when all four match: review,
+            // rewrite and restructure do (Contracts.EditSchema, the same always-on block); refine and extract (their own schema)
+            // and draft (a higher effort) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
             scope = scope ?? new GuideScope();
             if (scope.Always.Count == 0) scope.Always = new HashSet<string>(Routing.AlwaysPacks ?? new List<string>());
             var system = guide ? _prompts.BuildSystemParts(scope) : new[] { _prompts.BuildPlainSystem(), null, null };
             return new LlmRequest
             {
-                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
+                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, DefaultModel = route.IsDefault, Effort = route.Effort,
                 CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
@@ -177,6 +181,22 @@ namespace FlareAI.Core.Actions
         {
             var req = Request(task, user, schema, images, scope, guide, history, documents);
             req.Cancel = cancel;
+            return Ask(req);
+        }
+
+        /// <param name="asked">The model that answered: a gateway's default can change while it is asked.</param>
+        private LlmResponse Ask(string task, string user, JObject schema, out string asked, GuideScope scope)
+        {
+            var req = Request(task, user, schema, null, scope);
+            var resp = Ask(req);
+            asked = req.Model;
+            return resp;
+        }
+
+        private LlmResponse Ask(LlmRequest req)
+        {
+            var task = req.Task;
+            var schema = req.Schema;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
@@ -195,21 +215,21 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
-                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
-                    Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(req.Model) : req.Model;
+                    Logging.Log.Current.Warn("ai_call", "task", task, "model", req.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }
                 catch (Exception) { }
                 throw;
             }
-            Usage.Record(task, route.Model, resp, sw.Elapsed.TotalSeconds);
+            Usage.Record(task, req.Model, resp, sw.Elapsed.TotalSeconds);
             try
             {
-                Logging.Log.Current.Info("ai_call", "task", task, "model", route.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
+                Logging.Log.Current.Info("ai_call", "task", task, "model", req.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
                     "output_tokens", resp.OutputTokens, "cached_tokens", resp.CacheReadTokens, "ms", sw.ElapsedMilliseconds, "result", "ok");
             }
             catch (Exception) { }
-            Diagnostics.Log(task + ": " + route.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
+            Diagnostics.Log(task + ": " + req.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
                             " out=" + resp.OutputTokens + " stop=" + resp.StopReason + " " + sw.ElapsedMilliseconds + "ms");
             if (schema != null && resp.Json == null)
             {
@@ -695,8 +715,15 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
+                var content = own[i];
+                u.Identify = () =>
+                {
+                    var request = Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags });
+                    u.Identity = Identity(request);
+                    u.Model = request.Model;   // a gateway's default is filled in when the request is written
+                    u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = content, AllWords = true, Tags = u.Scope.Tags }));
+                };
+                u.Identify();
             }
             return units;
         }
@@ -746,7 +773,10 @@ namespace FlareAI.Core.Actions
         /// <summary>Step 2 (no DOM access; runs off the UI thread, several at once): the model's findings for one unit.</summary>
         public List<StyleFinding> CallReview(ReviewUnit unit)
         {
-            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, null, unit.Scope);
+            string asked;
+            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, out asked, unit.Scope);
+            // The gateway refused the default the unit was prepared with: save the review under the model that wrote it.
+            if (Routing.For("review").IsDefault && unit.Identify != null && asked != unit.Model) unit.Identify();
             int dropped;
             var raw = Contracts.ReadReview(resp.Json, unit.Runs, out dropped);
             if (dropped > 0) Diagnostics.Log("Review: dropped " + Plural.Of(dropped, "finding") + " that broke the contract");
@@ -800,18 +830,35 @@ namespace FlareAI.Core.Actions
                                 Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
         {
             var send = new List<ReviewUnit>();
-            foreach (var unit in units)
+            Action<IEnumerable<ReviewUnit>> answer = these =>
             {
-                var saved = fresh ? null : SavedReview(cache, unit);
-                if (saved != null) found(unit, saved, ReviewOutcome.Saved);
-                else send.Add(unit);
-            }
+                foreach (var unit in these)
+                {
+                    var saved = fresh ? null : SavedReview(cache, unit);
+                    if (saved != null) found(unit, saved, ReviewOutcome.Saved);
+                    else send.Add(unit);
+                }
+            };
+            answer(units);
             if (!call) return;
+            // Until a gateway has said which models it allows, its default is a guess, and a review is saved under the model
+            // that wrote it. So the units left are looked up again once the default is known.
+            var gateway = _llm as BifrostClient;
+            var byDefault = gateway != null && Routing.For("review").IsDefault;
+            if (byDefault && send.Count > 0)
+            {
+                var model = FindDefault(gateway, stopped);
+                var changed = send.Where(u => model != null && u.Model != model).ToList();
+                foreach (var unit in changed) unit.Identify();
+                if (changed.Count > 0) { var left = send.ToList(); send.Clear(); answer(left); }
+            }
             var sent = new bool[send.Count];
             WarmThenParallel(send.Count, Parallelism, i =>
             {
                 if (stopped()) return;
                 sent[i] = true;
+                // The gateway may have refused the default for the first unit: the rest can have a review saved under the next one.
+                if (byDefault && gateway.FindDefault(System.Threading.CancellationToken.None) != send[i].Model) send[i].Identify();
                 bool reused;
                 var raw = ReviewWith(cache, send[i], fresh, out reused);
                 found(send[i], raw, reused ? ReviewOutcome.Saved : ReviewOutcome.Reviewed);
@@ -824,6 +871,15 @@ namespace FlareAI.Core.Actions
                 send[i].Allowed = Citable(send[i]);
                 found(send[i], earlier, ReviewOutcome.Earlier);
             }
+        }
+
+        /// <summary>The gateway's default model, or null when the writer stopped the check before the gateway answered.</summary>
+        private static string FindDefault(BifrostClient gateway, Func<bool> stopped)
+        {
+            var cancel = new System.Threading.CancellationTokenSource();   // not disposed: the timer can still be calling it
+            using (new System.Threading.Timer(_ => { if (stopped()) cancel.Cancel(); }, null, 0, 100))
+                try { return gateway.FindDefault(cancel.Token); }
+                catch (OperationCanceledException) { return null; }
         }
 
         private void Reused(ReviewUnit unit, List<StyleFinding> raw)

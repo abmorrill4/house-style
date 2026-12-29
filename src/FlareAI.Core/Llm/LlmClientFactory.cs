@@ -17,7 +17,7 @@ namespace FlareAI.Core.Llm
         public static ILlmClient Build(PluginSettings s, string key, int timeoutSeconds)
         {
             if (s.Provider == LlmProvider.Bifrost) return new BifrostClient(s.BaseUrl, key, s.Model, timeoutSeconds);
-            if (s.Provider == LlmProvider.AnthropicDirect) return new AnthropicClient(s.BaseUrl, key, s.Model, timeoutSeconds);
+            if (s.Provider == LlmProvider.AnthropicDirect) return new AnthropicClient(s.BaseUrl, key, s.ModelFor(Routing.Standard), timeoutSeconds);
             var def = Providers.Get(s.ProviderId);
             var model = s.ModelFor(Routing.Standard);
             if (string.IsNullOrEmpty(model)) throw new LlmException("No model chosen. Open House Style > Settings and enter a model name.", 0, null, LlmFailure.Auth);

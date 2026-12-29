@@ -10,7 +10,7 @@ documentation style guide and your team's own rules, and lists the issues it fin
 every change is a Flare tracked change.
 
 Linting runs on your computer at no cost. An AI review, rewrites, answers and new text written for you are optional. They
-use your own Anthropic API key or your company's AI gateway. Anything the AI writes goes into the topic as one tracked
+use your own API key from OpenAI, Anthropic or another provider, or your company's AI gateway. Anything the AI writes goes into the topic as one tracked
 change that you can undo.
 
 Website: <https://gethousestyle.com/>
@@ -43,7 +43,7 @@ or `docs/README-INSTALL.md`.
 ## Privacy
 
 Style checks run on your computer. When you use an AI feature, the text being checked (for alt text, the image) and the
-rules that apply go to Anthropic under your key, or to your company's gateway. Your key is encrypted with Windows DPAPI
+rules that apply go to the AI provider you choose under your key, or to your company's gateway. Your key is encrypted with Windows DPAPI
 and never logged. House Style sends a report only when you choose Send, or by itself when **Send error reports
 automatically** is checked in Settings. Reports never include your topic text unless you type it in, and never your key
 or settings that could hold a secret. You can see exactly what a report holds before it goes. Once a day House Style
