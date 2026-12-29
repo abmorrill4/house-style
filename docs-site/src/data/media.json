@@ -52,7 +52,7 @@
     },
     "ask-ai-result": {
       "asset": "docs-site/src/assets/screenshots/ask-ai-result.png",
-      "commit": "a086dcc2",
+      "commit": "208a8f69",
       "date": "2026-12-29",
       "size": [
         826,
@@ -61,11 +61,11 @@
       "definition": "adfbb7be17882c67",
       "files": {
         "src/FlareAI.Flare/UI/DiffView.cs": "ca9a00e73852600c",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "3656641ea55a0756"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
         "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "6c8f980419d2fbb4"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     },
     "context-menu-rewrite": {
@@ -413,22 +413,22 @@
       }
     },
     "lint-topic-ai-review": {
-      "commit": "a086dcc2",
+      "commit": "208a8f69",
       "date": "2026-12-29",
       "version": "0.3.25",
       "seconds": 48,
       "definition": "79961a9dd68e60e1",
       "files": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "3b200a87fd8ff55b",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "3656641ea55a0756"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "6c8f980419d2fbb4"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     },
     "rewrite-ask-ai": {
-      "commit": "a086dcc2",
+      "commit": "208a8f69",
       "date": "2026-12-29",
       "version": "0.3.25",
       "seconds": 40,
@@ -436,12 +436,12 @@
       "files": {
         "src/FlareAI.Flare/Commands.cs": "54580f907af56745",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "3656641ea55a0756"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f",
         "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "6c8f980419d2fbb4"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     }
   }
