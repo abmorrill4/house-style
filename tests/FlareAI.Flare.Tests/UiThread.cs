@@ -20,6 +20,10 @@ namespace FlareAI.Flare.Tests
             return desktop;
         });
 
+        [DllImport("ole32.dll")]
+        private static extern void CoUninitialize();
+        [DllImport("ole32.dll")]
+        private static extern int CoInitializeEx(IntPtr reserved, int model);
         [DllImport("imm32.dll")]
         private static extern bool ImmDisableIME(int thread);
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -37,7 +41,14 @@ namespace FlareAI.Flare.Tests
         public static void Enter()
         {
             ImmDisableIME(-1);   // a desktop of its own has no input method service, and each first window waited for one
-            if (!SetThreadDesktop(Desktop.Value)) throw new Win32Exception();
+            // Windows won't move a thread that owns a window. COM gives the process's first STA thread a hidden one as the
+            // thread starts, so COM is left for the move and joined again after it.
+            var desktop = Desktop.Value;
+            CoUninitialize();
+            var moved = SetThreadDesktop(desktop);
+            var error = Marshal.GetLastWin32Error();
+            CoInitializeEx(IntPtr.Zero, 2 /* COINIT_APARTMENTTHREADED */);
+            if (!moved) throw new Win32Exception(error);
             WindowsFormsSynchronizationContext.AutoInstall = false;
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         }

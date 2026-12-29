@@ -244,24 +244,85 @@ namespace FlareAI.Core.Actions
             catch (AggregateException ae) { throw ae.Flatten().InnerExceptions[0]; }
         }
 
+        /// <summary>What a command that needs text says about a topic that has none.</summary>
+        public const string EmptyTopic = "This topic is empty. Add some text, then try again.";
+        public const string LooseText = "This text isn't in a paragraph. Put it in a paragraph, then try again.";
+        public const string NoTextHere = "Click in the topic's text, then try again.";
+        /// <summary>What a rewrite says when it passed over text it can't change.</summary>
+        public const string LeftAsItIs = "Text that isn't in a paragraph was left as it is.";
+
+        /// <summary>
+        /// The blocks a command that needs text works on (rewrite, ask): elements only, since it can't work on text outside
+        /// a paragraph. Throws when there are none: ask <see cref="TextRefusal"/> first.
+        /// </summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, doc == null ? null : doc.SelectionNodes);
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(IsChangeable).ToList();
+            if (blocks.Count == 0) throw new InvalidOperationException(TextRefusal(doc));
+            return blocks;
         }
 
-        /// <summary>Flare always has a caret; a caret with no selected text means "check the whole topic".</summary>
+        /// <summary>A rewrite replaces whole elements, and never one piece of a sentence that sits straight in the body.</summary>
+        private static bool IsChangeable(XmlNode b) { return b.NodeType == XmlNodeType.Element && !BlockSelector.InLooseText(b); }
+
+        /// <summary>
+        /// Why a command that changes the text at the cursor or selection (rewrite, ask for a change) has nothing to work on,
+        /// or null when it has.
+        /// </summary>
+        public string TextRefusal(IDocumentAdapter doc)
+        {
+            var selected = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (selected.Any(IsChangeable)) return null;
+            return selected.Count > 0 ? LooseText : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        /// <summary>A question only reads, so text outside a paragraph will do.</summary>
+        public string QuestionRefusal(IDocumentAdapter doc)
+        {
+            return Blocks(doc, doc == null ? null : doc.SelectionNodes).Count > 0 ? null : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        public IList<XmlNode> PickQuestionBlocks(IDocumentAdapter doc)
+        {
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (blocks.Count == 0) throw new InvalidOperationException(QuestionRefusal(doc));
+            return blocks;
+        }
+
+        /// <summary>Why a command that reads the whole topic has nothing to read. The cursor makes no difference.</summary>
+        public string TopicRefusal(IDocumentAdapter doc)
+        {
+            if (PickAllBlocks(doc).Count > 0) return null;
+            var body = BlockSelector.FindBody(doc.Document);
+            // A CDATA section shows as text but is no block: the topic isn't empty.
+            return body != null && body.InnerText.Trim().Length > 0 ? LooseText : EmptyTopic;
+        }
+
+        /// <summary><see cref="LeftAsItIs"/> when the selection holds text outside a paragraph beside the blocks being changed.</summary>
+        private string LeftOut(IDocumentAdapter doc, IList<XmlNode> blocks)
+        {
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Any(BlockSelector.InLooseText) && selected.Where(IsChangeable).SequenceEqual(blocks) ? LeftAsItIs : null;
+        }
+
+        /// <summary>
+        /// What a check looks at. Flare always has a caret; a caret with no selected text means "check the whole topic".
+        /// None for an empty topic: a check of nothing finds nothing.
+        /// </summary>
         public IList<XmlNode> PickCheckBlocks(IDocumentAdapter doc)
         {
-            return string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? PickBlocks(doc, new List<XmlNode>()) : PickBlocks(doc);
+            if (string.IsNullOrEmpty(doc == null ? null : doc.SelectionText)) return PickAllBlocks(doc);
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Count > 0 ? selected : PickAllBlocks(doc);   // a selection outside the text checks the topic
         }
 
-        /// <summary>Every block of the topic, regardless of selection.</summary>
+        /// <summary>Every block of the topic, regardless of selection. None for an empty topic.</summary>
         public IList<XmlNode> PickAllBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, new List<XmlNode>());
+            return Blocks(doc, new List<XmlNode>());
         }
 
-        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> Blocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
@@ -270,9 +331,7 @@ namespace FlareAI.Core.Actions
             // Only reading gets this far with such a copy, because every write is refused for a file open as text.
             var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
             if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
-            var blocks = BlockSelector.SelectBlocks(xml, selection);
-            if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
-            return blocks;
+            return BlockSelector.SelectBlocks(xml, selection);
         }
 
         /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
@@ -355,8 +414,7 @@ namespace FlareAI.Core.Actions
                 catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); continue; }
                 var body = BlockSelector.FindBody(snippet);
                 if (body == null) continue;
-                var inner = new List<XmlNode>();
-                foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) inner.Add(c);
+                var inner = BlockSelector.BodyBlocks(body);
                 foreach (var f in Lint(inner))
                 {
                     f.DocumentPath = path;
@@ -533,8 +591,7 @@ namespace FlareAI.Core.Actions
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
-                    var blocks = new List<XmlNode>();
-                    foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
+                    var blocks = BlockSelector.BodyBlocks(body);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
                     foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
@@ -1553,7 +1610,8 @@ namespace FlareAI.Core.Actions
             var found = lint ? SafeLint(blocks, notes) : new List<StyleFinding>();
             var proposal = RewriteRuns(blocks, instruction, found, task);
             proposal.Notes = notes;
-            if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
+            var skipped = LeftOut(doc, blocks);
+            if (!lint || _style == null || notes.Count > 0) return WithNote(WithHeld(proposal), skipped);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
@@ -1564,7 +1622,13 @@ namespace FlareAI.Core.Actions
                 if (leftAfter.Count < left.Count) { repaired.Notes = notes; proposal = repaired; left = leftAfter; }
             }
             proposal.RemainingLint = left;
-            return WithHeld(proposal);
+            return WithNote(WithHeld(proposal), skipped);
+        }
+
+        private static RewriteProposal WithNote(RewriteProposal proposal, string note)
+        {
+            if (note != null) proposal.Notes.Add(note);
+            return proposal;
         }
 
         /// <summary>
@@ -1693,7 +1757,7 @@ namespace FlareAI.Core.Actions
                 proposal.NoChange = "House Style couldn't restructure this text. Try describing the new paragraphs or list you want.";
             proposal.Notes = notes;
             proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
-            return proposal;
+            return WithNote(proposal, LeftOut(doc, blocks));
         }
 
         /// <summary>The suggestion has the original's structure and words, so there is nothing to apply.</summary>

@@ -111,7 +111,7 @@ namespace FlareAI.Core.Style
                 {
                     var body = BlockSelector.FindBody(doc);
                     if (body == null) return false;
-                    foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
+                    blocks.AddRange(BlockSelector.BodyBlocks(body));
                 }
             }
 
