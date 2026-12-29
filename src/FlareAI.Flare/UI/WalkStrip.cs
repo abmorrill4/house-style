@@ -8,7 +8,9 @@ namespace FlareAI.Flare.UI
     /// <summary>
     /// The strip above the list while one rule is walked place by place: the rule's title and severity, where you are
     /// ("12 of 48", announced), why and an example (3 lines, More opens the rest in place), and the rule-wide actions.
-    /// It lays itself out to its width and is as tall as its parts need: it never has a scroll box.
+    /// It lays itself out to its width and is as tall as its parts need. Where that is more than <see cref="MaxHeight"/>
+    /// it goes compact: the counter, severity and title share a line, the reason takes one, and the example and keyboard
+    /// tip are left out, so the counter, the reason and the buttons stay in view in a short pane.
     /// </summary>
     internal sealed class WalkStrip : Panel
     {
@@ -24,7 +26,10 @@ namespace FlareAI.Flare.UI
         private string _reasonText = "", _exampleText = "";
         private int _maxHeight;
 
-        /// <summary>The tallest the strip gets (0 = no limit). A rule that needs more scrolls, so the list under it keeps rows.</summary>
+        /// <summary>The height of the compact strip: what it keeps however short the pane is.</summary>
+        public int ControlsHeight { get; private set; }
+
+        /// <summary>The tallest the strip gets (0 = no limit). A rule that needs more goes compact, and scrolls if that is not enough.</summary>
         public int MaxHeight
         {
             get { return _maxHeight; }
@@ -188,10 +193,13 @@ namespace FlareAI.Flare.UI
             SuspendLayout();
             try
             {
-                var height = Arrange(width);
+                ControlsHeight = Arrange(width, true, false);
+                var height = Arrange(width, false, _reasonOpen);
+                var compact = MaxHeight > 0 && height > MaxHeight;
+                if (compact) height = Arrange(width, true, _reasonOpen);
                 var scrolls = MaxHeight > 0 && height > MaxHeight;
                 // Beside a scroll bar there is less room, so it is placed again.
-                if (scrolls) height = Arrange(Math.Max(20, width - SystemInformation.VerticalScrollBarWidth));
+                if (scrolls) height = Arrange(Math.Max(20, width - SystemInformation.VerticalScrollBarWidth), compact, _reasonOpen);
                 AutoScroll = scrolls;
                 AutoScrollMinSize = scrolls ? new Size(0, height) : Size.Empty;
                 var shown = scrolls ? MaxHeight : height;
@@ -201,8 +209,11 @@ namespace FlareAI.Flare.UI
         }
 
         /// <summary>Places the parts top to bottom at <paramref name="width"/> and returns the height they take.</summary>
-        private int Arrange(int width)
+        private int Arrange(int width, bool compact, bool reasonOpen)
         {
+            _title.AutoEllipsis = compact;
+            _reason.AutoEllipsis = true;   // a clamped reason ends in an ellipsis, not mid word
+            if (compact) return ArrangeCompact(width, reasonOpen);
             var top = Padding.Top + (AutoScroll ? AutoScrollPosition.Y : 0);
             var start = top - Padding.Top;
             top = PlaceLine(_title, top, width);
@@ -221,16 +232,70 @@ namespace FlareAI.Flare.UI
             else
             {
                 _finished.Visible = false;
-                top = Place(_reason, _reasonMore, _reasonText, _reasonOpen, top, width);
+                top = Place(_reason, _reasonMore, _reasonText, reasonOpen, top, width);
                 top = Place(_example, _exampleMore, _exampleText, _exampleOpen, top, width);
             }
-            top = PlaceButtons(top, width);
+            top = PlaceButtons(top, width, S(6));
             if (!_isFinished) { top = PlaceLine(_tip, top, width); }
             return top + Padding.Bottom - start;
         }
 
+        /// <summary>The short pane's strip: "1 of 6  ▲ Warning  Title", the reason on one line, then the buttons and More.</summary>
+        private int ArrangeCompact(int width, bool reasonOpen)
+        {
+            var top = S(2) + (AutoScroll ? AutoScrollPosition.Y : 0);
+            var start = top - S(2);
+            _example.Visible = _exampleMore.Visible = _tip.Visible = _reasonMore.Visible = false;
+            _counter.Visible = _severity.Visible = !_isFinished;
+            var x = 0;
+            var line = _title.Font.Height;
+            if (!_isFinished)
+            {
+                foreach (var l in new Label[] { _counter, _severity })
+                {
+                    var w = Math.Min(width, TextRenderer.MeasureText(l.Text, l.Font, Size.Empty, TextFormatFlags.NoPrefix).Width);
+                    l.SetBounds(Padding.Left + x, top, w, line);
+                    x += w + S(6);
+                }
+                if (width - x < S(80)) { top += line; x = 0; }   // a very narrow pane: the title gets its own line
+            }
+            _title.Visible = true;
+            _title.SetBounds(Padding.Left + x, top, Math.Max(1, width - x), line);
+            top += line + S(2);
+
+            _finished.Visible = _isFinished;
+            _reason.Visible = !_isFinished && _reasonText.Length > 0;
+            var more = false;
+            if (_isFinished) top = PlaceLine(_finished, top, width);
+            else if (_reason.Visible)
+            {
+                if (_reason.Text != _reasonText) _reason.Text = _reasonText;
+                var one = _reason.Font.Height;
+                var full = TextRenderer.MeasureText(_reasonText, _reason.Font, new Size(width, 0), Wrap).Height;
+                more = full > one + 1;
+                var h = reasonOpen ? full : one;
+                _reason.SetBounds(Padding.Left, top, width, h);
+                top += h + S(2);
+            }
+            var buttons = top;
+            top = PlaceButtons(top, width, S(2));
+            if (more)
+            {
+                // More sits at the right of the button row, or on its own line when there is no room there.
+                _reasonMore.Text = reasonOpen ? "Less" : "More";
+                _reasonMore.Visible = true;
+                var size = _reasonMore.PreferredSize;
+                var right = 0;
+                foreach (var b in new[] { _changeAll, _allRules, _nextRule }) if (b.Visible) right = Math.Max(right, b.Right);
+                if (right + S(6) + size.Width <= Padding.Left + width && top > buttons)
+                    _reasonMore.Location = new Point(Padding.Left + width - size.Width, top - S(2) - (S(23) + size.Height) / 2);
+                else { _reasonMore.Location = new Point(Padding.Left, top); top += size.Height; }
+            }
+            return top + S(2) - start;
+        }
+
         /// <summary>Buttons flow left to right and wrap below when the strip is narrow.</summary>
-        private int PlaceButtons(int top, int width)
+        private int PlaceButtons(int top, int width, int below)
         {
             var x = 0; var rowH = 0; var any = false;
             foreach (var b in new[] { _changeAll, _allRules, _nextRule })
@@ -247,7 +312,7 @@ namespace FlareAI.Flare.UI
                 rowH = Math.Max(rowH, h);
                 any = true;
             }
-            return any ? top + rowH + S(6) : top;
+            return any ? top + rowH + below : top;
         }
     }
 }

@@ -1032,6 +1032,33 @@ namespace FlareAI.Flare.Tests
         [Theory]
         [InlineData(250)]
         [InlineData(320)]
+        public void ReviewOneByOne_InAShortPane_KeepsTheStripsControls_AndTheHeadingsComeBackWhenTall(int height)
+        {
+            WithProject(Enumerable.Repeat(Topic, 6).ToArray(), 320, 800, (panel, form) =>
+            {
+                var list = All(panel).OfType<ListView>().Single();
+                Pump(() => list.Items.Count > 0, 15000);
+                list.Items[0].Selected = true; Pump(null, 300);
+                ButtonNamed(panel, "Review One by One").PerformClick(); Pump(null, 300);
+                form.ClientSize = new Size(320, height); Pump(null, 500);
+
+                var walk = All(panel).OfType<WalkStrip>().Single();
+                Assert.False(walk.VerticalScroll.Visible, "the strip scrolls");
+                var controls = walk.Controls.Cast<Control>().Where(c => c.Visible).ToList();
+                Assert.Contains(controls, c => c is LiveLabel && c.Text == "1 of 6");
+                Assert.Contains(controls, c => c.Text.StartsWith("Don't start a sentence", StringComparison.Ordinal));
+                Assert.Contains(controls, c => c is Button && c.Text == "All Rules");
+                foreach (var c in controls) Assert.True(walk.ClientRectangle.Contains(c.Bounds), "'" + c.Text + "' is cut off " + c.Bounds + " of " + walk.ClientSize);
+
+                form.ClientSize = new Size(320, 900); Pump(null, 500);
+                Assert.True(list.ShowGroups, "no headings in a tall pane");
+                Assert.All(list.Items.Cast<ListViewItem>().ToList(), i => Assert.True(i.Bounds.Height > 0));   // Bounds throws for a row Windows doesn't draw
+            });
+        }
+
+        [Theory]
+        [InlineData(250)]
+        [InlineData(320)]
         public void ABatchResult_InAShortPane_LeavesThreeRows(int height)
         {
             WithByFile((panel, form, list) =>

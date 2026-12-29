@@ -573,7 +573,7 @@ namespace FlareAI.Flare.UI
             _footer.Layout += (s, e) => FitPaneHeight();
             _header.ClientSizeChanged += (s, e) => FitHeaderButtons();
             split.Panel1.SizeChanged += (s, e) => FitListExtras();
-            _walkStrip.SizeChanged += (s, e) => FitPaneHeight();
+            _walkStrip.SizeChanged += (s, e) => { FitPaneHeight(); SizeCard(); };
             _walkStrip.VisibleChanged += (s, e) => { FitPaneHeight(); SizeCard(); FitListExtras(); };
             _result.VisibleChanged += (s, e) => { FitPaneHeight(); SizeCard(); FitListExtras(); };
             VisibleChanged += (s, e) => FitPaneHeight();
@@ -889,7 +889,7 @@ namespace FlareAI.Flare.UI
         /// <summary>The least the walk strip and the batch result take from over and under the list while they show.</summary>
         private int ExtrasMin()
         {
-            return (_walkStrip.Visible ? Math.Min(_walkStrip.Height, S(CardMinHeight)) : 0) +
+            return (_walkStrip.Visible ? _walkStrip.ControlsHeight : 0) +
                    (_result != null && _result.Visible ? Math.Min(_result.Height, S(36)) : 0);
         }
 
@@ -950,13 +950,39 @@ namespace FlareAI.Flare.UI
             return true;
         }
 
-        /// <summary>The walk strip and the batch result over and under the list give way before the list loses its rows.</summary>
+        /// <summary>
+        /// The walk strip and the batch result over and under the list give way before the list loses its rows, down to the
+        /// strip's counter, reason and buttons. The list's group headings give way first.
+        /// </summary>
         private void FitListExtras()
         {
             if (_split == null || _walkStrip == null || _result == null || _split.Panel1.Height <= 0) return;
             var room = _split.Panel1.Height - RowsHeight(ShortRows);
-            _walkStrip.MaxHeight = Math.Max(S(40), room);
+            _walkStrip.MaxHeight = Math.Max(_walkStrip.ControlsHeight, room);
             if (_result.Visible) _result.Height = Math.Min(_resultHeight, Math.Max(S(36), room - (_walkStrip.Visible ? _walkStrip.Height : 0)));
+            FitGroupHeadings();
+        }
+
+        /// <summary>
+        /// Windows draws a heading over each group of rows (with visual styles, as in Flare), and each takes about a row.
+        /// The headings show only where the list has room for three issues that each have their own.
+        /// </summary>
+        private void FitGroupHeadings()
+        {
+            var heading = _list.Font.Height + S(8);
+            var show = _list.Height >= ShortRows * (RowHeightPx() + heading) + HeaderPx() + ListChrome();
+            if (_list.ShowGroups == show) return;
+            _list.ShowGroups = show;
+            if (!show) return;
+            // A row added while the headings were off was never given its group in the Windows list, and a row with no
+            // group isn't drawn once they are on: give every row its group again.
+            foreach (ListViewItem item in _list.Items)
+            {
+                var group = item.Group;
+                if (group == null) continue;
+                item.Group = null;
+                item.Group = group;
+            }
         }
 
         /// <summary>One line when it fits, else the full width with the text wrapped: a button never runs past the pane's edge.</summary>
@@ -1211,7 +1237,7 @@ namespace FlareAI.Flare.UI
             var listMin = ListMin();
             if (_split.Height < listMin + bar + _split.SplitterWidth) return;
             var target = PaneRows.DrawerHeight(_drawerOpen, S(_drawerWriterLogical), _split.Height, _split.SplitterWidth, bar, listMin,
-                                                 RowsHeight(5), _drawerBar.Height + S(CardMinHeight), RowsHeight(ShortRows) + ExtrasMin());
+                                                 ExtrasMin() > 0 ? RowsHeight(ShortRows) + ExtrasMin() : RowsHeight(5), _drawerBar.Height + S(CardMinHeight), RowsHeight(ShortRows) + ExtrasMin());
             var distance = _split.Height - target - _split.SplitterWidth;
             _settingSplitter = true;
             try
@@ -1220,6 +1246,7 @@ namespace FlareAI.Flare.UI
                 _split.Panel1MinSize = listMin;
                 if (Math.Abs(_split.SplitterDistance - distance) > 1) _split.SplitterDistance = distance;
                 _split.Panel2.PerformLayout();
+                FitGroupHeadings();
                 // A squeezed list still shows the selected row (or the first) whole.
                 if (_list.Items.Count > 0)
                 {

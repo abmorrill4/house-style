@@ -213,6 +213,8 @@ registering the same `name` twice.
 - Controls added to an already-visible pane never get `VisibleChanged`; start work explicitly.
 - Not public API: keep every use in `UI/PanelHost.cs` (`FlarePane`), JIT-isolated, with the floating-window fallback.
 
+- **List view groups in the pane (2026-12-29, WinForms, seen in the unit tests with visual styles on, as Flare has them).** Each group heading takes about a row. A row added while `ShowGroups` is false gets no group in the Windows list, so turning the headings back on leaves it undrawn and `ListViewItem.Bounds` throws: set each row's `Group` again after turning them on.
+
 ## Variables and redo (verified Flare 22)
 - Any tracked *node* operation whose content includes a `MadCap:variable` (InsertDocumentNode of a variable, or a
   ReplaceDocumentNode of an element containing one) undoes fine but **crashes Flare on Redo** ("specified node cannot
