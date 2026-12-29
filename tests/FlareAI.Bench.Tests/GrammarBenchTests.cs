@@ -52,6 +52,22 @@ namespace FlareAI.Bench.Tests
             Assert.Equal("It can be set.", ChangeScore.Apply(input, changes));
         }
 
+        [Theory]
+        [InlineData("li", "Present if realm is present", true)]
+        [InlineData("li", "Added a field to response.", true)]
+        [InlineData("li", "The server reads the file when it starts.", false)]
+        [InlineData("td", "The file is read when the server starts.", false)]
+        [InlineData("td", "Name of field", true)]
+        [InlineData("h2", "Restart the server.", true)]
+        [InlineData("p", "Present if realm is present", false)]
+        public void ClippedStyleIsReadSentenceBySentence(string element, string text, bool clipped)
+        {
+            var doc = new System.Xml.XmlDocument();
+            var block = doc.CreateElement(element);
+            block.InnerText = text;
+            Assert.Equal(clipped, Small.Clipped(block, text.Length / 2));
+        }
+
         [Fact]
         public void TwoReadersSettleAChangeTheKeyDoesNotList()
         {

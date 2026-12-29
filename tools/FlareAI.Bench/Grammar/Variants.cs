@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
+using FlareAI.Core.Nlp;
 using FlareAI.Core.Style;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -170,7 +171,7 @@ namespace FlareAI.Bench.Grammar
             }
             if (_parts.Contains("keep")) Keep(map, text, _parts.Contains("keep-gram"));
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
-            if (_parts.Contains("clip") && Clipped(context.Paragraph)) NoFillers(map, text, context);
+            if (_parts.Contains("clip")) NoFillers(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -180,19 +181,31 @@ namespace FlareAI.Bench.Grammar
             };
         }
 
-        private static readonly Regex Article = new Regex(@"\b(a|an|the)\b", RegexOptions.IgnoreCase);
         private static readonly Regex Entry = new Regex(@"^\W*(fix|fixed|add|added|change|changed|remove|removed|improve|improved|update|updated|deprecate|deprecated|bump|bumped|get|post|patch|put|delete)\b", RegexOptions.IgnoreCase);
 
-        // Headings, table cells, changelog lines and list items written as labels leave articles and subjects out on purpose.
-        internal static bool Clipped(XmlElement block)
+        private static readonly Regex Determiner = new Regex(@"\b(a|an|the|this|that|these|those|each|every|your|its|their)\b", RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// Whether the sentence at a place leaves articles and subjects out on purpose. A paragraph is written in full and a
+        /// heading is not. A list item or a table cell is judged sentence by sentence: full where the sentence ends in a
+        /// mark, has its subject and verb or gives an instruction, and the block uses determiners. A changelog line is not.
+        /// </summary>
+        internal static bool Clipped(XmlElement block, int at)
         {
-            var text = Passage.Readable(block).Trim();
+            var text = Passage.Readable(block);
             var tag = block.LocalName;
             for (var up = block.ParentNode as XmlElement; tag == "p" && up != null; up = up.ParentNode as XmlElement)
                 if (up.LocalName == "li" || up.LocalName == "td" || up.LocalName == "th") tag = up.LocalName;
-            if (tag == "td" || tag == "th" || tag == "dt" || tag.Length == 2 && tag[0] == 'h' && char.IsDigit(tag[1])) return true;
-            if (tag != "p" && !Article.IsMatch(text)) return true;
-            return tag == "li" && (text.Length == 0 || ".:?!".IndexOf(text[text.Length - 1]) < 0 || Entry.IsMatch(text));
+            if (tag == "th" || tag == "dt" || tag.Length == 2 && tag[0] == 'h' && char.IsDigit(tag[1])) return true;
+            if (tag != "li" && tag != "td") return false;
+            int start = 0, end = text.Length;
+            foreach (System.Text.RegularExpressions.Match m in SentenceEnd.Matches(text))
+                if (m.Index + m.Length <= at) start = m.Index + m.Length;
+                else { end = m.Index; break; }
+            var sentence = text.Substring(start, end - start).Trim().TrimEnd('"', '\u201D', ')');
+            if (sentence.Length == 0 || ".?!".IndexOf(sentence[sentence.Length - 1]) < 0 || !Determiner.IsMatch(text)) return true;
+            if (tag == "li" && Entry.IsMatch(text)) return true;
+            return Register.IsClipped(text, Math.Min(at, text.Length), tag);
         }
 
         private static void NoFillers(RunMap map, Dictionary<string, string> text, VariantContext context)
@@ -201,10 +214,11 @@ namespace FlareAI.Bench.Grammar
             {
                 var old = map.Texts[id];
                 var changes = ChangeScore.Diff(old, text[id]);
+                var offset = map.Ids.TakeWhile(i => i != id).Sum(i => map.Texts[i].Length);
                 var kept = changes.Where(c =>
                 {
                     var type = EditType.Of(old, c, context.Spelling);
-                    return type != "article-added" && type != "subject-added";
+                    return type != "article-added" && type != "subject-added" || !Clipped(context.Paragraph, offset + c.Start);
                 }).ToList();
                 if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
             }

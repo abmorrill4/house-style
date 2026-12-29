@@ -97,9 +97,8 @@ namespace FlareAI.Bench.Grammar
         // to change the text without asking.
         private bool Full(RunMap map, string id, int at)
         {
-            if (Small.Clipped(_context.Paragraph)) return false;
             var offset = map.Ids.TakeWhile(i => i != id).Sum(i => map.Texts[i].Length) + at;
-            return !FlareAI.Core.Nlp.Register.IsClipped(Passage.Readable(_context.Paragraph), offset, _context.Paragraph.LocalName);
+            return !Small.Clipped(_context.Paragraph, offset) && !FlareAI.Core.Nlp.Register.IsClipped(Passage.Readable(_context.Paragraph), offset, _context.Paragraph.LocalName);
         }
 
         // The checks that did harm on the analysis or validation part (grammar-checks). What they find is offered.
