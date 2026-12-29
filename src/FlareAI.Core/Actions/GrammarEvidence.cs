@@ -117,7 +117,9 @@ namespace FlareAI.Core.Actions
         internal static readonly HashSet<string> Offered = new HashSet<string>
         {
             GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave,
-            GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Capital, GrammarCheck.Agreement, GrammarCheck.Spacing
+            GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Capital, GrammarCheck.Agreement, GrammarCheck.Spacing,
+            GrammarCheck.Demonstrative, GrammarCheck.SentenceVerb, GrammarCheck.AuxiliaryForm,
+            GrammarCheck.RepeatedPhrase, GrammarCheck.TwoWords, GrammarCheck.LookAlike, GrammarCheck.MethodSpace, GrammarCheck.ProductName
         };
 
         // The run as each finding of the checks, and each pair of them, would leave it.

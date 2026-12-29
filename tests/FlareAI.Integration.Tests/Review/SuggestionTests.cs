@@ -363,14 +363,14 @@ namespace FlareAI.Integration.Tests.Review
         [Fact]
         public void AnAnswerThatLosesANameIsAskedForAgain_AndThenNamed()
         {
-            const string body = "<p>They is ready for the API.</p>";
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They are ready."));
+            const string body = "<p>They are readies for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They are readies for the {{1}}.", "They are ready."));
             using (var fx = ReviewFixture.Scratch(body, llm))
             {
                 var proposal = Fix(fx);
 
                 Assert.Empty(proposal.Suggestions);
-                Assert.Equal("House Style left \"They is ready for the API.\" as it was. The AI's correction changed a name, number, or code in it.",
+                Assert.Equal("House Style left \"They are readies for the API.\" as it was. The AI's correction changed a name, number, or code in it.",
                              Assert.Single(proposal.Held));
                 Assert.Equal(2, llm.Requests.Count);
             }
@@ -379,8 +379,8 @@ namespace FlareAI.Integration.Tests.Review
         [Fact]
         public void AMarkerWithABraceDroppedIsPutBack()
         {
-            const string body = "<p>They is ready for the API.</p>";
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They were ready for the {{1}."));
+            const string body = "<p>They are readies for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They are readies for the {{1}}.", "They were ready for the {{1}."));
             using (var fx = ReviewFixture.Scratch(body, llm))
             {
                 var row = Assert.Single(Fix(fx).Suggestions);

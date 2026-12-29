@@ -292,6 +292,7 @@ namespace FlareAI.Core.Actions
             {
                 Spelling = Spelling, Language = Language, IsParagraph = GrammarCheck.IsRunningText(paragraph),
                 AsWritten = GrammarCheck.Forms(paragraph.OwnerDocument.DocumentElement.InnerText, Glossary),
+                AsNamed = GrammarCheck.Names(Glossary),
                 IsName = w => Glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || InProject != null && InProject(w),
                 // Code, labels and variables: whatever isn't in a run a correction may write to.
                 IsProtected = i => !spans.Any(s => i >= s.Item2 && i < s.Item2 + s.Item3 && !MeaningGuard.InCode(map.Runs[s.Item1]) && !InLabel(map.Runs[s.Item1])),

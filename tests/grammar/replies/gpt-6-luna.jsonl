@@ -1,6 +1,5 @@
 {"Key":"00dc31974e3a0f91ea2f20c45851ff26","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Remove {{1}} regular expression patterns that are automatically linkified when they appear in messages and topics.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":417,"Output":420,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4364}
 {"Key":"00ececd5bf8cedb2c71eee0ad5534c59","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":124,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3799}
-{"Key":"01002c1ea409f8decdf7986745c4d25c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":530,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3982}
 {"Key":"0113d3425a4da3f51b557a4a4eb2ade7","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":145,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1322}
 {"Key":"013a7376ec1ab98e71857d578feb8099","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":136,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2558}
 {"Key":"01f3154a302229791f86ad49227a72c0","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":59,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2415}
@@ -14,7 +13,6 @@
 {"Key":"039bd36dcc9e2dc6d2e595523946f15d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1996}
 {"Key":"0429ea8e2454f1d4ded47e77f5487c98","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":201,"Output":48,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1743}
 {"Key":"043feeef8c230d3faf330ea85fed3778","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":419,"Output":129,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2820}
-{"Key":"04a4b515268a3b97d1eddf4b8ede9deb","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":312,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4845}
 {"Key":"04abc63b8b69fc9ceb2f10bb578baf35","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":138,"Output":57,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2350}
 {"Key":"04c4d54ada37d5230fe4a099bcb3850e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1611}
 {"Key":"04c66ad43a98e0ed0a80221609177e7f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":436,"Output":196,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3185}
@@ -31,6 +29,7 @@
 {"Key":"065b833d82d73344238fb5003580e2e3","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":419,"Output":46,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2006}
 {"Key":"0667adea3dd8eb013454aaf2ccd09090","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":134,"Output":64,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2278}
 {"Key":"06deed238a4918ee98574850a309bc7e","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":464,"Output":396,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4324}
+{"Key":"06eac15ca901b2a0847266e831735130","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":945}
 {"Key":"072ebb91be2ef468aceebface25a0e14","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":145,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2262}
 {"Key":"0747efaa99b58f16319377242e9e6b90","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":145,"Output":40,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1659}
 {"Key":"0777f65250d2806196ced9f93887b422","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":382,"Output":48,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1950}
@@ -45,7 +44,6 @@
 {"Key":"0929a3353c553273d2b97763f78da0c1","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1143}
 {"Key":"095b2c329fa0d3a6632638612c63475f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":69,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2184}
 {"Key":"0962fae3f79b2dfd6b0ddd9fa59d9e64","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":179,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1043}
-{"Key":"099b6755fcde53fe360474f27d092ef7","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":540,"Output":163,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3106}
 {"Key":"09c356d72239e04f8e3650dfa5f7a8a6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":147,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":932}
 {"Key":"09cbc9000853731af269cc5eed804937","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":129,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2535}
 {"Key":"09e39fdf7fc09efd0ddb4f68713babaf","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":182,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3389}
@@ -68,6 +66,7 @@
 {"Key":"0ddb27e73a4e39bc45faefffb64ead9d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":459,"Output":74,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2493}
 {"Key":"0e4d0790c93826960a7e40992bf1168b","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"You do not need to include ordering numerals (\"},{\"run_id\":\"r2\",\"text\":\") for slug relative links. Run prettier before you save the file.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":456,"Output":151,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2939}
 {"Key":"0e6855eb8c2e3808ce7f4df002bb5206","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":172,"Output":25,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1911}
+{"Key":"0e802635559b349c6ea30f1dcb8b6174","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":432,"Output":60,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1458}
 {"Key":"0eacf787beabcf487eb881a067377f35","Text":"{\"changes\":[{\"run_id\":\"r5\",\"text\":\" class, the Dart compiler treats them as two distinct types. You can't pass a \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":584,"Output":151,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2410}
 {"Key":"0ee246439364d511c9d1955224d5c99a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":439,"Output":79,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2881}
 {"Key":"0f47371034ff121310906375dc938107","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":134,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":815}
@@ -76,6 +75,8 @@
 {"Key":"0f7db0c4a93947cc8f43637761d5ef4b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":389,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1755}
 {"Key":"0fb453f0703299dc7e0f5899331d3875","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":82,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2361}
 {"Key":"0fcbab1dc94343d6266f83a642f4483a","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\"; instead, any configuration changes you need to {{1}} should be stored in a file called \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":528,"Output":328,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4290}
+{"Key":"0fea7d3e3f08233cc4ebb2a0613d3fbe","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":550,"Output":314,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2581}
+{"Key":"10d3c5926441abf169dce63fd38b94fe","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":537,"Output":155,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1909}
 {"Key":"10d7b2067fbf4fc8bb0f6dc99390891d","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Plug the smaller end of the {{1}} power cable into the \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":452,"Output":332,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4237}
 {"Key":"10d97aaf0826b32bbd0c95aee6782d09","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":495,"Output":167,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3301}
 {"Key":"10f820a7e1fb1ca104338e64e2c76c3c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":516,"Output":109,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2467}
@@ -93,7 +94,6 @@
 {"Key":"12ba603f4cbf8c08e4d1c7c4fb4bec74","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":129,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2130}
 {"Key":"12d5a7ad4ddccb1ddf77100dd40f7568","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2743}
 {"Key":"12e5e902aa468b3165b78fa385e09942","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":202,"Output":69,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1866}
-{"Key":"12fc4a71520d0ccc70ba7e11c4cd385c","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"If you are using the \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":572,"Output":107,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2726}
 {"Key":"13936cddd70948bda991e2e8b5410cdf","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":146,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1718}
 {"Key":"13b54b301104548b681f14ba3c195b24","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":44,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1154}
 {"Key":"141e719cfb9ba40746bec41815ce7a96","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1024}
@@ -145,7 +145,6 @@
 {"Key":"1c945aaafb593a2dc982f6eacb6c8fb7","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"To sign out, click your profile picture.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":380,"Output":77,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1892}
 {"Key":"1cbed7dadf36d72c7cf27663444e7350","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":509,"Output":130,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3398}
 {"Key":"1d6d33fec11f8f6b2be27f6425f512e3","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":216,"Output":103,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1830}
-{"Key":"1d8463aa350cd50cbccf62aa9df269e9","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\". Each container is started by {{1}}, not by the web server.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":475,"Output":122,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2415}
 {"Key":"1dac5edb2546d6b2985e4be3efe0f882","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\"'s performance and memory consumption. As it is a major release, users are advised to review the list of breaking changes to determine whether configuration changes are needed when upgrading.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":483,"Output":185,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5126}
 {"Key":"1dd6bdb7c1a87d43d8a0e4abdea5d3a4","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":504,"Output":98,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2426}
 {"Key":"1de0f4eee60eebfe7149e15585813da9","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":27,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":757}
@@ -157,7 +156,9 @@
 {"Key":"1eb72fe42877df96adf62364e0830a28","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Before you upgrade to {{1}}, back up the database.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":410,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1725}
 {"Key":"1ec6adc1e9751e8199e5ecacdc36af57","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" Web interface. From there, \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":565,"Output":201,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3032}
 {"Key":"1f0cc798da5ff6289cfa889cdf20f844","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Connect the red wire to the {{1}} pin. Which is the second pin from the left?\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":417,"Output":110,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2802}
+{"Key":"1f3a9f7655626269cc7222260f9bb1c4","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":997}
 {"Key":"1f63db5edc7fd874bd53b1c08ce8819b","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":129,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2147}
+{"Key":"1fbfefb57a654f4d4f3d482973770a7c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":552,"Output":205,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1990}
 {"Key":"1fd27c89a6e7b2089f71bae5dcded53f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":129,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2284}
 {"Key":"20d8a6fd7f56e3300bca5e74fa874899","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":159,"Output":47,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2632}
 {"Key":"213cac5c534da82c835be5cc46942c82","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":421,"Output":189,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4778}
@@ -183,7 +184,6 @@
 {"Key":"245aa68aa294fa959f1d7ccaf1c64412","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":489,"Output":97,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2519}
 {"Key":"24bf410294aa0df9696d9928dda64bb6","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":79,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2865}
 {"Key":"24fe9dd105518431baf536fd882f6489","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":157,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1661}
-{"Key":"254408b6a3aef797c372f5695af9be3e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":50,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2563}
 {"Key":"258fde77c27d548515edfda31fe2df48","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":588,"Output":296,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4336}
 {"Key":"25b5ae80bfe4dc51dba3b80afe3e9eb5","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":134,"Output":55,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2182}
 {"Key":"25f693dce7e84123b7a0548cbae71439","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":995}
@@ -202,7 +202,6 @@
 {"Key":"27b09e024123a261c084277d0dc97f06","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":140,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2845}
 {"Key":"27c0788ffe73737c10937676a8020e8a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":452,"Output":221,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3656}
 {"Key":"27da8bf86fdd6d4c99eeac20e010a2a2","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\") to rotate to a hybrid identity, combining a {{1}} key with a new classical key. Note that you must create a new classical key; you cannot reuse the older one.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":505,"Output":343,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3554}
-{"Key":"27f1e796b679429eaf662ca9e3a046a8","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" Creating a runnable Flutter application on {{1}} requires steps that are part of the \"},{\"run_id\":\"r5\",\"text\":\" tool, so even if your editor provides {{2}} integration, building and running that way won't work correctly.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":548,"Output":314,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3067}
 {"Key":"282de62f7f351551a1eea4d18de3ce7b","Text":"{\"changes\":[{\"run_id\":\"r5\",\"text\":\" field because, unlike items, no other transactions affects these values. By default this action updates this machine center only. However, you can change the filter and apply it to a different range of machine centers.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":555,"Output":405,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3233}
 {"Key":"28396be31a3a97222c49aab52a20161a","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":189,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2502}
 {"Key":"288948f6a22b5e9f010eb959535bec25","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":158,"Output":27,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2510}
@@ -229,8 +228,8 @@
 {"Key":"2b9a1099ea3d680bd505319d0b69c343","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2205}
 {"Key":"2bf3354ecbf07dda3889900a53bb8691","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":437,"Output":126,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3053}
 {"Key":"2c0fb9a8444d07402e2884b98ed6753d","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":44,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1988}
+{"Key":"2c3e928af1fdfc610807628d119ea884","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":49,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":846}
 {"Key":"2c43aba25a4b9b3dcf44480f340d5b79","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":166,"Output":92,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2576}
-{"Key":"2c5dac96c9f22bae9123f864c556b91c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":26,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2399}
 {"Key":"2c885579b9ce725848402304cf66d752","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":127,"Output":98,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2723}
 {"Key":"2d0480318d083ba680f7b40f9582235d","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The dependency is added to the {{1}}; run \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":437,"Output":188,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2453}
 {"Key":"2d387ba1cb10ccecd568acd948b5203c","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":125,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3185}
@@ -242,6 +241,7 @@
 {"Key":"2e57771633c3bfe605bdb05807f861c6","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":141,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1727}
 {"Key":"2e67669a73ad46be4f70c78b63ad29b7","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"If the rendered {{1}} have dynamic content, the render cache can be disabled from the Twig template by \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":461,"Output":374,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4418}
 {"Key":"2e855b5ab16ae1ad21e18d5e70940d62","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"{{3}} listens on port {{1}} by default, and {{4}} forwards requests to it after {{2}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":424,"Output":95,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2463}
+{"Key":"2eafd16ceb5b2c770b80f3e92cf84e4f","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" {{1}}, the two camera and display connectors are by the edge closest to you between the micro {{2}} connector and the Ethernet port. They're labelled {{3}}{{4}} and {{5}}{{6}}. You can use either this connector for your camera.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":493,"Output":958,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6912}
 {"Key":"2ef62827db8e2b285530718f8b7889f8","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\". This updates the {{1}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":433,"Output":218,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3781}
 {"Key":"2f05b7dece4bc037cb33f0f95e100618","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":159,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2147}
 {"Key":"2f2185b49629462fe71e5c2de07cb41d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":561,"Output":352,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4568}
@@ -250,11 +250,11 @@
 {"Key":"2fb6dcfab11590977c4e97140546bd88","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2472}
 {"Key":"3003a10b3e39da63ab5edb30b8e4f553","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" button of the popup or advanced editor. Configure the remaining options as appropriate for your situation.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":461,"Output":143,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2872}
 {"Key":"300c3a93c74d373481810a089d536d76","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":177,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2157}
+{"Key":"3090ccb9e175566de41b5e98e5dad071","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":444,"Output":65,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1419}
 {"Key":"309d759ea4d8e22e018a98f020c96963","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":221,"Output":63,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1653}
 {"Key":"30f9fd137e3b30b5342b3aa89457da7e","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Type the name in the search field; the list updates as you type.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":385,"Output":146,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2881}
 {"Key":"313efa9d2d3e0823375caab8cc3ba1cb","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":480,"Output":174,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1933}
 {"Key":"31d0065c5deb1f4e4d87293d76cfc1f1","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1899}
-{"Key":"3230e9b01ed36aa2ec26dba1eb0ad87e","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The {{1}}-inch display requires four lanes of {{2}} data. On the {{3}} Board and later, you can use either the \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":524,"Output":239,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3276}
 {"Key":"326844d76967eb486296cbd7293ad65a","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1975}
 {"Key":"32dbbca3e6e36e53e191218f2ba76631","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":142,"Output":144,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3113}
 {"Key":"33176f54c1e1b28f3a16202aaabd7aeb","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" report opens and shows the same fields as at the bottom of the \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":559,"Output":247,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4357}
@@ -277,7 +277,6 @@
 {"Key":"34f54ca742c261b04b8400bef57bdc42","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":439,"Output":153,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2572}
 {"Key":"35369bb05d16e6b9ded17460da8a48cb","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The app supports {{1}} {{2}}. It also supports {{3}} Connect.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":448,"Output":163,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2632}
 {"Key":"35369dcda72506c4636c040fb14ebd34","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":134,"Output":39,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2161}
-{"Key":"357c99fd22f67d180e788748ee495249","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":567,"Output":461,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5322}
 {"Key":"357fd2f77c7e9e04593e2fd62d286e07","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":588,"Output":212,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3030}
 {"Key":"3580a957369abb5605f6e167d94b8dca","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":509,"Output":183,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2980}
 {"Key":"358a873a9b493ba3c1afe597a6d8026a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":550,"Output":569,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5609}
@@ -312,9 +311,12 @@
 {"Key":"3ad66b21fac8dc6c3163e16c4a953f1d","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":132,"Output":28,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1014}
 {"Key":"3adb1c23ac16c5f8e4fd188a80990087","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":413,"Output":50,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3563}
 {"Key":"3af02775dfe55945e40eeae88dcabe8e","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":68,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3153}
+{"Key":"3b54381226eda9b58c53d0ab420c76bd","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":407,"Output":155,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1972}
+{"Key":"3b75edb9b92788e1d11bb6fed0a7825c","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1230}
 {"Key":"3bbd46f18a9121dff88d3409223b3279","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":465,"Output":65,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2608}
 {"Key":"3bcffffe002afcb9a17724224157e877","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The upgrade takes a few minutes; do not turn off the server.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":385,"Output":64,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1734}
 {"Key":"3bda389c41a4ec7eff47e9596b16a654","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":481,"Output":234,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3484}
+{"Key":"3c2a27bb64138619cf759a22ad436c2f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":451,"Output":189,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1981}
 {"Key":"3c51224745ebf8271e4c54fa7508e7ae","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":421,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1805}
 {"Key":"3c5fbc25e80d321af762502486c5a9dc","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":153,"Output":112,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4552}
 {"Key":"3c99946878adefa84f0edd7e225700f5","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":167,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2318}
@@ -356,6 +358,7 @@
 {"Key":"42b7be4e6990933ea53072eeb2f063f8","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Set the flavor in the build settings, then run \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":441,"Output":140,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2899}
 {"Key":"42cb287592750f395d06a2f8ef9823d5","Text":"{\"changes\":[{\"run_id\":\"r9\",\"text\":\" file. If you use {{1}}, run the install step first.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":621,"Output":96,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1498}
 {"Key":"42ed54b046705b92aea2477906a4e586","Text":"{\"both_complete\":true}","Model":"gpt-6-luna","Stop":"stop","Input":125,"Output":48,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2181}
+{"Key":"4304f94e9eff9e55c78264517603bdca","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" file. This tab gives you access to options and fields that determine site-related variables, such as the name, default author, and metadata used in your site.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":495,"Output":189,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2277}
 {"Key":"43192c6c1140a9130ad1926f2dcea0c3","Text":"{\"both_complete\":true}","Model":"gpt-6-luna","Stop":"stop","Input":124,"Output":13,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1245}
 {"Key":"431a0b88babc2856952a37ab6b7e15bf","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":403,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2109}
 {"Key":"43a0e56d78c0c71064d7804be315e19f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":430,"Output":72,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2566}
@@ -429,6 +432,7 @@
 {"Key":"502841bc7729af5250ac5ec735746063","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":532,"Output":81,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2973}
 {"Key":"50a140ef6c14bce88ab63531e9690ffa","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":459,"Output":68,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2408}
 {"Key":"50d136ed7d782c0729550eede0d724db","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":395,"Output":71,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2417}
+{"Key":"512179e45bafcc363292ee8609514a31","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":479,"Output":115,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1398}
 {"Key":"5156596e5f65a26a1c2d77a88bcb404c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":173,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2240}
 {"Key":"517d5284a4b9faf5dd6d95e254c2f8ec","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":507,"Output":465,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5088}
 {"Key":"5191bd1c6a1362e0fcef90851d79047f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":25,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2396}
@@ -478,7 +482,6 @@
 {"Key":"5c0ee786393b8b7490e72ff9025f6d9f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":591,"Output":164,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3397}
 {"Key":"5c65fe5a2981c1c375092e451f150d6f","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":123,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2370}
 {"Key":"5c90c2da10314fda9ff5c287705c7d9a","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" report provides a high-level summary of your inventory. It shows key metrics, such as:\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":431,"Output":794,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":7864}
-{"Key":"5caa3b64ed989a8e8814de1449ef1d51","Text":"{\"changes\":[{\"run_id\":\"r8\",\"text\":\" respectively. These are in the example directory, not the top-level package directory, because they are run via the example app's project.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":628,"Output":162,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3396}
 {"Key":"5d1cada207955369548e97c1bc8e299e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":27,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1951}
 {"Key":"5d4f97aa5531eb8bcfdfe2f8dac0070c","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" is the new code shrinker from Google. It's enabled by default when you build a release {{1}} or {{2}}. To disable R8, pass the \" }]}","Model":"gpt-6-luna","Stop":"stop","Input":563,"Output":274,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3082}
 {"Key":"5d9cf8b22db0ddc9fcb45efe9194ac55","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":160,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2350}
@@ -497,6 +500,7 @@
 {"Key":"5f4254789863441295b9dff46b6b61f2","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":132,"Output":53,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1752}
 {"Key":"5f4ab65b21b9fb08df712ca9dd02be9e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":145,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1773}
 {"Key":"5f4f185ef047c1978305c2f4a9bfb973","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":76,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1929}
+{"Key":"5f6a5d56b4449201dd7c0b0600caaa9b","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":132,"Output":138,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1403}
 {"Key":"5fe94307af9256ab62f58181f3c4f254","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":138,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":916}
 {"Key":"5febda4f3361a7a8458f6ee07d3e049f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":99,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2641}
 {"Key":"6003a31dafbbcf48ef16dfd71e3ae66e","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":393,"Output":53,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2279}
@@ -529,6 +533,7 @@
 {"Key":"65d8ffa98f7d2c7736010385b2452e6f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":167,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2224}
 {"Key":"6620e44ba552ffd2de4ee3c9fff274ec","Text":"{\"both_complete\":true}","Model":"gpt-6-luna","Stop":"stop","Input":128,"Output":49,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2160}
 {"Key":"6650ac1fa38c19763e4d870df0a15fb6","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"When you type \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":453,"Output":721,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6947}
+{"Key":"6685dae719b50faaf0b8b0a4bce33c02","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":565,"Output":153,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1642}
 {"Key":"66ba02a5bb9ab0131bd69c12187d6461","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":141,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1728}
 {"Key":"671580f9af1d5e46915caa067e6e707f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":543,"Output":177,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2814}
 {"Key":"673974d911f611090ca722547b6e82fd","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"A disposable object holds resources; you must call \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":445,"Output":174,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3270}
@@ -555,6 +560,7 @@
 {"Key":"6d27e7b4b9e4966a0bb52f39c55ce785","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":437,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3027}
 {"Key":"6d89cf381ea83d44d541cdb5db3c40e0","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":163,"Output":91,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2508}
 {"Key":"6dcca83998df0239ee840cbccdc512c4","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":443,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2558}
+{"Key":"6de7b28a5091b4a8eabca9ccff4cb4af","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":449,"Output":116,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1651}
 {"Key":"6e8bf25e68b207501d65a7f7c250f928","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2067}
 {"Key":"6ec1d22ecf0f88dc6da5f20a0f3ad76b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":436,"Output":136,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3326}
 {"Key":"6ee0d3baf965edefb0f554cd4c5ec53b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":540,"Output":149,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2611}
@@ -579,7 +585,6 @@
 {"Key":"70ef1a4733b3a2a5664d8319d883f330","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":500,"Output":180,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3110}
 {"Key":"711e8c081f85ea3e88419d7b33e96e9a","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":181,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":709}
 {"Key":"712cb0bd8923abb50b5bd08f1c6aeeae","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":522,"Output":143,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2369}
-{"Key":"7182a5d5648b869698f40bef76d27180","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"There are two {{1}} indicators on the back of the jig, \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":552,"Output":108,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2697}
 {"Key":"71a3f21afb0d03cd626274b58e433476","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":508,"Output":374,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3950}
 {"Key":"724ccd9ad8c1970fb6ca0ed7c198d569","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":61,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2140}
 {"Key":"7291de3640554923d716aec8d799cd67","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":84,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1162}
@@ -591,7 +596,6 @@
 {"Key":"7348925af37ee2b79dc850722e905997","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":144,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1899}
 {"Key":"73f03d709a1bdf19930e892add79d04e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":186,"Output":55,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2028}
 {"Key":"73f1413c5a3a474a2d809a97a6d9cbe8","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":144,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1817}
-{"Key":"74420b8be00d42abc1c968df0f2ec13e","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" page. Each change appears in the account history.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":471,"Output":335,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3291}
 {"Key":"7460b2d02aa886b86841226bc1a73d1f","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":159,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2508}
 {"Key":"748599d609513f45e12ff18d36fec862","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":190,"Output":61,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1713}
 {"Key":"74b954b3b42f6b502162c1e832c40a15","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":411,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2050}
@@ -624,6 +628,7 @@
 {"Key":"77de46dd8297721c5b94ec4e0cdecce6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1208}
 {"Key":"78311bc470bd435254ff3211cb06be6c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":63,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1830}
 {"Key":"7838a10107c196ed55d03a5054675c87","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":391,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2122}
+{"Key":"790d02eb87dbad9349eeb2520aa4b2ee","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":12,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":897}
 {"Key":"792de88e168f6ddf323b898ffd7b8371","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":449,"Output":103,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2318}
 {"Key":"79451b2642c0a8a0f217d2855fa28c97","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The application accepts two protocols, which you choose when you register it.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":385,"Output":119,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1396}
 {"Key":"7976c507356a2739d668100b97af857a","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The user receives a welcome message with a link to set a password. The link expires after {{1}} days!\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":420,"Output":101,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2848}
@@ -657,7 +662,6 @@
 {"Key":"7ff09d3851949b4034d4f38472fa6a5d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":142,"Output":56,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2203}
 {"Key":"8002ca4d1de1b36e95672e972e5567f6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2174}
 {"Key":"80cf6d150ac0bb6e96edfb25bc04eba2","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":503,"Output":126,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2422}
-{"Key":"80e78a499dcde8790576cbc57dc096fd","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"We have addressed this by providing a configurable option for the parameter separator that is defaulting to \"}] }","Model":"gpt-6-luna","Stop":"stop","Input":394,"Output":163,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3150}
 {"Key":"80fb45db349cc5b715372bd4973e093d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":153,"Output":93,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2527}
 {"Key":"810fd5602c81069916c07a14acde27f2","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":155,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2971}
 {"Key":"811f8c01b6eb8fcd653fc80c8edfc9c2","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":465,"Output":238,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3606}
@@ -676,7 +680,6 @@
 {"Key":"84289207263b62af97a08cf78be8a3a1","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The first row has the column names; dates use the format {{1}}-{{2}}-{{3}}, and times \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":478,"Output":280,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3777}
 {"Key":"84c7c505d16ed289e2cef7226471b502","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":186,"Output":92,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1377}
 {"Key":"84e13018e7d0baa33e82d54dd520575a","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" web interface cannot open files that are managed by the File Provider extension. It can only reveal them in Finder. This feature is coming soon.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":527,"Output":231,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2840}
-{"Key":"85102f4993d53907a89feb3b1c42ae06","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" {{1}}. Previous versions do not offer these data via the {{2}}. Previous installs can be checked with {{3}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":501,"Output":180,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3629}
 {"Key":"851517845d230ef0bcc5a95b11a01778","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":403,"Output":59,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2859}
 {"Key":"8528fa826dab15ff1f3aff8dd7722c18","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":183,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1289}
 {"Key":"8588c66d5a7b71e950954cea674e481c","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":121,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2252}
@@ -801,7 +804,6 @@
 {"Key":"9ff72b6280c97d28a5f917cff207a64c","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":299,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4353}
 {"Key":"a0268a73e66fcd543fb3d2a1f80de8a1","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2605}
 {"Key":"a09ed81c5fca6d8c74da594c6105bfe4","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" Plugins ({{2}}).\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":508,"Output":521,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5808}
-{"Key":"a14b9d026e4954b3ebde1772582fdac1","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" error code is returned with {{1}} status {{2}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":438,"Output":126,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2200}
 {"Key":"a1576809375390c2adb055902fad8549","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":52,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2297}
 {"Key":"a170789e6743b339aaa31148b124b910","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":406,"Output":49,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2052}
 {"Key":"a18dcc6b485d65f691972da1484cdc2e","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":159,"Output":63,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2297}
@@ -809,6 +811,7 @@
 {"Key":"a233934fa5b805e3e5aa5c8fe5b033f7","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":166,"Output":90,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2757}
 {"Key":"a25135b1edddea53e664fe08367f384c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":26,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1582}
 {"Key":"a2557ca592dc20412e179e483704922a","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":153,"Output":26,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1986}
+{"Key":"a2586deaafb5b57933cf51c8c570bae4","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":28,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":878}
 {"Key":"a2dec63ab2738f2d70c21e29e50f1359","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"{{1}} command shows the status of each pod.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":407,"Output":122,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2888}
 {"Key":"a2e917c98382e923c30412d0116ad2f3","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":419,"Output":67,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2738}
 {"Key":"a2f4f7c5744eef8af1f4e6e3b25bd406","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":215,"Output":68,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2769}
@@ -840,6 +843,7 @@
 {"Key":"a70f84dc2f2f7764c37495819b3c508c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1291}
 {"Key":"a71dbc82cf821bc08ce4eca1ff6a8298","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":180,"Output":174,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4790}
 {"Key":"a767e2b28b19e6fad755418ac579d485","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":471,"Output":170,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3131}
+{"Key":"a7f55235961b29d20304d99c0604320b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":528,"Output":109,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1795}
 {"Key":"a81bda97bd032d4224cac1a8f0eba08d","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":140,"Output":107,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2542}
 {"Key":"a85080f9aafe5e8078b1db0f6c38e84d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":140,"Output":77,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2371}
 {"Key":"a89b1dc31cc8a67471dde7887365d462","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":153,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2064}
@@ -847,7 +851,6 @@
 {"Key":"a8be3a1f3c0a6934a956a854b3f99b6f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":420,"Output":153,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2678}
 {"Key":"a8c00af48f3d06d78188baf1277077b1","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The contact was archived. You can restore it for {{1}} days.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":411,"Output":88,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3551}
 {"Key":"a9385577e07b977fdd80af5091ed4d64","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":215,"Output":103,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3247}
-{"Key":"aa0e778f4dadea7cbbf93036c1d5d8ed","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":449,"Output":115,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2803}
 {"Key":"aa0ff3d8bfdad94f8b58cf3e948ea30d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":498,"Output":185,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2949}
 {"Key":"aa3b00b7826596c65c57eb43cec359c2","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2623}
 {"Key":"ab80b732899c5240f4aaa989429366a3","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2765}
@@ -879,7 +882,6 @@
 {"Key":"b0d9b42c52c3c5b8244dad383d68139c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1561}
 {"Key":"b15c94ec07218721665014ee47fdd864","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":398,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1918}
 {"Key":"b176eaf0c275464a63039353e7b2bb22","Text":"{\"correct\":\"both\"}","Model":"gpt-6-luna","Stop":"stop","Input":120,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2598}
-{"Key":"b1d94fbefac2fc437adce4f4d3f61b88","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" if you are on Windows, or \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":505,"Output":141,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2934}
 {"Key":"b1fdf8c686bd8a4acefc18545ec2f4b4","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":126,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2971}
 {"Key":"b2047b7a70b39b153341460fb87b6a07","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":148,"Output":104,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1531}
 {"Key":"b211cb98634282d1f642956c292753c2","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":152,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2093}
@@ -899,10 +901,10 @@
 {"Key":"b3f10b83fc1cc35d4c4f47bd25e4fe2d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":124,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2491}
 {"Key":"b41c38213e9a7e3c11486fa68f82ef2d","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":177,"Output":27,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":966}
 {"Key":"b464b33cd14a8f9a3531a56e37777d56","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":459,"Output":226,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3521}
+{"Key":"b4965a9c15f8ef096056d13cb6cb047b","Text":"{\"changes\":[{\"run_id\":\"r5\",\"text\":\" (For this reason a certificate is required at your domain; \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":592,"Output":1227,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":7616}
 {"Key":"b4d173ca25e4f78728254bfb22029a11","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":456,"Output":139,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3751}
 {"Key":"b4eb36bee59d70f87b508965edf97a93","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2387}
 {"Key":"b4f617323e3dcb0ae56062c211fe4c4d","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":127,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":853}
-{"Key":"b539af3a5e89e7d289ee6c1152225152","Text":"{\"changes\":[{\"run_id\":\"r5\",\"text\":\" (For this reason a certificate is required at your domain; \"}] }","Model":"gpt-6-luna","Stop":"stop","Input":589,"Output":826,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6744}
 {"Key":"b5426442d0e1b5063a1a62256ad16375","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":423,"Output":121,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3054}
 {"Key":"b58702dd5b65332f80647dc0477d65c6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1332}
 {"Key":"b58c88bc71d65fa022f5fbbb78e031dc","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":190,"Output":91,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2179}
@@ -943,9 +945,11 @@
 {"Key":"bdc5ec40f6a25708ccaa0e7e4f96a1f2","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":506,"Output":166,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5479}
 {"Key":"be445bd1cc5faef4e7eeddcd6abb9c6b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":452,"Output":97,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2778}
 {"Key":"be7d372887ebb664cfce3582fecd4596","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":53,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2566}
+{"Key":"bf253812657d173e4b82b88ff06e3673","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":535,"Output":190,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1859}
 {"Key":"bf67fb15d1343e38902bc9b4b1b3b8f9","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Open the search field to find the plugin.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":381,"Output":89,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2591}
 {"Key":"bf6f3150e1aad7d8bed0e295a021f959","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":440,"Output":88,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2757}
 {"Key":"bf7bf05838303ddb5f198f6e2e73cfb4","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":472,"Output":157,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2922}
+{"Key":"bf8a1f18fa2c09a1ad2cf19d59de48c7","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" Creating a runnable Flutter application on {{1}} requires steps that are part of the \"},{\"run_id\":\"r5\",\"text\":\" tool, so even if your editor provides {{2}} integration, building and running that way won't work correctly.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":557,"Output":535,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4754}
 {"Key":"c04802c90dce09d712e829789e6861ee","Text":"{\"both_complete\":true}","Model":"gpt-6-luna","Stop":"stop","Input":125,"Output":37,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1628}
 {"Key":"c0a54985e80238b8809198611f550ca1","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":97,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2674}
 {"Key":"c0c277d50e06b90886a5bc755f8c39a4","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" While waiting for a maintainer to merge your pull request, you can point your \"},{\"run_id\":\"r3\",\"text\":\" to your fork or a local copy: Run ripgrep to find every place that imports the package.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":489,"Output":418,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4696}
@@ -956,7 +960,6 @@
 {"Key":"c2371e0e902fee220ab1768b9dc6c07b","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Open the chart of accounts. The list shows every account.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":382,"Output":128,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2876}
 {"Key":"c254b18145214c469a77e25d678c68c7","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":147,"Output":59,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2055}
 {"Key":"c270d8c61296190bb36bee0da501da5b","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2174}
-{"Key":"c27addef2c3db04aea37b072d64abbb3","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\". This is labelled \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":531,"Output":252,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4972}
 {"Key":"c2ca774fd35bd423baeedba1da85b42a","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":164,"Output":108,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2444}
 {"Key":"c2da2f85a126828033e653a91ac185c1","Text":"{\"correct\":\"both\"}","Model":"gpt-6-luna","Stop":"stop","Input":154,"Output":99,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1777}
 {"Key":"c32969f3ad1f1555e1bf5f8ca0bb74b6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2027}
@@ -970,15 +973,14 @@
 {"Key":"c426d0aca14ba7e3c3c79fd9c09a36cc","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":429,"Output":71,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2626}
 {"Key":"c4a22b5ef1326886cd927482afc493c2","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":524,"Output":110,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1769}
 {"Key":"c4a3f7fec6d5f14a6957618054eabc4e","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1555}
+{"Key":"c4a7799dec4732e03470e92e449a816c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":556,"Output":216,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2358}
 {"Key":"c521578d3ccc0af0276a1738edd25f38","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":465,"Output":100,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2336}
 {"Key":"c545f57abec257681f43bb0fd2c8a595","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":49,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1372}
 {"Key":"c547b268df341b999048968f05fd1b84","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The currents consumed by each \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":450,"Output":735,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":7894}
 {"Key":"c549d64dbb44aad4d0ce7bbf5a85a6b4","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":166,"Output":50,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2439}
 {"Key":"c58e7cdfa3bd577ae62be3c4f70501ed","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":450,"Output":627,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6023}
 {"Key":"c5c92bd35a24e12c749091156716e86a","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":151,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1207}
-{"Key":"c5db61c7c02a5041c411ea8ce4b642a7","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":549,"Output":219,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3299}
 {"Key":"c5e198e2b65b6e5558b25ecbdef15c18","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":516,"Output":112,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2937}
-{"Key":"c5f799923c62d7eaefea34ae3dd184d1","Text":"{\"changes\":[{\"run_id\":\"r4\",\"text\":\" file. This tab gives you access to options and fields that determine site-related variables, such as the name, default author, and metadata used in your site.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":517,"Output":219,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3750}
 {"Key":"c60683ca87a4dc47636628669f1c6da9","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" page. Each change appears in the account history.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":446,"Output":180,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2489}
 {"Key":"c683a01635ddd74d893d5d1e84eeed48","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":501,"Output":307,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4715}
 {"Key":"c6934adbbcaf035d685a821e5b4b5a86","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":41,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2175}
@@ -1032,14 +1034,13 @@
 {"Key":"ce4e5feb98c05968813756544710a8d8","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":419,"Output":61,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2098}
 {"Key":"ce6e1264524bf800670b1fbec3915888","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":426,"Output":60,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2241}
 {"Key":"ce8c11d3c8b89c95074b31dab2f54e51","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":39,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1692}
-{"Key":"cf2b62076f9680073d4728a6014fb3a7","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" handshake with upstream services. The Service entity now has a new \"},{\"run_id\":\"r4\",\"text\":\" will use the Certificate as a client {{2}} cert during the upstream {{3}} handshake ({{4}}). The {{5}} chart enables this setting by default.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":539,"Output":310,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2969}
 {"Key":"cf411c5be3f0294d3f19252a2d4d223a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":459,"Output":110,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2703}
 {"Key":"cf523a51a01bde09f6e0537f34aadeb3","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":66,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2555}
 {"Key":"cf962dd5819f82bfc06d0af6aa94b0bd","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":189,"Output":41,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2368}
 {"Key":"cfb8efbeb41966af9ff82f7abd2d862b","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The {{2}} {{3}} is reloaded every {{1}}; no restart is needed.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":416,"Output":143,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2787}
+{"Key":"d00feea756b75460ef08e6a84e1f3580","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":132,"Output":131,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1320}
 {"Key":"d036098df15f55e0d52c38a3ede826e5","Text":"{\"correct\":\"both\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":172,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3265}
 {"Key":"d06710ea8477633f2c0f18410efd5de2","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":137,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2409}
-{"Key":"d0a6d14b7fb58844a5c8700a699874c8","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":92,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2987}
 {"Key":"d0d3ac6e2df716976956e049334d06f3","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":143,"Output":56,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2300}
 {"Key":"d0d8a8060382ea83a0b870213c848bcb","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" {{1}} property specifying whether the current user is at least an organization moderator. The property will be true for admins and owners too.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":516,"Output":128,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2527}
 {"Key":"d0e09b07a8f5c1afb87ce8d8e8f8faca","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":164,"Output":135,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2745}
@@ -1050,7 +1051,6 @@
 {"Key":"d1366a3624bd80e666a9e6fb44c8b23c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":38,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2284}
 {"Key":"d13f7ccf7285806c88a785d2afcb82af","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":466,"Output":156,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2534}
 {"Key":"d18cc6e561d7dd4163c00b47848cbbcd","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":415,"Output":56,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2420}
-{"Key":"d1d17c9edf930a0feed042aad866ace3","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":44,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2542}
 {"Key":"d1d9f6db0c916cd79b885691344759f3","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":26,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2080}
 {"Key":"d21f112697c1c9319ef1800f650fc2cc","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":133,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1781}
 {"Key":"d25048ca553f99c60e8bd2311fe05deb","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":441,"Output":194,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2771}
@@ -1092,9 +1092,7 @@
 {"Key":"d808f75a89e88ae64ec9b154465e48b2","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":127,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2790}
 {"Key":"d89e9b1f8ee9c9a47a81b24056d6ab8a","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"When opened with an {{1}} action, {{2}} is not connected to a Flutter app. You'll need to provide a service protocol port. For a currently running app, you can do this using the inline \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":486,"Output":491,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":6115}
 {"Key":"d8dd65c9f38968898401a7e315561f12","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":147,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":929}
-{"Key":"d8ec6019dba3c1d0d912cede760a6457","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":130,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2967}
 {"Key":"d926b42606e4cb4e37ebd62527edc9e2","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":189,"Output":36,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":853}
-{"Key":"d941bffe8a171e5b19a4d721c1ff5940","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":58,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2480}
 {"Key":"d9ac8b4ac2a9433fcefea2dc0543bb3a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":503,"Output":167,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2807}
 {"Key":"d9c818d8c62904ba379f90769c012da4","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\": Boolean for whether the client supports channel typing notifications. \"},{\"run_id\":\"r4\",\"text\":\" {{1}} (feature level {{2}}). This capability is for backwards-compatibility; it will be required in a future server release.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":521,"Output":257,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3273}
 {"Key":"da24369d082d19b8a9b87f1076ad6f65","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":125,"Output":29,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3141}
@@ -1109,7 +1107,7 @@
 {"Key":"dc66df74e094a46416c1296ca5109394","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":171,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1713}
 {"Key":"dc849177d197d4b1cc83ba47064de6d0","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":142,"Output":44,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1919}
 {"Key":"dca897731506c39e98b9b981fe7e9318","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":150,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1906}
-{"Key":"dcd4956213361c09efb4ff7c521bf51e","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" The portal is served by {{2}} on port {{1}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":453,"Output":157,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2692}
+{"Key":"dcd4956213361c09efb4ff7c521bf51e","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\". The portal is served by {{2}} on port {{1}}.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":453,"Output":254,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2740}
 {"Key":"dcfa8bb3d759b92aff5589d5ce71f2c9","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":434,"Output":93,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2745}
 {"Key":"dd2ecc9140b1b3670fbb480e99c57635","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Find the identity provider connection, and then select \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":468,"Output":321,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3177}
 {"Key":"dd4c507baa5bdaed9ac04a1a771d52b7","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":220,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1598}
@@ -1197,6 +1195,8 @@
 {"Key":"eb2f70595b01f743edba7a120a21ea50","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":149,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2762}
 {"Key":"eb512c49a867db02479edde9fe96658b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":417,"Output":57,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3344}
 {"Key":"eb6b4f28f00772547cdff9f43297e598","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":138,"Output":48,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1076}
+{"Key":"ebc82be9799f8776a6e464279fc498c9","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":576,"Output":127,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1854}
+{"Key":"ec2231d09da6d64b5b1502ecd79647c1","Text":"{\"changes\":[{\"run_id\":\"r8\",\"text\":\" respectively. These are in the example directory, not the top-level package directory, because they are run via the example app's project.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":641,"Output":152,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1699}
 {"Key":"ec3b22e116599f4ef170195c9a688425","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":145,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1141}
 {"Key":"ec3ca69e9968025a42d9c100c48edcad","Text":"{\"correct\":\"neither\"}","Model":"gpt-6-luna","Stop":"stop","Input":161,"Output":106,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2520}
 {"Key":"ec9da41ac0cbf45153a174a389f0c775","Text":"{\"both_complete\":true}","Model":"gpt-6-luna","Stop":"stop","Input":138,"Output":13,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1918}
@@ -1220,7 +1220,7 @@
 {"Key":"ef5729e83368d2e29dc9d15118dfd2d6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":175,"Output":186,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2580}
 {"Key":"f047d97afd9abcfff349c89c0eead6c9","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":187,"Output":84,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2556}
 {"Key":"f08e93959019fba2103c27fa7b5fb838","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Open {{1}} before you archive the app.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":408,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3020}
-{"Key":"f1140a77162e8cb81e94886d0f29afd3","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" {{1}}, the two camera and display connectors are by the edge closest to you between the micro {{2}} connector and the Ethernet port. They're labelled {{3}}{{4}} and {{5}}{{6}}. You can use either of these connectors for your camera.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":480,"Output":223,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3178}
+{"Key":"f11e5343e33b9e5441639f67dbfebdc4","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" if you are on Windows, or \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":515,"Output":178,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2005}
 {"Key":"f14babe789dbcb862d8fbf15f8d8d5f6","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":132,"Output":28,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2296}
 {"Key":"f17efb1ef61ec33614d2851a562bd5bd","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\" with the gear button to set an expiration date or protect the share with a password. Changes are applied immediately.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":448,"Output":213,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2988}
 {"Key":"f1ce0ae05697e8557e622d0d8c0efb52","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":588,"Output":719,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":5939}
@@ -1236,12 +1236,12 @@
 {"Key":"f2ea1931402fb91bf63c43a6a5858196","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Backgrounds let you replace your video background with one of the predefined images. You can also upload your own image or choose one already in \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":442,"Output":222,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3137}
 {"Key":"f2ed3958e686e8b27f8cca101f943105","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":385,"Output":86,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2301}
 {"Key":"f348922ddf2b7b6b29ac9604ad3dfad8","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":425,"Output":94,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2760}
-{"Key":"f3648d22a8a3f5637e42e70b235d12b6","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"The verification method list shows the change right away. Run {{1}} to confirm that the pod is ready.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":419,"Output":76,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3062}
 {"Key":"f36c9d75d8c4e6a74b0fb31741f2531a","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":464,"Output":210,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3371}
 {"Key":"f3b205e489a2f6105ae13281eb008bf4","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":470,"Output":102,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2826}
 {"Key":"f3b692377b7e9c1d837b83ed65a9eb2d","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":422,"Output":60,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1665}
 {"Key":"f3fb2d5faa372ab09a1311c9ec4a203f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":416,"Output":41,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1668}
 {"Key":"f46fdc7fcbb4f544e800cb941f06379f","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\" loads code changes into the {{1}} or the browser, and rebuilds the widget tree, preserving the app state; it doesn't rerun \"}]}","Model":"gpt-6-luna","Stop":"stop","Input":568,"Output":309,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3357}
+{"Key":"f4a0e7cd2a2ee0ca78a3f3e596d9a755","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":459,"Output":212,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2516}
 {"Key":"f4d18340550334f3135bbfcb275bb1dd","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":146,"Output":58,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2531}
 {"Key":"f4d754f7a4f963988758ee1da3a45b0a","Text":"{\"changes\":[{\"run_id\":\"r2\",\"text\":\"Cancel;\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":461,"Output":390,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4752}
 {"Key":"f57e2f651e0428e5c0c48ef90185b79c","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":135,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2704}
@@ -1260,7 +1260,6 @@
 {"Key":"f7649266732bd36ae76ba21da3146391","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":157,"Output":89,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2246}
 {"Key":"f77f341c63f6e4cac455d2220158c348","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":157,"Output":31,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2744}
 {"Key":"f7d9755addacb9a7122c42db28678aac","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":430,"Output":447,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3481}
-{"Key":"f7f315123716c5a3e5b31fa3f57e7799","Text":"{\"changes\":[{\"run_id\":\"r3\",\"text\":\". If the user deletes the verification method, it can't be restored.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":440,"Output":114,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2008}
 {"Key":"f83f1464df9c27daaf32f0df3bbf5e2e","Text":"{\"changes\":[{\"run_id\":\"r1\",\"text\":\"Reboot the board so that the new voltage setting applies.\"}]}","Model":"gpt-6-luna","Stop":"stop","Input":384,"Output":88,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2679}
 {"Key":"f8658d296d4dd9efd1076e23eaf53e76","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":131,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1770}
 {"Key":"f8a4481e04ea6236e445b7ce10c7ea6c","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":417,"Output":246,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3564}
@@ -1302,6 +1301,7 @@
 {"Key":"fdb920d5448dbf5ff46e7a2aaa76105a","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":130,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3247}
 {"Key":"fdc5a24a926ef122fef612596dec1da7","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":171,"Output":30,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2274}
 {"Key":"fde0858a5c30714e9db6bb754109397a","Text":"{\"correct\":\"B\"}","Model":"gpt-6-luna","Stop":"stop","Input":153,"Output":32,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1043}
+{"Key":"fdf94d39ac579a87b0cd409e13396c9f","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":505,"Output":125,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":3553}
 {"Key":"fe010a7b5e1068e4d4e794f5b2f2da40","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":139,"Output":35,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":1932}
 {"Key":"fe039d4f61c0822b1f661ad30ca6b75b","Text":"{\"changes\":[]}","Model":"gpt-6-luna","Stop":"stop","Input":378,"Output":34,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":4447}
 {"Key":"fe15127df2b66b4f1768356213961834","Text":"{\"correct\":\"A\"}","Model":"gpt-6-luna","Stop":"stop","Input":155,"Output":33,"CacheRead":0,"CacheWrite":0,"CacheWrite1h":0,"Ms":2633}

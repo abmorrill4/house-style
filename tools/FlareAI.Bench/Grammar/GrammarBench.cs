@@ -19,6 +19,7 @@ namespace FlareAI.Bench.Grammar
     ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--split all|dev|test|screen|analysis|validation] [--runs 1] [--live]
     ///                         [--check | --update-baseline] [--parallel 24] [--repo .] [--out bench-out\grammar]
     ///                         (also --split natural|obvious|obvious-fresh, each with a recording of its own)
+    ///   FlareAI.Bench grammar --checks [--check | --update-baseline] [--judge-file f]   the no-AI checks alone, on every set
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
     /// is asked of the gateway and recorded, with the gateway key kept on this PC (--key-config, tests/e2e/README.md
@@ -29,7 +30,7 @@ namespace FlareAI.Bench.Grammar
         internal sealed class Options
         {
             public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
-            public bool Live, Check, UpdateBaseline, Verify;
+            public bool Live, Check, UpdateBaseline, Verify, Checks;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
             /// <summary>Where the changes the key does not list are added for the readers; null writes none.</summary>
@@ -73,6 +74,7 @@ namespace FlareAI.Bench.Grammar
                     case "--verify": o.Verify = true; break;
                     case "--judge-file": o.JudgeFile = args[++i]; break;
                     case "--check": o.Check = true; break;
+                    case "--checks": o.Checks = true; break;
                     case "--update-baseline": o.UpdateBaseline = true; break;
                     default: throw new ArgumentException("Unknown option " + args[i]);
                 }
@@ -83,6 +85,7 @@ namespace FlareAI.Bench.Grammar
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
             // The pipeline logs as the plugin does. A measurement writes nothing to the writer's own folders.
             FlareAI.Core.Paths.Root = Path.Combine(o.Out, "data");
+            if (o.Checks) return CheckSnapshot.Run(o);
 
             // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
             // be read failure by failure; the validation part is only ever scored. It has been used to

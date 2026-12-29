@@ -36,6 +36,8 @@ namespace FlareAI.Core.Style
         public bool IsParagraph { get; set; }
         /// <summary>How the topic and the glossary write a word, ignoring its capitals, or null. See <see cref="GrammarCheck.Forms"/>.</summary>
         public Func<string, string> AsWritten { get; set; }
+        /// <summary>How the glossary writes a product's name, ignoring its capitals, or null. See <see cref="GrammarCheck.Names"/>.</summary>
+        public Func<string, string> AsNamed { get; set; }
         /// <summary>Whether inline markup starts or ends at a place of the text, where no spacing is judged.</summary>
         public Func<int, bool> IsBoundary { get; set; }
     }
@@ -52,6 +54,9 @@ namespace FlareAI.Core.Style
         // Ids of their own for the corrections that rest on a judgment about the words around them, so each is proven by itself.
         public const string SpellingGuess = "grammar:spelling-by-common-word", ConfusedByPlace = "grammar:confused-word-by-place", Possessive = "grammar:possessive",
             VerbAfterHave = "grammar:verb-form-after-have", VerbElsewhere = "grammar:verb-form-by-place";
+        public const string Demonstrative = "grammar:demonstrative", SentenceVerb = "grammar:agreement-at-start", AuxiliaryForm = "grammar:verb-form-after-auxiliary";
+        public const string RepeatedPhrase = "grammar:repeated-phrase", TwoWords = "grammar:one-word-or-two", LookAlike = "grammar:look-alike-word",
+            MethodSpace = "grammar:space-after-method", ProductName = "grammar:product-name";
         public const string Abbreviation = "grammar:abbreviation", Punctuation = "grammar:punctuation", KnownCasing = "grammar:known-casing";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
@@ -114,12 +119,20 @@ namespace FlareAI.Core.Style
                 case ConfusedByPlace: return "This looks like the wrong word.";
                 case Apostrophe:
                 case Possessive: return "Check the apostrophe.";
+                case Demonstrative: return "Check that \"this\" or \"these\" matches the noun.";
+                case SentenceVerb:
                 case Agreement: return "The verb does not agree with its subject.";
+                case AuxiliaryForm:
                 case VerbForm:
                 case VerbAfterHave:
                 case VerbElsewhere: return "Use another form of this verb.";
                 case NounNumber: return "Check whether this noun is singular or plural.";
                 case MissingWord: return "A word is missing.";
+                case RepeatedPhrase: return "The same words are written twice.";
+                case TwoWords: return "Check whether this is one word or two.";
+                case LookAlike: return "This looks like the wrong word.";
+                case MethodSpace: return "A space is missing.";
+                case ProductName: return "Check the capitals in this name.";
                 default: return null;
             }
         }
@@ -135,6 +148,9 @@ namespace FlareAI.Core.Style
                     || context.IsBoundary != null && Enumerable.Range(start, length + 1).Any(context.IsBoundary))) return;
                 // A fragment owes no capital, no period and no small word.
                 if (!context.IsParagraph && (rule == Capital || rule == EndMark || rule == MissingWord)) return;
+                if (Antipattern(text, rule, start, length)) return;
+                // Where the noun is what's wrong, "these" before it is left as it is.
+                if (rule == Demonstrative && found.Any(f => f.RuleId == NounNumber && f.Start > start && f.Start <= start + length + 16)) return;
                 if (found.Any(f => start <= f.Start + f.Length && f.Start <= start + length)) return;
                 found.Add(new GrammarFinding { RuleId = rule, Start = start, Length = length, Replacement = replacement });
             };
@@ -144,7 +160,7 @@ namespace FlareAI.Core.Style
             {
                 var first = m.Groups["w"].Value;
                 // "Set up sales Sales" runs two titles together, and "turned on on the card" is a phrase and its preposition.
-                if (TwiceIsFine.Contains(first) || char.IsUpper(text[m.Index + m.Length - first.Length]) || PhraseThenPreposition.IsMatch(text.Substring(0, m.Index + first.Length))) continue;
+                if (TwiceIsFine.Contains(first) ||char.IsUpper(text[m.Index + m.Length - first.Length]) || PhraseThenPreposition.IsMatch(text.Substring(0, m.Index + first.Length))) continue;
                 add(Doubled, m.Groups["w"].Index + first.Length, m.Length - first.Length, "");
             }
 
@@ -218,11 +234,17 @@ namespace FlareAI.Core.Style
 
             Casing(text, context, add);
 
+            Phrases(text, context, add);
+
             var words = new GrammarText(text, context.IsProtected);
             Verbs(words, add);
             ConfusedWords(words, add);
             NounNumbers(words, add);
             MissingWords(words, add);
+            // The plain agreement check is not shown to the writer, so it claims a place only after these.
+            Demonstratives(words, context, add);
+            SentenceAgreement(words, context, add);
+            AuxiliaryForms(words, context, add);
             Agreements(words, context, add);
 
             // A text that opens with a space has something before it, such as a variable.

@@ -1,0 +1,273 @@
+natural w256 grammar:abbreviation fix |  Full Name, Date, Risk-level. [Eg|E.g.]:
+natural w261 grammar:abbreviation fix | Summary. [Eg|E]. "REST-API is publicly expose
+natural w261 grammar:abbreviation fix | Summary. Eg.[|g.] "REST-API is publicly exposed
+natural w262 grammar:abbreviation fix | ECT_FULL: LEVEL, TARGET, ID", [eg|e]. Grav Core: Less Critical, Ac
+natural w262 grammar:abbreviation fix | _FULL: LEVEL, TARGET, ID", eg.[|g.] Grav Core: Less Critical, Acc
+natural w262 grammar:abbreviation fix | : PROJECT_SHORT-YEAR-INT(3)", [eg|e]. CORE-2017-001. ID should be 
+natural w262 grammar:abbreviation fix | ROJECT_SHORT-YEAR-INT(3)", eg.[|g.] CORE-2017-001. ID should be i
+natural w264 grammar:abbreviation fix | to prevent the vulnerability. [Eg|E]. "Update to v1.2.2 of Grav Co
+natural w264 grammar:abbreviation fix | prevent the vulnerability. Eg.[|g.] "Update to v1.2.2 of Grav Cor
+natural w266 grammar:abbreviation fix | re, and how it would be used. [Eg|E]. "Public requests to /api cou
+natural w266 grammar:abbreviation fix |  and how it would be used. Eg.[|g.] "Public requests to /api coul
+natural w268 grammar:abbreviation fix | cific versions such as 1.2.2. [Eg|E]. "Core v1.1.x, discovered in 
+natural w268 grammar:abbreviation fix | ic versions such as 1.2.2. Eg.[|g.] "Core v1.1.x, discovered in v
+natural w270 grammar:abbreviation fix | has solved it, such as 1.2.2. [Eg|E]. "Fixed in Grav/Common/Page/P
+natural w270 grammar:abbreviation fix |  solved it, such as 1.2.2. Eg.[|g.] "Fixed in Grav/Common/Page/Pa
+natural w272 grammar:abbreviation fix | he effort to solve the issue. [Eg|E.g.]:
+natural w303 grammar:spacing fix | ow-Based Blocking: Block lots,[| ]serial numbers and pacakges us
+natural w303 grammar:spelling-by-common-word fix | Block lots,serial numbers and [pacakges|packages] using workflows.
+natural w496 grammar:possessive fix |  also accepted, in case those [CA's|CAs] have issued the server's cert
+natural w613 grammar:end-mark optional | g in Flutter and Dart DevTools[|.]
+natural w624 grammar:confused-word-by-place fix | kly find a sales order, enter [it's|its] identifier, and then choose t
+natural w764 grammar:repeated-phrase fix |  realm_export event, which is [which is |]sent to every organization adm
+natural r0128 grammar:a-an fix | blurs the image by [an|a] Factor, that defines how ofte
+natural r0150 grammar:a-an fix | Introduce [a|an] orbit.cluster.get_id method t
+natural r0177 grammar:doubled-word taste | ermentum sed augue. Nunc augue[ augue|], aliquam non hendrerit ac, co
+natural r0363 grammar:look-alike-word fix | e name of the application and [it's|its] version.
+natural r0383 grammar:look-alike-word fix | The Calendar app works [similar|similarly] to other calendar application
+natural r0419 grammar:known-casing optional | d user/config/data.yaml and a [yaml|YAML] variable in this file is call
+natural r0542 grammar:doubled-word optional | onfigure your account in the [the |]desktop Control Center, your f
+natural r0575 grammar:a-an fix | Introduce [a|an] orbit.node.get_hostname metho
+natural r0615 grammar:end-mark fix | them or adding them from files[|.]
+natural r0689 grammar:known-casing fix | s no longer sent when a bot's [api|API] key is regenerated.
+natural r0752 grammar:look-alike-word fix | Fix [and|an] issue where tracing may cause
+natural r0777 grammar:product-name optional |  editor for Windows / Linux / [MacOS|macOS].
+natural r0831 grammar:abbreviation fix | ed apps like Talk, Notes, etc.[..|] by either sharing the public 
+natural r0835 grammar:abbreviation fix | has solved it, such as 1.2.2. [Eg|E]. "Fixed in Grav/Common/Page/P
+natural r0835 grammar:abbreviation fix |  solved it, such as 1.2.2. Eg.[|g.] "Fixed in Grav/Common/Page/Pa
+natural r0935 grammar:look-alike-word fix | To remove it [form|from] the favorite list - Hover ove
+natural r1015 grammar:verb-form fix | They can [|be ]decoded by applying the revers
+natural r1100 grammar:agreement-at-start fix | Because other clients [needs|need] to be able to resolve and pro
+natural r1143 grammar:abbreviation wrong |  to output a specific format ([ie|i.e.]: xml, json, etc.) you needed 
+natural r1143 grammar:known-casing fix | d to append the format to the [url|URL]. For example, entering http:/
+natural r1199 grammar:doubled-word optional |  this example this is TOTP, a [a |]web provider Authenticator com
+natural r1203 grammar:end-mark fix | he default configuration files[|.]
+natural r1217 grammar:end-mark fix | rmine the maximum topic length[|.]
+natural r1316 grammar:a-an fix | ommand is working, by opening [a|an] SSH connection to the server 
+natural r1359 grammar:look-alike-word fix | e list is 0-indexed and works [similar|similarly] to the order field of custom 
+natural r1428 grammar:abbreviation fix | cific versions such as 1.2.2. [Eg|E]. "Core v1.1.x, discovered in 
+natural r1428 grammar:abbreviation fix | ic versions such as 1.2.2. Eg.[|g.] "Core v1.1.x, discovered in v
+natural r1547 grammar:confused-word fix | that protocol tls_passthrough [can not|cannot] work with expressions flavor 
+natural r1586 grammar:end-mark fix | ve to be enabled on the server[|.]
+natural r1704 grammar:end-mark fix | translations will be suggested[|.]
+natural r1712 grammar:known-casing fix | When a user requests the [url|URL] /blog/new-macbook-pros-soon.j
+natural r1755 grammar:end-mark optional | s. Check the permissions guide[|.]
+natural r1759 grammar:product-name fix | Transmit - [MacOS|macOS] - The de facto FTP/SFTP clien
+natural r1759 grammar:product-name fix | e de facto FTP/SFTP client on [MacOS|macOS]. Easy to use, fast, folder-sy
+natural r1793 grammar:known-casing wrong | Sets the [etag|eTag] header to help identify when 
+natural r1824 grammar:abbreviation fix | Default path for home, [ie|i.e.]: /home or /
+natural r1835 grammar:spelling-by-common-word fix | S/Windows/Linux - A light yet [powerfull|powerful] and versatile opensource text
+natural r1866 grammar:one-word-or-two fix | in.login: allows a user to log[| ]in to the admin
+natural r1894 grammar:a-an fix | f apps which is consisting of [an|a] Mail-client (IMAP/POP3) and a
+natural r1897 grammar:agreement-at-start fix | If either of the contacts [are|is] part of a group(s), by defaul
+natural r2030 grammar:known-casing fix | In [CloudFlare's|Cloudflare's] interface, go to Speed and di
+natural r2050 grammar:end-mark optional |  this error in the Admin panel[|.]
+natural r2057 grammar:end-mark fix | face, the page will not scroll[|.]
+natural r2059 grammar:agreement-at-start fix | n order to use them, the user [need|needs] to configure them with your i
+natural r2113 grammar:one-word-or-two fix | er administration needs to set[| ]up the e-mail server in the Ba
+natural r2146 grammar:abbreviation fix | List of languages supported. [eg|e.g.]: [en, fr, de]
+natural r2189 grammar:product-name fix | [MacOS|macOS] 10.14 Mojave already ships wi
+natural r2203 grammar:confused-word-by-place fix | d a section for appointments, [were|where] you can open the dialogue to 
+natural r2218 grammar:punctuation fix | e of a typo in the comparison.[ .|]
+natural r2236 grammar:spelling-by-common-word wrong | the owner of a file/folder or [sharees|shares] with resharing rights.
+natural r2484 grammar:product-name fix | On [linux|Linux] when the synchronized folder 
+natural r2487 grammar:known-casing optional | he root endpoint of the admin [api|API] (ORB-12097).
+natural r2624 grammar:verb-form fix |  power to the host . We don't [recommended|recommend] this because power supplied t
+natural r2637 grammar:doubled-word fix | he responses. Use only if you [you |]rewrite the site domain for ex
+natural r2638 grammar:a-an fix | Introduce [a|an] orbit.log.set_serialize_value
+natural r2653 grammar:known-casing optional |  have different tokens in the [jwt|JWT] token search locations (ORB-9
+natural r2742 grammar:a-an fix | Create [an|a] task for a certain message/th
+natural r2774 grammar:agreement-at-start fix | e performance as most schemas [does|do] not define transformations (O
+natural r2904 grammar:a-an fix | king a time, or searching for [a|an] available time in the free bu
+natural r2964 grammar:look-alike-word fix | d to remove all related data, [specially|especially] if you are using virtual file
+natural r3058 grammar:noun-number fix | To mark a [contacts|contact] as favorite, hover over a con
+natural r3076 grammar:punctuation fix | entation for more information.[ .|]
+natural r3167 grammar:spelling-by-common-word fix | Change the [reponse|response] body for a TRACE method from 
+natural r3167 grammar:spelling-by-common-word fix |  Method not allowed, make the [reponse|response] to show more clearly that do
+natural r3185 grammar:confused-word fix |  (all default value) messages [can not|cannot] be unframed correctly (ORB-10
+natural r3201 grammar:one-word-or-two fix | , just as you did when you set[| ]up the previous sync connectio
+natural r3211 grammar:agreement-at-start fix | . The meaning of these fields [are|is] consistent with the tradition
+natural r3249 grammar:end-mark fix | have to do so in Mail settings[|.]
+natural r3307 grammar:doubled-word optional | ed a new endpoint to create a [a |]meeting service video call URL
+natural r3315 grammar:apostrophe fix | he TTL of the key-auth plugin [didnt|didn't] work in DB-less and Hybrid mo
+natural r3393 grammar:agreement-at-start fix | eate breakout rooms, the user [need|needs] to be a moderator in a group 
+natural r3456 grammar:known-casing fix | ou can get away with Notepad, [Textedit|TextEdit], Vi, or whatever default text
+natural r3521 grammar:a-an fix | Fixed [an|a] bug that AI semantic cache ca
+natural r3524 grammar:abbreviation fix |  Full Name, Date, Risk-level. [Eg|E.g.]:
+natural r3565 grammar:one-word-or-two fix | <VirtualHost> directive is set[| ]up with AllowOverride None, th
+dev m000 grammar:agreement-at-start fix | Select Save. If the user [delete|deletes] the verification method, it c
+dev m000 grammar:apostrophe fix | e the verification method, it [cant|can't] be restored.
+dev m002 grammar:spelling-by-common-word fix | You can remove a [verificaton|verification] method at any time. Contact y
+dev m002 grammar:confused-word-by-place fix | n method at any time. Contact [you're|your] bank if a verification method
+dev m003 grammar:doubled-word fix | Members can add, change, and [and |]remove a dispute from the Disp
+dev m003 grammar:agreement-at-start fix | he Disputes page. Each change [appear|appears] in the account history.
+dev m005 grammar:doubled-word fix | ication method list shows the [the |]change right away. Customers c
+dev m005 grammar:end-mark fix | ification method for 18 months[|.]
+dev m006 grammar:spelling-by-common-word fix | our Identity Provider for the [metdata|metadata] file.
+dev m007 grammar:confused-word fix | vel 400), the server switched [it's|its] strategy for with URL constru
+dev m007 grammar:spelling-by-common-word fix |  ID in a topic. Previously it [useed|used] the oldest.
+dev m011 grammar:doubled-word fix | urned by the response. It was [was |]removed because it had not bee
+dev m011 grammar:spelling-by-common-word fix | thin_stream_limit_seconds was [introducted|introduced] in feature level 162.
+dev m012 grammar:spelling-by-common-word fix | f the channel. Clients should [simplly|simply] parse the channel ID to look 
+dev m012 grammar:spelling-by-common-word fix | annel, which is of course not [garanteed|guaranteed] to be accessible to the actin
+dev m013 grammar:spelling-by-common-word fix | or a newly created user to be [automaticaly|automatically] subscribed to them.
+dev m015 grammar:spelling-by-common-word fix | By default, return all [accesible|accessible] users in the organization. Th
+dev m015 grammar:verb-form-by-place fix | er_ids query parameter can be [use|used] to limit the results to a spe
+dev m016 grammar:verb-form fix |  of the same package, you can [gets|get] type mismatch errors. For exa
+dev m017 grammar:doubled-word fix | raints for foo and forces the [the |]version solver to use ^2.0.0.
+dev m018 grammar:verb-form fix | p state. On the web, this can [restarts|restart] the app without a full page r
+dev m020 grammar:spelling-by-common-word fix | an Flutter's default, you can [manualy|manually] set it to a higher version nu
+dev m022 grammar:confused-word fix | ew code shrinker from Google. [Its|It's] enabled by default when you b
+dev m023 grammar:spelling-by-common-word fix | d running that way won't work [corectly|correctly].
+dev m024 grammar:confused-word fix | Use git checkout to switch to [you're|your] desired Flutter version. Use 
+dev m025 grammar:doubled-word fix | To finish the switch and [and |]confirm version, run flutter -
+dev m026 grammar:agreement-at-start fix | If you [is|are] using the stable channel and 
+dev m026 grammar:a-an fix | g the stable channel and want [a|an] even more recent version of t
+dev m027 grammar:verb-form-by-place fix | nd macOS: XCTest tests can be [find|found] in example/ios/RunnerTests/ a
+dev m028 grammar:spelling-by-common-word fix | cking device state), consider [useing|using] the patrol package for native
+dev m029 grammar:verb-form fix |  port labelled 1, but you can [uses|use] the port labelled 0.
+dev m031 grammar:agreement-at-start fix | The 10-inch display [require|requires] four lanes of DSI data. On th
+dev m031 grammar:doubled-word fix | 4 Board and earlier, only the [the |]port DISP1 supports this
+dev m031 grammar:end-mark fix | e the port DISP1 supports this[|.]
+dev m033 grammar:spelling-by-common-word fix | Slide the [retaning|retaining] clip upwards from both sides 
+dev m033 grammar:demonstrative fix | of the FFC connector on the . [This|These] are labelled DISPLAY on 4B a
+dev m034 grammar:verb-form-by-place fix | : The technician profile is [save|saved] by the system when you click 
+dev m038 grammar:end-mark fix | le of things that can be handy[|.]
+dev m039 grammar:spelling-by-common-word fix | ame structure and naming will [overide|override] the setting provided in the d
+dev m040 grammar:verb-form fix | It may [takes|take] a few minutes to synchronise 
+dev m040 grammar:doubled-word fix | inutes to synchronise all the [the |]events.
+dev m041 grammar:verb-form fix | ing on the Update button will [updates|update] the event. To cancel your cha
+dev m042 grammar:spelling-by-common-word fix | iB). The client can adjust it [durring|during] upload. Server capabilities c
+dev m043 grammar:verb-form fix | or abort downloads that would [leaves|leave] less than this amount of loca
+dev m045 grammar:spelling-by-common-word fix | n must comply with applicable [requirments|requirements] of this subpart no later than
+dev m047 grammar:verb-form fix | later, to ensure that you can [manages|manage] time sheets on mobile devices
+dev m047 grammar:spelling-by-common-word fix | s on mobile devices, you must [manualy|manually] turn on the Use New Time Shee
+dev m049 grammar:verb-form fix | ig?flatten_errors=1 could not [returns|return] a proper response if the the 
+dev m049 grammar:doubled-word fix | urns a proper response if the [the |]input included duplicate upstr
+dev m050 grammar:verb-form fix | Passwords must [has|have] at least 12 characters, they 
+dev m051 grammar:end-mark fix | . The link work for 30 minutes[|.]
+dev m053 grammar:verb-form fix | A file can [has|have] at most 5,000 rows! Split a l
+dev m053 grammar:noun-number fix | it a larger file into several [file|files].
+dev m054 grammar:agreement-at-start fix | The verification method list [show|shows] the change right away. Run ku
+dev m054 grammar:end-mark fix |  confirm that the pod is ready[|.]
+dev m055 grammar:doubled-word fix | es gives members one place to [to |]manage each dispute in . The p
+dev m056 grammar:end-mark fix | check the logs with journalctl[|.]
+dev m057 grammar:spelling-by-common-word fix | ay uses traefik to route each [reqest|request].
+dev m058 grammar:spelling-by-common-word fix | Find the [verificaton|verification] method, and then select Histo
+dev m058 grammar:agreement-at-start fix | elect History. Each container [are|is] started by containerd, not by
+dev m059 grammar:verb-form fix | t Pay a Person. Customers can [sees|see] each contact for 18 months. Y
+dev m062 grammar:a-an fix |  as an empty list resulted in [a|an] error. If nmcli reports no co
+dev m062 grammar:verb-form fix | ports no connection, you must [restarts|restart] the network service.
+dev m063 grammar:agreement-at-start fix |  in 2.1.0. Previous versions [does|do] not offer these data via the 
+dev m063 grammar:verb-form-by-place fix | API. Previous installs can be [check|checked] with trivy.
+dev m066 grammar:doubled-word fix | Because foo can't be [be |]both ^1.0.0 (which is <2.0.0) 
+dev m066 grammar:end-mark fix | run isort on the changed files[|.]
+dev m067 grammar:doubled-word fix | le main.dart.mjs, paired with [with |]Flutter's WebAssembly renderin
+dev m068 grammar:a-an fix | 4 errors during rollouts, use [a|an] overlay deployment strategy: 
+dev m071 grammar:spelling-by-common-word fix | For the 7-inch [dispaly|display], enter dtoverlay=vc4-kms-dsi-
+dev m072 grammar:spelling-by-common-word fix | Plug the [smaler|smaller] end of the GPIO power cable i
+dev m073 grammar:spelling-by-common-word fix | Add the [apropriate|appropriate] directive to /boot/firmware/c
+dev m075 grammar:doubled-word fix | n't render, restart caddy and [and |]try again.
+dev m077 grammar:verb-form fix | .example. A dnsmasq entry can [points|point] the name at your test machine
+dev m080 grammar:end-mark fix | with openssl before you add it[|.]
+dev m081 grammar:confused-word fix | he server for changes. Values [bellow|below] 5000 ms fall back to 30000 ms
+dev m081 grammar:verb-form fix | ng. A server behind nginx may [closes|close] idle connections after 60 sec
+dev m082 grammar:confused-word fix | Click the save button to keep [you're|your] changes. Use logrotate to kee
+dev m083 grammar:verb-form-by-place fix | al in milliseconds. Use -1 to [disables|disable] periodic full scans. To copy 
+dev m084 grammar:spelling-by-common-word fix | nters list page. You can also [aply|apply] this action to machine center
+dev m084 grammar:end-mark fix | ystemd can do this every night[|.]
+dev m085 grammar:verb-form fix | This person can [edits|edit] and delete all time sheets. O
+dev m085 grammar:spelling-by-common-word fix | t, run sqlfluff on any custom [querry|query].
+dev m086 grammar:a-an fix | Admin API: fixed [a|an] issue where calling the endpo
+dev m086 grammar:spelling-by-common-word fix | -12607). You can reproduce it [localy|locally] with podman.
+dev m089 grammar:agreement-at-start fix | vices. The Service entity now [have|has] a new client_certificate attr
+dev m089 grammar:agreement-at-start fix | ke (ORB-4800). The helm chart [enable|enables] this setting by default.
+dev a052 grammar:a-an fix | [An|A] flutter app needs a entry poi
+dev a052 grammar:a-an fix | An flutter app needs [a|an] entry point before it can run
+dev a053 grammar:a-an fix |  init() method once, and pass [an|a] unique key to it.
+dev a054 grammar:a-an fix | Install [a|an] AI HAT+ on an 5 while it is 
+dev a055 grammar:a-an fix | Enter [a|an] account number, and then choo
+dev a055 grammar:a-an fix | count number, and then choose [an|a] related link.
+dev a056 grammar:a-an fix | Use [a|an] authenticator app, not an har
+dev a056 grammar:a-an fix | Use a authenticator app, not [an|a] hardware token, for the secon
+dev a057 grammar:a-an fix | We recommend that you mount [a|an] Active Cooler on your board. 
+dev a057 grammar:a-an fix |  on your board. The kit takes [a|an] hour to assemble.
+dev a058 grammar:a-an fix | Install [an|a] Dart plugin, and then restart
+dev a059 grammar:a-an fix | Enter [an|a] Decimal value of 4294967295.
+dev a060 grammar:a-an fix | The root page is [an|a] special page that only an Sup
+dev a060 grammar:a-an fix |  is an special page that only [an|a] Super User can see.
+dev a061 grammar:a-an fix | eyboard has no Pause key, use [a|an] external keyboard or a on-scr
+dev a061 grammar:a-an fix | y, use a external keyboard or [a|an] on-screen keyboard.
+dev a062 grammar:a-an fix | The board has [a|an] SD card slot and a HDMI port.
+dev a062 grammar:a-an fix |  board has a SD card slot and [a|an] HDMI port.
+dev a063 grammar:a-an fix | SAML 2.0 provider, or through [a|an] OpenID Connect provider.
+dev a064 grammar:a-an fix | [A|An] operator posts the output, an
+dev a064 grammar:a-an fix | the output, and the amount is [an|a] multiple of the quantity on t
+dev a065 grammar:confused-word fix | [Your|You're] ready to type flutter once it
+dev a065 grammar:confused-word fix | ur ready to type flutter once [its|it's] installed.
+dev a066 grammar:confused-word fix | Each object releases [it's|its] memory when you call dispose.
+dev a067 grammar:confused-word fix | Send [you're|your] token in the Authorization he
+dev a067 grammar:confused-word fix |  Authorization header so that [its|it's] checked on every request.
+dev a068 grammar:confused-word-by-place fix | Run sudo reboot [than|then] check the sysfs files.
+dev a069 grammar:confused-word fix | [Their|There] is an archive in Xcode form t
+dev a070 grammar:confused-word fix | The chart shows [weather|whether] the account is active, and wh
+dev a070 grammar:confused-word fix | er the account is active, and [who's|whose] entry it is.
+dev a072 grammar:confused-word-by-place fix | The command dart pub add [effects|affects] only you're own pubspec.
+dev a072 grammar:confused-word fix | and dart pub add effects only [you're|your] own pubspec.
+dev a073 grammar:confused-word fix | Review the notes [bellow|below] before you upgrade, or you mi
+dev a073 grammar:confused-word fix | ore you upgrade, or you might [loose|lose] settings.
+dev a074 grammar:confused-word fix | The newer tag is [to|too] long for the compare field to
+dev a074 grammar:confused-word fix | for the compare field to show [it's|its] full name.
+dev a075 grammar:confused-word fix | Participants wait until [there|their] turn, and the host checks wea
+dev a075 grammar:confused-word fix | ere turn, and the host checks [weather|whether] to admit them.
+dev a076 grammar:confused-word fix | Click [you're|your] profile picture to see wether
+dev a076 grammar:spelling-by-common-word fix | you're profile picture to see [wether|whether] two-factor authentication is 
+dev a077 grammar:confused-word-by-place fix | Go to the contact that [your|you're] editing, than save it.
+dev a077 grammar:confused-word fix | he contact that your editing, [than|then] save it.
+dev a112 grammar:end-mark fix | ader and wait for the response[|.]
+dev a114 grammar:end-mark fix | ge and select the related link[|.]
+dev a115 grammar:end-mark fix | e older tag for the base field[|.]
+dev a116 grammar:spacing fix | Type flutter in the [ |]plugin search field.
+dev a117 grammar:spacing fix | the object is no longer needed[ |].
+dev a121 grammar:spacing fix | d then select the related link[ |].
+dev a123 grammar:spacing fix | Run dart pub get.[| ]The dependencies are downloade
+dev a125 grammar:spacing fix | Click Cancel,[| ]then start the installation ag
+dev a126 grammar:spacing fix | The app supports SAML 2.0[ |], OpenID Connect , and LDAP.
+dev a126 grammar:spacing fix | orts SAML 2.0 , OpenID Connect[ |], and LDAP.
+dev a127 grammar:spacing fix | rticipants see a waiting room [ |]when they join.
+dev a128 grammar:spacing fix | The amount is the quantity[ |], multiplied by the number of 
+dev a130 grammar:spacing fix | Select the contact and then [ |]click Save.
+dev a131 grammar:spacing fix | t the red wire to the 5V pin ([ |]the second pin from the left )
+dev a131 grammar:spacing fix | ( the second pin from the left[ |]).
+dev a132 grammar:spacing fix | n git status before you commit[ |]; git log --oneline shows the 
+dev a135 grammar:apostrophe fix | The Authorization header [doesnt|doesn't] need a prefix.
+dev a136 grammar:apostrophe fix | The new setting [wont|won't] take effect until you run sud
+dev a137 grammar:confused-word fix | [Lets|Let's] open the chart of accounts.
+dev a138 grammar:apostrophe fix | The command palette [isnt|isn't] open in this window.
+dev a140 grammar:apostrophe fix | You [cant|can't] downgrade after you upgrade t
+dev a142 grammar:possessive fix | Each [users|user's] password is stored as a hash.
+dev a143 grammar:apostrophe fix | [Dont|Don't] admit participants guests wit
+dev a144 grammar:apostrophe fix | The contacts details [arent|aren't] shared.
+dev a165 grammar:known-casing optional | The app supports [saml|SAML] 2.0. it also supports OpenID 
+dev a168 grammar:spelling-by-common-word fix | Type flutter in the plugin [serch|search] field and wiat.
+dev a168 grammar:spelling-by-common-word fix | in the plugin serch field and [wiat|wait].
+dev a170 grammar:spelling-by-common-word fix | hat the chargeing voltage was [corretly|correctly] set.
+dev a171 grammar:spelling fix | Review these changes [befor|before] you upgade.
+dev a171 grammar:spelling-by-common-word fix | eview these changes befor you [upgade|upgrade].
+dev a172 grammar:spelling-by-common-word fix | Connect [aplications|applications] with SAML 2.0 or OpenID Conne
+dev a173 grammar:spelling-by-common-word fix | Run git status [befroe|before] you comit, then run git log -
+dev a173 grammar:spelling-by-common-word fix | Run git status befroe you [comit|commit], then run git log --oneline.
+dev a175 grammar:spelling fix | kubectl get pods -A to se the [runing|running] pods.
+dev a176 grammar:spelling fix | e timeout is 60000 ms. Do not [chnage|change] either value.
+dev a177 grammar:doubled-word fix | Add traefik labels to each [each |]service, and make sure that th
+dev a178 grammar:doubled-word fix | vite serves the [the |]app on port 5173, but Docker m
+dev a179 grammar:doubled-word fix | The podman socket is at [at |]/run/user/1000/podman/podman.s
+dev a180 grammar:doubled-word fix | ream_limit_seconds to null to [to |]remove the limit.
+dev a185 grammar:verb-form-after-have fix | After you have [type|typed] flutter in the field, select 
+dev a186 grammar:verb-form-after-have fix | to 5 V. Reboot after you have [ran|run] sudo reboot.
+dev a187 grammar:verb-form fix | If the palette does not [opened|open], press Esc and try again.
+dev a188 grammar:verb-form-after-have fix | The download has [hang|hung], so click Cancel.
+dev a190 grammar:verb-form fix | You can [restoring|restore] the contact after it was dele
+dev a190 grammar:verb-form-by-place fix | ring the contact after it was [delete|deleted].
+dev a191 grammar:verb-form fix | The host must [admits|admit] each participant.
+dev a192 grammar:verb-form-by-place fix | The output is [post|posted] when the operation finishes.

@@ -20,7 +20,7 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         // Only the change that needs the author is left out.
-        [InlineData("The files is ready. The page is not open.", "The files are ready. The page is open.",
+        [InlineData("The files are readies. The page is not open.", "The files are ready. The page is open.",
                     "The files are ready. The page is not open.", "removes a \"not\"")]
         // A word or number typed twice in a row is an error, not a change of meaning.
         [InlineData("Do not not close the window.", "Do not close the window.", "Do not close the window.", null)]

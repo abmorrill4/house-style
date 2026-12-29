@@ -110,6 +110,21 @@ What was tried on the way is in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md
 by kind with the step that loses each failure. With `--check` it fails under 95%. Run it after any change to Fix Grammar.
 Add a case for each everyday error found to slip through.
 
+## The checks alone
+`--checks` runs the no-AI checks over the obvious, natural and development sentences, with no model, and prints what they
+fix by kind, with and without misspellings (Flare has its own spell check). `tests/grammar/checks-snapshot.txt` lists every
+change they make on the natural and development sentences. With `--check` it fails and prints each match gained or lost, and
+`GrammarReplayTests` runs it. Read those lines, then run `--checks --update-baseline`. The fresh sentences are left out, so
+that working on a rule never shows how it does on them.
+
+Each check's rule id has an entry in `src/FlareAI.Core/Style/grammar-checks.json` with sentences it corrects, sentences it
+says nothing about, and patterns of text it leaves alone. `GrammarExampleTests` reads them, and a new rule id without an
+entry fails. The checks are code in `GrammarCheck*.cs`. A separate rule engine wasn't needed, since what they test (the
+word forms of the lexicon and the proofs of `GrammarCheck.Proof.cs`) can't be written as patterns.
+
+A check that isn't judged right often enough on natural text goes in `GrammarEvidence.Offered`. It becomes a suggestion, and
+Change All takes it only where `GrammarEvidence.Proven` agrees.
+
 ## Replayed by the tests
 `GrammarReplayTests` (in `FlareAI.Bench.Tests`, so `scripts/test.ps1` and the `build` check run it) replays the obvious
 errors, the fresh sentences and the three runs of the natural part from `tests/grammar/replies`, with no call made and the

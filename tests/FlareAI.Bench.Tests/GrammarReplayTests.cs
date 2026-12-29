@@ -28,6 +28,10 @@ namespace FlareAI.Bench.Tests
         [Fact]
         public void TheNaturalSetRuns() { Replay("--split natural --runs 3"); }
 
+        // The checks alone. Every match they gain or lose on the natural and development sets is in checks-snapshot.txt.
+        [Fact]
+        public void TheChecksMatchTheirSnapshot() { Replay("--checks --check"); }
+
         // In a process of its own: the bench keeps the readers' verdicts and the console to itself.
         private void Replay(string arguments)
         {
