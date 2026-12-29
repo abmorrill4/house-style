@@ -955,22 +955,27 @@ namespace FlareAI.Flare.Tests
             }, 320, 800);
         }
 
-        private static Panel StripOf(FindingsPanel panel, DockStyle dock) { return panel.Controls.OfType<Panel>().Single(p => p.Dock == dock); }
+        private static Panel StripOf(FindingsPanel panel, DockStyle dock, string what = null)
+        {
+            return panel.Controls.OfType<Panel>().Single(p => p.Dock == dock && !(p is FlowLayoutPanel));
+        }
 
         private static Rectangle RectIn(Control root, Control c) { return root.RectangleToClient(c.RectangleToScreen(c.ClientRectangle)); }
 
         private static void AssertShortPane(string where, FindingsPanel panel, ListView list)
         {
-            var top = StripOf(panel, DockStyle.Top);
             var split = SplitOf(panel);
             var rowHeight = list.Items[0].Bounds.Height;
             var room = RowRoom(list);
-            where += "(top " + top.Height + ", split " + split.Height + ", rows' room " + room + ", row " + rowHeight + ", drawer " + split.Panel2.Height + ") ";
+            where += "(split " + split.Height + ", rows' room " + room + ", row " + rowHeight + ", drawer " + split.Panel2.Height + ") ";
             Assert.True(room >= 3 * rowHeight, where + "the list has under three rows");
             Assert.True(RectIn(panel, list).Bottom <= panel.ClientSize.Height, where + "the list runs off the pane");
-            Assert.True(CardOf(panel).Height > 0, where + "the card can't be reached");
+            AssertNothingCoversAnything(where, panel);
 
-            var buttons = All(top).OfType<Button>().Concat(All(StripOf(panel, DockStyle.Bottom)).OfType<Button>()).Where(b => b.Visible).ToList();
+            // Under More Options every button is there, or a scroll away.
+            ButtonNamed(panel, "More Options").PerformClick(); Pump(null, 200);
+            var top = StripOf(panel, DockStyle.Top, "header");
+            var buttons = All(top).OfType<Button>().Where(b => b.Visible).ToList();
             Assert.Contains(buttons, b => b.Text == "Lint Again");
             Assert.Contains(buttons, b => b.Text == "Close");
             foreach (var b in buttons)
@@ -981,7 +986,31 @@ namespace FlareAI.Flare.Tests
                 Assert.True(at.Top >= 0 && at.Bottom <= top.ClientSize.Height, where + "'" + b.Text + "' can't be scrolled into view " + at + " of " + top.ClientSize);
             }
             Assert.False(top.HorizontalScroll.Visible, where + "a sideways scroll bar");
+            ButtonNamed(panel, "Back to Issues").PerformClick(); Pump(null, 200);
+            Assert.True(split.Visible, where + "Back to Issues didn't bring the issues back");
         }
+
+        /// <summary>
+        /// No two visible controls in the same parent share a pixel and none reaches past its parent, so nothing paints
+        /// over anything or is cut. A panel that shows a scroll bar holds more than it shows by design, so only its edge
+        /// is checked, for a button it would cut.
+        /// </summary>
+        private static void AssertNothingCoversAnything(string where, Control parent)
+        {
+            var scrolls = parent is ScrollableControl && ((ScrollableControl)parent).VerticalScroll.Visible;
+            var shown = parent.Controls.Cast<Control>().Where(c => c.Visible && c.Width > 0 && c.Height > 0).ToList();
+            for (var i = 0; i < shown.Count; i++)
+            {
+                var c = shown[i];
+                if (!scrolls && !(parent is UpDownBase))
+                    Assert.True(parent.ClientRectangle.Contains(c.Bounds), where + Name(c) + " " + c.Bounds + " reaches past " + Name(parent) + " " + parent.ClientSize);
+                for (var j = i + 1; j < shown.Count; j++)
+                    Assert.False(c.Bounds.IntersectsWith(shown[j].Bounds), where + Name(c) + " " + c.Bounds + " covers " + Name(shown[j]) + " " + shown[j].Bounds);
+                AssertNothingCoversAnything(where, c);
+            }
+        }
+
+        private static string Name(Control c) { return c.GetType().Name + " '" + (c.Text ?? "").Split('\n')[0] + "'"; }
 
         /// <summary>The height left for rows: the list's client area under its column header.</summary>
         private static int RowRoom(ListView list)
@@ -996,6 +1025,73 @@ namespace FlareAI.Flare.Tests
             var room = RowRoom(list);
             Assert.True(room >= 3 * row, where + ": room for rows " + room + ", row " + row);
         }
+
+        [Theory]
+        [InlineData(320, false)]
+        [InlineData(320, true)]
+        [InlineData(220, true)]
+        [InlineData(150, true)]
+        [InlineData(150, false)]
+        public void APaneOfAnyHeight_PaintsNothingOverAnything_AndCutsNoRowOrButton(int width, bool walking)
+        {
+            WithProject(Enumerable.Repeat(Topic, 6).ToArray(), width, 800, (panel, form) =>
+            {
+                var list = All(panel).OfType<ListView>().Single();
+                Pump(() => list.Items.Count > 0, 15000);
+                list.Items[0].Selected = true; Pump(null, 300);
+                if (walking) { ButtonNamed(panel, "Review One by One").PerformClick(); Pump(null, 300); }
+                var heights = Enumerable.Range(0, 33).Select(i => 520 - 10 * i).ToList();   // 520 down to 200
+                foreach (var height in heights.Concat(Enumerable.Reverse(heights)))
+                {
+                    form.ClientSize = new Size(width, height); Pump(null, 80);
+                    var where = width + "x" + height + ": ";
+                    AssertNothingCoversAnything(where, panel);
+                    var walk = All(panel).OfType<WalkStrip>().Single();
+                    Assert.False(walk.Visible && walk.VerticalScroll.Visible && height >= 250, where + "the walk strip scrolls");
+                    AssertWholeRows(where, list);
+                    foreach (var strip in panel.Controls.OfType<Panel>().Where(p => p.Visible && !(p is FlowLayoutPanel)))
+                        Assert.False(strip.VerticalScroll.Visible, where + "a strip over or under the issues scrolls");
+                    AssertDetailsUsableOrGone(where, panel);
+                    if (width >= 320 && height >= 250 && walking) AssertThreeRows(list, where);
+                }
+            });
+        }
+
+        /// <summary>No sideways scroll bar, and nothing drawn between the last whole row and the list's bottom edge.</summary>
+        private static void AssertWholeRows(string where, ListView list)
+        {
+            if (!list.Visible || list.ClientSize.Height <= 0) return;
+            Assert.True((GetWindowLong(list.Handle, -16) & 0x00100000) == 0, where + "the list has a sideways scroll bar");
+            var rows = list.Items.Cast<ListViewItem>().Select(i => i.Bounds).ToList();
+            var height = list.ClientSize.Height;
+            var whole = rows.Where(r => r.Bottom <= height).Select(r => r.Bottom).DefaultIfEmpty(height).Max();
+            if (!rows.Any(r => r.Bottom > height) || whole >= height) return;
+            using (var bitmap = new Bitmap(list.Width, list.Height))
+            {
+                list.DrawToBitmap(bitmap, new Rectangle(Point.Empty, list.Size));
+                var edge = (list.Width - list.ClientSize.Width > SystemInformation.VerticalScrollBarWidth ? (list.Width - list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) / 2 : 0);
+                for (var y = whole; y < height; y++)
+                    for (var x = 0; x < list.ClientSize.Width; x += 2)
+                        Assert.True(bitmap.GetPixel(x + edge, y + edge).ToArgb() == list.BackColor.ToArgb(), where + "part of a row is drawn at " + x + "," + y + " under the last whole row, which ends at " + whole);
+            }
+        }
+
+        /// <summary>The details show at least two lines and cut no button at their bottom edge, or they are not there at all.</summary>
+        private static void AssertDetailsUsableOrGone(string where, FindingsPanel panel)
+        {
+            var split = SplitOf(panel);
+            if (!split.Visible || split.Panel2Collapsed) return;
+            var card = CardOf(panel);
+            Assert.True(card.Height >= 2 * card.Font.Height, where + "the details are a sliver, " + card.Height + " tall");
+            foreach (var b in All(card).OfType<Button>().Where(b => b.Visible))
+            {
+                var at = RectIn(card, b);
+                Assert.False(at.Top < card.ClientSize.Height && at.Bottom > card.ClientSize.Height, where + "'" + b.Text + "' is cut at the details' bottom edge " + at);
+            }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern int GetWindowLong(IntPtr hWnd, int index);
 
         [Theory]
         [InlineData(500)]
@@ -1044,6 +1140,7 @@ namespace FlareAI.Flare.Tests
 
                 var walk = All(panel).OfType<WalkStrip>().Single();
                 Assert.False(walk.VerticalScroll.Visible, "the strip scrolls");
+                Assert.False(All(panel).OfType<ComboBox>().Any(c => c.Visible), "the filters are still drawn in a short pane");
                 var controls = walk.Controls.Cast<Control>().Where(c => c.Visible).ToList();
                 Assert.Contains(controls, c => c is LiveLabel && c.Text == "1 of 6");
                 Assert.Contains(controls, c => c.Text.StartsWith("Don't start a sentence", StringComparison.Ordinal));
@@ -1084,9 +1181,14 @@ namespace FlareAI.Flare.Tests
                 button.Focus(); Pump(null, 100);
                 Assert.True(button.Focused, "couldn't focus it");
                 form.ClientSize = new Size(320, 300); Pump(null, 300);
-                Assert.True(button.Focused, "focus left " + name + " when the pane shrank");
+                var more = ButtonNamed(panel, "More Options");
+                Assert.True(more.Focused, "focus should go to More Options, which holds " + name + " in a short pane");
+                more.PerformClick(); Pump(null, 200);
+                Assert.True(button.Visible, name + " isn't under More Options");
+                more.PerformClick(); Pump(null, 200);
+                more.Focus();
                 form.ClientSize = new Size(320, 800); Pump(null, 300);
-                Assert.True(button.Focused, "focus left " + name + " when the pane grew");
+                Assert.True(button.Focused, "focus didn't go back to " + name + " when the pane grew");
             }, 320, 800);
         }
 

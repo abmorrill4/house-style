@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -105,6 +105,12 @@ namespace FlareAI.Flare.UI
         // Short pane (#523): the lines and buttons above the list and below it are two strips. When both at full height would
         // leave the list under three rows, the bottom strip's buttons join the top one and that strip scrolls.
         private readonly Panel _header, _footer;
+        // A short pane: this one row takes the place of the buttons and filters, which More Options shows over the list.
+        private readonly FlowLayoutPanel _shortBar;
+        private readonly Button _moreOptions;
+        private readonly LiveLabel _shortStatus;
+        private Control _focusBeforeShort;
+        private bool _optionsOpen;
         private readonly FlowLayoutPanel _paneBar;
         private bool _fittingHeight, _relayoutPosted;
         private int _resultHeight;   // the batch result box's height when there is room for it
@@ -323,9 +329,9 @@ namespace FlareAI.Flare.UI
             // Level and Source: which issues the list shows. Remembered; locked during Review One by One.
             _filterTip = new ToolTip();
             // No labels: the choices say what they filter, and a narrow pane has no height to spare for a label row.
-            _levelBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Level", Margin = new Padding(0, 0, 3, 0) };
+            _levelBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Level", Margin = new Padding(0, 0, 3, 3) };
             _levelBox.Items.AddRange(new object[] { "All Levels", "Errors", "Warnings", "Suggestions" });
-            _sourceBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Source", Margin = new Padding(0, 0, 3, 0) };
+            _sourceBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Source", Margin = new Padding(0, 0, 3, 3) };   // the row under them clears the boxes
             _sourceBox.Items.AddRange(new object[] { "Rules and AI", "Rules Only", "AI Only" });
             _levelBox.SelectedIndex = (int)_session.Filter.Level;
             _sourceBox.SelectedIndex = (int)_session.Filter.Source;
@@ -352,10 +358,12 @@ namespace FlareAI.Flare.UI
 
             // Owner-drawn so a narrow list shows one line per row (a file heading keeps the end of its path).
             // Items, groups, selection, keys, menu and tooltips are the ListView's own; only the painting is ours.
-            _list = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, ShowItemToolTips = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, OwnerDraw = true };
+            _list = new WholeRowList { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, ShowItemToolTips = true, HeaderStyle = ColumnHeaderStyle.Nonclickable, OwnerDraw = true };
             _list.Columns.Add("Issue");
             _list.Columns.Add("Source");
             _list.Resize += (s, e) => FitColumns();
+            _list.ClientSizeChanged += (s, e) => FitColumns();   // a scroll bar that comes or goes
+            ((WholeRowList)_list).TooWide += () => { if (IsHandleCreated) BeginInvoke((Action)FitColumns); };
             _list.DrawColumnHeader += (s, e) => e.DrawDefault = true;
             _list.DrawItem += (s, e) => Safe.Run("Draw row", () => DrawRow(e));
             _list.DrawSubItem += (s, e) => { };   // the whole row is painted in DrawItem (hover repaints raise only DrawItem)
@@ -569,6 +577,16 @@ namespace FlareAI.Flare.UI
             _header.Controls.Add(_tabs);        // very last: docks at the very top
             Controls.Add(_footer);
             Controls.Add(_header);
+            _shortBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Visible = false };
+            _moreOptions = Btn(_shortBar, "More Options", (s, e) => ShowOptions(!_optionsOpen));
+            _shortStatus = new LiveLabel { AutoSize = false, AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft, Text = _status.Text };
+            _shortBar.Controls.Add(_shortStatus);
+            Controls.Add(_shortBar);   // added after the top strip: docks above it
+            _status.TextChanged += (s, e) => { _shortStatus.Text = _status.Text; _ignoreTip.SetToolTip(_shortStatus, _status.Text); };
+            _stop.VisibleChanged += (s, e) => FitShortStatus();
+            _batchStop.VisibleChanged += (s, e) => FitShortStatus();
+            CloseOptionsAfterUse(_header);
+            CloseOptionsAfterUse(bar);
             _header.Layout += (s, e) => FitPaneHeight();
             _footer.Layout += (s, e) => FitPaneHeight();
             _header.ClientSizeChanged += (s, e) => FitHeaderButtons();
@@ -659,7 +677,7 @@ namespace FlareAI.Flare.UI
         /// <summary>The strip as tall as its wrapped sentence plus its buttons, at the pane's width.</summary>
         private void LayoutTourStrip()
         {
-            if (_tourStrip == null || !_tourStrip.Visible) return;
+            if (_tourStrip == null || !OwnVisible(_tourStrip)) return;
             var w = Math.Max(20, StripWidth() - _tourText.Padding.Horizontal);
             foreach (var b in new[] { _tourNext, _tourSkip, _tourDone }) FitButton(b);
             var text = TextRenderer.MeasureText(string.IsNullOrEmpty(_tourText.Text) ? " " : _tourText.Text, _tourText.Font, new Size(w, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + S(2);
@@ -668,7 +686,7 @@ namespace FlareAI.Flare.UI
             var bar = _tourBar.GetPreferredSize(new Size(w, 0)).Height;
             if (_tourBar.Height != bar) _tourBar.Height = bar;
             var h = text + bar + _tourStrip.Padding.Vertical;
-            if (_tourStrip.Height != h) _tourStrip.Height = h;
+            if (_tourStrip.Height != h) { _tourStrip.Height = h; FitPaneHeight(); }
         }
 
         private void OnTourButton(string what)
@@ -784,13 +802,14 @@ namespace FlareAI.Flare.UI
             A11y.Name(_refine, "Rewrite", "Ask the AI for a different suggestion. Opens a dialog.");
             A11y.Name(_rule, "Open Guide", "Open this rule's page in the style guide.");
             A11y.Name(_recheck, "Lint Again");
+            A11y.Name(_moreOptions, "More Options", "Show the buttons and filters that don't fit in a short pane.");
             A11y.Name(_legend, "What the symbols mean", "Show what the symbols and buttons mean. Opens a dialog.");
             A11y.Name(_ignore, "Disable Rule", "Stop linting for this rule. Opens a dialog.");
             // Tab order: tour, notice, triage buttons, list, decision buttons, card text, bottom bar.
             // The bottom strip's two keep their places when a short pane moves them up into the top strip.
             var top = new Control[] { _tabs, _tourStrip, _widthTip, _status, _notice, _acceptAll.Parent, _viewBar, _progress, _cost, _recheck.Parent };
             for (var i = 0; i < top.Length; i++) top[i].TabIndex = i;
-            _header.TabIndex = 0; _split.TabIndex = 1; _footer.TabIndex = 2;
+            _shortBar.TabIndex = 0; _header.TabIndex = 1; _split.TabIndex = 2; _footer.TabIndex = 3;
             A11y.Name(_acceptAll.Parent, "Actions for all issues"); A11y.Name(_recheck.Parent, "Pane actions"); A11y.Name(_accept.Parent, "Decision for the selected issue");
             A11y.Name(_viewBar, "Project report", "List the project's issues by rule or by file, or save them to a file.");
             A11y.Name(_exemptions, "Exemptions", "The text exempted from lint for this project. Opens a dialog.");
@@ -852,6 +871,7 @@ namespace FlareAI.Flare.UI
             FitLabel(_status, 2); FitLabel(_notice, 0); FitLabel(_aiOffNote, 0); FitLabel(_guideLine, 0); FitLabel(_cost, 0); LayoutTourStrip(); FitLabel(_checklist, 0);
             UpdateWidthTip();
             LayoutCard();
+            FitShortStatus();
             FitPaneHeight();
         }
 
@@ -873,9 +893,14 @@ namespace FlareAI.Flare.UI
         private static int Stacked(Control strip)
         {
             var h = 0;
-            foreach (Control c in strip.Controls) if (c.Visible) h += c.Height;
+            foreach (Control c in strip.Controls) if (OwnVisible(c)) h += c.Height;
             return h;
         }
+
+        private static readonly System.Reflection.MethodInfo ControlState = typeof(Control).GetMethod("GetState", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        /// <summary>The control's own Visible setting. <see cref="Control.Visible"/> is also false while a parent is hidden.</summary>
+        private static bool OwnVisible(Control c) { return (bool)ControlState.Invoke(c, new object[] { 2 }); }
 
         private int RowsHeight(int rows) { return rows * RowHeightPx() + HeaderPx() + ListChrome(); }
 
@@ -889,44 +914,78 @@ namespace FlareAI.Flare.UI
         /// <summary>The least the walk strip and the batch result take from over and under the list while they show.</summary>
         private int ExtrasMin()
         {
-            return (_walkStrip.Visible ? _walkStrip.ControlsHeight : 0) +
-                   (_result != null && _result.Visible ? Math.Min(_result.Height, S(36)) : 0);
+            return (OwnVisible(_walkStrip) ? _walkStrip.ControlsHeight : 0) +
+                   (_result != null && OwnVisible(_result) ? Math.Min(_result.Height, S(36)) : 0);
         }
 
         /// <summary>
-        /// Gives the two strips their heights. With room, each is as tall as what it holds. In a short pane the bottom strip's
-        /// buttons move to the end of the top strip, which gets only what the list can spare and scrolls (#523).
+        /// Gives the two strips their heights. With room, each is as tall as what it holds. In a short pane both give way to
+        /// one row with More Options, which shows their buttons and filters where the list was. Nothing above the list
+        /// scrolls, so no row of buttons is ever half shown (#523).
         /// </summary>
         private void FitPaneHeight()
         {
-            if (_fittingHeight || _header == null || _footer == null || _drawerBar == null || _walkStrip == null || !Visible || ClientSize.Height <= 0) return;
+            if (_fittingHeight || _header == null || _footer == null || _shortBar == null || _drawerBar == null || _walkStrip == null || !Visible || !IsHandleCreated || ClientSize.Height <= 0) return;
             _fittingHeight = true;
             try
             {
+                MeasureHiddenStrips();
                 var total = Stacked(_header) + Stacked(_footer);
+                foreach (var strip in new Control[] { _tabs, _tourStrip })
+                    if (strip.Parent == _shortBar && OwnVisible(strip)) total += strip.Height;
                 var room = ClientSize.Height - Padding.Vertical - SplitNeed();
                 var isShort = total > room;
-                var focused = FocusedIn(_paneBar) ?? FocusedIn(_cost);
-                var moved = MoveBottomStrip(isShort ? _header : _footer);
-                var footer = Stacked(_footer);
-                var header = isShort ? Math.Max(room, Math.Min(total, S(HeaderMinHeight))) : total - footer;
-                if (!isShort) _header.AutoScrollPosition = Point.Empty;
+                var was = OwnVisible(_shortBar);
+                if (!isShort) _optionsOpen = false;
+                // Hiding and reparenting drop keyboard focus: note where it was.
+                var focused = isShort == was ? null : isShort ? FocusedIn(_header) ?? FocusedIn(_footer) : FocusedIn(_shortBar);
+                var split = _split.Visible;
+                var heights = _header.Height + _footer.Height;
+                var moved = MoveBottomStrip(isShort);
+                if (isShort) FitShortStatus();
+                _shortBar.Visible = isShort;
+                _header.Visible = !isShort || _optionsOpen;
+                _footer.Visible = !isShort;
+                _split.Visible = !_optionsOpen;
+                var footer = isShort ? 0 : Stacked(_footer);
+                var header = !isShort ? total - footer : _optionsOpen ? Math.Max(0, ClientSize.Height - Padding.Vertical - _shortBar.Height) : 0;
+                _header.AutoScroll = _optionsOpen;
                 if (_header.Height != header) _header.Height = header;
                 if (_footer.Height != footer) _footer.Height = footer;
-                // Reparenting drops keyboard focus: give it back.
-                if (moved && focused != null)
+                if (moved && !isShort)
                 {
-                    focused.Focus();
-                    if (isShort) _header.ScrollControlIntoView(focused);
+                    // Labels hidden in the short pane were not measured.
+                    _fittingHeight = false;
+                    FitToWidth();
+                    foreach (Control row in _header.Controls) if (row is FlowLayoutPanel) row.PerformLayout();
+                    _fittingHeight = true;
                 }
+                if (focused != null && isShort) { _focusBeforeShort = focused; _moreOptions.Focus(); }
+                else if (focused != null && _focusBeforeShort != null && _focusBeforeShort.CanFocus) _focusBeforeShort.Focus();
                 // This can run inside the pane's own layout, which then leaves a strip docked where its old height put it.
-                if (IsHandleCreated && !_relayoutPosted && _footer.Bottom != ClientSize.Height - Padding.Bottom)
+                var changed = isShort != was || split != _split.Visible || heights != _header.Height + _footer.Height;
+                if (IsHandleCreated && !_relayoutPosted && (changed || (!isShort && _footer.Bottom != ClientSize.Height - Padding.Bottom)))
                 {
                     _relayoutPosted = true;
                     BeginInvoke((Action)(() => { _relayoutPosted = false; if (!IsDisposed) PerformLayout(); }));
                 }
             }
             finally { _fittingHeight = false; }
+        }
+
+        /// <summary>
+        /// Docking leaves a hidden strip at the width it last had: give it the pane's, and measure what it holds again,
+        /// so the height it would need is the true one.
+        /// </summary>
+        private void MeasureHiddenStrips()
+        {
+            var width = ClientSize.Width - Padding.Horizontal;
+            var changed = false;
+            foreach (var strip in new[] { _header, _footer })
+                if (!OwnVisible(strip) && strip.Width != width) { strip.Width = width; changed = true; }
+            if (!changed) return;
+            foreach (var b in _buttons) FitButton(b);
+            FitLabel(_status, 2); FitLabel(_notice, 0); FitLabel(_aiOffNote, 0); FitLabel(_guideLine, 0); FitLabel(_cost, 0); LayoutTourStrip();
         }
 
         private static Control FocusedIn(Control c)
@@ -936,18 +995,89 @@ namespace FlareAI.Flare.UI
             return null;
         }
 
-        private bool MoveBottomStrip(Panel to)
+        /// <summary>
+        /// In a short pane the bottom strip goes to the end of the top strip, so More Options shows both, and the Stop
+        /// buttons, the tabs and the practice steps come to the row that stays. Returns whether anything moved.
+        /// </summary>
+        private bool MoveBottomStrip(bool isShort)
         {
+            var to = isShort ? _header : _footer;
             if (_paneBar.Parent == to) return false;
-            var dock = to == _header ? DockStyle.Top : DockStyle.Bottom;
+            var dock = isShort ? DockStyle.Top : DockStyle.Bottom;
             to.SuspendLayout();
             foreach (var c in new Control[] { _cost, _paneBar }) { c.Dock = dock; to.Controls.Add(c); }
             // The docking order runs from the last child to the first: these two come after everything else at the top.
-            if (to == _header) { to.Controls.SetChildIndex(_cost, 0); to.Controls.SetChildIndex(_paneBar, 1); }
+            if (isShort) { to.Controls.SetChildIndex(_cost, 0); to.Controls.SetChildIndex(_paneBar, 1); }
             else { to.Controls.SetChildIndex(_paneBar, 0); to.Controls.SetChildIndex(_cost, 1); }
             to.ResumeLayout(true);
+            var stops = isShort ? (Control)_shortBar : _acceptAll.Parent;
+            var at = isShort ? 1 : 2;   // after More Options, or after Change All Issues
+            foreach (var b in new[] { _stop, _batchStop }) { stops.Controls.Add(b); stops.Controls.SetChildIndex(b, at++); }
+            var at0 = 0;
+            foreach (var strip in new Control[] { _tabs, _tourStrip })
+            {
+                if (isShort)
+                {
+                    // Dock stays as it was: a flow panel ignores it, and changing it during a layout throws.
+                    strip.Margin = Padding.Empty;
+                    _shortBar.Controls.Add(strip);
+                    _shortBar.Controls.SetChildIndex(strip, at0++);
+                    _shortBar.SetFlowBreak(strip, true);
+                }
+                else
+                {
+                    _header.Controls.Add(strip);   // added last: the tabs end up at the very top, the practice steps under them
+                }
+            }
+            if (!isShort) _header.Controls.SetChildIndex(_tabs, _header.Controls.Count - 1);
             foreach (Control c in _paneBar.Controls) { var b = c as Button; if (b != null) FitButton(b); }
             return true;
+        }
+
+        /// <summary>The status takes what's left of the one row, or a row of its own when little is left.</summary>
+        private void FitShortStatus()
+        {
+            if (_shortStatus == null) return;
+            FitButton(_moreOptions);
+            var width = ClientSize.Width - Padding.Horizontal;
+            var left = width - _shortStatus.Margin.Horizontal;
+            _shortStatus.Visible = !_optionsOpen;   // More Options shows the status in full
+            if (_tourStrip.Parent == _shortBar) _tourStrip.Width = width;
+            if (_tabs.Parent == _shortBar) _tabs.MaximumSize = new Size(width, 0);
+            else _tabs.MaximumSize = Size.Empty;
+            foreach (Control c in _shortBar.Controls) if (c != _shortStatus && c != _tourStrip && c != _tabs && OwnVisible(c)) left -= c.PreferredSize.Width + c.Margin.Horizontal;
+            if (left < S(100)) left = width - _shortStatus.Margin.Horizontal;
+            var size = new Size(Math.Max(10, left), Math.Max(_moreOptions.PreferredSize.Height, _shortStatus.Font.Height));
+            if (_shortStatus.Size != size) _shortStatus.Size = size;
+        }
+
+        private void ShowOptions(bool open)
+        {
+            _optionsOpen = open;
+            _moreOptions.Text = open ? "Back to Issues" : "More Options";
+            _moreOptions.AccessibleName = _moreOptions.Text;
+            FitShortStatus();
+            FitPaneHeight();
+            if (open) { FitToWidth(); _header.SelectNextControl(null, true, true, true, false); }
+            else { SizeCard(); _list.Focus(); }
+        }
+
+        /// <summary>Using anything under More Options goes back to the issues, as a menu does.</summary>
+        private void CloseOptionsAfterUse(Control root)
+        {
+            Action close = () =>
+            {
+                if (_optionsOpen && IsHandleCreated) BeginInvoke((Action)(() => { if (!IsDisposed && _optionsOpen) ShowOptions(false); }));
+            };
+            foreach (Control c in root.Controls)
+            {
+                if (c is Button) c.Click += (s, e) => close();
+                var radio = c as RadioButton;
+                if (radio != null) radio.Click += (s, e) => close();
+                var box = c as ComboBox;
+                if (box != null) box.SelectionChangeCommitted += (s, e) => close();
+                CloseOptionsAfterUse(c);
+            }
         }
 
         /// <summary>
@@ -959,7 +1089,7 @@ namespace FlareAI.Flare.UI
             if (_split == null || _walkStrip == null || _result == null || _split.Panel1.Height <= 0) return;
             var room = _split.Panel1.Height - RowsHeight(ShortRows);
             _walkStrip.MaxHeight = Math.Max(_walkStrip.ControlsHeight, room);
-            if (_result.Visible) _result.Height = Math.Min(_resultHeight, Math.Max(S(36), room - (_walkStrip.Visible ? _walkStrip.Height : 0)));
+            if (OwnVisible(_result)) _result.Height = Math.Min(_resultHeight, Math.Max(S(36), room - (OwnVisible(_walkStrip) ? _walkStrip.Height : 0)));
             FitGroupHeadings();
         }
 
@@ -1014,7 +1144,7 @@ namespace FlareAI.Flare.UI
 
         private void FitLabel(Control label, int minLines)
         {
-            if (label == null || (!label.Visible && label != _status)) return;
+            if (label == null || (!OwnVisible(label) && label != _status)) return;
             var w = label.Width - label.Padding.Horizontal - S(4);
             if (w <= 0) return;
             var text = string.IsNullOrEmpty(label.Text) ? " " : label.Text;
@@ -1152,14 +1282,38 @@ namespace FlareAI.Flare.UI
                     whyText = MeasureWhy(w);
                     parts = PaneRows.CardLayout(_card.Height, top, head, buttons, diffMin, diffFull, whyMin, whyText, ceiling, gap);
                 }
-                int diff = parts[0], why = parts[1];
+                var scrollDiff = ScrollDiffHeight(w, diffMin, diffFull);
+                int why = parts[1], diff = parts[2] > _card.Height ? scrollDiff : WholeDiffLines(w, parts[0]);
                 var y = top + _card.AutoScrollPosition.Y;   // ≤ 0 when the card is scrolled
                 // The decision comes right after what changes: in a short pane the card scrolls to the why text, the buttons stay put.
                 _cardHead.SetBounds(0, y, w, head); y += head + gap;
                 _cardDiff.SetBounds(0, y, w, diff); y += diff + gap;
                 if (flow != null) { flow.SetBounds(0, y, w, buttons); y += buttons + gap; }
                 _cardWhy.SetBounds(0, y, w, why);
-                total = parts[2];
+                total = parts[2] - (parts[0] - diff);
+
+                // Where the card can end without cutting a line or a button, for SizeCard.
+                var rows = new List<int>();
+                if (flow != null) foreach (Control c in flow.Controls) if (OwnVisible(c)) rows.Add(c.Bottom);
+                var lines = new List<int>();
+                for (var i = 1; i < 200; i++)
+                {
+                    var first = _cardWhy.GetFirstCharIndexFromLine(i);
+                    if (first < 0) break;
+                    lines.Add(_cardWhy.GetPositionFromCharIndex(first).Y - _cardWhy.GetPositionFromCharIndex(0).Y);
+                }
+                _cardCuts = h =>
+                {
+                    var at = PaneRows.CardLayout(h, top, head, buttons, diffMin, diffFull, whyMin, whyText, ceiling, gap);
+                    if (at[2] <= h) return h;
+                    var y0 = top + head;
+                    var cuts = new List<int> { y0 };
+                    y0 += gap + scrollDiff;
+                    cuts.Add(y0);
+                    if (flow != null) { foreach (var bottom in rows) cuts.Add(y0 + gap + bottom); y0 += gap + buttons; }
+                    foreach (var line in lines) cuts.Add(y0 + gap + line);
+                    return cuts.Where(c => c <= h).DefaultIfEmpty(0).Max();
+                };
             }
             finally { _layingOutCard = false; }
             // Tell the card how tall its content is: it shows the scroll bar exactly when that is more than it has.
@@ -1171,6 +1325,37 @@ namespace FlareAI.Flare.UI
                 _sizeCardPosted = true;
                 BeginInvoke((Action)(() => { _sizeCardPosted = false; if (!IsDisposed) SizeCard(); }));
             }
+        }
+
+        /// <summary>
+        /// What changes, in a card that scrolls: all of it up to <paramref name="full"/>, in whole lines. The height doesn't
+        /// follow the card's, so where the card can end doesn't move as the card gets shorter.
+        /// </summary>
+        private int ScrollDiffHeight(int width, int min, int full)
+        {
+            if (_cardDiff.TextLength == 0) return min;
+            if (_cardDiff.Width != width) _cardDiff.Width = width;
+            var last = _cardDiff.GetPositionFromCharIndex(_cardDiff.TextLength - 1).Y - _cardDiff.GetPositionFromCharIndex(0).Y;
+            var content = Math.Max(min, last + _cardDiff.Font.Height + S(8));
+            return content <= full ? content : WholeDiffLines(width, full);
+        }
+
+        /// <summary><paramref name="height"/>, or less where that would cut a line of what changes in half.</summary>
+        private int WholeDiffLines(int width, int height)
+        {
+            if (_cardDiff.TextLength == 0) return height;
+            if (_cardDiff.Width != width) _cardDiff.Width = width;
+            var zero = _cardDiff.GetPositionFromCharIndex(0).Y;
+            var whole = 0;
+            for (var i = 1; i < 200; i++)
+            {
+                var first = _cardDiff.GetFirstCharIndexFromLine(i);
+                if (first < 0) break;
+                var top = _cardDiff.GetPositionFromCharIndex(first).Y - zero;
+                if (top > height) return whole > 0 ? whole : height;
+                whole = top;
+            }
+            return whole + _cardDiff.Font.Height > height ? whole : height;   // the last line
         }
 
         /// <summary>
@@ -1200,6 +1385,93 @@ namespace FlareAI.Flare.UI
             _card.AutoScrollPosition = new Point(0, Math.Max(0, scroll));
         }
 
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            FitPaneHeight();   // the hidden strips of a short pane raise no layout of their own
+        }
+
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData == Keys.Escape && _optionsOpen) { ShowOptions(false); return true; }
+            return base.ProcessDialogKey(keyData);
+        }
+
+        /// <summary>
+        /// The issues list, showing whole rows only: what its bottom edge would cut, a row or a group heading, is painted
+        /// over. Windows scrolls a grouped list by pixels and moves what it has drawn, so the list is drawn again after a scroll.
+        /// </summary>
+        private sealed class WholeRowList : ListView
+        {
+            /// <summary>The columns are wider than the list: Windows adds its up-and-down scroll bar after they are sized.</summary>
+            public event Action TooWide;
+
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, int flags);
+
+            /// <summary>Has Windows work out the frame again, which drops a sideways bar it has left behind.</summary>
+            public void DropSidewaysBar()
+            {
+                const int StyleIndex = -16, HorizontalBar = 0x00100000, FrameOnly = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020;
+                if (IsHandleCreated && (GetWindowLong(Handle, StyleIndex) & HorizontalBar) != 0) SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, FrameOnly);
+            }
+
+            private void CheckWidth()
+            {
+                var width = 0;
+                foreach (ColumnHeader column in Columns) width += column.Width;
+                if (width > ClientSize.Width && TooWide != null) TooWide();
+            }
+
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr window, int index);
+            [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr window, int index, int value);
+
+            protected override void WndProc(ref Message m)
+            {
+                // The columns are always fitted to the list, so it never scrolls sideways. Windows can keep the sideways
+                // bar it showed while the up-and-down one was arriving, over the last row.
+                const int CalcSize = 0x83, StyleIndex = -16, HorizontalBar = 0x00100000;
+                if (m.Msg == CalcSize)
+                {
+                    var style = GetWindowLong(m.HWnd, StyleIndex);
+                    if ((style & HorizontalBar) != 0) SetWindowLong(m.HWnd, StyleIndex, style & ~HorizontalBar);
+                }
+                base.WndProc(ref m);
+                if (m.Msg == CalcSize) CheckWidth();
+                const int Paint = 0x0F, PrintClient = 0x318, KeyDown = 0x100, VScroll = 0x115, MouseWheel = 0x20A, EnsureVisibleRow = 0x1013, ScrollBy = 0x1014;
+                if (m.Msg == KeyDown || m.Msg == VScroll || m.Msg == MouseWheel || m.Msg == EnsureVisibleRow || m.Msg == ScrollBy) Invalidate();
+                else if (m.Msg == Paint) using (var g = Graphics.FromHwnd(Handle)) BlankCutRow(g);
+                else if (m.Msg == PrintClient) using (var g = Graphics.FromHdc(m.WParam)) BlankCutRow(g);
+            }
+
+            private void BlankCutRow(Graphics g)
+            {
+                var from = CutFrom();
+                if (from >= ClientSize.Height) return;
+                using (var brush = new SolidBrush(BackColor)) g.FillRectangle(brush, 0, from, ClientSize.Width, ClientSize.Height - from);
+            }
+
+            /// <summary>Where the last whole row ends, when rows go on past the bottom edge; else the list's height.</summary>
+            internal int CutFrom()
+            {
+                var height = ClientSize.Height;
+                if (Items.Count == 0) return height;
+                var last = Items[Items.Count - 1];
+                // A row in a collapsed group has no place, and Bounds throws for it.
+                try { if (!ShowGroups && last.Bounds.Bottom <= height) return height; } catch (ArgumentException) { }
+                var passed = false;
+                for (var y = height - 1; y > 0; y -= 3)
+                {
+                    var item = GetItemAt(Font.Height, y);
+                    if (item == null) continue;
+                    var bounds = item.Bounds;
+                    if (bounds.Bottom <= height) return passed || bounds.Bottom < height && item.Index < Items.Count - 1 ? bounds.Bottom : height;
+                    passed = true;
+                    y = bounds.Top;
+                }
+                return height;
+            }
+        }
+
         /// <summary>The card: a tall control taking focus (the why text) doesn't scroll the card to its top.</summary>
         private sealed class CardPanel : Panel
         {
@@ -1214,6 +1486,14 @@ namespace FlareAI.Flare.UI
         }
 
         private bool _sizeCardPosted;
+        private Func<int, int> _cardCuts;   // the tallest card no taller than this that ends between parts or lines
+
+        /// <summary>The card's height within <paramref name="room"/> that cuts nothing in half at its bottom edge.</summary>
+        private int WholeCardHeight(int room)
+        {
+            if (_cardCuts == null) return room;
+            return Math.Max(0, _cardCuts(room));
+        }
         private int _cardWidth;   // the width the card's buttons were last fitted to
 
         /// <summary>Fits the card's buttons to <paramref name="w"/> and measures the heading and the button rows at that width.</summary>
@@ -1235,9 +1515,22 @@ namespace FlareAI.Flare.UI
             if (_split == null || _drawerBar == null || _split.Height <= 0 || _settingSplitter) return;
             var bar = _drawerBar.Height;
             var listMin = ListMin();
+            // Details that can't show two lines are left out, and the issues keep the room.
+            var spare = _split.Height - RowsHeight(ShortRows) - ExtrasMin() - _split.SplitterWidth - bar;
+            var twoLines = 2 * _card.Font.Height;
+            var none = spare < twoLines || WholeCardHeight(spare) < twoLines;
+            if (_split.Panel2Collapsed != none) _split.Panel2Collapsed = none;
+            if (none) { FitListExtras(); FitColumns(); return; }
             if (_split.Height < listMin + bar + _split.SplitterWidth) return;
             var target = PaneRows.DrawerHeight(_drawerOpen, S(_drawerWriterLogical), _split.Height, _split.SplitterWidth, bar, listMin,
                                                  ExtrasMin() > 0 ? RowsHeight(ShortRows) + ExtrasMin() : RowsHeight(5), _drawerBar.Height + S(CardMinHeight), RowsHeight(ShortRows) + ExtrasMin());
+            if (target > bar)
+            {
+                var body = WholeCardHeight(Math.Min(target - bar, spare));
+                // The share can be under the card's first part: the card gets that part, which the list has room to give.
+                for (var h = twoLines; body < twoLines && h <= spare; h += S(4)) body = WholeCardHeight(h);
+                target = bar + body;
+            }
             var distance = _split.Height - target - _split.SplitterWidth;
             _settingSplitter = true;
             try
@@ -1246,7 +1539,8 @@ namespace FlareAI.Flare.UI
                 _split.Panel1MinSize = listMin;
                 if (Math.Abs(_split.SplitterDistance - distance) > 1) _split.SplitterDistance = distance;
                 _split.Panel2.PerformLayout();
-                FitGroupHeadings();
+                FitListExtras();   // what stands over and under the list fits the height it has now
+                FitColumns();   // a scroll bar that came or went changes the width the columns have
                 // A squeezed list still shows the selected row (or the first) whole.
                 if (_list.Items.Count > 0)
                 {
@@ -1322,6 +1616,7 @@ namespace FlareAI.Flare.UI
                 _list.Columns[0].Width = w;
                 _list.Columns[1].Width = 0;
             }
+            ((WholeRowList)_list).DropSidewaysBar();
             _list.Invalidate();
         }
 
@@ -1556,7 +1851,7 @@ namespace FlareAI.Flare.UI
             }
             var tab = Slot == PaneSlot.Topic ? "topic" : "project";
             // id: every lint makes a new panel, so the same id means the same results, not a new lint.
-            return new { id = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this), title = Title, topic = TopicPath, status = _status.Text, guideLine = _guideLine.Visible ? _guideLine.Text : null, reviewing = _reviewing, rulesOnly = _rulesOnly, rows, card = E2ECard(), tab, tabs = tabCaptions, walk = E2EWalk(), filter = new { level = _levelBox.Text, source = _sourceBox.Text } };
+            return new { id = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this), title = Title, topic = TopicPath, status = _status.Text, guideLine = OwnVisible(_guideLine) ? _guideLine.Text : null, reviewing = _reviewing, rulesOnly = _rulesOnly, rows, card = E2ECard(), tab, tabs = tabCaptions, walk = E2EWalk(), filter = new { level = _levelBox.Text, source = _sourceBox.Text } };
         }
 
         /// <summary>
@@ -2431,6 +2726,8 @@ namespace FlareAI.Flare.UI
             if (_walkStrip == null) return;
             var rule = ShowsWalk ? WalkedRule() : null;
             _walkStrip.Visible = rule != null;
+            // During a walk the strip's All Rules is the one.
+            if (_files != null) _backToRules.Visible = _session.FocusRule != null && rule == null;
             if (rule == null) return;
             if (_session.WalkFinished)
             {

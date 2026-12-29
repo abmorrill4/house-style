@@ -389,8 +389,9 @@ namespace FlareAI.Flare.Tests
                     Assert.False(button("Next").Visible);                  // House Style sees this step happen
                     Assert.False(button("Done").Visible);
                     CheckStrip(strip, text, panel, width + "x" + height + " step 2");
-                    var status = All(panel).OfType<Label>().First(l => l.Dock == DockStyle.Top && !(l is LinkLabel) && l.Parent == strip.Parent);
-                    Assert.True(strip.Bottom <= status.Top, "the strip overlaps the status line");
+                    // The status line: in the top strip, or beside More Options in a short pane.
+                    var status = All(panel).OfType<LiveLabel>().First(l => l.Visible);
+                    Assert.True(strip.RectangleToScreen(strip.ClientRectangle).Bottom <= status.RectangleToScreen(status.ClientRectangle).Top, "the strip overlaps the status line");
 
                     // The Review tab step: House Style can't see it, so the strip offers Next.
                     GuidedTour.Notify(TourEvent.Changed); GuidedTour.Notify(TourEvent.Undone); GuidedTour.Notify(TourEvent.RuleDisabled);

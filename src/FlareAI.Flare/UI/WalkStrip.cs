@@ -16,6 +16,7 @@ namespace FlareAI.Flare.UI
     {
         public const string KeyboardTip = "Press Enter to change, I to ignore, or N for the next one.";
         private const int ClampLines = 3;
+        private bool _again;
 
         private readonly Label _title, _severity, _reason, _example, _tip, _finished;
         private readonly LiveLabel _counter;
@@ -33,7 +34,13 @@ namespace FlareAI.Flare.UI
         public int MaxHeight
         {
             get { return _maxHeight; }
-            set { if (_maxHeight == value) return; _maxHeight = value; Relayout(); }
+            set
+            {
+                if (_maxHeight == value) return;
+                _maxHeight = value;
+                if (_laying) _again = true;   // the pane answered the strip's own new height: lay out once more
+                else Relayout();
+            }
         }
 
         public event EventHandler ChangeAllClicked;
@@ -183,13 +190,14 @@ namespace FlareAI.Flare.UI
             return top + h + S(2);
         }
 
-        private void Relayout()
+        private void Relayout(int passes = 0)
         {
             if (_laying || _title == null) return;
             // The whole strip, not ClientSize: that already leaves out a scroll bar that is showing.
             var width = Width - Padding.Horizontal;
             if (width <= 0) return;
             _laying = true;
+            _again = false;
             SuspendLayout();
             try
             {
@@ -206,6 +214,7 @@ namespace FlareAI.Flare.UI
                 if (Height != shown) Height = shown;
             }
             finally { ResumeLayout(false); _laying = false; }
+            if (_again && passes < 2) Relayout(passes + 1);
         }
 
         /// <summary>Places the parts top to bottom at <paramref name="width"/> and returns the height they take.</summary>
