@@ -39,7 +39,7 @@ namespace FlareAI.Bench.Grammar
     ///   seen    both calls are shown the paragraph as a reader sees it, where it holds markers or variables (seenc: the ruling)
     ///   conft   an article or comma put in, or one word swapped, needs a second, narrower ruling to agree
     ///   confo   the ruling is told that optional articles, commas, and word forms are not errors
-    ///   reg     the main call is told the block's register, full sentences or clipped notes (regc: the ruling call too)
+    ///   reg     the main call is told when the block is written as clipped notes (regc: the ruling call too)
     ///   regd    in clipped notes no article or subject is put in
     ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
@@ -237,7 +237,7 @@ namespace FlareAI.Bench.Grammar
             {
                 return Clipped(Read(), _context.Paragraph.LocalName)
                     ? "This block is written as clipped notes: articles and subjects are left out on purpose, so put in no \"a\", \"an\", \"the\", or subject.\n"
-                    : "This block is written in full sentences.\n";
+                    : "";
             }
 
             private string Read()
