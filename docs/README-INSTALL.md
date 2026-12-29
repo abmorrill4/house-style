@@ -13,7 +13,7 @@ House Style adds a **House Style** tab to MadCap Flare Desktop. Every edit it ma
    on in Flare for you and prints what to do next. The administrator prompt is needed only this first time: updates
    install by themselves when you close Flare (House Style checks GitHub once a day; see the privacy page).
 5. Start Flare. The **House Style** tab appears and a short setup opens. It asks how you'll use House Style, how to
-   use AI (none, your Anthropic API key, or your company's gateway key and address) and which style guide to follow.
+   use AI (none, your own API key, or your company's gateway key and address) and which style guide to follow.
 6. Practice your first lint on the sample project or on a topic of your own, or click **Skip**. Upgrading from an
    earlier version? Open **House Style > Settings > Run setup again** to see the new setup.
 

@@ -59,13 +59,13 @@ namespace FlareAI.Core.Settings
         /// <summary>The key field's label: "API key" or "Gateway key".</summary>
         public static string KeyLabel(AiChoice c) { return c == AiChoice.Gateway ? "Gateway key" : "API key"; }
 
-        /// <summary>The provider id a choice means: the one asked for, else the chosen one, else Anthropic.</summary>
+        /// <summary>The provider id a choice means: the one asked for, else the chosen one, else the one a new install starts on.</summary>
         public static string ProviderFor(PluginSettings s, AiChoice c, string providerId)
         {
             if (c == AiChoice.Gateway) return Llm.Providers.Gateway;
             if (!string.IsNullOrEmpty(providerId) && providerId != Llm.Providers.Gateway) return providerId;
             var current = s == null ? null : s.CurrentProvider;
-            return string.IsNullOrEmpty(current) || current == Llm.Providers.Gateway ? Llm.Providers.Anthropic : current;
+            return string.IsNullOrEmpty(current) || current == Llm.Providers.Gateway ? Llm.Providers.Preferred : current;
         }
 
         /// <summary>

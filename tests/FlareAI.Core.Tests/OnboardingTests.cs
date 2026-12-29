@@ -109,7 +109,7 @@ namespace FlareAI.Core.Tests
             var o = Onboarding.Load(path);
             Assert.Equal("The change is in your topic as a tracked change. Accept it on the Review tab to keep it.", o.TakeNote(FirstTimeNote.FirstChange));
             Assert.Null(o.TakeNote(FirstTimeNote.FirstChange));
-            Assert.Equal("Each AI rewrite costs a few cents. The running total is at the bottom of this pane.", o.TakeNote(FirstTimeNote.FirstAiRewrite));
+            Assert.Equal("Each AI rewrite usually costs a few cents or less. The running total is at the bottom of this pane.", o.TakeNote(FirstTimeNote.FirstAiRewrite));
             o.Save();
             var again = Onboarding.Load(path);
             Assert.Null(again.TakeNote(FirstTimeNote.FirstChange));

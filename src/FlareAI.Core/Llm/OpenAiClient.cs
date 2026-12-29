@@ -30,6 +30,12 @@ namespace FlareAI.Core.Llm
             LlmHttp.Prepare();
         }
 
+        /// <summary>
+        /// The same for every task. OpenAI puts the name and the schema ahead of the system prompt, so review, rewrite and
+        /// restructure, which share a schema, share a cache entry only when the name matches too.
+        /// </summary>
+        private const string SchemaName = "answer";
+
         public static string BuildBody(ProviderDef def, string model, LlmRequest req)
         {
             return Body(def, string.IsNullOrEmpty(req.Model) ? model : req.Model, req).ToString(Formatting.None);
@@ -39,10 +45,16 @@ namespace FlareAI.Core.Llm
         internal static JObject Body(ProviderDef def, string model, LlmRequest req)
         {
             var messages = new JArray();
-            var system = string.Join("\n\n", new[] { req.System, req.SystemPacks, req.SystemTerms }.Where(s => !string.IsNullOrEmpty(s)).ToArray());
-            if (system.Length > 0) messages.Add(new JObject { ["role"] = "system", ["content"] = system });
-            foreach (var turn in req.History ?? new List<LlmTurn>())
-                messages.Add(new JObject { ["role"] = turn.Role, ["content"] = turn.Text ?? "" });
+            var system = PromptCache.System(req);
+            var breakpoints = Providers.CacheBreakpoints(def, model);
+            if (system.Count > 0)
+                messages.Add(new JObject
+                {
+                    ["role"] = "system",
+                    ["content"] = breakpoints ? new JArray(system.Select(TextPart).ToArray()) : (JToken)string.Join("\n\n", system.Select(p => p.Text).ToArray())
+                });
+            foreach (var turn in PromptCache.History(req, true))
+                messages.Add(new JObject { ["role"] = turn.Role, ["content"] = breakpoints && turn.Keep != null ? new JArray(TextPart(turn)) : (JToken)turn.Text });
             messages.Add(new JObject { ["role"] = "user", ["content"] = UserContent(def, req) });
 
             var body = new JObject
@@ -58,11 +70,21 @@ namespace FlareAI.Core.Llm
                 body["response_format"] = new JObject
                 {
                     ["type"] = "json_schema",
-                    ["json_schema"] = new JObject { ["name"] = (req.Task ?? "output").Replace("-", "_"), ["strict"] = true, ["schema"] = req.Schema }
+                    ["json_schema"] = new JObject { ["name"] = SchemaName, ["strict"] = true, ["schema"] = req.Schema }
                 };
             if (def.CacheKey && !string.IsNullOrEmpty(req.System) && req.CacheTtl != "none")
                 body["prompt_cache_key"] = "hs-" + RequestKey.Hash(req.System);
+            // Without this, OpenAI also writes an entry up to the end of the request, which is different every time and billed at 1.25x.
+            if (breakpoints) body["prompt_cache_options"] = new JObject { ["mode"] = "explicit" };
             return body;
+        }
+
+        /// <summary>One text part, with a breakpoint where <see cref="PromptCache"/> puts one. OpenAI has one lifetime here, 30 minutes, so none is named.</summary>
+        private static JObject TextPart(PromptCache.Part part)
+        {
+            var o = new JObject { ["type"] = "text", ["text"] = part.Text };
+            if (part.Keep != null) o["prompt_cache_breakpoint"] = new JObject { ["mode"] = "explicit" };
+            return o;
         }
 
         private static JToken UserContent(ProviderDef def, LlmRequest req)

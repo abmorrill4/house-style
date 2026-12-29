@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -16,13 +17,13 @@ namespace FlareAI.Core.Llm
         private readonly int _timeoutMs;
 
         /// <summary>
-        /// The name the gateway is asked for, in Bifrost's provider/model form ("openai/gpt-6-luna"). A bare Claude name (the
-        /// built-in defaults, a team's models.json) is Anthropic's; any other name is sent as written. Blank is the default model.
+        /// The name the gateway is asked for, in Bifrost's provider/model form ("openai/gpt-6-luna"). A bare Claude name (as in
+        /// a team's models.json) is Anthropic's; any other name is sent as written. Blank is the default model (<see cref="GatewayDefault"/>).
         /// </summary>
         public static string ModelName(string model)
         {
             var m = (model ?? "").Trim();
-            if (m.Length == 0) m = Settings.PluginSettings.DefaultModel;
+            if (m.Length == 0) return GatewayDefault.Preferred;
             return m.IndexOf('/') < 0 && m.StartsWith("claude-", StringComparison.OrdinalIgnoreCase) ? "anthropic/" + m : m;
         }
 
@@ -100,9 +101,34 @@ namespace FlareAI.Core.Llm
             return body.ToString(Formatting.None);
         }
 
-        public string Wire(LlmRequest request) { return "gateway\n" + BuildBody(_model, request); }
+        /// <summary>Whether nobody chose the model, so the gateway's default is asked for.</summary>
+        private bool ByDefault(LlmRequest request) { return request.DefaultModel || string.IsNullOrEmpty(request.Model) && string.IsNullOrEmpty(_model); }
+
+        /// <summary>The gateway's default model. The first time, it asks the gateway, so call it off the UI thread.</summary>
+        public string FindDefault(CancellationToken cancel) { return GatewayDefault.Resolve(_baseUrl, _virtualKey, null, cancel); }
+
+        public string Wire(LlmRequest request)
+        {
+            if (ByDefault(request)) request.Model = GatewayDefault.Current(_baseUrl, _virtualKey);
+            return "gateway\n" + BuildBody(_model, request);
+        }
 
         public LlmResponse Complete(LlmRequest request)
+        {
+            if (!ByDefault(request)) return Send(request);
+            request.Model = GatewayDefault.Resolve(_baseUrl, _virtualKey, null, request.Cancel);
+            try { return Send(request); }
+            catch (LlmException ex) when (ex.Failure == LlmFailure.ModelDenied)
+            {
+                // The gateway gave no list, or lists a model it doesn't let the key use.
+                var next = GatewayDefault.Refused(_baseUrl, _virtualKey, request.Model, null, request.Cancel);
+                if (next == null) throw;
+                request.Model = next;
+            }
+            return Send(request);
+        }
+
+        private LlmResponse Send(LlmRequest request)
         {
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
             var result = LlmHttp.Post(_baseUrl + "/v1/chat/completions", payload, Math.Max(_timeoutMs, request.TimeoutSeconds * 1000), _baseUrl, _virtualKey, true, null,

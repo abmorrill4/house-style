@@ -9,7 +9,7 @@ Style checks run on your computer. Lint Topic with rules only, and Lint Project,
 
 ## When you use AI
 
-When you use an AI feature, the text being checked and the rules that apply go to the provider you choose on the AI tab of Settings, under your key, or to your company's AI gateway. House Style sends them nowhere else for AI. For alt text, the image goes too, for Import Rules, the files you add, and for New Topic, the text you paste, the files you add and the headings of the topic you base it on. With **No AI** chosen, nothing is sent.
+When you use an AI feature, the text being checked and the rules that apply go to the provider you choose on the AI tab of Settings, under your key, or to your company's AI gateway. House Style sends them nowhere else for AI. For alt text, the image goes too, for Import Rules, the files you add, and for New Topic, the text you paste, the files you add and the headings of the topic you base it on. House Style also asks a gateway which models your key allows, and that request holds none of your text. With **No AI** chosen, nothing is sent.
 
 The provider can be Anthropic, OpenAI, Google Gemini, Azure OpenAI, Amazon Bedrock, Mistral, xAI, or a server whose address you enter. A service such as OpenRouter passes your text on to the company that runs the model. A server on your computer keeps it there unless that server sends it on. How your text is stored and used is set by your provider's terms.
 

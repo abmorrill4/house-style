@@ -300,9 +300,7 @@ namespace FlareAI.Bench
                     : new AnthropicClient(null, key, _o.Model, 300);
                 Console.WriteLine(_o.Connection);
             }
-            // On a gateway every tier is the model under test; with an Anthropic key the other tiers keep their own.
-            var others = _o.Gateway != null ? _o.Model : null;
-            var routing = new Routing(others, _o.Model, others) { ReviewUnit = _o.Unit };
+            var routing = new Routing(_o.Model, _o.Model, _o.Model) { ReviewUnit = _o.Unit };   // every tier is the model under test
             routing.For("review").Effort = _o.Effort;
 
             if (_o.Examples > 0) return GuideExamples(llm, style, routing);

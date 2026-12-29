@@ -48,6 +48,73 @@ namespace FlareAI.Integration.Tests.Review
             return fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks)).Count;
         }
 
+        [Theory]
+        [InlineData("haiku")]          // the list holds Haiku only
+        [InlineData("luna refused")]   // Luna is listed, and refused
+        [InlineData("no list")]        // Luna is guessed, and refused
+        public void TheFirstReview_BeforeTheGatewaySaidWhichModelsItAllows_IsFoundAgain(string gateway)
+        {
+            const string haiku = "anthropic/claude-haiku-5-5";
+            using (var server = new MockLlmServer { Models = gateway == "haiku" ? new[] { haiku } : gateway == "no list" ? null : new[] { "openai/gpt-6-luna", haiku }, Default = MockReply.Ok("{\"findings\":[]}") })
+            {
+                if (gateway != "haiku") server.Enqueue(MockReply.ModelDenied());
+                var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+                {
+                    ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                    var fx = new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s);
+                    int first, second;
+                    fx.PaneCheck(Store(), out first);
+                    Assert.True(first > 0);
+                    fx.Restart();
+                    fx.PaneCheck(Store(), out second);
+                    Assert.Equal(0, second);
+                    Assert.Equal(gateway == "haiku" ? 0 : 1, server.Received.Count(r => r.Body.Contains("gpt-6-luna")));
+                }
+            }
+        }
+
+        [Fact]
+        public void AfterFlareRestarts_AGatewayThatRefusesLunaAgain_CostsOneCall_NotTheWholeTopic()
+        {
+            using (var server = new MockLlmServer { Models = new[] { "openai/gpt-6-luna", "anthropic/claude-haiku-5-5" }, Default = MockReply.Ok("{\"findings\":[]}") })
+            using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+            {
+                ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                var calls = new int[2];
+                for (var start = 0; start < 2; start++)
+                {
+                    // The default is remembered per key, so a new key stands for a new Flare session. The key isn't part of a saved review.
+                    var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                    s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                    server.Enqueue(MockReply.ModelDenied());
+                    new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s).PaneCheck(Store(), out calls[start]);
+                }
+                Assert.True(calls[0] > 1);
+                Assert.Equal(1, calls[1]);
+            }
+        }
+
+        [Fact]
+        public void Stop_EndsTheWaitForAGatewaysModelList_AndNothingIsSent()
+        {
+            using (var server = new MockLlmServer { ListNeverEnds = true })
+            using (var ws = FlareAI.TestKit.Workspace.FakeWorkspace.Empty())
+            {
+                var s = new Core.Settings.PluginSettings { Provider = Core.Settings.LlmProvider.Bifrost, BaseUrl = server.BaseUrl };
+                s.SetApiKey("vk-" + Guid.NewGuid().ToString("N"));
+                ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, LongTopic()));
+                var fx = new ReviewFixture(null, "Content/topic.htm", LlmClientFactory.Create(s), false, ws, null, s);
+                var blocks = fx.Runner.PickCheckBlocks(fx.Doc);
+                var units = fx.Runner.PrepareReview(blocks, fx.Runner.Lint(blocks));
+                var clock = Stopwatch.StartNew();
+                fx.Runner.ReviewUnits(Store(), units, false, true, () => clock.ElapsedMilliseconds > 500, (unit, raw, outcome) => { });
+                Assert.InRange(clock.Elapsed.TotalSeconds, 0.4, 8);
+                Assert.Empty(server.Received);
+            }
+        }
+
         /// <summary>One lint of the topic with <paramref name="runner"/>; returns the calls it made.</summary>
         private static int Lint(ReviewFixture fx, ScriptedLlmClient ai, ActionRunner runner, ReviewCache cache)
         {

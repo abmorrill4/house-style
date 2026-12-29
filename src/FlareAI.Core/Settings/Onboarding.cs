@@ -152,7 +152,7 @@ namespace FlareAI.Core.Settings
         {
             return note == FirstTimeNote.FirstChange
                 ? "The change is in your topic as a tracked change. Accept it on the Review tab to keep it."
-                : "Each AI rewrite costs a few cents. The running total is at the bottom of this pane.";
+                : "Each AI rewrite usually costs a few cents or less. The running total is at the bottom of this pane.";
         }
 
         /// <summary>The note's text the first time it is asked for, then null.</summary>
