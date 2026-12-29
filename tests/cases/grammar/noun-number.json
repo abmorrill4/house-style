@@ -5,6 +5,7 @@
   ["Split a larger export into several file.","Split a larger export into several files."],
   ["To mark a contacts as favorite, select the star.","To mark a contact as favorite, select the star."]],
  "silent": [
+  "Open the Level Five report.",
   "You can add one user.",
   "Run the script on each file in the directory.",
   "Click Settings, and then select Users and Groups.",

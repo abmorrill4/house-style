@@ -78,27 +78,30 @@ namespace FlareAI.Core.Style
         {
             Pair(@"\bits(?=\s+(?:a|an|the|not|been|also|possible|important|recommended)\b)", "it's"),
             Pair(@"\bit['’]s(?=\s+own\b)", "its"),
-            Pair(@"(?<=\b(?:more|less|fewer|rather|other|larger|smaller|higher|lower|greater|newer|older|earlier|later|faster|slower|longer|shorter)\s+(?:\w+\s+)?)then\b", "than"),
+            Pair(@"(?<=\b(?:more|less|fewer|rather|other|larger|smaller|higher|lower|greater|newer|older|earlier|later|faster|slower|longer|shorter)\s+(?:\w+\s+)?)then(?=\s+(?:the|a|an|one|two|three|\d|that|those|these|this|its|their|usual|expected|ever|before|necessary|needed)\b)", "than"),
             Pair(@"\btheir(?=\s+(?:is|are|was|were)\b)", "there"),
-            Pair(@"\byour(?=\s+(?:going|not|able|done|ready)\b)", "you're"),
-            Pair(@"(?<=\b(?:could|should|would|must|might)\s+)of\b", "have"),
+            Pair(@"\byour(?=\s+(?:going\s+to|not\s|able\s+to|done(?=\s*(?:[.!,]|$|with\b))|ready\s+(?:to|for)\b))", "you're"),
+            Pair(@"(?<=\b(?:could|should|would|must|might)\s+)of\b(?!\s+course\b)", "have"),
             Pair(@"(?<=\b(?:make|makes|made)\s+)shure\b", "sure"),
-            Pair(@"\bto(?=\s+(?:large|small|long|short|many|much|slow|fast|big|high|low)\s+(?:to|for)\b)", "too"),
+            Pair(@"(?<=\b(?:is|are|was|were|be|being|seems?|looks?|far|it['’]s)\s+)to(?=\s+(?:large|small|long|short|many|much|slow|fast|big|high|low)\s+(?:to|for)\b)", "too"),
             Pair(@"\bits(?=\s+(?:enabled|disabled|installed|checked|called)(?:\s+(?:by|when|on|in)\b|[.,!]|$))", "it's"),
             Pair(@"\byou['’]re(?=\s+(?:own|token|password|account|profile|changes|screen|desired)\b)", "your"),
             Pair(@"\byour(?=\s+on\s+(?:Windows|macOS|Linux)\b)", "you're"),
             Pair(@"\bthere(?=\s+(?:turn|own)\b)", "their"),
             Pair(@"\bwho['’]s(?=\s+(?:entry|account|own|name)\b)", "whose"),
             Pair(@"(?<=,\s*|\band\s+)than(?=\s+(?:save|click|select|check|run|press|enter|open|choose)\b)", "then"),
-            Pair(@"\bweather(?=\s+(?:the|to|a|an|you|it|or|two)\b)", "whether"),
+            Pair(@"(?<=\b(?:check|checks|checking|determine|determines|see|ask|decide|decides|know|verify|verifies|choose|indicate|indicates|specify|specifies)\s+)weather(?=\s+(?:the|to|a|an|you|it|two)\b)|\bweather(?=\s+or\s+not\b)", "whether"),
             Pair(@"\bbellow\b", "below"),
             Pair(@"\bit['’]s(?=\s+(?:memory|strategy|contents|settings|value|full\s+name)\b)", "its"),
             Pair(@"(?<=^|[.!?]\s+)lets(?=\s+(?:open|start|say|look|take|see)\b)", "let's"),
             Pair(@"(?<=\b(?:might|could|will|can|to|would|may|you)\s+)loose(?=\s+(?:settings|data|your|access|changes|the|them|it|all)\b)", "lose"),
-            Pair(@"(?<=\b(?:will|can|may|might|not)\s+)effect(?!\s+(?:a\s+)?change)\b", "affect"),
+            Pair(@"(?<=\b(?:will|can|may|might|not)\s+)effect(?!\s+(?:(?:a|an|the|these|those|this|that|any|some|such|your)\s+)?(?:\w+\s+)?(?:change|changes|improvement|improvements|transition|transfer|repair|repairs|reconciliation|savings|reduction|increase|outcome|result|cure)\b)\b", "affect"),
         };
         private static readonly Regex Quoted = new Regex("[\"\u201C][^\"\u201C\u201D]*\\s[^\"\u201C\u201D]*\\s[^\"\u201C\u201D]*[\"\u201D]", RegexOptions.Compiled);
         private static readonly Regex PhraseThenPreposition = new Regex(@"\b(?:turn(?:s|ed)?|switch(?:es|ed)?|log(?:s|ged)?|sign(?:s|ed)?|carr(?:y|ies|ied))\s+(?:on|in)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // The verb may stand off from its "on" or "in": "Turn the Wi-Fi on on your phone".
+        private static readonly Regex VerbBeforeOnOrIn = new Regex(@"\b(?:turn|switch|log|sign|zoom|opt|plug|fill|type|check|drop|hand|tune|join|kick|phone|load)(?:s|es|ed|ged|ing|ging)?\b[^.!?;]*\b(?:on|in)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex AfterThen = new Regex(@"\bthen\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SaysSomething = new Regex(@"[.!?]\s|\b(?:is|are|was|were|be|been|can|cannot|will|would|may|might|must|should|could|has|have|had|does|do|if|when|you|we|it|they)\b|^\s*(?:The|This|These|A|An|To|Click|Select|Choose|Enter|Press|Type|Open|Use|Go|Make|For|In|After|Before)\b|\b(?:the|your)\b.*\b(?:the|your)\b", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> TwiceIsFine = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "that", "had", "is", "do", "very", "no", "so", "bye" };
         private static readonly Regex VowelSoundConsonant = new Regex(@"^(?:hour|honest|honor|honour|heir)", RegexOptions.IgnoreCase);
@@ -152,6 +155,8 @@ namespace FlareAI.Core.Style
                     || context.IsBoundary != null && Enumerable.Range(start, length + 1).Any(context.IsBoundary))) return;
                 // A fragment owes no capital, no period and no small word.
                 if (!context.IsParagraph && (rule == EndMark || rule == MissingWord)) return;
+                // "If the queue is longer then wait": the word after "then" is the next step, whatever stands before it.
+                if ((rule == VerbForm || rule == VerbElsewhere || rule == VerbAfterHave || rule == AuxiliaryForm) && context.Use(AfterThen).IsMatch(text.Substring(0, start))) return;
                 if (Antipattern(text, rule, start, length, context.Without)) return;
                 // A sentence in quotation marks is someone's words, or an example of them.
                 if (context.Use(Quoted).Matches(text).Cast<Match>().Any(m => start > m.Index && start + length < m.Index + m.Length)) return;
@@ -166,7 +171,8 @@ namespace FlareAI.Core.Style
             {
                 var first = m.Groups["w"].Value;
                 // "Set up sales Sales" runs two titles together, and "turned on on the card" is a phrase and its preposition.
-                if (TwiceIsFine.Contains(first) ||char.IsUpper(text[m.Index + m.Length - first.Length]) || context.Use(PhraseThenPreposition).IsMatch(text.Substring(0, m.Index + first.Length))) continue;
+                if (TwiceIsFine.Contains(first) ||char.IsUpper(text[m.Index + m.Length - first.Length]) || context.Use(PhraseThenPreposition).IsMatch(text.Substring(0, m.Index + first.Length))
+                    || context.Use(VerbBeforeOnOrIn).IsMatch(text.Substring(0, m.Index + first.Length))) continue;
                 add(Doubled, m.Groups["w"].Index + first.Length, m.Length - first.Length, "");
             }
 

@@ -6,6 +6,9 @@
   ["You must be able save the file before you close it.","You must be able to save the file before you close it."],
   ["Select one your devices and remove it.","Select one of your devices and remove it."]],
  "silent": [
+  "It not only installs the agent but also registers it.",
+  "The licenses you need expire a year later.",
+  "Part of the one your team uses is shown.",
   "Go to the Settings page.",
   "If you want to publish the topic, select Build.",
   "Run npm install to download the dependencies listed in package.json.",
