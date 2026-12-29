@@ -21,6 +21,7 @@ paths = [
 
 [[allowlists]]
 description = "Recorded model replies for the grammar bench. Each line opens with the hash of its request, in a field named Key."
+targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^tests/grammar/replies/[^/]+\.jsonl$''']
 regexTarget = "match"
@@ -28,6 +29,7 @@ regexes = ['''^Key":"[0-9a-f]{32}"$''']
 
 [[allowlists]]
 description = "Readers' verdicts for the grammar bench. Each line opens with the hash of the change judged, in a field named key."
+targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^tests/grammar/judgments\.jsonl$''']
 regexTarget = "match"
