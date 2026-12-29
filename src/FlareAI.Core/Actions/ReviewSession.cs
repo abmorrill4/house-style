@@ -1780,6 +1780,7 @@ namespace FlareAI.Core.Actions
             if (_doc.TextView != TextView.None) { Status = TextViews.Refusal(_doc.TextView); return null; }
             var block = _runner.LocateElement(_doc, f);
             if (block == null) { Status = "That text is no longer in the topic. Click Lint Again."; return null; }
+            if (block.LocalName == "body") { Status = ActionRunner.LooseText; return null; }   // never a rewrite of the whole topic
             related = _findings.FindAll(x => !x.IsFixed && x.DocumentPath == null && Within(_runner.LocateElement(_doc, x), block));
             return block;
         }

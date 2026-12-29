@@ -1289,7 +1289,7 @@ namespace FlareAI.Flare
         /// <summary>Says the topic is empty, and returns true, when a command that needs text has none.</summary>
         private bool RefusedAsEmpty(ActionRunner runner, IDocumentAdapter adapter, string title)
         {
-            var refusal = runner.EmptyRefusal(adapter);
+            var refusal = runner.TextRefusal(adapter);
             if (refusal != null) Notify.Info(Owner, refusal, title);
             return refusal != null;
         }

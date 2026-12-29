@@ -84,7 +84,8 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
 `ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
-and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+and not what a live model says. `ai-empty-topic` turns AI on so its commands get as far as reading the topic, and sends
+nothing. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
 The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
 rules or the linter that changes a request fails the pull request.
 

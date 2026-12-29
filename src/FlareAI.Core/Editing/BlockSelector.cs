@@ -6,7 +6,8 @@ namespace FlareAI.Core.Editing
     /// <summary>
     /// Maps whatever the editor says is "selected" onto whole body-level blocks, which is the unit
     /// we send to the model and replace. v1 rule: nearest ancestor whose parent is &lt;body&gt;.
-    /// Falls back to all body children when nothing is selected.
+    /// Falls back to all body children when nothing is selected. Text typed straight into the body, outside any
+    /// paragraph, is a block too: a topic that shows text is never treated as empty.
     /// </summary>
     public static class BlockSelector
     {
@@ -29,12 +30,7 @@ namespace FlareAI.Core.Editing
             // Select all (Ctrl+A) hands us the body (or html) element itself: that's the whole topic.
             var whole = selectionNodes == null || selectionNodes.Count == 0;
             if (!whole) foreach (var n in selectionNodes) if (n == body || n == doc.DocumentElement) whole = true;
-            if (whole)
-            {
-                foreach (XmlNode child in body.ChildNodes)
-                    if (child.NodeType == XmlNodeType.Element) result.Add(child);
-                return result;
-            }
+            if (whole) return BodyBlocks(body);
 
             var seen = new HashSet<XmlNode>();
             foreach (var n in selectionNodes)
@@ -54,6 +50,21 @@ namespace FlareAI.Core.Editing
                 if (units != null) return units;
             }
             return result;
+        }
+
+        /// <summary>The body's children that are content: its elements, and any text that sits outside them.</summary>
+        public static List<XmlNode> BodyBlocks(XmlElement body)
+        {
+            var result = new List<XmlNode>();
+            foreach (XmlNode child in body.ChildNodes)
+                if (child.NodeType == XmlNodeType.Element || IsLooseText(child)) result.Add(child);
+            return result;
+        }
+
+        /// <summary>A text node with words in it, not just the indentation between elements.</summary>
+        public static bool IsLooseText(XmlNode n)
+        {
+            return n.NodeType == XmlNodeType.Text && n.Value.Trim().Length > 0;
         }
 
         private static bool IsContainer(XmlNode block)
@@ -105,7 +116,7 @@ namespace FlareAI.Core.Editing
             var cur = n;
             while (cur != null && cur.ParentNode != null)
             {
-                if (cur.ParentNode == body) return cur.NodeType == XmlNodeType.Element ? cur : null;
+                if (cur.ParentNode == body) return cur.NodeType == XmlNodeType.Element || IsLooseText(cur) ? cur : null;
                 cur = cur.ParentNode;
             }
             return null;

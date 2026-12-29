@@ -469,3 +469,9 @@ Assumed, and to be verified in real Flare:
 
 ## The topic list (2026-12-27, not yet tested in real Flare)
 - The TOC view reads `Project/TOCs/*.fltoc`, follows a `TocEntry` that links another TOC, and labels `System.LinkedTitle` with the topic `title` and `System.LinkedHeader` with its first heading. Unverified that the labels match the TOC editor, and that a modal WinForms list of check boxes behaves in Flare with the keyboard and a screen reader.
+
+## Text outside a paragraph (verified Flare 2026, 2026-12-29, tests/e2e/tests/ai-empty-topic.ps1)
+- A topic can hold text straight in `<body>`. Flare opens it and shows it (the help calls it untagged text,
+  `Project-Management/Analysis-Reports/Suggestions/Markup/Customizing-Markup-Suggestions-Shown.md`).
+- `SelectText` and `ReplaceText` with Track Changes on work on that text node like on any other.
+- It is a block for lint (`BlockSelector.BodyBlocks`). Commands that replace blocks take elements only.

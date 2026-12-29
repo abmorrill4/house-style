@@ -87,7 +87,14 @@ namespace FlareAI.Core.Style
         {
             var lines = new List<TextLine>();
             var removed = TrackedChanges.RemoveIds(blocks.Count > 0 ? blocks[0].OwnerDocument : null);
-            foreach (var b in blocks) Walk(b, null, lines, removed, variableValue);
+            TextLine loose = null;   // text outside any paragraph and the inline markup beside it are one line
+            foreach (var b in blocks)
+            {
+                var outside = b.ParentNode != null && b.ParentNode.LocalName == "body" && (b.NodeType == XmlNodeType.Text || (b.NodeType == XmlNodeType.Element && Inline(b)));
+                if (!outside) loose = null;
+                else if (loose == null) { loose = NewLine(b.ParentNode, false); lines.Add(loose); }
+                Walk(b, loose, lines, removed, variableValue);
+            }
             lines.ForEach(Settle);
             lines.RemoveAll(l => l.Text.Trim().Length == 0);
             foreach (var l in lines) if (NoteStart.IsMatch(l.Text)) l.Context |= TextContext.Notes;

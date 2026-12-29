@@ -246,19 +246,27 @@ namespace FlareAI.Core.Actions
 
         /// <summary>What a command that needs text says about a topic that has none.</summary>
         public const string EmptyTopic = "This topic is empty. Add some text, then try again.";
+        public const string LooseText = "This text isn't in a paragraph. Put it in a paragraph, then try again.";
+        public const string NoTextHere = "Click in the topic's text, then try again.";
 
-        /// <summary>The blocks a command that needs text works on (rewrite, ask). Throws when there are none: ask <see cref="EmptyRefusal"/> first.</summary>
+        /// <summary>
+        /// The blocks a command that needs text works on (rewrite, ask): elements only, since it can't work on text outside
+        /// a paragraph. Throws when there are none: ask <see cref="TextRefusal"/> first.
+        /// </summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes);
-            if (blocks.Count == 0) throw new InvalidOperationException(EmptyTopic);
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(b => b.NodeType == XmlNodeType.Element).ToList();
+            if (blocks.Count == 0) throw new InvalidOperationException(TextRefusal(doc));
             return blocks;
         }
 
-        /// <summary><see cref="EmptyTopic"/> when a command that needs text has none to work on, else null.</summary>
-        public string EmptyRefusal(IDocumentAdapter doc)
+        /// <summary>Why a command that needs text has none to work on, or null when it has some.</summary>
+        public string TextRefusal(IDocumentAdapter doc)
         {
-            return Blocks(doc, doc == null ? null : doc.SelectionNodes).Count == 0 ? EmptyTopic : null;
+            var selected = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (selected.Any(b => b.NodeType == XmlNodeType.Element)) return null;
+            if (selected.Count > 0) return LooseText;
+            return PickAllBlocks(doc).Count == 0 ? EmptyTopic : NoTextHere;
         }
 
         /// <summary>
@@ -267,7 +275,9 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public IList<XmlNode> PickCheckBlocks(IDocumentAdapter doc)
         {
-            return Blocks(doc, string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? new List<XmlNode>() : doc.SelectionNodes);
+            if (string.IsNullOrEmpty(doc == null ? null : doc.SelectionText)) return PickAllBlocks(doc);
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Count > 0 ? selected : PickAllBlocks(doc);   // a selection outside the text checks the topic
         }
 
         /// <summary>Every block of the topic, regardless of selection. None for an empty topic.</summary>
@@ -368,8 +378,7 @@ namespace FlareAI.Core.Actions
                 catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); continue; }
                 var body = BlockSelector.FindBody(snippet);
                 if (body == null) continue;
-                var inner = new List<XmlNode>();
-                foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) inner.Add(c);
+                var inner = BlockSelector.BodyBlocks(body);
                 foreach (var f in Lint(inner))
                 {
                     f.DocumentPath = path;
@@ -546,8 +555,7 @@ namespace FlareAI.Core.Actions
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
-                    var blocks = new List<XmlNode>();
-                    foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
+                    var blocks = BlockSelector.BodyBlocks(body);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
                     foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
