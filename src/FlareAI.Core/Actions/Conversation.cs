@@ -154,6 +154,7 @@ namespace FlareAI.Core.Actions
                 turn.Answer = said.Length > 0 ? said : (restructure ? "This needs a structural change that wording alone can't make." : "I have nothing to add to that.");
                 if (restructure && turn.Note.Length == 0) turn.Note = note;
             }
+            if (turn.IsChange) turn.Note = (turn.Note + " " + LeftOut(doc, conv.Blocks)).Trim();
             if (turn.RuleIds.Count > 0) turn.Answer += "\n\nRule: " + string.Join(", ", turn.RuleIds.ToArray());
             conv.Turns.Add(turn);
             return turn;
