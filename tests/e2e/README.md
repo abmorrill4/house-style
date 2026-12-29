@@ -28,7 +28,7 @@ Each failure is a **VM failure** or a **test failure**:
 
 Each `results.json` row also has `installSeconds` (empty without `-Install`), `flareStartSeconds`, `queueSeconds`
 (empty when unknown), `resolution`, `windowState`, `paneWidth` and `paneHeight`. Flare is maximized at the start of
-every run. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
+every run, in the window layout of `flare-layout.panelayoutwpf` (no Dynamic Help), which replaces the VM's saved one. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
 The summary line counts both kinds.

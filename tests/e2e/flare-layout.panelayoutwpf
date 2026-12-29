@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PaneLayout>
+  <PaneDock Docked="true">
+    <PaneDockPanel>
+      <PaneContainer Dock="Left" Width="320" TabStyle="Accordion">
+        <Pane Name="ProjectExplorer" />
+        <Pane Name="ContentExplorer" />
+      </PaneContainer>
+      <PaneDockPanel>
+        <PaneContainer TabStyle="Top">
+          <Pane Name="StartPage" />
+        </PaneContainer>
+      </PaneDockPanel>
+    </PaneDockPanel>
+  </PaneDock>
+</PaneLayout>

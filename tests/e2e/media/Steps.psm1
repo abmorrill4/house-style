@@ -61,20 +61,6 @@ function Restore-Screen {
     [void][HsWin]::RestoreDisplaySettings([IntPtr]::Zero, 0)
 }
 
-# The VM's saved layout docks an empty pane on the right. It's gray where an open document is white: click its X.
-function Close-EmptyPane {
-    $w = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
-    $bmp = New-Object System.Drawing.Bitmap 1, 1
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.CopyFromScreen($w - 100, 400, 0, 0, $bmp.Size)
-    $c = $bmp.GetPixel(0, 0)
-    $g.Dispose(); $bmp.Dispose()
-    if ($c.R -eq $c.G -and $c.G -eq $c.B -and $c.R -gt 200 -and $c.R -lt 250) {
-        Invoke-PointerClick @(($w - 24), 156, 10, 10)
-        Start-Sleep 1
-    }
-}
-
 function Save-Screen([string]$Path) {
     $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
     $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -290,4 +276,4 @@ function Invoke-Step($Step) {
     }
 }
 
-Export-ModuleMember -Function Set-TrackChanges, Close-EmptyPane, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step
+Export-ModuleMember -Function Set-TrackChanges, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step

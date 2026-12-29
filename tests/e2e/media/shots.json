@@ -142,7 +142,7 @@
         { "do": "hover", "on": { "menu": "House Style: Rewrite" } },
         { "do": "pause", "seconds": 1 }
       ],
-      "crop": { "region": [889, 368, 433, 109] },
+      "crop": { "menus": ["House Style: Rewrite", "House Style: Add Rule from Selection", "Rewrite Selection", "Fix Grammar"] },
       "depends": ["src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/Commands.cs"]
     },
     {
