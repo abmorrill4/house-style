@@ -2,7 +2,7 @@
 # is then changed or ignored on its own, and Ctrl+Z takes the changes back. The AI answer is replayed from
 # ai-fix-grammar-suggestions.recording and was written by hand, because the test is about the window, not about what a live
 # model says. After the prompt, the Google rules or the topic below change, RecordedAiTests (FlareAI.Integration.Tests)
-# fails and names the new request. Copy it over the recording's request and rename the three files to its key.
+# fails and names the new request. Copy it over the recording's request and rename that request's three files to its key.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-fix-grammar-suggestions.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "recording"   # a copy, so the request log stays out of the checkout
@@ -30,6 +30,8 @@ function Reads([string]$Expected) { (Send-E2E acceptedText $Expected).value -lik
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" } }
 function Buttons { @((Dialog).buttons | ForEach-Object { $_.text }) }
 function Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Fix Grammar" } | Out-Null }
+# The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
+function Close-Result { Click "Close"; Wait-Until { -not (Dialog) } 30 "the result window to close" | Out-Null }
 
 Send-E2E open $topic | Out-Null
 Send-E2E select $sentence | Out-Null
@@ -61,7 +63,7 @@ Wait-Until { (Body) -ne $suggested } 30 "the last suggestion" | Out-Null
 Assert-E2E (@((Dialog).text) -contains "Left out") "the window stays open with what was left out after the last suggestion"
 Assert-E2E ((Buttons) -notcontains "Change All" -and (Dialog).focus -eq "Close") "with no suggestions left the focus is on Close (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-suggestions-done"
-Click "Close"
+Close-Result
 
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $suggested } 30 "undo to take the last suggestion back" | Out-Null
@@ -70,18 +72,19 @@ Wait-Until { (Body) -eq $corrected } 30 "undo to take the first suggestion back"
 [System.Windows.Forms.SendKeys]::SendWait("^z")
 Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
 
-# Again, with a suggestion's Change first: it makes the only correction with it, and the other one is ignored.
+# Again, with a suggestion's Change first: it makes only its own change, and the other one is ignored.
 Send-E2E select $sentence | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
 Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 "the suggestions again" | Out-Null
 Click "Change, suggestion 1 of 2"
 Wait-Until { (Body) -ne $before } 30 "the suggestion" | Out-Null
-Assert-E2E (@((Dialog).text) -contains "Corrections made" -and (Buttons) -notcontains "Change All") "the heading says the corrections are made (labels: $(((Dialog).text) -join ' | '))"
+Assert-E2E (Reads "You must see and recieve a balance.") "the correction is left for Change All"
+Assert-E2E (@((Dialog).text) -notcontains "Corrections made" -and (Buttons) -contains "Change All") "Change All is still there (labels: $(((Dialog).text) -join ' | '))"
 Click "Ignore"
 Assert-E2E ((Dialog).focus -eq "Close") "after the last Ignore the focus is on Close (focus: $((Dialog).focus))"
-Click "Close"
+Close-Result
 [System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion and its correction back" | Out-Null
+Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion back" | Out-Null
 
 $unused = [ReplayGateway]::Misses
 [ReplayGateway]::Stop()

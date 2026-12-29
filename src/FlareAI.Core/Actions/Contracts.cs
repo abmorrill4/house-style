@@ -249,6 +249,15 @@ namespace FlareAI.Core.Actions
             return ResponseParser.ParseRevised(resp.Text);
         }
 
+        // Nothing can be written at the very start of a run after markup, so a slip there ("'s" added after code, the
+        // period after bold dropped) is left out and the run's other corrections stand.
+        private static string PastStart(string head, string old, string text)
+        {
+            string was, now;
+            var rest = FlareAI.Core.Editing.WordDiff.WithoutStartChange(old, text, out was, out now);
+            return rest != old && rest != text && RunText.StillFinishes(head, old, rest) ? rest : null;
+        }
+
         /// <summary>New text per run, or the reasons the answer breaks the contract.</summary>
         /// <param name="correctsOnly">Fix Grammar: the words finishing a sentence may be corrected. The meaning guard must run on the result.</param>
         /// <param name="rejected">Gets the run id of every change left out, so the writer can be told.</param>
@@ -264,7 +273,8 @@ namespace FlareAI.Core.Actions
                 string old;
                 if (id == null || !map.Texts.TryGetValue(id, out old)) { errors.Add("Unknown run " + id + "."); if (rejected != null) rejected.Add(id ?? ""); continue; }
                 if (changes.ContainsKey(id)) { errors.Add("Run " + id + " changed twice."); continue; }
-                if (text == old || text == old.Trim()) continue;   // handed back as it was, or trimmed
+                // Handed back as it was, or trimmed. A trim that takes the space out of "code , and" is a correction.
+                if (text == old || text == old.Trim() && RunText.Spaced(old, text, map.Before[id], map.After[id]) == old) continue;
                 // Spaces added around the same words are a correction, not a rewording: "<b>setting</b>s" must stay one word.
                 if (!correctsOnly && text.Trim() == old.Trim()) continue;
                 text = RunText.Unescape(text, old);
@@ -281,6 +291,7 @@ namespace FlareAI.Core.Actions
                     var more = old.TrimStart().Length > head.Length;   // there is a next sentence the model could have kept alone
                     if (more && t.Length > 0 && char.IsUpper(t[0]) && t.IndexOf(head, StringComparison.Ordinal) < 0 &&
                         RunText.StartsAlike(t, old.TrimStart().Substring(head.Length))) text = head + " " + t;
+                    else if (correctsOnly && PastStart(head, old, text) is string past) text = past;
                     else { errors.Add("Run " + id + " must still start with \"" + head + "\": it finishes the sentence begun before it."); if (rejected != null) rejected.Add(id); continue; }
                 }
                 text = RunText.Spaced(old, text, map.Before[id], map.After[id]);

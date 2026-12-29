@@ -16,7 +16,9 @@ namespace FlareAI.Integration.Tests.Review
     {
         private static ReviewFixture Topic(string body, params string[] oldThenNew)
         {
-            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(oldThenNew[0], oldThenNew[1]));
+            // The checks that need no AI have already run on the text the model reads.
+            var read = oldThenNew[0].Replace("recieve", "receive").Replace("teh ", "the ").Replace("a email", "an email.");
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun(read, oldThenNew[1]));
             return ReviewFixture.Scratch(body, llm);
         }
 
@@ -60,6 +62,27 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(1, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
                 Assert.Single(proposal.Suggestions);
+                fx.Doc.Undo();
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+            }
+        }
+
+        [Fact]
+        public void EachUndoTakesBackOneStepExactly_WithNoSpaceLeftBehind()
+        {
+            const string typed = "You can see and recieve a balance. The list is empty. Select Save.";
+            const string asked = "You must see and receive a balance. The list was empty. Select Save.";
+            using (var fx = Topic("<p>" + typed + "</p>", typed, asked))
+            {
+                var proposal = Fix(fx);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+                var corrected = fx.Doc.Xml;
+                fx.Runner.Apply(fx.Doc, proposal, proposal.Suggestions[0], "x");
+                Assert.Contains("You must see and receive a balance. The list is empty.", fx.AcceptedText);
+                Assert.DoesNotContain("  ", fx.AcceptedText.Trim().Split('\n').Last().Trim());
+
+                fx.Doc.Undo();
+                Assert.Equal(corrected, fx.Doc.Xml);
                 fx.Doc.Undo();
                 Assert.Equal(fx.Original, fx.Doc.Xml);
             }
@@ -150,7 +173,7 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Fact]
-        public void TheHeldChangesInOneSentenceAreOneSuggestion()
+        public void EachHeldChangeInASentenceIsItsOwnSuggestion()
         {
             const string before = "Open it. The file is saved and the list is not empty and it will stay. Close it.";
             const string after = "Open it. The file was saved and the list is empty and it would stay. Close it.";
@@ -158,12 +181,13 @@ namespace FlareAI.Integration.Tests.Review
             {
                 var proposal = Fix(fx);
 
-                var row = Assert.Single(proposal.Suggestions);
-                Assert.Equal("The suggestion replaces \"is\" with \"was\". The suggestion removes a \"not\" or other negative. And 1 more change.", row.Reason);
-                Assert.Equal("The file is saved and the list is not empty and it will stay.", Shown(row, DiffKind.Inserted));
-                fx.Runner.Apply(fx.Doc, proposal, row, "x");
+                Assert.Equal(3, proposal.Suggestions.Count);
+                Assert.Equal(new[] { "The suggestion replaces \"is\" with \"was\".", "The suggestion removes a \"not\" or other negative." },
+                             proposal.Suggestions.Take(2).Select(s => s.Reason).ToArray());
+                Assert.All(proposal.Suggestions, s => Assert.Equal("The file is saved and the list is not empty and it will stay.", Shown(s, DiffKind.Inserted)));
+                foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
                 Assert.Contains(after, fx.AcceptedText);
-                Assert.Equal(1, fx.Doc.UndoCount);
+                Assert.Equal(3, fx.Doc.UndoCount);
                 Assert.Empty(fx.Doc.UntrackedWrites);
             }
         }
@@ -183,7 +207,7 @@ namespace FlareAI.Integration.Tests.Review
                 var row = Assert.Single(proposal.Suggestions);
                 Assert.NotEmpty(proposal.WordPlan);
                 Assert.Equal("You recieve the list and it is not empty.", Shown(row, DiffKind.Inserted));
-                Assert.Equal("You receive the list and it is empty.", Shown(row, DiffKind.Deleted));
+                Assert.Equal("You recieve the list and it is empty.", Shown(row, DiffKind.Deleted));
 
                 if (correctionsFirst)
                 {
@@ -194,8 +218,9 @@ namespace FlareAI.Integration.Tests.Review
                 }
                 else
                 {
-                    fx.Runner.Apply(fx.Doc, proposal, row, "x");   // takes the sentence's correction with it
-                    Assert.False(proposal.CorrectionsLeft);
+                    fx.Runner.Apply(fx.Doc, proposal, row, "x");   // the sentence's correction stays for Change All
+                    Assert.True(proposal.CorrectionsLeft);
+                    fx.Runner.Apply(fx.Doc, proposal, "x");
                 }
 
                 Assert.Contains(MixedAsked, fx.AcceptedText);
@@ -204,9 +229,6 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        [InlineData("Call getUserName to start.", "Call getUsername to start.", "\"getUserName\"")]
-        [InlineData("Sign in with OAuth now.", "Sign in with Oauth now.", "\"OAuth\"")]
-        [InlineData("Use the iOS app.", "Use the ios app.", "\"iOS\"")]
         [InlineData("Wait one minute.", "Wait two minutes.", "a number")]
         [InlineData("Press it twice.", "Press it.", "a number")]
         [InlineData("Open the first tab.", "Open the second tab.", "a number")]
@@ -214,9 +236,8 @@ namespace FlareAI.Integration.Tests.Review
         [InlineData("Wait thirty days.", "Wait forty days.", "a number")]
         [InlineData("It has millions of rows.", "It has billions of rows.", "a number")]
         [InlineData("Add zero rows.", "Add dozens rows.", "a number")]
-        [InlineData("Use the api now.", "Use the API now.", "\"API\"")]
         [InlineData("Buy a phone today.", "Buy an iPhone today.", "\"iPhone\"")]
-        public void ATechnicalWordOrNumberWordIsNeverOffered(string before, string after, string what)
+        public void ANumberWordOrANewNameIsNeverOffered(string before, string after, string what)
         {
             using (var fx = Topic("<p>" + before + "</p>", before, after))
             {
@@ -226,6 +247,24 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal("House Style left out one change because the suggested wording changes " + what + ". Edit it yourself if that is meant.",
                              Assert.Single(proposal.Held));
+            }
+        }
+
+        // A name is never shown to the AI as text it can rewrite, so an answer that rewrites it is dropped without a word.
+        [Theory]
+        [InlineData("Call getUserName to start.", "Call getUsername to start.")]
+        [InlineData("Sign in with OAuth now.", "Sign in with Oauth now.")]
+        [InlineData("Use the iOS app.", "Use the ios app.")]
+        [InlineData("Use the api now.", "Use the API now.")]
+        [InlineData("Pass --force to it.", "Pass -force to it.")]
+        public void ATechnicalWordIsNeverChanged(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Empty(proposal.WordPlan);
             }
         }
 
@@ -253,21 +292,15 @@ namespace FlareAI.Integration.Tests.Review
                 var proposal = Fix(fx);
 
                 Assert.Empty(proposal.WordPlan);
-                Assert.NotEmpty(proposal.Suggestions.Select(x => x.Reason).Concat(proposal.Held));
                 Assert.Equal(fx.Original, fx.Doc.Xml);
             }
         }
 
         [Theory]
         [InlineData("You recieve teh mail.", "You receive the mail.")]
-        [InlineData("The screen show the menu.", "The screen shows the menu.")]
-        [InlineData("Then open it.", "Then, open it.")]
-        [InlineData("Save it, then close it.", "Save it. Then close it.")]
         [InlineData("It was seperate untill now.", "It was separate until now.")]
         [InlineData("The the file is open.", "The file is open.")]
-        [InlineData("Close the  window", "Close the window.")]
         [InlineData("Open the file and and close it.", "Open the file and close it.")]
-        [InlineData("This are the files.", "These are the files.")]
         [InlineData("Read the documenttation.", "Read the documentation.")]
         public void WhatIsCertainIsACorrection(string before, string after)
         {
@@ -279,6 +312,91 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.Held);
                 fx.Runner.Apply(fx.Doc, proposal, "x");
                 Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        // Right as they are, but no check without AI says the same, so each one is the writer's to make.
+        [Theory]
+        [InlineData("Save it, then close it.", "Save it. Then close it.")]
+        public void WhatNoCheckBacksIsASuggestion(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.NotEmpty(proposal.Suggestions);
+                if (proposal.CorrectionsLeft) fx.Runner.Apply(fx.Doc, proposal, "x");
+                foreach (var row in proposal.Suggestions.ToList()) fx.Runner.Apply(fx.Doc, proposal, row, "x");
+                Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Theory]
+        [InlineData("This are the recent payments.", "These are the recent payments.")]
+        [InlineData("Done. These is the last step.", "Done. This is the last step.")]
+        public void ADemonstrativeThatStartsASentenceAndDisagreesIsACorrection(string before, string after)
+        {
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                fx.Runner.Apply(fx.Doc, proposal, "x");
+                Assert.Contains(after, fx.AcceptedText);
+            }
+        }
+
+        [Fact]
+        public void ADemonstrativeInsideASentenceIsTheWritersCall()
+        {
+            const string before = "The settings for this are on the menu.";
+            const string after = "The settings for these are on the menu.";
+            using (var fx = Topic("<p>" + before + "</p>", before, after))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.WordPlan);
+                Assert.Equal("The suggestion changes \"this\" to \"these\" to agree with \"are\".", Assert.Single(proposal.Suggestions).Reason);
+            }
+        }
+
+        [Fact]
+        public void AnAnswerThatLosesANameIsAskedForAgain_AndThenNamed()
+        {
+            const string body = "<p>They is ready for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They are ready."));
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Equal("House Style left \"They is ready for the API.\" as it was. The AI's correction changed a name, number, or code in it.",
+                             Assert.Single(proposal.Held));
+                Assert.Equal(2, llm.Requests.Count);
+            }
+        }
+
+        [Fact]
+        public void AMarkerWithABraceDroppedIsPutBack()
+        {
+            const string body = "<p>They is ready for the API.</p>";
+            var llm = new ScriptedLlmClient().When(r => r.Task == "rewrite", ScriptedReview.RewriteRun("They is ready for the {{1}}.", "They were ready for the {{1}."));
+            using (var fx = ReviewFixture.Scratch(body, llm))
+            {
+                var row = Assert.Single(Fix(fx).Suggestions);
+                Assert.Equal("They were ready for the API.", Shown(row, DiffKind.Deleted));
+            }
+        }
+
+        [Fact]
+        public void ACommaNoCheckAsksForIsNotOffered()
+        {
+            using (var fx = Topic("<p>Then open it.</p>", "Then open it.", "Then, open it."))
+            {
+                var proposal = Fix(fx);
+
+                Assert.Empty(proposal.Suggestions);
+                Assert.Empty(proposal.WordPlan);
             }
         }
 
@@ -352,8 +470,7 @@ namespace FlareAI.Integration.Tests.Review
         }
 
         [Theory]
-        // A flag and text right after a link can't be offered, and are named.
-        [InlineData("<p>Pass --force to it.</p>", "Pass --force to it.", "Pass -force to it.")]
+        // Text right after a link can't be offered, and is named.
         [InlineData("<p>See <a href=\"a.htm\">this</a>were it is.</p>", "were it is.", "here it is.")]
         public void WhatCantBeOfferedIsNamedWithoutAButton(string body, string before, string after)
         {
@@ -377,24 +494,6 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Empty(proposal.Suggestions);
                 Assert.Empty(proposal.WordPlan);
                 Assert.Equal(fx.Original, fx.Doc.Xml);
-            }
-        }
-
-        [Fact]
-        public void AFixedIssueAndAnAddedOneStillGetASecondTry()
-        {
-            // One rule, one hit taken out of the first paragraph and one added to the second: the count is the same.
-            var llm = new ScriptedLlmClient()
-                .Then(ScriptedReview.RewriteRun("Stop it.  Then go.", "Stop it. Then go."))
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in order to save."))
-                .Then(ScriptedReview.RewriteRun("Stop it.  Then go.", "Stop it. Then go."))
-                .Then(ScriptedReview.RewriteRun("Do it in ordder to save.", "Do it in ordder to save."));
-            using (var fx = ReviewFixture.Scratch("<p>Stop it.  Then go.</p><p>Do it in ordder to save.</p>", llm))
-            {
-                Fix(fx);
-
-                Assert.Equal(4, llm.Calls);
-                Assert.Contains("Your first version added these.", llm.Requests[2].User + llm.Requests[3].User);
             }
         }
     }

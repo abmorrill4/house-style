@@ -115,7 +115,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The instruction of a one-click rewrite: the team's file when there is one, else the built-in wording. No rules, no guide.</summary>
-        public string BuildPreset(RewritePreset p) { return Embedded(p.Template).Trim(); }
+        public string BuildPreset(RewritePreset p) { return p.Template == null ? "" : Embedded(p.Template).Trim(); }
 
         /// <summary>A question about the text: answered in words, nothing rewritten.</summary>
         public string BuildQuestion(string fragment, string question)
@@ -209,7 +209,7 @@ namespace FlareAI.Core.Actions
         public string OverrideFolder { get; set; }
 
         /// <summary>Names of the templates a team can override.</summary>
-        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md", "preset-fix-grammar.md",
+        public static readonly string[] Templates = { "system-base.md", "system-plain.md", "action-check.md", "action-rewrite.md", "action-repair.md", "action-refine.md", "action-extract.md", "action-alt.md", "action-assist.md", "action-question.md", "action-compose.md", "action-converse.md", "preset-introduction.md", "action-rewrite-runs.md", "preset-simplify.md", "preset-shorten.md",
             "action-newtopic.md", "topic-release-note.md", "topic-task.md", "topic-guide.md", "topic-overview.md" };
 
 

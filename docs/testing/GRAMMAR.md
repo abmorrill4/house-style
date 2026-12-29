@@ -1,0 +1,123 @@
+# Fix Grammar bench
+
+Runs Fix Grammar over a fixed set of passages and scores every change by rule, so two runs compare.
+
+## The set
+`tests/grammar/passages*.jsonl`, one passage a line. `text` is the element's inner markup, taken from the corpus topic in
+`topic`, with each planted error written as `[[kind|typed|fixed~other fix]]`. Errors the source text already had are
+marked the same way. `protected` lists text that must not change. The kinds `optional` and `comma` mark changes a reader
+would take either way, and they score neither way.
+
+| Part | File and `--split` | Failures may be read |
+|---|---|---|
+| dev | `passages.jsonl`, `dev` | yes |
+| test | `passages.jsonl`, `test` | no |
+| analysis | `passages-analysis.jsonl`, `analysis` | yes |
+| validation | `passages-validation.jsonl`, `validation` | no |
+| natural | `passages-natural.jsonl`, `natural` | yes |
+| obvious | `passages-obvious.jsonl`, `obvious` | yes |
+| fresh | `passages-obvious-fresh.jsonl`, `obvious-fresh` | no, only counted |
+
+The validation part has been used to choose rules, so it is no final exam. The final set is held outside the repository.
+
+The natural part holds errors nobody planted, at the rate documentation has them, and 29 whole topics (`"whole": true`). In
+the other parts `natural` lists the marks that were in the source. Recall is given for natural and planted errors apart, and
+the natural one is the result. Findings are in [Why Fix Grammar fails](GRAMMAR-DIAGNOSIS.md).
+
+### Labels version
+The labels are frozen at **version 2** (28 December 2026, commit d930f4c3). A change to any passages file or to
+`judgments.jsonl` raises the number here, says why, and makes older results incomparable. Every result carries the hash of the
+labels it used.
+
+| Version | Change |
+|---|---|
+| 1 | The natural part added, 624 errors |
+| 2 | An article is missing only in a full sentence, import errors score neither way, generated text taken out, verdicts on the natural part added. 573 errors |
+
+## Run it
+```powershell
+dotnet build tools/FlareAI.Bench -c Release
+$bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
+& $bench grammar --model openai/gpt-6-luna           # replay the recorded replies, no calls
+& $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
+```
+The bench measures the pipeline the plugin ships, which is `GrammarPass` and `GrammarEvidence` in `FlareAI.Core`. Other
+options are `--split dev|test|screen|analysis|validation|natural|obvious|obvious-fresh|all`, `--runs <n>`,
+`--limit <n>`, `--parallel <n>`, `--judge-file <file>`, `--check` and `--update-baseline`. A live run uses the gateway key
+kept on this PC (`tests/e2e/README.md`). A failed call is tried again until it answers, and a run with a passage
+unanswered writes no summary.
+
+## Results and comparisons
+Each measurement writes a new folder under `bench-out/grammar` named for the time, commit and part. `summary.json` and
+every line of `scores.jsonl` (counts only) carry a stamp with the commit and a hash of the prompts, the
+labels, the scorer version, the part, the run and the time. `passages.jsonl`, with the text of every change, is written
+for the dev, analysis and natural parts only.
+
+`grammar-compare <folder> <folder>` compares two saved results passage by passage and refuses results with different labels or
+scorer versions. A difference whose interval includes zero reads "no difference".
+
+## Changes the key does not list
+`--judge-file <file>` adds every unlisted change to a file that names no variant. Two readers judge each on the sentence it
+leaves, and their verdicts go to `tests/grammar/judgments.jsonl`, one `{"key", "reader", "verdict": "ok"|"taste"|"harm"}` a line.
+"ok" corrects a real error, "taste" is right either way and counts as unasked.
+Two agreeing readers settle a change. Harm is reported as confirmed and unjudged. None seen is reported with its 95% upper
+bound.
+
+The bench runs the plugin's own `ActionRunner` with the plugin's gateway settings. `GrammarRequestTests` checks that the
+request it sends is the one the plugin sent in the live test `ai-fix-grammar-suggestions`.
+
+## What is counted
+A change is a **fix** when it, with its neighbours, turns a planted error into an accepted text. Otherwise it is one of
+the harms below, or **unasked**.
+
+| Harm | Rule |
+|---|---|
+| protected | touches text the passage says must not change |
+| wrong-correction | changes a planted error into something that isn't accepted |
+| meaning | adds or removes a negation or a modal verb |
+| number | changes a number |
+| dropped, replaced | loses a word, or puts an unlike word in its place |
+| inflected, doubled, spaced, half-split | puts a new mistake into text that was right |
+| judged | two readers agreed it does harm |
+
+- **Proposed** is every change the model's answers asked for. **Offered** is what reaches the window, as corrections and
+  suggestions. **Change All** is the corrections alone.
+- Recall, precision and the unasked and harmful counts per 100 passages are given for each.
+- **Edit precision, recall and F0.5** count what is offered. **Wrong changes per 1,000 words** is the measure for clean text.
+- **Worth showing** is the share of corrections and suggestion rows that hold a fix and nothing wrong. **Shown per 40** and
+  **rows per 40** are what a writer reads in 40 paragraphs.
+- **Topics** gives each whole topic's errors, fixes, wrong changes, rows, calls and seconds.
+- `missedAt` names the step that lost each error, and `stage` the step a bad change came from.
+- **Change All alone** is the share of changed passages with no suggestion rows.
+
+## The ratchet
+The feature is built for Luna (`openai/gpt-6-luna`), so that is the one model ratcheted. `--model` takes another, and
+adding it to the ratchet is one row in `GrammarBenchTests`.
+
+`tests/baselines/grammar-<model>.json` is the baseline and `tests/grammar/replies/<model>.jsonl` the replies it was
+measured on. `GrammarBenchTests` replays them (the plugin's pipeline on Luna), so `pwsh scripts/test.ps1` fails when a number gets worse.
+
+A change to the prompt, the schema or the request settings leaves passages with no recorded reply, and the test says so.
+Run with `--live --update-baseline`, read the new numbers and commit both files. A change to a style rule keeps the
+recording, because the key leaves out the guide's rules. A change to the scoring or the passages needs
+`--update-baseline` only.
+
+What was tried on the way is in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md).
+
+## Obvious errors
+
+`--split obvious` runs `passages-obvious.jsonl`, everyday errors any grammar checker fixes, and prints what Change All fixes
+by kind with the step that loses each failure. With `--check` it fails under 95%. Run it after any change to Fix Grammar.
+Add a case for each everyday error found to slip through.
+
+## Replayed by the tests
+`GrammarReplayTests` (in `FlareAI.Bench.Tests`, so `scripts/test.ps1` and the `build` check run it) replays the obvious
+errors, the fresh sentences and the three runs of the natural part from `tests/grammar/replies`, with no call made and the
+spell checker not asked. It fails when the obvious errors fall under 95% or when an answer isn't recorded. After a change
+that asks the model something new, record it and commit the replies and `spelling.json`:
+```powershell
+& $bench grammar --split obvious --live --check
+& $bench grammar --split obvious-fresh --live
+& $bench grammar --split natural --runs 3 --live
+& $bench grammar --live --check
+```

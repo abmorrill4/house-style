@@ -27,6 +27,19 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void SavedAnswersDoNotPushOutSavedReviews()
+        {
+            foreach (var cache in new[] { new ReviewCache(2), new ReviewCache(2, Folder) })
+            {
+                cache.Put(Unit("a"), One());
+                for (var i = 0; i < 12; i++) cache.PutAnswer("answer" + i, "{}");
+                Assert.NotNull(cache.Get(Unit("a")));
+                Assert.Null(cache.GetAnswer("answer0"));
+                Assert.NotNull(cache.GetAnswer("answer11"));
+            }
+        }
+
+        [Fact]
         public void Hits_ReturnIndependentCopies_AndTheLeastRecentlyUsedIsDropped()
         {
             foreach (var cache in new[] { new ReviewCache(2), new ReviewCache(2, Folder) })

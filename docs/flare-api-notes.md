@@ -213,6 +213,13 @@ registering the same `name` twice.
 - Controls added to an already-visible pane never get `VisibleChanged`; start work explicitly.
 - Not public API: keep every use in `UI/PanelHost.cs` (`FlarePane`), JIT-isolated, with the floating-window fallback.
 
+## Saved window layout (verified Flare 22.0.9643 on HSFACTORY, 2026-12-29)
+- The layout is `%APPDATA%\MadCap Software\Flare\CatapultMdiEditor\PaneLayoutsWpf v.9\Flare\Default.panelayoutwpf`
+  (XML: `PaneContainer` elements holding `Pane Name=...`). `HKCU\Software\MadCap Software\Flare\CatapultMdiEditor\UI` has
+  `PaneConfiguration` (the layout's name) and `AutoSavePaneLayout`. Flare reads the file as it starts.
+- Flare's layout docks Dynamic Help (`HelpDynamic`) on the right. On the VM it can't reach online Help, and shows a
+  blank pane or a white error page. The e2e harness writes its own layout without it before each launch.
+
 ## Variables and redo (verified Flare 22)
 - Any tracked *node* operation whose content includes a `MadCap:variable` (InsertDocumentNode of a variable, or a
   ReplaceDocumentNode of an element containing one) undoes fine but **crashes Flare on Redo** ("specified node cannot

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -27,9 +27,9 @@ namespace FlareAI.Core.Actions
     /// <summary>A change Fix Grammar offers and doesn't make itself: the writer applies it or ignores it.</summary>
     public sealed class Suggestion
     {
-        /// <summary>The changes in one sentence, made or ignored together.</summary>
+        /// <summary>The one change, or the changes that can't be made one without the other.</summary>
         public List<TextEdit> Edits { get; set; }
-        /// <summary>The corrections in the same sentence, made with the suggestion if they haven't been yet.</summary>
+        /// <summary>The corrections the suggestion can't be made without, made with it if they haven't been yet.</summary>
         internal List<TextEdit> Corrections { get; set; }
         /// <summary>The variables in the element, by their place in its text as it was.</summary>
         internal SortedDictionary<int, string> Variables { get; set; }
@@ -53,6 +53,8 @@ namespace FlareAI.Core.Actions
             public XmlText Node;
             public string Old, Asked, Final;
             public CorrectionContext Context;
+            /// <summary>What the no-AI checks found in <see cref="Old"/>.</summary>
+            public IList<GrammarFinding> Checks;
         }
 
         private sealed class Held
@@ -61,6 +63,7 @@ namespace FlareAI.Core.Actions
             public int[] Chunk;                  // [oa, ob, pa, pb] in the tokens of Old and Asked
             public bool Dependent, Pair;
             public TextEdit Edit;
+            public Held With;                    // the change before it that it can't be made without
         }
 
         /// <summary>
@@ -68,7 +71,8 @@ namespace FlareAI.Core.Actions
         /// changes that aren't offered.
         /// </summary>
         /// <param name="unwritable">The line saying why Flare can't write this change to the run, or null when it can.</param>
-        internal static void Sort(IList<Run> runs, IList<string> terms, RewriteProposal proposal, Func<XmlText, string, string, string> unwritable)
+        internal static void Sort(IList<Run> runs, IList<string> terms, ISpelling spelling, RewriteProposal proposal,
+                                  Func<XmlText, string, string, string> unwritable)
         {
             var held = new List<Held>();
             foreach (var run in runs)
@@ -91,13 +95,24 @@ namespace FlareAI.Core.Actions
                 var movedWords = Corrections.Moved(run.Old, run.Asked);
                 var movedMarks = Corrections.MarksMoved(run.Old, run.Asked);
                 var raw = WordDiff.Chunks(a, b, true);
-                // Neighbouring changes are one, unless a correction made part of them: then each is judged by itself.
+                // Each change is judged by itself. Changes to neighbouring words stay one, as "one minute" to "two minutes" does,
+                // and so do two a correction reaches across.
                 var changes = MeaningGuard.Together(a, b, raw.Select(c => (int[])c.Clone()).ToList()).SelectMany(g =>
                 {
-                    var got = Written(a, made, written, g[0], g[1]);
-                    return got == Join(a, g[0], g[1]) || got == Join(b, g[2], g[3])
-                        ? new[] { g }.AsEnumerable() : raw.Where(c => c[0] >= g[0] && c[1] <= g[1] && c[2] >= g[2] && c[3] <= g[3]);
+                    var parts = raw.Where(c => c[0] >= g[0] && c[1] <= g[1] && c[2] >= g[2] && c[3] <= g[3]).ToList();
+                    if (parts.Any(c => Written(a, made, written, c[0], c[1]) == null)) return new List<int[]> { g };
+                    var apart = new List<int[]>();
+                    var words = false;
+                    foreach (var c in parts)
+                    {
+                        var rewords = Rewords(Join(a, c[0], c[1]), Join(b, c[2], c[3]), spelling);
+                        if (words && rewords) { apart[apart.Count - 1][1] = c[1]; apart[apart.Count - 1][3] = c[3]; }
+                        else apart.Add((int[])c.Clone());
+                        words = rewords;
+                    }
+                    return apart;
                 }).ToList();
+                Held last = null;
                 foreach (var g in changes)
                 {
                     var was = Join(a, g[0], g[1]);
@@ -117,12 +132,15 @@ namespace FlareAI.Core.Actions
                     if (cannot != null) { Say(proposal, cannot); continue; }
 
                     var pair = PairMarks(was) != PairMarks(now);
-                    held.Add(new Held
+                    var one = new Held
                     {
                         Run = run, Chunk = g, Pair = pair, Edit = place.Edit(Offset(a, g[0]), was.Length, now),
                         Dependent = pair || movedMarks && Corrections.MarkChanges(was, now).Count > 0 ||
                                     Corrections.Tokens(was).Concat(Corrections.Tokens(now)).Any(t => movedWords.Contains(t.Key))
-                    });
+                    };
+                    if (last != null && Tied(Join(a, last.Chunk[0], last.Chunk[1]), Join(b, last.Chunk[2], last.Chunk[3]),
+                                             Join(a, last.Chunk[1], g[0]), was, now)) one.With = last;
+                    held.Add(last = one);
                 }
             }
 
@@ -130,9 +148,9 @@ namespace FlareAI.Core.Actions
             var groups = new List<List<Held>>();
             foreach (var h in held)
             {
-                var group = h.Dependent
+                var group = groups.FirstOrDefault(x => x.Contains(h.With)) ?? (h.Dependent
                     ? groups.FirstOrDefault(x => x[0].Dependent && (x[0].Run == h.Run || h.Pair && x.Any(o => o.Pair) && x[0].Edit.Element == h.Edit.Element))
-                    : null;
+                    : null);
                 if (group == null) groups.Add(new List<Held> { h });
                 else group.Add(h);
             }
@@ -153,16 +171,16 @@ namespace FlareAI.Core.Actions
                 offered.Add(group);
             }
 
-            foreach (var sentence in BySentence(offered))
+            foreach (var group in offered.OrderBy(g => g.Min(h => h.Edit.Start)).GroupBy(g => g[0].Edit.Element).SelectMany(g => g))
             {
-                var edits = Edits(sentence.SelectMany(g => g));
-                var reasons = sentence.OrderBy(g => g.Min(h => h.Edit.Start)).Select(g => Reason(g, terms)).Distinct().ToList();
-                var reason = string.Join(" ", reasons.Take(2).ToArray());
-                if (reasons.Count > 2) reason += " And " + Plural.Of(reasons.Count - 2, "more change") + ".";
+                var edits = Edits(group);
                 var suggestion = new Suggestion
                 {
-                    Edits = edits, Reason = reason, Variables = Variables(edits[0].Element),
-                    Corrections = InSentences(proposal.Corrections, edits)
+                    Edits = edits, Reason = Reason(group, terms, spelling), Variables = Variables(edits[0].Element),
+                    // A pair balances only with the half that is already a correction.
+                    Corrections = group.Any(h => h.Pair)
+                        ? proposal.Corrections.Where(c => c.Element == edits[0].Element && PairMarks(c.Text) != PairMarks(c.Original.Substring(c.Start, c.Length))).ToList()
+                        : new List<TextEdit>()
                 };
                 suggestion.Context = Context(suggestion, new List<TextEdit>());
                 proposal.Suggestions.Add(suggestion);
@@ -171,52 +189,38 @@ namespace FlareAI.Core.Actions
 
         private static List<TextEdit> Edits(IEnumerable<Held> held) { return held.Select(h => h.Edit).OrderBy(e => e.Start).ToList(); }
 
-        /// <summary>The groups that touch the same sentence of an element, together.</summary>
-        private static IEnumerable<List<List<Held>>> BySentence(List<List<Held>> groups)
+        /// <summary>
+        /// Whether two neighbouring changes are one fix: a mark that ends a sentence and the capital after it, or "a" turned
+        /// to "an" and the word it was turned for.
+        /// </summary>
+        private static bool Tied(string was, string now, string between, string nextWas, string nextNow)
         {
-            foreach (var element in groups.GroupBy(g => g[0].Edit.Element))
-            {
-                var starts = SentenceStarts(element.First()[0].Edit.Original);
-                List<List<Held>> together = null;
-                var last = -1;
-                foreach (var g in element.Select(g => new
-                         {
-                             Group = g,
-                             From = g.Min(h => SentenceFrom(starts, h.Edit)),
-                             To = g.Max(h => SentenceTo(starts, h.Edit))
-                         }).OrderBy(g => g.From))
-                {
-                    if (together != null && g.From <= last) together.Add(g.Group);
-                    else
-                    {
-                        if (together != null) yield return together;
-                        together = new List<List<Held>> { g.Group };
-                    }
-                    last = Math.Max(last, g.To);
-                }
-                if (together != null) yield return together;
-            }
+            if (between.Any(char.IsLetterOrDigit)) return false;
+            if (EndsSentence(was) != EndsSentence(now) && nextWas != nextNow && string.Equals(nextWas, nextNow, StringComparison.OrdinalIgnoreCase)) return true;
+            var x = was.Trim().ToLowerInvariant();
+            var y = now.Trim().ToLowerInvariant();
+            return x == "a" && y == "an" || x == "an" && y == "a";
         }
 
-        /// <summary>The corrections in the sentences the edits are in.</summary>
-        private static List<TextEdit> InSentences(List<TextEdit> corrections, List<TextEdit> edits)
+        /// <summary>Whether the change is to which words there are, so that it may hang together with the word change beside it.</summary>
+        private static bool Rewords(string was, string now, ISpelling spelling)
         {
-            var starts = SentenceStarts(edits[0].Original);
-            var from = SentenceFrom(starts, edits[0]);
-            var to = edits.Max(e => SentenceTo(starts, e));
-            return corrections.Where(c => c.Element == edits[0].Element && SentenceTo(starts, c) >= from && SentenceFrom(starts, c) <= to).ToList();
+            var type = GrammarEdit.TypeOf(was, now, "", spelling);
+            return !type.StartsWith("punct-", StringComparison.Ordinal) && type != "capital" && type != "spacing" && type != "apostrophe" && type != "spelling";
         }
 
-        private static int SentenceFrom(List<int> starts, TextEdit e) { return starts.Count(x => x <= e.Start); }
-
-        private static int SentenceTo(List<int> starts, TextEdit e) { return starts.Count(x => x <= e.Start + Math.Max(0, e.Length - 1)); }
+        private static bool EndsSentence(string text) { return text.IndexOfAny(new[] { '.', '!', '?' }) >= 0; }
 
         private static List<int> SentenceStarts(string text)
         {
             return SentenceBreak.Matches(text).Cast<Match>().Select(m => m.Index + m.Length).ToList();
         }
 
-        private static string Reason(List<Held> group, IList<string> terms)
+        /// <summary>
+        /// Why the change is the writer's to decide: the warning of the meaning guard, what a no-AI check found there, or what
+        /// kind of change it is.
+        /// </summary>
+        private static string Reason(List<Held> group, IList<string> terms, ISpelling spelling)
         {
             var run = group[0].Run;
             var a = WordDiff.Tokens(run.Old);
@@ -230,9 +234,63 @@ namespace FlareAI.Core.Actions
             }
             after.Append(Join(a, at, a.Count));
             var why = MeaningGuard.Check(run.Old, after.ToString(), false, Lead, true, terms, run.Context);
-            if (why != null) return why.Replace(" Edit it yourself if that is meant.", "");
-            // Passes on its own, so it was held for what it goes with.
-            return Lead + (Corrections.Moved(run.Old, run.Asked).Count > 0 ? " moves a word." : " changes the punctuation.");
+            if (why != null) why = why.Replace(" Edit it yourself if that is meant.", "");
+            if (why != null && why != Lead + " changes the punctuation." && why != Lead + " moves a word.") return why;
+
+            if (group.Count > 1)
+            {
+                if (Corrections.Moved(run.Old, run.Asked).Count > 0) return Lead + " moves a word.";
+                return Lead + (group.Any(h => h.With != null) && group.All(h => !h.Dependent) ? " starts a new sentence." : " changes the punctuation.");
+            }
+            var h1 = group[0];
+            var start = Offset(a, h1.Chunk[0]);
+            var end = Offset(a, h1.Chunk[1]);
+            var found = run.Checks == null ? null : run.Checks.FirstOrDefault(f => f.Start <= end && start <= f.Start + f.Length);
+            if (found != null) return found.Message;
+            var was = Join(a, h1.Chunk[0], h1.Chunk[1]);
+            var now = Join(b, h1.Chunk[2], h1.Chunk[3]);
+            var type = GrammarEdit.TypeOf(run.Old, new TextChange { Start = start, End = end, Text = now }, spelling);
+            var verb = Regex.Match(run.Old.Substring(end), @"^\s+(is|are|was|were|has|have)\b").Groups[1].Value;
+            if (GrammarEvidence.IsDemonstrative(was.Trim()) && GrammarEvidence.IsDemonstrative(now.Trim()))
+                return Lead + " changes \"" + was.Trim() + "\" to \"" + now.Trim() + "\" to agree with " + (verb.Length > 0 ? "\"" + verb + "\"." : "the noun.");
+            return Lead + " " + Does(type, was, now) + ".";
+        }
+
+        // The words themselves, so that the writer sees what is wrong without comparing the two sentences.
+        private static string Does(string type, string was, string now)
+        {
+            var from = "\"" + was.Trim() + "\"";
+            var to = "\"" + now.Trim() + "\"";
+            if (type.StartsWith("punct-", StringComparison.Ordinal))
+            {
+                var mark = type.Substring(6);
+                if (mark == "exclamation" || mark == "question") mark += " mark";
+                if (mark == "moved" || mark == "other") return "changes the punctuation";
+                var added = now.Length > was.Length;
+                if (now.Length == was.Length) return "changes the punctuation";
+                return (added ? "adds " : "removes ") + (mark == "apostrophe" ? "an " : "a ") + mark;
+            }
+            var named = was.Trim().Length > 0 && now.Trim().Length > 0;
+            switch (type)
+            {
+                case "capital": return "changes a capital";
+                case "spacing": return "changes the spacing";
+                case "apostrophe": return "changes an apostrophe";
+                case "spelling": return named ? "corrects the spelling of " + from : "corrects a spelling";
+                case "confused-word": return named ? "replaces " + from + " with " + to + ", which is easy to mix up" : "uses a word that is easy to mix up with this one";
+                case "article-added": return "adds an article";
+                case "article-removed": return "removes an article";
+                case "article-replaced": return "changes an article";
+                case "subject-added": return "adds a subject";
+                case "word-added": return now.Trim().Length > 0 && was.Trim().Length == 0 ? "adds " + to : "adds a word";
+                case "word-removed": return was.Trim().Length > 0 && now.Trim().Length == 0 ? "removes " + from : "removes a word";
+                case "words-added": return "adds words";
+                case "verb-number": return named ? "changes " + from + " to " + to + " to agree with the subject" : "changes whether the verb is singular or plural";
+                case "noun-number": return named ? "changes " + from + " to " + to : "changes a noun between singular and plural";
+                case "verb-form": return named ? "changes " + from + " to " + to : "changes the form of a word";
+                case "reorder": return "moves a word";
+                default: return named ? "replaces " + from + " with " + to : "replaces a word";
+            }
         }
 
         private static bool Balanced(List<TextEdit> corrections, List<TextEdit> edits)
@@ -428,7 +486,14 @@ namespace FlareAI.Core.Actions
             {
                 int s = 0, offset = 0;
                 while (s < a.Count && offset < e.Start) offset += a[s++].Length;
-                if (offset != e.Start) return null;
+                if (offset != e.Start)
+                {
+                    // A space missing between a link and the words after it is added inside what reads as one word.
+                    if (e.Length != 0 || map[s - 1] < 0) return null;
+                    var inside = Offset(b, map[s - 1]) + a[s - 1].Length - (offset - e.Start);
+                    ranges.Add(new[] { inside, inside });
+                    continue;
+                }
                 int n = 0, length = 0;
                 while (length < e.Length && s + n < a.Count) length += a[s + n++].Length;
                 if (length != e.Length) return null;
@@ -477,8 +542,10 @@ namespace FlareAI.Core.Actions
                         {
                             node = text;
                             inside = from - at;
-                            // An insertion goes at the end of the node with the word before it, where there is one.
-                            if (from != to || from > at) break;
+                            // An insertion goes at the end of the node with the word before it, where there is one. A space goes
+                            // outside a link or bold text, at the start of the words after it.
+                            var space = from == to && stop == from && t.ParentNode != element.Key && e.Text.Length > 0 && char.IsWhiteSpace(e.Text[0]);
+                            if ((from != to || from > at) && !space) break;
                         }
                         if (at > from) break;
                         at = stop;
