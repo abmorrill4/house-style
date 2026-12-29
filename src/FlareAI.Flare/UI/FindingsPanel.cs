@@ -1884,11 +1884,13 @@ namespace FlareAI.Flare.UI
             var cachedAny = false;
             var fresh = FreshReview; FreshReview = false;
             var rulesOnly = _rulesOnly;
+            var empty = false;   // nothing in the topic: the pane says there are no issues, with no note about AI
             _worker.DoWork += (s, e) =>
             {
                 _requestNote = _session.CheckRequests();   // outcomes of the writer's requests to the owners
                 GuideUpdates.Refresh(Team.Current);
                 var blocks = _wholeTopic ? _runner.PickAllBlocks(_doc) : _runner.PickCheckBlocks(_doc);
+                empty = blocks.Count == 0;
                 List<StyleFinding> lint;
                 try { lint = _runner.Lint(blocks); }
                 catch (Exception ex) { Diagnostics.Log("docstyle", ex); lint = new List<StyleFinding>(); _lintNote = "The rules couldn't be loaded, so only the AI review is shown. For details, see Diagnostics in Settings."; }
@@ -1965,7 +1967,7 @@ namespace FlareAI.Flare.UI
                     _status.Text = Open().Count == 0 ? Summary() : Summary() + "  " + LintChecksChoice.StatusEnding;
                 else if (_aiOff)
                     _status.Text = Open().Count == 0 ? Summary() : Summary() + "  These issues come from the rules only. No AI was used.";
-                else if (!_aiOnStart && !cachedAny)
+                else if (!_aiOnStart && !cachedAny && !empty)
                     _status.Text = Summary() + "  These issues come from the rules only. Lint Again" + (_unitCount > 0 ? " reviews " + Plural.Of(_unitCount, "section") + " with AI." : " adds the AI wording review.");
                 else _status.Text = Summary();
                 if (e.Error == null) _status.Text += ReviewCache.SavedNote(_savedUnits, _unitCount);

@@ -244,24 +244,39 @@ namespace FlareAI.Core.Actions
             catch (AggregateException ae) { throw ae.Flatten().InnerExceptions[0]; }
         }
 
+        /// <summary>What a command that needs text says about a topic that has none.</summary>
+        public const string EmptyTopic = "This topic is empty. Add some text, then try again.";
+
+        /// <summary>The blocks a command that needs text works on (rewrite, ask). Throws when there are none: ask <see cref="EmptyRefusal"/> first.</summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, doc == null ? null : doc.SelectionNodes);
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (blocks.Count == 0) throw new InvalidOperationException(EmptyTopic);
+            return blocks;
         }
 
-        /// <summary>Flare always has a caret; a caret with no selected text means "check the whole topic".</summary>
+        /// <summary><see cref="EmptyTopic"/> when a command that needs text has none to work on, else null.</summary>
+        public string EmptyRefusal(IDocumentAdapter doc)
+        {
+            return Blocks(doc, doc == null ? null : doc.SelectionNodes).Count == 0 ? EmptyTopic : null;
+        }
+
+        /// <summary>
+        /// What a check looks at. Flare always has a caret; a caret with no selected text means "check the whole topic".
+        /// None for an empty topic: a check of nothing finds nothing.
+        /// </summary>
         public IList<XmlNode> PickCheckBlocks(IDocumentAdapter doc)
         {
-            return string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? PickBlocks(doc, new List<XmlNode>()) : PickBlocks(doc);
+            return Blocks(doc, string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? new List<XmlNode>() : doc.SelectionNodes);
         }
 
-        /// <summary>Every block of the topic, regardless of selection.</summary>
+        /// <summary>Every block of the topic, regardless of selection. None for an empty topic.</summary>
         public IList<XmlNode> PickAllBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, new List<XmlNode>());
+            return Blocks(doc, new List<XmlNode>());
         }
 
-        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> Blocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
@@ -270,9 +285,7 @@ namespace FlareAI.Core.Actions
             // Only reading gets this far with such a copy, because every write is refused for a file open as text.
             var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
             if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
-            var blocks = BlockSelector.SelectBlocks(xml, selection);
-            if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
-            return blocks;
+            return BlockSelector.SelectBlocks(xml, selection);
         }
 
         /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
