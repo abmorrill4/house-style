@@ -20,16 +20,21 @@ namespace FlareAI.Bench
     internal sealed class Case
     {
         [JsonProperty("id")] public string Id;
-        /// <summary>A hash of the rule as it was when it was last attacked.</summary>
+        /// <summary>A hash of the rule and the code it shares with the others, as it was when last attacked.</summary>
         [JsonProperty("definition")] public string Definition = "";
         /// <summary>A sentence with the error, and the same sentence corrected.</summary>
         [JsonProperty("fires")] public List<string[]> Fires = new List<string[]>();
         /// <summary>Correct sentences. A string, or {"text": ..., "fragment": true} for a heading, label or cell.</summary>
         [JsonProperty("silent")] public List<JToken> Silent = new List<JToken>();
-        [JsonProperty("attack")] public Attack Attack;
+        /// <summary>Correct sentences that draw an offer, never a change under Change All.</summary>
+        [JsonProperty("misfires")] public List<string> Misfires = new List<string>();
+        /// <summary>The last attack of each kind: "blind" and "aimed".</summary>
+        [JsonProperty("attacks")] public SortedDictionary<string, Attack> Attacks = new SortedDictionary<string, Attack>(StringComparer.Ordinal);
+        /// <summary>A hash of each correct sentence there was at an attack. None of them may be taken out.</summary>
+        [JsonProperty("sealed")] public List<string> Sealed = new List<string>();
     }
 
-    /// <summary>The last attack: who wrote the sentences, who confirmed them correct, the prompt's hash and how many were asked for.</summary>
+    /// <summary>One attack: who wrote the sentences, who confirmed them correct, the prompt's hash and how many were asked for.</summary>
     internal sealed class Attack
     {
         [JsonProperty("model")] public string Model;
@@ -62,12 +67,14 @@ namespace FlareAI.Bench
     /// silent sentences.
     ///
     ///   FlareAI.Bench cases [repo] [--record]                  print what the case files lack; --record asks the spell checker
-    ///   FlareAI.Bench attack &lt;check|all|stale&gt; [repo]         ask one model for correct sentences likely to trip a check, and
-    ///                                                          a second one whether they are correct
+    ///   FlareAI.Bench attack &lt;check|all|stale|sort&gt; [repo]    ask one model for correct sentences likely to trip a check
+    ///                                                          from its message, another to aim at its source, and a second
+    ///                                                          vendor's whether they are correct; "sort" asks nothing and
+    ///                                                          only places the sentences by what the checks do now
     /// </summary>
     internal static class Cases
     {
-        public const int Fires = 2, Silent = 5, Near = 3;
+        public const int Fires = 2, Silent = 5, Near = 3, Sentences = 100;
         private static readonly string[] Glossary = { "macOS", "Linux" };
 
         public static string Folder(string repo) { return Path.Combine(repo, "tests", "cases"); }
@@ -91,7 +98,9 @@ namespace FlareAI.Bench
                 };
                 list("fires", c.Fires.Cast<object>());
                 list("silent", c.Silent.Cast<object>());
-                if (c.Attack != null) b.Append(",\n \"attack\": ").Append(one(c.Attack));
+                list("misfires", c.Misfires.Cast<object>());
+                b.Append(",\n \"attacks\": ").Append(one(c.Attacks));
+                b.Append(",\n \"sealed\": ").Append(one(c.Sealed));
                 b.Append(i + 1 < cases.Count ? "},\n" : "}\n");
             }
             File.WriteAllText(file, b.Append("]\n").ToString(), new UTF8Encoding(false));
@@ -145,11 +154,20 @@ namespace FlareAI.Bench
                 if (c.Silent.Count < Silent) problems.Add(c.Id + " has " + c.Silent.Count + " silent sentences; " + Silent + " are needed");
                 var near = NearMisses(c, exceptions, spelling);
                 if (near < Near) problems.Add(c.Id + " has " + near + " near misses among its silent sentences; " + Near + " are needed");
+                foreach (var text in c.Misfires)
+                {
+                    var found = Findings(new Sentence { Text = text }, spelling).Where(f => !GrammarEvidence.Offered.Contains(f.RuleId)).ToList();
+                    if (found.Count > 0) problems.Add(c.Id + ": Change All would alter the correct text \"" + text + "\": " + Said(text, found));
+                }
+                var held = new HashSet<string>(Correct(c).Select(Hash), StringComparer.Ordinal);
+                var gone = c.Sealed.Count(h => !held.Contains(h));
+                if (gone > 0) problems.Add(c.Id + ": " + gone + " correct sentence(s) recorded at an attack are gone from the case file");
                 var definition = Definition(repo, c.Id);
-                if (c.Attack == null) problems.Add(c.Id + " has not been attacked. Run: FlareAI.Bench attack " + c.Id);
-                else if (c.Definition != definition) problems.Add(c.Id + " changed since it was attacked. Run: FlareAI.Bench attack " + c.Id);
-                else if (c.Attack.Tried < 20 || c.Attack.Model == c.Attack.CheckedBy || Vendor(c.Attack.Model) == Vendor(c.Attack.CheckedBy))
-                    problems.Add(c.Id + ": an attack is 20 sentences, confirmed by another vendor's model");
+                var missing = Kinds.Where(k => !c.Attacks.ContainsKey(k)).ToList();
+                if (missing.Count > 0) problems.Add(c.Id + " has not had the " + string.Join(" and ", missing.ToArray()) + " attack. Run: FlareAI.Bench attack " + c.Id);
+                else if (c.Definition != definition) problems.Add(c.Id + " or code it shares changed since it was attacked. Run: FlareAI.Bench attack " + c.Id);
+                else if (c.Attacks.Values.Any(a => a.Tried < Sentences * 9 / 10 || Vendor(a.Model) == Vendor(a.CheckedBy)))
+                    problems.Add(c.Id + ": an attack is " + Sentences + " sentences, confirmed by another vendor's model");
             }
             var sentences = cases.SelectMany(c => c.Fires.Select(p => new Sentence { Text = p[0] }).Concat(c.Silent.Select(Sentence.Of))).ToList();
             var as_is = sentences.Select(s => Said(s.Text, Findings(s, spelling))).ToList();
@@ -159,6 +177,10 @@ namespace FlareAI.Bench
             if (spelling.Missing > 0) problems.Add(spelling.Missing + " spelling question(s) with no recorded answer. Run: FlareAI.Bench cases --record");
             return problems;
         }
+
+        private static readonly string[] Kinds = { "aimed", "blind" };
+
+        private static IEnumerable<string> Correct(Case c) { return c.Silent.Select(t => Sentence.Of(t).Text).Concat(c.Misfires); }
 
         private static string Vendor(string model) { return (model ?? "").Split('/')[0]; }
 
@@ -255,24 +277,38 @@ namespace FlareAI.Bench
             }
         }
 
-        /// <summary>
-        /// A hash of what a check is: its message, its antipatterns and the source files that name it. Comments and spacing
-        /// don't count. The word lists of GrammarLexicon are data and don't count either.
-        /// </summary>
+        // The code every check runs through: a change to any of it stales them all, since which of them it reaches can't be told.
+        private static IEnumerable<string> Sources(string repo)
+        {
+            var core = Path.Combine(repo, "src", "FlareAI.Core");
+            return Directory.GetFiles(Path.Combine(core, "Style"), "Grammar*.cs").OrderBy(f => f, StringComparer.Ordinal)
+                .Concat(new[] { Path.Combine(core, "Actions", "Corrections.cs") });
+        }
+
+        private static string Code(string file) { return Regex.Replace(File.ReadAllText(file, Encoding.UTF8).Replace("\r\n", "\n"), @"(?m)^\s*//.*\n", ""); }
+
+        /// <summary>A hash of a check's message, its antipatterns and all the code the checks run. Comments and spacing don't count.</summary>
         internal static string Definition(string repo, string rule)
         {
-            var name = typeof(GrammarCheck).GetFields(BindingFlags.Public | BindingFlags.Static).First(f => f.IsLiteral && (string)f.GetRawConstantValue() == rule).Name;
             var listed = GrammarCheck.Examples.FirstOrDefault(e => e.Rule == rule);
             var b = new StringBuilder(GrammarCheck.Says(rule));
             foreach (var antipattern in (listed == null ? null : listed.Antipatterns) ?? new string[0]) b.Append('\n').Append(antipattern);
+            foreach (var file in Sources(repo)) b.Append('\n').Append(Regex.Replace(Code(file), @"\s+", ""));
+            return Hash(b.ToString());
+        }
+
+        /// <summary>The source files that name a check, for the attacker that aims at its conditions.</summary>
+        private static string Source(string repo, string rule)
+        {
+            var name = typeof(GrammarCheck).GetFields(BindingFlags.Public | BindingFlags.Static).First(f => f.IsLiteral && (string)f.GetRawConstantValue() == rule).Name;
+            var b = new StringBuilder();
             foreach (var file in Directory.GetFiles(Path.Combine(repo, "src", "FlareAI.Core", "Style"), "GrammarCheck*.cs").OrderBy(f => f, StringComparer.Ordinal))
             {
-                var code = Regex.Replace(File.ReadAllText(file, Encoding.UTF8), @"(?m)^\s*//.*$", "");
-                // Every check is named where the ids are declared and where the messages are; neither says what it does.
-                var body = Regex.Replace(code, @"public const string [^;]+;|public static string Says\(.*?default: return null;", "", RegexOptions.Singleline);
-                if (Regex.IsMatch(body, @"\b" + name + @"\b")) b.Append('\n').Append(Regex.Replace(body, @"\s+", ""));
+                var code = Code(file);
+                if (Regex.IsMatch(Regex.Replace(code, @"public const string [^;]+;|public static string Says\(.*?default: return null;", "", RegexOptions.Singleline), @"\b" + name + @"\b"))
+                    b.Append("// ").Append(Path.GetFileName(file)).Append('\n').Append(code).Append('\n');
             }
-            return Hash(b.ToString());
+            return "The check is the constant " + name + ".\n\n" + b;
         }
 
         private static string Hash(string text)
@@ -292,69 +328,107 @@ namespace FlareAI.Bench
             return problems.Count == 0 ? 0 : 1;
         }
 
-        private const string Writer = "anthropic/claude-sonnet-5-5", Checker = "openai/gpt-6-luna";
+        private const string Writer = "anthropic/claude-sonnet-5-5", Aimer = "anthropic/claude-opus-5-5", Checker = "openai/gpt-6-luna";
 
         private const string AttackSystem = "You test a writing checker for software documentation by finding correct text that it may wrongly flag.";
         private const string AttackUser = "The checker shows the message \"{0}\" For example, it flags this sentence:\n{1}\n\n" +
-            "Write 20 sentences that are entirely correct English, of the kind software documentation holds, that a check with this " +
+            "Write {2} sentences that are entirely correct English, of the kind software documentation holds, that a check with this " +
             "message is likely to flag by mistake. Vary them widely: product names, commands, paths, UI labels, clauses that look like " +
             "the error and aren't. No sentence may have an error of any kind. One sentence each, plain text.";
+        private const string AimedUser = "Below is the source of a check. It shows the message \"{0}\" For example, it flags this sentence:\n{1}\n\n" +
+            "Read its conditions, its word lists and its exceptions. Write {2} sentences that are entirely correct English, of the kind " +
+            "software documentation holds, each built so that the code would flag it: meet a condition with a meaning the author did " +
+            "not think of, step just outside an exception, use a listed word in its other sense. Spread them over every branch of the " +
+            "check. No sentence may have an error of any kind. One sentence each, plain text.\n\n{3}";
         private const string CheckSystem = "You are a careful copy editor of software documentation.";
         private const string CheckUser = "For each numbered sentence, say whether it is entirely correct English with correct spelling, grammar, " +
             "punctuation and capitalization of names, as it could appear in published software documentation. Give the numbers of the " +
             "correct ones only. Be strict.\n\n{0}";
+
+        /// <summary>Puts each correct sentence where what the checks do now puts it. One Change All would alter stays silent and fails.</summary>
+        private static void Place(Case c, IEnumerable<string> added, ISpelling spelling)
+        {
+            var silent = new List<JToken>();
+            var misfires = new List<string>();
+            var had = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var t in c.Silent.Concat(c.Misfires.Concat(added).Select(x => (JToken)x)))
+            {
+                var s = Sentence.Of(t);
+                if (!had.Add(s.Text)) continue;
+                var found = Findings(s, spelling);
+                if (!s.Fragment && found.Count > 0 && found.All(f => GrammarEvidence.Offered.Contains(f.RuleId))) misfires.Add(s.Text);
+                else silent.Add(t);
+            }
+            c.Silent = silent;
+            c.Misfires = misfires;
+        }
 
         public static int RunAttack(string[] args)
         {
             var which = args.Length > 0 ? args[0] : "stale";
             var repo = Path.GetFullPath(args.Length > 1 ? args[1] : ".");
             var spelling = new RecordedSpelling(Path.Combine(Folder(repo), "spelling.json"), true);
-            string url, key;
-            GrammarBench.Key(new GrammarBench.Options().KeyConfig, out url, out key);
-            var writer = new BifrostClient(url, key, Writer, 300);
-            var checker = new BifrostClient(url, key, Checker, 300);
-            var usd = 0.0;
-            var gate = new object();
-            var chosen = Files(repo).Select(f => new { File = f, Cases = Read(f) })
-                .Where(f => f.Cases.Any(c => which == "all" || which == c.Id || which == "grammar:" + c.Id || which == "stale" && (c.Attack == null || c.Definition != Definition(repo, c.Id))))
-                .ToList();
+            var files = Files(repo).Select(f => new { File = f, Cases = Read(f) }).ToList();
+            var chosen = files.SelectMany(f => f.Cases).Where(c => which == "all" || which == c.Id || which == "grammar:" + c.Id
+                || which == "stale" && (Kinds.Any(k => !c.Attacks.ContainsKey(k)) || c.Definition != Definition(repo, c.Id))).ToList();
             var written = new Dictionary<string, List<string>>();
-            var rejected = new Dictionary<string, int>();
-            Parallel.ForEach(chosen.SelectMany(f => f.Cases), new ParallelOptions { MaxDegreeOfParallelism = 8 }, c =>
+            var usd = 0.0;
+            var failed = 0;
+            var gate = new object();
+            if (chosen.Count > 0)
             {
-                var prompt = string.Format(AttackUser, GrammarCheck.Says(c.Id), c.Fires[0][0]);
-                var first = Ask(writer, Writer, AttackSystem, prompt, "sentences", "string", ref usd, gate);
-                var sentences = first.Select(t => ((string)t).Trim()).Where(t => t.Length > 0).Distinct().ToList();
-                var numbered = string.Join("\n", sentences.Select((s, i) => (i + 1) + ". " + s).ToArray());
-                var correct = new HashSet<int>(Ask(checker, Checker, CheckSystem, string.Format(CheckUser, numbered), "correct", "integer", ref usd, gate).Select(t => (int)t));
-                lock (gate)
+                string url, key;
+                GrammarBench.Key(new GrammarBench.Options().KeyConfig, out url, out key);
+                var clients = new[] { Writer, Aimer, Checker }.ToDictionary(m => m, m => (ILlmClient)new BifrostClient(url, key, m, 600));
+                var jobs = chosen.SelectMany(c => Kinds.Select(k => new { Case = c, Kind = k }));
+                System.Net.ServicePointManager.DefaultConnectionLimit = 32;
+                Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = 8 }, job =>
                 {
-                    written[c.Id] = sentences.Where((s, i) => correct.Contains(i + 1)).ToList();
-                    rejected[c.Id] = sentences.Count - written[c.Id].Count;
-                    c.Attack = new Attack { Model = Writer, CheckedBy = Checker, Prompt = Hash(AttackSystem + prompt), Tried = sentences.Count };
-                    c.Definition = Definition(repo, c.Id);
-                }
-            });
-            foreach (var f in chosen)
-            {
-                foreach (var c in f.Cases.Where(c => written.ContainsKey(c.Id)))
-                {
-                    var had = new HashSet<string>(c.Silent.Select(s => Sentence.Of(s).Text), StringComparer.Ordinal);
-                    var fired = new List<string>();
-                    foreach (var s in written[c.Id])
+                    var c = job.Case;
+                    var model = job.Kind == "aimed" ? Aimer : Writer;
+                    var prompt = job.Kind == "aimed" ? string.Format(AimedUser, GrammarCheck.Says(c.Id), c.Fires[0][0], Sentences, Source(repo, c.Id))
+                                                     : string.Format(AttackUser, GrammarCheck.Says(c.Id), c.Fires[0][0], Sentences);
+                    try
                     {
-                        var found = Findings(new Sentence { Text = s }, spelling);
-                        if (found.Count > 0) fired.Add("    " + s + "  ->  " + Said(s, found));
-                        if (had.Add(s)) c.Silent.Add(s);
+                        var first = Ask(clients[model], model, AttackSystem, prompt, "sentences", "string", ref usd, gate);
+                        var sentences = first.Select(t => ((string)t).Trim()).Where(t => t.Length > 0).Distinct().Take(Sentences).ToList();
+                        var numbered = string.Join("\n", sentences.Select((s, i) => (i + 1) + ". " + s).ToArray());
+                        var correct = new HashSet<int>(Ask(clients[Checker], Checker, CheckSystem, string.Format(CheckUser, numbered), "correct", "integer", ref usd, gate).Select(t => (int)t));
+                        var confirmed = sentences.Where((s, i) => correct.Contains(i + 1)).ToList();
+                        lock (gate)
+                        {
+                            List<string> all;
+                            if (!written.TryGetValue(c.Id, out all)) written[c.Id] = all = new List<string>();
+                            all.AddRange(confirmed);
+                            c.Attacks[job.Kind] = new Attack { Model = model, CheckedBy = Checker, Prompt = Hash(AttackSystem + prompt), Tried = sentences.Count };
+                            var fired = confirmed.Select(s => new { Text = s, Found = Findings(new Sentence { Text = s }, spelling) }).Where(x => x.Found.Count > 0).ToList();
+                            var changed = fired.Count(x => x.Found.Any(f => !GrammarEvidence.Offered.Contains(f.RuleId)));
+                            Console.WriteLine(c.Id + " " + job.Kind + ": " + sentences.Count + " written, " + confirmed.Count + " confirmed correct, " + fired.Count + " fired on, " + changed + " by Change All");
+                            foreach (var x in fired) Console.WriteLine("    " + x.Text + "  ->  " + Said(x.Text, x.Found));
+                        }
                     }
-                    Console.WriteLine(c.Id + ": " + c.Attack.Tried + " written, " + written[c.Id].Count + " confirmed correct, " + rejected[c.Id] + " rejected, " + fired.Count + " fired on");
-                    foreach (var line in fired) Console.WriteLine(line);
+                    catch (Exception ex) when (ex is LlmException || ex is JsonException)
+                    {
+                        lock (gate) { failed++; Console.WriteLine(c.Id + " " + job.Kind + " FAILED: " + ex.Message); }
+                    }
+                });
+            }
+            foreach (var f in files)
+            {
+                foreach (var c in f.Cases)
+                {
+                    List<string> added;
+                    written.TryGetValue(c.Id, out added);
+                    Place(c, added ?? new List<string>(), spelling);
+                    // Only an attack stamps a check, and what was sealed stays sealed.
+                    if (added != null && Kinds.All(k => c.Attacks.ContainsKey(k))) c.Definition = Definition(repo, c.Id);
+                    if (added != null) c.Sealed = c.Sealed.Union(Correct(c).Select(Hash)).OrderBy(h => h, StringComparer.Ordinal).ToList();
                 }
                 Write(f.File, f.Cases);
             }
             spelling.Save();
-            Console.WriteLine("Cost of the calls at list price: $" + usd.ToString("0.000"));
-            return 0;
+            Console.WriteLine("Cost of the calls at list price: $" + usd.ToString("0.000") + ", " + failed + " attack(s) failed");
+            return failed == 0 ? 0 : 1;
         }
 
         private static JArray Ask(ILlmClient client, string model, string system, string user, string name, string type, ref double usd, object gate)
@@ -366,7 +440,7 @@ namespace FlareAI.Bench
                 ["required"] = new JArray(name),
                 ["additionalProperties"] = false
             };
-            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = 4000, Effort = "low" });
+            var response = client.Complete(new LlmRequest { Task = "attack", System = system, User = user, Schema = schema, Model = model, MaxTokens = 16000, Effort = "low" });
             bool priced;
             var cost = Usage.Usd(model, response, out priced);
             lock (gate) usd += cost;

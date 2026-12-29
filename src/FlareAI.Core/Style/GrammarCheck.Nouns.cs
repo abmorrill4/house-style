@@ -36,6 +36,8 @@ namespace FlareAI.Core.Style
                 // One word may stand between, such as "several possible reasons".
                 if (!lead.Is(Counts) && !lead.Is(Ones) && at > 0 && lead.Word && !lead.Opaque && !lead.Is(Closes) && !lead.Is(Determiners)
                     && !Counted.Contains(lead.Low) && !lead.Low.EndsWith("s", StringComparison.Ordinal)) lead = t[--at];
+                // A number with a capital in mid-sentence is part of a name, as in "the Level Five report".
+                if (lead.Is(Counts) && char.IsUpper(lead.Raw[0]) && text[at - 1] != null && !GrammarText.EndsSentence(text[at - 1])) continue;
                 var low = w.Low;
                 // "These feature is" and "this options are": the verb agrees with the noun, so the word before it is the slip.
                 var verb = text[i + 1];

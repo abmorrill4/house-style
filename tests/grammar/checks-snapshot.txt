@@ -209,7 +209,7 @@ dev a067 grammar:confused-word fix | Send [you're|your] token in the Authorizati
 dev a067 grammar:confused-word fix |  Authorization header so that [its|it's] checked on every request.
 dev a068 grammar:confused-word-by-place fix | Run sudo reboot [than|then] check the sysfs files.
 dev a069 grammar:confused-word fix | [Their|There] is an archive in Xcode form t
-dev a070 grammar:confused-word fix | The chart shows [weather|whether] the account is active, and wh
+dev a070 grammar:confused-word-by-place fix | The chart shows [weather|whether] the account is active, and wh
 dev a070 grammar:confused-word fix | er the account is active, and [who's|whose] entry it is.
 dev a072 grammar:confused-word-by-place fix | The command dart pub add [effects|affects] only you're own pubspec.
 dev a072 grammar:confused-word fix | and dart pub add effects only [you're|your] own pubspec.
@@ -240,10 +240,8 @@ dev a131 grammar:spacing fix | t the red wire to the 5V pin ([ |]the second pin 
 dev a131 grammar:spacing fix | ( the second pin from the left[ |]).
 dev a132 grammar:spacing fix | n git status before you commit[ |]; git log --oneline shows the 
 dev a135 grammar:apostrophe fix | The Authorization header [doesnt|doesn't] need a prefix.
-dev a136 grammar:apostrophe fix | The new setting [wont|won't] take effect until you run sud
 dev a137 grammar:confused-word fix | [Lets|Let's] open the chart of accounts.
 dev a138 grammar:apostrophe fix | The command palette [isnt|isn't] open in this window.
-dev a140 grammar:apostrophe fix | You [cant|can't] downgrade after you upgrade t
 dev a142 grammar:possessive fix | Each [users|user's] password is stored as a hash.
 dev a143 grammar:apostrophe fix | [Dont|Don't] admit participants guests wit
 dev a144 grammar:apostrophe fix | The contacts details [arent|aren't] shared.

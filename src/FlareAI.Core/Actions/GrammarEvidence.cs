@@ -119,7 +119,11 @@ namespace FlareAI.Core.Actions
             GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave,
             GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Spacing,
             GrammarCheck.Demonstrative, GrammarCheck.SentenceVerb, GrammarCheck.AuxiliaryForm,
-            GrammarCheck.RepeatedPhrase, GrammarCheck.TwoWords, GrammarCheck.LookAlike, GrammarCheck.MethodSpace, GrammarCheck.ProductName
+            GrammarCheck.RepeatedPhrase, GrammarCheck.TwoWords, GrammarCheck.LookAlike, GrammarCheck.MethodSpace, GrammarCheck.ProductName,
+            // These guess at what the writer meant, which no rule about the words around them can prove.
+            GrammarCheck.Confused, GrammarCheck.Doubled, GrammarCheck.MissingWord,
+            // Correct sentences written to get past their conditions did.
+            GrammarCheck.EndMark, GrammarCheck.NounNumber, GrammarCheck.VerbForm, GrammarCheck.VerbElsewhere, GrammarCheck.Article
         };
 
         // The run as each finding of the checks, and each pair of them, would leave it.

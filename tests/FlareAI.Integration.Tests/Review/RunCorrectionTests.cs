@@ -214,7 +214,8 @@ namespace FlareAI.Integration.Tests.Review
             {
                 fx.Ws.WriteFile("Content/Resources/StyleGuide/glossary.json", "{\"terms\":[{\"term\":\"Bill Pay\"}]}");
 
-                Assert.Contains("changes the glossary term \"Bill Pay\"", Assert.Single(Run(fx, "fixgrammar").Suggestions).Reason);
+                // "To pays" is offered too, since the verb form checks don't change anything without asking.
+                Assert.Single(Run(fx, "fixgrammar").Suggestions, s => s.Reason.Contains("changes the glossary term \"Bill Pay\""));
             }
         }
     }
