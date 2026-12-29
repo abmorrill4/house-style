@@ -22,6 +22,7 @@ namespace FlareAI.Bench.Grammar
     ///   temp0      temperature 0                 low    low effort
     ///   keep       takes back a dropped comma and a capital changed inside a sentence
     ///   typed      an addition of two words or more is refused, and an added article is never more than a suggestion
+    ///   clip       a block written in clipped style gets no article and no subject put in
     ///   side       the checks and the model both read the text as typed, and their changes are merged; where they differ
     ///              the model's stands
     ///   kinds      the prompt names run-ons, comma splices, missing articles and possessives, with an example each
@@ -29,7 +30,7 @@ namespace FlareAI.Bench.Grammar
     /// </summary>
     internal static class Variants
     {
-        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side" };
+        private static readonly string[] Parts = { "e0", "w1", "w2", "w3", "mask", "sent", "edits", "det", "none", "temp0", "low", "keep", "kinds", "split", "ev-a", "ev-b", "ev-c", "ev-v", "ev-d", "ev-nosp", "ev-nostem", "ev-s", "typed", "side", "clip" };
 
         public static Variant Named(string name)
         {
@@ -167,6 +168,7 @@ namespace FlareAI.Bench.Grammar
             }
             if (_parts.Contains("keep")) Keep(map, text);
             if (_parts.Contains("typed")) NoAdditions(map, text, context);
+            if (_parts.Contains("clip") && Clipped(context.Paragraph)) NoFillers(map, text, context);
             context.Step(Stages.Kept, map, text);
             var changes = new JArray(map.Ids.Where(id => text[id] != map.Texts[id]).Select(id => (object)new JObject { ["run_id"] = id, ["text"] = text[id] }).ToArray());
             return new LlmResponse
@@ -174,6 +176,36 @@ namespace FlareAI.Bench.Grammar
                 Text = new JObject { ["findings"] = new JArray(), ["changes"] = changes, ["needs_restructure"] = false, ["note"] = "", ["revised"] = "" }.ToString(Newtonsoft.Json.Formatting.None),
                 StopReason = answered.StopReason, Model = answered.Model
             };
+        }
+
+        private static readonly Regex Article = new Regex(@"\b(a|an|the)\b", RegexOptions.IgnoreCase);
+        private static readonly Regex Entry = new Regex(@"^\W*(fix|fixed|add|added|change|changed|remove|removed|improve|improved|update|updated|deprecate|deprecated|bump|bumped|get|post|patch|put|delete)\b", RegexOptions.IgnoreCase);
+
+        // Headings, table cells, changelog lines and list items written as labels leave articles and subjects out on purpose.
+        internal static bool Clipped(XmlElement block)
+        {
+            var text = Passage.Readable(block).Trim();
+            var tag = block.LocalName;
+            for (var up = block.ParentNode as XmlElement; tag == "p" && up != null; up = up.ParentNode as XmlElement)
+                if (up.LocalName == "li" || up.LocalName == "td" || up.LocalName == "th") tag = up.LocalName;
+            if (tag == "td" || tag == "th" || tag == "dt" || tag.Length == 2 && tag[0] == 'h' && char.IsDigit(tag[1])) return true;
+            if (tag != "p" && !Article.IsMatch(text)) return true;
+            return tag == "li" && (text.Length == 0 || ".:?!".IndexOf(text[text.Length - 1]) < 0 || Entry.IsMatch(text));
+        }
+
+        private static void NoFillers(RunMap map, Dictionary<string, string> text, VariantContext context)
+        {
+            foreach (var id in map.Ids)
+            {
+                var old = map.Texts[id];
+                var changes = ChangeScore.Diff(old, text[id]);
+                var kept = changes.Where(c =>
+                {
+                    var type = EditType.Of(old, c, context.Spelling);
+                    return type != "article-added" && type != "subject-added";
+                }).ToList();
+                if (kept.Count < changes.Count) text[id] = ChangeScore.Apply(old, kept);
+            }
         }
 
         // The checks' changes beside the model's: one where the model made no change goes in.

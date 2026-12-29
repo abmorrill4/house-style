@@ -74,12 +74,36 @@ namespace FlareAI.Bench.Tests
             finally { ChangeScore.Judgments = was; }
         }
 
+        [Theory]
+        // Right either way is unasked, a correction at a marked error fixes it, and one elsewhere scores neither way.
+        [InlineData("taste", "Please open the app.", "Open the app.", null, "unasked", 0)]
+        [InlineData("ok", "It were removed.", "It got removed.", "were", "fix", 1)]
+        [InlineData("ok", "Please open the app.", "Open the app.", null, "optional", 0)]
+        public void ReadersSayWhatAnUnlistedChangeIs(string verdict, string input, string output, string error, string type, int fixedErrors)
+        {
+            var p = error == null ? One(input) : One(input, Error(input, error, "was"));
+            var changes = ChangeScore.Diff(input, output);
+            var change = Assert.Single(changes);
+            var was = ChangeScore.Judgments;
+            try
+            {
+                ChangeScore.Judgments = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, string>>
+                {
+                    { ChangeScore.KeyOf(p, change), new System.Collections.Generic.Dictionary<string, string> { { "one", verdict }, { "two", verdict } } }
+                };
+                Assert.Equal(fixedErrors, ChangeScore.Score(p, changes).Count);
+                Assert.Equal(type, change.Class);
+            }
+            finally { ChangeScore.Judgments = was; }
+        }
+
         [Fact]
         public void NoneSeenIsStillAnUpperBound() { Assert.Equal(0.36, Report.Upper95(0, 822)); }
 
         [Theory]
         [InlineData("Open file.", "Open the file.", "article-added")]
         [InlineData("Open a file.", "Open the file.", "article-replaced")]
+        [InlineData("Can be set to true.", "It can be set to true.", "subject-added")]
         [InlineData("You can open file.", "You can to open file.", "word-added")]
         [InlineData("Open file.", "You can open file.", "words-added")]
         [InlineData("The files is open.", "The files are open.", "verb-number")]
