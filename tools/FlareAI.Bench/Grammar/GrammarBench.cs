@@ -81,6 +81,8 @@ namespace FlareAI.Bench.Grammar
             System.Net.ServicePointManager.DefaultConnectionLimit = 128;
             ThreadPool.SetMinThreads(96, 96);
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
+            // The pipeline logs as the plugin does. A measurement writes nothing to the writer's own folders.
+            FlareAI.Core.Paths.Root = Path.Combine(o.Out, "data");
 
             // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
             // be read failure by failure; the validation part is only ever scored. It has been used to
