@@ -118,11 +118,14 @@ Focus-Button "More Options" "+{TAB}"
 [System.Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep -Seconds 1
 Assert-E2E (Shows "Back to Issues") "More Options opens"
 Save-E2EScreenshot "pane-short-250-more-options"
-foreach ($name in "Lint Again", "Close") {
-    foreach ($i in 1..60) {
-        if ([PaneShortWin]::FocusText($flare) -eq $name) { break }
+foreach ($name in "Close", "Lint Again") {
+    $seen = @([PaneShortWin]::FocusText($flare))
+    foreach ($i in 1..40) {
+        if ($seen[-1] -eq $name) { break }
         [System.Windows.Forms.SendKeys]::SendWait("{TAB}"); Start-Sleep -Milliseconds 100
+        $seen += [PaneShortWin]::FocusText($flare)
     }
+    Write-Host "   Tab to $name under More Options: $($seen -join ' > ')"
     Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "Tab reaches $name under More Options"
     $r = [PaneShortWin]::FocusRect($flare)
     $pane = Bounds "pane" ""
