@@ -12,7 +12,7 @@ if (-not ("ReplayGateway" -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot
 [ReplayGateway]::Stop()
 [ReplayGateway]::Start(18081, "replay", $served, "")
 $model = "openai/gpt-6-luna"   # part of each request, so the recording is for this model
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model; FixLearning = "off"; FixChangeAllHighOnly = $false }
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model; FixLearning = "off"; FixChangeAll = "all" }
 $sentence = "You can see and recieve a balance. The list is empty. Select Save in 5 minutes."
 $topic = Join-Path $run.Project "Content\alerts\fix-grammar-suggestions.htm"
 [IO.File]::WriteAllText($topic, @"
@@ -57,10 +57,11 @@ Undo $before "one Ctrl+Z to take every fix back"
 Send-E2E select $sentence | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
 Wait-Rows "the list again"
-Click "Change, 1 of 3"
+# All three are Low, so they are listed in the order of the sentence, and the second is the misspelling.
+Click "Change, 2 of 3"
 Wait-Until { (Body) -ne $before } 30 "the first fix" | Out-Null
 Assert-E2E (Reads "You can see and receive a balance. The list is empty.") "a row changes only its own words"
-Assert-E2E ((Dialog).focus -eq "Change, 1 of 2") "the focus moves to the next row (focus: $((Dialog).focus))"
+Assert-E2E ((Dialog).focus -eq "Change, 2 of 2") "the focus moves to the next row (focus: $((Dialog).focus))"
 Save-E2EScreenshot "ai-fix-grammar-list-changed"
 $first = Body
 Click "Ignore, 1 of 2"

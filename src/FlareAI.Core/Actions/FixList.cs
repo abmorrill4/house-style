@@ -6,8 +6,8 @@ using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Core.Actions
 {
-    /// <summary>How sure Fix Grammar is of a fix. A fix under Medium isn't shown.</summary>
-    public enum FixLevel { Hidden, Medium, High }
+    /// <summary>How sure Fix Grammar is of a fix. Hidden is only for what the writer's own choices turned off.</summary>
+    public enum FixLevel { Hidden, Low, Medium, High }
 
     /// <summary>One line of the Fix Grammar list.</summary>
     public sealed class FixRow
@@ -17,16 +17,20 @@ namespace FlareAI.Core.Actions
         public FixLevel Level { get; internal set; }
     }
 
-    /// <summary>Everything Fix Grammar found, as one list: the surest first, then the order of the topic.</summary>
+    /// <summary>What Fix Grammar found, as one list: the surest first, then the order of the topic.</summary>
     public sealed class FixList
     {
         public List<FixRow> Rows { get; private set; } = new List<FixRow>();
         public List<FixRow> Hidden { get; private set; } = new List<FixRow>();
 
+        /// <summary>How many were found under the level the writer asked to see.</summary>
+        public int Below { get; private set; }
+
         /// <summary>The kinds the writer's own choices took off the list, among those found this time.</summary>
         public List<string> LearnedAway { get; private set; } = new List<string>();
 
-        public static FixList Of(RewriteProposal proposal, ISpelling spelling, FixCounts counts = null, Func<Suggestion, bool> stopped = null)
+        public static FixList Of(RewriteProposal proposal, ISpelling spelling, FixCounts counts = null, Func<Suggestion, bool> stopped = null,
+                                 FixLevel shown = FixLevel.Low)
         {
             var proven = Proven(proposal, spelling).ToList();
             proposal.Proven.Clear();
@@ -41,9 +45,10 @@ namespace FlareAI.Core.Actions
                 else if (level == FixLevel.Hidden)
                 {
                     list.Hidden.Add(row);
-                    if (FixConfidence.Level(change.Kind, change.Source, null, change.Check) != FixLevel.Hidden && !list.LearnedAway.Contains(change.Kind)) list.LearnedAway.Add(change.Kind);
+                    if (!list.LearnedAway.Contains(change.Kind)) list.LearnedAway.Add(change.Kind);
                 }
-                else list.Rows.Add(row);
+                else if (level >= shown) list.Rows.Add(row);
+                else list.Below++;
             }
             list.Rows = list.Rows.OrderByDescending(r => r.Level).ToList();
             return list;
@@ -167,7 +172,7 @@ namespace FlareAI.Core.Actions
     }
 
     /// <summary>
-    /// How sure Fix Grammar is of a fix, from the table the bench writes (FlareAI.Bench grammar --confidence): how often
+    /// How sure Fix Grammar is of a fix, from the table the bench writes (FlareAI.Bench grammar-confidence): how often
     /// such a fix was right on real text, and how often a correct sentence written to draw one was left alone. The writer's
     /// own choices are blended in.
     /// </summary>
@@ -179,6 +184,8 @@ namespace FlareAI.Core.Actions
         internal const double High = 0.95, HighAtLeast = 0.90, HighLeft = 0.98, Medium = 0.70, MediumLeft = 0.80;
         // How many judged changes of the source's own rate stand behind each kind, and how many the shipped rate weighs.
         internal const int Smoothing = 10, PriorWeight = 40, FewestChoices = 10;
+        // A kind judged fewer times than this is thin: what little was seen can't take it above Low.
+        public const int Thin = 30;
 
         private static List<FixMeasure> _table;
 
@@ -210,6 +217,7 @@ namespace FlareAI.Core.Actions
             var total = row == null ? 0 : row.Total;
             var rate = all == 0 ? 0 : (right + Smoothing * usual) / (total + Smoothing);
             var measured = total == 0 ? 0 : (double)right / total;
+            var shipped = rate;
 
             int changed, ignored;
             if (counts != null && counts.Get(kind, source, out changed, out ignored) && changed + ignored >= FewestChoices)
@@ -222,8 +230,11 @@ namespace FlareAI.Core.Actions
 
             // Nothing aimed at it, so nothing says a correct sentence would be left alone.
             var left = row == null || row.Aimed == 0 ? 0 : (double)row.Left / row.Aimed;
+            // The writer's choices have halved the rate the kind shipped with.
+            if (rate < shipped / 2) return FixLevel.Hidden;
+            if (total < Thin) return FixLevel.Low;
             if (measured >= High && LowerEnd(right, total) > HighAtLeast && left >= HighLeft) return FixLevel.High;
-            return rate >= Medium && left >= MediumLeft ? FixLevel.Medium : FixLevel.Hidden;
+            return rate >= Medium && left >= MediumLeft ? FixLevel.Medium : FixLevel.Low;
         }
 
         /// <summary>The low end of the 95% interval of a rate (Wilson).</summary>

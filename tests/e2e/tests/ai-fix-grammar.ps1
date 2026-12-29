@@ -1,7 +1,7 @@
 # Fix Grammar (#573) from the ribbon's Rewrite arrow and from the right-click Rewrite menu. Each run corrects a paragraph as
 # a tracked change, and Ctrl+Z takes it back. The last paragraph has ten everyday errors and must read exactly right.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ FixChangeAllHighOnly = $false }
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ FixChangeAll = "all" }
 $topic = Join-Path $run.Project "Content\alerts\fix-grammar.htm"
 # definately, a email, the the, This are, doesnt, seperate, can views, larger then, a space before the period, acount
 $many = "You will definately get a email when the the report is ready. This are the new payments. The portal doesnt keep a seperate copy. You can views it here. The file is larger then the limit . Select the acount to continue."

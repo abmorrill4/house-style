@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using FlareAI.Core.Actions;
 using FlareAI.Core.Llm;
 using FlareAI.Core.Settings;
 
@@ -27,7 +28,7 @@ namespace FlareAI.Flare.UI
         /// <summary>Providers whose stored key is removed on Save.</summary>
         private readonly HashSet<string> _removedKeys = new HashSet<string>();
         private readonly CheckBox _projectLayer, _llmExport, _markers, _live, _onSave, _beforeBuild, _diag, _debugLog, _autoUpdate, _autoReports, _tellHidden;
-        private readonly ComboBox _changeAll, _learn;
+        private readonly ComboBox _show, _changeAll, _learn;
         private readonly Label _updateStatus;
         private readonly StackLayout _guide, _adv;
         private readonly string _pluginDir;
@@ -203,7 +204,8 @@ namespace FlareAI.Flare.UI
             _beforeBuild = c.Check("Check the project before building", _settings.ReportBeforeBuild, true);
             _markers = c.Check("Mark paragraphs that have issues with a bar in the margin", _settings.ShowMarkers, true);
             c.Heading("Fix Grammar");
-            _changeAll = c.Row("Change All changes", Picker(_settings.FixChangeAllHighOnly ? 1 : 0, "Every fix", "High confidence fixes only"));
+            _show = c.Row(FixCopy.ShowSetting, Picker(Math.Max(0, Array.IndexOf(FixCopy.ShowValues, _settings.FixShow ?? "")), FixCopy.ShowChoices));
+            _changeAll = c.Row(FixCopy.ChangeAllSetting, Picker(Math.Max(0, Array.IndexOf(FixCopy.ChangeAllValues, _settings.FixChangeAll ?? "")), FixCopy.ChangeAllChoices));
             _learn = c.Row("Learn from my choices", Picker(_settings.FixLearning == "off" ? 0 : _settings.FixLearning == "team" ? 2 : 1, "Off", "On this computer", "With my team"));
             _tellHidden = c.Check("Tell me when a kind of fix is no longer shown", !_settings.FixQuietWhenHidden, true);
             c.Reflow();
@@ -688,7 +690,8 @@ namespace FlareAI.Flare.UI
             _settings.ShowMarkers = _markers.Checked;
             _settings.LiveCheck = _live.Checked;
             _settings.CheckOnSave = _onSave.Checked;
-            _settings.FixChangeAllHighOnly = _changeAll.SelectedIndex == 1;
+            _settings.FixShow = FixCopy.ShowValues[_show.SelectedIndex];
+            _settings.FixChangeAll = FixCopy.ChangeAllValues[_changeAll.SelectedIndex];
             _settings.FixLearning = _learn.SelectedIndex == 0 ? "off" : _learn.SelectedIndex == 2 ? "team" : "";
             _settings.FixQuietWhenHidden = !_tellHidden.Checked;
             _settings.ReportBeforeBuild = _beforeBuild.Checked;

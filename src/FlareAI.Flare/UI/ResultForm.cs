@@ -269,7 +269,7 @@ namespace FlareAI.Flare.UI
             }
             _leftOut = _proposal.Held.Concat(_proposal.LeftOut.Values).Distinct().ToList();
             Sort();
-            if (_fixes.Rows.Count == 0 && _fixes.Hidden.Count == 0 && _leftOut.Count == 0)
+            if (_fixes.Rows.Count == 0 && _fixes.Hidden.Count == 0 && _fixes.Below == 0 && _leftOut.Count == 0)
             {
                 _status.Text = _proposal.NothingToApply(true);
                 _apply.Visible = _apply.Enabled = false;
@@ -278,7 +278,7 @@ namespace FlareAI.Flare.UI
                 return;
             }
 
-            var lines = new List<string> { _fixes.Rows.Count > 0 ? "House Style found " + (_fixes.Rows.Count == 1 ? "1 fix." : _fixes.Rows.Count + " fixes.") : "House Style found nothing to change." };
+            var lines = new List<string> { _fixes.Rows.Count > 0 ? "House Style found " + (_fixes.Rows.Count == 1 ? "1 fix." : _fixes.Rows.Count + " fixes.") : _fixes.Below > 0 ? FixCopy.NothingAtSetting : "House Style found nothing to change." };
             lines.AddRange(notes.Except(_leftOut));
             if (!string.IsNullOrEmpty(_proposal.RestructureNote)) lines.Add("The AI left a note for you. " + _proposal.RestructureNote);
             _status.Text = string.Join(Environment.NewLine, lines.ToArray());
@@ -300,8 +300,7 @@ namespace FlareAI.Flare.UI
             ((TableLayoutPanel)_bar).Controls.Add(_notShown, 0, 0);
             _diff.Visible = false;
             _apply.Text = "Change All";
-            _tips.SetToolTip(_apply, _settings.FixChangeAllHighOnly ? "Make every High confidence change in the topic as tracked changes."
-                                                                   : "Make every change in the list as tracked changes.");
+            _tips.SetToolTip(_apply, FixCopy.ChangeAllTip(_settings.FixChangeAll));
             _status.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             MinimumSize = new Size(Font.Height * 28, Font.Height * 18);
             Refill();
@@ -318,12 +317,12 @@ namespace FlareAI.Flare.UI
         private void Sort()
         {
             _fixes = FixList.Of(_proposal, _runner.Spelling, _memory == null ? null : _memory.Counts(),
-                                _memory == null ? (Func<Suggestion, bool>)null : _memory.Stopped);
+                                _memory == null ? (Func<Suggestion, bool>)null : _memory.Stopped, FixCopy.Shown(_settings.FixShow));
         }
 
         private List<FixRow> ForChangeAll()
         {
-            return _fixes.Rows.Where(r => !_settings.FixChangeAllHighOnly || r.Level == FixLevel.High).ToList();
+            return _fixes.Rows.Where(r => r.Level >= FixCopy.ChangedByAll(_settings.FixChangeAll)).ToList();
         }
 
         private void Refill()

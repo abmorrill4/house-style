@@ -78,8 +78,10 @@ namespace FlareAI.Core.Settings
         /// is decided where it is used.
         /// </summary>
         public string LintChecks { get; set; }
-        /// <summary>Change All in Fix Grammar leaves the Medium rows. Off, it changes every row listed.</summary>
-        public bool FixChangeAllHighOnly { get; set; }
+        /// <summary>What Change All changes in Fix Grammar: "all", "high", or Medium and High (empty).</summary>
+        public string FixChangeAll { get; set; }
+        /// <summary>Which fixes Fix Grammar lists: "medium" and up, "high" only, or all (empty).</summary>
+        public string FixShow { get; set; }
         /// <summary>Where Fix Grammar learns from Change and Ignore: "off", "team", or this computer (empty).</summary>
         public string FixLearning { get; set; }
         /// <summary>Fix Grammar doesn't say when the writer's choices take a kind of fix off the list.</summary>
@@ -359,7 +361,6 @@ namespace FlareAI.Core.Settings
             ShowMarkers = LiveCheck = CheckOnSave = ReportBeforeBuild = true;
             LintChecks = "rules-ai";
             AutoUpdate = true;
-            FixChangeAllHighOnly = true;
         }
 
         // ---- key handling -------------------------------------------------------------

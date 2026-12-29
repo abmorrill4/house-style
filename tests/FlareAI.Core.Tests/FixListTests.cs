@@ -36,10 +36,10 @@ namespace FlareAI.Core.Tests
         {
             Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Proof, null));
             Assert.Equal(FixLevel.High, FixConfidence.Level("Spelling", FixConfidence.Check, null, "grammar:spelling"));
-            Assert.Equal(FixLevel.Medium, FixConfidence.Level("Article", FixConfidence.Chosen, null));   // all right, but of too few
+            Assert.Equal(FixLevel.Low, FixConfidence.Level("Article", FixConfidence.Chosen, null));      // all right, but thin
             Assert.Equal(FixLevel.Medium, FixConfidence.Level("Hyphen", FixConfidence.Chosen, null));    // 97 of 100 left alone
-            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Capital", FixConfidence.Chosen, null));   // 79 of 100 left alone
-            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Word order", FixConfidence.Chosen, null));   // never aimed at
+            Assert.Equal(FixLevel.Low, FixConfidence.Level("Capital", FixConfidence.Chosen, null));      // 79 of 100 left alone
+            Assert.Equal(FixLevel.Low, FixConfidence.Level("Word order", FixConfidence.Chosen, null));   // never aimed at
         }
 
         private static string Folder()
@@ -78,7 +78,8 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void EnoughIgnoresHideAKind_AndEnoughChangesMakeItHigh()
         {
-            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 40)));
+            Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 45)));
+            Assert.Equal(FixLevel.Low, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 12)));
             Assert.Equal(FixLevel.High, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 400, 0)));
         }
 
@@ -104,7 +105,7 @@ namespace FlareAI.Core.Tests
         {
             Core.Paths.Root = Folder();
             var memory = FixMemory.Open(null, null);
-            for (var i = 0; i < 40; i++) memory.Record(Change("x" + i, "y", FixConfidence.Chosen, "Missing word"), false);
+            for (var i = 0; i < 45; i++) memory.Record(Change("x" + i, "y", FixConfidence.Chosen, "Missing word"), false);
             Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, memory.Counts()));
             memory.Keep("Missing word");
             Assert.Equal(FixLevel.Medium, FixConfidence.Level("Missing word", FixConfidence.Chosen, FixMemory.Open(null, null).Counts()));

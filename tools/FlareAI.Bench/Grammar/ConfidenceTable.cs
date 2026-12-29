@@ -82,13 +82,9 @@ namespace FlareAI.Bench.Grammar
             foreach (var set in new[] { Tuple.Create("open", real), Tuple.Create("obvious-open", obvious), Tuple.Create("correct-open", correct) })
                 foreach (var o in set.Item2)
                     foreach (var f in o.FixRows.Where(r => r.Changes.Count > 0))
-                        lines.Add(new JObject
-                        {
-                            ["set"] = set.Item1, ["id"] = o.Passage.Id, ["after"] = ChangeScore.Apply(o.Passage.Input, f.Changes),
-                            ["parts"] = new JArray(f.Changes.Select(c => (object)ChangeScore.Apply(o.Passage.Input, new[] { c })).ToArray()),
-                            ["level"] = FixConfidence.Level(f.Kind, f.Source, null, f.Check).ToString()
-                        }.ToString(Newtonsoft.Json.Formatting.None));
+                        lines.Add(Line(set.Item1, o, f));
             File.WriteAllLines(Path.Combine(work, "fix-lines.jsonl"), lines.ToArray());
+            HeldOut(work, real, aimed);
             return 0;
         }
 
@@ -139,7 +135,38 @@ namespace FlareAI.Bench.Grammar
             return each.FirstOrDefault(v => v == "harm") ?? each.FirstOrDefault(v => v == "taste") ?? each.FirstOrDefault(v => v == "either") ?? "ok";
         }
 
-        private static void Write(string repo, List<Outcome> real, List<Outcome> aimed)
+        // What one line of the list is written as, at the level the table in use gives it.
+        private static string Line(string set, Outcome o, FixLine f)
+        {
+            return new JObject
+            {
+                ["set"] = set, ["id"] = o.Passage.Id, ["after"] = ChangeScore.Apply(o.Passage.Input, f.Changes),
+                ["parts"] = new JArray(f.Changes.Select(c => (object)ChangeScore.Apply(o.Passage.Input, new[] { c })).ToArray()),
+                ["level"] = FixConfidence.Level(f.Kind, f.Source, null, f.Check).ToString()
+            }.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        /// <summary>
+        /// The open half again, held out: the projects are dealt into two halves, and each half's lines get their levels from
+        /// a table measured on the other half alone.
+        /// </summary>
+        private static void HeldOut(string work, List<Outcome> real, List<Outcome> aimed)
+        {
+            var project = File.ReadAllLines(Path.Combine(work, "sets", "open", "inputs.jsonl")).Where(l => l.Length > 0)
+                .Select(JObject.Parse).ToDictionary(r => (string)r["id"], r => (string)r["project"], StringComparer.Ordinal);
+            var names = project.Values.Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();
+            var written = new List<string>();
+            for (var half = 0; half < 2; half++)
+            {
+                FixConfidence.Table = Measure(real.Where(o => names.IndexOf(project[o.Passage.Id]) % 2 != half).ToList(), aimed);
+                foreach (var o in real.Where(x => names.IndexOf(project[x.Passage.Id]) % 2 == half))
+                    written.AddRange(o.FixRows.Where(r => r.Changes.Count > 0).Select(f => Line("open", o, f)));
+            }
+            File.WriteAllLines(Path.Combine(work, "fix-lines-heldout.jsonl"), written.ToArray());
+            Console.WriteLine("held out across " + names.Count + " projects, " + written.Count + " lines");
+        }
+
+        private static List<FixMeasure> Measure(List<Outcome> real, List<Outcome> aimed)
         {
             var lines = real.SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0 && f.Judged).ToList();
             var keys = lines.Select(f => Tuple.Create(Key(f), f.Source))
@@ -164,8 +191,14 @@ namespace FlareAI.Bench.Grammar
                 };
                 if (row.Total > 0 || row.Aimed > 0) rows.Add(row);
             }
+            return rows;
+        }
+
+        private static void Write(string repo, List<Outcome> real, List<Outcome> aimed)
+        {
+            var rows = Measure(real, aimed);
             var text = rows.Select(r => "    {\"kind\": \"" + r.Kind + "\", \"source\": \"" + r.Source + "\", \"right\": " + r.Right + ", \"total\": " + r.Total
-                                        + ", \"left\": " + r.Left + ", \"aimed\": " + r.Aimed + "}");
+                                        + ", \"left\": " + r.Left + ", \"aimed\": " + r.Aimed + (r.Total < FixConfidence.Thin ? ", \"thin\": true" : "") + "}");
             File.WriteAllText(Path.Combine(repo, "src", "FlareAI.Core", "Actions", "fix-confidence.json"),
                 "{\n  \"from\": \"FlareAI.Bench grammar-confidence: the open half of the large real documentation set, and the aimed attacks\",\n  \"rows\": [\n"
                 + string.Join(",\n", text.ToArray()) + "\n  ]\n}\n");
@@ -177,7 +210,7 @@ namespace FlareAI.Bench.Grammar
                 var kind = r.Source == FixConfidence.Check ? Kinds[r.Kind][0] : r.Kind;
                 var level = FixConfidence.Level(kind, r.Source, null, r.Source == FixConfidence.Check ? r.Kind : null);
                 Console.WriteLine("{0,-36} {1,-7} {2,4}/{3,-4}  {4,3:0}  {5,4}/{6,-4}  {7}", r.Kind, r.Source, r.Right, r.Total,
-                                  100 * FixConfidence.LowerEnd(r.Right, r.Total), r.Left, r.Aimed, level);
+                                  100 * FixConfidence.LowerEnd(r.Right, r.Total), r.Left, r.Aimed, level + (r.Total < FixConfidence.Thin ? "  thin" : ""));
             }
         }
 

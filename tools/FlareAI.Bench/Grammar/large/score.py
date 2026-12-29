@@ -360,15 +360,17 @@ def key(work, half):
 
 
 def levels(work, path):
-    """What the lines of Fix Grammar's list at High, and at High and Medium, do on the open sets. Totals only."""
+    """What the lines of Fix Grammar's list at each level do on the sets the file has lines for. Totals only."""
     _, _, blocks, errors = work.score()
     lines = pool.lines(path)
     for title, name in (("real documentation, open half", "open"), ("obvious errors, open", "obvious-open"),
                         ("correct sentences, open", "correct-open")):
         rows = work.rows[name]
+        if not any(line["set"] == name for line in lines):
+            continue
         words = sum(r["words"] for r in rows.values())
         total = sum(len(errors[name, i]) for i in rows)
-        for label, wanted in (("High", {"High"}), ("High and Medium", {"High", "Medium"}), ("every line, hidden ones too", {"High", "Medium", "Hidden"})):
+        for label, wanted in (("High", {"High"}), ("Change All at its default, Medium and High", {"High", "Medium"}), ("all rows shown", {"High", "Medium", "Low"})):
             count, fixed = collections.Counter(), collections.defaultdict(set)
             for line in lines:
                 if line["set"] != name or line["level"] not in wanted:
@@ -482,7 +484,9 @@ if __name__ == "__main__":
     if sys.argv[2] == "key":
         key(work, sys.argv[3])
     elif sys.argv[2] == "levels":
-        levels(work, os.path.join(work.folder, "fix-lines.jsonl"))
+        for held, name in (("fitted", "fix-lines.jsonl"), ("held out by project", "fix-lines-heldout.jsonl")):
+            print("== " + held)
+            levels(work, os.path.join(work.folder, name))
     elif sys.argv[2] == "third":
         work.write_third()
     else:

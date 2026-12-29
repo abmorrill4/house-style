@@ -45,23 +45,26 @@ namespace FlareAI.Flare.Tests
             if (error != null) throw new Exception(error.ToString(), error);
         }
 
-        private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body) { Open(new PluginSettings { FixLearning = "off", FixChangeAllHighOnly = highOnly }, body); }
+        private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body) { Open(new PluginSettings { FixLearning = "off", FixChangeAll = highOnly ? "high" : "all" }, body); }
 
-        // A table of its own: spelling is High and everything the model picked is Medium.
-        private static void Measured()
+        // A table of its own: spelling is High and everything the model picked is Medium, but for a kind named as thin.
+        private static void Measured(string thin = null)
         {
             var rows = new List<FixMeasure>();
             foreach (var kind in FixKind.All)
                 foreach (var source in new[] { FixConfidence.Chosen, FixConfidence.Split })
                     rows.Add(new FixMeasure { Kind = kind, Source = source, Right = 80, Total = 100, Left = 100, Aimed = 100 });
+            // "is" to "was" is the thin one: too few judged to be above Low.
+            if (thin != null)
+                foreach (var row in rows.Where(r => r.Kind == "Word choice" || r.Kind == FixKind.VerbForm || r.Kind == FixKind.Agreement)) { row.Right = 8; row.Total = 10; }
             rows.Add(new FixMeasure { Kind = "Spelling", Source = FixConfidence.Proof, Right = 200, Total = 200, Left = 100, Aimed = 100 });
             rows.Add(new FixMeasure { Kind = "grammar:spelling", Source = FixConfidence.Check, Right = 200, Total = 200, Left = 100, Aimed = 100 });
             FixConfidence.Table = rows;
         }
 
-        private static void Open(PluginSettings settings, Action<ResultForm, FlareSimDocument> body)
+        private static void Open(PluginSettings settings, Action<ResultForm, FlareSimDocument> body, string thin = null)
         {
-            Measured();
+            Measured(thin);
             var llm = new ScriptedLlmClient().WhenTask("rewrite",
                 "{\"changes\":[{\"run_id\":\"r1\",\"text\":\"" + Answer + "\"}],\"needs_restructure\":false,\"note\":\"\"}")
                 // Asked which of two is right, the model takes "must" and "was" and refuses "within".
@@ -142,6 +145,24 @@ namespace FlareAI.Flare.Tests
         }
 
         [Fact]
+        public void ByDefault_ChangeAllTakesMediumAndHigh_AndLeavesLow() { Sta(() => Open(new PluginSettings { FixLearning = "off" }, Default, "was")); }
+
+        private static void Default(ResultForm form, FlareSimDocument doc)
+        {
+            Click(Named(form, "Change All"));
+            var text = doc.Document.SelectSingleNode("//p").InnerText;
+            Assert.Contains("receive", text);
+            Assert.True(form.Visible);
+            Assert.Contains(All(form).OfType<Label>(), l => l.Text == "Low");
+            Assert.False(Named(form, "Change All").Enabled);
+        }
+
+        [Fact]
+        public void ShowHighOnly_ListsOnlyHigh() { Sta(() => Open(new PluginSettings { FixLearning = "off", FixShow = "high" }, ShownHigh)); }
+
+        private static void ShownHigh(ResultForm form, FlareSimDocument doc) { Assert.Equal(1, Rows(form)); }
+
+        [Fact]
         public void ARowChangesOnlyItself() { Sta(() => Open(false, OneRow)); }
 
         private static void OneRow(ResultForm form, FlareSimDocument doc)
@@ -170,7 +191,7 @@ namespace FlareAI.Flare.Tests
                     Kind = "Word choice", Source = FixConfidence.Chosen, Corrections = new List<TextEdit>(),
                     Edits = new List<TextEdit> { new TextEdit { Element = other.DocumentElement, Original = "a b", Start = 2, Length = 1, Text = "c" } }
                 };
-                for (var i = 0; i < 40; i++) memory.Record(ignored, false);
+                for (var i = 0; i < 45; i++) memory.Record(ignored, false);
                 Sta(() => Open(new PluginSettings { FixLearning = "local" }, Told));
             }
             finally { FlareAI.Core.Paths.Root = was; }
