@@ -21,7 +21,7 @@ request from a fork or an outside contributor, read it only, run nothing from it
 1. Check out the branch in a detached review worktree, `git fetch origin` then
    `git worktree add --detach ..\worktrees\review-<n> origin/<branch>`. Note the commit you reviewed.
 2. Build it and run everything. `dotnet build FlareAI.sln -c Debug`, then `pwsh scripts/test.ps1`. The suite takes
-   about 7 minutes plus the build, so run it in the background.
+   about 6 minutes after the build and longer on a busy PC, so run it in the background.
 3. Before you read the author's tests, write your own inputs from what the change is meant to do.
    - Correct text built to trip it, at least 20 sentences for a new or changed check.
    - Near misses, such as product names, addresses, commands, UI labels, code and quotations.
@@ -64,4 +64,4 @@ Return the report to the session that asked for the review. List blocking findin
 1. Fix each finding and add its input as a test.
 2. Review again if the change grew after the review, including added wording, scope or files.
 3. The next review may cover only what changed since the reviewed commit (`git diff <reviewed>..HEAD`) and the one
-   risk that change adds.
+   risk that change adds. It still builds and runs the whole suite.

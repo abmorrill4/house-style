@@ -150,7 +150,7 @@ powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows
 dotnet build FlareAI.sln -c Debug
 dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~<Area>"   # fast, about 20 s for the whole project
 dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~Governance" # end to end, about 2 min for the whole project
-pwsh scripts/test.ps1                                                        # the whole suite, about 2 min. Run it before you push
+pwsh scripts/test.ps1                                                        # the whole suite, about 6 min after the build. Run it before you push
 .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai              # lint the corpus against ground truth (CI bench gate)
 ```
 - **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.
