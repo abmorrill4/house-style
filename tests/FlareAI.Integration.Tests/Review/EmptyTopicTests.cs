@@ -4,6 +4,7 @@ using System.Linq;
 using System.Xml;
 using FlareAI.Core;
 using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
 using FlareAI.Integration.Tests.Support;
 using FlareAI.TestKit.Llm;
@@ -190,6 +191,117 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.True(turn.IsChange);
                 Assert.Equal(ActionRunner.LeftAsItIs, turn.Note);
+            }
+        }
+
+        /// <summary>Whatever wraps a word in the body, the sentence around it stays one sentence: tracked changes, MadCap markup
+        /// and elements nobody has heard of.</summary>
+        [Theory]
+        [InlineData("<MadCap:change MadCap:changes=\"1\">to</MadCap:change>")]
+        [InlineData("<ins>to</ins>")]
+        [InlineData("<del>to</del>")]
+        [InlineData("<bdi>to</bdi>")]
+        [InlineData("<MadCap:conditionalText MadCap:conditions=\"A.B\">to</MadCap:conditionalText>")]
+        [InlineData("<MadCap:variable name=\"General.To\" />")]
+        [InlineData("<MadCap:xref href=\"a.htm\">to</MadCap:xref>")]
+        [InlineData("<x:foo xmlns:x=\"urn:x\">to</x:foo>")]
+        public void ASentenceInTheBody_IsNotSplitByInlineMarkup(string word)
+        {
+            var variables = new Dictionary<string, string> { { "General.To", "to" } };
+            using (var fx = ReviewFixture.Scratch("Save it in order " + word + " keep it.", null, variables))
+            {
+                var line = Assert.Single(TextLines.Of(fx.Runner.PickAllBlocks(fx.Doc), name => "to"));
+                Assert.Equal("Save it in order to keep it.", line.Text);
+                Assert.Contains(fx.Check(), f => f.Excerpt.Trim() == "in order");
+                Assert.Equal(ActionRunner.LooseText, fx.Runner.TextRefusal(fx.Doc));
+            }
+        }
+
+        /// <summary>After Change on text in the body, the tracked change splits it. It is still not in a paragraph.</summary>
+        [Fact]
+        public void AfterAChange_TheTextIsStillNotInAParagraph()
+        {
+            var llm = new ScriptedLlmClient().WhenTask("review", "{\"findings\":[]}");
+            using (var fx = ReviewFixture.Scratch("The file that you utilize is saved by the system.", llm))
+            {
+                fx.Check();
+                Assert.Equal(1, fx.Runner.ApplyFixes(fx.Doc, new[] { fx.Find(Wordy) }, "House Style: fix"));
+                var calls = llm.Calls;
+
+                var picks = new List<XmlNode> { null };   // no selection, then the caret in each piece of the sentence
+                picks.AddRange(BlockSelector.FindBody(fx.Doc.Document).ChildNodes.Cast<XmlNode>().Where(n => n.NodeType != XmlNodeType.Whitespace));
+                foreach (var at in picks)
+                {
+                    if (at != null) Assert.True(fx.Doc.SelectNode(at));
+                    Assert.Equal(ActionRunner.LooseText, fx.Runner.TextRefusal(fx.Doc));   // Rewrite and a conversation ask this
+                    Assert.Throws<InvalidOperationException>(() => fx.Runner.PickBlocks(fx.Doc));
+                    foreach (var preset in new[] { RewritePresets.Simplify, RewritePresets.Shorten })
+                        Assert.Throws<InvalidOperationException>(() => fx.Runner.Rewrite(fx.Doc, fx.Runner.PresetInstruction(preset)));
+                    // A question reads the whole sentence, without the deleted word.
+                    var read = XhtmlFragment.Serialize(TrackedChanges.WithoutDeletions(fx.Runner.PickQuestionBlocks(fx.Doc)));
+                    Assert.Contains("The file that you", read);
+                    Assert.Contains("is saved by the system", read);
+                    Assert.DoesNotContain("utilize", read);
+                }
+                Assert.Equal(calls, llm.Calls);
+                Assert.DoesNotContain("utilize", string.Join("|", TextLines.Of(fx.Runner.PickAllBlocks(fx.Doc), null).Select(l => l.Text).ToArray()));
+            }
+        }
+
+        /// <summary>A finding's Rewrite and Lint Paragraph work on a paragraph, never on one piece of a sentence in the body.</summary>
+        [Fact]
+        public void AFindingsRewriteAndLintParagraph_AreRefused_InsideMarkupInTheBody()
+        {
+            using (var fx = ReviewFixture.Scratch("Always <span>utilize</span> the console."))
+            {
+                fx.Check();
+                List<StyleFinding> related;
+
+                Assert.Null(fx.Session.RewriteTarget(fx.Find(Wordy), out related));
+                Assert.Equal(ActionRunner.LooseText, fx.Session.Status);
+                Assert.Null(fx.Session.ReanalyzeTarget(fx.Find(Wordy)));
+            }
+        }
+
+        [Fact]
+        public void ABoldWordInASentenceInTheBody_IsNotAllThereIsToRewrite()
+        {
+            using (var fx = ReviewFixture.Scratch("Please <b>click</b> on Save."))
+            {
+                Assert.Equal(ActionRunner.LooseText, fx.Runner.TextRefusal(fx.Doc));
+                fx.Doc.SelectNode(fx.Doc.Document.SelectSingleNode("//*[local-name()='b']"));
+                Assert.Equal(ActionRunner.LooseText, fx.Runner.TextRefusal(fx.Doc));
+                Assert.Throws<InvalidOperationException>(() => fx.Runner.PickBlocks(fx.Doc));
+            }
+        }
+
+        [Theory]
+        [InlineData("<MadCap:conditionalText><p>Fine.</p></MadCap:conditionalText>")]
+        [InlineData("<p>Fine.</p><img src=\"a.png\" />")]
+        [InlineData("<MadCap:dropDown><MadCap:dropDownHead><MadCap:dropDownHotspot>More</MadCap:dropDownHotspot></MadCap:dropDownHead></MadCap:dropDown>")]
+        public void BlocksInTheBody_CanStillBeRewritten(string body)
+        {
+            using (var fx = ReviewFixture.Scratch(body))
+            {
+                Assert.Null(fx.Runner.TextRefusal(fx.Doc));
+                Assert.NotEmpty(fx.Runner.PickBlocks(fx.Doc));
+            }
+        }
+
+        [Fact]
+        public void ATrackedDeletionInTheBody_IsNeitherLintedNorSent()
+        {
+            using (var fx = ReviewFixture.Scratch("Save it <MadCap:change MadCap:changes=\"d1\">utilize </MadCap:change><del MadCap:changes=\"d1\">utilize</del> now."))
+            {
+                var head = fx.Doc.Document.DocumentElement.FirstChild;
+                var data = fx.Doc.Document.CreateElement("MadCap", "changeData", BlockSelector.MadCapNs);
+                var remove = fx.Doc.Document.CreateElement("MadCap", "RemoveChange", BlockSelector.MadCapNs);
+                remove.SetAttribute("id", BlockSelector.MadCapNs, "d1");
+                data.AppendChild(remove);
+                head.AppendChild(data);
+
+                Assert.DoesNotContain(fx.Check(), f => f.RuleId == Wordy);
+                Assert.DoesNotContain("utilize", XhtmlFragment.Serialize(TrackedChanges.WithoutDeletions(fx.Runner.PickQuestionBlocks(fx.Doc))));
             }
         }
 

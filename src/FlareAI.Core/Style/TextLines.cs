@@ -83,16 +83,6 @@ namespace FlareAI.Core.Style
             "snippetBlock", "snippetText", "keyword", "concept", "annotation", "glossaryTerm", "toggler"
         };
 
-        private static readonly HashSet<string> Phrasing = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "a", "abbr", "acronym", "b", "big", "br", "cite", "code", "dfn", "em", "font", "i", "img", "kbd", "label", "mark", "q", "s", "samp",
-            "small", "span", "strike", "strong", "sub", "sup", "tt", "u", "var"
-        };
-        private static readonly HashSet<string> MadCapPhrasing = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "annotation", "concept", "conditionalText", "footnote", "glossaryTerm", "keyword", "variable", "xref"
-        };
-
         public static List<TextLine> Of(IList<XmlNode> blocks, Func<string, string> variableValue)
         {
             var lines = new List<TextLine>();
@@ -102,7 +92,7 @@ namespace FlareAI.Core.Style
             XmlNode last = null;
             foreach (var b in blocks)
             {
-                if (b.ParentNode == null || b.ParentNode.LocalName != "body" || !(b is XmlText || IsPhrasing(b)))
+                if (b.ParentNode == null || b.ParentNode.LocalName != "body" || BlockSelector.IsBlock(b))
                 {
                     run = null;
                     Walk(b, null, lines, removed, variableValue);
@@ -121,13 +111,6 @@ namespace FlareAI.Core.Style
             lines.RemoveAll(l => l.Text.Trim().Length == 0);
             foreach (var l in lines) if (NoteStart.IsMatch(l.Text)) l.Context |= TextContext.Notes;
             return lines;
-        }
-
-        /// <summary>Markup that sits inside a sentence. Anything else in the body starts its own line.</summary>
-        private static bool IsPhrasing(XmlNode n)
-        {
-            if (n.NodeType != XmlNodeType.Element) return false;
-            return (n.NamespaceURI == BlockSelector.MadCapNs ? MadCapPhrasing : Phrasing).Contains(n.LocalName);
         }
 
         private static bool IsBetweenWords(XmlNode n)

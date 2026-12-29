@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 
 namespace FlareAI.Core.Editing
@@ -36,7 +38,10 @@ namespace FlareAI.Core.Editing
             foreach (var n in selectionNodes)
             {
                 var block = BodyLevelAncestor(n, body);
-                if (block != null && seen.Add(block)) result.Add(block);
+                if (block == null || seen.Contains(block)) continue;
+                // A sentence straight in the body is one block, however many nodes it is in.
+                foreach (var piece in InLooseText(block) ? Run(block).Where(c => c.NodeType == XmlNodeType.Element || IsLooseText(c)) : new[] { block })
+                    if (seen.Add(piece)) result.Add(piece);
             }
 
             // document order, in case the editor handed us nodes end-first
@@ -59,6 +64,56 @@ namespace FlareAI.Core.Editing
             foreach (XmlNode child in body.ChildNodes)
                 if (child.NodeType == XmlNodeType.Element || IsLooseText(child)) result.Add(child);
             return result;
+        }
+
+        // What is a block, for the whole engine. Anything else in the body is inline, like a tracked change, a link or an
+        // element we don't know, and belongs to the sentence around it.
+        private static readonly HashSet<string> BlockNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "address", "article", "aside", "blockquote", "caption", "center", "col", "colgroup", "dd", "details", "dir", "div", "dl",
+            "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li",
+            "main", "menu", "nav", "noscript", "ol", "p", "pre", "script", "section", "style", "summary", "table", "tbody", "td",
+            "tfoot", "th", "thead", "title", "tr", "ul"
+        };
+        private static readonly HashSet<string> MadCapBlockNames = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "codeSnippet", "codeSnippetBody", "dropDown", "dropDownBody", "dropDownHead", "dropDownHotspot", "expandingBody",
+            "expandingHead", "microContent", "multipleChoice", "pageBreak", "question", "slideshow", "snippetBlock", "togglerHotSpot"
+        };
+
+        /// <summary>A block element, or a wrapper (a tracked change, a condition) with a block inside it.</summary>
+        public static bool IsBlock(XmlNode n)
+        {
+            if (n.NodeType != XmlNodeType.Element) return false;
+            var madcap = n.NamespaceURI == MadCapNs;
+            if (madcap ? MadCapBlockNames.Contains(n.LocalName) || n.LocalName.EndsWith("Proxy", StringComparison.Ordinal) : BlockNames.Contains(n.LocalName)) return true;
+            return n.ChildNodes.Cast<XmlNode>().Any(IsBlock);
+        }
+
+        /// <summary>
+        /// True for a piece of a sentence that sits straight in the body, outside any paragraph: its words, or inline markup
+        /// beside them. An inline element with no words anywhere around it (an image on its own) is not one.
+        /// </summary>
+        public static bool InLooseText(XmlNode n)
+        {
+            if (n.ParentNode == null || n.ParentNode.LocalName != "body" || IsBlock(n)) return false;
+            var removed = TrackedChanges.RemoveIds(n.OwnerDocument);
+            return Run(n).Any(c => HasWords(c, removed));
+        }
+
+        /// <summary>The node and the non-blocks on both sides of it.</summary>
+        private static IEnumerable<XmlNode> Run(XmlNode n)
+        {
+            var first = n;
+            while (first.PreviousSibling != null && !IsBlock(first.PreviousSibling)) first = first.PreviousSibling;
+            for (var c = first; c != null && !IsBlock(c); c = c.NextSibling) yield return c;
+        }
+
+        private static bool HasWords(XmlNode n, HashSet<string> removed)
+        {
+            if (n.NodeType == XmlNodeType.Text || n.NodeType == XmlNodeType.CDATA) return n.Value.Trim().Length > 0;
+            if (n.NodeType != XmlNodeType.Element || TrackedChanges.IsDeleted(n, removed)) return false;
+            return (n.NamespaceURI == MadCapNs && n.LocalName == "variable") || n.ChildNodes.Cast<XmlNode>().Any(c => HasWords(c, removed));
         }
 
         /// <summary>A text node with words in it, not just the indentation between elements.</summary>

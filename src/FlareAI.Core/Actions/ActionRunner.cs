@@ -257,10 +257,13 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(b => b.NodeType == XmlNodeType.Element).ToList();
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(IsChangeable).ToList();
             if (blocks.Count == 0) throw new InvalidOperationException(TextRefusal(doc));
             return blocks;
         }
+
+        /// <summary>A rewrite replaces whole elements, and never one piece of a sentence that sits straight in the body.</summary>
+        private static bool IsChangeable(XmlNode b) { return b.NodeType == XmlNodeType.Element && !BlockSelector.InLooseText(b); }
 
         /// <summary>
         /// Why a command that changes the text at the cursor or selection (rewrite, ask for a change) has nothing to work on,
@@ -269,7 +272,7 @@ namespace FlareAI.Core.Actions
         public string TextRefusal(IDocumentAdapter doc)
         {
             var selected = Blocks(doc, doc == null ? null : doc.SelectionNodes);
-            if (selected.Any(b => b.NodeType == XmlNodeType.Element)) return null;
+            if (selected.Any(IsChangeable)) return null;
             return selected.Count > 0 ? LooseText : TopicRefusal(doc) ?? NoTextHere;
         }
 
@@ -299,7 +302,7 @@ namespace FlareAI.Core.Actions
         private string LeftOut(IDocumentAdapter doc, IList<XmlNode> blocks)
         {
             var selected = Blocks(doc, doc.SelectionNodes);
-            return selected.Any(BlockSelector.IsLooseText) && selected.Where(b => b.NodeType == XmlNodeType.Element).SequenceEqual(blocks) ? LeftAsItIs : null;
+            return selected.Any(BlockSelector.InLooseText) && selected.Where(IsChangeable).SequenceEqual(blocks) ? LeftAsItIs : null;
         }
 
         /// <summary>

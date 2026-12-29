@@ -2865,7 +2865,7 @@ namespace FlareAI.Flare.UI
             var instruction = TextPrompt.Ask(this, "Rewrite", "What should the AI change in this suggestion? For example, keep the term SSO, or make it shorter.", "", true);
             if (string.IsNullOrEmpty(instruction)) return;
             var block = f.DocumentPath == null ? _runner.LocateBlock(_doc, f) : null;
-            var context = block != null ? FlareAI.Core.Style.TextLines.InnerTextOf(block) : (f.Before ?? "") + f.Excerpt;
+            var context = block != null && !FlareAI.Core.Editing.BlockSelector.InLooseText(block) ? FlareAI.Core.Style.TextLines.InnerTextOf(block) : (f.Before ?? "") + f.Excerpt;
             var runner = _newRunner() ?? _runner;
             Busy(true, "Rewriting…");
             var worker = new BackgroundWorker();

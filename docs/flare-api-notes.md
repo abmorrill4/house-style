@@ -474,4 +474,7 @@ Assumed, and to be verified in real Flare:
 - A topic can hold text straight in `<body>`. Flare opens it and shows it (the help calls it untagged text,
   `Project-Management/Analysis-Reports/Suggestions/Markup/Customizing-Markup-Suggestions-Shown.md`).
 - `SelectText` and `ReplaceText` with Track Changes on work on that text node like on any other.
-- It is a block for lint (`BlockSelector.BodyBlocks`). Commands that replace blocks take elements only.
+- What is a block element is defined once, in `BlockSelector.IsBlock`. Everything else in the body (tracked changes,
+  links, variables, unknown elements) is part of the sentence around it. Commands that replace blocks never take one
+  piece of such a sentence. The Flare help lists no block-level MadCap elements. The list comes from the corpus and
+  our code, and only the tracked-change case is checked in real Flare.

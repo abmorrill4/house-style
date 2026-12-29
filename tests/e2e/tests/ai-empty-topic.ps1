@@ -40,6 +40,10 @@ Start-Sleep -Seconds 2
 $xml = (Send-E2E bodyXml).value.xml
 Assert-E2E ($xml -match 'MadCap:change' -and $xml -match '>use<') "Change made a tracked change outside a paragraph: $xml"
 Save-E2EScreenshot "loose-text-change"
+# The tracked change splits the sentence. It is still not in a paragraph.
+Invoke-Ribbon "Rewrite"
+Confirm-MessageBox "Rewrite"
+NoReport
 
 # The space alone between two inline elements is kept outside a paragraph too. Lost, these would read "login" and "in orderto".
 Topic "loose-inline-600.htm" "You can <i>log</i> <i>in</i> to the form. Click Save <span>in order</span> <span>to</span> keep it."
