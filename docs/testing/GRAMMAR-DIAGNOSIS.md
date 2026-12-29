@@ -31,7 +31,7 @@ labels version 2, intervals resampled by topic.
 | Edit precision, F0.5 | 48.8%, 50.8% |
 | Worth showing, of corrections and rows | 39.1% |
 | Shown in 40 blocks, rows among them | 8.2, 3.1 |
-| Clean blocks left untouched | 92.4% of 4,014 |
+| Clean blocks left untouched, proposed and offered | 92.4%, 93.1% of 4,014 |
 
 In the 29 whole topics (13,092 words) a run fixes 40 of 66 errors, 18 of them in Change All. It makes 25 wrong changes, 9 of them
 in Change All, shows 45 rows, and leaves 14 or 15 topics with no wrong change. It makes 33 calls a topic. The median topic's calls add
@@ -44,11 +44,28 @@ up to 47 seconds when made one after another.
 | Not in Change All: a right change held as a suggestion | 153 of 379 errors Change All leaves |
 | Not fixed: Luna was asked and proposed nothing | 119 |
 | Not fixed: no check pointed at it (Latin short forms, spacing, names in capitals, end marks) | 64 |
-| Not fixed: a right answer lost afterwards | 33 |
+| Not fixed: a right answer lost afterwards, 15 of them stray commas and small words the runner puts back | 33 |
 | Not fixed: Luna proposed another fix | 10 |
 
 The first three need different work. A rule over clipped text removes the first at a cost of about 3 fixes a run. Held
 changes need better evidence, not more recall. Silent errors need the model asked a narrower question.
+
+### Two variants on the same key
+Commit 863b5efe, three runs, each against the main variant and paired by block.
+
+| Measure | Main | With `typed+clip` | Difference | Without `kinds` | Difference |
+|---|---|---|---|---|---|
+| Fixed, offered, % | 60.5 | 57.2 | -3.3 [-4.9, -1.9] | 59.9 | -0.6 [-2.3, 1.0] |
+| Fixed, Change All, % | 33.9 | 31.3 | -2.6 [-4.0, -1.3] | 32.7 | -1.2 [-2.4, 0.1] |
+| Wrong per 1,000 words | 4.4 | 2.0 | -2.5 [-2.8, -2.1] | 4.1 | -0.3 [-0.6, 0.0] |
+| Wrong in Change All per 1,000 words | 2.8 | 0.7 | -2.1 [-2.4, -1.8] | 2.2 | -0.6 [-0.8, -0.4] |
+| Clean blocks untouched, % | 93.1 | 96.9 | +3.8 [3.3, 4.4] | 93.8 | +0.7 [0.3, 1.2] |
+| Worth showing, % | 39.0 | 49.8 | +10.8 [9.0, 12.6] | 39.4 | +0.3 [-1.2, 1.8] |
+
+- **`typed+clip` confirms the first cause.** Refusing articles and subjects in clipped text halves the wrong changes.
+- **It costs about 19 fixes a run,** more than the 3 the text itself calls for. Most are articles in full sentences inside a list item or cell
+  ("POST requests on Targets endpoint are no longer accepted"). The rule reads the block, and the sentence decides.
+- **The variant without `kinds` made changes the readers have not judged,** 45 harmful a run against 12, so its harm is less certain.
 
 ### By kind
 | Kind | Errors | Offered, % | No check | Not proposed | Other fix | Lost, left out | Held |
