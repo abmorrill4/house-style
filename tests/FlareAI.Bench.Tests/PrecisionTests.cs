@@ -7,6 +7,17 @@ namespace FlareAI.Bench.Tests
     public class PrecisionTests
     {
         [Theory]
+        [InlineData("Added new option to the list.", "li", true)]
+        [InlineData("Present if stream is present", "p", true)]
+        [InlineData("The number of records to return.", "td", true)]
+        [InlineData("The server restarts when you save the file.", "p", false)]
+        [InlineData("To restart the server, do the following:", "p", false)]
+        public void ClippedBlocksAreRecognized(string text, string element, bool expected)
+        {
+            Assert.Equal(expected, Precise.Between.Clipped(text, element));
+        }
+
+        [Theory]
         [InlineData("Open the file, then save it.", "Open the file. Then save it.", true)]
         [InlineData("Open the file then save it.", "Open the file; then save it.", true)]
         [InlineData("Restart the server. Which clears the cache.", "Restart the server, which clears the cache.", true)]

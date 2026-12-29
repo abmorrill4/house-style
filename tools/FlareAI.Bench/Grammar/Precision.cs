@@ -39,10 +39,12 @@ namespace FlareAI.Bench.Grammar
     ///   seen    both calls are shown the paragraph as a reader sees it, where it holds markers or variables (seenc: the ruling)
     ///   conft   an article or comma put in, or one word swapped, needs a second, narrower ruling to agree
     ///   confo   the ruling is told that optional articles, commas, and word forms are not errors
+    ///   reg     the main call is told the block's register, full sentences or clipped notes (regc: the ruling call too)
+    ///   regd    in clipped notes no article or subject is put in
     ///   union   a second correction call; the changes of both, for the check to sort
     internal sealed class Precise : Variant
     {
-        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi", "elem", "elemc", "elemd", "elemw", "seen", "seenc", "conft", "confo" };
+        internal static readonly string[] Parts = { "gate", "gatel", "frame", "front", "ex", "noerr", "listed", "fsyn", "fdel", "fpunct", "fname", "fcomma", "fins", "agree", "conf", "double", "conf2", "confx", "confany", "union", "conflow", "confdem", "confq", "conf3", "confs", "confk", "confi", "elem", "elemc", "elemd", "elemw", "seen", "seenc", "conft", "confo", "reg", "regc", "regd" };
 
         private readonly Variant _inner;
         private readonly HashSet<string> _parts;
@@ -121,6 +123,7 @@ namespace FlareAI.Bench.Grammar
                     note += "The text is " + Element + ". List items, table cells, and headings are often phrases or labels rather than sentences, " +
                             "so add no end mark, join nothing, and add no words unless a sentence in it is plainly broken without them.\n";
                 if (parts.Contains("seen") && Hidden(user)) note += Seen();
+                if (parts.Contains("reg") || parts.Contains("regc")) note += Register();
                 if (note.Length > 0) user = user.Insert(user.IndexOf("Text:\n", StringComparison.Ordinal), note);
                 var schema = request.Schema;
                 if (parts.Contains("noerr"))
@@ -186,6 +189,8 @@ namespace FlareAI.Bench.Grammar
                             var ends = Enumerable.Range(0, kept.Count).Where(i => Break(was, kept, i) || kept[i].Text.Trim() == "." && was.Substring(kept[i].End).Trim().Length == 0).ToList();
                             kept = kept.Where((x, i) => !ends.Contains(i)).ToList();
                         }
+                        if (parts.Contains("regd") && Clipped(Read(), _context.Paragraph.LocalName))
+                            kept = kept.Where(x => !(x.Start == x.End && Subjects.Contains(x.Text.Trim().ToLowerInvariant()))).ToList();
                         if (parts.Contains("elemw") && Element != null) kept = kept.Where(x => !(x.Start == x.End && x.Text.Any(char.IsLetter))).ToList();
                         if (second != null && !parts.Contains("union"))
                         {
@@ -228,6 +233,27 @@ namespace FlareAI.Bench.Grammar
                 "whether the original is wrong there: was_wrong true when the original, as written, has an error of spelling, grammar, or " +
                 "punctuation at that place, and false when it is acceptable as it stands.";
 
+            private string Register()
+            {
+                return Clipped(Read(), _context.Paragraph.LocalName)
+                    ? "This block is written as clipped notes: articles and subjects are left out on purpose, so put in no \"a\", \"an\", \"the\", or subject.\n"
+                    : "This block is written in full sentences.\n";
+            }
+
+            private string Read()
+            {
+                return string.Join(" ", TextLines.Of(new List<XmlNode> { _context.Paragraph }, _context.Value).Select(l => l.Text).ToArray()).Trim();
+            }
+
+            // Changelog lines, cells, option descriptions, and list fragments: a table cell or heading, a block with no end
+            // mark, or one that opens on a verb or adjective with no subject.
+            internal static bool Clipped(string text, string element)
+            {
+                if (element == "td" || element == "th" || Regex.IsMatch(element, "^h[1-6]$")) return true;
+                if (!Regex.IsMatch(text, @"[.?!][""'”’)\]]*$")) return !text.EndsWith(":", StringComparison.Ordinal) || text.Split(' ').Length < 6;
+                return Regex.IsMatch(text, @"^(Added|Fixed|Changed|Removed|Updated|Improved|Deprecated|Renamed|Introduced|Can|Will|Present|Returns|Specifies|Indicates|Determines|Defines|Contains|Represents|Used|Optional|Required|Defaults|Allows|Enables|Supports)\b");
+            }
+
             // What the paragraph is, where that isn't a plain paragraph.
             private string Element
             {
@@ -259,6 +285,7 @@ namespace FlareAI.Bench.Grammar
                 var user = new StringBuilder();
                 if ((parts.Contains("elem") || parts.Contains("elemc")) && Element != null) user.Append("The paragraph is " + Element + ", which may be a phrase or label rather than a sentence.\n");
                 if ((parts.Contains("seen") || parts.Contains("seenc")) && Hidden(request.User)) user.Append(Seen());
+                if (parts.Contains("regc")) user.Append(Register());
                 user.Append("Paragraph:\n" + was + "\n\nProposed changes:\n");
                 foreach (var i in asked)
                 {
@@ -448,6 +475,9 @@ namespace FlareAI.Bench.Grammar
                 return false;
             }
         }
+
+        // What clipped notes leave out on purpose: an article, a subject, or a subject with its verb.
+        private static readonly HashSet<string> Subjects = new HashSet<string>(new[] { "a", "an", "the", "it", "this", "you", "it is", "this is", "you can", "it can", "there is" });
 
         private static readonly HashSet<string> Small = new HashSet<string>(new[] { "a", "an", "the", "to", "be" });
 
