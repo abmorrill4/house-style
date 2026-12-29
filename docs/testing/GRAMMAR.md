@@ -18,9 +18,19 @@ would take either way, and they score neither way.
 
 The validation part has been used to choose rules, so it is no final exam. The final set is held outside the repository.
 
-The natural part holds errors nobody planted, at the rate documentation has them, and 31 whole topics (`"whole": true`). In
+The natural part holds errors nobody planted, at the rate documentation has them, and 29 whole topics (`"whole": true`). In
 the other parts `natural` lists the marks that were in the source. Recall is given for natural and planted errors apart, and
 the natural one is the result. Findings are in [Why Fix Grammar fails](GRAMMAR-DIAGNOSIS.md).
+
+### Labels version
+The labels are frozen at **version 2** (28 December 2026, commit d930f4c3). A change to any passages file or to
+`judgments.jsonl` raises the number here, says why, and makes older results incomparable. Every result carries the hash of the
+labels it used.
+
+| Version | Change |
+|---|---|
+| 1 | The natural part added, 624 errors |
+| 2 | An article is missing only in a full sentence, import errors score neither way, generated text taken out, verdicts on the natural part added. 573 errors |
 
 ## Run it
 ```powershell

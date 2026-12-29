@@ -18,7 +18,82 @@ At commit 9f080d8d, scorer version 1:
 
 Planted recall is a regression test. Natural recall is the result.
 
-<!-- natural -->
+## Natural errors, the result that counts
+The natural part has 4,463 blocks of real documentation and 573 errors, 7.0 per 1,000 words. Commit d930f4c3, scorer version 4,
+labels version 2, intervals resampled by topic.
+
+| Measure | Result |
+|---|---|
+| Errors fixed, offered | 60.5% [55, 66] |
+| Errors fixed, Change All | 33.9% [29, 39] |
+| Wrong changes per 1,000 words, offered | 4.3 [3.2, 5.5] |
+| Wrong changes per 1,000 words, Change All | 2.7 [1.8, 3.8] |
+| Edit precision, F0.5 | 48.8%, 50.8% |
+| Worth showing, of corrections and rows | 39.1% |
+| Shown in 40 blocks, rows among them | 8.2, 3.1 |
+| Clean blocks left untouched | 92.4% of 4,014 |
+
+In the 29 whole topics (13,092 words) a run fixes 40 of 66 errors, 18 of them in Change All. It makes 25 wrong changes, 9 of them
+in Change All, shows 45 rows, and leaves 14 or 15 topics with no wrong change. It makes 33 calls a topic. The median topic's calls add
+up to 47 seconds when made one after another.
+
+### Causes, by how many failures each explains
+| Cause | A run |
+|---|---|
+| Wrong change: "a" or "the" put into clipped text ("Added new option") | 185 of 364 wrong changes, 183 of the 229 in Change All |
+| Not in Change All: a right change held as a suggestion | 153 of 379 errors Change All leaves |
+| Not fixed: Luna was asked and proposed nothing | 119 |
+| Not fixed: no check pointed at it (Latin short forms, spacing, names in capitals, end marks) | 64 |
+| Not fixed: a right answer lost afterwards | 33 |
+| Not fixed: Luna proposed another fix | 10 |
+
+The first three need different work. A rule over clipped text removes the first at a cost of about 3 fixes a run. Held
+changes need better evidence, not more recall. Silent errors need the model asked a narrower question.
+
+### By kind
+| Kind | Errors | Offered, % | No check | Not proposed | Other fix | Lost, left out | Held |
+|---|---|---|---|---|---|---|---|
+| Missing article | 106 | 83 | 0 | 16.7 | 0.3 | 0.7 | 7.7 |
+| Noun number | 43 | 68 | 0 | 12.3 | 1.3 | 0 | 7.3 |
+| Wrong word | 40 | 50 | 0 | 17.0 | 0.3 | 2.7 | 19.7 |
+| Extra word | 36 | 41 | 0 | 9.7 | 0.7 | 11.0 | 14.7 |
+| Misspelling | 35 | 33 | 20.3 | 0 | 0 | 3.0 | 9.7 |
+| Comma splice | 33 | 76 | 0 | 6.0 | 0 | 2.0 | 0.3 |
+| Missing word | 31 | 69 | 0 | 8.3 | 0.3 | 1.0 | 20.3 |
+| Spacing | 30 | 16 | 17.7 | 0 | 1.0 | 6.7 | 2.0 |
+| Agreement | 29 | 95 | 0 | 1.0 | 0.3 | 0 | 1.3 |
+| Verb form | 27 | 74 | 0 | 6.3 | 0.7 | 0 | 19.7 |
+| End mark | 25 | 55 | 10.0 | 0 | 1.0 | 0.3 | 3.7 |
+| Capital | 20 | 5 | 15.7 | 0 | 0.7 | 2.7 | 0 |
+| Preposition | 19 | 63 | 0 | 5.3 | 0.7 | 1.0 | 10.7 |
+| Apostrophe | 16 | 67 | 0 | 3.0 | 0.3 | 2.0 | 7.3 |
+| Pronoun | 13 | 13 | 0 | 11.0 | 0.3 | 0 | 1.7 |
+| Word form | 13 | 87 | 0 | 1.7 | 0 | 0 | 7.3 |
+| Extra article | 12 | 42 | 0 | 5.7 | 1.3 | 0 | 4.3 |
+| Parallelism | 12 | 44 | 0 | 6.0 | 0.7 | 0 | 4.3 |
+
+Kinds with fewer than 10 errors are left out. A kind with fewer than about 40 can't be told from its neighbor in this table.
+
+### How they differ from planted ones
+- **The checks don't know them.** The no-AI checks alone fix 55% of planted errors and about 7% of natural ones.
+- **Kinds the planter never made.** Wrong word, extra word, preposition, pronoun and parallelism are 120 of the 573.
+- **The source matters more than the element.** Paragraphs, list items and cells are fixed at 60, 61 and 65%. Release notes hold 16
+  errors per 1,000 words and the content system guide 12, against under 6 in the others, so a result leans on those two.
+- **Clipped text is where good text is spoiled.** List items take 178 of the 364 wrong changes a run.
+
+### How the key was made
+Two readers marked every line without seeing any output or each other, agreed outright on 540 errors, and a third settled
+386 lines. Then:
+- **Articles.** The first key marked some articles as missing in clipped text and the scorer faulted putting others in. Two
+  readers judged the register of all 492 such places blind and agreed on 479. An article is now missing only in a full
+  sentence. That took out 30 errors and 104 optional marks.
+- **Import errors.** The corpus import swaps real names for phrases, which made errors such as "the a web provider". 19 score
+  neither way.
+- **Text written for the corpus.** 153 blocks were taken out.
+- **Unlisted changes.** Two blind readers gave the same verdict on 595 of 681. They found that many changes the rules called
+  harmful were corrections the key had not listed.
+
+These changes moved the offered share from 57.4 to 60.5% and wrong changes from 4.4 to 4.3 per 1,000 words on the same replies.
 
 ## How far the numbers can be trusted
 **Labels.** Blind readers marked the passages without seeing any output. A second blind reading of the test part changed 68
