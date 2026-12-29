@@ -21,7 +21,7 @@ namespace FlareAI.Bench.Grammar
         public string Kind, Source, Check;
         public FlareAI.Core.Actions.FixLevel Level;
         public List<Change> Changes;
-        public bool Right;
+        public bool Right, Judged;
     }
 
     /// <summary>What the feature made of one passage.</summary>

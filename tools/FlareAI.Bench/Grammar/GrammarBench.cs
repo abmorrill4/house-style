@@ -30,7 +30,7 @@ namespace FlareAI.Bench.Grammar
         internal sealed class Options
         {
             public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Corpus, Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
-            public bool Live, Check, UpdateBaseline, Verify, Checks, Confidence;
+            public bool Live, Check, UpdateBaseline, Verify, Checks;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
             /// <summary>Where the changes the key does not list are added for the readers; null writes none.</summary>
@@ -75,7 +75,6 @@ namespace FlareAI.Bench.Grammar
                     case "--judge-file": o.JudgeFile = args[++i]; break;
                     case "--check": o.Check = true; break;
                     case "--checks": o.Checks = true; break;
-                    case "--confidence": o.Confidence = true; break;
                     case "--update-baseline": o.UpdateBaseline = true; break;
                     default: throw new ArgumentException("Unknown option " + args[i]);
                 }
@@ -164,18 +163,6 @@ namespace FlareAI.Bench.Grammar
             if (o.Split == "obvious") return Obvious.Gate(outcomes, true) || !o.Check ? 0 : 1;
             // The fresh sentences were written after the fixes and are only counted, so that nothing is tuned on them.
             if (o.Split == "obvious-fresh") Obvious.Gate(outcomes, false);
-            if (o.Confidence)
-            {
-                if (o.Split != "natural" || o.Limit > 0) { Console.Error.WriteLine("The confidence table is made from the natural set."); return 1; }
-                // The aimed sentences go through the same pipeline, into a recording of their own that isn't committed.
-                var aimed = ConfidenceTable.Aimed(o.Repo);
-                Recording more = null;
-                var answers = Answer(o, aimed, Path.Combine(o.Repo, "bench-out", "grammar", "aimed.jsonl"), spelling, r => more = r);
-                if (o.Live) spelling.Save();
-                if (Unanswered(answers, new[] { more }) || more.Missing > 0 || spelling.Missing > 0) return 1;
-                ConfidenceTable.Write(o.Repo, runs, answers);
-            }
-            ConfidenceTable.Levels(outcomes);
             if (o.Check && o.Split == "natural") return Floors(o, runs);
             // The baseline is of the planted passages. The other splits have none.
             if (!o.Check || o.OwnFile) return 0;

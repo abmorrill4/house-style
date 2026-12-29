@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using FlareAI.Core.Actions;
 using FlareAI.Core.Style;
+using Newtonsoft.Json.Linq;
 
 namespace FlareAI.Bench.Grammar
 {
     /// <summary>
     /// The table Fix Grammar's confidence comes from, written where the plugin ships it from. For each kind and source of
-    /// line on the list it counts how many on the natural set were right, averaged over the runs, and how many of the
-    /// correct sentences written to draw such a line were left alone. A line a check also found is counted under the check.
+    /// line on the list it counts how many on the open half of the large sets were right, and how many of the correct
+    /// sentences written to draw such a line were left alone. A line a check also found is counted under the check.
     /// </summary>
     internal static class ConfidenceTable
     {
@@ -36,8 +35,65 @@ namespace FlareAI.Bench.Grammar
             { GrammarCheck.ProductName, new[] { "Capital" } }
         };
 
+        /// <summary>
+        /// FlareAI.Bench grammar-confidence &lt;work folder&gt; [--live]: answers the open half of the large sets as the plugin
+        /// does, judges each line of the list by the readers' verdicts (score.py &lt;work&gt; key open), runs the aimed
+        /// sentences, writes the table, and writes every line with its level for score.py &lt;work&gt; levels.
+        /// </summary>
+        public static int Run(string[] args)
+        {
+            var work = Path.GetFullPath(args[0]);
+            var live = args.Contains("--live");
+            var repo = Path.GetFullPath(".");
+            var output = Path.Combine(repo, "bench-out", "grammar", "confidence");
+            Directory.CreateDirectory(output);
+            System.Net.ServicePointManager.DefaultConnectionLimit = 128;
+            System.Threading.ThreadPool.SetMinThreads(96, 96);
+            FlareAI.Core.Paths.Root = Path.Combine(output, "data");
+
+            var verdicts = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var line in File.ReadAllLines(Path.Combine(work, "verdicts-open.jsonl")))
+            {
+                var v = JObject.Parse(line);
+                verdicts[(string)v["id"] + "\n" + (string)v["after"]] = (string)v["verdict"];
+            }
+
+            var real = Answered(repo, work, output, "open", Path.Combine(work, "sets", "open", "corpus"), live, null);
+            var aimed = Answered(repo, work, output, "aimed", null, live, Aimed(repo));
+            var obvious = Answered(repo, work, output, "obvious-open", null, live, null);
+            var correct = Answered(repo, work, output, "correct-open", null, live, null);
+            if (real == null || aimed == null || obvious == null || correct == null) return 1;
+
+            int all = 0, unjudged = 0;
+            foreach (var o in real)
+                foreach (var f in o.FixRows.Where(r => r.Changes.Count > 0))
+                {
+                    all++;
+                    var found = Verdict(verdicts, o.Passage, f.Changes);
+                    f.Judged = found == "ok" || found == "harm" || found == "taste";
+                    f.Right = found == "ok";
+                    if (found == null) unjudged++;
+                }
+            Console.WriteLine("lines on the open half " + all + ", with no verdict " + unjudged);
+            Write(repo, real, aimed);
+
+            // The lines again, at the levels the new table gives them.
+            var lines = new List<string>();
+            foreach (var set in new[] { Tuple.Create("open", real), Tuple.Create("obvious-open", obvious), Tuple.Create("correct-open", correct) })
+                foreach (var o in set.Item2)
+                    foreach (var f in o.FixRows.Where(r => r.Changes.Count > 0))
+                        lines.Add(new JObject
+                        {
+                            ["set"] = set.Item1, ["id"] = o.Passage.Id, ["after"] = ChangeScore.Apply(o.Passage.Input, f.Changes),
+                            ["parts"] = new JArray(f.Changes.Select(c => (object)ChangeScore.Apply(o.Passage.Input, new[] { c })).ToArray()),
+                            ["level"] = FixConfidence.Level(f.Kind, f.Source, null, f.Check).ToString()
+                        }.ToString(Newtonsoft.Json.Formatting.None));
+            File.WriteAllLines(Path.Combine(work, "fix-lines.jsonl"), lines.ToArray());
+            return 0;
+        }
+
         /// <summary>The sentences the aimed attack wrote for each check and the second vendor confirmed correct.</summary>
-        public static List<Passage> Aimed(string repo)
+        private static List<Passage> Aimed(string repo)
         {
             var passages = new List<Passage>();
             foreach (var c in Cases.Files(repo).SelectMany(Cases.Read).OrderBy(c => c.Id, StringComparer.Ordinal))
@@ -46,15 +102,46 @@ namespace FlareAI.Bench.Grammar
                 if (!Kinds.ContainsKey(c.Id)) throw new InvalidOperationException("No kind of fix is named for " + c.Id);
                 if (!c.Attacks.TryGetValue("aimed", out aimed) || aimed.Written == null) throw new InvalidOperationException("Attack " + c.Id + " again: its sentences aren't recorded.");
                 var written = new HashSet<string>(aimed.Written, StringComparer.Ordinal);
-                foreach (var text in c.Silent.Concat(c.Misfires.Select(m => (Newtonsoft.Json.Linq.JToken)m)).Select(t => Sentence.Of(t).Text))
+                foreach (var text in c.Silent.Concat(c.Misfires.Select(m => (JToken)m)).Select(t => Sentence.Of(t).Text))
                     if (written.Contains(Cases.Hash(text))) passages.Add(Passage.Sentence("a" + passages.Count.ToString("00000"), c.Id, text));
             }
             return passages;
         }
 
-        public static void Write(string repo, List<List<Outcome>> natural, List<Outcome> aimed)
+        private static List<Outcome> Answered(string repo, string work, string output, string set, string corpus, bool live, List<Passage> passages)
         {
-            var lines = natural.SelectMany(r => r).SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0).ToList();
+            var o = new GrammarBench.Options { Repo = repo, Split = "natural", Corpus = corpus, Live = live, Parallel = 64 };
+            // What was asked for the large sets is not asked again, and what is new is recorded outside the repository.
+            var replies = Path.Combine(output, set + ".jsonl");
+            var spellingFile = Path.Combine(output, set + "-spelling.json");
+            var recorded = Path.Combine(work, "runs", set, "replies.jsonl");
+            var checkedBefore = Path.Combine(work, "runs", set, "spelling-full.json");
+            if (!File.Exists(replies) && File.Exists(recorded)) File.Copy(recorded, replies);
+            if (!File.Exists(spellingFile) && File.Exists(checkedBefore)) File.Copy(checkedBefore, spellingFile);
+            var spelling = new RecordedSpelling(spellingFile, live);
+            var answered = GrammarBench.Answered(o, passages ?? Passage.Load(Path.Combine(work, "sets", set, "passages.jsonl")), replies, spelling);
+            if (live) spelling.Save();
+            var failed = answered.Item1.Count(x => x.Error != null);
+            Console.WriteLine(set + ": failed " + failed + ", no reply " + answered.Item2.Missing + ", spelling not recorded " + spelling.Missing +
+                              ", new calls " + answered.Item2.Added + ", spent $" + answered.Item2.Usd.ToString("0.000"));
+            return failed == 0 && answered.Item2.Missing == 0 && spelling.Missing == 0 ? answered.Item1 : null;
+        }
+
+        // The verdict on the line as a whole, or on each of its changes where the readers had them one at a time.
+        private static string Verdict(Dictionary<string, string> verdicts, Passage p, List<Change> changes)
+        {
+            string found;
+            if (verdicts.TryGetValue(p.Id + "\n" + ChangeScore.Apply(p.Input, changes), out found)) return found;
+            var each = new List<string>();
+            foreach (var c in changes)
+                if (verdicts.TryGetValue(p.Id + "\n" + ChangeScore.Apply(p.Input, new[] { c }), out found)) each.Add(found);
+                else return null;
+            return each.FirstOrDefault(v => v == "harm") ?? each.FirstOrDefault(v => v == "taste") ?? each.FirstOrDefault(v => v == "either") ?? "ok";
+        }
+
+        private static void Write(string repo, List<Outcome> real, List<Outcome> aimed)
+        {
+            var lines = real.SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0 && f.Judged).ToList();
             var keys = lines.Select(f => Tuple.Create(Key(f), f.Source))
                 .Concat(aimed.SelectMany(o => o.FixRows).Select(f => Tuple.Create(Key(f), f.Source))).ToList();
             // Every check and kind is measured against its aimed sentences, whether or not it showed up.
@@ -73,52 +160,27 @@ namespace FlareAI.Bench.Grammar
                 {
                     Kind = key.Item1, Source = key.Item2, Aimed = at.Count,
                     Left = at.Count(o => !o.FixRows.Any(f => Key(f) == key.Item1 && f.Source == key.Item2)),
-                    Total = (int)Math.Round((double)mine.Count / natural.Count),
-                    Right = (int)Math.Round((double)mine.Count(f => f.Right) / natural.Count)
+                    Total = mine.Count, Right = mine.Count(f => f.Right)
                 };
                 if (row.Total > 0 || row.Aimed > 0) rows.Add(row);
             }
             var text = rows.Select(r => "    {\"kind\": \"" + r.Kind + "\", \"source\": \"" + r.Source + "\", \"right\": " + r.Right + ", \"total\": " + r.Total
                                         + ", \"left\": " + r.Left + ", \"aimed\": " + r.Aimed + "}");
             File.WriteAllText(Path.Combine(repo, "src", "FlareAI.Core", "Actions", "fix-confidence.json"),
-                "{\n  \"from\": \"FlareAI.Bench grammar --split natural --runs " + natural.Count + " --confidence\",\n  \"provisional\": \"real-text counts from the natural set\",\n  \"rows\": [\n"
+                "{\n  \"from\": \"FlareAI.Bench grammar-confidence: the open half of the large real documentation set, and the aimed attacks\",\n  \"rows\": [\n"
                 + string.Join(",\n", text.ToArray()) + "\n  ]\n}\n");
 
             FixConfidence.Table = rows;
-            Console.WriteLine("kind or check                        source  right/total  left/aimed  shown as");
+            Console.WriteLine("kind or check                        source  right/total  low  left/aimed  shown as");
             foreach (var r in rows)
             {
                 var kind = r.Source == FixConfidence.Check ? Kinds[r.Kind][0] : r.Kind;
                 var level = FixConfidence.Level(kind, r.Source, null, r.Source == FixConfidence.Check ? r.Kind : null);
-                Console.WriteLine("{0,-36} {1,-7} {2,4}/{3,-4}   {4,4}/{5,-4}  {6}", r.Kind, r.Source, r.Right, r.Total, r.Left, r.Aimed, level);
+                Console.WriteLine("{0,-36} {1,-7} {2,4}/{3,-4}  {4,3:0}  {5,4}/{6,-4}  {7}", r.Kind, r.Source, r.Right, r.Total,
+                                  100 * FixConfidence.LowerEnd(r.Right, r.Total), r.Left, r.Aimed, level);
             }
         }
 
         private static string Key(FixLine f) { return f.Source == FixConfidence.Check ? f.Check : f.Kind; }
-
-        /// <summary>What High alone, and High with Medium, would do to these passages.</summary>
-        public static void Levels(List<Outcome> outcomes)
-        {
-            foreach (var least in new[] { FixLevel.High, FixLevel.Medium })
-            {
-                var errors = 0;
-                var fixedCount = 0;
-                var wrong = 0;
-                var rows = 0;
-                foreach (var o in outcomes)
-                {
-                    var changes = o.FixRows.Where(f => f.Level >= least).SelectMany(f => f.Changes)
-                        .GroupBy(c => c.Key).Select(g => g.First()).Select(c => new Change { Start = c.Start, End = c.End, Text = c.Text })
-                        .OrderBy(c => c.Start).ToList();
-                    rows += o.FixRows.Count(f => f.Level >= least);
-                    fixedCount += ChangeScore.Score(o.Passage, changes).Count(e => !e.Optional);
-                    errors += o.Passage.Errors.Count(e => !e.Optional);
-                    wrong += changes.Count(c => c.Class != "fix" && c.Class != "optional");
-                }
-                var words = Math.Max(1, outcomes.Sum(o => o.Passage.Words));
-                Console.WriteLine("level {0,-16} fixed {1} of {2} = {3:0.0}% | wrong/1000 {4:0.000} | lines {5}",
-                    least == FixLevel.High ? "High" : "High and Medium", fixedCount, errors, 100.0 * fixedCount / Math.Max(1, errors), 1000.0 * wrong / words, rows);
-            }
-        }
     }
 }

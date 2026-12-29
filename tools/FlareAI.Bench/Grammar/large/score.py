@@ -1,6 +1,7 @@
 """Scores the large sets from the readers' verdicts (docs/testing/GRAMMAR.md, "Large sets"). Prints totals only.
 
     python -I -X utf8 score.py <work folder> third     writes what a third reader has to decide
+    python -I -X utf8 score.py <work folder> key <set>   writes the verdicts on one set's changes (read the open half only)
     python -I -X utf8 score.py <work folder> report    writes report-tables.md and scores.json in the work folder
 
 Verdicts are in judge/r1, judge/r2 (shard-NNN.txt) and judge/third (third-NNN.txt), one line an item: "N verdict [kind]".
@@ -347,6 +348,53 @@ def table(head, rows):
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows] + [""]
 
 
+def key(work, half):
+    """The verdict on every change proposed for one set, for the bench to measure Fix Grammar's list against."""
+    final, _ = work.settle()
+    path = os.path.join(work.folder, "verdicts-%s.jsonl" % half)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for k, item in work.items.items():
+            if item["set"] == half and item["kind"] == "change" and k in final:
+                f.write(json.dumps({"id": item["id"], "after": item["value"], "verdict": final[k][0]}) + "\n")
+    print("written", path)
+
+
+def levels(work, path):
+    """What the lines of Fix Grammar's list at High, and at High and Medium, do on the open sets. Totals only."""
+    _, _, blocks, errors = work.score()
+    lines = pool.lines(path)
+    for title, name in (("real documentation, open half", "open"), ("obvious errors, open", "obvious-open"),
+                        ("correct sentences, open", "correct-open")):
+        rows = work.rows[name]
+        words = sum(r["words"] for r in rows.values())
+        total = sum(len(errors[name, i]) for i in rows)
+        for label, wanted in (("High", {"High"}), ("High and Medium", {"High", "Medium"})):
+            count, fixed = collections.Counter(), collections.defaultdict(set)
+            for line in lines:
+                if line["set"] != name or line["level"] not in wanted:
+                    continue
+                count["lines"] += 1
+                i = line["id"]
+                known = {h[1]["value"]: h for h in blocks.get((name, i), []) if h[1]["kind"] == "change"}
+                found = [known[line["after"]]] if line["after"] in known else [known[a] for a in line["parts"] if a in known]
+                if not found or (line["after"] not in known and len(found) < len(line["parts"])):
+                    count["unjudged"] += 1
+                    continue
+                said = [h[2] for h in found]
+                verdict = next((v for v in ("harm", "taste", "either") if v in said), "ok")
+                count[verdict] += 1
+                if verdict == "ok":
+                    for n, (span, _) in enumerate(errors[name, i]):
+                        if any(touch(s, span) for h in found for s in h[4]):
+                            fixed[i].add(n)
+            done = sum(map(len, fixed.values()))
+            print("%s | %s | lines %d | right %d | wrong %d | taste %d | either %d | no verdict %d | errors fixed %d of %d = %.1f%% "
+                  "| wrong/1000 words %.3f | taste/1000 %.3f | wrong per 100 blocks %.2f" % (
+                      title, label, count["lines"], count["ok"], count["harm"], count["taste"], count["either"], count["unjudged"],
+                      done, total, ratio(done, total, 100) if total else 0, ratio(count["harm"], words, 1000),
+                      ratio(count["taste"], words, 1000), ratio(count["harm"], len(rows), 100)))
+
+
 def report(work):
     final, third, blocks, errors = work.score()
     units, kinds = work.units(blocks, errors)
@@ -431,7 +479,11 @@ def report(work):
 
 if __name__ == "__main__":
     work = Work(sys.argv[1])
-    if sys.argv[2] == "third":
+    if sys.argv[2] == "key":
+        key(work, sys.argv[3])
+    elif sys.argv[2] == "levels":
+        levels(work, os.path.join(work.folder, "fix-lines.jsonl"))
+    elif sys.argv[2] == "third":
         work.write_third()
     else:
         report(work)
