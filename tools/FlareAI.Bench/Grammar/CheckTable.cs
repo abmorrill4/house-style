@@ -58,6 +58,7 @@ namespace FlareAI.Bench.Grammar
                 var found = GrammarCheck.Of(all, new GrammarContext
                 {
                     Spelling = spelling, Language = "en-US", IsParagraph = GrammarCheck.IsRunningText(paragraph),
+                    AsWritten = GrammarCheck.Forms(paragraph.OwnerDocument.DocumentElement.InnerText, glossary),
                     IsName = w => glossary.Contains(w, StringComparer.OrdinalIgnoreCase) || elsewhere != null && elsewhere(w),
                     IsProtected = i => !open[i],
                     IsBoundary = i => i > 0 && i < all.Length && bounds.Contains(i)
