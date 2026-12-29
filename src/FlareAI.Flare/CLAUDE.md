@@ -19,8 +19,7 @@
   - Run with visual styles on, as Flare does. The shared thread setup (`UiThread.Enter`) doesn't turn them on, so call
     `Application.EnableVisualStyles()` before the first control in a test you add or change. Some layout bugs show only
     with them on.
-  - Put all setup inside the `try` that reports the failure, so a test can't pass without running its body. Break the
-    behavior once and see the test fail.
+  - Put all setup inside the `try` that reports the failure, so a test can't pass without running its body.
   - For a pane change, render the pane at short heights and look at the picture.
 - **`whats-new.md`** is shown after an update. Don't add to it: each PR adds a `changes/<name>.md` note, and the
   release builds the version's section from them (`changes/README.md`).

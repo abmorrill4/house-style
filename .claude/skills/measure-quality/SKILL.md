@@ -3,7 +3,7 @@ name: measure-quality
 description: Use before you tune, measure, compare or report how good a lint rule, a check or an AI feature is, including any accuracy, precision or recall number and any "A is better than B". Says which text to measure on, how to judge it blind and how to state a number.
 ---
 
-# measure-quality: a number is only as good as how you got it
+# Measure quality
 
 ## Before the run
 1. Write down the question and the result that would count as good enough.
@@ -18,10 +18,14 @@ description: Use before you tune, measure, compare or report how good a lint rul
 
 ## Run and judge
 1. Count undecided items as failures. That covers a missing recording, a skipped item and a swallowed error.
-2. Judge blind. The judge must not know which version or product produced an answer.
-3. Use two judges, from different vendors where you can, and add items with known answers to check them.
+2. Judge blind with two reader agents, from different vendors where you can. Give each only the original and the
+   changed text, never which system, version or product made the change. Shuffle the items.
+3. Give a third reader, told no more than they were, each item the two disagree on. Add items with known answers to
+   check the readers.
 4. Price each guard. Count the right results it discards and the wrong ones it stops.
 5. For grammar, compare against an outside checker such as Harper or LanguageTool, not only your own earlier numbers.
+   On this PC their tools and a harness are in `E:\HouseStyle\tmp\grammar-trial`, outside the repo. They are optional
+   and nothing in the build needs them.
 6. Run live models by hand only, and note what the run cost.
 
 `docs/testing/BENCH.md` and `docs/testing/CORPUS.md` say how to run the corpus and what its labels mean.
@@ -38,4 +42,4 @@ For example, "40 of 42 sentences, 95%, interval 84% to 99%, hand-written, checks
 
 - Compare two versions on the same items. A lead such as 56 against 52 is noise. Say so.
 - A target is met only when the low end of the interval meets it.
-- When a result turns out wrong, correct it plainly in your next message.
+- If a result turns out wrong, follow "Correct yourself" in `CLAUDE.md`.

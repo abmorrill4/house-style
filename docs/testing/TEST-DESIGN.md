@@ -15,7 +15,7 @@ You do this before you tune anything and before you use the test VM.
 ## Make sure each test can fail
 You do this for every test you add or change.
 
-1. Break the behavior on purpose, run the test and see it fail. Then put the code back.
+1. Prove it can fail, as "Tests and claims" in `CLAUDE.md` says. Then put the code back.
 2. Check the result the writer gets, such as the topic text, the finding or the dialog.
 3. Don't write an assertion that is always true, such as a count of zero or more.
 4. Don't return early, loop over a list that can be empty or swallow an error.
@@ -30,8 +30,12 @@ Run it from the repo root.
    `dotnet build tools/FlareAI.Bench -c Release`, then
    `.\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe --no-ai --out bench-out\before`
 2. Do the same on your branch with `--out bench-out\after`.
-3. Compare the two findings files.
-   `git diff --no-index <main worktree>\bench-out\before\findings.jsonl bench-out\after\findings.jsonl`
+3. Compare the two findings files without their `Decision` field. Its values are drawn from a fixed random sequence,
+   so one added finding changes later ones. In `pwsh`, set `$before` and `$after` to the two `findings.jsonl` paths.
+   ```powershell
+   foreach ($f in $before, $after) { (Get-Content $f) -replace ',"Decision":("\w+"|null)\}$', '}' | Set-Content "$f.cmp" }
+   git diff --no-index "$before.cmp" "$after.cmp"
+   ```
 4. Explain every finding that was added, removed or changed in the pull request. Nothing that worked before may stop
    working.
 

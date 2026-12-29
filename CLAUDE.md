@@ -13,7 +13,7 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Obvious cases first, then build, the narrowest tests and everything, all offline on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
 | 4. Live check | Confirm it in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
-| 5. Docs media | If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check fails until you do | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
+| 5. Docs media | If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check fails until you do | `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
 | 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
 | 7. Merge | After the required checks pass and a fresh-context subagent review (the `pre-merge-review` skill) finds nothing blocking. The reviewer builds, runs and tries to break the change. Review again if it grows after review. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
 | 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
@@ -27,7 +27,7 @@ tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit c
 
 ## Start of every session
 1. **Work in the main checkout `E:\HouseStyle\repos\house-style`.** Sessions start in `E:\HouseStyle`. Add a worktree
-   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. Planning and design work go in the Log Pose vault, never in a worktree.
+   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. A review also gets its own detached worktree, removed after the review. Planning and design work go in the Log Pose vault, never in a worktree.
 2. **Continuing earlier work?** Read the `Now` section of its card in the Log Pose vault (the SessionStart hook lists
    the cards) and check it against `git log` and `gh pr view`.
 3. **Ending or switching chats,** rewrite the `Now` section of each card you touched.
