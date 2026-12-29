@@ -107,6 +107,9 @@ namespace FlareAI.Bench.Grammar
         public int Added;
         public double Usd;
 
+        /// <summary>Requests with no recorded reply and no live client to ask. The pipeline goes on without them.</summary>
+        public int Missing;
+
         /// <summary>Calls tried again after a failure, and calls that never succeeded.</summary>
         public int Retries, Unresolved;
 
@@ -163,6 +166,7 @@ namespace FlareAI.Bench.Grammar
             lock (_recording.Asking(key))
             if ((reply = _recording.Find(key)) == null)
             {
+                if (_live == null) Interlocked.Increment(ref _recording.Missing);
                 if (_live == null) throw new LlmException("No recorded reply for this request. Run the grammar bench with --live.", 0, null, LlmFailure.Contract);
                 var watch = Stopwatch.StartNew();
                 var r = Send(request);
@@ -235,10 +239,15 @@ namespace FlareAI.Bench.Grammar
         private readonly string _file;
         private readonly SortedDictionary<string, string> _answers = new SortedDictionary<string, string>(StringComparer.Ordinal);
         private bool _changed;
+        private readonly bool _ask;
 
-        public RecordedSpelling(string file)
+        /// <summary>Words asked about that the file has no answer for, when this computer's spell checker isn't asked.</summary>
+        public int Missing;
+
+        public RecordedSpelling(string file, bool ask = true)
         {
             _file = file;
+            _ask = ask;
             if (File.Exists(file)) _answers = new SortedDictionary<string, string>(JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(file, Encoding.UTF8)), StringComparer.Ordinal);
         }
 
@@ -260,6 +269,11 @@ namespace FlareAI.Bench.Grammar
             {
                 string a;
                 if (_answers.TryGetValue(key, out a)) return a;
+                if (!_ask)
+                {
+                    Missing++;
+                    return key.StartsWith("w|", StringComparison.Ordinal) ? "?" : "";
+                }
                 _changed = true;
                 return _answers[key] = ask();
             }

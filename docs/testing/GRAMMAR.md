@@ -15,6 +15,8 @@ would take either way, and they score neither way.
 | analysis | `passages-analysis.jsonl`, `analysis` | yes |
 | validation | `passages-validation.jsonl`, `validation` | no |
 | natural | `passages-natural.jsonl`, `natural` | yes |
+| obvious | `passages-obvious.jsonl`, `obvious` | yes |
+| fresh | `passages-obvious-fresh.jsonl`, `obvious-fresh` | no, only counted |
 
 The validation part has been used to choose rules, so it is no final exam. The final set is held outside the repository.
 
@@ -40,7 +42,7 @@ $bench = ".\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe"
 & $bench grammar --model openai/gpt-6-luna --live    # ask the gateway for what isn't recorded
 ```
 The bench measures the pipeline the plugin ships, which is `GrammarPass` and `GrammarEvidence` in `FlareAI.Core`. Other
-options are `--split dev|test|screen|analysis|validation|natural|all`, `--runs <n>`,
+options are `--split dev|test|screen|analysis|validation|natural|obvious|obvious-fresh|all`, `--runs <n>`,
 `--limit <n>`, `--parallel <n>`, `--judge-file <file>`, `--check` and `--update-baseline`. A live run uses the gateway key
 kept on this PC (`tests/e2e/README.md`). A failed call is tried again until it answers, and a run with a passage
 unanswered writes no summary.
@@ -107,3 +109,15 @@ What was tried on the way is in [Fix Grammar experiments](GRAMMAR-EXPERIMENTS.md
 `--split obvious` runs `passages-obvious.jsonl`, everyday errors any grammar checker fixes, and prints what Change All fixes
 by kind with the step that loses each failure. With `--check` it fails under 95%. Run it after any change to Fix Grammar.
 Add a case for each everyday error found to slip through.
+
+## Replayed by the tests
+`GrammarReplayTests` (in `FlareAI.Bench.Tests`, so `scripts/test.ps1` and the `build` check run it) replays the obvious
+errors, the fresh sentences and the three runs of the natural part from `tests/grammar/replies`, with no call made and the
+spell checker not asked. It fails when the obvious errors fall under 95% or when an answer isn't recorded. After a change
+that asks the model something new, record it and commit the replies and `spelling.json`:
+```powershell
+& $bench grammar --split obvious --live --check
+& $bench grammar --split obvious-fresh --live
+& $bench grammar --split natural --runs 3 --live
+& $bench grammar --live --check
+```

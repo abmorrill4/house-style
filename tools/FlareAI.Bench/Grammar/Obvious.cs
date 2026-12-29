@@ -12,13 +12,13 @@ namespace FlareAI.Bench.Grammar
     {
         private const double Bar = 0.95;
 
-        public static bool Gate(List<Outcome> outcomes)
+        public static bool Gate(List<Outcome> outcomes, bool listFailures)
         {
             var failed = outcomes.Where(o => !Passes(o)).ToList();
             Console.WriteLine("obvious errors, fixed by Change All: " + (outcomes.Count - failed.Count) + " of " + outcomes.Count);
             foreach (var kind in outcomes.GroupBy(Kind))
                 Console.WriteLine("  " + kind.Key.PadRight(16) + kind.Count(Passes) + " of " + kind.Count());
-            foreach (var o in failed)
+            foreach (var o in listFailures ? failed : new List<Outcome>())
             {
                 var missed = o.Passage.Errors.Where(e => !e.Optional && !o.FixedCorrections.Contains(e)).Select(e =>
                 {
