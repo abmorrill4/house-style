@@ -26,7 +26,8 @@ You do this for every test you add or change.
 Do this when you change text extraction, block selection, the linter core or anything else many features use.
 Run it from the repo root.
 
-1. Build and run the corpus at `origin/main`, in a second worktree.
+1. Build and run the corpus at the base branch (usually `origin/main`), in a second worktree. Add it with
+   `git worktree add --detach <folder> origin/main`, using a new folder beside your other worktrees. In that folder run
    `dotnet build tools/FlareAI.Bench -c Release`, then
    `.\tools\FlareAI.Bench\bin\Release\net48\FlareAI.Bench.exe --no-ai --out bench-out\before`
 2. Do the same on your branch with `--out bench-out\after`.
@@ -38,6 +39,7 @@ Run it from the repo root.
    ```
 4. Explain every finding that was added, removed or changed in the pull request. Nothing that worked before may stop
    working.
+5. Remove the second worktree with `git worktree remove <folder>`.
 
 ## Guards and filters
 Do this when you add or change anything that refuses, drops or hides a result.
