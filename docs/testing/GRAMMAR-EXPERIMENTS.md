@@ -56,3 +56,32 @@ The natural part (natural key, scorer 4, commit d5476d7d36), three runs, paired 
 | `+find2`, a broad finding call, one run | +9.4 [+6.0, +13.0] | +6.6 [+5.9, +7.4] | +1.4 [+1.0, +1.7] | 1.97 | drop |
 | `w6`, `w7` without the clipped-text rule, one run | +5.6 [+2.9, +8.5] | +1.4 [+1.0, +1.9] | +0.2 [-0.1, +0.5] | 0.98 | `w7` is better |
 
+
+## Our own checks refusing right fixes
+The natural part (scorer 4, commit bd3baf8b, 82,319 words, 573 errors), three runs of one answer, readers' verdicts on
+every change. "Wrong" and "taste" are per 1,000 words.
+
+The change guard held a hyphen or a dash between words as a renamed term. Per run it refused 90 right changes, 38
+harmful and 6 matters of taste. After the fixes it refuses 13 right and 21 harmful (4 not judged).
+
+| Guard switched off | Offered | Wrong | Taste |
+|---|---|---|---|
+| none | 65.5% | 0.74 | 1.55 |
+| clipped text takes no article or subject | 66.4% | 0.74 | 2.06 |
+| no added words a writer didn't ask for | 66.3% | 0.76 | 1.64 |
+| dropped commas and capitals put back | 67.4% | 0.81 | 1.62 |
+
+## Routing by type of change
+`+route` puts an added article that passed the blind choice into Change All, and shows a comma or hyphen change only when
+a code check backs it. `+sort+third` leaves out only a change the blind choice refused in both orders. Offered and worth
+showing are shares of the planted errors and of the changes shown.
+
+| Variant | Offered | In Change All | Wrong | Taste | Worth showing | Calls per block |
+|---|---|---|---|---|---|---|
+| one call | 65.5% | 5.0% | 0.74 | 1.55 | 45% | 0.98 |
+| `w1` `+blind+route` | 58.6% | 15.9% | 0.17 | 0.60 | 68% | 1.39 |
+| `w1` `+sort+route+third` | 63.9% | 16.3% | 0.43 | 1.30 | 55% | 1.60 |
+| `w7` `+sort+route+third` | 67.7% | 16.3% | 0.57 | 1.93 | 48% | 1.73 |
+| `w7` `+find4+fulls+sort+route+third` | 68.4% | 17.0% | 0.67 | 2.11 | 46% | 2.42 |
+
+Changes in Change All are right 88% of the time under `w1` `+sort+route+third`, against 80% for the one call.
