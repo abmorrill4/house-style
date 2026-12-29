@@ -199,10 +199,11 @@ The build replays the open halves of the written sets (`--split heldout-obvious-
 `tests/baselines/grammar-heldout-*-floor.json`). The smaller sets above stay as regression cases.
 
 ## The confidence table
-Fix Grammar shows each fix as High or Medium, or leaves it out, from `src/FlareAI.Core/Actions/fix-confidence.json`. For
-each kind of fix and source the table holds how many on the open half of the real documentation were right, and how many
-of the correct sentences written to draw one were left alone. Never type a number into it. Make it again after a change
-to the checks or the pipeline, and only from the open half:
+Fix Grammar shows each fix as High, Medium or Low, from `src/FlareAI.Core/Actions/fix-confidence.json`. For each kind of
+fix and source the table holds how many on the open half of the real documentation were right, and how many of the correct
+sentences written to draw one were left alone. A kind with fewer than 30 judged cases is marked `thin` and shown as Low
+whatever its rate. Never type a number into the table. Make it again after a change to the checks or the pipeline, and
+only from the open half:
 
 ```
 python -I -X utf8 tools/FlareAI.Bench/Grammar/large/score.py <work> key open
@@ -210,5 +211,12 @@ python -I -X utf8 tools/FlareAI.Bench/Grammar/large/score.py <work> key open
 python -I -X utf8 tools/FlareAI.Bench/Grammar/large/score.py <work> levels
 ```
 
-The second command prints the table. The third prints what High alone, and High with Medium, do on the open sets. A line
-with no verdict is left out of the counts, so judge new lines before trusting a table that has many of them.
+The second command prints the table. The third prints what High, Medium and High, and every row do on the open sets, and
+the same with the table fitted on half the projects and scored on the other half. A line with no verdict is left out of the
+counts, so judge new lines before trusting a table that has many of them.
+
+Kinds that are rare in the first sample are filled from further open-half text in `<work>/sets/open-more*`. Up to 100
+lines of each are drawn in a fixed order, and only the kinds under 30 use them. The second command writes the lines that
+still need a verdict to `<work>/to-judge.jsonl`. Two readers who see neither the kind nor the source judge each one with
+`tools/FlareAI.Bench/Grammar/large/readers.md`, a third settles a disagreement, and the verdicts go in
+`<work>/verdicts-open-more.jsonl`.
