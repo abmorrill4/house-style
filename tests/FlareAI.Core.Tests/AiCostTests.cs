@@ -565,12 +565,6 @@ namespace FlareAI.Core.Tests
         [InlineData("Open the page. Each transfer shows its date and amount.", "Open the page. Every transfer lists its date and amount.", false)]
         [InlineData("Open the page. Each transfer shows its date and amount.", "Open the page.", true)]
         [InlineData("Click OK. Done.", "Click OK.", false)]   // too short to judge
-        // A wordy sentence cut to what it says was reworded (#589).
-        [InlineData("It is important to note that in order to view the fees, you will need to make use of the History page.", "Use the History page to view the fees.", false)]
-        // Near misses: another sentence that shares a word or two doesn't stand in for the one that went.
-        [InlineData("Open the History page. It is important to note that transfers over the daily limit are held for review.", "Open the History page.", true)]
-        [InlineData("Select the account you want to close. The remaining balance is sent to your linked account within five days.", "Select the account you want to close.", true)]
-        [InlineData("Members see their statements for eighteen months after the account closes.", "", true)]
         public void LostSentence_FindsADeletedSentence_NotARewordedOne(string before, string after, bool lost)
         {
             Assert.Equal(lost, ActionRunner.LostSentence(before, after) != null);

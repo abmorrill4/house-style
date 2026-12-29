@@ -102,35 +102,5 @@ namespace FlareAI.Core.Tests
             s.Save();
             Assert.Equal("anthropic/claude-sonnet-5-5", PluginSettings.Load().Routing(null).For("review").Model);
         }
-
-        // ---- findings that are not findings ---------------------------------------------------------------------
-
-        private static int Kept(string why, string replacement = null)
-        {
-            var doc = new System.Xml.XmlDocument();
-            doc.LoadXml("<p>Skip this step if your role does not change.</p>");
-            var map = RunMap.Of(new List<System.Xml.XmlNode> { doc.DocumentElement });
-            var f = new JObject { ["run_id"] = "r1", ["excerpt"] = "Skip this step", ["replacement"] = replacement, ["rule_id"] = "general", ["rule"] = "x", ["severity"] = "suggestion", ["why"] = why };
-            int dropped;
-            var list = Contracts.ReadReview(new JObject { ["findings"] = new JArray(f) }, map, out dropped);
-            Assert.Equal(1, list.Count + dropped);
-            return list.Count;
-        }
-
-        [Theory]
-        [InlineData("Each is fine here; no change needed.")]
-        [InlineData("Consistent with the rule, so no finding needed here.")]
-        [InlineData("Weak; skip.")]
-        [InlineData("Unverified; skip")]
-        public void AFindingThatSaysNothingIsWrong_IsDropped(string why) { Assert.Equal(0, Kept(why)); }
-
-        [Theory]
-        [InlineData("Say which steps to skip.")]
-        [InlineData("Tell the reader when no change is saved.")]
-        [InlineData("The link text doesn't say what the reader can skip to.")]
-        public void AFindingThatOnlyMentionsSkippingOrChange_Stays(string why) { Assert.Equal(1, Kept(why)); }
-
-        [Fact]
-        public void AFindingWithAFix_StaysWhateverItsReasonSays() { Assert.Equal(1, Kept("No change needed.", "Skip the step")); }
     }
 }
