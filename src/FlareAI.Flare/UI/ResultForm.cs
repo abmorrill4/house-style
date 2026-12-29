@@ -119,7 +119,7 @@ namespace FlareAI.Flare.UI
 
         private void Work(object sender, DoWorkEventArgs e)
         {
-            var blocks = _blocks ?? _runner.PickBlocks(_doc);
+            var blocks = _blocks ?? (_kind == ActionKind.Question ? _runner.PickQuestionBlocks(_doc) : _runner.PickBlocks(_doc));
             if (_kind == ActionKind.Question) { e.Result = _runner.Answer(_doc, blocks, _instruction); return; }
             e.Result = _restructuring ? _runner.Restructure(_doc, blocks, _instruction) : _runner.Rewrite(_doc, blocks, _instruction, Lint, Task);
         }

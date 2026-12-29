@@ -61,7 +61,7 @@
       "definition": "adfbb7be17882c67",
       "files": {
         "src/FlareAI.Flare/UI/DiffView.cs": "d1cc7f157d554e67",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
@@ -79,7 +79,7 @@
       "definition": "46027e8c482a846a",
       "files": {
         "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
-        "src/FlareAI.Flare/EditorIntegration.cs": "67bf29cf6e98284f"
+        "src/FlareAI.Flare/EditorIntegration.cs": "4df317f5364ab105"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
@@ -128,7 +128,7 @@
       ],
       "definition": "66397f9fae3e979c",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -146,7 +146,7 @@
       ],
       "definition": "72b495269964ea94",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -180,7 +180,7 @@
       ],
       "definition": "0404d65abf6ef057",
       "files": {
-        "src/FlareAI.Flare/EditorIntegration.cs": "67bf29cf6e98284f"
+        "src/FlareAI.Flare/EditorIntegration.cs": "4df317f5364ab105"
       },
       "strings": {
         "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"
@@ -329,7 +329,7 @@
       "definition": "12a11f252267c2cc",
       "files": {
         "src/FlareAI.Flare/FlareDocumentAdapter.cs": "41d32dc660c6b214",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
       },
       "strings": {
         "src/FlareAI.Flare/FlareDocumentAdapter.cs": "b4adb69b6e253f3e",
@@ -346,7 +346,7 @@
       ],
       "definition": "054b91adefa844d9",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
@@ -376,7 +376,7 @@
       "seconds": 32,
       "definition": "043d9c0a15dd81d1",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
@@ -390,7 +390,7 @@
       "definition": "037416c07f9a1cf3",
       "files": {
         "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
@@ -404,7 +404,7 @@
       "seconds": 31,
       "definition": "f985ddf32ebf4a5d",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -419,8 +419,8 @@
       "seconds": 48,
       "definition": "79961a9dd68e60e1",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "8807d339f1a15064",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde",
@@ -436,7 +436,7 @@
       "files": {
         "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "dd178a3b998d0fba"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",

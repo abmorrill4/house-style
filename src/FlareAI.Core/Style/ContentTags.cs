@@ -53,9 +53,13 @@ namespace FlareAI.Core.Style
             var tags = new HashSet<string>();
             foreach (var b in blocks)
             {
-                if (b.NodeType != XmlNodeType.Element) continue;
-                var els = new List<XmlElement> { (XmlElement)b };
-                els.AddRange(((XmlElement)b).SelectNodes(".//*").Cast<XmlElement>());
+                var els = new List<XmlElement>();   // loose text has no elements, but its words still count
+                if (b is XmlElement)
+                {
+                    els.Add((XmlElement)b);
+                    els.AddRange(((XmlElement)b).SelectNodes(".//*").Cast<XmlElement>());
+                }
+                else if (b.NodeType != XmlNodeType.Text) continue;
                 foreach (var e in els)
                 {
                     var n = e.LocalName;

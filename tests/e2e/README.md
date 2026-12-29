@@ -17,6 +17,10 @@ to `history.log` in the guest's `HouseStyle\e2e` folder. On this PC, read `run.l
 results folder that `vm.ps1 test` names.
 
 To write a test, copy `tests\lint-menu.ps1`, then prove it with `vm.ps1 test -Test <name>`.
+- Assert on the outcome, such as the topic text, the issues listed and any dialog that opened. A screenshot alone tests
+  nothing.
+- Cover the obvious cases, the empty topic and no open topic included.
+- Follow "Tests and claims" and the VM rules under "The loop" in the root `CLAUDE.md`.
 
 Each failure is a **VM failure** or a **test failure**:
 - **VM failure:** Flare itself never came up (no main window, or the licensing wizard stuck), or it hung before the
@@ -84,7 +88,8 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
 `ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
-and not what a live model says. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+and not what a live model says. `ai-empty-topic` turns AI on so its commands get as far as reading the topic, and sends
+nothing. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
 The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
 rules or the linter that changes a request fails the pull request.
 
