@@ -9,89 +9,66 @@ using System.Windows.Forms;
 namespace FlareAI.Flare.Tests
 {
     /// <summary>
-    /// A heartbeat on the UI thread. While the thread is free, a Windows Forms timer ticks every 15 ms or so. Work done on
-    /// the thread stops the ticks, so the longest time without one says how long the window stood still.
+    /// Asks the window to answer while its work is held. A thread of its own posts messages to the window's thread and
+    /// waits for each to run, while the gate stays shut. A window that works in the background answers at once. A
+    /// window that works on its own thread can't answer until the gate opens, however long the wait, so after <see cref="HangMs"/> the gate is opened for it. So the outcome is
+    /// decided by what happens first, and <see cref="HangMs"/> is a hang check, not a speed limit: only a failing case
+    /// waits it out.
     /// </summary>
-    internal sealed class UiStall : IDisposable
+    internal sealed class Probe
     {
-        private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer { Interval = 10 };
-        private readonly List<long> _ticks = new List<long>();
+        public const int HangMs = 10000;
+        private const int Trips = 3;
+        private readonly ManualResetEvent _ready = new ManualResetEvent(false);
+        private readonly ManualResetEvent _over = new ManualResetEvent(false);
+        private volatile bool _answered;
+        private volatile bool _endedFirst;
 
-        public UiStall()
+        /// <summary>The window ran every posted message.</summary>
+        public bool Answered { get { return _answered; } }
+        /// <summary>The work had already ended when the first message ran.</summary>
+        public bool EndedFirst { get { return _endedFirst; } }
+        public bool Over { get { return _over.WaitOne(0); } }
+
+        /// <summary>Called on the window's thread once the action that starts the work has returned.</summary>
+        public void Started() { _ready.Set(); }
+
+        /// <param name="form">The window.</param>
+        /// <param name="reached">The work is at the gate. Null when the gate can't say, and <see cref="Started"/> has to.</param>
+        /// <param name="ended">Whether the work has ended, asked on the window's thread while the gate is shut.</param>
+        /// <param name="open">Opens the gate, when the window could not answer.</param>
+        public Probe(Form form, Func<bool> reached, Func<bool> ended, Action open, int hangMs = HangMs)
         {
-            _timer.Tick += (s, e) => { lock (_ticks) _ticks.Add(Stopwatch.GetTimestamp()); };
-            _timer.Start();
-        }
-
-        /// <summary>The longest time without a tick between two moments (Stopwatch timestamps), in milliseconds.</summary>
-        public int LongestGapMs(long from, long to)
-        {
-            long last = from, longest = 0;
-            long[] ticks;
-            lock (_ticks) ticks = _ticks.ToArray();
-            foreach (var t in ticks.Where(t => t > from && t < to).Concat(new[] { to }))
-            {
-                longest = Math.Max(longest, t - last);
-                last = t;
-            }
-            return (int)(longest * 1000 / Stopwatch.Frequency);
-        }
-
-        public void Dispose() { _timer.Dispose(); }
-    }
-
-    /// <summary>
-    /// The same heartbeat on a second UI thread that does nothing else, at the watched thread's priority. When it stops
-    /// too, the computer was not running these threads, and a gap on the watched thread says nothing about the window.
-    /// </summary>
-    internal sealed class ControlBeat : IDisposable
-    {
-        private readonly ManualResetEvent _beating = new ManualResetEvent(false);
-        private readonly Thread _thread;
-        private UiStall _heart;
-        private Exception _error;
-        private volatile bool _stop;
-        private int _sleepMs;
-
-        public ControlBeat()
-        {
-            _thread = new Thread(() =>
+            new Thread(() =>
             {
                 try
                 {
-                    UiThread.Run(() =>
+                    var clock = Stopwatch.StartNew();
+                    while (!_ready.WaitOne(2) && !(reached != null && reached() && form.IsHandleCreated))
+                        if (clock.ElapsedMilliseconds > hangMs) return;
+                    for (var i = 0; i < Trips; i++)
                     {
-                        Thread.CurrentThread.Priority = ThreadPriority.Highest;
-                        using (_heart = new UiStall())
-                        using (var watch = new System.Windows.Forms.Timer { Interval = 10 })
+                        var ran = new ManualResetEvent(false);
+                        var first = i == 0;
+                        form.BeginInvoke((Action)(() =>
                         {
-                            watch.Tick += (s, e) =>
-                            {
-                                _beating.Set();
-                                var sleep = Interlocked.Exchange(ref _sleepMs, 0);
-                                if (sleep > 0) Thread.Sleep(sleep);
-                                if (_stop) Application.ExitThread();
-                            };
-                            watch.Start();
-                            Application.Run();
-                        }
-                    });
+                            if (first) _endedFirst = ended();
+                            ran.Set();
+                        }));
+                        if (!ran.WaitOne(hangMs)) return;
+                    }
+                    _answered = true;
                 }
-                catch (Exception ex) { _error = ex; _beating.Set(); }
-            }) { IsBackground = true };
-            _thread.Start();
-            if (!_beating.WaitOne(30000) || _error != null) throw new InvalidOperationException("The control heartbeat didn't start.", _error);
-        }
-
-        /// <summary>Makes the control thread stand still once, as a starved computer would.</summary>
-        public void Sleep(int ms) { Interlocked.Exchange(ref _sleepMs, ms); }
-
-        public int LongestGapMs(long from, long to) { return _heart.LongestGapMs(from, to); }
-
-        public void Dispose()
-        {
-            _stop = true;
-            if (!_thread.Join(30000)) throw new TimeoutException("The control heartbeat didn't stop.");
+                // The window went away under the probe, so it did not answer.
+                catch (InvalidOperationException) { }
+                finally
+                {
+                    // A window that answered keeps its work held, to be closed with it under way. One that didn't may
+                    // be waiting at the gate, so it is let through.
+                    if (!_answered) open();
+                    _over.Set();
+                }
+            }) { IsBackground = true, Name = "probe" }.Start();
         }
     }
 
@@ -100,27 +77,28 @@ namespace FlareAI.Flare.Tests
     {
         private readonly ManualResetEvent _open = new ManualResetEvent(false);
         private int _entered, _left;
-        private long _enteredAt, _openedAt;
+        private volatile bool _opened, _gaveUp;
 
         public bool Entered { get { return Thread.VolatileRead(ref _entered) > 0; } }
         public bool AllLeft { get { return Thread.VolatileRead(ref _left) == Thread.VolatileRead(ref _entered); } }
-        public long EnteredAt { get { return Interlocked.Read(ref _enteredAt); } }
-        public long OpenedAt { get { return Interlocked.Read(ref _openedAt); } }
-        public bool Opened { get { return OpenedAt != 0; } }
+        public bool Opened { get { return _opened; } }
+        /// <summary>Nothing opened the gate, and the wait at it ended by itself.</summary>
+        public bool GaveUp { get { return _gaveUp; } }
+        /// <summary>Longer than <see cref="Probe"/> ever takes to open the gate.</summary>
+        private const int StuckMs = 3 * Probe.HangMs;
 
         /// <summary>Called by the fake. Waits for <see cref="Open"/>, and fails if nothing opens it.</summary>
         public void Hold()
         {
-            Interlocked.CompareExchange(ref _enteredAt, Stopwatch.GetTimestamp(), 0);
             Interlocked.Increment(ref _entered);
-            var opened = _open.WaitOne(15000);
+            var opened = _open.WaitOne(StuckMs);
             Interlocked.Increment(ref _left);
             if (!opened) throw new TimeoutException("The slow fake was never let go. Is its caller waiting on the thread that lets it go?");
         }
 
         public void Open()
         {
-            Interlocked.CompareExchange(ref _openedAt, Stopwatch.GetTimestamp(), 0);
+            _opened = true;
             _open.Set();
         }
 
@@ -133,7 +111,7 @@ namespace FlareAI.Flare.Tests
                 lock (gate)
                 {
                     taken.Set();
-                    _open.WaitOne(15000);
+                    _gaveUp = !_open.WaitOne(StuckMs);
                 }
             }) { IsBackground = true, Name = "slow read" };
             thread.Start();

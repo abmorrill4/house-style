@@ -33,43 +33,30 @@ namespace FlareAI.Flare.Tests
     /// the window stands still while the work runs (issues 536 and 537), and closing it while the work runs goes wrong
     /// when the work comes back (issues 295 and 494).
     /// <para>
-    /// Each window gets one run against a slow fake: the heartbeat is watched for 900 ms and the window is then closed
-    /// while the fake is still waiting. After that it is closed three more times with a fake let go at once, which is
-    /// enough to catch a callback that arrives late or something left behind by each close.
+    /// Nothing here is timed. The work is held at a gate the test opens (a model reply, a service, a file read, a lock in
+    /// the product), and the window must answer three posted messages while the gate is still shut (see
+    /// <see cref="Probe"/>). The window is then closed with the work still held, and closed three more times with the
+    /// gate opened at once, which is enough to catch a callback that arrives late or something left behind by each close.
     /// </para>
     /// <para>
-    /// Set <c>HOUSESTYLE_FASTCHECK_LONG=1</c> for the full-length run. Compared with it, the default run watches a fake
-    /// for 900 ms instead of 2000 ms, so a stall that begins later than that is not seen; closes each window 3 more
-    /// times instead of 20, so a fault that happens once in many closes is more likely to be missed; and counts USER and
-    /// GDI objects over 2 closes instead of 17, so something left behind on fewer than every close can pass. The two
-    /// cases with a real slow pattern take the engine's own two seconds in both runs.
+    /// The two slow pattern cases can't be held: the work is the engine's own, and it stops a pattern after two seconds.
+    /// There the window must run a posted message before that work ends. A computer that leaves the window's thread
+    /// waiting for those two seconds fails them too.
     /// </para>
     /// <para>
-    /// A second, idle UI thread beats beside the window's. A gap over the bound is a stall only when that control thread
-    /// kept beating. When it stopped too, the computer was too busy and the window is opened and watched again, up to
-    /// three times, after which the case fails. A gap under the bound passes whatever the control thread did.
+    /// Set <c>HOUSESTYLE_FASTCHECK_LONG=1</c> for the full-length run. Compared with it, the default run closes each
+    /// window 3 more times instead of 20, so a fault that happens once in many closes is more likely to be missed, and
+    /// counts USER and GDI objects over 2 closes instead of 17, so something left behind on fewer than every close can
+    /// pass.
+    /// </para>
+    /// <para>
+    /// Not seen by either run: work the window does on its own thread after the held work comes back.
     /// </para>
     /// </summary>
     [Collection("DialogsFastCheck")]
     public class DialogsFastCheck : IDisposable
     {
-        /// <summary>
-        /// The longest the window may stand still while its work runs. Over 100 healthy gaps measured with a build running
-        /// beside the test, the longest was 306 ms, and work on the UI thread stands still for at least <see cref="HoldMs"/>. A window
-        /// that goes over this has a fault: don't raise it.
-        /// </summary>
-        private const int BoundMs = 500;
         private static readonly bool Long = Environment.GetEnvironmentVariable("HOUSESTYLE_FASTCHECK_LONG") == "1";
-        /// <summary>A control gap over this means the computer was too busy for a try to show anything.</summary>
-        private const int ControlBoundMs = BoundMs / 2;
-        private const int Tries = 3;
-        /// <summary>How long the heartbeat watches the work. The slow fake waits at least this long.</summary>
-        private static readonly int HoldMs = Long ? 2000 : 900;
-        /// <summary>
-        /// How much longer the fake waits before letting itself go, which only matters when the UI thread is the one
-        /// waiting on it. A healthy window is closed and the fake let go long before.
-        /// </summary>
-        private const int LetGoMs = 1000;
         /// <summary>Closes after the first, each with a fake let go at once.</summary>
         private static readonly int Closes = Long ? 20 : 3;
         /// <summary>Closes before the USER and GDI objects are first counted, while first-use caches fill.</summary>
@@ -174,52 +161,12 @@ namespace FlareAI.Flare.Tests
 
         private void Check(Dialog d, string name)
         {
-            // The heartbeat beats on this thread, so this thread alone goes ahead of other programs' work: a busy PC
-            // waiting to schedule it is not the window standing still.
-            var priority = Thread.CurrentThread.Priority;
-            Thread.CurrentThread.Priority = ThreadPriority.Highest;
-            try
+            using (var faults = new Faults())
             {
-                using (var faults = new Faults())
-                {
-                    var baseline = UiProcess.PoolBusy();
-                    Measure(name, attempt => WatchAndClose(d, name, attempt, faults, baseline));
-                    CloseAgainAndAgain(d, faults, baseline);
-                }
+                var baseline = UiProcess.PoolBusy();
+                WatchAndClose(d, name, faults, baseline);
+                CloseAgainAndAgain(d, faults, baseline);
             }
-            finally { Thread.CurrentThread.Priority = priority; }
-        }
-
-        /// <summary>One try's longest gaps: the window's thread, and the control thread over the same time.</summary>
-        private struct Gaps
-        {
-            public int Window, Control;
-            public bool TooBusy { get { return Window > BoundMs && Control > ControlBoundMs; } }
-        }
-
-        /// <summary>Tries until one shows something. A stall fails at once, and so do three tries on a computer too busy to tell.</summary>
-        private void Measure(string name, Func<int, Gaps> watch)
-        {
-            var busy = new List<string>();
-            for (var attempt = 1; attempt <= Tries; attempt++)
-            {
-                var gaps = watch(attempt);
-                if (!gaps.TooBusy) return;
-                busy.Add("window " + gaps.Window + " ms, control " + gaps.Control + " ms");
-            }
-            Assert.True(false, name + ": this computer was too busy to measure, three times in a row (" + string.Join("; ", busy.ToArray()) + "; the window's bound is "
-                + BoundMs + " ms and the control's is " + ControlBoundMs + " ms)");
-        }
-
-        /// <summary>Reads both heartbeats, prints them, and fails when the window stood still while the control kept beating.</summary>
-        private Gaps Read(string name, int attempt, UiStall heart, ControlBeat control, long from)
-        {
-            var to = Stopwatch.GetTimestamp();
-            var gaps = new Gaps { Window = heart.LongestGapMs(from, to), Control = control.LongestGapMs(from, to) };
-            _out.WriteLine(name + "\tlongest gap " + gaps.Window + " ms\tcontrol gap " + gaps.Control + " ms\ttry " + attempt + (gaps.TooBusy ? "\ttoo busy" : ""));
-            Assert.True(gaps.Window <= BoundMs || gaps.TooBusy, "the window stood still for " + gaps.Window + " ms while its work ran (the bound is " + BoundMs
-                + " ms; a thread doing nothing stood still for " + gaps.Control + " ms)");
-            return gaps;
         }
 
         private static void NoFaults(Faults faults, string when)
@@ -236,47 +183,39 @@ namespace FlareAI.Flare.Tests
             s.Form.Dispose();
         }
 
-        /// <summary>One run against the slow fake: the heartbeat first, then the window is closed with the work still under way.</summary>
-        private Gaps WatchAndClose(Dialog d, string name, int attempt, Faults faults, int baseline)
+        private const string CouldNotAnswer = "the window could not answer while its work was running";
+
+        /// <summary>
+        /// Starts the work of a window that isn't shown yet, and fails unless the window answers while the gate is shut.
+        /// </summary>
+        private void AnswersWhileWorking(Subject s, SlowWork slow, bool gated, int hangMs = Probe.HangMs)
+        {
+            var hooked = s.Running == null;
+            var probe = new Probe(s.Form, gated && hooked ? () => slow.Entered : (Func<bool>)null, gated ? s.Done : s.Finished,
+                gated ? slow.Open : (Action)(() => { }), hangMs);
+            s.Form.Show();
+            if (s.Start != null) s.Start();
+            var running = s.Running ?? (() => slow.Entered);
+            // Once the probe is over, its verdict comes first: a window that waited for its work has usually finished it.
+            Pump(() => running() || slow.Opened || s.Done() || probe.Over, "the work never started");
+            probe.Started();
+            Pump(() => probe.Over, "the probe didn't end");
+            Assert.True(probe.Answered, CouldNotAnswer);
+            Assert.False(!gated && probe.EndedFirst, CouldNotAnswer + ": the work ended before a posted message ran");
+            Assert.False(slow.GaveUp, "nothing opened the gate on the product's lock");
+            Assert.True(!hooked || !gated || slow.Entered, "the work never reached the slow fake");
+            Assert.False(gated && probe.EndedFirst, "the work finished without waiting at the gate");
+        }
+
+        /// <summary>One run with the work held: the window must answer first, then it is closed with the work still under way.</summary>
+        private void WatchAndClose(Dialog d, string name, Faults faults, int baseline)
         {
             var slow = new SlowWork();
             var s = d.Open(this, slow);
-            Gaps gaps;
             try
             {
-                using (var control = new ControlBeat())
-                using (var heart = new UiStall())
-                {
-                    s.Form.Show();
-                    var from = Stopwatch.GetTimestamp();
-                    var hooked = s.Running == null;
-                    if (d.Gated)
-                    {
-                        // Lets the fake go from a thread of its own, so it still happens when the UI thread is the one waiting.
-                        new Thread(() =>
-                        {
-                            var deadline = DateTime.UtcNow.AddSeconds(10);
-                            while (hooked && !slow.Entered && DateTime.UtcNow < deadline) Thread.Sleep(2);
-                            Thread.Sleep(HoldMs + LetGoMs);
-                            slow.Open();
-                        }) { IsBackground = true }.Start();
-                    }
-                    if (s.Start != null) s.Start();
-                    var running = s.Running ?? (() => slow.Entered);
-                    Pump(() => running() || slow.Opened || s.Done(), "the work never started");
-                    // Once the fake is reached, the work is under way: measure from there. What the click or the opening did
-                    // before is not the work. Without a fake to reach, measure from the start.
-                    if (slow.Entered) from = slow.EnteredAt;
-                    Pump(() =>
-                    {
-                        Assert.False(d.Gated && s.Done() && !slow.Opened, "the work finished without waiting for the slow fake");
-                        return (Stopwatch.GetTimestamp() - from) * 1000 / Stopwatch.Frequency >= HoldMs;
-                    }, "the watch didn't end");
-                    gaps = Read(name, attempt, heart, control, from);
-                    Assert.True(!hooked || slow.Entered, "the work never reached the slow fake");
-                }
-                // A try that shows nothing is thrown away: the work may have ended while the computer wasn't running us.
-                if (gaps.TooBusy) return gaps;
+                AnswersWhileWorking(s, slow, d.Gated);
+                _out.WriteLine(name + "\tanswered while its work ran");
                 Close(s, "the close during the slow work");
                 slow.Open();
                 if (s.Finished != null) Pump(s.Finished, "the work never finished");
@@ -284,7 +223,6 @@ namespace FlareAI.Flare.Tests
             }
             finally { slow.Open(); s.Drop(); }
             NoFaults(faults, "closing during the slow work");
-            return gaps;
         }
 
         private void CloseAgainAndAgain(Dialog d, Faults faults, int baseline)
@@ -776,39 +714,20 @@ namespace FlareAI.Flare.Tests
         // ---- the check checks itself -------------------------------------------------------------------------------
 
         [Fact]
-        public void TheHeartbeatShowsWorkDoneOnTheUiThread()
+        public void AWindowThatWaitsForItsWorkCannotAnswer()
         {
             UiThread.Run(() =>
             {
-                var error = Assert.ThrowsAny<Exception>(() => Measure("self test", attempt => Stand(attempt, false)));
-                Assert.Contains("the window stood still for", error.Message);
+                var slow = new SlowWork();
+                using (var form = new Form())
+                {
+                    form.Shown += (sender, e) => slow.Hold();
+                    var s = new Subject { Form = form, Done = () => false };
+                    // A short hang check, since this one is meant to run it out.
+                    var error = Assert.ThrowsAny<Exception>(() => AnswersWhileWorking(s, slow, true, 2000));
+                    Assert.Contains(CouldNotAnswer, error.Message);
+                }
             });
-        }
-
-        [Fact]
-        public void AComputerTooBusyToMeasureFails()
-        {
-            UiThread.Run(() =>
-            {
-                var tries = 0;
-                var error = Assert.ThrowsAny<Exception>(() => Measure("self test", attempt => { tries++; return Stand(attempt, true); }));
-                Assert.Contains("too busy to measure, three times in a row", error.Message);
-                Assert.Equal(Tries, tries);
-            });
-        }
-
-        /// <summary>A try in which this thread stands still, and the control thread too when <paramref name="starved"/>.</summary>
-        private Gaps Stand(int attempt, bool starved)
-        {
-            using (var control = new ControlBeat())
-            using (var heart = new UiStall())
-            {
-                var from = Stopwatch.GetTimestamp();
-                if (starved) control.Sleep(HoldMs);
-                Thread.Sleep(HoldMs);
-                Application.DoEvents();
-                return Read("self test", attempt, heart, control, from);
-            }
         }
 
         [Fact]
