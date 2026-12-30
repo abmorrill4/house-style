@@ -320,7 +320,7 @@ namespace FlareAI.Flare.Tests
                 Assert.True(b.Enabled);
                 Assert.True(b.Right <= b.Parent.ClientSize.Width, "right " + b.Right + " of " + b.Parent.ClientSize.Width);
                 // At the bottom of a short pane, so that it is always in view.
-                Assert.Equal(height < 1000 ? "Pane actions" : "Project report", b.Parent.AccessibleName);
+                Assert.Equal(height < 800 ? "Pane actions" : "Project report", b.Parent.AccessibleName);
                 Assert.Contains(All(panel).OfType<FlowLayoutPanel>(), f => f.Visible && f.AccessibleName == "Project report");
                 Assert.EndsWith("Opens a dialog.", b.AccessibleDescription);
             });
@@ -690,6 +690,10 @@ namespace FlareAI.Flare.Tests
                        "every topic that uses them, so check those too before you change the wording.",
             };
 
+            private readonly FlareAI.Core.Style.GuideRule _rule;
+            /// <summary>The long rule, or the same one saying <paramref name="text"/>.</summary>
+            public LongRuleGuide(string text = null) { _rule = text == null ? Rule : new FlareAI.Core.Style.GuideRule { Id = Rule.Id, Layer = Rule.Layer, Section = Rule.Section, Text = text }; }
+
             public IList<FlareAI.Core.Style.LintHit> Lint(IList<string> texts, IList<int> headings, string project)
             {
                 var hits = new List<FlareAI.Core.Style.LintHit>();
@@ -706,7 +710,7 @@ namespace FlareAI.Flare.Tests
             public string Guide(string project) { return ""; }
             public string[] GuideFor(string project, FlareAI.Core.Style.GuideScope scope) { return new[] { "", "" }; }
             public IList<string> RuleIdsFor(string project, FlareAI.Core.Style.GuideScope scope) { return new List<string> { LongRuleId }; }
-            public IList<FlareAI.Core.Style.GuideRule> Rules(string project) { return new List<FlareAI.Core.Style.GuideRule> { Rule }; }
+            public IList<FlareAI.Core.Style.GuideRule> Rules(string project) { return new List<FlareAI.Core.Style.GuideRule> { _rule }; }
             public bool IsOff(string project, string ruleId) { return false; }
             public FlareAI.Core.Style.GuideReport Validate(string project) { return new FlareAI.Core.Style.GuideReport(); }
             public IList<FlareAI.Core.Style.GuideExample> Examples(string project)
@@ -989,14 +993,20 @@ namespace FlareAI.Flare.Tests
             foreach (var c in controls)
             {
                 var card = CardOf(panel);
-                if (card.Contains(c)) card.ScrollControlIntoView(c);
-                if (body.Contains(c)) body.ScrollControlIntoView(c);
+                if (card.Contains(c)) ScrollTo(card, c);
+                if (body.Contains(c)) ScrollTo(body, c);
                 var at = RectIn(panel, c);
                 var frame = body.Contains(c) ? RectIn(panel, body) : panel.ClientRectangle;
                 Assert.True(at.Left >= frame.Left && at.Right <= frame.Right, where + "'" + c.Text + "' is cut off at the side " + at);
                 Assert.True(at.Top >= frame.Top && at.Bottom <= frame.Bottom, where + "'" + c.Text + "' can't be scrolled into view " + at + " of " + frame);
             }
             Assert.False(body.HorizontalScroll.Visible, where + "a sideways scroll bar");
+        }
+
+        /// <summary>Scrolls as the scroll bar does. Only the control with the focus brings itself into view.</summary>
+        private static void ScrollTo(Panel scroller, Control c)
+        {
+            if (scroller.VerticalScroll.Visible) scroller.AutoScrollPosition = new Point(0, RectIn(scroller, c).Top - scroller.AutoScrollPosition.Y);
         }
 
         /// <summary>The height left for rows: the list's client area under its column header.</summary>
@@ -1101,7 +1111,7 @@ namespace FlareAI.Flare.Tests
 
         private static SplitContainer SplitOf(FindingsPanel panel) { return All(panel).OfType<SplitContainer>().Single(); }
 
-        private static Panel CardOf(FindingsPanel panel) { return SplitOf(panel).Panel2.Controls.OfType<Panel>().Single(p => p.AutoScroll); }
+        private static Panel CardOf(FindingsPanel panel) { return SplitOf(panel).Panel2.Controls.OfType<Panel>().Single(p => p.GetType().Name == "CardPanel"); }
 
         private static Label BarTitle(FindingsPanel panel) { return All(panel).OfType<Label>().Single(l => l.AccessibleName == "Selected issue"); }
 

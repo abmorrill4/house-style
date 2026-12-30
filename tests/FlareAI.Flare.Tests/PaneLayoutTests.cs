@@ -109,7 +109,7 @@ namespace FlareAI.Flare.Tests
             });
         }
 
-        /// <summary>The buttons that must be in view: whole, on nothing that scrolls.</summary>
+        /// <summary>The buttons that must be in view: whole, on nothing that scrolls but the details, which open on them and end after them.</summary>
         private static IEnumerable<string> ButtonProblems(FindingsPanel panel, View view)
         {
             var names = new List<string> { "Lint Again", "Close", "Export Issues" };
@@ -123,7 +123,7 @@ namespace FlareAI.Flare.Tests
                 var seen = Seen(panel, shown[0]);
                 if (seen != full) yield return name + " is " + (seen.IsEmpty ? "out of view" : "cut") + " (" + full + ", seen " + seen + ")";
                 for (var p = shown[0].Parent; p != panel; p = p.Parent)
-                    if (p is ScrollableControl && ((ScrollableControl)p).VerticalScroll.Visible) yield return name + " is in a part that scrolls";
+                    if (p is ScrollableControl && !p.Controls.OfType<CardTextBox>().Any() && ((ScrollableControl)p).VerticalScroll.Visible) yield return name + " is in a part that scrolls";
             }
         }
 
@@ -244,7 +244,7 @@ namespace FlareAI.Flare.Tests
                         var body = All(pane.Panel).OfType<ScrollableControl>().Single(c => c.Parent == pane.Panel && c.VerticalScroll.Visible);
                         for (var y = 0; y <= body.DisplayRectangle.Height - body.ClientSize.Height; y += 17, places++)
                         {
-                            body.AutoScrollPosition = new Point(0, y); Settle();
+                            body.AutoScrollPosition = new Point(0, y); Application.DoEvents();
                             Assert.Equal(y, -body.AutoScrollPosition.Y);
                             problems.AddRange(CutProblems(pane.Panel, true).Select(p => size + " scrolled " + y + ": " + p));
                         }
@@ -332,6 +332,284 @@ namespace FlareAI.Flare.Tests
             throw new InvalidOperationException("The keys never leave the pane");
         }
 
+        // ---- one size after another -------------------------------------------------------------------------------
+
+        private const int WS_HSCROLL = 0x100000;
+        [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr window, int index);
+
+        /// <summary>
+        /// What a size before can leave behind: the top of the pane above where it can be scrolled to, the reason under the
+        /// details' own scroll bar, or a scroll bar across the bottom of the list.
+        /// </summary>
+        private static IEnumerable<string> LeftBehind(FindingsPanel panel)
+        {
+            var body = All(panel).OfType<Panel>().First(p => p.Parent == panel && p.AutoScroll);
+            var header = (Control)All(panel).OfType<RadioButton>().First(r => r.Text == "By rule");
+            while (header.Parent != body) header = header.Parent;
+            if (header.Top != body.AutoScrollPosition.Y) yield return "the top of the pane is at " + header.Top + " with the pane scrolled to " + body.AutoScrollPosition.Y;
+            var why = All(panel).OfType<CardTextBox>().Single(); var card = (Panel)why.Parent;
+            if (why.Visible && card.Visible && why.Right > card.ClientSize.Width) yield return "the reason is " + (why.Right - card.ClientSize.Width) + " px wider than its box";
+            if ((GetWindowLong(ListOf(panel).Handle, -16) & WS_HSCROLL) != 0) yield return "the list scrolls sideways: list " + ListOf(panel).Width + " client " + ListOf(panel).ClientSize.Width + " columns " + ListOf(panel).Columns[0].Width + "+" + ListOf(panel).Columns[1].Width;
+        }
+
+        [Theory]
+        [InlineData(View.ByRule, 1, true)]
+        [InlineData(View.ByRule, 1, false)]
+        [InlineData(View.ByFile, 1, true)]
+        [InlineData(View.OneByOne, 1, true)]
+        [InlineData(View.ByRule, 0, true)]
+        public void OneSizeAfterAnother_LeavesNothingBehind(View view, int issuesInAFile, bool details)
+        {
+            WithPanes(3, open =>
+            {
+                var problems = new List<string>();
+                using (var pane = open(view, new Size(900, 900)))
+                {
+                    if (!details) ToggleDetails(pane.Panel);
+                    foreach (var from in new[] { new Size(316, 162), new Size(320, 200), new Size(220, 450), new Size(668, 363) })
+                        foreach (var to in new[] { new Size(690, 443), new Size(657, 349), new Size(829, 297), new Size(from.Width + 2, 213), new Size(from.Width + 2, 300), new Size(from.Width - 30, from.Height + 120), new Size(from.Width, from.Height + 30) })
+                        {
+                            pane.Resize(900, 900); pane.Resize(from.Width, from.Height); pane.Resize(to.Width, to.Height);
+                            problems.AddRange(LeftBehind(pane.Panel).Concat(CutProblems(pane.Panel)).Select(p => from + " then " + to + ": " + p));
+                        }
+                }
+                Assert.True(problems.Count == 0, problems.Count + " problems\n" + string.Join("\n", problems.Take(40)));
+            }, topic: issuesInAFile == 0 ? "<html><body><p>Nothing here.</p></body></html>" : null);
+        }
+
+        /// <summary>The pane is at its size when the writer changes the view, so nothing else makes the list fit its columns.</summary>
+        [Theory]
+        [InlineData(320, 800)]
+        [InlineData(400, 900)]
+        [InlineData(500, 900)]
+        [InlineData(900, 900)]
+        [InlineData(900, 600)]
+        public void ChangingTheView_LeavesNoSidewaysScrollBar(int width, int height)
+        {
+            WithPanes(6, open =>
+            {
+                foreach (View view in Enum.GetValues(typeof(View)))
+                    using (var pane = open(view, new Size(width, height)))
+                    {
+                        Assert.Empty(LeftBehind(pane.Panel));
+                        pane.Resize(width + 12, height + 12); pane.Resize(width, height);
+                        Assert.Empty(LeftBehind(pane.Panel));
+                    }
+            });
+        }
+
+        /// <summary>At ordinary sizes the decision on a place is in view without scrolling the details. In a narrow pane Ignore can be on the next line.</summary>
+        [Fact]
+        public void InReviewOneByOne_TheDecisionButtonsAreInView()
+        {
+            WithPanes(6, open =>
+            {
+                var problems = new List<string>();
+                using (var pane = open(View.OneByOne, new Size(900, 900)))
+                    foreach (var w in new[] { 250, 320, 400, 500, 600, 900 })
+                        foreach (var h in new[] { 600, 650, 700, 750, 800, 900 })
+                        {
+                            pane.Resize(900, 900); pane.Resize(w, h);
+                            foreach (var name in new[] { "Change", "Go To", "Ignore" })
+                            {
+                                if (h == 600 && w == 250 || name == "Ignore" && w < 400 && h < 750) continue;
+                                var b = All(pane.Panel).OfType<Button>().Single(x => x.Visible && x.Text.StartsWith(name, StringComparison.Ordinal) && !x.Text.StartsWith("Change All", StringComparison.Ordinal));
+                                if (Seen(pane.Panel, b) != RectIn(pane.Panel, b)) problems.Add(w + "x" + h + ": " + name + " " + RectIn(pane.Panel, b) + " seen " + Seen(pane.Panel, b));
+                            }
+                        }
+                Assert.True(problems.Count == 0, string.Join("\n", problems));
+            });
+        }
+
+        // ---- a pane with room -----------------------------------------------------------------------------------
+
+        // Where each part of the pane was before short panes got a layout of their own (#630), at the sizes at which all of it
+        // was in view then. The drop-downs overlapped the buttons under them by 5 px and don't now, so a pane 5 px taller has
+        // the same layout with everything under the drop-downs 5 px lower, for each line of them. "taller" in the file is that 5.
+        //
+        // To accept a new layout for a pane with room, set HOUSESTYLE_RECORD_PANE=1 and run this class's APaneWithRoom test. It
+        // writes PaneLayout.txt from the pane as it is now and fails. Read the difference, then run it again without the variable.
+        private const string RoomFile = "PaneLayout.txt";
+
+        private static readonly string[] RoomStates = { "ByRule", "ByRule closed", "ByFile", "ByFile closed", "OneByOne", "OneByOne closed", "OneByOne short rule", "OneByOne short rule closed" };
+
+        /// <summary>A list scrolled to its end that then grows to show every row starts at its first row, with no blank rows above it.</summary>
+        [Theory]
+        [InlineData(View.ByFile, 602, 206)]
+        [InlineData(View.ByFile, 224, 410)]
+        [InlineData(View.ByRule, 602, 206)]
+        [InlineData(View.OneByOne, 602, 300)]
+        public void AScrolledListThatGrows_StartsAtItsFirstRow(View view, int width, int height)
+        {
+            WithPanes(6, open =>
+            {
+                using (var pane = open(view, new Size(width, height)))
+                using (var fresh = open(view, new Size(width, 1200)))
+                {
+                    var list = ListOf(pane.Panel);
+                    list.Items[list.Items.Count - 1].EnsureVisible();
+                    Settle();
+                    foreach (var h in new[] { height + 150, height + 300 })
+                    {
+                        pane.Resize(width, h);
+                        var last = list.Items[list.Items.Count - 1].Bounds;
+                        var more = last.Bottom - list.Items[0].Bounds.Top > list.ClientSize.Height;
+                        Assert.True(!more || last.Bottom + last.Height >= list.ClientSize.Height, h + ": blank rows below the last at " + last + " in " + list.ClientSize);
+                    }
+                    pane.Resize(width, 1200);
+                    Settle();
+                    Assert.Equal(ListOf(fresh.Panel).Items[0].Bounds.Top, list.Items[0].Bounds.Top);
+                }
+            });
+        }
+
+        private static bool Recording { get { return Environment.GetEnvironmentVariable("HOUSESTYLE_RECORD_PANE") == "1"; } }
+
+        [Fact]
+        public void APaneWithRoom_IsLaidOutAsItWas()
+        {
+            var file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(ThisFile()), RoomFile);
+            if (Recording)
+            {
+                var lines = new List<string> { "taller 0" };
+                foreach (var state in RoomStates)
+                    AtSizes(state, new[] { 150, 170, 250, 320, 400, 500, 700, 900 }.SelectMany(w => Enumerable.Range(6, 13).Select(h => new Size(w, h * 50))).ToList(), (size, panel) =>
+                    {
+                        if (HoldsAll(panel)) lines.Add(state + "|" + size.Width + "x" + size.Height + "|" + string.Join("|", Parts(panel).Select(p => p.Key + ";" + p.Value.X + "," + p.Value.Y + "," + p.Value.Width + "," + p.Value.Height)));
+                    });
+                System.IO.File.WriteAllLines(file, Shorter(lines), new System.Text.UTF8Encoding(false));
+                Assert.True(false, "Recorded " + (lines.Count - 1) + " sizes in " + file);
+            }
+            var want = Longer(System.IO.File.ReadAllLines(file));
+            var taller = int.Parse(want[0].Split(' ')[1]);
+            var problems = new List<string>(); var compared = 0;
+            foreach (var state in want.Skip(1).GroupBy(l => l.Split('|')[0]))
+            {
+                var bySize = new Dictionary<Size, Dictionary<string, Rectangle>>();
+                foreach (var l in state)
+                {
+                    var parts = l.Split('|').Skip(2).ToDictionary(p => p.Split(';')[0], p => { var n = p.Split(';')[1].Split(',').Select(int.Parse).ToArray(); return new Rectangle(n[0], n[1], n[2], n[3]); });
+                    // In a narrow pane the drop-downs take two lines, and each line overlapped what is under it.
+                    var overlaps = parts.Where(p => p.Key.StartsWith("ComboBox", StringComparison.Ordinal)).Select(p => p.Value.Top).Distinct().ToList();
+                    var size = l.Split('|')[1].Split('x');
+                    bySize.Add(new Size(int.Parse(size[0]), int.Parse(size[1]) + taller * overlaps.Count),
+                               parts.ToDictionary(p => p.Key, p => new Rectangle(p.Value.X, p.Value.Y + taller * overlaps.Count(o => o < p.Value.Y), p.Value.Width, p.Value.Height)));
+                }
+                AtSizes(state.Key, bySize.Keys.ToList(), (size, panel) =>
+                {
+                    compared++;
+                    var was = bySize[size]; var now = Parts(panel);
+                    var row = ListOf(panel).Items[0].Bounds.Height;
+                    foreach (var name in was.Keys.Union(now.Keys))
+                    {
+                        Rectangle old, got;
+                        if (!was.TryGetValue(name, out old)) { problems.Add(state.Key + " " + size + ": " + name + " wasn't shown"); continue; }
+                        if (!now.TryGetValue(name, out got)) { problems.Add(state.Key + " " + size + ": " + name + " isn't shown"); continue; }
+                        if (got == old || IsTrimmed(name, old, got, row)) continue;
+                        problems.Add(state.Key + " " + size + ": " + name + " was " + old + ", is " + got);
+                    }
+                });
+            }
+            _out.WriteLine(compared + " sizes compared");
+            Assert.True(problems.Count == 0, problems.Count + " differences\n" + string.Join("\n", problems.Take(40)));
+            Assert.Equal(RoomStates.Length, want.Skip(1).Select(l => l.Split('|')[0]).Distinct().Count());
+        }
+
+        /// <summary>Three parts stop earlier than they did, so that nothing is half cut: the list before a row that doesn't fit, and what changes and the rule before a line that doesn't.</summary>
+        private static bool IsTrimmed(string name, Rectangle old, Rectangle got, int row)
+        {
+            if (old.Location != got.Location || old.Width != got.Width) return false;
+            var less = old.Height - got.Height;
+            return less > 0 && less < (name.StartsWith("ListView", StringComparison.Ordinal) ? row + 25 : name.StartsWith("RichTextBox", StringComparison.Ordinal) ? 16
+                             : name.StartsWith("Label Don't start a sentence", StringComparison.Ordinal) ? 3 : 0);
+        }
+
+        private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string path = null) { return path; }
+
+        private void AtSizes(string state, IList<Size> sizes, Action<Size, FindingsPanel> look)
+        {
+            ResetSession();   // the pane before may have hidden the details
+            var view = (View)Enum.Parse(typeof(View), state.Split(' ')[0]);
+            WithPanes(6, open =>
+            {
+                // The layout is recorded from a new pane at each size: what it was then could depend on the size before.
+                foreach (var some in Recording ? sizes.Select(x => new List<Size> { x }) : new[] { sizes.ToList() }.AsEnumerable())
+                    using (var pane = open(view, Recording ? some[0] : new Size(900, 900)))
+                    {
+                        if (state.EndsWith("closed", StringComparison.Ordinal)) ToggleDetails(pane.Panel);
+                        if (view == View.OneByOne) { All(pane.Panel).OfType<WalkStrip>().Single().SetChangeAllCount(6); Settle(); }
+                        foreach (var size in some)
+                        {
+                            pane.Resize(size.Width, size.Height);
+                            look(size, pane.Panel);
+                        }
+                        ResetSession();
+                    }
+            }, timeoutMs: Recording ? 600000 : 60000, rule: state.Contains("short rule") ? "Say the fact directly." : null);
+        }
+
+        private static bool IsInDetails(Control c)
+        {
+            for (; c != null; c = c.Parent) if (c.Parent is SplitContainer) return c == ((SplitContainer)c.Parent).Panel2;
+            return false;
+        }
+
+        private static bool IsPart(Control c) { return c.Visible && c.Width > 0 && c.Height > 0 && (c is ButtonBase || c is Label || c is ComboBox || c is ListView || c is TextBoxBase); }
+
+        /// <summary>Every button, text and list of the pane by name, with its place in the pane.</summary>
+        private static Dictionary<string, Rectangle> Parts(FindingsPanel panel)
+        {
+            var parts = new Dictionary<string, Rectangle>();
+            foreach (var c in All(panel).Where(IsPart))
+            {
+                var type = c.GetType().Name; var text = c is ListView ? "" : (string.IsNullOrEmpty(c.Text) ? c.AccessibleName ?? "" : c.Text).Split('\n', '\t')[0].Replace('|', '/').Replace(';', ',').Trim();
+                var name = (type == "Title" ? type : type + " " + (text.Length > 30 ? text.Substring(0, 30) : text)) + (c.Parent is WalkStrip ? " (review)" : IsInDetails(c) ? " (details)" : "");
+                if (parts.ContainsKey(name)) throw new InvalidOperationException("Two parts are called " + name + ": " + parts[name] + " and " + RectIn(panel, c));
+                parts.Add(name, RectIn(panel, c));
+            }
+            return parts;
+        }
+
+        /// <summary>
+        /// All of the pane is in view, but for the end of the list and of the reason. The list has three whole rows, and there is no
+        /// blank band above or below it.
+        /// </summary>
+        private static bool HoldsAll(FindingsPanel panel)
+        {
+            var list = ListOf(panel); var under = RectIn(panel, list).Bottom;
+            var title = RectIn(panel, All(panel).OfType<Button>().Single(b => b.AccessibleName == "Hide details" || b.AccessibleName == "Show details"));
+            return All(panel).Where(c => IsPart(c) && !(c is CardTextBox)).All(c => Seen(panel, c) == RectIn(panel, c)) && Bottom(panel, "Lint Again") > under && title.Top - under <= 8 &&
+                   RectIn(panel, list).Top - All(panel).Where(c => IsPart(c) && RectIn(panel, c).Bottom <= RectIn(panel, list).Top).Max(c => RectIn(panel, c).Bottom) <= 10 &&
+                   list.Items.Cast<ListViewItem>().Count(i => i.Bounds.Top >= 0 && i.Bounds.Bottom <= list.ClientSize.Height) >= Math.Min(3, list.Items.Count);
+        }
+
+        private static int Bottom(FindingsPanel panel, string button) { return RectIn(panel, All(panel).OfType<Button>().Single(b => b.Visible && b.Text == button)).Bottom; }
+
+        // A line of the file leaves out the parts that are where the line before has them, and names one that is gone with a "-".
+        private static List<string> Shorter(List<string> lines)
+        {
+            var shorter = new List<string> { lines[0] }; var before = new Dictionary<string, string>();
+            foreach (var line in lines.Skip(1))
+            {
+                var parts = line.Split('|'); var now = parts.Skip(2).ToDictionary(p => p.Split(';')[0], p => p);
+                shorter.Add(string.Join("|", parts.Take(2).Concat(now.Values.Where(p => !before.ContainsValue(p))).Concat(before.Keys.Where(k => !now.ContainsKey(k)).Select(k => "-" + k))));
+                before = now;
+            }
+            return shorter;
+        }
+
+        private static List<string> Longer(string[] lines)
+        {
+            var longer = new List<string> { lines[0] }; var now = new Dictionary<string, string>();
+            foreach (var line in lines.Skip(1).Where(l => l.Length > 0))
+            {
+                var parts = line.Split('|');
+                foreach (var p in parts.Skip(2)) if (p[0] == '-') now.Remove(p.Substring(1)); else now[p.Split(';')[0]] = p;
+                longer.Add(string.Join("|", parts.Take(2).Concat(now.Values)));
+            }
+            return longer;
+        }
+
         // ---- tall panes and what gives way first ------------------------------------------------------------------
 
         /// <summary>
@@ -370,7 +648,7 @@ namespace FlareAI.Flare.Tests
             });
         }
 
-        /// <summary>Shorter and shorter: the details are down to their first line before the rule's text loses any.</summary>
+        /// <summary>Shorter and shorter: the details are down to the buttons before the rule's text loses a line, or below them already.</summary>
         [Fact]
         public void AShorterPane_TakesLinesFromTheDetails_BeforeTheRulesText()
         {
@@ -382,19 +660,19 @@ namespace FlareAI.Flare.Tests
                     var details = All(pane.Panel).OfType<SplitContainer>().Single().Panel2;
                     var scrolls = All(pane.Panel).OfType<Panel>().Where(p => !(p is SplitterPanel) && All(p).OfType<ListView>().Any()).ToList();
                     var full = strip.Height;
-                    var seen = new List<Size>();   // the strip's and the details' heights
+                    var seen = new List<Size>();   // the strip's height and that of the details below their last button
                     for (var h = 900; h >= 300; h -= 5)
                     {
                         pane.Resize(500, h);
                         if (scrolls.Any(p => p.VerticalScroll.Visible)) break;
-                        seen.Add(new Size(strip.Height, details.Height));
+                        var buttons = All(details).OfType<Button>().Where(b => b.Visible && b.Parent is FlowLayoutPanel).Max(b => RectIn(details, b).Bottom);
+                        seen.Add(new Size(strip.Height, details.Height - buttons));
                         var counter = All(strip).OfType<Label>().Single(l => l.Visible && l.Text == "1 of 6");
                         Assert.Equal(RectIn(pane.Panel, counter), Seen(pane.Panel, counter));
                     }
-                    var least = seen.Min(s => s.Height);
                     Assert.Contains(seen, s => s.Width < full);
-                    Assert.Contains(seen, s => s.Width == full && s.Height > least);
-                    Assert.All(seen.Where(s => s.Width < full), s => Assert.Equal(least, s.Height));
+                    Assert.Contains(seen, s => s.Width == full && s.Height > 30);
+                    Assert.All(seen.Where(s => s.Width < full), s => Assert.True(s.Height <= 4, s.Height + " px of the details under their buttons, with the review strip at " + s.Width));
                 }
             });
         }
@@ -452,6 +730,8 @@ namespace FlareAI.Flare.Tests
                             pane.Resize(w, h);
                             if (clock.ElapsedMilliseconds > worst) { worst = clock.ElapsedMilliseconds; worstAt = at; }
                             Assert.True(clock.ElapsedMilliseconds < 2000, at + " took " + clock.ElapsedMilliseconds + " ms");
+                            var left = LeftBehind(pane.Panel).ToList();
+                            Assert.True(left.Count == 0, at + ": " + string.Join(", ", left));
                         }
             }, 30000 + count * 150);
             _out.WriteLine((count / 3 + 1) * 3 + " resizes, slowest " + worst + " ms: " + worstAt);
@@ -486,6 +766,30 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        /// <summary>Through sizes too small to show anything, as a pane has while Flare docks or hides it.</summary>
+        [Theory]
+        [InlineData(View.ByRule, "221x880 359x21 632x235 72x502 482x212")]
+        [InlineData(View.ByRule, "40x40 200x0 0x0 831x463")]
+        [InlineData(View.ByFile, "69x318 40x40 0x0 460x678")]
+        [InlineData(View.OneByOne, "150x200 900x900 150x200 69x318 460x678")]
+        [InlineData(View.OneByOne, "150x200 491x375 344x165 708x167 67x39 479x364")]
+        public void AfterTinySizes_APaneLooksLikeANewOne(View view, string sizes)
+        {
+            WithPanes(6, open =>
+            {
+                var all = sizes.Split(' ').Select(s => s.Split('x').Select(int.Parse).ToArray()).ToList(); var last = all.Last();
+                using (var used = open(view, new Size(900, 900)))
+                using (var fresh = open(view, new Size(last[0], last[1])))
+                {
+                    foreach (var s in all) used.Resize(s[0], s[1]);
+                    Settle();
+                    var want = Describe(fresh.Panel); var got = Describe(used.Panel);
+                    var differ = want.Except(got).Select(l => "new: " + l).Concat(got.Except(want).Select(l => "used: " + l)).ToList();
+                    Assert.True(differ.Count == 0, string.Join("\n", differ));
+                }
+            });
+        }
+
         private static List<string> Describe(FindingsPanel panel)
         {
             return All(panel).Where(c => c.Visible && c.Width > 0 && c.Height > 0).Select(c => Name(c) + " " + RectIn(panel, c) + " seen " + Seen(panel, c)).ToList();
@@ -493,16 +797,17 @@ namespace FlareAI.Flare.Tests
 
         // ---- what a resize costs ---------------------------------------------------------------------------------
 
-        // The processor cycles of the pane's median resize over those of painting it once. Cycles rather than time, so waiting
-        // for a busy machine doesn't count, and over the pane's own painting, so a faster machine changes both. In 6 runs on
-        // 2026-12-30, on a PC from 38% to fully busy, the highest were 10, 46.9, 10.6 and 14.3 in the order below, and GitHub's
-        // machine was lower. The budget is one and a half times the highest. A pane that lays itself out four times for a
-        // resize (23, 113, 32 and 27) is over it. A layout that is meant to do more needs new numbers, measured the same way.
+        // The processor cycles of the pane's quickest resize over those of painting it once at its quickest. Cycles rather than
+        // time, so waiting for a busy machine doesn't count, the quickest, so what else the machine did doesn't either, and over
+        // the pane's own painting, so a faster machine changes both. In 4 runs on
+        // 2026-12-30 the highest were 46.9, 12.3, 8.0 and 12.6 in the order below, and a pane that lays itself out twice for a resize
+        // had 84.7, 21.8, 15.4 and 20.4. Each budget is about a third over the first and fails the second. A layout that is meant to
+        // do more needs new numbers, measured the same way.
         [Theory]
-        [InlineData(View.ByRule, 320, 700, 30, 15)]
-        [InlineData(View.OneByOne, 320, 250, 6, 70)]
+        [InlineData(View.OneByOne, 320, 250, 6, 62)]
         [InlineData(View.ByRule, 500, 400, 6, 16)]
-        [InlineData(View.ByFile, 150, 520, 6, 21.5)]
+        [InlineData(View.ByRule, 320, 700, 30, 10.7)]
+        [InlineData(View.ByFile, 150, 520, 6, 16.5)]
         public void AResize_StaysWithinItsBudget(View view, int width, int height, int issues, double budget)
         {
             WithPanes(issues, open =>
@@ -524,9 +829,9 @@ namespace FlareAI.Flare.Tests
                         if (i >= 4) ofPainting.Add(Cycles() - work);
                     }
                     ms.Sort(); ofPane.Sort(); ofPainting.Sort();
-                    var ratio = ofPane[ofPane.Count / 2] / ofPainting[ofPainting.Count / 2];
+                    var ratio = ofPane[0] / ofPainting[0];
                     var said = view + " " + width + "x" + height + " with " + issues + " issues: median " + ms[ms.Count / 2].ToString("0.0") + " ms, worst " + ms.Last().ToString("0.0") +
-                               " ms over " + ms.Count + " resizes, " + ratio.ToString("0.0") + " times the work of painting it";
+                               " ms over " + ms.Count + " resizes, " + ratio.ToString("0.0") + " times the work of painting it (median " + (ofPane[ofPane.Count / 2] / ofPainting[ofPainting.Count / 2]).ToString("0.0") + "; " + (ofPane[0] / 1e6).ToString("0.0") + " and " + (ofPainting[0] / 1e6).ToString("0.0") + " million cycles)";
                     _out.WriteLine(said);
                     Assert.True(ratio < budget, said + ", over the budget of " + budget);
                 }
@@ -551,13 +856,19 @@ namespace FlareAI.Flare.Tests
 
         private static string Step(double cycles) { return _at + ", " + _atClock.ElapsedMilliseconds + " ms and " + ((cycles - _atCycles) / 1e6).ToString("0") + " million cycles"; }
 
+        private const int HangMs = 20000;   // a step, such as one resize, takes well under a second
+        private static string _hung;
+
+        private static bool Hangs() { var clock = _atClock; return clock != null && clock.ElapsedMilliseconds > HangMs; }
+
         private static string Stuck()
         {
             ulong now;
             var thread = OpenThread(0x0800 /* THREAD_QUERY_LIMITED_INFORMATION */, false, _atThread);
             QueryThreadCycleTime(thread, out now);
             CloseHandle(thread);
-            return "It was " + Step(now) + ".";
+            _hung = "It was " + Step(now) + ".";
+            return _hung;
         }
 
         // ---- panes -----------------------------------------------------------------------------------------------
@@ -574,22 +885,24 @@ namespace FlareAI.Flare.Tests
         /// Hands <paramref name="body"/> a way to open project reports with <paramref name="issues"/> issues, one a topic. The
         /// pane isn't docked, so a small screen (the hosted runner's) can't limit its size.
         /// </summary>
-        private void WithPanes(int issues, Action<Func<View, Size, Pane>> body, int timeoutMs = 60000)
+        private void WithPanes(int issues, Action<Func<View, Size, Pane>> body, int timeoutMs = 60000, string topic = null, string rule = null)
         {
             var project = System.IO.Path.Combine(_root, "p" + _projects++);
             var content = System.IO.Path.Combine(project, "Content", "billpay");
             System.IO.Directory.CreateDirectory(content);
             System.IO.File.WriteAllText(System.IO.Path.Combine(project, "Billpay.flprj"), "");
             var files = Enumerable.Range(0, issues).Select(i => System.IO.Path.Combine(content, "t" + i + ".htm")).ToList();
-            foreach (var f in files) System.IO.File.WriteAllText(f, NarrowPaneTests.Topic);
+            foreach (var f in files) System.IO.File.WriteAllText(f, topic ?? NarrowPaneTests.Topic);
+            // A pane that hangs in one test hangs in the others too. They would only make the report late.
+            Assert.True(_hung == null, "Not run: a pane hung in a test before this one. " + _hung);
             _atClock = null; _slowest = 0; _slowestStep = "";
-            UiThread.Run(() => body((view, size) => { At("opening " + view + " at " + size); return Open(files, view, size); }), timeoutMs, t => Stuck());
+            UiThread.Run(() => body((view, size) => { At("opening " + view + " at " + size); return Open(files, view, size, topic == null, rule); }), timeoutMs, t => Stuck(), Hangs);
             _out.WriteLine("slowest step: " + _slowestStep);
         }
 
-        private static Pane Open(List<string> files, View view, Size size)
+        private static Pane Open(List<string> files, View view, Size size, bool issues, string rule)
         {
-            var runner = new ActionRunner(new ScriptedLlmClient().When(r => true, r => ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r)), new PromptBuilder(null), 1024, new NarrowPaneTests.LongRuleGuide());
+            var runner = new ActionRunner(new ScriptedLlmClient().When(r => true, r => ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r)), new PromptBuilder(null), 1024, new NarrowPaneTests.LongRuleGuide(rule));
             var panel = FindingsPanel.ForProject(runner, FlareSimDocument.FromXml(NarrowPaneTests.Topic), () => runner, p => null, files, "Billpay");
             var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false,
                                   FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(900, 900), Font = SystemFonts.MessageBoxFont };
@@ -600,6 +913,7 @@ namespace FlareAI.Flare.Tests
             Until(() => All(panel).OfType<Label>().Any(l => (l.Text ?? "").Contains("Linted ")) && All(panel).OfType<ProgressBar>().All(p => !p.Visible));
             if (view == View.ByFile) { All(panel).OfType<RadioButton>().Single(r => r.Text == "By file").PerformClick(); Settle(); }
             else All(panel).OfType<RadioButton>().Single(r => r.Text == "By rule").PerformClick();
+            if (!issues) { Settle(); return new Pane { Form = form, Panel = panel }; }
             var list = ListOf(panel);
             Until(() => list.Items.Count > 0);
             list.Items[view == View.ByFile ? 1 : 0].Selected = true;
@@ -612,6 +926,8 @@ namespace FlareAI.Flare.Tests
             }
             return new Pane { Form = form, Panel = panel };
         }
+
+        private static void ToggleDetails(FindingsPanel panel) { All(panel).OfType<Button>().Single(b => b.AccessibleName == "Hide details" || b.AccessibleName == "Show details").PerformClick(); Settle(); }
 
         private static void Settle() { for (var i = 0; i < 5; i++) { Application.DoEvents(); Thread.Sleep(2); } }
 

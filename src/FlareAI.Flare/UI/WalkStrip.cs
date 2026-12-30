@@ -16,7 +16,9 @@ namespace FlareAI.Flare.UI
         public const string KeyboardTip = "Press Enter to change, I to ignore, or N for the next one.";
         private const int ClampLines = 3;
         // The most lines the reason and the example show, as the strip gets shorter. The first keeps More under each text.
-        private static readonly int[][] Levels = { new[] { 3, 3 }, new[] { 3, 3 }, new[] { 3, 2 }, new[] { 3, 1 }, new[] { 3, 0 }, new[] { 2, 0 }, new[] { 1, 0 }, new[] { 0, 0 } };
+        private static readonly int[][] Levels = { new[] { 3, 3 }, new[] { 3, 3 }, new[] { 3, 2 }, new[] { 3, 1 }, new[] { 3, 0 }, new[] { 2, 0 }, new[] { 1, 0 }, new[] { 0, 0 },
+                                                 new[] { 0, 0, 1 }, new[] { 0, 0, 2 }, new[] { 0, 0, 3 } };
+        private const int RepeatedLevels = 3;   // the last ones, without the keys, the level and the rule's name
 
         private readonly Label _title, _severity, _reason, _example, _tip, _finished;
         private readonly LiveLabel _counter;
@@ -157,13 +159,15 @@ namespace FlareAI.Flare.UI
 
         /// <summary>
         /// The height at <paramref name="width"/> with as much of the reason and the example as <paramref name="max"/> leaves
-        /// room for. Only a strip without either is taller than <paramref name="max"/>. PlaceAt then shows it that way.
+        /// room for. With <paramref name="repeated"/>, the details are
+        /// open and name the rule and its level too, so those lines and the keys can go after that. Only a strip without them is taller than <paramref name="max"/>. PlaceAt then shows it that way.
         /// </summary>
-        public int Fit(int width, int max, bool changeAllPinned)
+        public int Fit(int width, int max, bool changeAllPinned, bool repeated = false)
         {
+            var levels = Levels.Length - (repeated ? 0 : RepeatedLevels);
             _changeAllPinned = changeAllPinned;
             var height = 0;
-            for (_level = 0; _level < Levels.Length; _level++)
+            for (_level = 0; _level < levels; _level++)
             {
                 height = Arrange(width, false);
                 if (height <= max || _isFinished) return height;
@@ -207,15 +211,20 @@ namespace FlareAI.Flare.UI
             var width = Math.Max(20, outerWidth - Padding.Horizontal);
             var top = Padding.Top;
             _tops.Clear();
-            top = PlaceLine(_title, top, width, place);
-            if (place) { _severity.Visible = _counter.Visible = _tip.Visible = !_isFinished; _finished.Visible = _isFinished; }
+            var dropped = _isFinished || Levels[_level].Length < 3 ? 0 : Levels[_level][2];
+            if (place)
+            {
+                _title.Visible = dropped < 3; _severity.Visible = !_isFinished && dropped < 2; _tip.Visible = !_isFinished && dropped < 1;
+                _counter.Visible = !_isFinished; _finished.Visible = _isFinished;
+            }
+            if (dropped < 3) top = PlaceLine(_title, top, width, place);
             if (_isFinished)
             {
                 if (place) { _reason.Visible = _example.Visible = _reasonMore.Visible = _exampleMore.Visible = false; _bothMore = null; }
                 top = PlaceLine(_finished, top, width, place) + S(2);
                 return PlaceButtons(top, width, place) + Padding.Bottom;
             }
-            top = PlaceLine(_severity, top, width, place);
+            if (dropped < 2) top = PlaceLine(_severity, top, width, place);
             var line = TextRenderer.MeasureText("Xg", _reason.Font).Height;
             int reasonAll = _reasonText.Length == 0 ? 0 : TextHeight(_reason, _reasonText, width), exampleAll = _exampleText.Length == 0 ? 0 : TextHeight(_example, _exampleText, width);
             // A line's tails reach a pixel into the next one.
@@ -241,7 +250,7 @@ namespace FlareAI.Flare.UI
             top = PlaceText(_reason, _reasonMore, _reasonText, _reasonOpen, reasonAll, reasonCut ? reasonMax : reasonAll, reasonCut, both, line, top, width, place);
             top = PlaceText(_example, _exampleMore, _exampleText, _exampleOpen, exampleAll, exampleCut ? exampleMax : exampleAll, exampleCut, both, line, top, width, place);
             top = PlaceButtons(top, width, place);
-            return PlaceLine(_tip, top, width, place) + Padding.Bottom;
+            return (dropped < 1 ? PlaceLine(_tip, top, width, place) : top) + Padding.Bottom;
         }
 
         /// <summary>A wrapped text, <paramref name="shown"/> px of it, with its own More or Less under it unless <paramref name="both"/> serves it.</summary>
@@ -258,7 +267,8 @@ namespace FlareAI.Flare.UI
             if (shown == 0) return top;
             _tops.Add(top);
             if (place) l.SetBounds(Padding.Left, top, width, shown);
-            top += shown;
+            // With room, what comes next stays where a line cut in half would have ended.
+            top += cut && _level == 0 ? Math.Max(shown, ClampLines * l.Font.Height) : shown;
             if (own)
             {
                 _tops.Add(top);

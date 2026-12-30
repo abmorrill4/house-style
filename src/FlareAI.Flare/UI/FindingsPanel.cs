@@ -363,6 +363,7 @@ namespace FlareAI.Flare.UI
             _list.Columns.Add("Issue");
             _list.Columns.Add("Source");
             _list.Resize += (s, e) => FitColumns(_list.ClientSize.Width);
+            _list.ClientSizeChanged += (s, e) => FitColumns(_list.ClientSize.Width);   // its scroll bar came or went
             _list.DrawColumnHeader += (s, e) => e.DrawDefault = true;
             _list.DrawItem += (s, e) => Safe.Run("Draw row", () => DrawRow(e));
             _list.DrawSubItem += (s, e) => { };   // the whole row is painted in DrawItem (hover repaints raise only DrawItem)
@@ -971,7 +972,10 @@ namespace FlareAI.Flare.UI
 
         private static int StripHeight(Control c, Func<int> height) { return c.Visible ? height() : 0; }
 
-        /// <summary>Everything in its usual place, or null when it doesn't all fit.</summary>
+        /// <summary>
+        /// Everything in its usual place, or null when it doesn't fit there. A pane this holds for is laid out as it was before
+        /// short panes had a layout of their own (PaneLayout.txt in the tests holds that), so change it only on purpose.
+        /// </summary>
         private Plan RoomyPlan(int width, int height)
         {
             var plan = new Plan { Width = width, Head = HeaderHeight(width, false, null), Footer = FlowHeight(_paneBar, width, false, null) + LabelHeight(_cost, width, 0) };
@@ -979,29 +983,46 @@ namespace FlareAI.Flare.UI
             plan.Strip = StripHeight(_walkStrip, () => _walkStrip.Fit(width, int.MaxValue, false));
             plan.Checklist = StripHeight(_checklist, () => LabelHeight(_checklist, width, 0));
             plan.Result = StripHeight(_result, () => _resultHeight);
-            int split = plan.Body - plan.Head, rows = RowsNeed(), bar = _drawerBar.Height, divider = _split.SplitterWidth;
+            int split = plan.Body - plan.Head, rows = RowsHeight(ShortRows), bar = _drawerBar.Height, divider = _split.SplitterWidth;
             var extras = Math.Min(plan.Strip, S(CardMinHeight)) + Math.Min(plan.Result, S(ResultMinHeight));
             if (split < rows + extras + divider + bar + (_drawerOpen ? S(CardMinHeight) : 0)) return null;
             plan.Drawer = PaneRows.DrawerHeight(_drawerOpen, S(_drawerWriterLogical), split, divider, bar, ListMin(), RowsHeight(5), bar + S(CardMinHeight), rows + extras);
             plan.List = split - divider - plan.Drawer - plan.Strip - plan.Checklist - plan.Result;
-            if (plan.List < rows) return null;
-            // The buttons that must stay in view are in the details only when those have room for a usual rule's text. It is
-            // the same for every rule, so the buttons don't move as the writer goes down the list.
-            if (_drawerOpen && CardHoldsPinned())
+            // The batch result, the details down to their buttons and then the rule's text give up what the list's three rows are short of.
+            var least = plan.Result == 0 ? 0 : Math.Min(plan.Result, S(ResultMinHeight));
+            var give = Math.Min(Math.Max(0, RowsNeed() - plan.List), plan.Result - least);
+            plan.Result -= give; plan.List += give;
+            // All the buttons when that is possible, else the first line of them, which has Change. The details grow for that one,
+            // in a review or while the list keeps its five rows.
+            var needs = DecisionNeeds(width, false);
+            foreach (var decision in needs)
             {
-                var card = PlanCard(width, plan.Drawer - bar, false);
-                var usual = S(6) + 2 * LineHeight(_cardHead.Font) + S(DiffHeight) + card.Buttons + UsualWhyLines * LineHeight(_cardWhy.Font) + 3 * S(4);
-                if (Math.Max(usual, card.ButtonsBottom) > plan.Drawer - bar) return null;
+                var grow = decision == needs.Last() ? Math.Max(0, bar + decision - plan.Drawer) : 0;
+                if (!_walkStrip.Visible && plan.List - grow < RowsNeed() + FiveRows()) grow = 0;
+                plan.Drawer += grow; plan.List -= grow;
+                give = Math.Min(Math.Max(0, RowsNeed() - plan.List), Math.Max(0, plan.Drawer - bar - decision));
+                plan.Drawer -= give; plan.List += give;
+                if (plan.List < RowsNeed() && plan.Strip > 0)
+                {
+                    var strip = _walkStrip.Fit(width, Math.Max(0, plan.Strip + plan.List - RowsNeed()), false, _drawerOpen);
+                    plan.List += plan.Strip - strip; plan.Strip = strip;
+                }
+                if (plan.List >= RowsNeed() && plan.Drawer >= bar + decision) return plan;
             }
-            return plan;
+            return null;
         }
 
-        private const int UsualWhyLines = 5;
-
-        private bool CardHoldsPinned()
+        /// <summary>
+        /// What the open details take, under their bar, to show the heading, two lines of what changes and all their buttons, and
+        /// then with only the first line of a place's buttons. A rule's buttons stay in view together or go to the bottom of the pane.
+        /// </summary>
+        private int[] DecisionNeeds(int width, bool tight)
         {
-            var flow = CardButtons();
-            return flow != null && flow.Controls.Cast<Control>().Any(c => _pins.ContainsKey(c) && IsShown(c, false));
+            // A height the writer dragged the details to is kept, as is.
+            if (!_drawerOpen || _drawerWriterLogical > 0) return new[] { 0 };
+            if (CardButtons() == null) return new[] { S(CardMinHeight) };
+            var card = CardAt(width, Math.Max(20, width - SystemInformation.VerticalScrollBarWidth), 0, tight);
+            return card.Flow == _ruleActions ? new[] { card.ButtonsBottom } : new[] { card.ButtonsBottom, card.ButtonsTop + card.FirstButtons };
         }
 
         private Plan ShortPlan(int width, int height)
@@ -1019,7 +1040,11 @@ namespace FlareAI.Flare.UI
             int rows = RowsNeed(), bar = _drawerBar.Height;
             if (!plan.Scrolls)
             {
-                // What is left after everything's least goes to the rule's text, then the batch result, then the details and the list.
+                // What is left after everything's least goes to the buttons in the details when that shows them all, then to the
+                // rule's text, the batch result, and the details and the list. Outside a review the list gets its five rows first.
+                var room = _walkStrip.Visible ? spare : spare - FiveRows();
+                var buttons = DecisionNeeds(plan.Width, true).Select(n => bar + n - plan.Drawer).FirstOrDefault(n => n <= room);
+                if (buttons > 0) { plan.Drawer += buttons; spare -= buttons; }
                 var strip = plan.Strip;
                 plan.Strip = StripHeight(_walkStrip, () => _walkStrip.Fit(plan.Width, strip + spare, true));
                 spare -= plan.Strip - strip;
@@ -1073,24 +1098,29 @@ namespace FlareAI.Flare.UI
             var at = -_body.AutoScrollPosition.Y;
             // A writer who has scrolled stays there while the pane's content changes, but not when its size or its view does.
             var stay = plan.Scrolls && !_sizeChanged && _placedOffset >= 0 && at != _placedOffset && view == _placedView;
+            var extras = plan.Strip + plan.Checklist + plan.Result;
+            var split = extras + plan.List + _split.SplitterWidth + plan.Drawer;
+            // The last of it can still be scrolled to the top line the pane opens on.
+            var content = plan.Scrolls ? Math.Max(plan.Head + split + plan.Tail, plan.Offset + plan.Body) : plan.Body;
+            // Scrolled back before anything changes size. A body that grows past its content drops its scroll position by itself
+            // and leaves the parts where they were, above the top.
+            var from = stay ? Math.Min(at, content - plan.Body) : 0;
+            if (at != from) { _body.AutoScrollPosition = new Point(0, from); at = -_body.AutoScrollPosition.Y; }
             _body.SuspendLayout();
             try
             {
-                if (!plan.Scrolls && at != 0) { _body.AutoScrollPosition = Point.Empty; at = -_body.AutoScrollPosition.Y; }
                 _body.SetBounds(Padding.Left, Padding.Top, plan.Width + (plan.Scrolls ? SystemInformation.VerticalScrollBarWidth : 0), plan.Body);
                 var y = -at;
                 PlaceHeader(width, plan);
                 _header.SetBounds(0, y, width, plan.Head); y += plan.Head;
-                var extras = plan.Strip + plan.Checklist + plan.Result;
-                var split = extras + plan.List + _split.SplitterWidth + plan.Drawer;
                 PlaceSplit(new Rectangle(0, y, width, split), extras + plan.List, !_drawerOpen || plan.Scrolls);
                 y += split;
                 var top = 0;
                 if (plan.Strip > 0) { _walkStrip.PlaceAt(new Rectangle(0, top, width, plan.Strip)); top += plan.Strip; }
                 if (plan.Checklist > 0) { _checklist.SetBounds(0, top, width, plan.Checklist); top += plan.Checklist; }
                 var list = WholeRows(plan.List);
-                // Narrower columns first, or the list shows a sideways scroll bar and keeps its room.
-                if (width < _list.Width) FitColumns(width - 2 * SystemInformation.Border3DSize.Width - SystemInformation.VerticalScrollBarWidth);
+                if (width < _list.Width || list < _list.Height) MakeRoomForScrollBar(width);
+                if (list > _list.Height) ScrollBackFor(list);
                 _list.SetBounds(0, top, width, list); top += list;
                 if (plan.Result > 0) _result.SetBounds(0, top, width, plan.Result);
                 _drawerBar.SetBounds(0, 0, width, _drawerBar.Height);
@@ -1103,8 +1133,7 @@ namespace FlareAI.Flare.UI
                     _tail.SetBounds(0, y, width, plan.Tail);
                     y += plan.Tail;
                 }
-                // The last of it can still be scrolled to the top line the pane opens on.
-                _body.AutoScrollMinSize = plan.Scrolls ? new Size(0, Math.Max(y + at, plan.Offset + plan.Body)) : Size.Empty;
+                _body.AutoScrollMinSize = plan.Scrolls ? new Size(0, content) : Size.Empty;
             }
             finally { _body.ResumeLayout(true); }
             if (plan.Scrolls && !stay && -_body.AutoScrollPosition.Y != plan.Offset) _body.AutoScrollPosition = new Point(0, plan.Offset);
@@ -1121,6 +1150,17 @@ namespace FlareAI.Flare.UI
             // A squeezed list still shows the selected row (or the first) whole.
             if (_list.Items.Count > 0) (_list.SelectedItems.Count > 0 ? _list.SelectedItems[0] : _list.Items[0]).EnsureVisible();
             CoverCutLines();
+        }
+
+        /// <summary>
+        /// Scrolls the list back to its first row before it gets a <paramref name="height"/> that shows them all. A list that grows
+        /// that far loses its scroll bar and keeps its rows where they were, with blank space above the first.
+        /// </summary>
+        private void ScrollBackFor(int height)
+        {
+            if (_list.Items.Count == 0 || GetScrollPos(_list.Handle, 1 /* SB_VERT */) <= 0) return;
+            var rows = _list.Items[_list.Items.Count - 1].Bounds.Bottom - _list.Items[0].Bounds.Top;
+            if (ColumnHeaderHeight() + HeadingHeight() + rows <= height) _list.Items[0].EnsureVisible();
         }
 
         private bool _scrolls;   // the last layout made the body scroll
@@ -1169,7 +1209,7 @@ namespace FlareAI.Flare.UI
         /// <summary>The row or heading of the list at a height in it, or null.</summary>
         private Span RowAt(int y)
         {
-            var border = (_list.Height - _list.ClientSize.Height) / 2;
+            var border = SystemInformation.Border3DSize.Height;
             y -= border;
             var row = _list.GetItemAt(S(10), y);
             if (row != null)
@@ -1281,6 +1321,9 @@ namespace FlareAI.Flare.UI
 
         /// <summary>The least the list gets: three rows, under the first of its headings when it has them.</summary>
         private int RowsNeed() { return RowsHeight(ShortRows) + HeadingHeight(); }
+
+        /// <summary>What the list takes for the five rows it has by default, over the three it always keeps.</summary>
+        private int FiveRows() { return RowsHeight(5) - RowsHeight(ShortRows); }
 
         private int RowsHeight(int rows) { return rows * RowHeightPx() + HeaderPx() + ListChrome(); }
 
@@ -1462,7 +1505,7 @@ namespace FlareAI.Flare.UI
         {
             public FlowLayoutPanel Flow;
             public bool Tight, Whole;
-            public int Outer, Width, Height, Head, Diff, Buttons, Why, Total, DiffTop, ButtonsTop, WhyTop;
+            public int Outer, Width, Height, Head, Diff, Buttons, FirstButtons, Why, Total, DiffTop, ButtonsTop, WhyTop;
             public int ButtonsBottom { get { return ButtonsTop + Buttons; } }
         }
 
@@ -1483,7 +1526,9 @@ namespace FlareAI.Flare.UI
             var plan = new CardPlan { Flow = CardButtons(), Tight = tight, Whole = height < 0, Outer = outer, Width = width, Head = CardHeadHeight(width) };
             int top = S(6), gap = S(4), diffMin = 2 * _cardDiff.Font.Height + S(8), diffFull = Math.Max(diffMin, S(DiffHeight)), whyMin = 3 * _cardWhy.Font.Height + S(6);
             var ceiling = Math.Min(PaneRows.WhyCeilingMax, S(PaneRows.WhyCeiling));
-            plan.Buttons = plan.Flow == null ? 0 : FlowHeight(plan.Flow, width, tight, null);
+            var lines = new List<int>();
+            plan.Buttons = plan.Flow == null ? 0 : FlowHeight(plan.Flow, width, tight, lines);
+            plan.FirstButtons = lines.Count > 1 ? lines[1] : plan.Buttons;
             var whyText = MeasureWhy(width);
             if (height < 0)
             {
@@ -1496,25 +1541,31 @@ namespace FlareAI.Flare.UI
             plan.Diff = parts[0]; plan.Why = parts[1]; plan.Total = parts[2]; plan.Height = Math.Max(height, 0);
             // When it scrolls by itself, its lower edge falls between two lines.
             plan.Diff = WholeDiff(width, plan.Diff);
-            plan.Total -= parts[0] - plan.Diff;
+            // With room, the buttons stay where a line cut in half would have ended.
+            if (tight) plan.Total -= parts[0] - plan.Diff;
             plan.DiffTop = top + plan.Head + gap;
-            plan.ButtonsTop = plan.DiffTop + plan.Diff + gap;
+            plan.ButtonsTop = plan.DiffTop + (tight ? plan.Diff : parts[0]) + gap;
             plan.WhyTop = plan.Flow == null ? plan.ButtonsTop : plan.ButtonsBottom + gap;
             return plan;
         }
 
         private void PlaceCard(CardPlan plan)
         {
+            _cardWhy.Size = new Size(plan.Width, plan.Why);   // its lines are read below
+            var height = plan.Whole ? plan.Total : WholeLines(plan);
+            // Its scroll bar comes and goes before its parts are placed, or it would stay beside parts as wide as the card.
+            var scrolls = plan.Total > height;
+            if (!scrolls && _card.AutoScroll) { _card.AutoScrollPosition = Point.Empty; _card.AutoScrollMinSize = Size.Empty; }
+            if (_card.AutoScroll != scrolls) _card.AutoScroll = scrolls;
             var y = _card.AutoScrollPosition.Y;   // 0 or less, when the card is scrolled
             _cardHead.SetBounds(0, y + S(6), plan.Width, plan.Head);
             _cardDiff.SetBounds(0, y + plan.DiffTop, plan.Width, plan.Diff);
             if (plan.Flow != null) PlaceFlow(plan.Flow, y + plan.ButtonsTop, plan.Width, plan.Tight);
             _cardWhy.SetBounds(0, y + plan.WhyTop, plan.Width, plan.Why);
-            var height = plan.Whole ? plan.Total : WholeLines(plan);
             _card.SetBounds(0, _drawerBar.Height, plan.Outer, height);
-            // Tell the card how tall its content is: it shows the scroll bar exactly when that is more than it has.
+            if (!scrolls) return;
             if (_card.AutoScrollMinSize.Height != plan.Total) _card.AutoScrollMinSize = new Size(0, plan.Total);
-            if (plan.Total > height != _card.VerticalScroll.Visible) _card.PerformLayout();
+            if (!_card.VerticalScroll.Visible) _card.PerformLayout();
         }
 
         /// <summary>The card's height less the line or button its lower edge would cut, when it scrolls.</summary>
@@ -1664,8 +1715,8 @@ namespace FlareAI.Flare.UI
         /// <summary>The list's border plus a little slack, so rows count as whole inside the client area.</summary>
         private int ListChrome()
         {
-            var border = Math.Max(0, _list.Height - _list.ClientSize.Height);
-            return Math.Max(border, S(4)) + S(4);
+            // Not read from the list, which can have a sideways scroll bar left from a pane too narrow for its columns.
+            return Math.Max(2 * SystemInformation.Border3DSize.Height, S(4)) + S(4);
         }
 
         /// <summary>The row height the list really draws (the larger of the image list's and the first row's).</summary>
@@ -1701,6 +1752,15 @@ namespace FlareAI.Flare.UI
             const int SetView = 0x108E /* LVM_SETVIEW */;
             SendMessage(_list.Handle, SetView, (IntPtr)3 /* LV_VIEW_LIST */, IntPtr.Zero);
             SendMessage(_list.Handle, SetView, (IntPtr)1 /* LV_VIEW_DETAILS */, IntPtr.Zero);
+        }
+
+        /// <summary>
+        /// Makes the columns narrow enough for the list's scroll bar before it comes. Columns too wide when it does bring a sideways
+        /// scroll bar, which Windows keeps after they fit again.
+        /// </summary>
+        private void MakeRoomForScrollBar(int width)
+        {
+            FitColumns(width - 2 * SystemInformation.Border3DSize.Width - SystemInformation.VerticalScrollBarWidth);
         }
 
         private void FitColumns(int client)
@@ -2547,6 +2607,7 @@ namespace FlareAI.Flare.UI
             var focus = _session.FocusRule;
             var byFileRows = ByFileRows;
             _list.BeginUpdate();
+            MakeRoomForScrollBar(_list.Width);
             try
             {
                 _list.Items.Clear(); _list.Groups.Clear();
@@ -2562,7 +2623,7 @@ namespace FlareAI.Flare.UI
                     if (f == keep) item.Selected = true;
                 }
             }
-            finally { _list.EndUpdate(); }   // never leave the list frozen (it would look empty)
+            finally { _list.EndUpdate(); FitColumns(_list.ClientSize.Width); }   // never leave the list frozen (it would look empty)
             _session.Current = Current();
             ShowCard();   // the selection handler is deferred (QueueSelectionChanged): show the kept row's card now
             UpdateChecklist();
@@ -2660,6 +2721,7 @@ namespace FlareAI.Flare.UI
             var cur = CurrentRule();
             var keep = cur != null ? cur.Key : _lastRule;
             _list.BeginUpdate();
+            MakeRoomForScrollBar(_list.Width);
             try
             {
                 _list.Items.Clear(); _list.Groups.Clear();
@@ -2681,7 +2743,7 @@ namespace FlareAI.Flare.UI
                 if (selected == null && _list.Items.Count > 0 && keep != null) selected = _list.Items[0];   // the rule is done: on to the next biggest
                 if (selected != null) { selected.Selected = true; selected.Focused = true; selected.EnsureVisible(); }
             }
-            finally { _list.EndUpdate(); }
+            finally { _list.EndUpdate(); FitColumns(_list.ClientSize.Width); }
             _lastRule = null;
             _list.AccessibleDescription = "Rules, most frequent first, with how many issues and files each has. Enter reviews the selected rule one issue at a time. Delete skips it.";
             _session.Current = null;
