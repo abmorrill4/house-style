@@ -12,11 +12,12 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 | 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
 | 3. Fast check | Obvious cases first, then build, the narrowest tests and everything, all offline on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
-| 4. Live check | Confirm it in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
-| 5. Docs media | If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site") | `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
-| 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 7. Merge | After the required checks pass and a fresh-context subagent review (the `pre-merge-review` skill) finds nothing blocking. The reviewer builds, runs and tries to break the change. Review again if it grows after review. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
-| 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
+| 4. Live check | Run only the live tests for what you changed, in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 test -Test <names>`, see below |
+| 5. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
+| 6. Review | A fresh-context subagent review (the `pre-merge-review` skill). The reviewer builds, runs and tries to break the change. Fix what it finds and review again if the change grows. A fault found twice means stop and rethink the design, not patch again | |
+| 7. Full live run and docs media | Only after the review passes. Run every live test. If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site") | `vm.ps1 test -All`, `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
+| 8. Merge | After the required checks and the security scan pass. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 9. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
@@ -34,6 +35,9 @@ tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit c
 
 ## Tests and claims
 Detail is in `docs/testing/TEST-DESIGN.md`.
+- **A change to what the UI shows starts with a picture.** Before building a new control, menu or layout, show the owner a render or screenshot of it and wait for a yes.
+- **What a reviewer needed a harness to find becomes a committed test.** Hangs, slow paths and stale state need a check the author runs in a minute, before review. For the Issues pane it is in `src/FlareAI.Flare/CLAUDE.md`.
+- **Never raise a timeout, watchdog or budget to get a pass.** Slower is a finding. Measure it against `main` and say so.
 - **Obvious cases first.** Every feature has a few that run offline and pass before any VM run.
 - **Test what must not happen.** Include correct text built to trip the change and near misses, not only the error.
 - **Prove a test can fail.** Break the behavior once and see it fail.
