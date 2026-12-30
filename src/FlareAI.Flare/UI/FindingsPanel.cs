@@ -588,6 +588,7 @@ namespace FlareAI.Flare.UI
             _topEdge.BringToFront(); _bottomEdge.BringToFront();
             // The last part of the body to move when it scrolls, by the wheel, the scroll bar or the keyboard focus.
             _tail.LocationChanged += (s, e) => { if (!_laying) CoverCutLines(); };
+            foreach (var box in new[] { _levelBox, _sourceBox }) box.MouseWheel += WheelOverFilter;
             Controls.Add(_footer);
             foreach (var flow in new[] { _tabs, triage, _viewBar, _actions, _ruleActions, bar }) flow.Layout += (s, e) => RequestLayout();   // a button came, went or changed
             _walkStrip.Changed += (s, e) => RequestLayout();
@@ -1203,6 +1204,16 @@ namespace FlareAI.Flare.UI
             var at = y - label.Padding.Top;
             if (at <= 0 || at >= lines * line || at % line == 0) return null;
             return new Span { Top = label.Padding.Top + at / line * line, Bottom = label.Padding.Top + (at / line + 1) * line };
+        }
+
+        /// <summary>The mouse wheel over a closed filter scrolls a short pane. Windows would change the filter.</summary>
+        private void WheelOverFilter(object sender, MouseEventArgs e)
+        {
+            var handled = e as HandledMouseEventArgs;
+            if (!_scrolls || handled == null || ((ComboBox)sender).DroppedDown) return;
+            handled.Handled = true;
+            var at = ((Control)sender).PointToScreen(e.Location);
+            SendMessage(_body.Handle, 0x020A /* WM_MOUSEWHEEL */, (IntPtr)(e.Delta << 16), (IntPtr)((at.Y << 16) | (at.X & 0xFFFF)));
         }
 
         /// <summary>A blank strip over an edge of the scrolled part. The mouse wheel over it scrolls what is under it.</summary>

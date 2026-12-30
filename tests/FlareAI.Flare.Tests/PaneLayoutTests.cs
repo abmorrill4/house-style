@@ -255,6 +255,24 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        [Fact]
+        public void TheWheelOverAFilterScrollsAShortPane_AndLeavesTheFilter()
+        {
+            WithPanes(6, open =>
+            {
+                using (var pane = open(View.ByRule, new Size(320, 250)))
+                {
+                    pane.Panel.SetTabs(6, 6); Settle();
+                    var body = All(pane.Panel).OfType<ScrollableControl>().Single(c => c.Parent == pane.Panel && c.VerticalScroll.Visible);
+                    var level = All(pane.Panel).OfType<ComboBox>().Single(c => c.AccessibleName == "Level");
+                    body.AutoScrollPosition = Point.Empty; Settle();
+                    SendMessage(level.Handle, 0x020A /* WM_MOUSEWHEEL */, (IntPtr)(-120 << 16), IntPtr.Zero); Settle();
+                    Assert.Equal(0, level.SelectedIndex);
+                    Assert.True(body.AutoScrollPosition.Y < 0, "the pane didn't scroll");
+                }
+            });
+        }
+
         /// <summary>Tab goes on from the list to the buttons at the bottom, and Shift+Tab back up through the filters to the tabs, in reading order.</summary>
         [Theory]
         [InlineData(View.ByRule, 250)]

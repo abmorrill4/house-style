@@ -53,15 +53,19 @@ function Assert-Rows([string]$what) {
     Assert-E2E ($list.height -ge 3 * $row.height) "$what`: the list has room for three issue rows (list $($list.height) px, rows $($row.height))"
     Assert-E2E ($row.y -ge $list.y -and ($row.y + $row.height) -le ($list.y + $list.height)) "$what`: a whole issue row is inside the list"
 }
-# What the focused control is called: its text, or for a drop-down or a text box the name a screen reader says.
+# What the focused control is called: its text, or for a drop-down or a text box the name a screen reader says. For the list
+# a screen reader says the selected row, so the list is known by where it is.
 function FocusName {
+    $r = [PaneShortWin]::FocusRect($flare); $list = Bounds "box" "Issues"
+    # The hook gives the inside of the list's border, a few pixels in.
+    if ([Math]::Abs($r.Top - $list.y) -le 3 -and [Math]::Abs($r.Bottom - $list.y - $list.height) -le 3) { return "[Issues]" }
     $text = [PaneShortWin]::FocusText($flare)
     if ($text) { return $text }
     "[" + [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name + "]"
 }
 function In-Pane {
-    $r = [PaneShortWin]::FocusRect($flare); $list = Bounds "box" "Issues"; $size = PaneSize
-    $r.Left -ge ($list.x - 20) -and $r.Right -le ($list.x + $size.width + 20) -and ($r.Bottom - $r.Top) -le $size.height
+    $r = [PaneShortWin]::FocusRect($flare); $pane = Bounds "pane" ""
+    $r.Left -ge $pane.x -and $r.Right -le ($pane.x + $pane.width) -and $r.Bottom -gt $pane.y -and $r.Top -lt ($pane.y + $pane.height)   # the reason text is taller than a short pane
 }
 # Presses a key from where the focus is until it is on the control named $until or has left the pane, and returns the names it went to.
 function Tab-Until([string]$key, [string]$until) {
@@ -153,6 +157,9 @@ Save-E2EScreenshot "pane-short-250-wheel-top"
 [PaneShortWin]::mouse_event(0x800, 0, 0, -2400, [IntPtr]::Zero)
 Start-Sleep -Seconds 1
 Save-E2EScreenshot "pane-short-250-wheel-bottom"
+# The pointer was over the Level drop-down: the wheel scrolls the pane and doesn't change the filter.
+Assert-E2E ((Get-E2EState).pane.panel.filter.level -eq "All Levels") "the wheel over the pane leaves the filter alone (is $((Get-E2EState).pane.panel.filter.level))"
+Assert-E2E ((Bounds "box" "Issues").y -lt $list.y) "the wheel over the filters scrolls the pane"
 
 Maximize
 $list = Bounds "box" "Issues"
