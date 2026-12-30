@@ -139,45 +139,50 @@ namespace FlareAI.Bench
             foreach (var unknown in cases.Select(c => c.Id).Except(rules)) problems.Add(unknown + " is not a check");
             foreach (var twice in cases.GroupBy(c => c.Id).Where(g => g.Count() > 1)) problems.Add(twice.Key + " is listed twice");
             var exceptions = Exceptions().ToList();
-            foreach (var c in cases.Where(c => rules.Contains(c.Id)))
+            // Each check against its own file, and each exception against every sentence, side by side: one after another this
+            // took longer than the test runner lets one test stay silent. The first call fills what the checks load once.
+            Findings(new Sentence { Text = "Select the file." }, spelling);
+            problems.AddRange(cases.Where(c => rules.Contains(c.Id)).AsParallel().AsOrdered().SelectMany(c =>
             {
-                if (c.Fires.Count < Fires) problems.Add(c.Id + " has " + c.Fires.Count + " sentences it must fire on; " + Fires + " are needed");
+                var own = new List<string>();
+                if (c.Fires.Count < Fires) own.Add(c.Id + " has " + c.Fires.Count + " sentences it must fire on; " + Fires + " are needed");
                 foreach (var pair in c.Fires)
                 {
                     var found = Findings(new Sentence { Text = pair[0] }, spelling);
                     var now = found.Where(f => f.RuleId == c.Id).OrderByDescending(f => f.Start)
                         .Aggregate(pair[0], (t, f) => t.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement));
-                    if (now != pair[1]) problems.Add(c.Id + ": \"" + pair[0] + "\" became \"" + now + "\", not \"" + pair[1] + "\" (" + Said(pair[0], found) + ")");
+                    if (now != pair[1]) own.Add(c.Id + ": \"" + pair[0] + "\" became \"" + now + "\", not \"" + pair[1] + "\" (" + Said(pair[0], found) + ")");
                 }
                 // A correct sentence is correct for every check.
                 foreach (var s in c.Silent.Select(Sentence.Of))
                 {
                     var found = Findings(s, spelling);
-                    if (found.Count > 0) problems.Add(c.Id + ": correct text \"" + s.Text + "\" drew " + Said(s.Text, found));
+                    if (found.Count > 0) own.Add(c.Id + ": correct text \"" + s.Text + "\" drew " + Said(s.Text, found));
                 }
-                if (c.Silent.Count < Silent) problems.Add(c.Id + " has " + c.Silent.Count + " silent sentences; " + Silent + " are needed");
+                if (c.Silent.Count < Silent) own.Add(c.Id + " has " + c.Silent.Count + " silent sentences; " + Silent + " are needed");
                 var near = NearMisses(c, exceptions, spelling);
-                if (near < Near) problems.Add(c.Id + " has " + near + " near misses among its silent sentences; " + Near + " are needed");
+                if (near < Near) own.Add(c.Id + " has " + near + " near misses among its silent sentences; " + Near + " are needed");
                 foreach (var text in c.Misfires)
                 {
                     var found = Findings(new Sentence { Text = text }, spelling).Where(f => !GrammarEvidence.Offered.Contains(f.RuleId)).ToList();
-                    if (found.Count > 0) problems.Add(c.Id + ": Change All would alter the correct text \"" + text + "\": " + Said(text, found));
+                    if (found.Count > 0) own.Add(c.Id + ": Change All would alter the correct text \"" + text + "\": " + Said(text, found));
                 }
                 var held = new HashSet<string>(Correct(c).Select(Hash), StringComparer.Ordinal);
                 var gone = c.Sealed.Count(h => !held.Contains(h));
-                if (gone > 0) problems.Add(c.Id + ": " + gone + " correct sentence(s) recorded at an attack are gone from the case file");
+                if (gone > 0) own.Add(c.Id + ": " + gone + " correct sentence(s) recorded at an attack are gone from the case file");
                 var definition = Definition(repo, c.Id);
                 var missing = Kinds.Where(k => !c.Attacks.ContainsKey(k)).ToList();
-                if (missing.Count > 0) problems.Add(c.Id + " has not had the " + string.Join(" and ", missing.ToArray()) + " attack. Run: FlareAI.Bench attack " + c.Id);
-                else if (c.Definition != definition) problems.Add(c.Id + " or code it shares changed since it was attacked. Run: FlareAI.Bench attack " + c.Id);
+                if (missing.Count > 0) own.Add(c.Id + " has not had the " + string.Join(" and ", missing.ToArray()) + " attack. Run: FlareAI.Bench attack " + c.Id);
+                else if (c.Definition != definition) own.Add(c.Id + " or code it shares changed since it was attacked. Run: FlareAI.Bench attack " + c.Id);
                 else if (c.Attacks.Values.Any(a => a.Tried < Sentences * 9 / 10 || Vendor(a.Model) == Vendor(a.CheckedBy)))
-                    problems.Add(c.Id + ": an attack is " + Sentences + " sentences, confirmed by another vendor's model");
-            }
+                    own.Add(c.Id + ": an attack is " + Sentences + " sentences, confirmed by another vendor's model");
+                return own;
+            }));
             var sentences = cases.SelectMany(c => c.Fires.Select(p => new Sentence { Text = p[0] }).Concat(c.Silent.Select(Sentence.Of))).ToList();
             var as_is = sentences.Select(s => Said(s.Text, Findings(s, spelling))).ToList();
-            foreach (var exception in exceptions)
-                if (!sentences.Where((s, i) => Said(s.Text, Findings(s, spelling, exception)) != as_is[i]).Any())
-                    problems.Add("No case changes without the exception " + exception.Name);
+            problems.AddRange(exceptions.AsParallel().AsOrdered()
+                .Where(exception => !sentences.Where((s, i) => Said(s.Text, Findings(s, spelling, exception)) != as_is[i]).Any())
+                .Select(exception => "No case changes without the exception " + exception.Name));
             if (spelling.Missing > 0) problems.Add(spelling.Missing + " spelling question(s) with no recorded answer. Run: FlareAI.Bench cases --record");
             return problems;
         }
