@@ -52,6 +52,12 @@ Detail is in `docs/testing/TEST-DESIGN.md`.
   what each cost.
 - **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
 
+## Fast checks by area
+Run the check for the area you changed before you ask for a review. Each runs offline in about a minute or less. `--filter "FullyQualifiedName~FastCheck"` on a test project runs all of its checks.
+| Area | What it shows | Command |
+|---|---|---|
+| Long text: the linter, the grammar checks without AI, diffs and validation | A step that takes far longer than its text grew. Add a step to `LongTextFastCheck` when you add one that reads a whole paragraph or topic | `dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~LongTextFastCheck"` |
+
 ## Flare questions: look them up
 Before you write or change anything that touches Flare itself (the plugin API, ribbon, menus, panes, the editor, topic
 XML, tracked changes, or how a Flare feature behaves), use the `flare-dev` skill (`.claude/skills/flare-dev`; from a
