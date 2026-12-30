@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -21,7 +21,7 @@ namespace FlareAI.Flare.Tests
     /// button, stacked without overlapping; the list keeps at least a row; a card too short for all of it scrolls.
     /// </summary>
     [Collection("Panes")]   // panes share static state (the tour, notices): never two at once
-    public class NarrowPaneTests : IDisposable
+    public partial class NarrowPaneTests : IDisposable
     {
         // The writer's data folder (onboarding notes, checklist) is a temp folder: a pane test never writes to %APPDATA%.
         private readonly string _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hs-pane-" + Guid.NewGuid().ToString("N"));
@@ -1044,17 +1044,343 @@ namespace FlareAI.Flare.Tests
                 foreach (var height in heights.Concat(Enumerable.Reverse(heights)))
                 {
                     form.ClientSize = new Size(width, height); Pump(null, 80);
-                    var where = width + "x" + height + ": ";
-                    AssertNothingCoversAnything(where, panel);
-                    var walk = All(panel).OfType<WalkStrip>().Single();
-                    Assert.False(walk.Visible && walk.VerticalScroll.Visible && height >= 250, where + "the walk strip scrolls");
-                    AssertWholeRows(where, list);
-                    foreach (var strip in panel.Controls.OfType<Panel>().Where(p => p.Visible && !(p is FlowLayoutPanel)))
-                        Assert.False(strip.VerticalScroll.Visible, where + "a strip over or under the issues scrolls");
-                    AssertDetailsUsableOrGone(where, panel);
-                    if (width >= 320 && height >= 250 && walking) AssertThreeRows(list, where);
+                    AssertThePaneIsSound(width + "x" + height + ": ", panel, list, walking);
                 }
             });
+        }
+
+        // ---- the same size gives the same picture, whatever came before ----------------------------------------------
+
+        // Sizes the pane has frozen or drawn wrong at, as width x height.
+        private static readonly string[] Scripts =
+        {
+            "140x800 140x150 140x800 140x190",
+            "180x800 180x190 180x195 180x200 180x205 180x150 180x205 180x190",
+            "220x800 220x200 220x100 220x200",
+            "320x800 320x150 320x250 320x100 320x260 320x150 320x100 320x250 320x260",
+            "320x250 320x800 320x250 150x250 320x250 100x400 320x400 500x900 320x200 320x220",
+            "320x300 180x300 150x350 320x350 320x900 320x300",
+        };
+
+        public static IEnumerable<object[]> Histories()
+        {
+            yield return new object[] { false, false, false };   // By rule
+            yield return new object[] { true, false, false };    // walking a rule
+            yield return new object[] { false, true, true };     // By file, with the practice steps and the tabs
+            yield return new object[] { true, false, true };     // walking, with the practice steps and the tabs
+        }
+
+        [Theory]
+        [MemberData(nameof(Histories))]
+        public void APaneLooksTheSameAtASize_WhateverSizesItHadBefore(bool walking, bool byFile, bool extras)
+        {
+            var steps = new List<Size>();
+            foreach (var script in Scripts)
+                steps.AddRange(script.Split(' ').Select(t => new Size(int.Parse(t.Split('x')[0]), int.Parse(t.Split('x')[1]))));
+            var random = new Random((walking ? 1 : 0) + (byFile ? 2 : 0) + (extras ? 4 : 0));   // the same sizes on every run
+            int[] widths = { 100, 140, 150, 180, 220, 320, 500 }, heights = { 100, 150, 190, 200, 205, 250, 260, 300, 350, 480, 800 };
+            var at = random.Next(widths.Length);
+            for (var i = 0; i < 12; i++)
+            {
+                if (random.Next(3) == 0) at = random.Next(widths.Length);
+                steps.Add(new Size(widths[at], heights[random.Next(heights.Length)]));
+            }
+
+            var doing = "starting";
+            WithProjectFactory(Enumerable.Repeat(Topic, 6).ToArray(), make =>
+            {
+                if (extras) { FlareAI.Core.Settings.GuidedTour.Start(true); FlareAI.Core.Settings.GuidedTour.Notify(FlareAI.Core.Settings.TourEvent.TopicLinted); }
+                Func<Pane> open = () =>
+                {
+                    ResetPaneSession();   // the width tip shows once a session, so each new pane starts one
+                    var made = make();
+                    var list = All(made.Panel).OfType<ListView>().Single();
+                    if (extras) made.Panel.SetTabs(7, 183);
+                    if (byFile) All(made.Panel).OfType<RadioButton>().Single(r => r.Text == "By file").PerformClick();
+                    Pump(null, 30);
+                    list.Items[0].Selected = true; Pump(null, 30);
+                    if (walking && !byFile) { ButtonNamed(made.Panel, "Review One by One").PerformClick(); Pump(null, 60); }
+                    return made;
+                };
+                var fresh = new Dictionary<Size, string>();
+                var used = open();
+                var history = "";
+                foreach (var size in steps)
+                {
+                    history += " " + size.Width + "x" + size.Height;
+                    doing = "resizing to" + history;
+                    used.Panel.Size = size; Pump(null, 15);
+                    var where = size.Width + "x" + size.Height + " after" + history + ": ";
+                    if (size.Width >= 150 && size.Height >= 200)
+                    {
+                        var list = All(used.Panel).OfType<ListView>().Single();
+                        AssertThePaneIsSound(where, used.Panel, list, walking && !byFile);
+                    }
+                    string expected;
+                    if (!fresh.TryGetValue(size, out expected))
+                    {
+                        doing = "opening a new pane for " + size.Width + "x" + size.Height;
+                        using (var other = open())
+                        {
+                            other.Panel.Size = size; Pump(null, 15);
+                            fresh[size] = expected = Picture(other.Panel);
+                        }
+                    }
+                    var got = Picture(used.Panel);
+                    Assert.True(expected == got, where + "it doesn't look as a new pane does.\n" + FirstDifference(expected, got));
+                }
+                used.Dispose();
+            }, () => "The pane stopped answering while " + doing);
+        }
+
+        private sealed class Pane : IDisposable
+        {
+            public FindingsPanel Panel;
+            public Form Form;
+            public void Dispose() { Form.Dispose(); }
+        }
+
+        /// <summary>Like <see cref="WithProject"/>, for a test that opens several panes. A pane is sized inside its window, which the screen's size doesn't limit.</summary>
+        private void WithProjectFactory(string[] topicsXml, Action<Func<Pane>> body, Func<string> stuck)
+        {
+            var proj = System.IO.Path.Combine(_root, "proj");
+            var content = System.IO.Path.Combine(proj, "Content", "billpay");
+            System.IO.Directory.CreateDirectory(content);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(proj, "Billpay.flprj"), "");
+            var files = new List<string>();
+            for (var i = 0; i < topicsXml.Length; i++)
+            {
+                var f = System.IO.Path.Combine(content, "t" + i + ".htm");
+                System.IO.File.WriteAllText(f, topicsXml[i]);
+                files.Add(f);
+            }
+            UiThread.Run(() => body(() =>
+            {
+                var runner = new ActionRunner(new ScriptedLlmClient().When(r => true, r => ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r)), new PromptBuilder(null), 1024, new LongRuleGuide());
+                var panel = FindingsPanel.ForProject(runner, FlareSimDocument.FromXml(Topic), () => runner, p => null, files, "Billpay");
+                var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false,
+                                      FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(600, 900), Font = SystemFonts.MessageBoxFont };
+                panel.Size = new Size(320, 800);
+                form.Controls.Add(panel);
+                form.Show();
+                panel.Begin();
+                Pump(() => All(panel).OfType<Label>().Any(l => (l.Text ?? "").Contains("Linted ")) && All(panel).OfType<ProgressBar>().All(p => !p.Visible), 30000);
+                Pump(null, 30);
+                return new Pane { Panel = panel, Form = form };
+            }), 240000, t => stuck());
+        }
+
+        /// <summary>What the pane shows, in words: every control drawn, where it is, and the rows in view.</summary>
+        private static string Picture(FindingsPanel panel)
+        {
+            var lines = new List<string>();
+            Describe(panel, "", lines);
+            return string.Join("\n", lines);
+        }
+
+        private static void Describe(Control parent, string path, List<string> lines)
+        {
+            foreach (var c in parent.Controls.Cast<Control>().Where(c => c.Visible && c.Width > 0 && c.Height > 0)
+                                    .OrderBy(c => c.Top).ThenBy(c => c.Left).ThenBy(c => c.GetType().Name, StringComparer.Ordinal))
+            {
+                var box = c as TextBoxBase;
+                var name = path + "/" + c.GetType().Name + " '" + (box != null || c is ListView ? "" : c.Text) + "'";
+                if (c is ScrollBar) continue;
+                lines.Add(name + " " + c.Bounds);
+                var list = c as ListView;
+                if (list != null)
+                {
+                    lines.Add(name + " groups " + list.ShowGroups + " client " + list.ClientSize);
+                    foreach (ListViewItem item in list.Items)
+                    {
+                        Rectangle row;
+                        try { row = item.Bounds; } catch (ArgumentException) { continue; }
+                        if (row.Bottom > 0 && row.Top < list.ClientSize.Height) lines.Add(name + " row " + item.Index + " at " + row.Top + " " + row.Height);
+                    }
+                }
+                Describe(c, name, lines);
+            }
+        }
+
+        private static string FirstDifference(string expected, string got)
+        {
+            var e = expected.Split('\n'); var g = got.Split('\n');
+            return "Only in the new pane:\n  " + string.Join("\n  ", e.Except(g).Take(6)) + "\nOnly in this one:\n  " + string.Join("\n  ", g.Except(e).Take(6));
+        }
+
+        [Fact]
+        public void TheCutRowSearch_Ends_WhenTheListReportsARowBelowWhereItWasAsked()
+        {
+            // As logged from Windows: a list 49 tall, asked at 22, answers with the row that starts at 25.
+            var asked = 0;
+            var from = PaneRows.CutFrom(49, y => { Assert.True(++asked < 100, "it doesn't end"); return new PaneRows.Row(25, 50, false); });
+            Assert.Equal(49, from);
+        }
+
+        [Fact]
+        public void APaneThatWasVeryShort_StartsItsRowsAtTheTop_AndStillPaints()
+        {
+            var doing = "starting";
+            WithProjectFactory(Enumerable.Repeat(Topic, 6).ToArray(), make =>
+            {
+                using (var pane = make())
+                {
+                    var list = All(pane.Panel).OfType<ListView>().Single();
+                    list.Items[0].Selected = true; Pump(null, 100);
+                    ButtonNamed(pane.Panel, "Review One by One").PerformClick(); Pump(null, 200);
+                    var tops = new Dictionary<int, int>();
+                    foreach (var height in new[] { 800, 150, 800, 190, 800, 190 })
+                    {
+                        doing = "at 140x" + height;
+                        pane.Panel.Size = new Size(140, height); Pump(null, 100);
+                        using (var picture = new Bitmap(140, height)) pane.Panel.DrawToBitmap(picture, new Rectangle(0, 0, 140, height));
+                        Assert.True((int)list.GetType().GetMethod("CutFrom", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(list, null) >= 0);
+                        if (!tops.ContainsKey(height)) tops[height] = list.Items[0].Bounds.Top;
+                        Assert.Equal(tops[height], list.Items[0].Bounds.Top);   // no empty band grows over the first row
+                    }
+                }
+            }, () => "The pane stopped answering " + doing);
+        }
+
+        [Fact]
+        public void MoreOptions_SaysWhatItDoes_AfterThePaneHasGrownAndShrunk()
+        {
+            WithProject(Enumerable.Repeat(Topic, 3).ToArray(), 320, 250, (panel, form) =>
+            {
+                ButtonNamed(panel, "More Options").PerformClick(); Pump(null, 200);
+                Assert.False(SplitOf(panel).Visible);
+                panel.Dock = DockStyle.None;
+                panel.Size = new Size(320, 800); Pump(null, 200);
+                panel.Size = new Size(320, 250); Pump(null, 200);
+                var button = ButtonNamed(panel, "More Options");
+                Assert.Equal("More Options", button.AccessibleName);
+                Assert.True(SplitOf(panel).Visible, "the issues show");
+                button.PerformClick(); Pump(null, 200);
+                Assert.Equal("Back to Issues", button.Text);
+                Assert.False(SplitOf(panel).Visible);
+            });
+        }
+
+        [Fact]
+        public void KeyboardFocus_IsOnSomethingShowing_AfterThePaneGrowsOrShrinks()
+        {
+            WithProject(Enumerable.Repeat(Topic, 3).ToArray(), 320, 250, (panel, form) =>
+            {
+                form.Activate();
+                panel.Dock = DockStyle.None;
+                panel.Size = new Size(320, 250); Pump(null, 200);
+                var more = ButtonNamed(panel, "More Options");
+                more.Focus(); more.PerformClick(); Pump(null, 200);
+                more.Focus();
+                Assert.True(more.Focused, "the test needs keyboard focus");
+                panel.Size = new Size(320, 900); Pump(null, 200);
+                AssertFocusShows(panel, "after growing from More Options");
+
+                // A Stop button moves between the two bars, and keeps the focus.
+                var stop = (Button)typeof(FindingsPanel).GetField("_stop", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(panel);
+                stop.Visible = true; Pump(null, 100);
+                stop.Focus();
+                Assert.True(stop.Focused);
+                panel.Size = new Size(320, 250); Pump(null, 200);
+                Assert.True(stop.Focused, "focus left Stop when the pane shrank");
+                panel.Size = new Size(320, 900); Pump(null, 200);
+                Assert.True(stop.Focused, "focus left Stop when the pane grew");
+            });
+        }
+
+        private static void AssertFocusShows(FindingsPanel panel, string where)
+        {
+            var focused = All(panel).LastOrDefault(c => c.Focused);
+            Assert.True(focused != null, where + ": no control has keyboard focus");
+            Assert.True(focused.CanFocus, where + ": keyboard focus is on a hidden " + focused.GetType().Name + " '" + focused.Text + "'");
+        }
+
+        [Fact]
+        public void UnderMoreOptions_AnArrowKeyChangesAFilter_AndThePageStaysOpen()
+        {
+            WithProject(Enumerable.Repeat(Topic, 3).ToArray(), 320, 250, (panel, form) =>
+            {
+                form.Activate();
+                ButtonNamed(panel, "More Options").PerformClick(); Pump(null, 200);
+                var box = All(panel).OfType<ComboBox>().First(c => c.Visible && c.Items.Count > 1);
+                box.Focus();
+                var before = box.SelectedIndex;
+                SendMessage(box.Handle, 0x100 /* WM_KEYDOWN */, (IntPtr)(int)Keys.Down, IntPtr.Zero);
+                SendMessage(box.Handle, 0x101, (IntPtr)(int)Keys.Down, IntPtr.Zero);
+                Pump(null, 300);
+                Assert.NotEqual(before, box.SelectedIndex);
+                Assert.Equal("Back to Issues", ButtonNamed(panel, "Back to Issues").Text);
+                Assert.False(SplitOf(panel).Visible, "the page closed");
+
+                // Picking from the open list is using it: back to the issues.
+                box.DroppedDown = true; Pump(null, 100);
+                box.SelectedIndex = before;
+                box.DroppedDown = false; Pump(null, 300);
+                Assert.True(SplitOf(panel).Visible, "the page stayed after a pick from the list");
+            });
+        }
+
+        [Theory]
+        [InlineData(320, 300)]
+        [InlineData(180, 300)]
+        [InlineData(150, 350)]
+        [InlineData(150, 200)]
+        public void DuringThePracticeSteps_AShortPaneKeepsMoreOptionsAndTheStatusWhole(int width, int height)
+        {
+            FlareAI.Core.Settings.GuidedTour.Start(true);
+            FlareAI.Core.Settings.GuidedTour.Notify(FlareAI.Core.Settings.TourEvent.TopicLinted);
+            WithProject(Enumerable.Repeat(Topic, 3).ToArray(), 320, 800, (panel, form) =>
+            {
+                panel.SetTabs(7, 183);
+                panel.Dock = DockStyle.None;
+                foreach (var size in new[] { new Size(320, 300), new Size(width, height) })
+                {
+                    panel.Size = size; Pump(null, 200);
+                    var where = size.Width + "x" + size.Height + ": ";
+                    var more = ButtonNamed(panel, "More Options");
+                    var status = All(panel).OfType<FlowLayoutPanel>().Single(f => f.Controls.Contains(more)).Controls.OfType<Label>().Single();
+                    foreach (var c in new Control[] { more, status })
+                    {
+                        Assert.True(c.Visible, where + c.GetType().Name + " is hidden");
+                        Assert.True(panel.ClientRectangle.Contains(RectIn(panel, c)), where + c.GetType().Name + " " + RectIn(panel, c) + " is cut off");
+                    }
+                    AssertNothingCoversAnything(where, panel);
+                }
+                // What doesn't fit is under More Options, not lost.
+                ButtonNamed(panel, "More Options").PerformClick(); Pump(null, 200);
+                Assert.Contains(All(panel).OfType<Button>(), b => b.Visible && b.Text == "Skip Tour");
+                Assert.Contains(All(panel).OfType<RadioButton>(), b => b.Visible && b.Text.StartsWith("This Topic"));
+            });
+        }
+
+        [Theory]
+        [InlineData(220, 700)]
+        [InlineData(320, 640)]
+        public void ByRule_TheRulesFirstButtonShows_EvenWhenItIsGreyed(int width, int height)
+        {
+            WithProject(Enumerable.Repeat(Topic, 6).ToArray(), width, height, (panel, form) =>
+            {
+                All(panel).OfType<ListView>().Single().Items[0].Selected = true; Pump(null, 300);
+                var button = All(panel).OfType<Button>().Single(b => b.Visible && b.Text.StartsWith("Change All", StringComparison.Ordinal));
+                Control card = button.Parent.Parent;
+                Assert.True(RectIn(card, button).Bottom <= card.ClientSize.Height, "Change All " + RectIn(card, button) + " is below the card's edge " + card.ClientSize.Height);
+            });
+        }
+
+        /// <summary>What holds at every size from 150 wide and 200 tall.</summary>
+        private static void AssertThePaneIsSound(string where, FindingsPanel panel, ListView list, bool walking)
+        {
+            int width = panel.Width, height = panel.Height;
+            AssertNothingCoversAnything(where, panel);
+            var walk = All(panel).OfType<WalkStrip>().Single();
+            Assert.False(walk.Visible && walk.VerticalScroll.Visible && height >= 250, where + "the walk strip scrolls");
+            AssertWholeRows(where, list);
+            foreach (var strip in panel.Controls.OfType<Panel>().Where(p => p.Visible && !(p is FlowLayoutPanel)))
+                Assert.False(strip.VerticalScroll.Visible, where + "a strip over or under the issues scrolls");
+            AssertDetailsUsableOrGone(where, panel);
+            // Gone only when short of room: a tall pane shows them.
+            if (height >= 500) Assert.False(SplitOf(panel).Panel2Collapsed, where + "a tall pane leaves the details out");
+            if (width >= 320 && height >= 250 && walking) AssertThreeRows(list, where);
         }
 
         /// <summary>No sideways scroll bar, and nothing drawn between the last whole row and the list's bottom edge.</summary>

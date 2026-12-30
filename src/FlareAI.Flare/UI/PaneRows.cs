@@ -95,6 +95,34 @@ namespace FlareAI.Flare.UI
             return new[] { diff, why, top + head + gap + diff + gap + why + gap + buttons };
         }
 
+        /// <summary>A list row's edges, and whether it is the last one.</summary>
+        public struct Row
+        {
+            public readonly int Top, Bottom;
+            public readonly bool Last;
+            public Row(int top, int bottom, bool last) { Top = top; Bottom = bottom; Last = last; }
+        }
+
+        /// <summary>
+        /// Where the last whole row of a list <paramref name="height"/> tall ends, when rows go on past its bottom edge; else
+        /// <paramref name="height"/>. <paramref name="rowAt"/> says which row is at a height. It looks only upwards, so it ends
+        /// whatever the list answers: Windows can report a row below the place it was asked about.
+        /// </summary>
+        public static int CutFrom(int height, Func<int, Row?> rowAt)
+        {
+            var passed = false;
+            for (var y = height - 1; y > 0; y -= 3)
+            {
+                var row = rowAt(y);
+                if (row == null) continue;
+                var found = row.Value;
+                if (found.Bottom <= height) return passed || found.Bottom < height && !found.Last ? found.Bottom : height;
+                passed = true;
+                y = Math.Min(y, found.Top);
+            }
+            return height;
+        }
+
         /// <summary>The list's share of the shared area (list, divider and drawer) by default.</summary>
         public const double DrawerShare = 0.6;
 
