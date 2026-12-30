@@ -20,6 +20,8 @@ namespace FlareAI.TestKit
             // takes long enough to measure, and the larger input is repeated as often.
             var repeats = 1;
             while (CpuTime.Of(() => Repeat(small, repeats)) < Floor && repeats < 1 << 20) repeats *= 2;
+            // Work that takes no time at all did nothing, perhaps because its input was refused. That is not keeping pace.
+            if (repeats >= 1 << 20) throw new InvalidOperationException("The work at size " + size + " takes no measurable time, so it can't be compared.");
             var large = prepare(size * factor);
             // The larger run is long enough that one measurement is exact to a few percent.
             return new Measured { Small = Best(() => Repeat(small, repeats)), Large = CpuTime.Of(() => Repeat(large, repeats)), Factor = factor, Repeats = repeats };

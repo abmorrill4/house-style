@@ -85,6 +85,7 @@ namespace FlareAI.Core.Tests
             Assert.True(once.KeepsPace, "once through: " + once);
             Assert.True(sorting.KeepsPace, "sorting: " + sorting);
             Assert.False(pairs.KeepsPace, "every pair: " + pairs);
+            Assert.Throws<InvalidOperationException>(() => Scaling.Of(n => () => { }, 8000));   // work that does nothing is not a pass
         }
 
         // A step that hangs must fail by name, not hold up the run until the five-minute limit ends it.

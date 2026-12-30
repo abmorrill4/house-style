@@ -53,7 +53,7 @@ Detail is in `docs/testing/TEST-DESIGN.md`.
 - **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
 
 ## Fast checks by area
-Run the check for the area you changed before you ask for a review. Each runs offline in under a minute. `--filter "FullyQualifiedName~FastCheck"` on a test project runs all of its checks.
+Run the check for the area you changed before you ask for a review. Each runs offline in about a minute or less. `--filter "FullyQualifiedName~FastCheck"` on a test project runs all of its checks.
 | Area | What it shows | Command |
 |---|---|---|
 | Long text: the linter, the grammar checks without AI, diffs and validation | A step that takes far longer than its text grew. Add a step to `LongTextFastCheck` when you add one that reads a whole paragraph or topic | `dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~LongTextFastCheck"` |
