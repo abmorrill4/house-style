@@ -1153,14 +1153,6 @@ namespace FlareAI.Flare.UI
             else { SizeCard(); _list.Focus(); }
         }
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern short GetKeyState(int key);
-
-        private static bool ArrowKeyDown()
-        {
-            for (var key = (int)Keys.Left; key <= (int)Keys.Down; key++) if (GetKeyState(key) < 0) return true;
-            return false;
-        }
-
         /// <summary>Using anything under More Options goes back to the issues, as a menu does.</summary>
         private void CloseOptionsAfterUse(Control root)
         {
@@ -1172,7 +1164,8 @@ namespace FlareAI.Flare.UI
             {
                 if (c is Button) c.Click += (s, e) => close();
                 var radio = c as RadioButton;
-                if (radio != null) radio.Click += (s, e) => { if (!ArrowKeyDown()) close(); };   // arrow keys only move between the choices
+                // A choice the writer picks has the focus. One an arrow key moves to is checked before it gets it, so the page stays.
+                if (radio != null) radio.CheckedChanged += (s, e) => { if (radio.Checked && radio.Focused) close(); };
                 var box = c as ComboBox;
                 if (box != null)
                 {

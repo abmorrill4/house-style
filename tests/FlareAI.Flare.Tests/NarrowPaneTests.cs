@@ -1320,6 +1320,27 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        [Fact]
+        public void UnderMoreOptions_AnArrowKeyMovesBetweenByRuleAndByFile_AndThePageStaysOpen()
+        {
+            WithProject(Enumerable.Repeat(Topic, 3).ToArray(), 320, 250, (panel, form) =>
+            {
+                form.Activate();
+                ButtonNamed(panel, "More Options").PerformClick(); Pump(null, 200);
+                var byRule = All(panel).OfType<RadioButton>().Single(r => r.Visible && r.Text == "By rule");
+                var byFile = All(panel).OfType<RadioButton>().Single(r => r.Visible && r.Text == "By file");
+                byRule.Focus();
+                // Posted, so it goes through the message loop as a key press does.
+                PostMessage(byRule.Handle, 0x100 /* WM_KEYDOWN */, (IntPtr)(int)Keys.Right, IntPtr.Zero);
+                PostMessage(byRule.Handle, 0x101, (IntPtr)(int)Keys.Right, IntPtr.Zero);
+                Pump(null, 400);
+                Assert.True(byFile.Checked, "the arrow key didn't move to By file; focus on " + string.Join(",", All(panel).Where(c => c.Focused).Select(c => c.GetType().Name + " '" + c.Text + "'")) + " rule " + byRule.Checked);
+                Assert.False(SplitOf(panel).Visible, "the page closed");
+            });
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
+
         [Theory]
         [InlineData(320, 300)]
         [InlineData(180, 300)]
