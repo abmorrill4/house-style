@@ -30,10 +30,13 @@ namespace FlareAI.Core.Actions
     public sealed class ReviewCache
     {
         /// <summary>
-        /// Reviews kept, least recently used dropped first. A review is about 1 KB of text and takes one 4 KB block on disk,
-        /// so this is a budget of 8 MB.
+        /// Reviews kept, least recently used dropped first. Fix Grammar's answers, about two to a paragraph, are kept apart
+        /// from them, three times as many, so that neither pushes the other out. Each file is about 1 KB of text and takes
+        /// one 4 KB block on disk, so both together are a budget of 32 MB.
         /// </summary>
         public const int DefaultCapacity = 2000;
+
+        private const int AnswersPerReview = 3;
 
         /// <summary>The format of a saved review. A file of any other version is deleted when read.</summary>
         private const int Version = 2;
@@ -44,6 +47,7 @@ namespace FlareAI.Core.Actions
         private readonly Dictionary<string, Flight> _flights = new Dictionary<string, Flight>(StringComparer.Ordinal);
         private readonly object _gate = new object();
         private long _lastUsed;
+        private int _writes;
 
         /// <summary>A review being made: others that ask for the same unit wait for it.</summary>
         private sealed class Flight
@@ -305,6 +309,33 @@ namespace FlareAI.Core.Actions
             return fixes;
         }
 
+        /// <summary>The answer saved for a request's identity (<see cref="RequestKey"/>), or null.</summary>
+        public string GetAnswer(string identity)
+        {
+            var name = identity + ".answer";
+            lock (_gate)
+            {
+                if (_folder == null ? !_memory.ContainsKey(name) : !File.Exists(FileOf(name))) return null;
+                try
+                {
+                    var answer = _folder == null ? _memory[name].Key : File.ReadAllText(FileOf(name), Encoding.UTF8);
+                    Touch(name);
+                    return answer;
+                }
+                catch (IOException ex) { Diagnostics.Log("saved answer " + name, ex); return null; }
+                catch (UnauthorizedAccessException ex) { Diagnostics.Log("saved answer " + name, ex); return null; }
+            }
+        }
+
+        public void PutAnswer(string identity, string json)
+        {
+            lock (_gate)
+            {
+                Write(identity + ".answer", json);
+                Trim();
+            }
+        }
+
         /// <summary>Deletes every saved review (Settings). False when any could not be deleted.</summary>
         public bool Clear()
         {
@@ -520,8 +551,11 @@ namespace FlareAI.Core.Actions
 
         private void Trim()
         {
+            // Listing the folder costs more than a write, so a large cache is trimmed once in many writes.
+            if (_writes++ % Math.Max(1, _capacity / 16) != 0) return;
             var all = Names("*");
-            for (var i = _capacity; i < all.Count; i++) Delete(all[i]);
+            Func<string, bool> answer = n => n.EndsWith(".answer", StringComparison.Ordinal);
+            foreach (var name in all.Where(n => !answer(n)).Skip(_capacity).Concat(all.Where(answer).Skip(_capacity * AnswersPerReview)).ToList()) Delete(name);
         }
 
         private static StyleFinding Copy(StyleFinding f)

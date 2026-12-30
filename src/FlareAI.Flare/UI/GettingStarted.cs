@@ -68,12 +68,12 @@ namespace FlareAI.Flare.UI
         }
 
         /// <summary>Shows a first-time note as a notice, the first time only.</summary>
-        public static void Note(Form owner, FirstTimeNote note)
+        public static void Note(Form owner, FirstTimeNote note, bool inPane = false)
         {
             try
             {
                 var o = Onboarding.Load();
-                var text = o.TakeNote(note);
+                var text = o.TakeNote(note, inPane);
                 if (text == null) return;
                 o.Save();
                 Toast.Show(owner, text);

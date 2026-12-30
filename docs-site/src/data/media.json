@@ -52,37 +52,37 @@
     },
     "ask-ai-result": {
       "asset": "docs-site/src/assets/screenshots/ask-ai-result.png",
-      "commit": "ec8fa6c",
-      "date": "2026-12-26",
+      "commit": "208a8f69",
+      "date": "2026-12-29",
       "size": [
         826,
         313
       ],
       "definition": "adfbb7be17882c67",
       "files": {
-        "src/FlareAI.Flare/UI/DiffView.cs": "d1cc7f157d554e67",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
+        "src/FlareAI.Flare/UI/DiffView.cs": "ca9a00e73852600c",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
         "src/FlareAI.Flare/UI/DiffView.cs": "8c614a91c0e58df2",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     },
     "context-menu-rewrite": {
       "asset": "docs-site/src/assets/screenshots/context-menu-rewrite.png",
-      "commit": "d957c0a",
-      "date": "2026-12-27",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
-        433,
-        87
+        442,
+        98
       ],
-      "definition": "46027e8c482a846a",
+      "definition": "8fc944bf009a8162",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
+        "src/FlareAI.Flare/Commands.cs": "54580f907af56745",
         "src/FlareAI.Flare/EditorIntegration.cs": "4df317f5364ab105"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
+        "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f",
         "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"
       }
     },
@@ -120,15 +120,15 @@
     },
     "lint-project-by-rule": {
       "asset": "docs-site/src/assets/screenshots/lint-project-by-rule.png",
-      "commit": "086bf09",
-      "date": "2026-12-27",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         480,
         290
       ],
       "definition": "66397f9fae3e979c",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -138,15 +138,15 @@
     },
     "lint-topic": {
       "asset": "docs-site/src/assets/screenshots/lint-topic.png",
-      "commit": "086bf09",
-      "date": "2026-12-27",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         1366,
         368
       ],
       "definition": "72b495269964ea94",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -156,18 +156,18 @@
     },
     "lint-topic-menu": {
       "asset": "docs-site/src/assets/screenshots/lint-topic-menu.png",
-      "commit": "d957c0a",
-      "date": "2026-12-27",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         167,
         68
       ],
       "definition": "d74ef666506c2465",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea"
+        "src/FlareAI.Flare/Commands.cs": "54580f907af56745"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f"
+        "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f"
       }
     },
     "margin-markers": {
@@ -188,18 +188,18 @@
     },
     "ribbon": {
       "asset": "docs-site/src/assets/screenshots/ribbon.png",
-      "commit": "d957c0a",
-      "date": "2026-12-27",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         933,
         124
       ],
       "definition": "803a8913da6ab84f",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea"
+        "src/FlareAI.Flare/Commands.cs": "54580f907af56745"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f"
+        "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f"
       }
     },
     "rule-decisions": {
@@ -252,7 +252,7 @@
     },
     "settings-ai": {
       "asset": "docs-site/src/assets/screenshots/settings-ai.png",
-      "commit": "5ce0fc8f",
+      "commit": "a086dcc2",
       "date": "2026-12-29",
       "size": [
         645,
@@ -260,17 +260,17 @@
       ],
       "definition": "a427a8e3699958b3",
       "files": {
-        "src/FlareAI.Core/Settings/AiChoice.cs": "a0b6d5260274380f",
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "7b4de0f7608b1797"
+        "src/FlareAI.Core/Settings/AiChoice.cs": "bc49de84be1e6fbd",
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "6d6c41a6088402e8"
       },
       "strings": {
         "src/FlareAI.Core/Settings/AiChoice.cs": "e07cb798d973f46c",
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "3b3bd136c5552bc0"
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "f179369d209ceb50"
       }
     },
     "settings-style-guide": {
       "asset": "docs-site/src/assets/screenshots/settings-style-guide.png",
-      "commit": "5ce0fc8f",
+      "commit": "a086dcc2",
       "date": "2026-12-29",
       "size": [
         645,
@@ -278,10 +278,10 @@
       ],
       "definition": "52b2ab35b1dd5400",
       "files": {
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "7b4de0f7608b1797"
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "6d6c41a6088402e8"
       },
       "strings": {
-        "src/FlareAI.Flare/UI/SettingsForm.cs": "3b3bd136c5552bc0"
+        "src/FlareAI.Flare/UI/SettingsForm.cs": "f179369d209ceb50"
       }
     },
     "setup-ai": {
@@ -320,33 +320,33 @@
     },
     "use-variable-after": {
       "asset": "docs-site/src/assets/screenshots/use-variable-after.png",
-      "commit": "e635d66",
-      "date": "2026-12-28",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         1366,
         383
       ],
       "definition": "12a11f252267c2cc",
       "files": {
-        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "41d32dc660c6b214",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "636160502f3233cf",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e"
       },
       "strings": {
-        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "b4adb69b6e253f3e",
+        "src/FlareAI.Flare/FlareDocumentAdapter.cs": "983c362b5e90f1e8",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "use-variable-before": {
       "asset": "docs-site/src/assets/screenshots/use-variable-before.png",
-      "commit": "e635d66",
-      "date": "2026-12-28",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
       "size": [
         1366,
         368
       ],
       "definition": "054b91adefa844d9",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
@@ -370,41 +370,41 @@
       }
     },
     "change-ignore": {
-      "commit": "ec8fa6c",
-      "date": "2026-12-26",
-      "version": "0.3.23",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
+      "version": "0.3.25",
       "seconds": 32,
       "definition": "043d9c0a15dd81d1",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "install-first-lint": {
-      "commit": "b97944d",
-      "date": "2026-12-27",
-      "version": "0.3.24",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
+      "version": "0.3.25",
       "seconds": 36,
       "definition": "037416c07f9a1cf3",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f"
+        "src/FlareAI.Flare/Commands.cs": "54580f907af56745",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
+        "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f",
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde"
       }
     },
     "lint-project-pane": {
-      "commit": "e1d2ce3",
-      "date": "2026-12-26",
-      "version": "0.3.23",
+      "commit": "6ac39639",
+      "date": "2026-12-29",
+      "version": "0.3.25",
       "seconds": 31,
       "definition": "f985ddf32ebf4a5d",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "e960b50ba25c249e",
         "src/FlareAI.Flare/UI/PaneRows.cs": "3d5910d9e852333f"
       },
       "strings": {
@@ -413,35 +413,35 @@
       }
     },
     "lint-topic-ai-review": {
-      "commit": "ec8fa6c",
-      "date": "2026-12-26",
-      "version": "0.3.23",
+      "commit": "208a8f69",
+      "date": "2026-12-29",
+      "version": "0.3.25",
       "seconds": 48,
       "definition": "79961a9dd68e60e1",
       "files": {
-        "src/FlareAI.Flare/UI/FindingsPanel.cs": "520c3b205abbb82f",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
+        "src/FlareAI.Flare/UI/FindingsPanel.cs": "3b200a87fd8ff55b",
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
         "src/FlareAI.Flare/UI/FindingsPanel.cs": "35143a026d021dde",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     },
     "rewrite-ask-ai": {
-      "commit": "b97944d",
-      "date": "2026-12-27",
-      "version": "0.3.24",
+      "commit": "208a8f69",
+      "date": "2026-12-29",
+      "version": "0.3.25",
       "seconds": 40,
       "definition": "bcc632cb0de7936a",
       "files": {
-        "src/FlareAI.Flare/Commands.cs": "9a00ce96ebf3abea",
+        "src/FlareAI.Flare/Commands.cs": "54580f907af56745",
         "src/FlareAI.Flare/UI/AskForm.cs": "7065c08049312c14",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "31a9a5a4d74feb7e"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "10779742b9a6bebf"
       },
       "strings": {
-        "src/FlareAI.Flare/Commands.cs": "4483186d3dddf03f",
+        "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f",
         "src/FlareAI.Flare/UI/AskForm.cs": "7391cc2cfe48c231",
-        "src/FlareAI.Flare/UI/ResultForm.cs": "c6c923d3f5b108e9"
+        "src/FlareAI.Flare/UI/ResultForm.cs": "fcc49dd69e6d3b94"
       }
     }
   }

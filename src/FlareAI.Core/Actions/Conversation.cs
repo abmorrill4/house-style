@@ -140,13 +140,27 @@ namespace FlareAI.Core.Actions
 
             var errors = new List<string>();
             bool restructure; string note;
-            var changes = Contracts.ReadRewrite(json, conv.Map, errors, out restructure, out note);
+            var rejected = new HashSet<string>(StringComparer.Ordinal);
+            var changes = Contracts.ReadRewrite(json, conv.Map, errors, out restructure, out note, rejected);
             if (errors.Count > 0) Diagnostics.Log("converse: " + errors.Count + " contract breach(es); kept the valid changes");
-            if ((string)json["kind"] == "change" && changes.Count > 0 && !restructure)
+            var leftOut = rejected.Where(id => !changes.ContainsKey(id)).Select(id => NotMade(conv.Map, id)).Distinct().ToList();
+            var proposal = (string)json["kind"] == "change" && changes.Count > 0 && !restructure ? ProposalFromChanges(conv.Blocks, conv.Map, changes, rejected) : null;
+            if (proposal != null) leftOut = proposal.Held.Concat(leftOut).ToList();
+            var why = string.Join("  ", leftOut.ToArray());
+
+            if (proposal != null && proposal.WordPlan.Count > 0)
             {
                 turn.Kind = "change";
-                turn.Proposal = ProposalFromChanges(conv.Blocks, conv.Map, changes);
-                turn.Answer = said.Length > 0 ? said : "Here is a change.";
+                turn.Proposal = proposal;
+                turn.Answer = (said.Length > 0 ? said : "Here is a change.") + (why.Length > 0 ? "\n\n" + why : "");
+            }
+            else if ((string)json["kind"] == "change" || rejected.Count > 0)
+            {
+                // Nothing will be written, so the model's own words, which may say it made a change, aren't shown.
+                turn.Kind = "answer";
+                turn.Answer = restructure ? "This needs a structural change that wording alone can't make." + (why.Length > 0 ? "  " + why : "")
+                                          : "No wording changes." + (why.Length > 0 ? " " + why : "");
+                turn.Note = restructure ? (turn.Note.Length > 0 ? turn.Note : note ?? "") : "";
             }
             else
             {
@@ -161,8 +175,19 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>A proposal from new text for runs: each changed run's text replaced on a clone, planned as word-level changes, held back where only the author may decide.</summary>
-        private RewriteProposal ProposalFromChanges(IList<XmlNode> blocks, RunMap map, Dictionary<string, string> changes)
+        private RewriteProposal ProposalFromChanges(IList<XmlNode> blocks, RunMap map, Dictionary<string, string> changes, ICollection<string> rejected)
         {
+            // A rewording is written whole or not at all, block by block.
+            Func<string, int> blockOf = id =>
+            {
+                XmlText run;
+                if (!map.Runs.TryGetValue(id, out run)) return -1;
+                for (XmlNode n = run; n != null; n = n.ParentNode)
+                    if (blocks.Contains(n)) return blocks.IndexOf(n);
+                return -1;
+            };
+            var refused = new HashSet<int>(rejected.Where(id => !changes.ContainsKey(id)).Select(blockOf));
+            var asked = changes.Keys.ToList();
             var proposal = new RewriteProposal
             {
                 OriginalBlocks = blocks, View = AcceptedView.Of(blocks), Validation = new ValidationResult(), Notes = new List<string>(),
@@ -170,10 +195,20 @@ namespace FlareAI.Core.Actions
             };
             foreach (var id in changes.Keys.ToList())
             {
-                var held = MeaningGuard.Check(map.Texts[id], changes[id], MeaningGuard.InCode(map.Runs[id]), "Kept a sentence as it was: the suggested wording");
+                var held = MeaningGuard.Check(map.Texts[id], changes[id], MeaningGuard.InCode(map.Runs[id]), ActionRunner.KeptLead);
                 if (held == null) continue;
                 changes.Remove(id);
                 proposal.Held.Add(held);
+            }
+            LeaveOutUnwritable(map, changes, proposal.Held, false, null);
+            foreach (var id in asked.Where(id => !changes.ContainsKey(id))) refused.Add(blockOf(id));
+            // A refused change the answer made up belongs to no block, so none is trusted.
+            foreach (var at in Enumerable.Range(0, blocks.Count).Where(i => refused.Contains(i) || refused.Contains(-1)))
+            {
+                var here = changes.Keys.Where(id => blockOf(id) == at).ToList();
+                if (here.Count == 0) continue;
+                proposal.Held.Add(NotPartly(blocks[at]));
+                foreach (var id in here) changes.Remove(id);
             }
             var proposed = new List<XmlNode>();
             foreach (var block in blocks)

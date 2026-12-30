@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -69,6 +69,62 @@ namespace FlareAI.Integration.Tests.Llm
                 var asked = File.ReadAllLines(Path.Combine(served, "index.jsonl")).Select(l => Regex.Match(l, "\"key\":\"(\\w+)\"").Groups[1].Value).Distinct().ToList();
                 var unused = Directory.GetFiles(saved, "*.request.json").Select(f => Path.GetFileName(f).Split('.')[0]).Except(asked).ToList();
                 Assert.True(unused.Count == 0, "Recorded requests the product no longer makes: " + string.Join(", ", unused));
+            }
+            finally
+            {
+                ReplayGateway.Stop();
+                ReplayGateway.Instant = false;
+                try { Directory.Delete(served, true); } catch (IOException) { }
+            }
+        }
+
+        [Fact]
+        public void FixGrammarSuggestions_TheAnswerIsRecorded()
+        {
+            var tests = Path.Combine(Repo.Root, @"tests\e2e\tests");
+            var script = File.ReadAllText(Path.Combine(tests, "ai-fix-grammar-suggestions.ps1")).Replace("\r\n", "\n");
+            var model = Regex.Match(script, "(?m)^\\$model = \"([^\"]+)\"").Groups[1].Value;
+            var sentence = Regex.Match(script, "(?m)^\\$sentence = \"([^\"]+)\"").Groups[1].Value;
+            var topic = Regex.Match(script, "(?s)@\"\n(<\\?xml.*?</html>)\n\"@").Groups[1].Value.Replace("$sentence", sentence);
+            Assert.True(model.Length > 0 && sentence.Length > 0 && topic.Length > 0, "The test's model, sentence or topic couldn't be read from ai-fix-grammar-suggestions.ps1.");
+
+            var served = Path.Combine(Path.GetTempPath(), "hs-replay-" + Guid.NewGuid().ToString("N"));
+            var saved = Path.Combine(tests, "ai-fix-grammar-suggestions.recording");
+            if (Directory.Exists(saved)) Files.Copy(saved, served);
+            var free = new TcpListener(IPAddress.Loopback, 0);
+            free.Start();
+            var port = ((IPEndPoint)free.LocalEndpoint).Port;
+            free.Stop();
+            ReplayGateway.Stop();
+            ReplayGateway.Instant = true;
+            ReplayGateway.Start(port, "replay", served, "");
+            try
+            {
+                var settings = new PluginSettings { Provider = LlmProvider.Bifrost, Model = model, FastModel = model, DeepModel = model };
+                var llm = new BifrostClient("http://127.0.0.1:" + port, "no-key-needed", model, 30);
+                var ws = ReviewFixture.Corpus("DigitalBanking");
+                ws.WriteFile("Content/alerts/fix-grammar-suggestions.htm", topic);
+                using (var fx = new ReviewFixture(null, "Content/alerts/fix-grammar-suggestions.htm", llm, false, ws, settings: settings))
+                {
+                    var block = FlareAI.Core.Editing.BlockSelector.FindBody(fx.Doc.Document).SelectSingleNode("*[local-name()='p']");
+                    RewriteProposal proposal = null;
+                    try
+                    {
+                        proposal = fx.Runner.Rewrite(fx.Doc, new List<XmlNode> { block }, fx.Runner.PresetInstruction(RewritePresets.FixGrammar), true, "rewrite", true);
+                    }
+                    catch (LlmException) when (ReplayGateway.Misses > 0) { }
+                    var missed = Directory.GetFiles(served, "*.missed.json").FirstOrDefault();
+                    if (missed != null)
+                    {
+                        var kept = Path.Combine(Path.GetTempPath(), Path.GetFileName(missed));
+                        File.Copy(missed, kept, true);
+                        Assert.Fail("The recording has no answer for a request the product builds. It is in " + kept);
+                    }
+                    // What the live test clicks through: one correction and two suggestions.
+                    Assert.Single(proposal.WordPlan);
+                    Assert.Equal(2, proposal.Suggestions.Count);
+                    Assert.Single(proposal.Held);   // the change the second check refused
+                }
             }
             finally
             {

@@ -34,6 +34,8 @@ namespace FlareAI.Core.Llm
         public bool DefaultModel { get; set; }
         /// <summary>low / medium / high / xhigh / max; null = the model's default.</summary>
         public string Effort { get; set; }
+        /// <summary>Sampling temperature; null (what the plugin sends) leaves it to the model.</summary>
+        public double? Temperature { get; set; }
         /// <summary>The output contract: a JSON schema the response must match (structured outputs). Null = free text.</summary>
         public JObject Schema { get; set; }
         /// <summary>

@@ -2,11 +2,6 @@ This page lists what is being built for House Style and what is planned. It has 
 
 Now is being built, Next is planned to start after that, and Later is being considered and might not be built.
 
-## Now
-
-### AI
-- Fix spelling, grammar and punctuation in selected text. Use Change All for the corrections House Style is sure of, and Change or Ignore for each suggestion. ([#573](https://github.com/abmorrill4/house-style/issues/573)) <!-- note: fix-grammar -->
-
 ## Next
 
 ### AI

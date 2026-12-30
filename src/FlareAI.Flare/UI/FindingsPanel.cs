@@ -2886,7 +2886,7 @@ namespace FlareAI.Flare.UI
         {
             GettingStarted.Mark(ChecklistItem.AiRewrite);
             var form = FindForm();
-            if (form != null) GettingStarted.Note(form, FirstTimeNote.FirstAiRewrite);
+            if (form != null) GettingStarted.Note(form, FirstTimeNote.FirstAiRewrite, true);
             _cost.Text = AiCost.Session();
         }
 

@@ -215,6 +215,13 @@ registering the same `name` twice.
 
 - **List view groups in the pane (2026-12-29, WinForms, seen in the unit tests with visual styles on, as Flare has them).** Each group heading takes about a row. A row added while `ShowGroups` is false gets no group in the Windows list, so turning the headings back on leaves it undrawn and `ListViewItem.Bounds` throws: set each row's `Group` again after turning them on.
 
+## Saved window layout (verified Flare 22.0.9643 on HSFACTORY, 2026-12-29)
+- The layout is `%APPDATA%\MadCap Software\Flare\CatapultMdiEditor\PaneLayoutsWpf v.9\Flare\Default.panelayoutwpf`
+  (XML: `PaneContainer` elements holding `Pane Name=...`). `HKCU\Software\MadCap Software\Flare\CatapultMdiEditor\UI` has
+  `PaneConfiguration` (the layout's name) and `AutoSavePaneLayout`. Flare reads the file as it starts.
+- Flare's layout docks Dynamic Help (`HelpDynamic`) on the right. On the VM it can't reach online Help, and shows a
+  blank pane or a white error page. The e2e harness writes its own layout without it before each launch.
+
 ## Variables and redo (verified Flare 22)
 - Any tracked *node* operation whose content includes a `MadCap:variable` (InsertDocumentNode of a variable, or a
   ReplaceDocumentNode of an element containing one) undoes fine but **crashes Flare on Redo** ("specified node cannot
@@ -233,6 +240,10 @@ registering the same `name` twice.
   and asking the author to use Insert ▸ Variable. Node-level inserts of variables still crash on Redo and stay refused.
 - Inside one operation Flare writes `MadCap:change` elements immediately but adds their `changeData` ids to the head
   only at `EndOperation`: don't use head ids to recognise changes made in the current operation.
+- Flare's live DOM keeps some whitespace beside inline elements as `XmlCDataSection` (`<a>page</a><![CDATA[ ]]>`). Read text as
+  `XmlCharacterData` (not comments), never `XmlText` alone, or the space is lost.
+- A tracked `ReplaceText` of a word that starts a text node after an element and a space leaves an empty `<![CDATA[]]>` between
+  the inserted and the deleted `MadCap:change`, and saves it. Lint Change does the same as Fix Grammar. It holds no characters.
 - `InstallPane` handles waiting messages before it returns, so `WinForms.Timer` ticks and editor events run inside it.
   Code that reacts to "the pane is open" must wait until the panel is on screen (`PanelHost.Showing`). Without that,
   following the active topic replaced and disposed the panel mid-install, and Flare showed its own crash dialog. Seen
@@ -255,6 +266,14 @@ registering the same `name` twice.
 - `ISelection.ReplaceText` with `TrackChange = true` after `Select(...)` gives native word-level changes that
   undo **and redo** cleanly. It leaves `<SelectionMarker/>` (and Start/End) elements in the DOM — remove them
   untracked after each edit or they are saved into the topic and misplace the next replacement.
+- **A tracked `ReplaceText` at the start of a text node that follows an element corrupts the block** (verified Flare 2026,
+  2026-12-27). The new text lands in a `<p MadCap:changes>` nested in the `p`, `h2`, `td` or `div`. It happened after
+  `MadCap:xref`, `MadCap:variable`, `MadCap:keyword`, `img`, `br`, `i`, `b` and a comment, with or without a leading
+  space in the replacement, and in a `p` inside an `li`. Text directly in an `li` or `dd` was written correctly. A
+  collapsed selection writes nothing, and only an untracked replacement adds a space there. `ReplaceSpan` refuses
+  (`TextRuns.SplitsBlockAtStart`). A space before an element, at the end of a run, works.
+  **Not tried in real Flare:** the first text inside bold or another inline element that itself directly follows an
+  element (`<a/><b>text</b>`). It is refused the same way until it is.
 - `Select(string)` selects the first match; checking `Selection.GetXmlNodeList()` contains the intended text node
   only pins the node, not the offset. Search on until the wanted match inside the node (`TextSearch.Occurrence` counts the
   earlier ones), or "you" will hit the "you" inside "your". Every edit splits text nodes: re-locate before each edit, right-most
@@ -262,6 +281,13 @@ registering the same `name` twice.
   changes tracked since), because identical list items and sentences have the same text and context.
 - One `StartOperation/EndOperation` around many edits = one Ctrl+Z. Flare assigns one Add/Remove change id
   pair per operation.
+
+- **A paragraph that starts with a variable** (verified Flare 22, 2026-12-27, tests/e2e/tests/variable-first-fix.ps1). Once it
+  holds a tracked change, `Select(XmlNode)` on the `p` leaves no selection, and `Selection.SetSelectionLength(0)` throws
+  `NullReferenceException`. `SelectText` then puts the caret at the start of the topic and searches from there.
+- **A topmost notice and focus** (same day). A WinForms form with the `TopMost` property set became the active window on
+  `Show`, despite `ShowWithoutActivation` and `WS_EX_NOACTIVATE`, and Ctrl+Z didn't reach the editor until it closed. The
+  notice gets `WS_EX_TOPMOST` in `CreateParams` instead.
 
 ## Selecting an element, then searching (#550, verified Flare 22, tested live 2026-12-25)
 - `Select(XmlNode)` on a `p` (also in a table cell or drop-down body) or an `li` (also nested) selects the element's whole text,

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
@@ -18,12 +19,36 @@ namespace FlareAI.Core.Llm
             AnthropicClient.AllowParallelCalls();
         }
 
+        /// <summary>
+        /// What a test run does when it is about to reach a model: it ends the test process, so the build fails even where
+        /// the call's failure would have been caught. Only a test replaces it.
+        /// </summary>
+        internal static Action<string> LiveCallInTest = url =>
+            Environment.FailFast("A test tried to call a live model at " + new Uri(url).Host + ". Give it a scripted or recorded client.");
+
+        /// <summary>Whether the address is one a model could answer from: not this computer and not a name reserved for examples.</summary>
+        internal static bool IsLive(string url)
+        {
+            Uri uri;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.IsLoopback) return false;
+            var host = "." + uri.Host.ToLowerInvariant().TrimEnd('.');
+            return !new[] { ".test", ".example", ".invalid", ".localhost", ".example.com", ".example.net", ".example.org" }
+                .Any(end => host.EndsWith(end, StringComparison.Ordinal));
+        }
+
+        /// <summary>Every request to a model passes here first. It does nothing outside the test projects.</summary>
+        internal static void Sending(string url)
+        {
+            if (Paths.TestProfile != null && IsLive(url)) LiveCallInTest(url);
+        }
+
         /// <param name="who">The provider's name in messages; null for the company gateway.</param>
         /// <param name="headers">Adds the key and any other header.</param>
         /// <param name="parse">Reads a 2xx body.</param>
         public static T Post<T>(string url, byte[] payload, int timeoutMs, string baseUrl, string key, bool gateway, string who,
                                 Action<HttpWebRequest> headers, Func<string, T> parse, CancellationToken cancel = default(CancellationToken))
         {
+            Sending(url);
             var http = (HttpWebRequest)WebRequest.Create(url);
             http.Method = "POST";
             http.ContentType = "application/json";

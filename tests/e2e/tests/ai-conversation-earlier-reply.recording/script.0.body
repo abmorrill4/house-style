@@ -1,0 +1,1 @@
+{"object":"chat.completion","model":"gpt-6-luna","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"{\"kind\":\"change\",\"answer\":\"I made the sentence shorter.\",\"rule_ids\":[],\"changes\":[{\"run_id\":\"r1\",\"text\":\"You can change a payee anytime.\"}],\"needs_restructure\":false,\"note\":\"\"}","refusal":null}}]}

@@ -75,6 +75,11 @@ namespace FlareAI.Flare
             Id = "shorten", Label = "Shorten", Icon = "rewrite", Group = GroupAi,
             Tooltip = "Rewrite the selected text with fewer words."
         };
+        public static readonly CommandInfo FixGrammar = new CommandInfo
+        {
+            Id = "fixgrammar", Label = "Fix Grammar", Icon = "rewrite", Group = GroupAi,
+            Tooltip = "Correct the grammar, spelling, and punctuation of the selected text."
+        };
         public static readonly CommandInfo Ask = new CommandInfo
         {
             Id = "ask", Label = "Ask AI", KeyTip = "A", Icon = "ask", Group = GroupAi,
@@ -220,7 +225,7 @@ namespace FlareAI.Flare
         public static readonly IList<CommandInfo> ProjectMenu = new List<CommandInfo> { LintFolders };
 
         /// <summary>The items of Rewrite's menu and of the right-click Rewrite item: the one-click rewrites.</summary>
-        public static readonly IList<CommandInfo> RewriteMenu = new List<CommandInfo> { Simplify, Shorten };
+        public static readonly IList<CommandInfo> RewriteMenu = new List<CommandInfo> { Simplify, Shorten, FixGrammar };
 
         /// <summary>The ribbon's split buttons and their menu items. The button runs its own command.</summary>
         public static readonly IDictionary<CommandInfo, IList<CommandInfo>> SplitMenus = new Dictionary<CommandInfo, IList<CommandInfo>>

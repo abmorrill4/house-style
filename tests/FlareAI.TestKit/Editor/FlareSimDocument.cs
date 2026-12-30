@@ -132,6 +132,11 @@ namespace FlareAI.TestKit.Editor
                 TextSearch.Occurrence(text, ref s, ref l);
                 replacement = text.Substring(s, start - s) + replacement + text.Substring(start + length, s + l - start - length);
             }
+            // Real Flare would put a paragraph inside the paragraph here, so the adapter doesn't write it.
+            var at = start;
+            var span = length;
+            TextSearch.Occurrence(text, ref at, ref span);
+            if (at == 0 && TextRuns.SplitsBlockAtStart(run)) return false;
             if (!SelectText(run, start, length)) return false;
             ReplaceSelection(replacement);
             return true;

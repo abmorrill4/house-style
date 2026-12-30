@@ -67,6 +67,7 @@ namespace FlareAI.Core.Llm
             };
             var system = SystemBlocks(req);
             if (system != null) body["system"] = system;
+            if (req.Temperature != null) body["temperature"] = req.Temperature.Value;
             var output = new JObject();
             if (!string.IsNullOrEmpty(req.Effort)) output["effort"] = req.Effort;
             if (req.Schema != null) output["format"] = new JObject { ["type"] = "json_schema", ["schema"] = req.Schema };
@@ -141,6 +142,7 @@ namespace FlareAI.Core.Llm
             var model = string.IsNullOrEmpty(request.Model) ? _model : request.Model;
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
 
+            LlmHttp.Sending(_baseUrl + "/v1/messages");
             var http = (HttpWebRequest)WebRequest.Create(_baseUrl + "/v1/messages");
             http.Method = "POST";
             http.ContentType = "application/json";

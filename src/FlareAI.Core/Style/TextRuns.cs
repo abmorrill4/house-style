@@ -50,6 +50,36 @@ namespace FlareAI.Core.Style
             foreach (XmlNode c in n.ChildNodes) Walk(c, removed, runs);
         }
 
+        /// <summary>
+        /// True when Flare can't write a tracked change at the start of this run: in a paragraph, heading, cell or div,
+        /// replacing text that begins right after an element (a link, variable, image, bold, an earlier tracked change)
+        /// puts a paragraph inside the paragraph. List items and definitions take the change as it should be
+        /// (verified Flare 2026, docs/flare-api-notes.md).
+        /// </summary>
+        public static bool SplitsBlockAtStart(XmlNode run) { return SplitsBlockAfter(run) != null; }
+
+        /// <summary>The element (or comment) that <see cref="SplitsBlockAtStart"/> is about; null when the run can be written.</summary>
+        public static XmlNode SplitsBlockAfter(XmlNode run)
+        {
+            // The first text of formatted text starts where the formatting does.
+            var node = run;
+            while (node.PreviousSibling == null && node.ParentNode != null && Inline.Contains(node.ParentNode.LocalName)) node = node.ParentNode;
+            var parent = node.ParentNode;
+            if (parent == null || parent.LocalName == "li" || parent.LocalName == "dd") return null;
+            var before = node.PreviousSibling;
+            return before != null && (before.NodeType == XmlNodeType.Element || before.NodeType == XmlNodeType.Comment) ? before : null;
+        }
+
+        private static readonly HashSet<string> Inline = new HashSet<string>(StringComparer.Ordinal)
+        {
+            // HTML phrasing elements that can hold text, and the older ones topics still use.
+            "a", "abbr", "acronym", "b", "bdi", "bdo", "big", "button", "cite", "code", "data", "del", "dfn", "em", "font", "i", "ins",
+            "kbd", "label", "mark", "output", "q", "ruby", "s", "samp", "small", "span", "strike", "strong", "sub", "sup", "time",
+            "tt", "u", "var",
+            // MadCap's.
+            "xref", "change", "footnote", "dropDownHotspot", "togglerHotSpot", "expandingHead", "expandingBody"
+        };
+
         /// <summary>True when the run sits in an h1–h6 (heading-only rules such as sentence case apply).</summary>
         public static bool IsHeading(XmlNode run)
         {

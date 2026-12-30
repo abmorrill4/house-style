@@ -480,7 +480,7 @@ namespace FlareAI.Core.Style
             }
             if (swaps.Count > 0)
             {
-                var rule = new LintRule { LocalName = "GlossaryTerms", Layer = Name, Severity = "warning", Action = "replace", Why = "Glossary term." };
+                var rule = new LintRule { LocalName = "GlossaryTerms", Layer = Name, Severity = "warning", Action = "replace", Why = "Glossary term.", IsTerm = true };
                 foreach (var kv in swaps) rule.Swaps.Add(new KeyValuePair<Regex, string>(new Regex(Bounded(Regex.Escape(kv.Key), kv.Key), RegexOptions.CultureInvariant), kv.Value));
                 Rules.Add(rule);
             }

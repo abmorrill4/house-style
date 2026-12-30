@@ -96,7 +96,6 @@ function Start-Setup($Setup) {
     Set-ReviewUser $captureName $captureInitials
     $script:Run = Start-FlareE2E -Fixture $fixture -Folder "DigitalBanking" -RunDir $docs -Force -Settings $settings -HideFirstTimeNotes
     Start-Sleep 3
-    Close-EmptyPane
 }
 
 function Assert-NoMisses {

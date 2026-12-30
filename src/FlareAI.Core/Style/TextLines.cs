@@ -363,6 +363,7 @@ namespace FlareAI.Core.Style
                     case "a": if (e.HasAttribute("href")) c |= TextContext.Link; break;
                     case "i": case "em": case "cite": c |= TextContext.Emphasis; break;
                     case "q": c |= TextContext.Quote; break;
+                    case "code": case "kbd": case "samp": case "var": c |= TextContext.Code; break;
                 }
                 if (UiClass.IsMatch(e.GetAttribute("class"))) c |= TextContext.UI;
             }

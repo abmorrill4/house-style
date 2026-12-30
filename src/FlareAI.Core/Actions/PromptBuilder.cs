@@ -115,7 +115,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The instruction of a one-click rewrite: the team's file when there is one, else the built-in wording. No rules, no guide.</summary>
-        public string BuildPreset(RewritePreset p) { return Embedded(p.Template).Trim(); }
+        public string BuildPreset(RewritePreset p) { return p.Template == null ? "" : Embedded(p.Template).Trim(); }
 
         /// <summary>A question about the text: answered in words, nothing rewritten.</summary>
         public string BuildQuestion(string fragment, string question)

@@ -32,7 +32,7 @@ Each failure is a **VM failure** or a **test failure**:
 
 Each `results.json` row also has `installSeconds` (empty without `-Install`), `flareStartSeconds`, `queueSeconds`
 (empty when unknown), `resolution`, `windowState`, `paneWidth` and `paneHeight`. Flare is maximized at the start of
-every run. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
+every run, in the window layout of `flare-layout.panelayoutwpf` (no Dynamic Help), which replaces the VM's saved one. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
 The summary line counts both kinds.
@@ -87,9 +87,10 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
-`ai-twin-rewrite` replays recorded AI answers (`tests/ai-twin-rewrite.recording`), because it checks where Change lands
-and not what a live model says. `ai-empty-topic` turns AI on so its commands get as far as reading the topic, and sends
-nothing. Every other `ai-*` test calls the AI. The test's first lines say how to record again.
+`ai-twin-rewrite` and `ai-fix-grammar-suggestions` replay recorded AI answers (`tests/<name>.recording`), because they
+check where Change lands and how the window behaves, not what a live model says. `ai-empty-topic` turns AI on so its
+commands get as far as reading the topic, and sends nothing. Every other `ai-*` test calls the AI. Each test's first
+lines say how to record again.
 The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
 rules or the linter that changes a request fails the pull request.
 

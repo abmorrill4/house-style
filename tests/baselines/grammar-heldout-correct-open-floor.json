@@ -1,0 +1,8 @@
+{
+  "runs": 1,
+  "atLeast": {},
+  "atMost": {
+    "wrongPer1000Words": 2.85,
+    "wrongPer1000WordsChangeAll": 0.47
+  }
+}

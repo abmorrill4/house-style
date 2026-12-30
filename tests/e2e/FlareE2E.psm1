@@ -69,6 +69,18 @@ function Get-FlareWindow([string]$Name) {
     return @($wins | Where-Object { $_.Name -like "* - MadCap Flare*" })[0]
 }
 
+<# Flare starts from the window layout in flare-layout.panelayoutwpf (the explorers on the left, documents in the middle,
+   no Dynamic Help), whatever layout the last session left. Only while Flare is closed: it reads the layout as it starts.
+   The folder is Flare 22's. #>
+function Set-FlareLayout {
+    $dir = Join-Path $env:APPDATA "MadCap Software\Flare\CatapultMdiEditor\PaneLayoutsWpf v.9\Flare"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot "flare-layout.panelayoutwpf") (Join-Path $dir "Default.panelayoutwpf") -Force
+    $ui = "HKCU:\Software\MadCap Software\Flare\CatapultMdiEditor\UI"
+    if (-not (Test-Path $ui)) { New-Item $ui -Force | Out-Null }
+    Set-ItemProperty $ui -Name PaneConfiguration -Value Default   # not a named layout someone saved
+}
+
 <#
 .SYNOPSIS Starts Flare on a fresh copy of a fixture project, with the plugin isolated in its own settings folder.
 .PARAMETER Fixture  A Flare project folder (copied; the original is never touched).
@@ -157,6 +169,7 @@ function Start-FlareE2E {
     # A fresh install asks for its UI language at start until this is set (its OK button can't be automated).
     New-ItemProperty "HKCU:\Software\MadCap Software\Flare" -Name RunSelectLanguageUIOnStartup -Value False -PropertyType String -Force | Out-Null
 
+    Set-FlareLayout
     $env:HOUSESTYLE_E2E_DIR = $hook
     $launched = Get-Date
     try { $proc = Start-Process $flare -ArgumentList "`"$($flprj.FullName)`"" -PassThru }
