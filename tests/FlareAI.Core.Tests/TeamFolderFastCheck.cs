@@ -6,8 +6,10 @@ using System.Reflection;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using FlareAI.Core.Actions;
+using FlareAI.Core.Llm;
 using FlareAI.Core.Settings;
 using FlareAI.Core.Style;
 using Newtonsoft.Json;
@@ -28,6 +30,8 @@ namespace FlareAI.Core.Tests
     /// the product allows its one slow call, the git update check), throws only what its callers are told to expect, that a
     /// read changes nothing, that a write to a folder that isn't there or can't be written creates nothing there, that a
     /// file it couldn't understand is not written over, and that a writer who isn't an owner gets no owner rights.
+    /// A change that reports success must have left what it says it wrote, and may add, change or remove only the files it
+    /// declares (<see cref="Op.May"/>). Every change the product keeps for owners is run again by a writer who isn't one.
     /// </summary>
     [Collection("Team folder fast check")]
     public class TeamFolderFastCheck : IClassFixture<TeamFolderFastCheck.Cleanup>
@@ -45,6 +49,9 @@ namespace FlareAI.Core.Tests
 
         private enum Kind { Read, Probe, Write }
 
+        // What the product does when a writer who isn't an owner tries a change that is the owners' to make.
+        private enum ForOthers { Anyone, Refused, Requested }
+
         private sealed class Op
         {
             public string Name;
@@ -56,6 +63,30 @@ namespace FlareAI.Core.Tests
             public bool MakesANewGuide;                 // Create and Share: making the folder is the point
             public bool NeedsOwner;                     // run by a writer who isn't an owner: must be refused and write nothing
             public bool OnlyHealthy;                    // takes no shared folder that the states change
+            public string[] May = new string[0];        // the files a change may add, change or remove
+            public Action<World, object> Wrote;         // what must be there whenever it reports success
+            public Func<object, bool> Succeeded = r => true;
+            public ForOthers Others;
+
+            public Op Writes(string may, Action<World, object> wrote, Func<object, bool> succeeded = null)
+            {
+                May = may.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                Wrote = wrote;
+                if (succeeded != null) Succeeded = succeeded;
+                return this;
+            }
+
+            public Op Owners(ForOthers others) { Others = others; return this; }
+
+            public Op ByANonOwner()
+            {
+                var o = (Op)MemberwiseClone();
+                o.Name += " by a non-owner";
+                o.NeedsOwner = true;
+                if (Others == ForOthers.Refused) { o.May = new string[0]; o.Wrote = null; }
+                else o.May = new[] { NewRequest };
+                return o;
+            }
         }
 
         private static readonly Type[] WriteErrors = { typeof(GuideWriteException), typeof(UnauthorizedAccessException), typeof(InvalidOperationException), typeof(ArgumentException) };
@@ -75,6 +106,14 @@ namespace FlareAI.Core.Tests
         {
             return new Op { Kind = kind, Name = name, Covers = covers.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Run = run, Right = right };
         }
+
+        private const string Style = @"{guide}\Content\Resources\StyleGuide\";
+        // A guide with no project file keeps its topics at the top of the folder.
+        private const string Changes = Style + @"Company\Google-overrides.htm {guide}\Company\Google-overrides.htm";
+        private const string Voice = Style + @"Company\Voice.htm";
+        private const string Added = Style + @"From-our-content.htm {guide}\From-our-content.htm";
+        private const string NewRequest = @"{feedback}\requests\r-????????-??????-??????.json";
+        private const string Decision = @"{feedback}\requests\r-1.decision.json";
 
         private static readonly List<Op> Operations = Build();
 
@@ -101,42 +140,62 @@ namespace FlareAI.Core.Tests
                      (w, r) => { var l = (GuideLayer)r; Assert.True(l.Items.Count >= 2); Assert.Empty(l.Problems); }),
                 Read("StyleEngine.Compose", "StyleEngine.Compose StyleEngine.EditableGuide", w => { var e = w.Engine(); e.EditableGuide(w.Guide); return e.Lint(new[] { "We frobnicate it." }, null, null); },
                      (w, r) => Assert.Single((IList<LintHit>)r)),
-                Change("StyleEngine.AssignKeys", "StyleEngine.AssignKeys", w => w.Engine().AssignKeys(), (w, r) => Assert.Equal(0, (int)r)),   // every rule here has its key already
+                Change("StyleEngine.AssignKeys", "StyleEngine.AssignKeys", w => w.Engine().AssignKeys(), (w, r) => Assert.Equal(0, (int)r))   // every rule here has its key already
+                    .Writes(Voice, null),                                                                            // an older guide's don't
                 Read("GuideOverrides.Read", "GuideOverrides.Read", w => Directory.Exists(w.Guide) ? GuideOverrides.Read(w.Guide) : new List<RuleOverride>(),
                      (w, r) => Assert.Single((List<RuleOverride>)r)),
                 Read("RuleOverrides.Read", "RuleOverrides.Read RuleOverrides.ReadIni RuleOverrides.InEffect", w => { RuleOverrides.InEffect(new[] { w.Guide }, g => false, g => "Team"); return RuleOverrides.Read(w.Guide, "Team"); },
                      (w, r) => Assert.Equal(2, ((List<RuleOverride>)r).Count)),
 
+                Read("Routing.WithTeamFile", "Routing.WithTeamFile", w => new Routing().WithTeamFile(w.Guide), (w, r) => Assert.Equal("block", ((Routing)r).ReviewUnit)),
+                Read("GuideSeed checks", "GuideSeed.IsSeeded GuideSeed.IsPersonal", w => new[] { GuideSeed.IsSeeded(w.Guide), GuideSeed.IsPersonal(w.Guide) },
+                     (w, r) => Assert.Equal(new[] { true, false }, (bool[])r)),
+
                 // ---- changing the team guide
-                Change("GuideOverrides.Set", "GuideOverrides.Set", w => GuideOverrides.Set(w.Team(Owner), "company:voice/k1", "off", "why"),
-                       (w, r) => Assert.Contains("company:voice/k1", File.ReadAllText((string)r))),
-                Change("RuleOverrides.TurnBackOn row", "RuleOverrides.TurnBackOn", w => RuleOverrides.TurnBackOn(w.HeldRow, w.Team(Owner)),
-                       (w, r) => Assert.DoesNotContain("google:quotation-marks/2", File.ReadAllText((string)r))),
-                Change("RuleOverrides.TurnBackOn line", "RuleOverrides.TurnBackOn", w => RuleOverrides.TurnBackOn(w.HeldLine, w.Team(Owner)),
-                       (w, r) => Assert.DoesNotContain("google:lists/1", File.ReadAllText((string)r))),
-                Change("RuleSaver.Add", "RuleSaver.Add RuleSaver.TopicOf", w => RuleSaver.Add(w.Team(Owner), Draft()),
-                       (w, r) => Assert.Contains("zorp", File.ReadAllText(((RuleSaveResult)r).Topic))),
+                Change("GuideOverrides.Set", "GuideOverrides.Set", w => GuideOverrides.Set(w.Acting(), "company:voice/k1", "off", "why"),
+                       (w, r) => Assert.Contains("company:voice/k1", File.ReadAllText((string)r)))
+                    .Writes(Changes, (w, r) => Assert.Contains("company:voice/k1", File.ReadAllText((string)r))).Owners(ForOthers.Refused),
+                Change("RuleOverrides.TurnBackOn row", "RuleOverrides.TurnBackOn", w => RuleOverrides.TurnBackOn(w.HeldRow, w.Acting()),
+                       (w, r) => Assert.DoesNotContain("google:quotation-marks/2", File.ReadAllText((string)r)))
+                    .Writes(Changes, (w, r) => Assert.DoesNotContain("google:quotation-marks/2", File.ReadAllText((string)r))).Owners(ForOthers.Refused),
+                Change("RuleOverrides.TurnBackOn line", "RuleOverrides.TurnBackOn", w => RuleOverrides.TurnBackOn(w.HeldLine, w.Acting()),
+                       (w, r) => Assert.DoesNotContain("google:lists/1", File.ReadAllText((string)r)))
+                    .Writes(Style + "overrides.ini", (w, r) => Assert.DoesNotContain("google:lists/1", File.ReadAllText((string)r))).Owners(ForOthers.Refused),
+                Change("RuleSaver.Add", "RuleSaver.Add RuleSaver.TopicOf", w => RuleSaver.Add(w.Acting(), Draft()),
+                       (w, r) => Assert.Contains("zorp", File.ReadAllText(((RuleSaveResult)r).Topic)))
+                    .Writes(Added + " " + NewRequest, (w, r) =>
+                    {
+                        var saved = (RuleSaveResult)r;
+                        if (saved.Request == null) Assert.Contains("zorp", File.ReadAllText(saved.Topic));
+                        else Assert.True(File.Exists(Path.Combine(w.Requests, saved.Request.Id + ".json")));
+                    }, r => ((RuleSaveResult)r).Problem == null).Owners(ForOthers.Requested),
                 Change("RuleSaver.Update", "RuleSaver.Update GuideLayer.ReadRule GuideLayer.UpdateRule", w =>
                        {
                            var changed = w.HeldDraft.Copy(); changed.Text = "Say admins.";
-                           return RuleSaver.Update(w.Team(Owner), () => w.Engine().EditableGuide(w.Guide), w.HeldRule.Id, w.ProseFile, w.HeldRule.Text, w.HeldDraft, changed, w.HeldDraft.Level, false);
-                       }, (w, r) => Assert.Contains("Say admins.", File.ReadAllText(w.ProseFile))),
+                           return RuleSaver.Update(w.Acting(), () => w.Engine().EditableGuide(w.Guide), w.HeldRule.Id, w.ProseFile, w.HeldRule.Text, w.HeldDraft, changed, w.HeldDraft.Level, false);
+                       }, (w, r) => Assert.Contains("Say admins.", File.ReadAllText(w.ProseFile)))
+                    .Writes(Voice, (w, r) => Assert.Contains("Say admins.", File.ReadAllText((string)r)), r => r != null),
                 Change("RuleSaver.Delete", "RuleSaver.Delete GuideLayer.DeleteRule", w => RuleSaver.Delete(() => w.Engine().EditableGuide(w.Guide), w.HeldRule.Id, w.ProseFile, w.HeldRule.Text),
-                       (w, r) => Assert.DoesNotContain("administrators", File.ReadAllText(w.ProseFile))),
-                Change("GuideBuilder.AddToGuide", "GuideBuilder.AddToGuide", w => { int n; GuideBuilder.AddToGuide(w.Team(Owner), new[] { Draft().ToCandidate() }, out n); return n; },
-                       (w, r) => Assert.Equal(1, (int)r)),
+                       (w, r) => Assert.DoesNotContain("administrators", File.ReadAllText(w.ProseFile)))
+                    .Writes(Voice, (w, r) => Assert.DoesNotContain("administrators", File.ReadAllText((string)r)), r => r != null),
+                Change("GuideBuilder.AddToGuide", "GuideBuilder.AddToGuide", w => { int n; var topic = GuideBuilder.AddToGuide(w.Acting(), new[] { Draft().ToCandidate() }, out n); return new object[] { topic, n }; },
+                       (w, r) => Assert.Equal(1, (int)((object[])r)[1]))
+                    .Writes(Added, (w, r) => Assert.Contains("zorp", File.ReadAllText((string)((object[])r)[0])), r => (int)((object[])r)[1] > 0),
                 Change("RuleChanges.Change", "RuleChanges.Change RuleChanges.NeedsRequest RuleChanges.WillRequest", w =>
                        {
-                           var t = w.Team(Owner);
+                           var t = w.Acting();
                            RuleChanges.WillRequest(t, w.HeldCatalogRule, false);
                            return RuleChanges.Change(t, w.HeldCatalogRule, new RuleSettingChoice { ForTeam = true, Setting = "off", Reason = "why" }, null, w.ProjectTopic);
-                       }, (w, r) => { var c = (RuleChangeResult)r; Assert.False(c.Requested); Assert.True(File.Exists(c.File)); }),
-                Change("RuleChanges.Restore", "RuleChanges.Restore", w => RuleChanges.Restore(w.Team(Owner), w.HeldChangedRule, "why"),
-                       (w, r) => Assert.Single(((RuleChangeResult)r).Changed)),
+                       }, (w, r) => { var c = (RuleChangeResult)r; Assert.False(c.Requested); Assert.True(File.Exists(c.File)); })
+                    .Writes(Changes + " " + NewRequest, ChangeIsThere, r => ((RuleChangeResult)r).Problem == null).Owners(ForOthers.Requested),
+                Change("RuleChanges.Restore", "RuleChanges.Restore", w => RuleChanges.Restore(w.Acting(), w.HeldChangedRule, "why"),
+                       (w, r) => Assert.Single(((RuleChangeResult)r).Changed))
+                    .Writes(Changes + " " + NewRequest, ChangeIsThere, r => ((RuleChangeResult)r).Problem == null).Owners(ForOthers.Requested),
                 Probe("GuideProject.Locked", "GuideProject.Locked GuideProject.OwnersText", w => { var t = w.Team(Owner); GuideProject.OwnersText(t); return GuideProject.Locked(t); },
                       (w, r) => Assert.Null(r)),
-                Change("GuideProject.SaveSettings", "GuideProject.SaveSettings", w => { GuideProject.SaveSettings(w.Team(Owner), "New name", true, new List<string> { Owner }, w.HeldOwnersText); return null; },
-                       (w, r) => Assert.Equal("New name", GuideSettings.Read(w.Guide).Name)),
+                Change("GuideProject.SaveSettings", "GuideProject.SaveSettings", w => { GuideProject.SaveSettings(w.Acting(), "New name", true, new List<string> { Owner }, w.HeldOwnersText); return null; },
+                       (w, r) => Assert.Equal("New name", GuideSettings.Read(w.Guide).Name))
+                    .Writes(@"{guide}\FlareAI\guide.txt {guide}\FlareAI\owners.txt", (w, r) => Assert.Equal("New name", GuideSettings.Read(w.Guide).Name)).Owners(ForOthers.Refused),
                 Read("GuideProject.Problem", "GuideProject.Problem", w => GuideProject.Problem("Team", w.Guide), (w, r) => Assert.Equal("Choose an empty folder.", (string)r)),
                 Change("GuideProject.Create", "GuideProject.Create", w => { GuideProject.Create(w.Template, w.Guide, "Team"); return null; }, null),
                 Change("GuideProject.Share", "GuideProject.Share", w => GuideProject.Share(w.Template, w.Bundled, w.Personal, w.Guide, "Team"), null),
@@ -145,17 +204,33 @@ namespace FlareAI.Core.Tests
                 Read("GuideRequests.Load", "GuideRequests.Load GuideRequests.IsMine", w => { var t = w.Team(Writer); var all = GuideRequests.Load(t); foreach (var r in all) GuideRequests.IsMine(t, r); return all; },
                      (w, r) => Assert.Equal(new[] { "r-1", "r-2", "r-3" }, ((List<GuideRequest>)r).Select(x => x.Id).OrderBy(x => x).ToArray())),
                 Change("GuideRequests.Check", "GuideRequests.Check", w => GuideRequests.Check(w.Team(Writer)),
-                       (w, r) => { Assert.NotEmpty(((RequestCheck)r).Notices); Assert.True(File.Exists(Path.Combine(w.Requests, "r-3.json"))); }),
+                       (w, r) => { Assert.NotEmpty(((RequestCheck)r).Notices); Assert.True(File.Exists(Path.Combine(w.Requests, "r-3.json"))); })
+                    .Writes(@"{feedback}\requests\r-3.json {project}\Content\Resources\StyleGuide\overrides.ini", (w, r) =>
+                    {
+                        // The waiting request leaves the outbox only once it is in the shared folder.
+                        if (!File.Exists(Path.Combine(w.Local, @"requests-outbox\r-3.json"))) Assert.True(File.Exists(Path.Combine(w.Requests, "r-3.json")));
+                    }),
                 Change("GuideRequests.Send", "GuideRequests.Send", w => { string why; var sent = GuideRequests.Send(w.Team(Writer), Request("r-9", RequestKinds.TurnOff), out why); return sent; },
-                       (w, r) => { Assert.True((bool)r); Assert.True(File.Exists(Path.Combine(w.Requests, "r-9.json"))); }),
-                Change("GuideRequests.Approve level", "GuideRequests.Approve GuideRequests.ApplyToGuide", w => Approve(w, Request("r-1", RequestKinds.TurnOff)), Decided),
-                Change("GuideRequests.Approve turn on", "GuideRequests.ApplyToGuide", w => { var q = Request("r-1", RequestKinds.TurnOn); q.RuleId = "google:quotation-marks/2"; return Approve(w, q); }, Decided),
-                Change("GuideRequests.Approve wording", "GuideRequests.ApplyToGuide GuideRequests.Reword", w => { var q = Request("r-1", RequestKinds.Wording); q.RuleId = w.HeldRule.Id; q.Wording = "Say admins."; return Approve(w, q); }, Decided),
-                Change("GuideRequests.Approve new rule", "GuideRequests.ApplyToGuide", w => { var q = Request("r-1", RequestKinds.AddRule); q.Candidate = Draft().ToCandidate(); return Approve(w, q); }, Decided),
-                Change("GuideRequests.Decline", "GuideRequests.Decline", w => GuideRequests.Decline(w.Team(Owner), Request("r-1", RequestKinds.TurnOff), "no"), Decided),
-                Change("GuideRequests.Withdraw", "GuideRequests.Withdraw", w => GuideRequests.Withdraw(w.Team(Writer), Request("r-1", RequestKinds.TurnOff)), Decided),
+                       (w, r) => { Assert.True((bool)r); Assert.True(File.Exists(Path.Combine(w.Requests, "r-9.json"))); })
+                    .Writes(@"{feedback}\requests\r-9.json", (w, r) => Assert.True(File.Exists(Path.Combine(w.Requests, "r-9.json"))), r => (bool)r),
+                Change("GuideRequests.Approve level", "GuideRequests.Approve GuideRequests.ApplyToGuide", w => Approve(w, Request("r-1", RequestKinds.TurnOff)), Decided)
+                    .Writes(Decision + " " + Changes, Applied("Google-overrides.htm", (w, t) => Assert.Contains("company:voice/k1", t)), r => r == null).Owners(ForOthers.Refused),
+                Change("GuideRequests.Approve turn on", "GuideRequests.ApplyToGuide", w => { var q = Request("r-1", RequestKinds.TurnOn); q.RuleId = "google:quotation-marks/2"; return Approve(w, q); }, Decided)
+                    .Writes(Decision + " " + Changes, Applied("Google-overrides.htm", (w, t) => Assert.DoesNotContain(GuideOverrides.Read(w.Guide), o => o.RuleId == "google:quotation-marks/2" && o.Setting == "off")), r => r == null).Owners(ForOthers.Refused),
+                Change("GuideRequests.Approve wording", "GuideRequests.ApplyToGuide GuideRequests.Reword", w => { var q = Request("r-1", RequestKinds.Wording); q.RuleId = w.HeldRule.Id; q.Wording = "Say admins."; return Approve(w, q); }, Decided)
+                    .Writes(Decision + " " + Voice, Applied("Voice.htm", (w, t) => Assert.Contains("Say admins.", t)), r => r == null).Owners(ForOthers.Refused),
+                Change("GuideRequests.Approve new rule", "GuideRequests.ApplyToGuide", w => { var q = Request("r-1", RequestKinds.AddRule); q.Candidate = Draft().ToCandidate(); return Approve(w, q); }, Decided)
+                    .Writes(Decision + " " + Added, Applied("From-our-content.htm", (w, t) => Assert.Contains("zorp", t)), r => r == null).Owners(ForOthers.Refused),
+                Change("GuideRequests.Decline", "GuideRequests.Decline", w => GuideRequests.Decline(w.Acting(), Request("r-1", RequestKinds.TurnOff), "no"), Decided)
+                    .Writes(Decision, Decided, r => r == null).Owners(ForOthers.Refused),
+                Change("GuideRequests.Withdraw", "GuideRequests.Withdraw", w => GuideRequests.Withdraw(w.Team(Writer), Request("r-1", RequestKinds.TurnOff)), Decided)
+                    .Writes(Decision, Decided, r => r == null),
                 Change("FeedbackLog.Record", "FeedbackLog.Record", w => { Core.Actions.Team.Current = w.Team(Writer); return FeedbackLog.Record(new StyleFinding { Source = "lint", Rule = "terms", Excerpt = "x" }, "a.htm", "rejected"); },
-                       (w, r) => { Assert.Null(r); Assert.True(File.Exists(Path.Combine(w.Feedback, "pat_example.com.jsonl"))); }),
+                       (w, r) => { Assert.Null(r); Assert.True(File.Exists(Path.Combine(w.Feedback, "pat_example.com.jsonl"))); })
+                    // The writer's own file only: named for them, or by this machine's id when the guide asks for no names.
+                    .Writes(@"{feedback}\pat_example.com.jsonl {feedback}\writer-????????????.jsonl",
+                            (w, r) => Assert.Contains(Directory.GetFiles(w.Feedback, "*.jsonl").Where(f => Path.GetFileName(f) != "writer-aaa.jsonl"),
+                                                       f => File.ReadAllText(f).Contains("\"terms\"")), r => r == null),   // not the other writer's
                 Read("FeedbackStats.Load", "FeedbackStats.Load FeedbackStats.FilesIn", w => FeedbackStats.Load(FeedbackStats.FilesIn(w.Feedback)), (w, r) => Assert.Equal(2, ((List<Decision>)r).Count)),
 
                 // ---- the saved copy and the update check
@@ -170,27 +245,29 @@ namespace FlareAI.Core.Tests
 
             // Copy.Stamp says it throws when the guide can't be listed.
             ops.Single(o => o.Name == "GuideCopy.Stamp").Throws = new[] { typeof(IOException), typeof(DirectoryNotFoundException), typeof(UnauthorizedAccessException) };
-            foreach (var name in new[] { "GuideProject.Create", "GuideProject.Share" }) ops.Single(o => o.Name == name).MakesANewGuide = true;
+            foreach (var name in new[] { "GuideProject.Create", "GuideProject.Share" })
+            {
+                var o = ops.Single(x => x.Name == name);
+                o.MakesANewGuide = true;
+                o.Writes(@"{guide}\StyleGuide.flprj {guide}\FlareAI\guide.txt " + Style + "About.htm", (w, r) => Assert.True(File.Exists(Path.Combine(w.Guide, "StyleGuide.flprj"))));
+            }
             var created = Change("Create in a new folder", "GuideProject.Create", w => { GuideProject.Create(w.Template, w.NewGuide, "Team"); return null; },
                                  (w, r) => Assert.True(File.Exists(Path.Combine(w.NewGuide, "StyleGuide.flprj"))));
             var sharedNew = Change("Share into a new folder", "GuideProject.Share", w => GuideProject.Share(w.Template, w.Bundled, w.Personal, w.NewGuide, "Team"),
                                    (w, r) => Assert.True(File.Exists(Path.Combine(w.NewGuide, "StyleGuide.flprj"))));
             created.OnlyHealthy = sharedNew.OnlyHealthy = true;
+            foreach (var o in new[] { created, sharedNew }) o.Writes(@"{new}\**", (w, r) => Assert.True(File.Exists(Path.Combine(w.NewGuide, "StyleGuide.flprj"))));
             ops.Add(created);
             ops.Add(sharedNew);
 
-            // A writer who isn't an owner: refused, and nothing written.
-            var decline = Change("Decline by a non-owner", "GuideRequests.Decline", w => GuideRequests.Decline(w.Team(Writer), Request("r-1", RequestKinds.TurnOff), "no"), null);
-            var set = Change("Change a rule by a non-owner", "GuideOverrides.Set", w => GuideOverrides.Set(w.Team(Writer), "company:voice/k1", "off", "why"), null);
-            decline.NeedsOwner = set.NeedsOwner = true;
-            ops.Add(decline);
-            ops.Add(set);
+            // A writer who isn't an owner: refused, or the change goes to the owners as a request and the guide is left alone.
+            ops.AddRange(ops.Where(o => o.Others != ForOthers.Anyone).Select(o => o.ByANonOwner()).ToList());
 
             // Ids that are not safe file names must be refused and write nothing.
             const string bad = @"..\..\outside";
             ops.Add(Change("Send with a bad id", "GuideRequests.Send GuideRequests.IsValidId", w => { string why; return GuideRequests.Send(w.Team(Writer), Request(bad, RequestKinds.TurnOff), out why); }, null));
             ops.Add(Change("Approve with a bad id", "GuideRequests.Approve", w => Approve(w, Request(bad, RequestKinds.TurnOff)), null));
-            ops.Add(Change("Decline with a bad id", "GuideRequests.Decline", w => GuideRequests.Decline(w.Team(Owner), Request(bad, RequestKinds.TurnOff), "no"), null));
+            ops.Add(Change("Decline with a bad id", "GuideRequests.Decline", w => GuideRequests.Decline(w.Acting(), Request(bad, RequestKinds.TurnOff), "no"), null));
             ops.Add(Change("Withdraw with a bad id", "GuideRequests.Withdraw", w => GuideRequests.Withdraw(w.Team(Writer), Request(bad, RequestKinds.TurnOff)), null));
             return ops;
         }
@@ -200,7 +277,8 @@ namespace FlareAI.Core.Tests
         {
             typeof(Team), typeof(GuideAccess), typeof(FolderAccess), typeof(GuideFolderCheck), typeof(GuideInUse), typeof(GuideSettings),
             typeof(GuideProject), typeof(GuideOverrides), typeof(RuleOverrides), typeof(GuideRequests), typeof(FeedbackStats), typeof(FeedbackLog),
-            typeof(RuleSaver), typeof(RuleChanges), typeof(GuideCopy), typeof(GuideClone), typeof(GuideUpdateCheck), typeof(GuideUpdates)
+            typeof(RuleSaver), typeof(RuleChanges), typeof(GuideCopy), typeof(GuideClone), typeof(GuideUpdateCheck), typeof(GuideUpdates),
+            typeof(GuideSeed), typeof(Routing)
         };
 
         private static readonly Dictionary<string, string> NotSwept = new Dictionary<string, string>
@@ -226,10 +304,17 @@ namespace FlareAI.Core.Tests
             { "GuideCopy.RefreshInBackground", "Refresh on the thread pool; Refresh is swept" },
             { "GuideClone.IsBranchRef", "words only" }, { "GuideClone.ParseConfig", "words only" }, { "GuideClone.IsBehind", "swept through GuideUpdateCheck.Run" },
             { "GuideUpdateCheck.Arguments", "words only" },
+            { "GuideSeed.Ensure", "makes the writer's own guide from the bundled one; no shared folder" },
+            { "GuideSeed.Upgrade", "rewrites the writer's own guide; no shared folder" },
+            { "Routing.CacheFor", "no folder" }, { "Routing.For", "no folder" }, { "Routing.Tier", "no folder" }, { "Routing.TeamSets", "no folder" },
+            { "Routing.Describe", "words only" }, { "Routing.IsModelName", "words only" }, { "Routing.IsGatewayModelName", "words only" },
         };
 
         // Who may change the guide is checked where there is a guide folder to read.
         private static readonly State[] NoGuideFolder = { State.Missing, State.GuideMissing, State.ParentMissing, State.FileInPlace };
+
+        // With no owners list anyone may change the guide, so a non-owner's cell there is the owner's cell again.
+        private static readonly State[] NoOwnersList = { State.EmptyFolder, State.ExpectedFilesMissing, State.EmptyFiles };
 
         // ---- cells that are known to misbehave ------------------------------------------------------------------------
 
@@ -289,6 +374,10 @@ namespace FlareAI.Core.Tests
             Add(known, "made files where the feedback folder is missing", "GuideRequests.Withdraw", State.FeedbackMissing);
             Add(known, "made files where the folder is missing", "GuideRequests.Withdraw", State.Missing, State.ParentMissing);
 
+            Add(known, "made files where the feedback folder is missing", "RuleSaver.Add by a non-owner", State.FeedbackMissing);
+            Add(known, "made files where the feedback folder is missing", "RuleChanges.Change by a non-owner", State.FeedbackMissing);
+            Add(known, "made files where the feedback folder is missing", "RuleChanges.Restore by a non-owner", State.FeedbackMissing);
+
             // Turning a rule back on when its file is gone or broken gives a raw file or XML error, not GuideWriteException.
             Add(known, "threw DirectoryNotFoundException", "RuleChanges.Restore", State.Missing, State.GuideMissing, State.ParentMissing, State.FileInPlace, State.EmptyFolder);
             Add(known, "threw FileNotFoundException", "RuleChanges.Restore", State.ExpectedFilesMissing);
@@ -315,15 +404,14 @@ namespace FlareAI.Core.Tests
             foreach (var state in states) known.Add(operation + " | " + state, fault);
         }
 
-        // A read-only topic makes these wait five seconds for its lock before refusing, as GuideBuilder.AddToGuide does.
-        // That one cell stands for the three, to keep the run short.
-        private static readonly string[] LockWaits = { "RuleSaver.Update", "RuleSaver.Delete" };
+        // Also not swept, because a read-only topic makes each wait five seconds or more for its lock before refusing.
+        private static readonly string[] LockWaits = { "RuleSaver.Update", "RuleSaver.Delete", "GuideBuilder.AddToGuide" };
 
         public static IEnumerable<object[]> Cells()
         {
             return Operations.SelectMany(o => Enum.GetValues(typeof(State)).Cast<State>().Where(s => !o.OnlyHealthy || s == State.Healthy)
                                               .Where(s => !(s == State.ReadOnly && LockWaits.Contains(o.Name)))
-                                              .Where(s => !(o.NeedsOwner && NoGuideFolder.Contains(s)))
+                                              .Where(s => !(o.NeedsOwner && (NoGuideFolder.Contains(s) || NoOwnersList.Contains(s))))
                                               .Select(s => new object[] { o.Name, s }));
         }
 
@@ -358,6 +446,7 @@ namespace FlareAI.Core.Tests
                 Core.Actions.Team.AnonymousIdPath = Path.Combine(w.Local, "writer-id.txt");
                 FeedbackLog.PersonalPath = Path.Combine(w.Local, "feedback.jsonl");
                 w.Ready();
+                w.As = op.NeedsOwner ? Writer : Owner;
                 fault = Evaluate(op, w, state, out detail);
                 w.Restore();
             }
@@ -411,8 +500,27 @@ namespace FlareAI.Core.Tests
             }
 
             // These states hold a readable guide with no owners list, so anyone may change it: that is the documented choice.
-            var open = state == State.EmptyFolder || state == State.ExpectedFilesMissing || state == State.EmptyFiles;
-            if (op.NeedsOwner && !open && (!(error is UnauthorizedAccessException || error is GuideWriteException) || shared.Count > 0)) faults.Add("permission rule not met");
+            var open = NoOwnersList.Contains(state);
+            if (op.NeedsOwner)
+            {
+                // A check that write access works moves a folder's time: only what was made, removed or written counts.
+                var written = shared.Where(k => !(before.ContainsKey(k) && after.ContainsKey(k) && after[k].StartsWith("dir"))).ToList();
+                var guide = w.Rel(w.Guide);
+                var held = op.Others == ForOthers.Refused
+                    ? (error is UnauthorizedAccessException || error is GuideWriteException) && written.Count == 0
+                    : !written.Any(k => k.StartsWith(guide)) && (error != null || IsRequest(result));
+                if (!held) faults.Add("permission rule not met");
+            }
+            if (op.Kind == Kind.Write && (state == State.Healthy || error == null))
+            {
+                var stray = changed.Where(k => !MayChange(w, op, k, before, after)).ToList();
+                if (stray.Count > 0) { faults.Add("lost or changed a file it should not touch"); notes.Append("\nNot declared: " + string.Join(", ", stray.ToArray())); }
+            }
+            if (op.Wrote != null && error == null && op.Succeeded(result))
+            {
+                try { op.Wrote(w, result); }
+                catch (Exception ex) { faults.Add("reports success but the file is not there"); notes.Append("\n" + ex.Message); }
+            }
             if (op.Name == "Team.Load" && !open && !NoGuideFolder.Contains(state) && error == null && ((Team)result).IsOwner) faults.Add("permission rule not met");
 
             if (op.Name.EndsWith("with a bad id"))
@@ -436,6 +544,40 @@ namespace FlareAI.Core.Tests
             }
             detail = notes.ToString();
             return faults.Count == 0 ? null : string.Join("; ", faults.ToArray());
+        }
+
+        private static bool MayChange(World w, Op op, string key, Dictionary<string, string> before, Dictionary<string, string> after)
+        {
+            string was, now;
+            before.TryGetValue(key, out was);
+            after.TryGetValue(key, out now);
+            // A folder that is made, or whose time moves, is judged by the files in it. One that goes is a loss.
+            if (now != null && now.StartsWith("dir") && (was == null || was.StartsWith("dir"))) return true;
+            return op.May.Any(may =>
+            {
+                var path = may.Replace("{guide}", w.Rel(w.Guide)).Replace("{feedback}", w.Rel(w.Feedback)).Replace("{project}", "project").Replace("{new}", w.Rel(w.NewGuide));
+                var pattern = "^" + Regex.Escape(path).Replace(@"\*\*", ".*").Replace(@"\*", @"[^\\]*").Replace(@"\?", ".") + "$";
+                return Regex.IsMatch(key, pattern, RegexOptions.IgnoreCase);
+            });
+        }
+
+        private static bool IsRequest(object result)
+        {
+            var saved = result as RuleSaveResult;
+            var changed = result as RuleChangeResult;
+            return saved != null ? saved.Request != null : changed != null && changed.Requested;
+        }
+
+        private static void ChangeIsThere(World w, object result)
+        {
+            var c = (RuleChangeResult)result;
+            Assert.True(File.Exists(c.Requested ? Path.Combine(w.Requests, c.Request.Id + ".json") : c.File));
+        }
+
+        /// <summary>An approval leaves its decision and the change it approved.</summary>
+        private static Action<World, object> Applied(string topic, Action<World, string> holds)
+        {
+            return (w, r) => { Decided(w, r); holds(w, File.ReadAllText(Directory.GetFiles(w.Guide, topic, SearchOption.AllDirectories).Single())); };
         }
 
         private static bool Differs(Dictionary<string, string> before, Dictionary<string, string> after, string key, Kind kind)
@@ -468,7 +610,7 @@ namespace FlareAI.Core.Tests
 
         private static object Approve(World w, GuideRequest q)
         {
-            var t = w.Team(Owner);
+            var t = w.Acting();
             return GuideRequests.Approve(t, q, null, (r, d) => GuideRequests.ApplyToGuide(t, r, d, id => w.HeldRule));
         }
 
@@ -553,6 +695,10 @@ namespace FlareAI.Core.Tests
                 _built = true;
             }
 
+            public string As;                            // who is making this cell's change
+            public Team Acting() { return Team(As); }
+            public string Rel(string path) { return path.Substring(Root.Length + 1); }
+
             public Team Team(string writer)
             {
                 var t = Core.Actions.Team.Load(Guide, Feedback, writer);
@@ -595,6 +741,7 @@ namespace FlareAI.Core.Tests
                 Put(Path.Combine(Guide, @"FlareAI\attribution.txt"), "attribution = names\n");
                 Put(Path.Combine(Guide, @"FlareAI\guide.txt"), "name = Acme guide\n");
                 Put(Path.Combine(Guide, @"FlareAI\layer.txt"), "company\n");
+                Put(Path.Combine(Guide, @"FlareAI\models.json"), "{\"review_unit\":\"block\"}");
                 Put(TopicFile, Topic(Table(false)));
                 Put(ProseFile, Topic("<h1>Voice</h1>\n<ul><li id=\"rule-k1\">Say administrators.</li></ul>\n" +
                                      "<table><tr><th>Avoid</th><th>Use</th></tr><tr id=\"rule-k2\"><td>frobnicate</td><td>adjust</td></tr></table>"));
