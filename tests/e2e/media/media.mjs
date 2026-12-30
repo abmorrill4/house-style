@@ -6,6 +6,7 @@
 //   node tests/e2e/media/media.mjs finish-shots <capture folder>
 //   node tests/e2e/media/media.mjs finish-clip <capture folder> --name <clip> --out <folder>
 //   node tests/e2e/media/media.mjs stale [--json] [--only a,b]   (exit 1 when something is stale, 0 with --json)
+//     With DOCS_CHECKS=warn (set in build.yml) stale items are warnings and it exits 0.
 //   node tests/e2e/media/media.mjs accept <name>...             (keep the current take of a shot or clip)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -366,9 +367,13 @@ export function finishClip(media, name, captureDir, outDir, repo = REPO) {
 function report(media, only) {
   const stale = selectStale(media, readManifest(), only);
   const ci = !!process.env.GITHUB_ACTIONS;
+  const warnOnly = process.env.DOCS_CHECKS === 'warn';
+  // A warning names the file it is about: the screenshot, or the clip's script.
+  const file = (s) => (s.kind === 'shot' ? media.shots.find((i) => i.name === s.name).asset : `tests/e2e/media/clips/${s.name}.json`);
   for (const s of stale) {
     const line = `Retake ${s.kind} ${s.name}. ${s.reasons.join(', ')}.`;
-    console.log(ci ? `::error title=Stale ${s.kind}::${line}` : line);
+    const mark = warnOnly ? `::warning file=${file(s)},` : '::error ';
+    console.log(ci ? `${mark}title=Stale ${s.kind}::${line}` : line);
   }
   console.log(`${stale.length} of ${media.shots.length + media.clips.length} shots and clips need retaking.`);
   if (!stale.length) return 0;
@@ -381,8 +386,8 @@ function report(media, only) {
       `  node tests/e2e/media/media.mjs accept ${names}`,
     ] : []),
   ];
-  console.log(ci ? `::error title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
-  return 1;
+  console.log(ci ? `::${warnOnly ? 'warning' : 'error'} title=Stale docs media::${help.join('%0A')}` : help.join('\n'));
+  return warnOnly ? 0 : 1;
 }
 
 function main(argv) {
