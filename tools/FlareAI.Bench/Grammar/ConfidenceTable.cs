@@ -115,11 +115,11 @@ namespace FlareAI.Bench.Grammar
                     verdicts[(string)v["id"] + "\n" + (string)v["after"]] = (string)v["verdict"];
 
             var first = real.SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0 && f.Judged)
-                .GroupBy(f => Key(f) + "|" + f.Source).ToDictionary(g => g.Key, g => g.Count());
+                .SelectMany(Keys).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
             double words = real.Concat(more).Sum(o => (long)o.Passage.Words);
             var ask = new List<string>();
-            var found = more.SelectMany(o => o.FixRows.Where(r => r.Changes.Count > 0).Select(f => new { o, f, after = ChangeScore.Apply(o.Passage.Input, f.Changes) }))
-                .GroupBy(x => Key(x.f) + "|" + x.f.Source).OrderBy(g => g.Key, StringComparer.Ordinal);
+            var lines = more.SelectMany(o => o.FixRows.Where(r => r.Changes.Count > 0).Select(f => new { o, f, after = ChangeScore.Apply(o.Passage.Input, f.Changes) })).ToList();
+            var found = lines.SelectMany(x => Keys(x.f).Select(key => new { x, key })).GroupBy(p => p.key, p => p.x).OrderBy(g => g.Key, StringComparer.Ordinal);
             Console.WriteLine("thin kind | source            first sample  further lines  drawn  judged  per 100,000 words");
             foreach (var group in found)
             {
@@ -130,17 +130,22 @@ namespace FlareAI.Bench.Grammar
                 var judged = 0;
                 foreach (var x in drawn)
                 {
-                    var verdict = Verdict(verdicts, x.o.Passage, x.f.Changes);
-                    if (verdict == null)
+                    if (Verdict(verdicts, x.o.Passage, x.f.Changes) == null)
                         ask.Add(new JObject { ["id"] = x.o.Passage.Id, ["after"] = x.after, ["element"] = x.o.Passage.Tag, ["input"] = x.o.Passage.Input }
                             .ToString(Newtonsoft.Json.Formatting.None));
                     else judged++;
-                    x.f.Judged = verdict == "ok" || verdict == "harm" || verdict == "taste";
-                    x.f.Right = verdict == "ok";
                 }
                 var every = had + group.Count();
                 Console.WriteLine("{0,-44} {1,6} {2,12} {3,6} {4,7}  {5:0.00}", group.Key, had, group.Count(), drawn.Count, judged, 100000 * every / words);
             }
+            // Every line with a verdict counts for each of its sources, whichever source it was drawn for.
+            foreach (var x in lines)
+            {
+                var verdict = Verdict(verdicts, x.o.Passage, x.f.Changes);
+                x.f.Judged = verdict == "ok" || verdict == "harm" || verdict == "taste";
+                x.f.Right = verdict == "ok";
+            }
+            ask = ask.Distinct().ToList();
             File.WriteAllLines(Path.Combine(work, "to-judge.jsonl"), ask.ToArray());
             Console.WriteLine("further words " + more.Sum(o => (long)o.Passage.Words) + ", lines to judge " + ask.Count);
             return more;
@@ -200,7 +205,8 @@ namespace FlareAI.Bench.Grammar
             {
                 ["set"] = set, ["id"] = o.Passage.Id, ["after"] = ChangeScore.Apply(o.Passage.Input, f.Changes),
                 ["parts"] = new JArray(f.Changes.Select(c => (object)ChangeScore.Apply(o.Passage.Input, new[] { c })).ToArray()),
-                ["level"] = FixConfidence.Level(f.Kind, f.Source, null, f.Check).ToString()
+                ["level"] = FixConfidence.Level(f.From, null, f.Kind, f.Source).ToString(),
+                ["from"] = new JArray(Keys(f).Cast<object>().ToArray())
             }.ToString(Newtonsoft.Json.Formatting.None);
         }
 
@@ -228,24 +234,23 @@ namespace FlareAI.Bench.Grammar
         private static List<FixMeasure> Measure(List<Outcome> real, List<Outcome> aimed)
         {
             var lines = real.SelectMany(o => o.FixRows).Where(f => f.Changes.Count > 0 && f.Judged).ToList();
-            var keys = lines.Select(f => Tuple.Create(Key(f), f.Source))
-                .Concat(aimed.SelectMany(o => o.FixRows).Select(f => Tuple.Create(Key(f), f.Source))).ToList();
+            var keys = lines.Concat(aimed.SelectMany(o => o.FixRows)).SelectMany(Keys).ToList();
             // Every check and kind is measured against its aimed sentences, whether or not it showed up.
-            foreach (var check in Kinds.Keys) keys.Add(Tuple.Create(check, FixConfidence.Check));
-            foreach (var kind in Kinds.Values.SelectMany(k => k))
-                foreach (var source in new[] { FixConfidence.Proof, FixConfidence.Chosen, FixConfidence.Split })
-                    keys.Add(Tuple.Create(kind, source));
+            foreach (var key in Kinds.Keys.Concat(Kinds.Values.SelectMany(k => k)))
+                foreach (var route in FixConfidence.Routes)
+                    keys.Add(key + "|" + route);
 
             var rows = new List<FixMeasure>();
-            foreach (var key in keys.Distinct().OrderBy(k => k.Item2, StringComparer.Ordinal).ThenBy(k => k.Item1, StringComparer.Ordinal))
+            foreach (var key in keys.Distinct().OrderBy(k => k.Split('|')[1], StringComparer.Ordinal).ThenBy(k => k.Split('|')[0], StringComparer.Ordinal))
             {
-                var check = key.Item2 == FixConfidence.Check;
-                var at = aimed.Where(o => check ? CheckOf(o) == key.Item1 : Kinds[CheckOf(o)].Contains(key.Item1)).ToList();
-                var mine = lines.Where(f => Key(f) == key.Item1 && f.Source == key.Item2).ToList();
+                var name = key.Split('|')[0];
+                var check = Kinds.ContainsKey(name);
+                var at = aimed.Where(o => check ? CheckOf(o) == name : Kinds[CheckOf(o)].Contains(name)).ToList();
+                var mine = lines.Where(f => Keys(f).Contains(key)).ToList();
                 var row = new FixMeasure
                 {
-                    Kind = key.Item1, Source = key.Item2, Aimed = at.Count,
-                    Left = at.Count(o => !o.FixRows.Any(f => Key(f) == key.Item1 && f.Source == key.Item2)),
+                    Kind = name, Source = key.Split('|')[1], Aimed = at.Count,
+                    Left = at.Count(o => !o.FixRows.Any(f => Keys(f).Contains(key))),
                     Total = mine.Count, Right = mine.Count(f => f.Right)
                 };
                 if (row.Total > 0 || row.Aimed > 0) rows.Add(row);
@@ -263,12 +268,11 @@ namespace FlareAI.Bench.Grammar
                 + string.Join(",\n", text.ToArray()) + "\n  ]\n}\n");
 
             FixConfidence.Table = rows;
-            Console.WriteLine("kind or check                        source  right/total  low  left/aimed  shown as");
-            foreach (var r in rows)
+            Console.WriteLine("kind or check                        route       right/total  low  left/aimed  shown as");
+            foreach (var r in rows.Where(x => x.Total > 0))
             {
-                var kind = r.Source == FixConfidence.Check ? Kinds[r.Kind][0] : r.Kind;
-                var level = FixConfidence.Level(kind, r.Source, null, r.Source == FixConfidence.Check ? r.Kind : null);
-                Console.WriteLine("{0,-36} {1,-7} {2,4}/{3,-4}  {4,3:0}  {5,4}/{6,-4}  {7}", r.Kind, r.Source, r.Right, r.Total,
+                var level = FixConfidence.Level(new[] { new FixSource { Key = r.Kind, Route = r.Source } }, null, "", "");
+                Console.WriteLine("{0,-36} {1,-10} {2,4}/{3,-4}  {4,3:0}  {5,4}/{6,-4}  {7}", r.Kind, r.Source, r.Right, r.Total,
                                   100 * FixConfidence.LowerEnd(r.Right, r.Total), r.Left, r.Aimed, level + (r.Total < FixConfidence.Thin ? "  thin" : ""));
             }
         }
@@ -276,6 +280,7 @@ namespace FlareAI.Bench.Grammar
         // An aimed passage is named for the check its sentence was written for.
         private static string CheckOf(Outcome o) { return o.Passage.Id.Split('#')[0]; }
 
-        private static string Key(FixLine f) { return f.Source == FixConfidence.Check ? f.Check : f.Kind; }
+        // A line's sources, one "key|route" each.
+        private static IEnumerable<string> Keys(FixLine f) { return f.From.Select(s => s.Key + "|" + s.Route).Distinct(); }
     }
 }

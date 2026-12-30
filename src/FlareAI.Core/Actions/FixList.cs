@@ -39,7 +39,7 @@ namespace FlareAI.Core.Actions
             var list = new FixList();
             foreach (var change in all.OrderBy(s => Order(proposal, s)).ThenBy(s => s.Edits[0].Start))
             {
-                var level = FixConfidence.Level(change.Kind, change.Source, counts, change.Check);
+                var level = FixConfidence.Level(change, counts);
                 var row = new FixRow { Change = change, Level = level };
                 if (stopped != null && stopped(change)) list.Hidden.Add(row);
                 else if (level == FixLevel.Hidden)
@@ -106,6 +106,7 @@ namespace FlareAI.Core.Actions
                 Source = FixConfidence.Proof, Kind = FixKind.Of(edits, spelling)
             };
             row.Context = Suggestions.Context(row, proposal.Made);
+            row.From = Suggestions.From(proposal, edits, row.Kind);
             return row;
         }
     }
@@ -169,10 +170,16 @@ namespace FlareAI.Core.Actions
         }
     }
 
-    /// <summary>One line of the confidence table: what was measured of one kind of fix from one source.</summary>
+    /// <summary>One source of a change: the check that proposed it, or its kind when none did, and the route that confirmed it.</summary>
+    internal sealed class FixSource
+    {
+        public string Key, Route;
+    }
+
+    /// <summary>One line of the confidence table: what was measured of one source.</summary>
     public sealed class FixMeasure
     {
-        /// <summary>A kind, or for a change a check also found, the check's rule id.</summary>
+        /// <summary>The id of the check that proposed the change, or its kind when none did, and the route that confirmed it.</summary>
         public string Kind, Source;
         /// <summary>How many judged changes on real text were right.</summary>
         public int Right, Total;
@@ -181,19 +188,25 @@ namespace FlareAI.Core.Actions
     }
 
     /// <summary>
-    /// How sure Fix Grammar is of a fix, from the table the bench writes (FlareAI.Bench grammar-confidence): how often
-    /// such a fix was right on real text, and how often a correct sentence written to draw one was left alone. The writer's
-    /// own choices are blended in.
+    /// How sure Fix Grammar is of a fix, from the table the bench writes (FlareAI.Bench grammar-confidence). Each source,
+    /// the check that proposed a change together with the route that confirmed it, is judged on its own record only: how
+    /// often its changes were right on real text, and how often a correct sentence written to draw one was left alone. The
+    /// writer's own choices can lower or hide a fix, never raise it.
     /// </summary>
     public static class FixConfidence
     {
         /// <summary>Why a fix is on the list: proven, picked both times by the blind choice, picked only once, or found by a check.</summary>
         public const string Proof = "proof", Chosen = "chosen", Split = "split", Check = "check";
 
+        /// <summary>How a proven change was confirmed. The other routes are <see cref="Chosen"/> and <see cref="Split"/>.</summary>
+        public const string Checked = "checked", Listed = "listed", Mechanical = "mechanical", Proved = "proved";
+
+        internal static readonly string[] Routes = { Checked, Listed, Mechanical, Proved, Chosen, Split };
+
         internal const double High = 0.95, HighAtLeast = 0.90, HighLeft = 0.98, Medium = 0.70, MediumLeft = 0.80;
-        // How many judged changes of the source's own rate stand behind each kind, and how many the shipped rate weighs.
-        internal const int Smoothing = 10, PriorWeight = 40, FewestChoices = 10;
-        // A kind judged fewer times than this is thin: what little was seen can't take it above Low.
+        // How many judged changes the shipped rate weighs against the writer's choices.
+        internal const int PriorWeight = 40, FewestChoices = 10;
+        // A source judged fewer times than this is thin: what little was seen can't take it above Low.
         public const int Thin = 30;
 
         private static List<FixMeasure> _table;
@@ -215,35 +228,43 @@ namespace FlareAI.Core.Actions
             set { _table = value; }
         }
 
+        /// <summary>The level of a change: that of the least trusted source any part of it has.</summary>
+        public static FixLevel Level(Suggestion change, FixCounts counts)
+        {
+            return change.From == null || change.From.Count == 0
+                ? Level(change.Kind, change.Source, counts, change.Check)
+                : Level(change.From, counts, change.Kind, change.Source);
+        }
+
+        internal static FixLevel Level(IEnumerable<FixSource> from, FixCounts counts, string kind, string source)
+        {
+            return from.Min(f => Of(f.Key, f.Route, counts, kind, source));
+        }
+
         public static FixLevel Level(string kind, string source, FixCounts counts, string check = null)
         {
-            var key = source == Check && check != null ? check : kind;
-            var row = Table.FirstOrDefault(r => r.Source == source && r.Kind == key);
-            var same = Table.Where(r => r.Source == source).ToList();
-            var all = same.Sum(r => r.Total);
-            var usual = all == 0 ? 0 : (double)same.Sum(r => r.Right) / all;
+            return Of(check ?? kind, source, counts, kind, source);
+        }
+
+        private static FixLevel Of(string key, string route, FixCounts counts, string kind, string source)
+        {
+            var row = Table.FirstOrDefault(r => r.Source == route && r.Kind == key);
             var right = row == null ? 0 : row.Right;
             var total = row == null ? 0 : row.Total;
-            var rate = all == 0 ? 0 : (right + Smoothing * usual) / (total + Smoothing);
             var measured = total == 0 ? 0 : (double)right / total;
-            var shipped = rate;
-
-            int changed, ignored;
-            if (counts != null && counts.Get(kind, source, out changed, out ignored) && changed + ignored >= FewestChoices)
-            {
-                rate = (rate * PriorWeight + changed) / (PriorWeight + changed + ignored);
-                measured = (measured * PriorWeight + changed) / (PriorWeight + changed + ignored);
-                right += changed;
-                total += changed + ignored;
-            }
-
             // Nothing aimed at it, so nothing says a correct sentence would be left alone.
             var left = row == null || row.Aimed == 0 ? 0 : (double)row.Left / row.Aimed;
-            // The writer's choices have halved the rate the kind shipped with.
-            if (rate < shipped / 2) return FixLevel.Hidden;
-            if (total < Thin) return FixLevel.Low;
-            if (measured >= High && LowerEnd(right, total) > HighAtLeast && left >= HighLeft) return FixLevel.High;
-            return rate >= Medium && left >= MediumLeft ? FixLevel.Medium : FixLevel.Low;
+            var level = total < Thin ? FixLevel.Low
+                : measured >= High && LowerEnd(right, total) > HighAtLeast && left >= HighLeft ? FixLevel.High
+                : LowerEnd(right, total) >= Medium && left >= MediumLeft ? FixLevel.Medium : FixLevel.Low;
+
+            int changed, ignored;
+            if (counts == null || !counts.Get(kind, source, out changed, out ignored) || changed + ignored < FewestChoices) return level;
+            var shipped = total == 0 ? 0.5 : measured;
+            var now = (shipped * PriorWeight + changed) / (PriorWeight + changed + ignored);
+            // The writer's choices have halved the rate the source shipped with.
+            if (now < shipped / 2) return FixLevel.Hidden;
+            return now < Medium ? FixLevel.Low : level;
         }
 
         /// <summary>The low end of the 95% interval of a rate (Wilson).</summary>
@@ -254,5 +275,33 @@ namespace FlareAI.Core.Actions
             var p = (double)right / total;
             return (p + z * z / (2 * total) - z * Math.Sqrt((p * (1 - p) + z * z / (4 * total)) / total)) / (1 + z * z / total);
         }
+    }
+
+    /// <summary>
+    /// The rows the writer ignored since Flare was started, so that Fix Grammar run again on the same text doesn't list
+    /// them. Kept in memory only.
+    /// </summary>
+    public static class FixIgnored
+    {
+        private static readonly HashSet<string> Marks = new HashSet<string>(StringComparer.Ordinal);
+
+        // The words replaced, what replaces them, and the word on each side.
+        private static string Mark(string path, Suggestion change)
+        {
+            return (path ?? "") + string.Concat(change.Edits.Select(e => "\n" + Word(e.Original.Substring(0, e.Start), true) + "\t" +
+                e.Original.Substring(e.Start, e.Length) + "\t" + e.Text + "\t" + Word(e.Original.Substring(e.Start + e.Length), false)).ToArray());
+        }
+
+        private static string Word(string text, bool last)
+        {
+            var words = text.Split(new[] { ' ', '\t', '\r', '\n', '\u00a0' }, StringSplitOptions.RemoveEmptyEntries);
+            return words.Length == 0 ? "" : words[last ? words.Length - 1 : 0];
+        }
+
+        public static void Add(string path, Suggestion change) { lock (Marks) Marks.Add(Mark(path, change)); }
+
+        public static bool Has(string path, Suggestion change) { lock (Marks) return Marks.Contains(Mark(path, change)); }
+
+        public static void Clear() { lock (Marks) Marks.Clear(); }
     }
 }

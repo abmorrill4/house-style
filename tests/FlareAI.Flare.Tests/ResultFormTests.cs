@@ -38,6 +38,7 @@ namespace FlareAI.Flare.Tests
         private static void Sta(Action body)
         {
             Exception error = null;
+            FixIgnored.Clear();
             var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
             t.SetApartmentState(ApartmentState.STA);
             t.Start();
@@ -57,8 +58,9 @@ namespace FlareAI.Flare.Tests
             // "is" to "was" is the thin one: too few judged to be above Low.
             if (thin != null)
                 foreach (var row in rows.Where(r => r.Kind == "Word choice" || r.Kind == FixKind.VerbForm || r.Kind == FixKind.Agreement)) { row.Right = 8; row.Total = 10; }
-            rows.Add(new FixMeasure { Kind = "Spelling", Source = FixConfidence.Proof, Right = 200, Total = 200, Left = 100, Aimed = 100 });
-            rows.Add(new FixMeasure { Kind = "grammar:spelling", Source = FixConfidence.Check, Right = 200, Total = 200, Left = 100, Aimed = 100 });
+            foreach (var key in new[] { "Spelling", "grammar:spelling" })
+                foreach (var route in new[] { FixConfidence.Checked, FixConfidence.Listed, FixConfidence.Proved })
+                    rows.Add(new FixMeasure { Kind = key, Source = route, Right = 200, Total = 200, Left = 100, Aimed = 100 });
             FixConfidence.Table = rows;
         }
 
@@ -157,6 +159,27 @@ namespace FlareAI.Flare.Tests
             Assert.True(form.Visible);
             Assert.Contains(All(form).OfType<Label>(), l => l.Text == "Low");
             Assert.False(Named(form, "Change All").Enabled);
+        }
+
+        // The first row is the spelling, a correction no choice was asked about.
+        [Fact]
+        public void AnIgnoredRowStaysIgnored_ThroughAResortAndANewRun() { Sta(() => { Open(false, IgnoreThenSort); Open(false, NotBack); }); }
+
+        private static void IgnoreThenSort(ResultForm form, FlareSimDocument doc)
+        {
+            Click(Named(form, "Ignore, 1 of 3"));
+            foreach (var name in new[] { "Sort", "Refill" })
+                typeof(ResultForm).GetMethod(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(form, null);
+            Assert.Equal(2, Rows(form));
+            Click(Named(form, "Change All"));
+            Assert.Contains("recieve", doc.Document.SelectSingleNode("//p").InnerText);
+        }
+
+        private static void NotBack(ResultForm form, FlareSimDocument doc)
+        {
+            Assert.Equal(2, Rows(form));
+            Click(Named(form, "Change All"));
+            Assert.Contains("recieve", doc.Document.SelectSingleNode("//p").InnerText);
         }
 
         [Fact]

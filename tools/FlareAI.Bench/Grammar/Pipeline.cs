@@ -19,6 +19,7 @@ namespace FlareAI.Bench.Grammar
     internal sealed class FixLine
     {
         public string Kind, Source, Check;
+        public List<FlareAI.Core.Actions.FixSource> From;
         public FlareAI.Core.Actions.FixLevel Level;
         public List<Change> Changes;
         public bool Right, Judged;
@@ -170,7 +171,7 @@ namespace FlareAI.Bench.Grammar
                 foreach (var row in list.Rows.Concat(list.Hidden))
                     o.FixRows.Add(new FixLine
                     {
-                        Kind = row.Kind, Source = row.Change.Source, Check = row.Change.Check, Level = row.Level,
+                        Kind = row.Kind, Source = row.Change.Source, Check = row.Change.Check, Level = row.Level, From = row.Change.From,
                         Changes = ChangeScore.Diff(before, Edited(before, row.Change.Edits.Where(e => e.Element == paragraph).ToList()))
                     });
                 foreach (var s in proposal.Suggestions)o.RowChanges.Add(ChangeScore.Diff(before, Edited(before, s.Edits.Where(e => e.Element == paragraph).ToList())));

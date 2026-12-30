@@ -319,7 +319,7 @@ namespace FlareAI.Flare.UI
         private void Sort()
         {
             _fixes = FixList.Of(_proposal, _runner.Spelling, _memory == null ? null : _memory.Counts(),
-                                _memory == null ? (Func<Suggestion, bool>)null : _memory.Stopped, FixCopy.Shown(_settings.FixShow));
+                                s => FixIgnored.Has(_doc.SourcePath, s) || _memory != null && _memory.Stopped(s), FixCopy.Shown(_settings.FixShow));
         }
 
         private List<FixRow> ForChangeAll()
@@ -428,7 +428,8 @@ namespace FlareAI.Flare.UI
         {
             var at = _list.IndexOf(row);
             if (_memory != null) _memory.Record(row.Change, false);
-            _proposal.Suggestions.Remove(row.Change);
+            FixIgnored.Add(_doc.SourcePath, row.Change);
+            _proposal.Ignore(row.Change);
             Done(row, at, false);
         }
 

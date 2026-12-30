@@ -142,6 +142,7 @@ namespace FlareAI.Core.Llm
             var model = string.IsNullOrEmpty(request.Model) ? _model : request.Model;
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
 
+            LlmHttp.Sending(_baseUrl + "/v1/messages");
             var http = (HttpWebRequest)WebRequest.Create(_baseUrl + "/v1/messages");
             http.Method = "POST";
             http.ContentType = "application/json";

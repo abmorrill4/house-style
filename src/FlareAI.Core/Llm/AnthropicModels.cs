@@ -82,6 +82,7 @@ namespace FlareAI.Core.Llm
         {
             var name = char.ToUpperInvariant(who[0]) + who.Substring(1);
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch (Exception) { }
+            LlmHttp.Sending(url);
             var http = (HttpWebRequest)WebRequest.Create(url);
             http.Method = "GET";
             http.Accept = "application/json";

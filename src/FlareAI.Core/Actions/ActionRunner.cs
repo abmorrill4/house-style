@@ -52,6 +52,16 @@ namespace FlareAI.Core.Actions
         public List<Suggestion> Suggestions { get; set; } = new List<Suggestion>();
         /// <summary>The corrections as rows of the Fix Grammar list (<see cref="FixList"/>).</summary>
         internal List<Suggestion> Proven { get; } = new List<Suggestion>();
+        internal Dictionary<TextEdit, Actions.Suggestions.Origin> Origins { get; } = new Dictionary<TextEdit, Actions.Suggestions.Origin>();
+
+        /// <summary>Takes a line of Fix Grammar's list away for good, with the corrections only it would have made.</summary>
+        public void Ignore(Suggestion line)
+        {
+            Suggestions.Remove(line);
+            Proven.Remove(line);
+            var others = new HashSet<TextEdit>(Suggestions.SelectMany(s => s.Edits.Concat(s.Corrections)));
+            foreach (var edit in line.Edits.Concat(line.Corrections).Where(e => !others.Contains(e)).ToList()) Corrections.Remove(edit);
+        }
         /// <summary>The rows written to the topic, whole or in part.</summary>
         public HashSet<Suggestion> Taken { get; } = new HashSet<Suggestion>();
         /// <summary>The changes in <see cref="WordPlan"/>, placed so they can still be made after a suggestion is applied.</summary>
@@ -1853,7 +1863,7 @@ namespace FlareAI.Core.Actions
 
         private void SortSuggestions(List<RunMap> maps, Dictionary<string, string>[] asked, Dictionary<string, string>[] changes,
                                      List<string> terms, CorrectionContext judged, GrammarPass.Result[] passed, GrammarPass grammar,
-                                     RewriteProposal proposal)
+                                     Dictionary<string, string>[] routes, RewriteProposal proposal)
         {
             var runs = new List<Actions.Suggestions.Run>();
             for (var i = 0; i < maps.Count; i++)
@@ -1865,7 +1875,7 @@ namespace FlareAI.Core.Actions
                     string made;
                     runs.Add(new Actions.Suggestions.Run
                     {
-                        Node = node, Id = kv.Key, Unpassed = passed[i] == null ? null : passed[i].Unpassed, Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
+                        Node = node, Id = kv.Key, Unpassed = passed[i] == null ? null : passed[i].Unpassed, Routes = routes[i],Old = old, Asked = kv.Value, Final = changes[i].TryGetValue(kv.Key, out made) ? made : old,
                         Context = judged == null ? null : judged.For(InLinkOrBold(node), EndsBlock(node)),
                         Checks = passed[i] == null ? null : passed[i].Checks.Where(f => f.Item1 == kv.Key).Select(f => f.Item2).ToList()
                     });
@@ -2152,6 +2162,7 @@ namespace FlareAI.Core.Actions
             }
 
             // What isn't proven to be a correction goes back to being the writer's call. What the second check refused is said.
+            var routes = new Dictionary<string, string>[units.Count];
             if (correctsOnly)
                 for (var i = 0; i < units.Count; i++)
                 {
@@ -2165,6 +2176,7 @@ namespace FlareAI.Core.Actions
                         changes[i].Remove(id);
                         proposal.Changed.Remove(i + "/" + id);
                     }
+                    routes[i] = evidence.Routes;
                     proposal.Held.AddRange(passed[i].Refused);
                 }
 
@@ -2188,7 +2200,7 @@ namespace FlareAI.Core.Actions
                 }
             }
 
-            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, passed, grammar, proposal);
+            if (correctsOnly) SortSuggestions(units.Select(u => u.Map).ToList(), asked, changes, terms, judged, passed, grammar, routes, proposal);
 
             if (judged != null && !judged.HasDictionary && (proposal.Held.Count > 0 || proposal.Suggestions.Count > 0))
                 proposal.Held.Add("Your PC has no spell checker for this topic's language, so House Style left spelling corrections for you to make.");

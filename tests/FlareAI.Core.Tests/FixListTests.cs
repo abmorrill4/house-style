@@ -56,6 +56,50 @@ namespace FlareAI.Core.Tests
             Assert.Equal(FixLevel.Low, FixConfidence.Level("Word order", FixConfidence.Chosen, null));   // never aimed at
         }
 
+        [Fact]
+        public void TwentyRightOfThirtyIsNotMedium_HoweverWellOtherKindsDid()
+        {
+            FixConfidence.Table.Add(Measured("End mark", FixConfidence.Chosen, 20, 30, 100));
+            Assert.Equal(FixLevel.Low, FixConfidence.Level("End mark", FixConfidence.Chosen, null));
+        }
+
+        // Every check and every kind, by every route, against the shipped table: no level is better than that source's own
+        // record allows, and a change with two sources never takes the better one.
+        [Fact]
+        public void NoSourceIsShownBetterThanItsOwnRecordAllows()
+        {
+            FixConfidence.Table = null;
+            var table = FixConfidence.Table;
+            var keys = Style.GrammarCheck.Examples.Select(e => e.Rule).Concat(FixKind.All).ToList();
+            var routes = FixConfidence.Routes.Concat(new[] { "unknown" }).ToList();
+            Assert.All(table, r => Assert.Contains(r.Kind, keys));
+            Assert.All(table, r => Assert.Contains(r.Source, routes));
+
+            var levels = new Dictionary<FixSource, FixLevel>();
+            foreach (var key in keys)
+                foreach (var route in routes)
+                {
+                    var own = table.Where(r => r.Kind == key && r.Source == route).ToList();
+                    var allowed = FixLevel.Low;
+                    if (own.Count == 1 && own[0].Total >= 30 && own[0].Aimed > 0)
+                    {
+                        double right = (double)own[0].Right / own[0].Total, left = (double)own[0].Left / own[0].Aimed;
+                        if (FixConfidence.LowerEnd(own[0].Right, own[0].Total) >= 0.70 && left >= 0.80) allowed = FixLevel.Medium;
+                        if (right >= 0.95 && left >= 0.98 && FixConfidence.LowerEnd(own[0].Right, own[0].Total) > 0.90) allowed = FixLevel.High;
+                    }
+                    var source = new FixSource { Key = key, Route = route };
+                    var level = FixConfidence.Level(new[] { source }, null, "Spelling", FixConfidence.Proof);
+                    Assert.True(level <= allowed, key + " by " + route + " is " + level + ", its record allows " + allowed);
+                    levels[source] = level;
+                }
+
+            var best = levels.OrderByDescending(p => p.Value).First().Key;
+            foreach (var other in levels)
+                Assert.Equal(other.Value, FixConfidence.Level(new[] { best, other.Key }, null, "Spelling", FixConfidence.Proof));
+            // The walk would pass on a table that trusted nothing.
+            Assert.Contains(levels.Values, l => l > FixLevel.Low);
+        }
+
         private static string Folder()
         {
             var path = Path.Combine(Path.GetTempPath(), "fix-" + Guid.NewGuid().ToString("N"));
@@ -90,11 +134,11 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void EnoughIgnoresHideAKind_AndEnoughChangesMakeItHigh()
+        public void EnoughIgnoresHideAKind_AndChangesNeverRaiseIt()
         {
             Assert.Equal(FixLevel.Hidden, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 45)));
             Assert.Equal(FixLevel.Low, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 0, 12)));
-            Assert.Equal(FixLevel.High, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 400, 0)));
+            Assert.Equal(FixLevel.Medium, FixConfidence.Level("Missing word", FixConfidence.Chosen, Counts("Missing word", FixConfidence.Chosen, 400, 0)));
         }
 
         [Fact]
