@@ -471,6 +471,12 @@ namespace FlareAI.Flare.UI
             split.SizeChanged += (s, e) => SizeCard();
             split.SplitterMoving += (s, e) => _draggingSplitter = true;
             split.SplitterMoved += (s, e) => { if (_draggingSplitter && !_settingSplitter && _drawerOpen) _drawerWriterLogical = PaneRows.Logical(split.Panel2.Height, Dpi); _draggingSplitter = false; };
+            foreach (var box in new RichTextBox[] { _cardDiff, _cardWhy })
+            {
+                var changed = box;
+                box.SizeChanged += (s, e) => { if (changed.Tag as int? != changed.Width) changed.Tag = null; };
+                box.TextChanged += (s, e) => changed.Tag = null;
+            }
             card.ClientSizeChanged += (s, e) => LayoutCard();
             card.VisibleChanged += (s, e) => LayoutCard();
 
@@ -1007,6 +1013,7 @@ namespace FlareAI.Flare.UI
                     FitColumns();
                     SizeCard();
                 }
+                LayoutCard(false);
                 ((WholeRowList)_list).ScrollHome();
                 FitColumns();
                 if (_list.Items.Count > 0 && _list.ClientSize.Height > 0)
@@ -1355,6 +1362,7 @@ namespace FlareAI.Flare.UI
         private void LayoutCard(bool thenSize)
         {
             if (_card == null || _actions == null || _ruleActions == null || _cardWhy == null || _layingOutCard) return;
+            if (_settling && thenSize) return;   // Settle lays the card out itself, once its height is decided
             // Sized from the card's outer width, not its client width: whether the scroll bar shows depends on the height, and
             // the height the card asks for must not depend on the scroll bar (or the two would chase each other).
             var full = _card.Width;
@@ -1466,8 +1474,10 @@ namespace FlareAI.Flare.UI
         /// <summary>A rich text box can keep the line breaks of an earlier width until it is next painted: break the lines again.</summary>
         private static void Rewrap(RichTextBox box)
         {
+            if (box.Tag as int? == box.Width) return;   // already broken for this width
             box.WordWrap = false;
             box.WordWrap = true;
+            box.Tag = box.Width;
         }
 
         /// <summary>
