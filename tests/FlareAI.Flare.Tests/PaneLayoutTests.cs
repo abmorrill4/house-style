@@ -143,7 +143,7 @@ namespace FlareAI.Flare.Tests
         [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, IntPtr l);
 
         /// <summary>What shows in part: a control over an edge, a label under its text's height, a line of the details or a row.</summary>
-        private static IEnumerable<string> CutProblems(FindingsPanel panel)
+        private static IEnumerable<string> CutProblems(FindingsPanel panel, bool scrolled = false)
         {
             foreach (var c in All(panel).Where(c => c.Visible))
             {
@@ -154,27 +154,39 @@ namespace FlareAI.Flare.Tests
                 if (text != null)
                 {
                     if (text.TextLength == 0) continue;
-                    // The bottom edge falls between two lines, or under the last one.
-                    var edge = seen.Bottom - full.Top;
-                    for (var line = 0; line < (int)SendMessage(text.Handle, EM_GETLINECOUNT, IntPtr.Zero, IntPtr.Zero); line++)
-                    {
-                        var top = text.GetPositionFromCharIndex(text.GetFirstCharIndexFromLine(line)).Y;
-                        if (top + 2 < edge && top + 14 > edge) yield return "line " + line + " of '" + c.AccessibleName + "' is cut at " + edge + " (line top " + top + ")";
-                    }
+                    // Each edge falls between two lines, or outside the text.
+                    foreach (var edge in new[] { seen.Top - full.Top, seen.Bottom - full.Top })
+                        for (var line = 0; line < (int)SendMessage(text.Handle, EM_GETLINECOUNT, IntPtr.Zero, IntPtr.Zero); line++)
+                        {
+                            var top = text.GetPositionFromCharIndex(text.GetFirstCharIndexFromLine(line)).Y;
+                            if (top + 2 < edge && top + 14 > edge) yield return "line " + line + " of '" + c.AccessibleName + "' is cut at " + edge + " (line top " + top + ")";
+                        }
                     continue;
                 }
                 var list = c as ListView;
                 if (list != null)
                 {
+                    var frame = (list.Height - list.ClientSize.Height) / 2;
+                    int above = Math.Max(0, seen.Top - full.Top - frame), below = Math.Min(list.ClientSize.Height, seen.Bottom - full.Top - frame);
+                    var last = 0;
                     foreach (ListViewItem i in list.Items)
-                        if (i.Bounds.Top < list.ClientSize.Height && i.Bounds.Bottom > list.ClientSize.Height) yield return "row " + i.Index + " is cut (" + i.Bounds + " in " + list.ClientSize + ")";
-                    if (seen.Bottom < full.Bottom && panel.Height >= 250) yield return "the list is cut (" + full + ", seen " + seen + ")";
+                    {
+                        var row = i.Bounds;
+                        foreach (var edge in new[] { above, below })
+                        {
+                            if (row.Top + 1 < edge && row.Bottom - 1 > edge) yield return "row " + i.Index + " is cut at " + edge + " (" + row + ")";
+                            // A heading has a few pixels of space around its text.
+                            if (list.Groups.Count > 0 && row.Top - last > 8 && last + 5 < edge && row.Top - 5 > edge) yield return "the heading over row " + i.Index + " is cut at " + edge + " (" + last + " to " + row.Top + ")";
+                        }
+                        last = row.Bottom;
+                    }
+                    if (!scrolled && seen.Bottom < full.Bottom && panel.Height >= 250) yield return "the list is cut (" + full + ", seen " + seen + ")";
                     continue;
                 }
                 if (!(c is ButtonBase || c is Label || c is ComboBox)) continue;
                 var label = c as Label;
-                // A label may lose whole lines at the bottom, never part of one.
-                var whole = label != null && seen.Top == full.Top && seen.Width == full.Width && seen.Height >= LineOf(label) && seen.Height % LineOf(label) <= 1;
+                // A label may lose whole lines, never part of one.
+                var whole = label != null && seen.Width == full.Width && BetweenLines(label, seen.Top - full.Top) && (seen.Bottom == full.Bottom || BetweenLines(label, seen.Bottom - full.Top));
                 if (seen != full && !whole) yield return Name(c) + " is cut (" + full + ", seen " + seen + ")";
                 if (label == null || label.AutoSize || string.IsNullOrEmpty(label.Text)) continue;
                 var one = LineOf(label);
@@ -183,6 +195,13 @@ namespace FlareAI.Flare.Tests
                 var has = label.Height - label.Padding.Vertical;
                 if (has < needs && has % one > 1) yield return Name(c) + " cuts a line (" + has + " px for lines of " + one + ")";
             }
+        }
+
+        /// <summary>A height in a label that is between two of its lines or in the space under the last one.</summary>
+        private static bool BetweenLines(Label label, int y)
+        {
+            var text = label.Height - label.Padding.Vertical;
+            return (y - label.Padding.Top) % LineOf(label) <= 1 || y - label.Padding.Top >= text / LineOf(label) * LineOf(label);
         }
 
         private static int LineOf(Label label) { return TextRenderer.MeasureText("Xg", label.Font).Height; }
@@ -197,6 +216,102 @@ namespace FlareAI.Flare.Tests
                     var both = Rectangle.Intersect(parts[i].r, parts[j].r);
                     if (both.Width > 0 && both.Height > 0) yield return Name(parts[i].c) + " and " + Name(parts[j].c) + " overlap by " + both.Size;
                 }
+        }
+
+        // ---- the project report in a short pane, scrolled ---------------------------------------------------------
+
+        /// <summary>
+        /// The pane as Flare shows a project report, with the This Topic and Project tabs, scrolled a few pixels at a time from
+        /// its top to its end. Whatever the edges of the scrolled part meet is whole or not there.
+        /// </summary>
+        [Theory]
+        [InlineData(View.ByRule)]
+        [InlineData(View.ByFile)]
+        [InlineData(View.OneByOne)]
+        public void Scrolled_NothingIsDrawnHalfCut(View view)
+        {
+            WithPanes(6, open =>
+            {
+                var problems = new List<string>();
+                var places = 0;
+                using (var pane = open(view, new Size(320, 800)))
+                {
+                    pane.Panel.SetTabs(6, 6); Settle();
+                    foreach (var size in new[] { new Size(320, 250), new Size(220, 300), new Size(500, 250) })
+                    {
+                        pane.Resize(size.Width, size.Height);
+                        problems.AddRange(CutProblems(pane.Panel).Select(p => size + " as it opens: " + p));
+                        var body = All(pane.Panel).OfType<ScrollableControl>().Single(c => c.Parent == pane.Panel && c.VerticalScroll.Visible);
+                        for (var y = 0; y <= body.DisplayRectangle.Height - body.ClientSize.Height; y += 17, places++)
+                        {
+                            body.AutoScrollPosition = new Point(0, y); Settle();
+                            Assert.Equal(y, -body.AutoScrollPosition.Y);
+                            problems.AddRange(CutProblems(pane.Panel, true).Select(p => size + " scrolled " + y + ": " + p));
+                        }
+                    }
+                }
+                Assert.True(places > 60, "only " + places + " places to scroll to");
+                Assert.True(problems.Count == 0, view + ", " + problems.Count + " problems in " + places + " places\n" + string.Join("\n", problems.Take(40)));
+            });
+        }
+
+        /// <summary>Tab goes on from the list to the buttons at the bottom, and Shift+Tab back up through the filters to the tabs, in reading order.</summary>
+        [Theory]
+        [InlineData(View.ByRule, 250)]
+        [InlineData(View.ByFile, 250)]
+        [InlineData(View.OneByOne, 250)]
+        [InlineData(View.ByRule, 800)]
+        public void TabGoesThroughThePaneInReadingOrder(View view, int height)
+        {
+            WithPanes(6, open =>
+            {
+                using (var pane = open(view, new Size(320, height)))
+                {
+                    pane.Panel.SetTabs(6, 6); Settle();
+                    pane.Form.Activate();
+                    var list = ListOf(pane.Panel);
+                    var up = Walk(pane.Panel, list, false);
+                    var down = Walk(pane.Panel, list, true);
+                    _out.WriteLine("Shift+Tab " + string.Join(" > ", up.Select(Name)) + "\nTab " + string.Join(" > ", down.Select(Name)));
+                    Assert.StartsWith("Project", up.Last().Text);
+                    if (view != View.OneByOne) Assert.Contains(up, c => c is ComboBox);   // the filters are off during Review One by One
+                    Assert.Contains(up, c => c.Text == "By rule" || c.Text == "By file");
+                    foreach (var name in new[] { "Lint Again", "Close", "Export Issues" }.Concat(view == View.ByRule ? new[] { "Review One by One" } : new string[0]))   // Change All is off here: no change to make. pane-short tabs to it in Flare.
+                        if (height == 250 || name != "Export Issues") Assert.True(down.Any(c => c.Text.StartsWith(name, StringComparison.Ordinal)), "Tab doesn't reach " + name);
+                    up.Reverse();
+                    foreach (var part in new[] { up, down.Where(c => AtTheBottom(pane.Panel, c)).ToList() })
+                        for (var i = 1; i < part.Count; i++)
+                        {
+                            Rectangle a = RectIn(pane.Panel, part[i - 1]), b = RectIn(pane.Panel, part[i]);
+                            // On one line, left to right. Otherwise downwards. Both are read at one scroll position.
+                            Assert.True(b.Top >= a.Bottom - 4 || b.Left >= a.Right, Name(part[i]) + " " + b + " comes after " + Name(part[i - 1]) + " " + a);
+                        }
+                }
+            });
+        }
+
+        /// <summary>In the bar that stays at the bottom, which comes last in the pane.</summary>
+        private static bool AtTheBottom(FindingsPanel panel, Control c) { return All(panel).OfType<Button>().Single(b => b.Visible && b.Text == "Lint Again").Parent.Contains(c); }
+
+        /// <summary>
+        /// The controls Tab, or Shift+Tab, goes to from the list, handled as Windows Forms handles the key, until it would leave
+        /// the pane: here the pane is alone in its window, so it goes round to the other end. Each is whole while it has the focus.
+        /// </summary>
+        private static List<Control> Walk(FindingsPanel panel, Control from, bool forward)
+        {
+            from.Focus(); Settle();
+            var press = typeof(Control).GetMethod("ProcessDialogKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            var went = new List<Control>();
+            for (var at = from; went.Count < 60; )
+            {
+                Assert.True((bool)press.Invoke(at, new object[] { forward ? Keys.Tab : Keys.Tab | Keys.Shift }), "Nothing takes the key at " + Name(at));
+                Settle();
+                at = All(panel).Single(c => c.Focused);
+                if (forward ? went.Count > 0 && AtTheBottom(panel, went.Last()) && !AtTheBottom(panel, at) : AtTheBottom(panel, at)) return went;
+                went.Add(at);
+                if (at is ButtonBase || at is ComboBox) Assert.True(Seen(panel, at) == RectIn(panel, at), Name(at) + " has the focus and is cut (" + RectIn(panel, at) + ", seen " + Seen(panel, at) + ") after " + string.Join(" > ", went.Select(Name)));
+            }
+            throw new InvalidOperationException("The keys never leave the pane");
         }
 
         // ---- tall panes and what gives way first ------------------------------------------------------------------
@@ -502,6 +617,16 @@ namespace FlareAI.Flare.Tests
         {
             var r = RectIn(root, c);
             for (var p = c.Parent; p != null; p = p == root ? null : p.Parent) r = Rectangle.Intersect(r, root.RectangleToClient(p.RectangleToScreen(p.ClientRectangle)));
+            // What covers it: a part of the pane in front of the one it is in.
+            var part = c;
+            while (part.Parent != root) part = part.Parent;
+            foreach (var over in root.Controls.Cast<Control>().Take(root.Controls.IndexOf(part)).Where(o => o.Visible))
+            {
+                var both = Rectangle.Intersect(r, over.Bounds);
+                if (both.Width <= 0 || both.Height <= 0) continue;
+                if (both.Top <= r.Top) r = Rectangle.FromLTRB(r.Left, both.Bottom, r.Right, Math.Max(both.Bottom, r.Bottom));
+                else r = Rectangle.FromLTRB(r.Left, r.Top, r.Right, both.Top);
+            }
             return r;
         }
     }

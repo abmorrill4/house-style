@@ -1,6 +1,7 @@
 # A short House Style Issues pane (#523): at pane heights of about 500, 360 and 250 the list still shows three issue
-# rows, also with the details pulled up tall; the buttons and filters that don't fit scroll; keyboard focus stays on Lint
-# Again and Close while the docked pane is resized; and at full height they are back under the list. Flare keeps the
+# rows, also with the details pulled up tall; keyboard focus stays on Lint Again and Close while the docked pane is resized;
+# at 250, Tab goes from the list to the buttons that stay at the bottom, and Shift+Tab back to the list and up through the
+# filters, which scroll into view, to the first tab before it leaves the pane. Flare keeps the
 # docked pane's size from paneSize, so the whole window is resized.
 param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Force
@@ -52,20 +53,39 @@ function Assert-Rows([string]$what) {
     Assert-E2E ($list.height -ge 3 * $row.height) "$what`: the list has room for three issue rows (list $($list.height) px, rows $($row.height))"
     Assert-E2E ($row.y -ge $list.y -and ($row.y + $row.height) -le ($list.y + $list.height)) "$what`: a whole issue row is inside the list"
 }
-# Tabs from the list until the focus is on the button, forwards in a tall pane. In a short pane the buttons sit above
-# the list, so Shift+Tab goes back to them.
-function Focus-Button([string]$name, [string]$key = "{TAB}") {
-    [void][PaneShortWin]::SetForegroundWindow($flare)
-    Assert-E2E ((Send-E2E paneFocus).value.focused) "the list took the focus"
+# What the focused control is called: its text, or for a drop-down or a text box the name a screen reader says.
+function FocusName {
+    $text = [PaneShortWin]::FocusText($flare)
+    if ($text) { return $text }
+    "[" + [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name + "]"
+}
+function In-Pane {
+    $r = [PaneShortWin]::FocusRect($flare); $list = Bounds "box" "Issues"; $size = PaneSize
+    $r.Left -ge ($list.x - 20) -and $r.Right -le ($list.x + $size.width + 20) -and ($r.Bottom - $r.Top) -le $size.height
+}
+# Presses a key from where the focus is until it is on the control named $until or has left the pane, and returns the names it went to.
+function Tab-Until([string]$key, [string]$until) {
     $seen = @()
     foreach ($i in 1..60) {
-        [System.Windows.Forms.SendKeys]::SendWait($key); Start-Sleep -Milliseconds 100
-        $on = [PaneShortWin]::FocusText($flare)
+        [System.Windows.Forms.SendKeys]::SendWait($key); Start-Sleep -Milliseconds 150
+        if (-not (In-Pane)) { $seen += "(left the pane)"; break }
+        $on = FocusName
         $seen += $on
-        if ($on -eq $name) { Write-Host "   $key from the list to $name`: $($seen -join ' > ')"; return }
+        if ($on -like $until) { break }
     }
-    Assert-E2E $false "$key from the list reaches $name (went: $($seen -join ' > '))"
+    Write-Host "   $key`: $($seen -join ' > ')"
+    $seen
 }
+function Focus-List {
+    [void][PaneShortWin]::SetForegroundWindow($flare)
+    Assert-E2E ((Send-E2E paneFocus).value.focused) "the list took the focus"
+}
+function Focus-Button([string]$name) {
+    Focus-List
+    $seen = @(Tab-Until "{TAB}" $name)
+    Assert-E2E ($seen[-1] -eq $name) "Tab from the list reaches $name (went: $($seen -join ' > '))"
+}
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
 
 $faq = Join-Path $run.Project "Content\billpay\faq.htm"
@@ -106,15 +126,26 @@ foreach ($name in "Lint Again", "Close") {
     Assert-E2E ([PaneShortWin]::FocusText($flare) -eq $name) "focus stays on $name back at full height (is on '$([PaneShortWin]::FocusText($flare))')"
 }
 
-# The buttons that don't fit are reached by scrolling: at 250, tabbing to Lint Again brings it into the window, and the
-# mouse wheel over the top of the pane moves the strip.
+# At 250: Tab from the list reaches every button that stays at the bottom, each inside the pane. Shift+Tab goes back through
+# them to the list and then up through the filters to the first tab, in that order, without leaving the pane before it.
 Maximize
 $size = Size-Pane 250
-Focus-Button "Lint Again" "+{TAB}"
-$r = [PaneShortWin]::FocusRect($flare)
+Focus-List
+$down = @(Tab-Until "{TAB}" "Close")
+foreach ($name in "Change All*", "Review One by One", "Export Issues*", "Lint Again", "Close") { Assert-E2E (@($down -like $name).Count -gt 0) "Tab from the list reaches $name (went: $($down -join ' > '))" }
+$back = @(Tab-Until "+{TAB}" '`[Issues`]')
+Assert-E2E ($back[-1] -eq "[Issues]") "Shift+Tab goes back to the list (went: $($back -join ' > '))"
+$up = @(Tab-Until "+{TAB}" "Project (*")
+$want = "[Level]", "By rule", "?", "Fix All*", "Project (*"
+$at = -1
+foreach ($name in $want) {
+    $next = -1
+    for ($k = $at + 1; $k -lt $up.Count; $k++) { if ($up[$k] -like $name.Replace("[", '`[').Replace("]", '`]').Replace("?", '`?')) { $next = $k; break } }
+    Assert-E2E ($next -ge 0) "Shift+Tab from the list goes up to $name next (went: $($up -join ' > '))"
+    $at = $next
+}
+Save-E2EScreenshot "pane-short-250-shift-tab-to-top"
 $list = Bounds "box" "Issues"
-Assert-E2E ($r.Bottom -le $list.y -and $r.Top -ge ($list.y - $size.height)) "Lint Again is scrolled into view above the list ($($r.Top) to $($r.Bottom), list at $($list.y))"
-Save-E2EScreenshot "pane-short-250-scrolled-to-lint-again"
 [void][PaneShortWin]::SetCursorPos($list.x + 40, $list.y - 10)
 [PaneShortWin]::mouse_event(0x800, 0, 0, 2400, [IntPtr]::Zero)
 Start-Sleep -Seconds 1

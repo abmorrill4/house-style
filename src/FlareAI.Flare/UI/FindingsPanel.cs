@@ -105,6 +105,7 @@ namespace FlareAI.Flare.UI
         // The pane is two parts: the body (the lines and buttons above the list, the list and the details) and the buttons
         // under it, which are always in view. LayoutPane places everything, in one pass from the pane's size (#630).
         private readonly CardPanel _body;
+        private readonly EdgeCover _topEdge, _bottomEdge;
         private readonly Panel _header, _footer;
         private readonly Control[] _headerParts;   // top to bottom
         private readonly FlowLayoutPanel _paneBar;
@@ -582,6 +583,11 @@ namespace FlareAI.Flare.UI
             _body.Controls.Add(split);
             _body.Controls.Add(_tail);
             Controls.Add(_body);
+            _topEdge = new EdgeCover(_body); _bottomEdge = new EdgeCover(_body);
+            Controls.Add(_topEdge); Controls.Add(_bottomEdge);
+            _topEdge.BringToFront(); _bottomEdge.BringToFront();
+            // The last part of the body to move when it scrolls, by the wheel, the scroll bar or the keyboard focus.
+            _tail.LocationChanged += (s, e) => { if (!_laying) CoverCutLines(); };
             Controls.Add(_footer);
             foreach (var flow in new[] { _tabs, triage, _viewBar, _actions, _ruleActions, bar }) flow.Layout += (s, e) => RequestLayout();   // a button came, went or changed
             _walkStrip.Changed += (s, e) => RequestLayout();
@@ -784,11 +790,6 @@ namespace FlareAI.Flare.UI
             A11y.Name(_recheck, "Lint Again");
             A11y.Name(_legend, "What the symbols mean", "Show what the symbols and buttons mean. Opens a dialog.");
             A11y.Name(_ignore, "Disable Rule", "Stop linting for this rule. Opens a dialog.");
-            // Tab order: tour, notice, triage buttons, list, decision buttons, card text, bottom bar.
-            var top = new Control[] { _tabs, _tourStrip, _widthTip, _status, _notice, _acceptAll.Parent, _viewBar, _progress, _cost, _recheck.Parent };
-            for (var i = 0; i < top.Length; i++) top[i].TabIndex = i;
-            _header.TabIndex = 0; _split.TabIndex = 1; _tail.TabIndex = 2;
-            _body.TabIndex = 0; _footer.TabIndex = 1;
             A11y.Name(_tailBar, "Pane actions");
             A11y.Name(_acceptAll.Parent, "Actions for all issues"); A11y.Name(_recheck.Parent, "Pane actions"); A11y.Name(_accept.Parent, "Decision for the selected issue");
             A11y.Name(_viewBar, "Project report", "List the project's issues by rule or by file, or save them to a file.");
@@ -806,10 +807,19 @@ namespace FlareAI.Flare.UI
             A11y.Name(_tourSkip, "Skip Tour", "End the practice.");
             A11y.Name(_tourDone, "Done", "End the practice.");
             A11y.Name(_tabs, "Issues for");
+            // Before the tab order: it numbers the parts of a panel by where they are, and nothing has a place yet.
+            A11y.Apply(this);
             var order = new Control[] { _tourStrip, _widthTip, _notice, _acceptAll, _bulk, _stop, _batchStop, _legend, _byRule, _byFile, _backToRules, _showSkipped, _showAllRules, _checklist, _list, _result,
                                         _accept, _changeAll, _reject, _edit, _refine, _reanalyze, _rule, _fixRule, _reviewRule, _turnOffRule, _skipRule, _cardDiff, _cardWhy, _recheck, _ignore };
             for (var i = 0; i < order.Length; i++) order[i].TabIndex = i;
-            A11y.Apply(this);
+            // Tab order: tabs, tour, notice, triage buttons, list, decision buttons, card text, bottom bar.
+            var top = new Control[] { _tabs, _tourStrip, _widthTip, _status, _notice, _acceptAll.Parent, _viewBar, _progress, _cost, _recheck.Parent };
+            // The buttons of a bar are in the order they are drawn in.
+            foreach (var bar in new[] { _tabs, _acceptAll.Parent, _viewBar, _paneBar, _tailBar, _ruleActions })
+                for (var i = 0; i < bar.Controls.Count; i++) bar.Controls[i].TabIndex = i;
+            for (var i = 0; i < top.Length; i++) top[i].TabIndex = i;
+            _header.TabIndex = 0; _split.TabIndex = 1; _tail.TabIndex = 2;
+            _body.TabIndex = 0; _footer.TabIndex = 1;
         }
 
         /// <summary>Starts the first check. Hosts call this once the panel is placed (it needs a window handle).</summary>
@@ -1100,6 +1110,7 @@ namespace FlareAI.Flare.UI
             _placedOffset = !plan.Scrolls ? -1 : stay ? plan.Offset : -_body.AutoScrollPosition.Y;
             _placedView = view;
             _sizeChanged = false;
+            _scrolls = plan.Scrolls;
 
             _footer.SetBounds(Padding.Left, Padding.Top + plan.Body, plan.Width + (plan.Scrolls ? SystemInformation.VerticalScrollBarWidth : 0), plan.Footer);
             var buttons = PlaceFlow(_paneBar, 0, _footer.Width, plan.Tight);
@@ -1108,6 +1119,109 @@ namespace FlareAI.Flare.UI
             FitColumns(_list.ClientSize.Width);
             // A squeezed list still shows the selected row (or the first) whole.
             if (_list.Items.Count > 0) (_list.SelectedItems.Count > 0 ? _list.SelectedItems[0] : _list.Items[0]).EnsureVisible();
+            CoverCutLines();
+        }
+
+        private bool _scrolls;   // the last layout made the body scroll
+
+        /// <summary>
+        /// Covers what the edges of the scrolled part would show in part: a line of text, a row of the list or a line of buttons.
+        /// It shows whole when the pane is scrolled on, as in a list that moves by whole rows.
+        /// </summary>
+        private void CoverCutLines()
+        {
+            int top = 0, height = _body.ClientSize.Height, bottom = height;
+            if (_scrolls)
+            {
+                Span cut;
+                while ((cut = CutAt(_body, top)) != null) top = cut.Bottom;
+                while (bottom > top && (cut = CutAt(_body, bottom)) != null) bottom = cut.Top;
+            }
+            var width = _body.ClientSize.Width;
+            _topEdge.Cover(new Rectangle(_body.Left, _body.Top, width, top));
+            _bottomEdge.Cover(new Rectangle(_body.Left, _body.Top + Math.Max(top, bottom), width, height - Math.Max(top, bottom)));
+        }
+
+        private sealed class Span { public int Top, Bottom; }
+
+        /// <summary>The line, row or button of <paramref name="parent"/> that the height <paramref name="y"/> goes through, or null. Several side by side count as one.</summary>
+        private Span CutAt(Control parent, int y)
+        {
+            Span all = null;
+            foreach (Control c in parent.Controls)
+            {
+                if (!c.Visible || c.Width <= 0 || c.Top >= y || c.Bottom <= y) continue;
+                var at = y - c.Top;
+                var list = c as ListView;
+                var text = c as RichTextBox;
+                var label = c as Label;
+                var cut = list != null ? RowAt(at) : text != null ? TextLineAt(text, at) : label != null ? LabelLineAt(label, at)
+                        : c == _drawerBar || !c.HasChildren ? new Span { Top = 0, Bottom = c.Height } : CutAt(c, at);
+                if (cut == null) continue;
+                cut.Top += c.Top; cut.Bottom += c.Top;
+                if (all == null) all = cut;
+                else { all.Top = Math.Min(all.Top, cut.Top); all.Bottom = Math.Max(all.Bottom, cut.Bottom); }
+            }
+            return all;
+        }
+
+        /// <summary>The row or heading of the list at a height in it, or null.</summary>
+        private Span RowAt(int y)
+        {
+            var border = (_list.Height - _list.ClientSize.Height) / 2;
+            y -= border;
+            var row = _list.GetItemAt(S(10), y);
+            if (row != null)
+            {
+                var bounds = row.Bounds;
+                return bounds.Top < y && y < bounds.Bottom ? new Span { Top = bounds.Top + border, Bottom = bounds.Bottom + border } : null;
+            }
+            // Between two rows is a heading. After the last row there is nothing to cut.
+            int step = Math.Max(1, RowHeightPx() / 2), far = 3 * RowHeightPx();
+            ListViewItem next = null, last = null;
+            for (var d = step; d <= far && next == null; d += step) next = _list.GetItemAt(S(10), y + d);
+            if (next == null) return null;
+            for (var d = step; d <= far && last == null; d += step) last = _list.GetItemAt(S(10), y - d);
+            int top = last == null ? 0 : last.Bounds.Bottom, bottom = next.Bounds.Top;
+            return top < y && y < bottom ? new Span { Top = top + border, Bottom = bottom + border } : null;
+        }
+
+        private static Span TextLineAt(RichTextBox box, int y)
+        {
+            if (!box.IsHandleCreated || box.TextLength == 0) return null;
+            var line = box.GetLineFromCharIndex(box.GetCharIndexFromPosition(new Point(1, y)));
+            var top = box.GetPositionFromCharIndex(box.GetFirstCharIndexFromLine(line)).Y;
+            var next = box.GetFirstCharIndexFromLine(line + 1);
+            var bottom = next > 0 ? box.GetPositionFromCharIndex(next).Y : top + LineHeight(box.Font) + 1;
+            return top < y && y < bottom ? new Span { Top = top, Bottom = bottom } : null;
+        }
+
+        private static Span LabelLineAt(Label label, int y)
+        {
+            int line = LineHeight(label.Font), lines = Math.Max(1, (label.Height - label.Padding.Vertical) / line);
+            if (lines == 1) return new Span { Top = 0, Bottom = label.Height };
+            var at = y - label.Padding.Top;
+            if (at <= 0 || at >= lines * line || at % line == 0) return null;
+            return new Span { Top = label.Padding.Top + at / line * line, Bottom = label.Padding.Top + (at / line + 1) * line };
+        }
+
+        /// <summary>A blank strip over an edge of the scrolled part. The mouse wheel over it scrolls what is under it.</summary>
+        private sealed class EdgeCover : Panel
+        {
+            private readonly Control _under;
+            public EdgeCover(Control under) { _under = under; Visible = false; TabStop = false; }
+
+            public void Cover(Rectangle bounds)
+            {
+                if (bounds.Height > 0 && bounds.Width > 0) { Bounds = bounds; Visible = true; }
+                else Visible = false;
+            }
+
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == 0x020A /* WM_MOUSEWHEEL */ && _under.IsHandleCreated) { m.Result = SendMessage(_under.Handle, m.Msg, m.WParam, m.LParam); return; }
+                base.WndProc(ref m);
+            }
         }
 
         private void PlaceSplit(Rectangle bounds, int distance, bool fixedDivider)
@@ -1504,15 +1618,32 @@ namespace FlareAI.Flare.UI
             private Control _last;
             protected override Point ScrollToControl(Control activeControl)
             {
-                // Windows Forms asks at every layout, not only when a control takes the focus. Only the focus scrolls.
+                // Windows Forms asks at every layout, not only when a control takes the focus, and for the split container around
+                // the one that took it. Only the control with the focus scrolls.
+                if (activeControl != null && !activeControl.Focused) return DisplayRectangle.Location;
                 var same = activeControl == _last;
                 _last = activeControl;
                 if (Hold || same) return DisplayRectangle.Location;
-                if (activeControl == null || activeControl != KeepPlace) return base.ScrollToControl(activeControl);
+                if (activeControl == null) return base.ScrollToControl(activeControl);
+                if (activeControl != KeepPlace) return LineOf(activeControl, base.ScrollToControl(activeControl));
                 // Part of it on screen: stay put. All of it below or above the fold: bring its top into view.
                 var top = PointToClient(activeControl.PointToScreen(Point.Empty)).Y;
                 if (top + activeControl.Height > 0 && top < ClientSize.Height) return DisplayRectangle.Location;
                 return new Point(DisplayRectangle.X, DisplayRectangle.Y - top);
+            }
+
+            /// <summary>Scrolls on until the whole line of buttons the control is in shows, not only the control.</summary>
+            private Point LineOf(Control c, Point scrolled)
+            {
+                if (!(c.Parent is FlowLayoutPanel)) return scrolled;
+                int top = c.Top, bottom = c.Bottom;
+                foreach (Control other in c.Parent.Controls)
+                    if (other.Visible && other.Top < c.Bottom && other.Bottom > c.Top) { top = Math.Min(top, other.Top); bottom = Math.Max(bottom, other.Bottom); }
+                var from = PointToClient(c.Parent.PointToScreen(new Point(0, top))).Y + scrolled.Y - DisplayRectangle.Y;
+                var to = from + bottom - top;
+                if (to > ClientSize.Height) scrolled.Y -= to - ClientSize.Height;
+                else if (from < 0) scrolled.Y -= from;
+                return scrolled;
             }
         }
 
