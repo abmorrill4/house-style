@@ -283,25 +283,79 @@ namespace FlareAI.Core.Actions
     /// </summary>
     public static class FixIgnored
     {
-        private static readonly HashSet<string> Marks = new HashSet<string>(StringComparer.Ordinal);
-
-        // The words replaced, what replaces them, and the word on each side.
-        private static string Mark(string path, Suggestion change)
+        // A change and the paragraph it was ignored in, so that it can be found again after words around it change.
+        private sealed class Ignored
         {
-            return (path ?? "") + string.Concat(change.Edits.Select(e => "\n" + Word(e.Original.Substring(0, e.Start), true) + "\t" +
-                e.Original.Substring(e.Start, e.Length) + "\t" + e.Text + "\t" + Word(e.Original.Substring(e.Start + e.Length), false)).ToArray());
+            public string Path, Paragraph, Was, Now;
+            public int Start;
         }
 
-        private static string Word(string text, bool last)
+        private sealed class Word
         {
-            var words = text.Split(new[] { ' ', '\t', '\r', '\n', '\u00a0' }, StringSplitOptions.RemoveEmptyEntries);
-            return words.Length == 0 ? "" : words[last ? words.Length - 1 : 0];
+            public int At;
+            public string Text;
         }
 
-        public static void Add(string path, Suggestion change) { lock (Marks) Marks.Add(Mark(path, change)); }
+        private static readonly List<Ignored> List = new List<Ignored>();
 
-        public static bool Has(string path, Suggestion change) { lock (Marks) return Marks.Contains(Mark(path, change)); }
+        public static void Add(string path, Suggestion change)
+        {
+            lock (List)
+                List.AddRange(change.Edits.Select(e => new Ignored
+                {
+                    Path = path ?? "", Paragraph = e.Original, Start = e.Start, Was = e.Original.Substring(e.Start, e.Length), Now = e.Text
+                }));
+        }
 
-        public static void Clear() { lock (Marks) Marks.Clear(); }
+        /// <summary>Whether every edit of the change is one the writer ignored, at the same place in its paragraph.</summary>
+        public static bool Has(string path, Suggestion change)
+        {
+            lock (List)
+                return change.Edits.All(e => List.Any(i => i.Path == (path ?? "") && i.Now == e.Text && i.Was.Length == e.Length &&
+                    string.CompareOrdinal(i.Was, 0, e.Original, e.Start, e.Length) == 0 && SamePlace(i, e.Original, e.Start)));
+        }
+
+        public static void Clear() { lock (List) List.Clear(); }
+
+        // Lines the two paragraphs up word by word and asks whether the ignored place lands on this one.
+        private static bool SamePlace(Ignored ignored, string paragraph, int start)
+        {
+            if (ignored.Paragraph == paragraph) return ignored.Start == start;
+            var was = Words(ignored.Paragraph);
+            var now = Words(paragraph);
+            var to = Match(was, now);
+            // Another paragraph with the same change in it: most of the words are not shared.
+            if (to.Count(j => j >= 0) * 2 < System.Math.Max(was.Count, now.Count)) return false;
+            var end = ignored.Start + ignored.Was.Length;
+            var inside = Enumerable.Range(0, was.Count).Where(i => was[i].At < end && was[i].At + was[i].Text.Length > ignored.Start).ToList();
+            // A change to words is at this place when those words are the same ones.
+            if (inside.Count > 0)
+                return inside.All(i => to[i] >= 0) && now[to[inside[0]]].At + (ignored.Start - was[inside[0]].At) == start;
+            // A change between words is when the word before it or after it is.
+            var before = was.FindLastIndex(w => w.At <= ignored.Start);
+            var after = was.FindIndex(w => w.At >= ignored.Start);
+            return new[] { before, after }.Any(i => i >= 0 && to[i] >= 0 && now[to[i]].At + (ignored.Start - was[i].At) == start);
+        }
+
+        private static List<Word> Words(string text)
+        {
+            return System.Text.RegularExpressions.Regex.Matches(text, @"\w+(?:['\u2019]\w+)*|[^\w\s]")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => new Word { At = m.Index, Text = m.Value }).ToList();
+        }
+
+        // For each word of one, the word of the other it is, or -1: the longest run of words the two keep in order.
+        private static int[] Match(List<Word> was, List<Word> now)
+        {
+            var length = new int[was.Count + 1, now.Count + 1];
+            for (var i = was.Count - 1; i >= 0; i--)
+                for (var j = now.Count - 1; j >= 0; j--)
+                    length[i, j] = was[i].Text == now[j].Text ? length[i + 1, j + 1] + 1 : System.Math.Max(length[i + 1, j], length[i, j + 1]);
+            var to = Enumerable.Repeat(-1, was.Count).ToArray();
+            for (int i = 0, j = 0; i < was.Count && j < now.Count;)
+                if (was[i].Text == now[j].Text) to[i++] = j++;
+                else if (length[i + 1, j] >= length[i, j + 1]) i++;
+                else j++;
+            return to;
+        }
     }
 }
