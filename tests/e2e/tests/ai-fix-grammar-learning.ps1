@@ -1,5 +1,6 @@
-# Fix Grammar learns from the writer. A replacement ignored three times in a project is not offered there again. It replays
-# the recording of ai-fix-grammar-suggestions.ps1, with that test's topic and sentence.
+# Fix Grammar learns from the writer. An ignored fix is not offered again when the writer checks again, and the choice is
+# saved. That three ignores in different places stop a replacement for the project is covered by the unit tests. It
+# replays the recording of ai-fix-grammar-suggestions.ps1, with that test's topic and sentence.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-fix-grammar-suggestions.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "recording"   # a copy, so the request log stays out of the checkout
@@ -37,19 +38,23 @@ function Undo([string]$To, [string]$What) {
 
 Send-E2E open $topic | Out-Null
 $before = Body
-foreach ($round in 1..3) {
+function Run-FixGrammar([string]$What) {
     Send-E2E select $sentence | Out-Null
     Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
-    Wait-Rows "the list, time $round"
-    Assert-E2E ((Rows) -eq 3) "time $round the list has all three fixes (rows: $(Rows))"
-    Click "Ignore, 3 of 3"
-    Click "Close"
-    Wait-Closed
+    Wait-Rows $What
 }
-Send-E2E select $sentence | Out-Null
-Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
-Wait-Rows "the list after three times"
-Assert-E2E ((Rows) -eq 2) "the fix ignored three times is not offered (rows: $(Rows))"
+Run-FixGrammar "the list"
+Assert-E2E ((Rows) -eq 3) "the list has all three fixes (rows: $(Rows))"
+Click "Ignore, 3 of 3"
+Click "Close"
+Wait-Closed
+$choices = Get-Content (Join-Path $run.AppData "fix-choices.json") -Raw | ConvertFrom-Json
+Assert-E2E (@($choices.stopped.PSObject.Properties).Count -eq 1) "the ignored fix is saved"
+foreach ($again in 1..2) {
+    Run-FixGrammar "the list, check $again after ignoring"
+    Assert-E2E ((Rows) -eq 2) "check $again does not offer the ignored fix (rows: $(Rows))"
+    if ($again -lt 2) { Click "Close"; Wait-Closed }
+}
 Save-E2EScreenshot "ai-fix-grammar-learned"
 Click "Close"
 Wait-Closed
