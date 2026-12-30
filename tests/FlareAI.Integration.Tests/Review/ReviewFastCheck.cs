@@ -48,20 +48,20 @@ namespace FlareAI.Integration.Tests.Review
         /// fails when one is fixed: then delete the entry and its steering (<see cref="Session.SteeredAway"/>).
         /// </summary>
         [Theory]
-        // New (related to #557). Two identical issues: Ignore keeps one in Ignored Issues for both. Ignoring the second loses
+        // #642 (related to #557). Two identical issues: Ignore keeps one in Ignored Issues for both. Ignoring the second loses
         // it from the pane, and with one ignored the pane still lists the other where a new check does not.
         [InlineData("twins", false, "counts", "had 4 issues and now has 2 listed and 1 ignored", new[] { "Ignore:Please c#0", "Ignore:Please c#0" })]
         // #557. The same words twice in a paragraph: after Ctrl+Z the undone row still shows as changed, because the other
         // place's new text looks like its own.
         [InlineData("same-words", false, "undone", "still shows as changed after its change was undone",
                     new[] { "Change:dialog box#0", "Undo:topic.htm", "Redo:topic.htm", "FixAll", "Undo:topic.htm" })]
-        // New (the family of #609). A row a lint found in changed text shows as fixed by the writer when that change is
+        // #643 (the family of #609). A row a lint found in changed text shows as fixed by the writer when that change is
         // undone, and the pane says "You fixed 1 issue." With Live check, and the same after Lint Again.
         [InlineData("twins", true, "typed", "You fixed 1 issue", new[] { "Ignore:click on#1", "ChangeAllIssues", "Undo:topic.htm" })]
         // #613. An alt text issue found by Lint Again shows as fixed when the words next to the picture change.
         [InlineData("structures", false, "still there", "structure:alt-text",
                     new[] { "Change:e.g.#0", "Undo:topic.htm", "LintAgain", "Redo:topic.htm" })]
-        // New. A change in a snippet takes away the words of another open issue there, which stays open instead of saying
+        // #644. A change in a snippet takes away the words of another open issue there, which stays open instead of saying
         // that the text changed.
         [InlineData("snippet-overlap", false, "gone", "[click on]\" tip.flsnp is open and its words are not in the file", new[] { "Change:Please c#0" })]
         public void AKnownFaultStillHappens(string topic, bool liveCheck, string invariant, string says, string[] script)
