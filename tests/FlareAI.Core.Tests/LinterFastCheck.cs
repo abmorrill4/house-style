@@ -435,7 +435,7 @@ namespace FlareAI.Core.Tests
         /// <summary>
         /// A known fault on main: the engine's stamp of the guide files leaves out Project\ConditionTagSets\Product.flcts,
         /// so a product tag added there is not seen until Flare restarts. When this test fails, the fault is fixed: delete
-        /// this test and add a product tag step to the run above.
+        /// this test and add a product tag step to the run above. Issue 639.
         /// </summary>
         [Fact]
         public void KnownFault_AProductTagAddedToAProjectIsNotSeenByARunningEngine()
