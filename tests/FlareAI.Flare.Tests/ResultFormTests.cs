@@ -37,13 +37,8 @@ namespace FlareAI.Flare.Tests
         /// <summary>The body runs in a method of its own, so no control type is loaded before the thread is on the tests' desktop.</summary>
         private static void Sta(Action body)
         {
-            Exception error = null;
             FixIgnored.Clear();
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.Start();
-            t.Join();
-            if (error != null) throw new Exception(error.ToString(), error);
+            UiThread.Run(body);
         }
 
         private static void Open(bool highOnly, Action<ResultForm, FlareSimDocument> body) { Open(new PluginSettings { FixLearning = "off", FixChangeAll = highOnly ? "high" : "all" }, body); }

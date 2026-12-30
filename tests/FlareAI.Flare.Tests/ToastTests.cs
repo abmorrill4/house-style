@@ -42,28 +42,18 @@ namespace FlareAI.Flare.Tests
         [DesktopFact]
         public void ShowingANotice_LeavesTheOwnerActive()
         {
-            Exception failed = null;
-            var thread = new System.Threading.Thread(() =>
+            UiThread.Run(() =>
             {
-                try
+                using (var owner = new System.Windows.Forms.Form { ShowInTaskbar = false })
                 {
-                    UiThread.Enter();
-                    using (var owner = new System.Windows.Forms.Form { ShowInTaskbar = false })
-                    {
-                        owner.Show(); owner.Activate(); System.Windows.Forms.Application.DoEvents();
-                        var active = GetActiveWindow();
-                        Toast.Show(owner, "A notice");
-                        System.Windows.Forms.Application.DoEvents();
-                        Assert.Equal(active, GetActiveWindow());
-                        Toast.E2EClose();
-                    }
+                    owner.Show(); owner.Activate(); System.Windows.Forms.Application.DoEvents();
+                    var active = GetActiveWindow();
+                    Toast.Show(owner, "A notice");
+                    System.Windows.Forms.Application.DoEvents();
+                    Assert.Equal(active, GetActiveWindow());
+                    Toast.E2EClose();
                 }
-                catch (Exception ex) { failed = ex; }
             });
-            thread.SetApartmentState(System.Threading.ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-            Assert.True(failed == null, failed == null ? "" : failed.ToString());
         }
 
         [Fact] public void Esc_ClosesAShowingNotice_OnThePress() { Assert.True(Toast.EscapeDismisses(true, false, true, true)); }
