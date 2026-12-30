@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -19,6 +19,7 @@ namespace FlareAI.Bench.Grammar
     ///   FlareAI.Bench grammar [--model openai/gpt-6-luna] [--split all|dev|test|screen|analysis|validation] [--runs 1] [--live]
     ///                         [--check | --update-baseline] [--parallel 24] [--repo .] [--out bench-out\grammar]
     ///                         (also --split natural|obvious|obvious-fresh, each with a recording of its own)
+    ///   FlareAI.Bench grammar --checks [--check | --update-baseline] [--judge-file f]   the no-AI checks alone, on every set
     ///
     /// Without --live every answer comes from tests/grammar/replies and no call is made. With --live what isn't recorded
     /// is asked of the gateway and recorded, with the gateway key kept on this PC (--key-config, tests/e2e/README.md
@@ -28,8 +29,8 @@ namespace FlareAI.Bench.Grammar
     {
         internal sealed class Options
         {
-            public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
-            public bool Live, Check, UpdateBaseline, Verify;
+            public string Repo = ".", Model = "openai/gpt-6-luna", Split = "all", Corpus, Out, KeyConfig = @"G:\HouseStyle\vm\config.json";
+            public bool Live, Check, UpdateBaseline, Verify, Checks;
             /// <summary>A recording shared by experiments, so a request two of them make is paid for once.</summary>
             public string Shared;
             /// <summary>Where the changes the key does not list are added for the readers; null writes none.</summary>
@@ -40,14 +41,18 @@ namespace FlareAI.Bench.Grammar
             public string Name { get { return Model.Substring(Model.IndexOf('/') + 1); } }
             public string Data { get { return Path.Combine(Repo, "tests", "grammar"); } }
             /// <summary>Whether the split has a passages file of its own, and so a recording of its own.</summary>
-            public bool OwnFile { get { return Split == "analysis" || Split == "validation" || Split.StartsWith("obvious") || Split.StartsWith("natural"); } }
+            public bool OwnFile { get { return Split == "analysis" || Split == "validation" || Split.StartsWith("obvious") || Split.StartsWith("natural") || Split.StartsWith("heldout"); } }
             public string Source { get { return Split.Replace("-screen", "").Replace("-third", ""); } }
             public string Replies { get { return Shared ?? Path.Combine(Data, "replies", Name + (OwnFile ? "-" + Source : "") + ".jsonl"); } }
             public string Baseline { get { return Path.Combine(Repo, "tests", "baselines", "grammar-" + Name + ".json"); } }
         }
 
         /// <summary>The part's passages file.</summary>
-        public static string File_(Options o) { return Path.Combine(o.Data, o.OwnFile ? "passages-" + o.Source + ".jsonl" : "passages.jsonl"); }
+        // The written sets of the large comparison (docs/testing/GRAMMAR.md) keep their own names.
+        public static string File_(Options o)
+        {
+            return Path.Combine(o.Data, o.Source.StartsWith("heldout") ? o.Source + ".jsonl" : o.OwnFile ? "passages-" + o.Source + ".jsonl" : "passages.jsonl");
+        }
 
         /// <summary>What results and baselines name the pipeline measured: the plugin's own.</summary>
         public const string Product = "product";
@@ -73,6 +78,7 @@ namespace FlareAI.Bench.Grammar
                     case "--verify": o.Verify = true; break;
                     case "--judge-file": o.JudgeFile = args[++i]; break;
                     case "--check": o.Check = true; break;
+                    case "--checks": o.Checks = true; break;
                     case "--update-baseline": o.UpdateBaseline = true; break;
                     default: throw new ArgumentException("Unknown option " + args[i]);
                 }
@@ -83,6 +89,7 @@ namespace FlareAI.Bench.Grammar
             if (o.Out == null) o.Out = Path.Combine(o.Repo, "bench-out", "grammar", o.Name);
             // The pipeline logs as the plugin does. A measurement writes nothing to the writer's own folders.
             FlareAI.Core.Paths.Root = Path.Combine(o.Out, "data");
+            if (o.Checks) return CheckSnapshot.Run(o);
 
             // The natural part holds real errors nobody planted, at the rate documentation has them. It and the analysis part may
             // be read failure by failure; the validation part is only ever scored. It has been used to
@@ -119,7 +126,7 @@ namespace FlareAI.Bench.Grammar
                 var replies = i == 0 ? o.Replies : o.Shared != null ? o.Shared + ".r" + (i + 1)
                     : o.Source == "natural" ? Path.ChangeExtension(o.Replies, ".r" + (i + 1) + ".jsonl") : Path.Combine(o.Out, "replies.r" + (i + 1) + ".jsonl");
                 var run = i;
-                measured[i] = Task.Factory.StartNew(() => Measure(o, passages, replies, spelling, r => tries[run] = r), TaskCreationOptions.LongRunning);
+                measured[i] = Task.Factory.StartNew(() => Answer(o, passages, replies, spelling, r => tries[run] = r), TaskCreationOptions.LongRunning);
             }
             Task.WaitAll(measured);
             if (o.Live) spelling.Save();
@@ -160,11 +167,23 @@ namespace FlareAI.Bench.Grammar
             if (o.Split == "obvious") return Obvious.Gate(outcomes, true) || !o.Check ? 0 : 1;
             // The fresh sentences were written after the fixes and are only counted, so that nothing is tuned on them.
             if (o.Split == "obvious-fresh") Obvious.Gate(outcomes, false);
+            if (o.Check && (o.Split == "natural" || o.Split.StartsWith("heldout"))) return Floors(o, runs);
             // The baseline is of the planted passages. The other splits have none.
             if (!o.Check || o.OwnFile) return 0;
             var worse = Report.Worse(JObject.Parse(File.ReadAllText(o.Baseline)), summary);
             foreach (var line in worse) Console.WriteLine("WORSE " + line);
             return worse.Count == 0 ? 0 : 1;
+        }
+
+        // A set's mean over its runs against the least and most it may be (docs/testing/GRAMMAR.md).
+        private static int Floors(Options o, List<List<Outcome>> runs)
+        {
+            var floors = JObject.Parse(File.ReadAllText(Path.Combine(o.Repo, "tests", "baselines", "grammar-" + o.Source + "-floor.json")));
+            if (runs.Count != (int)floors["runs"]) { Console.WriteLine("The " + o.Source + " floors are set for --runs " + floors["runs"] + "."); return 1; }
+            var summaries = runs.Select(r => Report.Summarize(r, o.Model, Product)).ToList();
+            var broken = Report.OutOfBounds(floors, summaries);
+            foreach (var line in broken) Console.WriteLine("WORSE " + line);
+            return broken.Count == 0 ? 0 : 1;
         }
 
         // A passage with no answer scores as one the model left alone, so no number is written while there is one.
@@ -184,14 +203,36 @@ namespace FlareAI.Bench.Grammar
             return summary;
         }
 
-        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies, RecordedSpelling spelling = null, Action<Recording> recorded = null)
+        /// <summary>
+        /// The passages answered from the recording (or live). Without --live an answer that isn't recorded fails here: the
+        /// product goes on without it, so what it scores would not be today's code's.
+        /// </summary>
+        internal static List<Outcome> Measure(Options o, List<Passage> passages, string replies)
+        {
+            var spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"), o.Live);
+            Recording recording = null;
+            var outcomes = Answer(o, passages, replies, spelling, r => recording = r);
+            if (!o.Live && (recording.Missing > 0 || spelling.Missing > 0))
+                throw new InvalidOperationException(recording.Missing + " request(s) with no recorded reply and " + spelling.Missing +
+                                                    " spelling question(s) with no recorded answer. Run the grammar bench with --live.");
+            return outcomes;
+        }
+
+        /// <summary>The passages answered as <see cref="Measure"/> answers them, with the recording, which counts the calls.</summary>
+        internal static Tuple<List<Outcome>, Recording> Answered(Options o, List<Passage> passages, string replies, RecordedSpelling spelling)
+        {
+            Recording recording = null;
+            var outcomes = Answer(o, passages, replies, spelling, r => recording = r);
+            return Tuple.Create(outcomes, recording);
+        }
+
+        private static List<Outcome> Answer(Options o, List<Passage> passages, string replies, RecordedSpelling spelling, Action<Recording> recorded)
         {
             string url = null, key = null;
             if (o.Live) Key(o.KeyConfig, out url, out key);
-            var pipeline = new Pipeline(o.Repo, o.Model, url);
+            var pipeline = new Pipeline(o.Repo, o.Model, url, o.Corpus);
             var recording = new Recording(replies);
-            recorded?.Invoke(recording);
-            if (spelling == null) spelling = new RecordedSpelling(Path.Combine(o.Data, "spelling.json"), o.Live);
+            recorded(recording);
             var live = o.Live ? LlmClientFactory.Build(pipeline.Settings, key, pipeline.Settings.TimeoutSeconds) : null;
             var wire = new BifrostClient("http://127.0.0.1:9", "none", o.Model, 30);
             var outcomes = new Outcome[passages.Count];

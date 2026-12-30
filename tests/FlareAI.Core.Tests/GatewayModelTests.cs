@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using FlareAI.Core.Llm;
 using FlareAI.Core.Settings;
 using Newtonsoft.Json.Linq;
@@ -21,8 +22,8 @@ namespace FlareAI.Core.Tests
         }
 
         [Theory]
-        [InlineData(null, "anthropic/claude-sonnet-5-5")]
-        [InlineData("", "anthropic/claude-sonnet-5-5")]
+        [InlineData(null, "openai/gpt-6-luna")]
+        [InlineData("", "openai/gpt-6-luna")]
         [InlineData("claude-haiku-5-5", "anthropic/claude-haiku-5-5")]
         [InlineData("claude-sonnet-4-5", "anthropic/claude-sonnet-4-5")]
         [InlineData("openai/gpt-6-luna", "openai/gpt-6-luna")]
@@ -48,7 +49,9 @@ namespace FlareAI.Core.Tests
             Assert.Equal(100, (int)body["max_completion_tokens"]);
             Assert.Null(body["max_tokens"]);
             Assert.Equal("medium", (string)body["reasoning_effort"]);
-            Assert.Equal("S\n\nP", (string)body["messages"][0]["content"]);
+            Assert.Equal(new[] { "S", "P" }, body["messages"][0]["content"].Select(p => (string)p["text"]).ToArray());
+            Assert.All(body["messages"][0]["content"], p => Assert.Equal("explicit", (string)p["prompt_cache_breakpoint"]["mode"]));
+            Assert.Equal("explicit", (string)body["prompt_cache_options"]["mode"]);
             Assert.DoesNotContain("cache_control", body.ToString());
         }
 
@@ -124,20 +127,24 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
-        public void GatewaySettings_DefaultToClaude_AndTakeTheWritersModels()
+        public void GatewaySettings_DefaultToLuna_AndTakeTheWritersModels()
         {
             var s = new PluginSettings();
             AiChoices.Apply(s, AiChoice.Gateway);
             var routing = s.Routing(null);
-            Assert.Equal("claude-haiku-5-5", routing.For("assist").Model);
-            Assert.Equal("claude-sonnet-5-5", routing.For("review").Model);
-            Assert.Equal("claude-opus-5-5", routing.For("draft").Model);
-            Assert.Equal("anthropic/claude-sonnet-5-5", Providers.GatewayModels.DefaultModel(Routing.Standard));
+            foreach (var task in new[] { "assist", "review", "draft" })
+            {
+                Assert.Equal("openai/gpt-6-luna", routing.For(task).Model);
+                Assert.True(routing.For(task).IsDefault);
+            }
+            Assert.Equal("x/y", Providers.GatewayModels("x/y").DefaultModel(Routing.Standard));
 
-            s.Model = s.FastModel = "openai/gpt-6-luna";
+            s.Model = "anthropic/claude-sonnet-5-5";
             routing = s.Routing(null);
-            Assert.Equal("openai/gpt-6-luna", routing.For("review").Model);
+            Assert.Equal("anthropic/claude-sonnet-5-5", routing.For("review").Model);
+            Assert.False(routing.For("review").IsDefault);
             Assert.Equal("openai/gpt-6-luna", routing.For("assist").Model);
+            Assert.True(routing.For("assist").IsDefault);
             Assert.DoesNotContain(Providers.All, p => p.Id == Providers.Gateway);
         }
 
@@ -148,12 +155,13 @@ namespace FlareAI.Core.Tests
             Directory.CreateDirectory(Path.Combine(root, "FlareAI"));
             try
             {
-                File.WriteAllText(Path.Combine(root, "FlareAI", "models.json"), "{\"tiers\":{\"standard\":{\"model\":\"openai/gpt-6-luna\"},\"fast\":{\"model\":\"openai//x\"}}}");
+                File.WriteAllText(Path.Combine(root, "FlareAI", "models.json"), "{\"tiers\":{\"standard\":{\"model\":\"xai/grok-4.7\"},\"fast\":{\"model\":\"openai//x\"}}}");
                 var gateway = new PluginSettings { Provider = LlmProvider.Bifrost }.Routing(root);
-                Assert.Equal("openai/gpt-6-luna", gateway.For("review").Model);
-                Assert.Equal("claude-haiku-5-5", gateway.For("assist").Model);
-                Assert.Equal("claude-sonnet-5-5", new PluginSettings().Routing(root).For("review").Model);
-                Assert.True(gateway.TeamSets("openai/gpt-6-luna"));
+                Assert.Equal("xai/grok-4.7", gateway.For("review").Model);
+                Assert.False(gateway.For("review").IsDefault);
+                Assert.Equal("openai/gpt-6-luna", gateway.For("assist").Model);
+                Assert.Equal("gpt-6-luna", new PluginSettings().Routing(root).For("review").Model);
+                Assert.True(gateway.TeamSets("xai/grok-4.7"));
                 Assert.False(gateway.TeamSets("anthropic/claude-haiku-5-5"));
             }
             finally { Directory.Delete(root, true); }

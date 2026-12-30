@@ -1,8 +1,8 @@
-# Fix Grammar's result window with suggestions. Change All makes the corrections and leaves the window open, each suggestion
-# is then changed or ignored on its own, and Ctrl+Z takes the changes back. The AI answer is replayed from
-# ai-fix-grammar-suggestions.recording and was written by hand, because the test is about the window, not about what a live
-# model says. After the prompt, the Google rules or the topic below change, RecordedAiTests (FlareAI.Integration.Tests)
-# fails and names the new request. Copy it over the recording's request and rename that request's three files to its key.
+# Fix Grammar's list. Every fix is one row, Change All makes them all as one step for Ctrl+Z, and each row is then changed or
+# ignored on its own. The AI answer is replayed from ai-fix-grammar-suggestions.recording and was written by hand, because the
+# test is about the window, not about what a live model says. After the prompt, the Google rules or the topic below change,
+# RecordedAiTests (FlareAI.Integration.Tests) fails and names the new request. Copy it over the recording's request and rename
+# that request's three files to its key.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-fix-grammar-suggestions.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "recording"   # a copy, so the request log stays out of the checkout
@@ -12,7 +12,7 @@ if (-not ("ReplayGateway" -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot
 [ReplayGateway]::Stop()
 [ReplayGateway]::Start(18081, "replay", $served, "")
 $model = "openai/gpt-6-luna"   # part of each request, so the recording is for this model
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model }
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model; FixLearning = "off"; FixChangeAll = "all" }
 $sentence = "You can see and recieve a balance. The list is empty. Select Save in 5 minutes."
 $topic = Join-Path $run.Project "Content\alerts\fix-grammar-suggestions.htm"
 [IO.File]::WriteAllText($topic, @"
@@ -28,63 +28,49 @@ $topic = Join-Path $run.Project "Content\alerts\fix-grammar-suggestions.htm"
 function Body { (Send-E2E bodyXml).value.xml }
 function Reads([string]$Expected) { (Send-E2E acceptedText $Expected).value -like "*$Expected*" }
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" } }
-function Buttons { @((Dialog).buttons | ForEach-Object { $_.text }) }
 function Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Fix Grammar" } | Out-Null }
+function Rows { @((Dialog).buttons | Where-Object { $_.text -eq "Ignore" }).Count }
+function Wait-Rows([string]$What) { Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 $What | Out-Null }
 # The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
-function Close-Result { Click "Close"; Wait-Until { -not (Dialog) } 30 "the result window to close" | Out-Null }
+function Wait-Closed { Wait-Until { -not (Dialog) } 30 "the result window to close" | Out-Null }
+function Undo([string]$To, [string]$What) {
+    [System.Windows.Forms.SendKeys]::SendWait("^z")
+    Wait-Until { (Body) -eq $To } 30 $What | Out-Null
+}
 
 Send-E2E open $topic | Out-Null
 Send-E2E select $sentence | Out-Null
 $before = Body
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
-Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 "the result window's suggestions" | Out-Null
-Save-E2EScreenshot "ai-fix-grammar-suggestions"
+Wait-Rows "the list of fixes"
+Save-E2EScreenshot "ai-fix-grammar-list"
 Assert-E2E ((Body) -eq $before) "nothing is changed before the writer chooses"
+Assert-E2E ((Rows) -eq 3) "each fix is one row (rows: $(Rows))"
+Assert-E2E (@((Dialog).text | Where-Object { $_ -like "Not shown (*" }).Count -eq 1) "what isn't offered is behind one link"
 
-Assert-E2E (@((Dialog).text) -contains "Left out") "what was left out has its own group"
+Click "Change All"
+Wait-Closed
+Assert-E2E (Reads "You must see and receive a balance. The list was empty. Select Save in 5 minutes.") "every listed fix is made"
+Undo $before "one Ctrl+Z to take every fix back"
 
-Click "Change All"   # the corrections
-Wait-Until { (Body) -ne $before } 30 "the correction" | Out-Null
-Assert-E2E (Reads "You can see and receive a balance. The list is empty. Select Save in 5 minutes.") "only the correction is made"
-$corrected = Body
-# Each row shows its sentence as it now reads, the replaced word right before the new one.
-$rows = @((Dialog).marked)
-Assert-E2E ($rows -contains "You canmust see and receive a balance.") "the row reads the corrected sentence (rows: $($rows -join ' | '))"
-Assert-E2E ((Dialog).focus -eq "Change, suggestion 1 of 2") "the focus is on the first suggestion (focus: $((Dialog).focus))"
-Save-E2EScreenshot "ai-fix-grammar-suggestions-corrected"
-
-Click "Change"   # the first suggestion, now that the corrections are made
-Wait-Until { (Body) -ne $corrected } 30 "the suggestion" | Out-Null
-Assert-E2E (Reads "You must see and receive a balance. The list is empty. Select Save in 5 minutes.") "the first suggestion is made"
-Assert-E2E ((Dialog).focus -eq "Change, suggestion 1 of 1") "the focus moves to the next suggestion (focus: $((Dialog).focus))"
-$suggested = Body
-Click "Change"   # the last suggestion
-Wait-Until { (Body) -ne $suggested } 30 "the last suggestion" | Out-Null
-Assert-E2E (@((Dialog).text) -contains "Left out") "the window stays open with what was left out after the last suggestion"
-Assert-E2E ((Buttons) -notcontains "Change All" -and (Dialog).focus -eq "Close") "with no suggestions left the focus is on Close (focus: $((Dialog).focus))"
-Save-E2EScreenshot "ai-fix-grammar-suggestions-done"
-Close-Result
-
-[System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $suggested } 30 "undo to take the last suggestion back" | Out-Null
-[System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $corrected } 30 "undo to take the first suggestion back" | Out-Null
-[System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $before } 30 "undo to take the correction back" | Out-Null
-
-# Again, with a suggestion's Change first: it makes only its own change, and the other one is ignored.
+# Again, one row at a time.
 Send-E2E select $sentence | Out-Null
 Invoke-RibbonMenu -Button "Rewrite" -Item "Fix Grammar"
-Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 "the suggestions again" | Out-Null
-Click "Change, suggestion 1 of 2"
-Wait-Until { (Body) -ne $before } 30 "the suggestion" | Out-Null
-Assert-E2E (Reads "You must see and recieve a balance.") "the correction is left for Change All"
-Assert-E2E (@((Dialog).text) -notcontains "Corrections made" -and (Buttons) -contains "Change All") "Change All is still there (labels: $(((Dialog).text) -join ' | '))"
-Click "Ignore"
-Assert-E2E ((Dialog).focus -eq "Close") "after the last Ignore the focus is on Close (focus: $((Dialog).focus))"
-Close-Result
-[System.Windows.Forms.SendKeys]::SendWait("^z")
-Wait-Until { (Body) -eq $before } 30 "undo to take the suggestion back" | Out-Null
+Wait-Rows "the list again"
+# All three are Low, so they are listed in the order of the sentence, and the second is the misspelling.
+Click "Change, 2 of 3"
+Wait-Until { (Body) -ne $before } 30 "the first fix" | Out-Null
+Assert-E2E (Reads "You can see and receive a balance. The list is empty.") "a row changes only its own words"
+Assert-E2E ((Dialog).focus -eq "Change, 2 of 2") "the focus moves to the next row (focus: $((Dialog).focus))"
+Save-E2EScreenshot "ai-fix-grammar-list-changed"
+$first = Body
+Click "Ignore, 1 of 2"
+Assert-E2E ((Rows) -eq 1 -and (Body) -eq $first) "Ignore takes the row away and leaves the text"
+Click "Change, 1 of 1"
+Wait-Closed
+Assert-E2E (Reads "You can see and receive a balance. The list was empty.") "the last fix is made and the window closes"
+Undo $first "undo to take the last fix back"
+Undo $before "undo to take the first fix back"
 
 $unused = [ReplayGateway]::Misses
 [ReplayGateway]::Stop()

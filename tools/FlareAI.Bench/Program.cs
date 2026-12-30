@@ -47,6 +47,13 @@ namespace FlareAI.Bench
             try
             {
                 if (args.Length > 0 && args[0] == "grammar") return Grammar.GrammarBench.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "cases") return Cases.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "attack") return Cases.RunAttack(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-confidence") return Grammar.ConfidenceTable.Run(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-blocks") return Grammar.Large.Blocks(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-propose") return Grammar.Large.Propose(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "confirm") return Cases.RunConfirm(args.Skip(1).ToArray());
+                if (args.Length > 0 && args[0] == "grammar-outside") return Grammar.Outside.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-checks") return Grammar.Checks.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-types") return Grammar.EditType.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == "grammar-compare") return Grammar.Paired.Run(args.Skip(1).ToArray());
@@ -306,9 +313,7 @@ namespace FlareAI.Bench
                     : new AnthropicClient(null, key, _o.Model, 300);
                 Console.WriteLine(_o.Connection);
             }
-            // On a gateway every tier is the model under test; with an Anthropic key the other tiers keep their own.
-            var others = _o.Gateway != null ? _o.Model : null;
-            var routing = new Routing(others, _o.Model, others) { ReviewUnit = _o.Unit };
+            var routing = new Routing(_o.Model, _o.Model, _o.Model) { ReviewUnit = _o.Unit };   // every tier is the model under test
             routing.For("review").Effort = _o.Effort;
 
             if (_o.Examples > 0) return GuideExamples(llm, style, routing);

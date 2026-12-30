@@ -631,6 +631,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, false);
                 if (runner == null) return;
+                if (Refused(runner.TextRefusal(adapter), title)) return;
                 runner.LogChecks = "rules+ai";
                 var blocks = runner.PickBlocks(adapter);
                 using (var f = new ConversationForm(title, runner, adapter, blocks, firstMessage)) f.ShowDialog();
@@ -981,6 +982,7 @@ namespace FlareAI.Flare
                 team.SeedFrom = settings.ReadOnlyGuide(PluginDirectory);
                 settings.GuideRoots(PluginDirectory);   // upgrades a writer's guide in the old layout (a full copy) before first use
                 Team.Current = team;
+                GatewayDefault.Warm(settings);
                 PromptBuilder.DefaultOverrideFolder = team.GuideRoot == null ? null : Path.Combine(team.GuideRoot, Path.Combine("FlareAI", "prompts"));
                 Diagnostics.Log("Team: writer " + (string.IsNullOrEmpty(team.Writer) ? "not set" : "set") + " guide=" + team.GuideRoot + " strict=" + team.IsStrict + " owner=" + team.IsOwner + " feedback=" + (team.FeedbackFolder ?? "(personal)"));
                 System.Threading.ThreadPool.QueueUserWorkItem(_ =>
@@ -1002,7 +1004,7 @@ namespace FlareAI.Flare
                 var adapter = TopicToChange(Commands.TopicMetadata.Label);
                 if (adapter == null) return;
                 var runner = NewRunner(adapter);
-                if (runner == null) return;
+                if (runner == null || Refused(runner.TopicRefusal(adapter), Commands.TopicMetadata.Label)) return;
                 using (var f = new AssistForm(runner, adapter)) f.ShowDialog(_nav.GetParentForm());
             }
             catch (Exception ex)
@@ -1286,6 +1288,13 @@ namespace FlareAI.Flare
             return null;
         }
 
+        /// <summary>Says why a command that needs text can't start, and returns true.</summary>
+        private bool Refused(string refusal, string title)
+        {
+            if (refusal != null) Notify.Info(Owner, refusal, title);
+            return refusal != null;
+        }
+
         private void RunAction(string title, ActionKind kind, string instruction, bool rulesOnly = false, RewritePreset preset = null, bool fresh = false)
         {
             try
@@ -1301,6 +1310,7 @@ namespace FlareAI.Flare
                 if (adapter == null) return;
                 var runner = NewRunner(adapter, true, kind == ActionKind.CheckStyle);
                 if (runner == null) return;
+                if (kind != ActionKind.CheckStyle && Refused(kind == ActionKind.Question ? runner.QuestionRefusal(adapter) : runner.TextRefusal(adapter), title)) return;
                 if (preset != null) instruction = runner.PresetInstruction(preset);
                 runner.LogChecks = rulesOnly ? "rules" : "rules+ai";
                 if (kind == ActionKind.CheckStyle)

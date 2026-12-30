@@ -14,7 +14,7 @@ namespace FlareAI.Core.Style
         public int Length { get; set; }
         public string Replacement { get; set; }
         /// <summary>"Error", or "Warning" where a writer may mean what is there.</summary>
-        public string Level { get { return RuleId == GrammarCheck.EndMark || RuleId == GrammarCheck.Capital || RuleId == GrammarCheck.Doubled ? "Warning" : "Error"; } }
+        public string Level { get { return RuleId == GrammarCheck.EndMark || RuleId == GrammarCheck.Doubled ? "Warning" : "Error"; } }
         /// <summary>What is wrong, in a sentence a writer reads.</summary>
         public string Message { get { return GrammarCheck.Says(RuleId); } }
     }
@@ -27,6 +27,12 @@ namespace FlareAI.Core.Style
         public string Language { get; set; }
         /// <summary>Whether a word is a name here: a glossary term, or a word the rest of the project writes.</summary>
         public Func<string, bool> IsName { get; set; }
+        // What the case check (FlareAI.Bench cases) switches off to see that an exception earns its place: a pattern run in
+        // place of one of the checks', and one of a check's antipatterns.
+        internal Func<Regex, Regex> Instead;
+        internal string Without;
+        internal Regex Use(Regex pattern) { return Instead == null ? pattern : Instead(pattern) ?? pattern; }
+
         /// <summary>Whether a place of the text is code or a label, which no check touches.</summary>
         public Func<int, bool> IsProtected { get; set; }
         /// <summary>
@@ -36,6 +42,8 @@ namespace FlareAI.Core.Style
         public bool IsParagraph { get; set; }
         /// <summary>How the topic and the glossary write a word, ignoring its capitals, or null. See <see cref="GrammarCheck.Forms"/>.</summary>
         public Func<string, string> AsWritten { get; set; }
+        /// <summary>How the glossary writes a product's name, ignoring its capitals, or null. See <see cref="GrammarCheck.Names"/>.</summary>
+        public Func<string, string> AsNamed { get; set; }
         /// <summary>Whether inline markup starts or ends at a place of the text, where no spacing is judged.</summary>
         public Func<int, bool> IsBoundary { get; set; }
     }
@@ -46,12 +54,15 @@ namespace FlareAI.Core.Style
     /// </summary>
     public static partial class GrammarCheck
     {
-        public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing", Capital = "grammar:capital",
+        public const string Doubled = "grammar:doubled-word", Article = "grammar:a-an", Spacing = "grammar:spacing",
             EndMark = "grammar:end-mark", Spelling = "grammar:spelling", Confused = "grammar:confused-word", Apostrophe = "grammar:apostrophe",
-            Agreement = "grammar:agreement", VerbForm = "grammar:verb-form", NounNumber = "grammar:noun-number", MissingWord = "grammar:missing-word";
+            VerbForm = "grammar:verb-form", NounNumber = "grammar:noun-number", MissingWord = "grammar:missing-word";
         // Ids of their own for the corrections that rest on a judgment about the words around them, so each is proven by itself.
         public const string SpellingGuess = "grammar:spelling-by-common-word", ConfusedByPlace = "grammar:confused-word-by-place", Possessive = "grammar:possessive",
             VerbAfterHave = "grammar:verb-form-after-have", VerbElsewhere = "grammar:verb-form-by-place";
+        public const string Demonstrative = "grammar:demonstrative", SentenceVerb = "grammar:agreement-at-start", AuxiliaryForm = "grammar:verb-form-after-auxiliary";
+        public const string RepeatedPhrase = "grammar:repeated-phrase", TwoWords = "grammar:one-word-or-two", LookAlike = "grammar:look-alike-word",
+            MethodSpace = "grammar:space-after-method", ProductName = "grammar:product-name";
         public const string Abbreviation = "grammar:abbreviation", Punctuation = "grammar:punctuation", KnownCasing = "grammar:known-casing";
 
         private static readonly Regex Word = new Regex(@"(?<![\w./\\@#$_-])\p{L}+(?:['’]\p{L}+)*(?![\w/\\@_-]|\.\w)", RegexOptions.Compiled);
@@ -61,40 +72,78 @@ namespace FlareAI.Core.Style
         private static readonly Regex NoSpaceAfter = new Regex(@"(?<=\b\p{L}\p{Ll}+[,;])(?=\p{L}{2})|(?<=(?<![\w.])\p{Ll}{3,}\.)(?=\p{Lu}\p{Ll}+(?![\w.(]))", RegexOptions.Compiled);
         private static readonly Regex Spaces = new Regex(@"(?<=[\p{L}\p{N},;\)]) {2,}(?=[\p{L}\p{N}])", RegexOptions.Compiled);
         private static readonly Regex InsideBrackets = new Regex(@"(?<=\() +(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}]) +(?=\))", RegexOptions.Compiled);
-        private static readonly Regex SentenceStart = new Regex(@"(?:^|(?<=[\p{Ll}\)""”]{2}[.!?]\s+)|(?<=\d\.\d\.\s+))(?<w>\p{Ll}+)(?![\w.'’/\\@:(_-])", RegexOptions.Compiled);
+        private static readonly Regex SentenceStart = new Regex(@"(?:^|(?<=[\p{Ll}\)""”]{2}[.!?]\s+)|(?<=\d\.\d\.\s+))(?<w>\p{Ll}+)", RegexOptions.Compiled);
         // Pairs where the words around them settle which one is meant.
         private static readonly Tuple<Regex, string>[] Pairs =
         {
             Pair(@"\bits(?=\s+(?:a|an|the|not|been|also|possible|important|recommended)\b)", "it's"),
             Pair(@"\bit['’]s(?=\s+own\b)", "its"),
-            Pair(@"(?<=\b(?:more|less|fewer|rather|other|larger|smaller|higher|lower|greater|newer|older|earlier|later|faster|slower|longer|shorter)\s+(?:\w+\s+)?)then\b", "than"),
+            Pair(@"(?<=\b(?:more|less|fewer|rather|other|larger|smaller|higher|lower|greater|newer|older|earlier|later|faster|slower|longer|shorter)\s+(?:\w+\s+)?)then(?=\s+(?:the|a|an|one|two|three|\d|that|those|these|this|its|their|usual|expected|ever|before|necessary|needed)\b)", "than"),
             Pair(@"\btheir(?=\s+(?:is|are|was|were)\b)", "there"),
-            Pair(@"\byour(?=\s+(?:going|not|able|done|ready)\b)", "you're"),
-            Pair(@"(?<=\b(?:could|should|would|must|might)\s+)of\b", "have"),
+            Pair(@"\byour(?=\s+(?:going\s+to|not\s|able\s+to|done(?=\s*(?:[.!,]|$|with\b))|ready\s+(?:to|for)\b))", "you're"),
+            Pair(@"(?<=\b(?:could|should|would|must|might)\s+)of\b(?!\s+course\b)", "have"),
             Pair(@"(?<=\b(?:make|makes|made)\s+)shure\b", "sure"),
-            Pair(@"\bto(?=\s+(?:large|small|long|short|many|much|slow|fast|big|high|low)\s+(?:to|for)\b)", "too"),
+            Pair(@"(?<=\b(?:is|are|was|were|be|being|seems?|looks?|far|it['’]s)\s+)to(?=\s+(?:large|small|long|short|many|much|slow|fast|big|high|low)\s+(?:to|for)\b)", "too"),
             Pair(@"\bits(?=\s+(?:enabled|disabled|installed|checked|called)(?:\s+(?:by|when|on|in)\b|[.,!]|$))", "it's"),
             Pair(@"\byou['’]re(?=\s+(?:own|token|password|account|profile|changes|screen|desired)\b)", "your"),
             Pair(@"\byour(?=\s+on\s+(?:Windows|macOS|Linux)\b)", "you're"),
             Pair(@"\bthere(?=\s+(?:turn|own)\b)", "their"),
             Pair(@"\bwho['’]s(?=\s+(?:entry|account|own|name)\b)", "whose"),
             Pair(@"(?<=,\s*|\band\s+)than(?=\s+(?:save|click|select|check|run|press|enter|open|choose)\b)", "then"),
-            Pair(@"\bweather(?=\s+(?:the|to|a|an|you|it|or|two)\b)", "whether"),
+            Pair(@"(?<=\b(?:check|checks|checking|determine|determines|see|ask|decide|decides|know|verify|verifies|choose|indicate|indicates|specify|specifies)\s+)weather(?=\s+(?:the|to|a|an|you|it|two)\b)|\bweather(?=\s+or\s+not\b)", "whether"),
             Pair(@"\bbellow\b", "below"),
             Pair(@"\bit['’]s(?=\s+(?:memory|strategy|contents|settings|value|full\s+name)\b)", "its"),
             Pair(@"(?<=^|[.!?]\s+)lets(?=\s+(?:open|start|say|look|take|see)\b)", "let's"),
             Pair(@"(?<=\b(?:might|could|will|can|to|would|may|you)\s+)loose(?=\s+(?:settings|data|your|access|changes|the|them|it|all)\b)", "lose"),
-            Pair(@"(?<=\b(?:will|can|may|might|not)\s+)effect(?!\s+(?:a\s+)?change)\b", "affect"),
+            Pair(@"(?<=\b(?:will|can|may|might|not)\s+)effect(?!\s+(?:(?:a|an|the|these|those|this|that|any|some|such|your)\s+)?(?:\w+\s+)?(?:change|changes|improvement|improvements|transition|transfer|repair|repairs|reconciliation|savings|reduction|increase|outcome|result|cure)\b)\b", "affect"),
         };
+        private static readonly Regex Quoted = new Regex("[\"\u201C][^\"\u201C\u201D]*\\s[^\"\u201C\u201D]*\\s[^\"\u201C\u201D]*[\"\u201D]", RegexOptions.Compiled);
         private static readonly Regex PhraseThenPreposition = new Regex(@"\b(?:turn(?:s|ed)?|switch(?:es|ed)?|log(?:s|ged)?|sign(?:s|ed)?|carr(?:y|ies|ied))\s+(?:on|in)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex Abbreviated = new Regex(@"\b(?:Nos?|e\.g|i\.e|vs|etc|approx|incl|Fig|Mr|Mrs|Dr|St)\.\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // The verb may stand off from its "on" or "in": "Turn the Wi-Fi on on your phone".
+        private static readonly Regex VerbBeforeOnOrIn = new Regex(@"\b(?:turn|switch|log|sign|zoom|opt|plug|fill|type|check|drop|hand|tune|join|kick|phone|load)(?:s|es|ed|ged|ing|ging)?\b[^.!?;]*\b(?:on|in)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex AfterThen = new Regex(@"\bthen\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SaysSomething = new Regex(@"[.!?]\s|\b(?:is|are|was|were|be|been|can|cannot|will|would|may|might|must|should|could|has|have|had|does|do|if|when|you|we|it|they)\b|^\s*(?:The|This|These|A|An|To|Click|Select|Choose|Enter|Press|Type|Open|Use|Go|Make|For|In|After|Before)\b|\b(?:the|your)\b.*\b(?:the|your)\b", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> TwiceIsFine = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "that", "had", "is", "do", "very", "no", "so", "bye" };
+        private static readonly Regex Opening = new Regex(@"(?:^|[.!?])\s*$", RegexOptions.Compiled);
+        private static readonly Regex NamesALetter = new Regex(@"\b(?:letter|variable|term|value|values|name|character|coefficient|sequence|double|call|write|let)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Words no article stands before.
+        private static readonly HashSet<string> NotAfterArticle = new HashSet<string>(
+            "and or of in on to for with at by from as if is are was be been has have had can may will would should must versus than then into onto".Split(' '));
         private static readonly Regex VowelSoundConsonant = new Regex(@"^(?:hour|honest|honor|honour|heir)", RegexOptions.IgnoreCase);
         private static readonly HashSet<string> SaidAsLetters = new HashSet<string>("AI FTP HDMI HTML HTTP LED MFA NFS RSA SD SDK SMS SMTP SSD SSH XML XSS".Split(' '));
-        private static readonly Regex ConsonantSoundVowel = new Regex(@"^(?:uni(?!m|n)|use|usa|usu|uti|ubi|ukr|eu|ewe|one(?!r)|once|url|uuid|utf)", RegexOptions.IgnoreCase);
+        private static readonly Regex ConsonantSoundVowel = new Regex(@"^(?:uni(?!m|n|d(?!irection|imens)|ss|ta)|unanim|unar|use|usa|usu|uti|ubi|ukr|eu|ewe|one(?!r)|once|url|uuid|utf)", RegexOptions.IgnoreCase);
 
         private static Tuple<Regex, string> Pair(string pattern, string right) { return Tuple.Create(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled), right); }
+
+        private static readonly Regex AfterTitle = new Regex(@"\b(?:Dr|Mr|Mrs|Ms|Prof|St)\.\s+$", RegexOptions.Compiled);
+        private const string IdentifierNoun = @"(?:alias|flag|command|function|method|file|column|field|variable|parameter|option|package|library|branch|repository|repo|plugin|lexer|key|tag|keyword|property|table|module|script|class|node|directory|folder)";
+        private static readonly Regex IdentifierBefore = new Regex(@"\b(?:" + IdentifierNoun + @"|named|called)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // A field or a column is as often named in words, so only nouns of code follow a name.
+        private static readonly Regex IdentifierAfter = new Regex(@"^\s+(?:flag|command|function|method|variable|parameter|package|library|branch|repository|repo|plugin|lexer|matcher|helper|operator|table|attribute)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // "treats dont as a reserved word".
+        private static readonly Regex AsKeyword = new Regex(@"^\s+as\s+a\s+(?:reserved\s+word|keyword)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Determiner = new Regex(@"\b(?:the|a|an|its|this|your)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Words without an apostrophe that are also commands, branches and names.
+        private static readonly HashSet<string> NamesWithoutApostrophes = new HashSet<string>(new[] { "whos", "shant", "aint" }, StringComparer.OrdinalIgnoreCase);
+
+        // A word that is there as itself: after a title, in quotation marks, or naming something in code.
+        private static bool Literal(string text, int start, int length)
+        {
+            var before = text.Substring(0, start);
+            var after = text.Substring(start + length);
+            if (AfterTitle.IsMatch(before) || IdentifierBefore.IsMatch(before)) return true;
+            if (before.Length > 0 && "\"\u201C\u2018'`".IndexOf(before[before.Length - 1]) >= 0 || after.Length > 0 && "\"\u201D`".IndexOf(after[0]) >= 0) return true;
+            if (before.Count(c => c == '"') % 2 == 1 || before.Count(c => c == '\u201C') > before.Count(c => c == '\u201D')) return true;
+            if (AsKeyword.IsMatch(after)) return true;
+            return IdentifierAfter.IsMatch(after) && (Determiner.IsMatch(before) || char.IsUpper(text[start]));
+        }
+
+        private static bool PronounThenVerb(string text, int at, int length)
+        {
+            var next = Regex.Match(text.Substring(at + length), @"^\s+(\p{L}+)");
+            return next.Success && GrammarLexicon.Bases.ContainsKey(next.Groups[1].Value.ToLowerInvariant())
+                && Regex.IsMatch(text.Substring(0, at), @"\b(?:I|you|we|they|it|he|she)\s+$", RegexOptions.IgnoreCase);
+        }
 
         internal static string Says(string rule)
         {
@@ -103,7 +152,6 @@ namespace FlareAI.Core.Style
                 case Doubled: return "This word is written twice.";
                 case Article: return "Use \"a\" before a consonant sound and \"an\" before a vowel sound.";
                 case Spacing: return "Check the spacing here.";
-                case Capital: return "Start the sentence with a capital letter.";
                 case EndMark: return "The sentence has no period.";
                 case Spelling:
                 case SpellingGuess: return "This word is misspelled.";
@@ -114,12 +162,19 @@ namespace FlareAI.Core.Style
                 case ConfusedByPlace: return "This looks like the wrong word.";
                 case Apostrophe:
                 case Possessive: return "Check the apostrophe.";
-                case Agreement: return "The verb does not agree with its subject.";
+                case Demonstrative: return "Check that \"this\" or \"these\" matches the noun.";
+                case SentenceVerb: return "The verb does not agree with its subject.";
+                case AuxiliaryForm:
                 case VerbForm:
                 case VerbAfterHave:
                 case VerbElsewhere: return "Use another form of this verb.";
                 case NounNumber: return "Check whether this noun is singular or plural.";
                 case MissingWord: return "A word is missing.";
+                case RepeatedPhrase: return "The same words are written twice.";
+                case TwoWords: return "Check whether this is one word or two.";
+                case LookAlike: return "This looks like the wrong word.";
+                case MethodSpace: return "A space is missing.";
+                case ProductName: return "Check the capitals in this name.";
                 default: return null;
             }
         }
@@ -134,26 +189,39 @@ namespace FlareAI.Core.Style
                 if (rule == Spacing && (Enumerable.Range(start - 1, length + 2).Any(i => i >= 0 && i < text.Length && "/\\-\u2013\u2014\uFFFC".IndexOf(text[i]) >= 0)
                     || context.IsBoundary != null && Enumerable.Range(start, length + 1).Any(context.IsBoundary))) return;
                 // A fragment owes no capital, no period and no small word.
-                if (!context.IsParagraph && (rule == Capital || rule == EndMark || rule == MissingWord)) return;
+                if (!context.IsParagraph && (rule == EndMark || rule == MissingWord)) return;
+                // "If the queue is longer then wait": the word after "then" is the next step, whatever stands before it.
+                if ((rule == VerbForm || rule == VerbElsewhere || rule == VerbAfterHave || rule == AuxiliaryForm) && context.Use(AfterThen).IsMatch(text.Substring(0, start))) return;
+                if (Antipattern(text, rule, start, length, context.Without)) return;
+                // A sentence in quotation marks is someone's words, or an example of them.
+                if (context.Use(Quoted).Matches(text).Cast<Match>().Any(m => start > m.Index && start + length < m.Index + m.Length)) return;
+                // Where the noun is what's wrong, "these" before it is left as it is.
+                if (rule == Demonstrative && found.Any(f => f.RuleId == NounNumber && f.Start > start && f.Start <= start + length + 16)) return;
                 if (found.Any(f => start <= f.Start + f.Length && f.Start <= start + length)) return;
                 found.Add(new GrammarFinding { RuleId = rule, Start = start, Length = length, Replacement = replacement });
             };
             Func<string, bool> name = w => Corrections.IsTechnicalName(Corrections.Key(w)) || context.IsName != null && context.IsName(w);
 
-            foreach (Match m in Twice.Matches(text))
+            foreach (Match m in context.Use(Twice).Matches(text))
             {
                 var first = m.Groups["w"].Value;
                 // "Set up sales Sales" runs two titles together, and "turned on on the card" is a phrase and its preposition.
-                if (TwiceIsFine.Contains(first) || char.IsUpper(text[m.Index + m.Length - first.Length]) || PhraseThenPreposition.IsMatch(text.Substring(0, m.Index + first.Length))) continue;
+                if (TwiceIsFine.Contains(first) ||char.IsUpper(text[m.Index + m.Length - first.Length]) || context.Use(PhraseThenPreposition).IsMatch(text.Substring(0, m.Index + first.Length))
+                    || context.Use(VerbBeforeOnOrIn).IsMatch(text.Substring(0, m.Index + first.Length))) continue;
                 add(Doubled, m.Groups["w"].Index + first.Length, m.Length - first.Length, "");
             }
 
-            foreach (Match m in AAn.Matches(text))
+            foreach (Match m in context.Use(AAn).Matches(text))
             {
                 var next = m.Groups["next"].Value;
+                // "Part A HTML templates": a capital A is the article only where a sentence starts.
+                if (char.IsUpper(m.Groups["a"].Value[0]) && !context.Use(Opening).IsMatch(text.Substring(0, m.Index))) continue;
+                // "Type the letter a" and "the term an grows": a letter or a symbol is named, and no noun follows it.
+                if (context.Use(NamesALetter).IsMatch(text.Substring(0, m.Index)) || NotAfterArticle.Contains(next.ToLowerInvariant()) && !text.Substring(m.Groups["next"].Index + next.Length).StartsWith("-", StringComparison.Ordinal)
+                    || next.EndsWith("s", StringComparison.Ordinal) && GrammarLexicon.Thirds.ContainsKey(next.ToLowerInvariant())) continue;
                 // Initials a reader says letter by letter, and "AI", take "an" whether or not the dictionary knows them.
                 if (m.Groups["a"].Value.Length == 1 && SaidAsLetters.Contains(next)) { add(Article, m.Index, 1, m.Groups["a"].Value + "n"); continue; }
-                var vowel = VowelSound(next);
+                var vowel = VowelSound(next, context);
                 if (vowel == null) continue;
                 // How a name or a word the dictionary lacks is said can't be told from its letters.
                 if (Corrections.IsTechnicalName(Corrections.Key(next)) || context.Spelling == null || context.Spelling.IsWord(next, context.Language) != true) continue;
@@ -166,29 +234,31 @@ namespace FlareAI.Core.Style
                 if (a.Length == 2 && "aefhilmnorsx".IndexOf(char.ToLowerInvariant(next[0])) >= 0 && (next.Any(char.IsDigit) || next.Skip(1).Any(char.IsUpper))) continue;
                 // "A" opening a clause can be a letter or a label.
                 if (vowel == true && a.Length == 1) add(Article, m.Index, 1, a + "n");
-                else if (vowel == false && a.Length == 2) add(Article, m.Index, 2, a.Substring(0, 1));
+                // "An ls command" is said by its letters, and "an converges" is about a term called an.
+                else if (vowel == false && a.Length == 2 && next.Length > 2 && !next.EndsWith("s", StringComparison.Ordinal)) add(Article, m.Index, 2, a.Substring(0, 1));
             }
 
-            foreach (Match m in SpaceBeforeMark.Matches(text)) add(Spacing, m.Index, m.Length, "");
-            foreach (Match m in Spaces.Matches(text)) add(Spacing, m.Index, m.Length, " ");
-            foreach (Match m in InsideBrackets.Matches(text)) add(Spacing, m.Index, m.Length, "");
-            foreach (Match m in NoSpaceAfter.Matches(text)) add(Spacing, m.Index, 0, " ");
+            foreach (Match m in context.Use(SpaceBeforeMark).Matches(text)) add(Spacing, m.Index, m.Length, "");
+            foreach (Match m in context.Use(Spaces).Matches(text)) add(Spacing, m.Index, m.Length, " ");
+            foreach (Match m in context.Use(InsideBrackets).Matches(text)) add(Spacing, m.Index, m.Length, "");
+            foreach (Match m in context.Use(NoSpaceAfter).Matches(text)) add(Spacing, m.Index, 0, " ");
 
             foreach (var pair in Pairs)
-                foreach (Match m in pair.Item1.Matches(text))
+                foreach (Match m in context.Use(pair.Item1).Matches(text))
                     add(Confused, m.Index, m.Length, Cased(m.Value, pair.Item2));
 
-            foreach (Match m in Word.Matches(text))
+            foreach (Match m in context.Use(Word).Matches(text))
             {
                 var typed = Corrections.Contraction(m.Value);
-                if (typed != null && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
+                // "Cant" and "wont" are words of their own, except between a pronoun and a verb: "you cant save".
+                if (typed != null && !NamesWithoutApostrophes.Contains(m.Value) && !Literal(text, m.Index, m.Length) && !(char.IsUpper(m.Value[0]) && !Opening.IsMatch(text.Substring(0, m.Index))) && (!m.Value.Equals("cant", StringComparison.OrdinalIgnoreCase) && !m.Value.Equals("wont", StringComparison.OrdinalIgnoreCase) || PronounThenVerb(text, m.Index, m.Length)) && !m.Value.Skip(1).Any(char.IsUpper) && !name(m.Value)) add(Apostrophe, m.Index, m.Length, Cased(m.Value, typed));
             }
 
-            foreach (Match m in Word.Matches(text))
+            foreach (Match m in context.Use(Word).Matches(text))
             {
                 var word = m.Value;
-                if (word.Length < 3 || word.Skip(1).Any(char.IsUpper) || name(word)) continue;
-                var startsSentence = SentenceStart.IsMatch(text.Substring(0, m.Index) + word.ToLowerInvariant()) && Regex.IsMatch(text.Substring(0, m.Index), @"(?:^\s*|[.!?]\s+)$");
+                if (word.Length < 3 || word.Skip(1).Any(char.IsUpper) || name(word) || Literal(text, m.Index, m.Length)) continue;
+                var startsSentence = context.Use(SentenceStart).IsMatch(text.Substring(0, m.Index) + word.ToLowerInvariant()) && Regex.IsMatch(text.Substring(0, m.Index), @"(?:^\s*|[.!?]\s+)$");
                 if (char.IsUpper(word[0]) && !startsSentence) continue;
                 if (context.Spelling == null || context.Spelling.IsWord(word, context.Language) != false) continue;
                 if (context.Spelling.IsWord(char.ToUpperInvariant(word[0]) + word.Substring(1), context.Language) == true) continue;   // a name that takes a capital
@@ -218,33 +288,22 @@ namespace FlareAI.Core.Style
 
             Casing(text, context, add);
 
+            Phrases(text, context, add);
+
             var words = new GrammarText(text, context.IsProtected);
             Verbs(words, add);
             ConfusedWords(words, add);
             NounNumbers(words, add);
             MissingWords(words, add);
-            Agreements(words, context, add);
-
-            // A text that opens with a space has something before it, such as a variable.
-            foreach (Match m in SentenceStart.Matches(text))
-            {
-                var word = m.Groups["w"].Value;
-                if (word.Length < 2 || Corrections.IsTechnicalName(Corrections.Key(word)) || context.Spelling == null || context.Spelling.IsWord(word, context.Language) != true) continue;
-                var before = text.Substring(0, m.Index);
-                // A label that ends in a question mark, an abbreviation such as "Whse.", and a definition that opens "means".
-                if (Abbreviated.IsMatch(before) || Regex.IsMatch(before, @"\p{Ll} \p{Lu}\p{Ll}*\?\s+$|\p{Ll} (?:Whse|Qty|Acc|Amt|Gen|Bal|Ref)\.\s+$") || m.Index == 0 && word == "means") continue;
-                // A list item or a fragment that opens in lowercase ends in no sentence mark.
-                // A long paragraph that opens as a sentence does is one, with or without its period.
-                if (m.Index == 0 && !Regex.IsMatch(text, @"[.!?][""”)]?\s*$")
-                    && !(context.IsParagraph && Regex.IsMatch(text, @"^(?:to|when|and|the|this|these|if|you|it|for|after|before|once)(?:\s+\S+){7,}") && !Regex.IsMatch(text, @"(?:[,;:]|\b(?:and|or))\s*$"))) continue;
-                add(Capital, m.Groups["w"].Index, 1, char.ToUpperInvariant(word[0]).ToString());
-            }
+            Demonstratives(words, context, add);
+            SentenceAgreement(words, context, add);
+            AuxiliaryForms(words, context, add);
 
             var end = text.TrimEnd();
             if (context.IsParagraph && end.Length > 0 && char.IsLetterOrDigit(end[end.Length - 1]) && Regex.Matches(end, @"\S+").Count >= 7
                 && Regex.IsMatch(end, @"^\s*\p{Lu}") && !IsTitle(end) && !Regex.IsMatch(end, @"(?:^\s*(?:Figure|Table)\b|\b(?:and|or)$)")
                 // A file name or address takes no period after it, and a line with no verb is a heading or a label.
-                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && SaysSomething.IsMatch(end)
+                && !Regex.IsMatch(end, @"\S[./\\_=]\S*$") && context.Use(SaysSomething).IsMatch(end)
                 // A line that leads into what follows it, such as "by running" or "the following".
                 && !Regex.IsMatch(end, @"\b(?:to|from|by|with|of|for|as|at|the|a|an|is|are|run|enter|running|entering|following|follows)$", RegexOptions.IgnoreCase))
                 add(EndMark, end.Length, 0, ".");
@@ -295,14 +354,14 @@ namespace FlareAI.Core.Style
         }
 
         /// <summary>Whether a word is said with a vowel sound first; null when the spelling doesn't settle it.</summary>
-        private static bool? VowelSound(string word)
+        private static bool? VowelSound(string word, GrammarContext context)
         {
             if (char.IsDigit(word[0])) return null;
             // A short word in capitals may be read as letters or as a word.
             if (word.Length > 1 && word.All(char.IsUpper)) return "AEIO".IndexOf(word[0]) >= 0 ? true : (bool?)null;
             if (word.Length == 1) return null;
-            if (VowelSoundConsonant.IsMatch(word)) return true;
-            if (ConsonantSoundVowel.IsMatch(word)) return false;
+            if (context.Use(VowelSoundConsonant).IsMatch(word)) return true;
+            if (context.Use(ConsonantSoundVowel).IsMatch(word)) return false;
             if (char.ToLowerInvariant(word[0]) == 'u') return word.StartsWith("un", StringComparison.OrdinalIgnoreCase) || word.StartsWith("up", StringComparison.OrdinalIgnoreCase) ? true : (bool?)null;
             return "aeio".IndexOf(char.ToLowerInvariant(word[0])) >= 0;
         }

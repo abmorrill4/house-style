@@ -1,7 +1,7 @@
 # AI providers
 
 What each provider's API takes and returns, and what House Style does with it. Checked against the providers' own
-pages on 2026-12-25. "Read" means the page was read. "Snippet" means only a search result was seen. "Not checked" means
+pages on 2026-12-25, and caching for OpenAI and Azure on 2026-12-29. "Read" means the page was read. "Snippet" means only a search result was seen. "Not checked" means
 it was not confirmed and House Style either avoids it or a real run has to confirm it.
 
 The definitions (addresses, key header, default models, prices, effort values, PDF support) are in
@@ -31,14 +31,46 @@ asked-for JSON) before anything reaches the document.
 Effort: the value asked for is sent if the model lists it, else the nearest lower one it lists, else its lowest. A model
 with no list (Azure names that aren't OpenAI model names, custom servers, typed names) gets no effort field.
 
+## Default models
+
+Every tier has one default per provider, in `providers.json`. A new install starts on OpenAI with `gpt-6-luna`
+(`Providers.Preferred`). Anthropic and Bedrock default to Haiku 5.5. On a gateway the default is `GatewayDefault`, which reads
+the allowed models from `GET /v1/models` once per address and key while Flare is open and picks Luna, then Haiku, then the listed
+model with the lowest output price. A request says `LlmRequest.DefaultModel` when nobody chose its model, so a model a writer or
+a team's `models.json` names is always sent as named. If the gateway refuses the default, the same request goes to the
+next model, once, from the list as it is then. The refused one isn't asked for again until Flare restarts or every model was
+refused. A list that fails or takes more than 15 seconds is tried again only after the gateway has refused both Luna and Haiku.
+
+Settings from version 0.3.24 and earlier hold `claude-sonnet-5-5` where nobody chose a model. On a gateway the box showed that
+as Default, so it means Default (`PluginSettings.FromOlderVersion`). With an Anthropic key the box showed the name, so it stays.
+
+## Prompt caching
+
+`PromptCache` decides which parts of a request are kept, for every client that marks its own cache. The parts are the
+instructions with the always-on rules, the rule packs, and earlier turns of a conversation. The word rules for the text come after
+the last mark, because they differ for every topic. Each client writes the marks in its provider's form.
+
+| Client | Mark | Lifetime |
+|---|---|---|
+| Anthropic, Bedrock, Claude models on a gateway | `cache_control` | 1 hour or 5 minutes (`Routing.CacheFor`) |
+| GPT models at OpenAI, at Azure under OpenAI's model name, and on a gateway | `prompt_cache_breakpoint` on a text part, with `prompt_cache_options.mode` `explicit` | 30 minutes |
+| Mistral, xAI | `prompt_cache_key` | The provider's |
+| Gemini, custom servers, Azure deployments with a name of their own | None | The provider's |
+
+The two OpenAI fields are sent only for a model marked `cacheBreakpoints` in `providers.json`, because Azure answers 400 to
+them for older models and another server may do the same.
+
 ## Company gateway (Bifrost, read)
 
 - The OpenAI-compatible route takes every provider, named `provider/model`. A bare name is resolved from Bifrost's model
   catalog (v1.5 and later) or refused. The `/openai` and `/anthropic` integration routes also take the prefix, so no
   second client is needed for non-Claude models.
-- A bare `claude-*` name (built-in defaults, team `models.json`) is sent with `anthropic/`.
-- Request fields follow the provider in the name (`Providers.ThroughGateway`). Claude models keep Anthropic cache
-  markers.
+- A bare `claude-*` name (as in a team's `models.json`) is sent with `anthropic/`.
+- Request fields follow the provider in the name (`Providers.ThroughGateway`).
+- `GET /v1/models` lists only the models the virtual key allows (tested 2026-12-29 with a key that allows four). A page can
+  end with `next_page_token`. Without a key it answers 401.
+- Bifrost passes `cache_control` and `prompt_cache_breakpoint` on unchanged (read, and tested with both).
+  <https://docs.getbifrost.ai/api-reference/models/list-available-models>
 - Real calls (2026-12-27, `openai/gpt-6-luna` through `BifrostClient` and its body): the reply names `gpt-6-luna`.
   Bifrost turns the request into a Responses call (`extra_fields.converted_request_type`). The top-level
   `reasoning_effort` arrives as `reasoning.effort` (a made-up value is refused naming that field), and
@@ -64,7 +96,10 @@ Sonnet 5.5 2 / 10 / 0.20, Opus 5.5 4 / 20 / 0.20. Writes are 1.25x input (5 minu
 - `reasoning_effort` none, minimal, low, medium, high, xhigh, max, by model. gpt-6.2-sol rejects none.
 - `response_format` `json_schema` with `name`, `schema`, `strict`. Images as `image_url` data URLs. PDF as a `file`
   part with `filename` and `file_data` (data URL).
-- Caching is automatic. `usage.prompt_tokens_details.cached_tokens` and `cache_write_tokens`, both inside
+- Caching needs marks from GPT-5.6 on: `prompt_cache_breakpoint` `{"mode":"explicit"}` on a content part, at most four new ones a
+  request, after at least 1,024 tokens. An entry lives 30 minutes. Without `prompt_cache_options` `{"mode":"explicit"}`
+  OpenAI also writes an entry up to the end of the last message. Effort, schema and schema name come before the system message
+  in the cached text, so a task shares an entry only when all three match (measured 2026-12-29). `usage.prompt_tokens_details.cached_tokens` and `cache_write_tokens`, both inside
   `prompt_tokens`. Reads cost 0.1x (less for sol and astra), writes 1.25x.
 - Refusals in `message.refusal`. `finish_reason` stop, length, content_filter.
 - Errors `error.{message,type,code}`: 401, 403, 404 `model_not_found`, 429 for rate limits and spent credit, 500, 503.
@@ -99,7 +134,9 @@ Sonnet 5.5 2 / 10 / 0.20, Opus 5.5 4 / 20 / 0.20. Writes are 1.25x input (5 minu
 
 - v1 API at `https://RESOURCE.openai.azure.com/openai/v1/` or `.services.ai.azure.com/openai/v1/`, header `api-key` (or an
   Entra bearer token, which House Style doesn't do). No `api-version`. `model` is the deployment name.
-- Chat Completions takes the OpenAI fields.
+- Chat Completions takes the OpenAI fields. The cache breakpoint fields work on standard deployments of GPT-5.6 and later, and
+  older models answer 400. A deployment name doesn't say which model it runs, so the fields are sent only when it is an OpenAI
+  model name. <https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching>
 - Not checked: PDF input over Chat Completions, and prices. Import Rules refuses PDFs and costs show as tokens.
 - Source: <https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle>
 
@@ -153,6 +190,9 @@ PDF is not sent through Custom because servers differ. Not every model follows a
 checked, so a model that doesn't gives "didn't match the expected format" and nothing changes.
 
 ## Real check
+
+Caching was checked with real calls through a Bifrost gateway on 2026-12-29, for gpt-6-luna and Claude Haiku 5.5. It has not
+been tried with a key from OpenAI, Azure, Anthropic or any other provider directly.
 
 The only real calls beyond Anthropic so far are through Custom (2026-12-25, real Flare): `openai/gpt-6-luna` behind a Bifrost
 gateway answered Test connection, the AI review, Rewrite, a two-turn Ask AI and Add Alt Text, and a model the key lacks gave

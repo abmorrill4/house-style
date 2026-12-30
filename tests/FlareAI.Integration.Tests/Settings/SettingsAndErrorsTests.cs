@@ -169,7 +169,7 @@ namespace FlareAI.Integration.Tests.Settings
             using (var ws = FakeWorkspace.Empty())
             using (var server = new MockLlmServer())
             {
-                var settings = new PluginSettings { BaseUrl = server.BaseUrl, Model = Model };
+                var settings = new PluginSettings { Provider = LlmProvider.AnthropicDirect, BaseUrl = server.BaseUrl, Model = Model };
                 settings.SetApiKey(Key);
                 settings.Save();
                 Assert.Equal(Key, PluginSettings.Load().ResolveApiKey());                                    // it round-trips…
@@ -210,7 +210,7 @@ namespace FlareAI.Integration.Tests.Settings
                 var settings = new PluginSettings { BaseUrl = server.BaseUrl };
                 AiChoices.Apply(settings, AiChoice.Gateway);
                 settings.BaseUrl = server.BaseUrl;
-                settings.Model = "openai/gpt-6-luna";
+                settings.Model = "anthropic/claude-sonnet-5-5";
                 settings.SetApiKey(Key);
 
                 Assert.True(ConnectionTest.Run(settings, Key).Ok);
@@ -218,21 +218,21 @@ namespace FlareAI.Integration.Tests.Settings
                 LlmClientFactory.Create(settings).Complete(new LlmRequest { User = "x", Model = route.Model });
 
                 // Test connection tries each tier's model once, then the review call asks for the standard one.
-                Assert.Equal(new[] { "openai/gpt-6-luna", "anthropic/claude-haiku-5-5", "anthropic/claude-opus-5-5", "openai/gpt-6-luna" },
+                Assert.Equal(new[] { "anthropic/claude-sonnet-5-5", "openai/gpt-6-luna", "anthropic/claude-sonnet-5-5" },
                              server.Received.Select(r => (string)JObject.Parse(r.Body)["model"]).ToArray());
             }
         }
 
         [Theory]
-        [InlineData(1, "fast", "anthropic/claude-haiku-5-5")]
-        [InlineData(2, "deep", "anthropic/claude-opus-5-5")]
+        [InlineData(1, "fast", "xai/grok-4.3")]
+        [InlineData(2, "deep", "xai/grok-4.7")]
         public void TestConnection_NamesTheTierAndModelTheKeyRefuses(int accepted, string tier, string model)
         {
             using (var server = new MockLlmServer())
             {
                 for (var i = 0; i < accepted; i++) server.Enqueue(MockReply.Ok("OK"));
                 server.Default = MockReply.ModelDenied();
-                var result = ConnectionTest.Run(new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl }, Key);
+                var result = ConnectionTest.Run(new PluginSettings { Provider = LlmProvider.Bifrost, BaseUrl = server.BaseUrl, FastModel = "xai/grok-4.3", DeepModel = "xai/grok-4.7" }, Key);
 
                 Assert.Equal(ConnectionOutcome.ModelNotAllowed, result.Outcome);
                 Assert.StartsWith("The " + tier + " model, " + model + ", didn't pass. The gateway doesn't allow this model", result.Message);
@@ -312,7 +312,7 @@ namespace FlareAI.Integration.Tests.Settings
                 Assert.Contains("google:word-list/251", File.ReadAllText(Directory.GetFiles(feedback, "*.jsonl")[0]));
 
                 // Anthropic direct needs no address: an empty one means the default.
-                var direct = new PluginSettings { BaseUrl = "" };
+                var direct = new PluginSettings { Provider = LlmProvider.AnthropicDirect, BaseUrl = "" };
                 direct.SetApiKey(Key);
                 Assert.IsType<AnthropicClient>(LlmClientFactory.Create(direct));
             }

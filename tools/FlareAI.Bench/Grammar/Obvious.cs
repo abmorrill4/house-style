@@ -34,9 +34,10 @@ namespace FlareAI.Bench.Grammar
 
         private static string Kind(Outcome o) { return o.Passage.Errors[0].Kind; }
 
+        // A missing period is offered and never made without asking, because a line with none is often a command or a label.
         private static bool Passes(Outcome o)
         {
-            return o.Error == null && o.Passage.Errors.All(e => e.Optional || o.FixedCorrections.Contains(e)) &&
+            return o.Error == null && o.Passage.Errors.All(e => e.Optional || o.FixedCorrections.Contains(e) || e.Kind == "end-mark" && o.FixedOffered.Contains(e)) &&
                    o.Corrections.All(c => c.Class == "fix" || c.Class == "optional");
         }
     }

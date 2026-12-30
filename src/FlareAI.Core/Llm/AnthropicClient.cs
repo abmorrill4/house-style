@@ -77,49 +77,38 @@ namespace FlareAI.Core.Llm
         }
 
         /// <summary>
-        /// The system prompt as text blocks with their cache breakpoints, or null without one. The gateway client sends the same
-        /// blocks, so what is cached and for how long is decided here and in <see cref="HistoryMessages"/> only.
+        /// The system prompt as text blocks with their cache breakpoints, or null without one. The gateway client sends Claude
+        /// models the same blocks. What is cached, and for how long, is decided in <see cref="PromptCache"/>.
         /// </summary>
         internal static JArray SystemBlocks(LlmRequest req)
         {
-            if (string.IsNullOrEmpty(req.System)) return null;
-            // The system prompt (instructions + the always-on rules) is identical across calls: cache it, so per-section
-            // reviews and repeat checks pay for it once. The rule packs for the unit's content are a second cached block.
-            // How long it lives is the task's choice (Routing.CacheFor): an hour for review and rewrite, which writers
-            // use every few minutes all day (2x once, then 0.1x per read); five minutes or nothing for tasks used a few
-            // times a week, where an hour-long write would rarely be read.
-            var ttl = req.CacheTtl ?? "1h";
-            var cached = ttl != "none";
-            var block = new JObject { ["type"] = "text", ["text"] = req.System };
-            if (cached) block["cache_control"] = ttl == "1h" ? new JObject { ["type"] = "ephemeral", ["ttl"] = "1h" } : new JObject { ["type"] = "ephemeral" };
-            var system = new JArray(block);
-            if (!string.IsNullOrEmpty(req.SystemPacks))
+            var parts = PromptCache.System(req);
+            if (parts.Count == 0) return null;
+            var system = new JArray();
+            foreach (var part in parts)
             {
-                // Always 5 minutes: shared by the units of one check (a shorter TTL may follow a 1-hour one).
-                var packs = new JObject { ["type"] = "text", ["text"] = req.SystemPacks };
-                if (cached) packs["cache_control"] = new JObject { ["type"] = "ephemeral" };
-                system.Add(packs);
+                var block = new JObject { ["type"] = "text", ["text"] = part.Text };
+                if (part.Keep != null) block["cache_control"] = CacheControl(part.Keep);
+                system.Add(block);
             }
-            if (!string.IsNullOrEmpty(req.SystemTerms))
-                system.Add(new JObject { ["type"] = "text", ["text"] = req.SystemTerms });   // unique per text: caching it would only cost
             return system;
         }
 
-        /// <summary>
-        /// The earlier turns of a conversation. The last one carries a cache breakpoint (a 5-minute one, like the rule packs),
-        /// so the next turn reads the conversation so far instead of paying for it again.
-        /// </summary>
+        /// <summary>Anthropic keeps an entry for five minutes unless an hour is asked for.</summary>
+        private static JObject CacheControl(string keep)
+        {
+            return keep == "1h" ? new JObject { ["type"] = "ephemeral", ["ttl"] = "1h" } : new JObject { ["type"] = "ephemeral" };
+        }
+
+        /// <summary>The earlier turns of a conversation, with the breakpoint <see cref="PromptCache.History"/> puts on one of them.</summary>
         internal static JArray HistoryMessages(LlmRequest req)
         {
             var messages = new JArray();
-            var history = req.History ?? new List<LlmTurn>();
-            for (var i = 0; i < history.Count; i++)
+            foreach (var turn in PromptCache.History(req))
             {
-                var text = history[i].Text ?? "";
-                JToken content = text;
-                if (i == history.Count - 1 && text.Length > 0 && (req.CacheTtl ?? "1h") != "none")
-                    content = new JArray(new JObject { ["type"] = "text", ["text"] = text, ["cache_control"] = new JObject { ["type"] = "ephemeral" } });
-                messages.Add(new JObject { ["role"] = history[i].Role, ["content"] = content });
+                JToken content = turn.Text;
+                if (turn.Keep != null) content = new JArray(new JObject { ["type"] = "text", ["text"] = turn.Text, ["cache_control"] = CacheControl(turn.Keep) });
+                messages.Add(new JObject { ["role"] = turn.Role, ["content"] = content });
             }
             return messages;
         }
@@ -153,6 +142,7 @@ namespace FlareAI.Core.Llm
             var model = string.IsNullOrEmpty(request.Model) ? _model : request.Model;
             var payload = Encoding.UTF8.GetBytes(BuildBody(_model, request));
 
+            LlmHttp.Sending(_baseUrl + "/v1/messages");
             var http = (HttpWebRequest)WebRequest.Create(_baseUrl + "/v1/messages");
             http.Method = "POST";
             http.ContentType = "application/json";

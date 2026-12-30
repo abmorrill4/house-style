@@ -19,6 +19,10 @@ namespace FlareAI.Core.Style
             "higher lower greater faster slower longer shorter easier harder cheaper safer stronger weaker bigger simpler quicker closer further farther " +
             "wider narrower deeper brighter darker heavier lighter prefer ";
 
+        // What a comparison goes on to, and a sentence's next step ("then wait") doesn't.
+        private const string ThanLeadsTo = " the a an one two three that those these this its their your usual expected ever before necessary needed ";
+        private const string Effected = " change changes improvement improvements transition transfer repair repairs reconciliation savings reduction increase outcome result cure ";
+
         // Things that have something of their own. "A settings page" and "a sales order" are not among them.
         private static readonly HashSet<string> Owners = GrammarLexicon.Set("user individual realm page jig argument salesperson organization bot account item dimension channel " +
             "client server calendar event customer vendor member device app project company person owner administrator employee patient entity system");
@@ -108,7 +112,7 @@ namespace FlareAI.Core.Style
                     case "then":
                         // "Ten or more people, then ..." counts, and compares nothing.
                         if (Enumerable.Range(Math.Max(from, i - 4), i - Math.Max(from, i - 4)).Any(k => t[k].Is(Comparatives) && !(text[k - 1] != null && text[k - 1].Low == "or")
-                            && !Enumerable.Range(k, i - k).Any(j => t[j].Raw == ","))) put("than");
+                            && !Enumerable.Range(k, i - k).Any(j => t[j].Raw == ",")) && next != null && next.Is(ThanLeadsTo)) put("than");
                         break;
                     case "than":
                         if (prev != null && prev.Raw == "," && next != null && GrammarLexicon.Bases.ContainsKey(next.Low) || !Enumerable.Range(from, i - from).Any(k => t[k].Is(Comparatives) || t[k].Low.EndsWith("er", StringComparison.Ordinal) && !t[k].Is(" server user container ")
@@ -128,7 +132,9 @@ namespace FlareAI.Core.Style
                     case "effect":
                     case "effects":
                         if (prev != null && next != null && (prev.Is(Modals) || prev.Is(" not to ") && !(text[i - 2] != null && text[i - 2].Is(" due prior ")) || prev.Is(" it which also ") || prev.Opaque && w.Low == "effects")
-                            && (next.Is(" the your only all how this these a an its their other ") || next.Opaque) && !next.Is(" a ")) put(w.Low == "effect" ? "affect" : "affects");
+                            && (next.Is(" the your only all how this these a an its their other ") || next.Opaque) && !next.Is(" a ")
+                            // "To effect these changes" brings them about.
+                            && !(after != null && after.Is(Effected)) && !(text[i + 3] != null && text[i + 3].Is(Effected))) put(w.Low == "effect" ? "affect" : "affects");
                         break;
                     case "loose":
                         if (prev != null && (prev.Is(Modals) || prev.Is(" to not you will we they "))) put("lose");

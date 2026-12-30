@@ -108,6 +108,15 @@ namespace FlareAI.TestKit.Llm
         /// <summary>Base URL for AnthropicClient (it appends /v1/messages) or BifrostClient (it appends /v1/chat/completions).</summary>
         public string BaseUrl { get; private set; }
         public MockReply Default { get; set; }
+        /// <summary>
+        /// What a gateway's model list (GET /v1/models) holds. Null answers 404, as a gateway without one does. A request
+        /// for the list is counted in <see cref="ListRequests"/> and is not in <see cref="Received"/>.
+        /// </summary>
+        public string[] Models { get; set; }
+        /// <summary>The list starts to arrive and then the connection is dropped, or (true) goes on a byte at a time without an end.</summary>
+        public bool? ListNeverEnds { get; set; }
+        private int _listRequests;
+        public int ListRequests { get { return Thread.VolatileRead(ref _listRequests); } }
 
         public IList<MockRequest> Received { get { lock (_gate) return _received.ToArray(); } }
 
@@ -143,6 +152,25 @@ namespace FlareAI.TestKit.Llm
                 var req = new MockRequest { Path = ctx.Request.Url.AbsolutePath, Method = ctx.Request.HttpMethod, Headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) };
                 foreach (string h in ctx.Request.Headers) req.Headers[h] = ctx.Request.Headers[h];
                 using (var r = new StreamReader(ctx.Request.InputStream, Encoding.UTF8)) req.Body = r.ReadToEnd();
+                if (req.Method == "GET" && req.Path == "/v1/models" && req.Headers.ContainsKey("x-bf-vk"))
+                {
+                    Interlocked.Increment(ref _listRequests);
+                    if (ListNeverEnds != null)
+                    {
+                        ctx.Response.SendChunked = true;
+                        do { ctx.Response.OutputStream.WriteByte((byte)' '); ctx.Response.OutputStream.Flush(); } while (ListNeverEnds == true && !_stopping.WaitOne(100));
+                        ctx.Response.Abort();
+                        return;
+                    }
+                    var models = Models;
+                    var list = Encoding.UTF8.GetBytes(models == null ? "{}" : new JObject { ["data"] = new JArray(Array.ConvertAll(models, m => (object)new JObject { ["id"] = m })) }.ToString(Formatting.None));
+                    ctx.Response.StatusCode = models == null ? 404 : 200;
+                    ctx.Response.ContentType = "application/json";
+                    ctx.Response.ContentLength64 = list.Length;
+                    ctx.Response.OutputStream.Write(list, 0, list.Length);
+                    ctx.Response.Close();
+                    return;
+                }
                 MockReply reply;
                 lock (_gate)
                 {

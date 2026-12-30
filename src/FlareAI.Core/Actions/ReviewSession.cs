@@ -1760,6 +1760,7 @@ namespace FlareAI.Core.Actions
             if (f == null || f.DocumentPath != null) { Status = "Lint Paragraph works on the topic's paragraphs."; return null; }
             var block = _runner.LocateBlock(_doc, f) ?? f.Block;
             if (block == null || block.ParentNode == null) { Status = "That paragraph is gone. Click Lint Again to lint the topic."; return null; }
+            if (BlockSelector.InLooseText(block)) { Status = ActionRunner.LooseText; return null; }
             return block;
         }
 
@@ -1780,6 +1781,8 @@ namespace FlareAI.Core.Actions
             if (_doc.TextView != TextView.None) { Status = TextViews.Refusal(_doc.TextView); return null; }
             var block = _runner.LocateElement(_doc, f);
             if (block == null) { Status = "That text is no longer in the topic. Click Lint Again."; return null; }
+            var top = TextRuns.BlockOf(block);   // never a rewrite of the whole topic, or of one piece of a sentence in the body
+            if (block.LocalName == "body" || (top != null && BlockSelector.InLooseText(top))) { Status = ActionRunner.LooseText; return null; }
             related = _findings.FindAll(x => !x.IsFixed && x.DocumentPath == null && Within(_runner.LocateElement(_doc, x), block));
             return block;
         }

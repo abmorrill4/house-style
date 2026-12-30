@@ -1,0 +1,14 @@
+{
+  "sets": [
+    {"name": "dev", "file": "tests/grammar/passages.jsonl", "part": "dev", "errors": "planted", "failuresRead": true, "passages": 313, "marks": 409},
+    {"name": "test", "file": "tests/grammar/passages.jsonl", "part": "test", "errors": "planted", "failuresRead": false, "passages": 249, "marks": 216},
+    {"name": "analysis", "file": "tests/grammar/passages-analysis.jsonl", "part": "analysis", "errors": "planted", "failuresRead": true, "passages": 828, "marks": 1064},
+    {"name": "validation", "file": "tests/grammar/passages-validation.jsonl", "part": "validation", "errors": "planted", "failuresRead": false, "passages": 822, "marks": 1081},
+    {"name": "natural", "file": "tests/grammar/passages-natural.jsonl", "part": "natural", "errors": "already in the text", "failuresRead": true, "passages": 4463, "marks": 1427},
+    {"name": "obvious", "file": "tests/grammar/passages-obvious.jsonl", "part": "obvious", "errors": "planted", "failuresRead": true, "passages": 150, "marks": 150},
+    {"name": "fresh", "file": "tests/grammar/passages-obvious-fresh.jsonl", "part": "obvious", "errors": "planted", "failuresRead": false, "passages": 42, "marks": 42}
+  ],
+  "features": [
+    {"name": "Fix Grammar", "sets": ["obvious", "fresh", "natural"], "floor": "tests/baselines/grammar-natural-floor.json", "cases": "tests/cases/grammar"}
+  ]
+}

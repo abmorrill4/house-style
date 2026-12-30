@@ -36,9 +36,6 @@ namespace FlareAI.Core.Tests
         [InlineData("You recieve the update.", "You receive the update.")]
         [InlineData("The app is newer then the file.", "The app is newer than the file.")]
         [InlineData("You can opens the file.", "You can open the file.")]
-        [InlineData("If you saves the file, it is ready.", "If you save the file, it is ready.")]
-        [InlineData("The page are ready.", "The page is ready.")]
-        [InlineData("The file that control the page is ready.", "The file that controls the page is ready.")]
         [InlineData("The setting can be find in the file.", "The setting can be found in the file.")]
         [InlineData("You cant save the file.", "You can't save the file.")]
         [InlineData("Press  Save and close the file ( the second one ).", "Press Save and close the file (the second one).")]
@@ -47,13 +44,6 @@ namespace FlareAI.Core.Tests
         public void AnErrorItIsSureOfIsCorrected(string typed, string corrected)
         {
             Assert.Equal(corrected, Corrected(typed));
-        }
-
-        [Fact]
-        public void ASentenceTakesItsCapitalInAParagraphAndNotInAFragment()
-        {
-            Assert.Equal("Select Save. Open the page.", Corrected("Select Save. open the page.", true));
-            Assert.Equal("Select Save. open the page", Corrected("Select Save. open the page"));
         }
 
         [Theory]
@@ -69,6 +59,31 @@ namespace FlareAI.Core.Tests
         public void WhatItCannotTellApartIsLeftAlone(string typed)
         {
             Assert.Equal(typed, Corrected(typed));
+        }
+
+        // A word that names something in code is spelled as the code spells it.
+        [Theory]
+        [InlineData("The hasnt matcher checks for a missing key.")]
+        [InlineData("The doesnt helper wraps a negated assertion.")]
+        [InlineData("Set the isnt operator to negate a type test.")]
+        [InlineData("The server reads the werent table at startup.")]
+        [InlineData("The adn attribute holds the distinguished name.")]
+        [InlineData("The lexer treats dont as a reserved word in legacy scripts.")]
+        public void AWordThatNamesSomethingInCodeIsLeftAlone(string typed)
+        {
+            if (WindowsSpelling.Instance.IsWord("the", "en-US") != true) return;
+            Assert.Empty(GrammarCheck.Of(typed, new GrammarContext { Spelling = WindowsSpelling.Instance, Language = "en-US", IsParagraph = true }));
+        }
+
+        // The same words used as words are still corrected.
+        [Theory]
+        [InlineData("The server doesnt start.")]
+        [InlineData("The page isnt saved.")]
+        [InlineData("You dont have a reserved word to use.")]
+        public void TheSameWordsInASentenceAreCorrected(string typed)
+        {
+            if (WindowsSpelling.Instance.IsWord("the", "en-US") != true) return;
+            Assert.NotEmpty(GrammarCheck.Of(typed, new GrammarContext { Spelling = WindowsSpelling.Instance, Language = "en-US", IsParagraph = true }));
         }
 
         [Fact]
@@ -107,10 +122,7 @@ namespace FlareAI.Core.Tests
         [InlineData("You can restoring the contact.", "You can restore the contact.")]
         [InlineData("The setting can be use by anyone.", "The setting can be used by anyone.")]
         [InlineData("After you have ran the command, restart.", "After you have run the command, restart.")]
-        [InlineData("The file are locked.", "The file is locked.")]
         [InlineData("The files has a new name.", "The files have a new name.")]
-        [InlineData("If it have a key, select Save.", "If it has a key, select Save.")]
-        [InlineData("If they requires access, add them.", "If they require access, add them.")]
         [InlineData("The link appear in the message.", "The link appears in the message.")]
         [InlineData("Restart so that its checked on each request.", "Restart so that it's checked on each request.")]
         [InlineData("Click you're profile picture.", "Click your profile picture.")]

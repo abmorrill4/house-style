@@ -11,25 +11,42 @@ The owner asks for a change in chat and you make it. Nothing is released on its 
 |---|---|---|
 | 1. Branch | A short branch from `origin/main` | `git fetch origin; git switch -c <topic> origin/main` |
 | 2. Change | Code, tests, and a `changes/<name>.md` note if writers will notice | |
-| 3. Fast check | Build, the narrowest tests, then everything, on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
-| 4. Live check | Try it in real Flare on the test VM. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
-| 5. Docs media | If the change alters what the docs show, retake and publish the screenshots and clips, look at them and commit. The pull request check fails until you do | `vm.ps1 docs-update`, see `tests/e2e/media/README.md` |
+| 3. Fast check | Obvious cases first, then build, the narrowest tests and everything, all offline on this PC | `dotnet build`, `dotnet test`, `pwsh scripts/test.ps1` |
+| 4. Live check | Confirm it in real Flare on the test VM. Don't go there to find out what already fails offline. Repeat from step 2 until it's right | `vm.ps1 start`, see below |
+| 5. Docs media | If the change alters what the docs show, retake the screenshots and clips, look at every one, then publish and commit. The pull request check warns until you do (see "Docs site") | `vm.ps1 docs-update -NoPublish`, see `tests/e2e/media/README.md` |
 | 6. Pull request | Push and open it | `git push -u origin <topic>; gh pr create` |
-| 7. Merge | After the required checks pass and a fresh-context subagent review finds nothing blocking. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
+| 7. Merge | After the required checks pass and a fresh-context subagent review (the `pre-merge-review` skill) finds nothing blocking. The reviewer builds, runs and tries to break the change. Review again if it grows after review. After merging, make the videos a retaken clip replaced Private (`tests/e2e/media/README.md`) | `gh pr checks <n>; gh pr merge <n> --merge` |
 | 8. Release | Only when the owner asks | `powershell.exe -NoProfile -File scripts\release.ps1`, see "Releases" |
 
 **Live check.** Real Flare runs only on the Hyper-V VM `HSFACTORY`. Never run
 `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the owner's desktop. They take over Flare and the mouse.
+Agents share the one VM, so run `status` first and wait if it's in use.
 Run `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`: `status`, `start`, then `shot`, `ui`, `run`, `open` and
 `install`, and `stop` when done. `test -Test lint-menu,toast` or `test -All -NoAi` runs the live
 tests. Add one in `tests/e2e/tests` for behavior you changed. Options and exit codes are in `tests/e2e/README.md`.
 
 ## Start of every session
 1. **Work in the main checkout `E:\HouseStyle\repos\house-style`.** Sessions start in `E:\HouseStyle`. Add a worktree
-   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. Planning and design work go in the Log Pose vault, never in a worktree.
+   (`git worktree add ..\worktrees\<topic> -b <topic> origin/main`) only when another session is working in parallel, and remove it once its PR merges. A review also gets its own detached worktree, removed after the review. Planning and design work go in the Log Pose vault, never in a worktree.
 2. **Continuing earlier work?** Read the `Now` section of its card in the Log Pose vault (the SessionStart hook lists
    the cards) and check it against `git log` and `gh pr view`.
 3. **Ending or switching chats,** rewrite the `Now` section of each card you touched.
+
+## Tests and claims
+Detail is in `docs/testing/TEST-DESIGN.md`.
+- **Obvious cases first.** Every feature has a few that run offline and pass before any VM run.
+- **Test what must not happen.** Include correct text built to trip the change and near misses, not only the error.
+- **Prove a test can fail.** Break the behavior once and see it fail.
+- **Undecided means fail.** A missing recording, a skipped check or a swallowed error fails the run.
+- **Nothing that worked before may stop working.** For text extraction, block selection, the linter core or other shared
+  paths, lint the corpus before and after and explain every changed finding.
+- **Guards cost something.** Measure what each guard or filter discards as well as what it stops. Drop nothing silently.
+- **Measure on real text at real error density.** Planted errors are for regressions only.
+- **A number travels with its set, size, interval and what was tuned on it.** Use the `measure-quality` skill. Call a
+  small lead noise, and keep a set nobody reads or tunes on.
+- **The pull request build calls no live model.** Run live trials by hand, when grammar or prompt code changes, and say
+  what each cost.
+- **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
 
 ## Flare questions: look them up
 Before you write or change anything that touches Flare itself (the plugin API, ribbon, menus, panes, the editor, topic
@@ -111,6 +128,9 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   `PLAN.md`, `docs/flare-api-notes.md`, `docs/dev` and `CLAUDE.md`). Change the source file. The contributor area `/docs/dev/`
   is kept out of the navigation, the search and llms.txt, and is linked only from the footer.
 - **Pull request checks** (`build.yml` jobs `docs` and `docs-copy`, both part of the required `build` check):
+  - While docs work is paused, `check-labels.mjs`, `check-label-changes.mjs` and `media.mjs stale` only warn. Their
+    findings show as warnings on the pull request and the check passes. To make them fail again, set `DOCS_CHECKS` to
+    `fail` at the top of `build.yml`.
   - `check-labels.mjs`: every bold or quoted name on a user page is in the product's source. Fix the page. For a name
     that belongs to Flare, Windows or another product, add `name | reason` to `docs-site/ui-labels-allow.txt`.
   - `check-label-changes.mjs`: a change that removes or rewords a string a user page names also edits that page, or the
@@ -118,9 +138,10 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
   - `lint-docs.mjs`: House Style's own checker finds nothing on the user pages, the roadmap or the home site. Names in bold or
     quotes are skipped. `docs-site/lint-guide` adds rules for these pages only, such as no colon joining clauses.
   - `check-next-release.mjs` only warns.
-  - `tests/e2e/media/media.mjs stale` fails when a screenshot or clip is out of date. Run `vm.ps1 docs-update`. When
+  - `tests/e2e/media/media.mjs stale` lists the screenshots and clips that are out of date. Run `vm.ps1 docs-update`. When
     only a source file changed and you compared the take with the product, `media.mjs accept <name>` keeps it
-    (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so stale media on `main` does too.
+    (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so once `DOCS_CHECKS` is `fail`, stale
+    media on `main` does too.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a
   page, and the next version after the latest tag). It says "Coming in the next release" and disappears from the first build after that version is out. The page deploys from
@@ -133,7 +154,7 @@ powershell.exe -File .\scripts\bootstrap.ps1   # first run on a machine (Windows
 dotnet build FlareAI.sln -c Debug
 dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~<Area>"   # fast, about 20 s for the whole project
 dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~Governance" # end to end, about 2 min for the whole project
-pwsh scripts/test.ps1                                                        # the whole suite, about 2 min. Run it before you push
+pwsh scripts/test.ps1                                                        # the whole suite, about 6 min after the build. Run it before you push
 .\tools\FlareAI.Bench\bin\Debug\net48\FlareAI.Bench.exe --no-ai              # lint the corpus against ground truth (CI bench gate)
 ```
 - **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.

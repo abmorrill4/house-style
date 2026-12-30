@@ -35,6 +35,14 @@ namespace FlareAI.Core.Actions
         internal SortedDictionary<int, string> Variables { get; set; }
         /// <summary>Why it is the writer's call.</summary>
         public string Reason { get; set; }
+        /// <summary>What it changes, in a term a writer knows (<see cref="FixKind"/>).</summary>
+        public string Kind { get; internal set; }
+        /// <summary>Why it is on the list (<see cref="FixConfidence"/>).</summary>
+        public string Source { get; internal set; }
+        /// <summary>The check that also found it, when <see cref="Source"/> is a check.</summary>
+        public string Check { get; internal set; }
+        /// <summary>Where each part of the change came from. Its level is that of the least trusted.</summary>
+        internal List<FixSource> From { get; set; }
         /// <summary>The sentence as it reads now, with the changes marked.</summary>
         public List<DiffSegment> Context { get; set; }
     }
@@ -55,6 +63,49 @@ namespace FlareAI.Core.Actions
             public CorrectionContext Context;
             /// <summary>What the no-AI checks found in <see cref="Old"/>.</summary>
             public IList<GrammarFinding> Checks;
+            /// <summary>The changes the blind choice didn't pick both times (<see cref="GrammarEvidence.Key"/>).</summary>
+            public ICollection<string> Unpassed;
+            /// <summary>The route that made each change of <see cref="Final"/> a correction (<see cref="GrammarEvidence.Routes"/>).</summary>
+            public IDictionary<string, string> Routes;
+            public string Id;
+        }
+
+        /// <summary>Where one edit of the answer came from.</summary>
+        internal sealed class Origin
+        {
+            /// <summary>The checks that found something there.</summary>
+            public List<string> Checks = new List<string>();
+            /// <summary>Whether one of them proposed this very change.</summary>
+            public bool Proposed;
+            public string Route;
+        }
+
+        private static Origin OriginOf(Run run, int start, int length, string text, string route)
+        {
+            var origin = new Origin { Route = route };
+            var changed = run.Old.Remove(start, length).Insert(start, text);
+            foreach (var f in run.Checks ?? new List<GrammarFinding>())
+            {
+                var touching = length == 0 || f.Length == 0;
+                if (touching ? f.Start > start + length || start > f.Start + f.Length : f.Start >= start + length || start >= f.Start + f.Length) continue;
+                origin.Checks.Add(f.RuleId);
+                origin.Proposed |= run.Old.Remove(f.Start, f.Length).Insert(f.Start, f.Replacement) == changed;
+            }
+            return origin;
+        }
+
+        /// <summary>The sources of a line that makes these edits: each check there, and the line's kind where no check proposed the edit.</summary>
+        internal static List<FixSource> From(RewriteProposal proposal, IEnumerable<TextEdit> edits, string kind)
+        {
+            var sources = new List<FixSource>();
+            foreach (var edit in edits)
+            {
+                Origin origin;
+                if (!proposal.Origins.TryGetValue(edit, out origin)) origin = new Origin { Route = "unknown" };
+                foreach (var key in origin.Checks.Concat(origin.Proposed ? new string[0] : new[] { kind }))
+                    if (!sources.Any(s => s.Key == key && s.Route == origin.Route)) sources.Add(new FixSource { Key = key, Route = origin.Route });
+            }
+            return sources;
         }
 
         private sealed class Held
@@ -89,7 +140,15 @@ namespace FlareAI.Core.Actions
                 }
                 var written = WordDiff.Chunks(a, made, true);
                 foreach (var c in written)
-                    proposal.Corrections.Add(place.Edit(Offset(a, c[0]), Offset(a, c[1]) - Offset(a, c[0]), Join(made, c[2], c[3])));
+                {
+                    int start = Offset(a, c[0]), length = Offset(a, c[1]) - Offset(a, c[0]);
+                    var now = Join(made, c[2], c[3]);
+                    var edit = place.Edit(start, length, now);
+                    proposal.Corrections.Add(edit);
+                    string route;
+                    if (run.Routes == null || !run.Routes.TryGetValue(GrammarEvidence.Key(run.Id, Join(made, 0, c[2]), now), out route)) route = "unknown";
+                    proposal.Origins[edit] = OriginOf(run, start, length, now, route);
+                }
                 if (run.Final == run.Asked) continue;
 
                 var movedWords = Corrections.Moved(run.Old, run.Asked);
@@ -138,6 +197,8 @@ namespace FlareAI.Core.Actions
                         Dependent = pair || movedMarks && Corrections.MarkChanges(was, now).Count > 0 ||
                                     Corrections.Tokens(was).Concat(Corrections.Tokens(now)).Any(t => movedWords.Contains(t.Key))
                     };
+                    var unpassed = run.Unpassed != null && run.Unpassed.Contains(GrammarEvidence.Key(run.Id, run.Old.Substring(0, Offset(a, g[0])), now));
+                    proposal.Origins[one.Edit] = OriginOf(run, Offset(a, g[0]), was.Length, now, unpassed ? FixConfidence.Split : FixConfidence.Chosen);
                     if (last != null && Tied(Join(a, last.Chunk[0], last.Chunk[1]), Join(b, last.Chunk[2], last.Chunk[3]),
                                              Join(a, last.Chunk[1], g[0]), was, now)) one.With = last;
                     held.Add(last = one);
@@ -177,14 +238,38 @@ namespace FlareAI.Core.Actions
                 var suggestion = new Suggestion
                 {
                     Edits = edits, Reason = Reason(group, terms, spelling), Variables = Variables(edits[0].Element),
+                    Kind = FixKind.Of(edits, spelling), Source = SourceOf(group, out var check), Check = check,
                     // A pair balances only with the half that is already a correction.
                     Corrections = group.Any(h => h.Pair)
                         ? proposal.Corrections.Where(c => c.Element == edits[0].Element && PairMarks(c.Text) != PairMarks(c.Original.Substring(c.Start, c.Length))).ToList()
                         : new List<TextEdit>()
                 };
                 suggestion.Context = Context(suggestion, new List<TextEdit>());
+                suggestion.From = From(proposal, suggestion.Edits.Concat(suggestion.Corrections), suggestion.Kind);
                 proposal.Suggestions.Add(suggestion);
             }
+        }
+
+        // A check's finding outranks the choice: it is what was judged when the table was made.
+        private static string SourceOf(List<Held> group, out string check)
+        {
+            check = null;
+            var split = false;
+            foreach (var h in group)
+            {
+                var a = WordDiff.Tokens(h.Run.Old);
+                var start = Offset(a, h.Chunk[0]);
+                var end = Offset(a, h.Chunk[1]);
+                var found = h.Run.Checks == null ? null : h.Run.Checks.FirstOrDefault(f => f.Start <= end && start <= f.Start + f.Length);
+                if (found != null)
+                {
+                    check = found.RuleId;
+                    return FixConfidence.Check;
+                }
+                var now = Join(WordDiff.Tokens(h.Run.Asked), h.Chunk[2], h.Chunk[3]);
+                split |= h.Run.Unpassed != null && h.Run.Unpassed.Contains(GrammarEvidence.Key(h.Run.Id, h.Run.Old.Substring(0, start), now));
+            }
+            return split ? FixConfidence.Split : FixConfidence.Chosen;
         }
 
         private static List<TextEdit> Edits(IEnumerable<Held> held) { return held.Select(h => h.Edit).OrderBy(e => e.Start).ToList(); }
@@ -391,7 +476,7 @@ namespace FlareAI.Core.Actions
         }
 
         /// <summary>The variables in an element by their place in its readable text.</summary>
-        private static SortedDictionary<int, string> Variables(XmlElement element)
+        internal static SortedDictionary<int, string> Variables(XmlElement element)
         {
             var names = new SortedDictionary<int, string>();
             var removed = TrackedChanges.RemoveIds(element.OwnerDocument);

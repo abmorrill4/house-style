@@ -26,7 +26,7 @@ namespace FlareAI.Core.Actions
                 var removed = TrackedChanges.RemoveIds(doc);
                 foreach (XmlNode c in body.ChildNodes)
                 {
-                    if (c.NodeType != XmlNodeType.Element) continue;
+                    if (c.NodeType != XmlNodeType.Element && !BlockSelector.IsLooseText(c)) continue;
                     if (IsHeading(c)) current = Clean(VisibleText(c, removed));
                     index[c] = i++;
                     heading[c] = current;

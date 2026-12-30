@@ -7,29 +7,31 @@ It needs `node`, `ffmpeg`, `python`, `ssh` and `sh` on PATH, and the `house-styl
 `<project>\repos\house-style-video`.
 
 ## Update the docs media
-Do this whenever a change alters what the docs show. The pull request check fails until you do.
+Do this whenever a change alters what the docs show. While docs work is paused the pull request check only warns about
+stale media. To make it fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
 
 1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
-2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update`
+2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -NoPublish`
 
-   It retakes every stale screenshot and clip. For each clip it then voices the narration, uploads the video, links
-   it on the docs site and makes it Public. Only new or changed lines are voiced, because voicing costs money.
-3. Look at each screenshot it lists.
+   It retakes every stale screenshot and clip. For each clip it then voices the narration, uploads the video as
+   Private and links it on the docs site. Only new or changed lines are voiced, because voicing costs money.
+3. Look at the whole of each screenshot it lists, not only the part the page is about. Look for stray panes, dialogs
+   and notices.
 4. Look at each `check.png` it lists. Each row is one narration line, at its start and two seconds later. The line
    must still match what happens. If it doesn't, fix it in `clips\<name>.json` and do every step of "Narrate by hand"
    with the same take folder (the part of the `check.png` path before `house-style-<name>`). There is no need to
    record again. The corrected take uploads as a new video.
-5. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
+5. After you have looked at every screenshot and sheet, make each new video Public with step 5 of "Narrate by hand".
+   Do it before you merge.
+6. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
    request.
-6. After your pull request merges, run `python narrate/narrate.py retire "<full path of this repo>"` from Git Bash
+7. After your pull request merges, run `python narrate/narrate.py retire "<full path of this repo>"` from Git Bash
    in the `house-style-video` repo. It makes each replaced video Private. A video that `main` still links is left
    alone, so the live site keeps playing it until then. Do this after "Retake one thing" too.
 
 Options
 - `-Only install-first-lint,ribbon` does only those, if they are stale. A screenshot that continues from another
   one also retakes that one.
-- `-NoPublish` leaves new uploads Private. Publish later with `narrate.py publish` (see "Narrate by hand"), before
-  you merge.
 - `-Record` is for AI answers, below.
 
 ### When something fails
@@ -90,6 +92,9 @@ Shots and clips that use AI replay the answers saved in `ai-recordings`.
    topic changes.
 2. `-Record` uses the gateway key kept on this PC (see "The AI key" in `tests\e2e\README.md`).
 3. Read the new files in `ai-recordings`, then commit them.
+
+## Checks in a capture script
+Decide from what Flare reports, such as the open panes or dialogs. Don't decide from the color of one pixel.
 
 ## Add or change a shot or clip
 1. Shots are in `shots.json`, clips in `clips\<name>.json`, and what each starts with is in `setups.json`.

@@ -30,6 +30,8 @@ namespace FlareAI.Core.Llm
         public int MaxTokens { get; set; }
         /// <summary>Model for this request; null = the client's default.</summary>
         public string Model { get; set; }
+        /// <summary>Neither the writer nor the team chose <see cref="Model"/>, so a gateway may be asked for another model it allows (<see cref="GatewayDefault"/>).</summary>
+        public bool DefaultModel { get; set; }
         /// <summary>low / medium / high / xhigh / max; null = the model's default.</summary>
         public string Effort { get; set; }
         /// <summary>Sampling temperature; null (what the plugin sends) leaves it to the model.</summary>

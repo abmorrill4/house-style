@@ -21,6 +21,9 @@ namespace FlareAI.Core.Actions
         private readonly GrammarPass _pass;
         private readonly HashSet<string> _unpassed;
 
+        /// <summary>The route that confirmed each change kept (<see cref="Key"/>).</summary>
+        public readonly Dictionary<string, string> Routes = new Dictionary<string, string>(StringComparer.Ordinal);
+
         public GrammarEvidence(GrammarPass pass, HashSet<string> unpassed)
         {
             _pass = pass;
@@ -52,7 +55,7 @@ namespace FlareAI.Core.Actions
                     if (keep[i]) continue;
                     var before = Applied(a, b, chunks, keep, 0, i);
                     var after = Applied(a, b, chunks, keep, i + 1, chunks.Count);
-                    keep[i] = Proven(map, block, id, checks, before, Join(a, c[0], c[1]), Join(b, c[2], c[3]), after);
+                    keep[i] = Route(map, block, id, checks, before, Join(a, c[0], c[1]), Join(b, c[2], c[3]), after) != null;
                     more |= keep[i];
                 }
             }
@@ -68,6 +71,14 @@ namespace FlareAI.Core.Actions
                             keep[i] = false;
                             more = true;
                         }
+            }
+            for (var i = 0; i < chunks.Count; i++)
+            {
+                if (!keep[i]) continue;
+                var c = chunks[i];
+                var before = Applied(a, b, chunks, keep, 0, i);
+                var route = Route(map, block, id, checks, before, Join(a, c[0], c[1]), Join(b, c[2], c[3]), Applied(a, b, chunks, keep, i + 1, chunks.Count));
+                if (route != null) Routes[Key(id, before, Join(b, c[2], c[3]))] = route;
             }
             return Applied(a, b, chunks, keep, 0, chunks.Count);
         }
@@ -97,27 +108,30 @@ namespace FlareAI.Core.Actions
 
         private static int Words(List<string> tokens, int from, int to) { return tokens.GetRange(from, to - from).Count(t => t.Any(char.IsLetterOrDigit)); }
 
-        private bool Proven(RunMap map, XmlNode block, string id, List<string> checks, string before, string was, string now, string after)
+        // The route that shows the change is a correction, or null when none does.
+        private string Route(RunMap map, XmlNode block, string id, List<string> checks, string before, string was, string now, string after)
         {
-            // A paragraph that is a sentence and stops with no mark lacks one, whatever the choice said.
-            if (was.Trim().Length == 0 && now.Trim() == "." && after.Trim().Length == 0 && map.After[id] == '\0' && block.LocalName == "p" &&
-                Sentence.IsMatch(before)) return true;
-            if (_unpassed.Contains(Key(id, before, now))) return false;
+            if (_unpassed.Contains(Key(id, before, now))) return null;
             var type = GrammarEdit.TypeOf(was, now, "", _pass.Spelling);
-            if (type == "article-added" || type == "subject-added") return false;
-            if (was != now && (Squeeze(was) == Squeeze(now) || string.Equals(was, now, StringComparison.OrdinalIgnoreCase))) return false;
-            return checks.Contains(before + now + after) || Lists(was, now) || Mechanical(map, id, before, was, now, after) ||
-                   _pass.English && GrammarCheck.Proves(before, was, now, after, _pass.Spelling, _pass.Language);
+            if (type == "article-added" || type == "subject-added") return null;
+            if (was != now && (Squeeze(was) == Squeeze(now) || string.Equals(was, now, StringComparison.OrdinalIgnoreCase))) return null;
+            return checks.Contains(before + now + after) ? FixConfidence.Checked
+                : Lists(was, now) ? FixConfidence.Listed
+                : Mechanical(map, id, before, was, now, after) ? FixConfidence.Mechanical
+                : _pass.English && GrammarCheck.Proves(before, was, now, after, _pass.Spelling, _pass.Language) ? FixConfidence.Proved : null;
         }
-
-        // A capital, then at least four more words.
-        private static readonly Regex Sentence = new Regex(@"^\s*\p{Lu}[^.!?:]*(?:\s+[^\s.!?:]+){4,}\s*$");
 
         // The checks not judged right often enough on natural text to change anything without asking. What they find is offered.
         internal static readonly HashSet<string> Offered = new HashSet<string>
         {
             GrammarCheck.SpellingGuess, GrammarCheck.ConfusedByPlace, GrammarCheck.Possessive, GrammarCheck.VerbAfterHave,
-            GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Capital, GrammarCheck.Agreement, GrammarCheck.Spacing
+            GrammarCheck.Abbreviation, GrammarCheck.Punctuation, GrammarCheck.KnownCasing, GrammarCheck.Spacing,
+            GrammarCheck.Demonstrative, GrammarCheck.SentenceVerb, GrammarCheck.AuxiliaryForm,
+            GrammarCheck.RepeatedPhrase, GrammarCheck.TwoWords, GrammarCheck.LookAlike, GrammarCheck.MethodSpace, GrammarCheck.ProductName,
+            // These guess at what the writer meant, which no rule about the words around them can prove.
+            GrammarCheck.Confused, GrammarCheck.Doubled, GrammarCheck.MissingWord,
+            // Correct sentences written to get past their conditions did.
+            GrammarCheck.EndMark, GrammarCheck.NounNumber, GrammarCheck.VerbForm, GrammarCheck.VerbElsewhere, GrammarCheck.Article
         };
 
         // The run as each finding of the checks, and each pair of them, would leave it.
