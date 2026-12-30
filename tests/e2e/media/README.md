@@ -7,7 +7,8 @@ It needs `node`, `ffmpeg`, `python`, `ssh` and `sh` on PATH, and the `house-styl
 `<project>\repos\house-style-video`.
 
 ## Update the docs media
-Do this whenever a change alters what the docs show. The pull request check fails until you do.
+Do this whenever a change alters what the docs show. While docs work is paused the pull request check only warns about
+stale media. To make it fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
 
 1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
 2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -NoPublish`

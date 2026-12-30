@@ -4,6 +4,8 @@
 // Limits: it sees whole strings. A name built from parts, a name still used somewhere else in the source, a changed
 // behavior behind an unchanged name, and a new feature are not seen.
 //
+// With DOCS_CHECKS=warn (set in build.yml) the findings are warnings and the run passes.
+//
 //   BASE=<commit> [PR_LABELS=a,b] node scripts/check-label-changes.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +27,7 @@ for (const file of userPages(DOCS)) {
   for (const l of pageLabels(fs.readFileSync(file, 'utf8'))) {
     const k = key(l.label, true);
     if (!pages.has(k)) pages.set(k, new Map());
-    if (!pages.get(k).has(rel)) pages.get(k).set(rel, { at: `${rel}:${l.line}`, label: l.label });
+    if (!pages.get(k).has(rel)) pages.get(k).set(rel, { at: `${rel}:${l.line}`, file: rel, line: l.line, label: l.label });
   }
 }
 const gone = removedLabels(literalsAt(git, base, true), literalsAt(git, 'HEAD', true), new Set(pages.keys()));
@@ -41,5 +43,7 @@ if (!stale.length) {
 } else {
   console.log(`This change takes these strings out of the product, and the pages that name them did not change:\n${list}`);
   console.log('\nRead each place. Update the page, or add the docs-ok label to the pull request if it is still right.');
-  process.exit(1);
+  if (process.env.DOCS_CHECKS !== 'warn') process.exit(1);
+  for (const s of stale) console.log(`::warning file=${s.file},line=${s.line},title=Page names a changed string::"${s.label}" was taken out of the product, and this page did not change.`);
+  console.log('DOCS_CHECKS is warn, so this does not fail.');
 }

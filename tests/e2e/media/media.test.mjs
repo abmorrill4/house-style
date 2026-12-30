@@ -1,6 +1,6 @@
 // node --test tests/e2e/media/media.test.mjs. No VM. The capture tests need ffmpeg and are skipped without it.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -146,6 +146,42 @@ test('a take becomes a video, a poster and captions', { skip: noFfmpeg }, () => 
   for (const f of ['video.mp4', 'captions.vtt', 'thumbnail.png', 'c.webp']) assert.ok(fs.statSync(path.join(out, f)).size > 0, f);
   const { seconds, version } = readManifest(dir).clips.c;
   assert.deepEqual([seconds, version], [3, '1.2.3']);
+});
+
+// The command as the workflow runs it, in a repo of its own with one shot and one clip that were never taken.
+function neverTaken(shots) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs-media-cli-'));
+  const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
+  put('tests/e2e/media/media.mjs', fs.readFileSync(path.join(REPO, 'tests/e2e/media/media.mjs'), 'utf8'));
+  put('tests/e2e/media/shots.json', shots ?? JSON.stringify({ shots: [{ name: 'a', asset: 'docs-site/src/assets/screenshots/a.png', depends: [] }] }));
+  put('tests/e2e/media/setups.json', '{}');
+  put('tests/e2e/media/clips/b.json', JSON.stringify({ depends: [] }));
+  // Only what the script needs to run, so that the outer run's own settings (DOCS_CHECKS in CI) don't reach it.
+  return (settings) => {
+    const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_ACTIONS: 'true', ...settings };
+    const r = spawnSync(process.execPath, [path.join(dir, 'tests/e2e/media/media.mjs'), 'stale'], { env, encoding: 'utf8' });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+}
+
+test('stale media: warns in warn mode, fails otherwise', () => {
+  const stale = neverTaken();
+  const warn = stale({ DOCS_CHECKS: 'warn' });
+  assert.equal(warn.code, 0, warn.out);
+  assert.match(warn.out, /^::warning file=docs-site\/src\/assets\/screenshots\/a\.png,title=Stale shot::Retake shot a\. never taken\./m);
+  assert.match(warn.out, /^::warning file=tests\/e2e\/media\/clips\/b\.json,title=Stale clip::Retake clip b\. never taken\./m);
+  assert.doesNotMatch(warn.out, /^::error/m);
+  for (const settings of [{}, { DOCS_CHECKS: 'fail' }]) {
+    const fail = stale(settings);
+    assert.equal(fail.code, 1, fail.out);
+    assert.match(fail.out, /^::error title=Stale shot::Retake shot a\. never taken\./m);
+    assert.match(fail.out, /^::error title=Stale docs media::/m);
+  }
+});
+
+test('stale media: a crash fails in warn mode', () => {
+  const r = neverTaken('{ not json')({ DOCS_CHECKS: 'warn' });
+  assert.notEqual(r.code, 0, r.out);
 });
 
 test('the seed PDF and request are there', () => {
