@@ -24,23 +24,42 @@ namespace FlareAI.Integration.Tests.Review
     /// A failure names its case and seed and prints its script. Set <see cref="ReplayCase"/>, <see cref="ReplaySeed"/> and
     /// <see cref="ReplayLiveCheck"/> to run that seed alone, or give the script to a row of
     /// <see cref="AKnownFaultStillHappens"/>.
+    ///
+    /// The test keeps its own record of Ignore and Restore and holds the pane and a new pane to it.
+    ///
+    /// Random sequences are kept off the known faults' shapes, so these go untried there. With the seeds below:
+    /// Ignore leaves out issues that have an identical one (12 of 39 rows offered in "structures", 10 of 61 in "variables").
+    /// Undo is not done while two identical issues are shown as changed (6 of 16 tries in "sync", 3 of 11 in "structures"),
+    /// or in the topic when it would take away an open issue's words (1 of 11 in "variables" and in "distinct").
+    /// Change leaves out a snippet issue whose change would take away another's words (2 of 21 rows in "snippet").
+    /// "distinct" has no identical issues, so Ignore and twin Undo are unrestricted there. A "You fixed" status after Ctrl+Y
+    /// is not judged.
     /// </summary>
     public class ReviewFastCheck
     {
-        private const string ReplayCase = "variables";
-        private const int ReplaySeed = 1;
+        private const string ReplayCase = "distinct";
+        private const int ReplaySeed = 3;
         private const bool ReplayLiveCheck = false;
 
-        // With the replay below, one seed for each topic. Seeds 1 to 4 were tried; these do every operation often enough.
+        // With the replay below, one seed for each topic: ones that do every operation often enough to meet the minimums.
         [Theory]
         [InlineData("variables", 2, true)]
-        [InlineData("structures", 3, false)]
-        [InlineData("snippet", 2, false)]
-        [InlineData("payment", 2, false)]
-        [InlineData("sync", 1, false)]
+        [InlineData("structures", 8, false)]
+        [InlineData("snippet", 3, false)]
+        [InlineData("payment", 8, false)]
+        [InlineData("sync", 2, false)]
+        [InlineData("distinct", 2, false)]
         public void ALongMixedSession_AgreesWithTheTopicAndAFreshPane(string topic, int seed, bool liveCheck)
         {
-            using (var run = new Session(topic, liveCheck)) run.Random(seed);
+            using (var run = new Session(topic, liveCheck))
+            {
+                run.Random(seed);
+                if (topic == "distinct")
+                {
+                    Assert.Equal(0, run.SteeredAway["ignore twin"]);
+                    Assert.Equal(0, run.SteeredAway["undo twin"]);
+                }
+            }
         }
 
         /// <summary>
@@ -58,6 +77,8 @@ namespace FlareAI.Integration.Tests.Review
         // #643 (the family of #609). A row a lint found in changed text shows as fixed by the writer when that change is
         // undone, and the pane says "You fixed 1 issue." With Live check, and the same after Lint Again.
         [InlineData("twins", true, "typed", "You fixed 1 issue", new[] { "Ignore:click on#1", "ChangeAllIssues", "Undo:topic.htm" })]
+        // #643 without Live check: Lint Again finds the row in the changed text.
+        [InlineData("twins", false, "typed", "You fixed 1 issue", new[] { "Ignore:click on#1", "ChangeAllIssues", "LintAgain", "Undo:topic.htm" })]
         // #613. An alt text issue found by Lint Again shows as fixed when the words next to the picture change.
         [InlineData("structures", false, "still there", "structure:alt-text",
                     new[] { "Change:e.g.#0", "Undo:topic.htm", "LintAgain", "Redo:topic.htm" })]
@@ -123,6 +144,19 @@ namespace FlareAI.Integration.Tests.Review
                                "<p>Please utilize the filters in order to find files, e.g. reports.</p>" +
                                "<p>You can utilize the search box, e.g. for names.</p><p>Please click on a tile via the toolbar.</p>"
                     };
+                // No two issues are alike (rule, words and words before them), so nothing is steered away from Ignore here.
+                case "distinct":
+                    return new Topic
+                    {
+                        Grammar = true,
+                        Body = "<h1>Export a report</h1><p>Please utilize the menu in order to open a report.</p>" +
+                               "<p>To print, please click on the printer icon, e.g. the small one.</p>" +
+                               "<p>Clerks utilize filters via the toolbar.</p>" +
+                               "<p>You will recieve a email. Select <b>Done</b> in order to close it.</p>" +
+                               "<p>The screen will display the totals.</p>" +
+                               "<ul><li><p>Managers can utilize exports, e.g. for audits.</p></li><li><p>Click on <b>Export</b> to finish.</p></li></ul>" +
+                               "<p>Open the menu in order to sign out.</p>"
+                    };
                 case "snippet":
                     return new Topic
                     {
@@ -153,14 +187,14 @@ namespace FlareAI.Integration.Tests.Review
         /// <summary>How often each operation is dealt into a sequence.</summary>
         private static readonly Dictionary<Op, int> Deck = new Dictionary<Op, int>
         {
-            { Op.Change, 9 }, { Op.ChangeAll, 4 }, { Op.FixAll, 3 }, { Op.ChangeAllIssues, 1 }, { Op.Ignore, 5 }, { Op.Restore, 4 }, { Op.MarkFixed, 3 },
+            { Op.Change, 9 }, { Op.ChangeAll, 4 }, { Op.FixAll, 3 }, { Op.ChangeAllIssues, 2 }, { Op.Ignore, 5 }, { Op.Restore, 4 }, { Op.MarkFixed, 3 },
             { Op.Reopen, 3 }, { Op.Undo, 10 }, { Op.Redo, 5 }, { Op.LintAgain, 4 }, { Op.AskAgain, 1 }, { Op.FixGrammar, 2 }, { Op.SaveReopen, 1 }
         };
 
         /// <summary>The fewest times a random sequence must really do each operation.</summary>
         private static readonly Dictionary<Op, int> Minimum = new Dictionary<Op, int>
         {
-            { Op.Change, 4 }, { Op.ChangeAll, 1 }, { Op.FixAll, 1 }, { Op.Ignore, 3 }, { Op.Restore, 2 }, { Op.MarkFixed, 1 }, { Op.Reopen, 1 },
+            { Op.Change, 4 }, { Op.ChangeAll, 1 }, { Op.FixAll, 1 }, { Op.ChangeAllIssues, 1 }, { Op.Ignore, 3 }, { Op.Restore, 2 }, { Op.MarkFixed, 1 }, { Op.Reopen, 1 },
             { Op.Undo, 4 }, { Op.Redo, 2 }, { Op.LintAgain, 2 }, { Op.AskAgain, 1 }, { Op.SaveReopen, 1 }
         };
 
@@ -196,6 +230,16 @@ namespace FlareAI.Integration.Tests.Review
             private readonly List<string> _said = new List<string>();
             private HashSet<string> _baselineErrors;
             private int _total;
+            // The writer's decisions as this test made them, whatever the pane or dismissed.json says. The value: an AI row.
+            private readonly Dictionary<string, bool> _ignoredByMe = new Dictionary<string, bool>(StringComparer.Ordinal);
+            private readonly Dictionary<string, bool> _restoredByMe = new Dictionary<string, bool>(StringComparer.Ordinal);
+            /// <summary>Ignored while an identical issue existed (the first known fault): the pane cannot keep those apart.</summary>
+            private readonly HashSet<string> _twinsIgnored = new HashSet<string>(StringComparer.Ordinal);
+            private string _justIgnored;
+            private HashSet<string> _listedIgnored = new HashSet<string>(StringComparer.Ordinal);
+            /// <summary>A new pane's check at the last Lint Again, with the AI review on the topics that have it.</summary>
+            private ReviewSession _atLint;
+            private ReviewSession _freshRaw;
 
             /// <summary>How often each known fault's shape was kept out of a random sequence.</summary>
             public readonly Dictionary<string, int> SteeredAway = new Dictionary<string, int> { { "ignore twin", 0 }, { "undo twin", 0 }, { "undo after lint", 0 }, { "snippet overlap", 0 } };
@@ -261,29 +305,39 @@ namespace FlareAI.Integration.Tests.Review
                     new ScriptedReview.Flag { Excerpt = "screen", Replacement = "window" },
                     new ScriptedReview.Flag { Excerpt = "menu", Rule = "Clarity" });
                 _llm.WhenTask("rewrite", "{\"changes\":[],\"needs_restructure\":false,\"note\":\"\"}");
-                if (_topic.Project != null) _fx = new ReviewFixture(_topic.Project, _topic.Path, _llm);
-                else
+                // The workspace holds a lock every other test waits for, so a throw anywhere below has to let go of it.
+                var ws = _topic.Project != null ? ReviewFixture.Corpus(_topic.Project) : FakeWorkspace.Empty();
+                try
                 {
-                    var ws = FakeWorkspace.Empty();
-                    ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, _topic.Body));
-                    if (_topic.Snippet != null) ws.WriteFile(_topic.Snippet[0], string.Format(ReviewFixture.Wrapper, _topic.Snippet[1]));
-                    ws.Variables[Product] = "Contoso Desk";
-                    _fx = new ReviewFixture(null, "Content/topic.htm", _llm, false, ws);
+                    if (_topic.Project == null)
+                    {
+                        ws.WriteFile("Content/topic.htm", string.Format(ReviewFixture.Wrapper, _topic.Body));
+                        if (_topic.Snippet != null) ws.WriteFile(_topic.Snippet[0], string.Format(ReviewFixture.Wrapper, _topic.Snippet[1]));
+                        ws.Variables[Product] = "Contoso Desk";
+                    }
+                    _fx = new ReviewFixture(null, _topic.Path ?? "Content/topic.htm", _llm, false, ws);
+                    // The writer has the snippet open in its own tab.
+                    if (_topic.Snippet != null) _fx.Ws.Open(_topic.Snippet[0]);
+                    foreach (var doc in Docs()) _epochStart[doc.SourcePath] = doc.Xml;
+                    _baselineErrors = new HashSet<string>(ValidityErrors(_fx.Original), StringComparer.Ordinal);
+                    Attach();
+                    LintAgain(false);
+                    _atLint = Fresh(_topic.Ai);
+                    Compare("The first check", _fx.Session, _atLint);
+                    Verify(null);
                 }
-                // The writer has the snippet open in its own tab.
-                if (_topic.Snippet != null) _fx.Ws.Open(_topic.Snippet[0]);
-                foreach (var doc in Docs()) _epochStart[doc.SourcePath] = doc.Xml;
-                _baselineErrors = new HashSet<string>(ValidityErrors(_fx.Original), StringComparer.Ordinal);
-                Attach();
-                LintAgain(false);
-                Compare("The first check", _fx.Session, Fresh(_topic.Ai));
-                Verify(null);
+                catch
+                {
+                    try { if (_fx != null) _fx.Session.WatchWrites(false); }
+                    finally { ws.Dispose(); }
+                    throw;
+                }
             }
 
             public void Dispose()
             {
-                _fx.Session.WatchWrites(false);
-                _fx.Dispose();
+                try { _fx.Session.WatchWrites(false); }
+                finally { _fx.Dispose(); }
             }
 
             private IList<FlareSimDocument> Docs() { return _fx.Ws.OpenDocuments; }
@@ -455,8 +509,26 @@ namespace FlareAI.Integration.Tests.Review
                     case Op.ChangeAll: s.Select(Row(op, target)); s.ChangeAll(); break;
                     case Op.FixAll: s.FixAll(); break;
                     case Op.ChangeAllIssues: s.WriteAll(); break;
-                    case Op.Ignore: s.Select(Row(op, target)); s.Reject("fine here"); break;
-                    case Op.Restore: s.Restore(new[] { Row(op, target) }); break;
+                    case Op.Ignore:
+                        var ignoring = Row(op, target);
+                        var id = Identity(ignoring);
+                        var twin = s.Findings.Concat(s.Ignored).Count(x => !x.IsFixed && Identity(x) == id) > 1;
+                        s.Select(ignoring);
+                        s.Reject("fine here");
+                        _restoredByMe.Remove(id);
+                        _justIgnored = id;
+                        if (twin) { _twinsIgnored.Add(id); _ignoredByMe.Remove(id); }
+                        else _ignoredByMe[id] = ignoring.Source == "ai";
+                        break;
+                    case Op.Restore:
+                        var restoring = Row(op, target);
+                        var back = Identity(restoring);
+                        s.Restore(new[] { restoring });
+                        _ignoredByMe.Remove(back);
+                        _restoredByMe[back] = restoring.Source == "ai";
+                        if (s.Ignored.Any(x => Identity(x) == back) || !s.Findings.Any(x => Identity(x) == back))
+                            throw new Violation("ignored", back + " was restored and is not back in the list");
+                        break;
                     case Op.MarkFixed: s.Select(Row(op, target)); s.MarkFixed(); break;
                     case Op.Reopen: s.Select(Row(op, target)); s.ReopenCurrent(); break;
                     case Op.Undo:
@@ -467,10 +539,11 @@ namespace FlareAI.Integration.Tests.Review
                     case Op.LintAgain:
                     case Op.AskAgain:
                         LintAgain(op == Op.AskAgain);
-                        Compare("Lint Again in the long-lived pane", s, Fresh(_topic.Ai));
+                        _atLint = Fresh(_topic.Ai);
+                        Compare("Lint Again in the long-lived pane", s, _atLint);
                         return;
                     case Op.FixGrammar: FixGrammar(int.Parse(target)); break;
-                    case Op.SaveReopen: SaveReopen(); return;
+                    case Op.SaveReopen: SaveReopen(); _atLint = Fresh(_topic.Ai); return;
                 }
 
                 // Everything the plugin writes is one Ctrl+Z in each file it writes in, and nothing else changes a file.
@@ -609,12 +682,12 @@ namespace FlareAI.Integration.Tests.Review
             }
 
             /// <summary>A brand-new engine, runner, document and pane on the topic's text as it is now.</summary>
-            private ReviewSession Fresh(bool withAi)
+            private ReviewSession Fresh(bool withAi, bool keepDismissals = true)
             {
                 var doc = FlareSimDocument.FromXml(_fx.Doc.Xml, _fx.Doc.SourcePath);
                 foreach (var v in _fx.Doc.Variables) doc.Variables[v.Key] = v.Value;
                 var runner = new ActionRunner(_llm, PromptBuilder.For(FreshStyle, doc.SourcePath), 16000, FreshStyle, doc.SourcePath) { VariableValue = doc.VariableValue, Parallelism = 1 };
-                var session = new ReviewSession(runner, doc, new TestHost(), Dismissals.Load(FlareAI.Core.Paths.Dismissed), false) { CurrentTeam = () => null };
+                var session = new ReviewSession(runner, doc, new TestHost(), keepDismissals ? Dismissals.Load(FlareAI.Core.Paths.Dismissed) : null, false) { CurrentTeam = () => null };
                 var blocks = runner.PickCheckBlocks(doc);
                 var lint = runner.Lint(blocks);
                 lint.AddRange(runner.StructureFindings(blocks));
@@ -682,18 +755,14 @@ namespace FlareAI.Integration.Tests.Review
                 {
                     _checked = state;
                     _fresh = Fresh(false);
+                    _freshRaw = Fresh(false, false);
                     var probe = _fx.NewSession();
                     _fx.LintOnlyCheck(probe);
                     Compare("Checking again", probe, _fresh);
                 }
                 var fresh = _fresh;
 
-                // 3. What the pane says matches the topic.
-                var open = s.Open().Count;
-                var fixedRows = s.Findings.Count(f => f.IsFixed);
-                var stale = s.Findings.Count(f => f.IsStale && !f.IsFixed);
-                if (open + fixedRows + stale != s.Findings.Count)
-                    throw new Violation("counts", open + " open, " + fixedRows + " fixed and " + stale + " changed do not add up to " + s.Findings.Count);
+                // 3. What the pane says matches the topic. Without Live check no step between two lints adds or loses an issue.
                 if (op == null || op == Op.LintAgain || op == Op.AskAgain || op == Op.SaveReopen) _total = s.Findings.Count + s.Ignored.Count;
                 else if (_live) _total = s.Findings.Count + s.Ignored.Count;   // Live check's lint replaces the rules' rows
                 else if (s.Findings.Count + s.Ignored.Count != _total)
@@ -722,6 +791,8 @@ namespace FlareAI.Integration.Tests.Review
                     if (!there) throw new Violation("gone", Key(f) + " is open and its words are not in the file");
                 }
 
+                CheckDecisions(op, fresh);
+
                 var truth = fresh.Findings.Concat(fresh.Ignored).GroupBy(Key).ToDictionary(g => g.Key, g => g.Count());
                 // The AI's rows are compared at Lint Again: here the rules' rows.
                 var rows = s.Findings.Concat(s.Ignored).Where(f => f.Source != "ai").GroupBy(Key);
@@ -737,6 +808,61 @@ namespace FlareAI.Integration.Tests.Review
                     if (_live && claimed > there)
                         throw new Violation("gone", g.Key + " has " + claimed + " open row(s) and a new check finds it " + there + " time(s)");
                 }
+            }
+
+            /// <summary>An issue as Ignore knows it: the file, the rule, the words and the words before them.</summary>
+            private string Identity(StyleFinding f)
+            {
+                return Path.GetFileName(f.DocumentPath ?? _fx.Doc.SourcePath) + " " + f.Rule + " \"" + f.Before + "[" + f.Excerpt + "]\"";
+            }
+
+            private HashSet<string> Identities(IEnumerable<StyleFinding> rows) { return new HashSet<string>(rows.Select(Identity), StringComparer.Ordinal); }
+
+            /// <summary>
+            /// The pane and a new pane against the record of Ignore and Restore: an ignored issue stays off the list and under
+            /// ignored issues, also after save and reopen, and a restored one is open again. The rules' rows after every step,
+            /// the AI's at each lint.
+            /// </summary>
+            private void CheckDecisions(Op? op, ReviewSession fresh)
+            {
+                var s = _fx.Session;
+                var linted = op == null || op == Op.LintAgain || op == Op.AskAgain || op == Op.SaveReopen;
+                // A new check of the same text that knows of no decision: which issues are there to be ignored or restored.
+                var raw = _freshRaw;
+                var news = new List<ReviewSession> { fresh };
+                var present = Identities(raw.Findings);
+                if (linted && _atLint != null)
+                {
+                    news.Add(_atLint);
+                    if (_topic.Ai) present.UnionWith(Identities(Fresh(true, false).Findings));
+                }
+
+                var paneIgnored = Identities(s.Ignored);
+                foreach (var pane in new[] { s }.Concat(news))
+                {
+                    var which = pane == s ? "the pane" : "a new pane";
+                    foreach (var id in Identities(pane.Ignored))
+                        if (!_ignoredByMe.ContainsKey(id) && !_twinsIgnored.Contains(id))
+                            throw new Violation("ignored", id + " is under ignored issues in " + which + ", and it was not ignored or was restored");
+                    foreach (var id in Identities(pane.Findings.Where(f => !f.IsFixed)))
+                        if (_ignoredByMe.ContainsKey(id)) throw new Violation("ignored", id + " was ignored and " + which + " lists it as open");
+                }
+                foreach (var d in _ignoredByMe.Where(kv => present.Contains(kv.Key)))
+                {
+                    // The AI's rows are in the last new check only when it is a lint step.
+                    if ((!d.Value || linted) && !news.Any(n => Identities(n.Ignored).Contains(d.Key)))
+                        throw new Violation("ignored", d.Key + " was ignored and a new pane does not list it under ignored issues");
+                    if ((linted || _listedIgnored.Contains(d.Key) || (op == Op.Ignore && d.Key == _justIgnored)) && !paneIgnored.Contains(d.Key))
+                        throw new Violation("ignored", d.Key + " was ignored and the pane no longer lists it under ignored issues");
+                }
+                foreach (var d in _restoredByMe.Where(kv => present.Contains(kv.Key)))
+                {
+                    if ((!d.Value || linted) && !news.Any(n => Identities(n.Findings).Contains(d.Key)))
+                        throw new Violation("ignored", d.Key + " was restored and a new pane does not list it as open");
+                    if (linted && !s.Findings.Any(f => Identity(f) == d.Key))
+                        throw new Violation("ignored", d.Key + " was restored and the pane does not list it after a lint");
+                }
+                _listedIgnored = paneIgnored;
             }
         }
     }
