@@ -18,6 +18,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Docs work is paused. "warn" lists stale screenshots and clips, unknown UI names and pages that name a changed string
+  # as warnings without failing. Set it to "fail" to make them fail again.
+  DOCS_CHECKS: warn
+
 jobs:
   test:
     # The whole test suite, split into shards that run side by side (scripts/test.ps1 says how the split works).
