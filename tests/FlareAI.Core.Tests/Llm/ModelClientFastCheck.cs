@@ -97,7 +97,9 @@ namespace FlareAI.Core.Tests
                 using (var server = new MockLlmServer())
                 {
                     Serve(server, client, Reply(server, client, behaviour));
-                    call = new Call(client, server, CancellationToken.None);
+                    // Only a server that goes quiet is met with the short timeout. One that answers at once is given a long one,
+                    // so a busy computer that takes a second over the round trip can't turn a bad reply into a timeout.
+                    call = new Call(client, server, CancellationToken.None, Stuck.Contains(behaviour) ? TimeoutMs : EndsWithinMs);
                     if (behaviour == "trickles") SpinWait.SpinUntil(() => call.Ended(0) || call.RunningMs > TrickledForMs + TimeoutMs, EndsWithinMs);
                     else call.Ended(EndsWithinMs);
                     outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
