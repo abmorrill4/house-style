@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml;
+using System.Text.RegularExpressions;
+using System.Text;
 using FlareAI.Core.Editing;
 using Newtonsoft.Json.Linq;
 
@@ -281,81 +284,125 @@ namespace FlareAI.Core.Actions
     /// The rows the writer ignored since Flare was started, so that Fix Grammar run again on the same text doesn't list
     /// them. Kept in memory only.
     /// </summary>
+    /// <remarks>
+    /// An ignore is the change and which one of its kind it is, never how its paragraph reads, so that editing the
+    /// paragraph doesn't lose it. A change to words is counted among the same words in the topic; a mark at the start or
+    /// end of a block by the block's place; a mark between words by the word before or after it. Each is counted from
+    /// both ends and either count will do, so one of the two may move. That can hide a change never ignored, which
+    /// changes nothing in the topic.
+    /// </remarks>
     public static class FixIgnored
     {
-        // A change and the paragraph it was ignored in, so that it can be found again after words around it change.
+        // Flare gives a block no identity that lasts from one check to the next, so places are counted.
+        private sealed class Place
+        {
+            public string Anchor;
+            public int Before, After;
+        }
+
         private sealed class Ignored
         {
-            public string Path, Paragraph, Was, Now;
-            public int Start;
+            public string Path, Was, Now;
+            public List<Place> Places;
         }
 
-        private sealed class Word
-        {
-            public int At;
-            public string Text;
-        }
-
+        private const string Words = @"\w+(?:['\u2019]\w+)*";
         private static readonly List<Ignored> List = new List<Ignored>();
 
         public static void Add(string path, Suggestion change)
         {
-            lock (List)
-                List.AddRange(change.Edits.Select(e => new Ignored
-                {
-                    Path = path ?? "", Paragraph = e.Original, Start = e.Start, Was = e.Original.Substring(e.Start, e.Length), Now = e.Text
-                }));
+            lock (List) List.AddRange(change.Edits.Select(e => Of(path, e)));
         }
 
-        /// <summary>Whether every edit of the change is one the writer ignored, at the same place in its paragraph.</summary>
+        /// <summary>Whether every edit of the change is one the writer ignored.</summary>
         public static bool Has(string path, Suggestion change)
         {
             lock (List)
-                return change.Edits.All(e => List.Any(i => i.Path == (path ?? "") && i.Now == e.Text && i.Was.Length == e.Length &&
-                    string.CompareOrdinal(i.Was, 0, e.Original, e.Start, e.Length) == 0 && SamePlace(i, e.Original, e.Start)));
+                return change.Edits.Select(e => Of(path, e)).All(now => List.Any(i =>
+                    i.Path == now.Path && i.Was == now.Was && i.Now == now.Now && i.Places.Any(a => now.Places.Any(
+                        b => a.Anchor == b.Anchor && (a.Before == b.Before || a.After == b.After)))));
         }
 
         public static void Clear() { lock (List) List.Clear(); }
 
-        // Lines the two paragraphs up word by word and asks whether the ignored place lands on this one.
-        private static bool SamePlace(Ignored ignored, string paragraph, int start)
+        private static Ignored Of(string path, TextEdit edit)
         {
-            if (ignored.Paragraph == paragraph) return ignored.Start == start;
-            var was = Words(ignored.Paragraph);
-            var now = Words(paragraph);
-            var to = Match(was, now);
-            // Another paragraph with the same change in it: most of the words are not shared.
-            if (to.Count(j => j >= 0) * 2 < System.Math.Max(was.Count, now.Count)) return false;
-            var end = ignored.Start + ignored.Was.Length;
-            var inside = Enumerable.Range(0, was.Count).Where(i => was[i].At < end && was[i].At + was[i].Text.Length > ignored.Start).ToList();
-            // A change to words is at this place when those words are the same ones.
-            if (inside.Count > 0)
-                return inside.All(i => to[i] >= 0) && now[to[inside[0]]].At + (ignored.Start - was[inside[0]].At) == start;
-            // A change between words is when the word before it or after it is.
-            var before = was.FindLastIndex(w => w.At <= ignored.Start);
-            var after = was.FindIndex(w => w.At >= ignored.Start);
-            return new[] { before, after }.Any(i => i >= 0 && to[i] >= 0 && now[to[i]].At + (ignored.Start - was[i].At) == start);
+            var text = edit.Original;
+            int start = edit.Start, end = edit.Start + edit.Length;
+            var was = text.Substring(start, edit.Length);
+            // A change inside a word, or to its letters, is a change to the whole word.
+            var word = was.Any(char.IsLetterOrDigit) || (InWord(text, start - 1) && (InWord(text, end) || Starts(edit.Text))) ||
+                       (InWord(text, end) && Ends(edit.Text));
+            var now = edit.Text;
+            if (word)
+            {
+                while (InWord(text, start - 1)) start--;
+                while (InWord(text, end)) end++;
+                was = text.Substring(start, end - start);
+                now = text.Substring(start, edit.Start - start) + edit.Text + text.Substring(edit.Start + edit.Length, end - edit.Start - edit.Length);
+            }
+            var ignored = new Ignored { Path = path ?? "", Was = was, Now = now, Places = new List<Place>() };
+            var before = text.Substring(0, start);
+            var after = text.Substring(end);
+            if (word) ignored.Places.Add(Among(edit.Element, "word", was, before, after));
+            else
+            {
+                var previous = Regex.Matches(before, Words).Cast<Match>().LastOrDefault();
+                var next = Regex.Match(after, Words);
+                if (previous == null) ignored.Places.Add(Block(edit.Element, "start"));
+                if (!next.Success) ignored.Places.Add(Block(edit.Element, "end"));
+                if (previous != null && next.Success)
+                {
+                    ignored.Places.Add(Among(edit.Element, "after " + previous.Value, previous.Value,
+                        before.Substring(0, previous.Index), before.Substring(previous.Index + previous.Length) + after));
+                    ignored.Places.Add(Among(edit.Element, "before " + next.Value, next.Value,
+                        before + after.Substring(0, next.Index), after.Substring(next.Index + next.Length)));
+                }
+            }
+            return ignored;
         }
 
-        private static List<Word> Words(string text)
+        private static bool InWord(string text, int at)
         {
-            return System.Text.RegularExpressions.Regex.Matches(text, @"\w+(?:['\u2019]\w+)*|[^\w\s]")
-                .Cast<System.Text.RegularExpressions.Match>().Select(m => new Word { At = m.Index, Text = m.Value }).ToList();
+            return at >= 0 && at < text.Length && (char.IsLetterOrDigit(text[at]) ||
+                ((text[at] == '\'' || text[at] == '\u2019') && at > 0 && at + 1 < text.Length && char.IsLetterOrDigit(text[at - 1]) && char.IsLetterOrDigit(text[at + 1])));
         }
 
-        // For each word of one, the word of the other it is, or -1: the longest run of words the two keep in order.
-        private static int[] Match(List<Word> was, List<Word> now)
+        private static bool Starts(string text) { return text.Length > 0 && char.IsLetterOrDigit(text[0]); }
+
+        private static bool Ends(string text) { return text.Length > 0 && char.IsLetterOrDigit(text[text.Length - 1]); }
+
+        // How many times the words come in the topic before this one and after it.
+        private static Place Among(XmlElement element, string anchor, string words, string before, string after)
         {
-            var length = new int[was.Count + 1, now.Count + 1];
-            for (var i = was.Count - 1; i >= 0; i--)
-                for (var j = now.Count - 1; j >= 0; j--)
-                    length[i, j] = was[i].Text == now[j].Text ? length[i + 1, j + 1] + 1 : System.Math.Max(length[i + 1, j], length[i, j + 1]);
-            var to = Enumerable.Repeat(-1, was.Count).ToArray();
-            for (int i = 0, j = 0; i < was.Count && j < now.Count;)
-                if (was[i].Text == now[j].Text) to[i++] = j++;
-                else if (length[i + 1, j] >= length[i, j + 1]) i++;
-                else j++;
-            return to;
+            var body = BlockSelector.FindBody(element.OwnerDocument);
+            var above = new StringBuilder();
+            var below = new StringBuilder();
+            var passed = false;
+            if (body != null)
+                foreach (XmlNode node in body.SelectNodes(".//text()"))
+                {
+                    var inside = false;
+                    for (var n = node.ParentNode; n != null && !inside; n = n.ParentNode) inside = n == element;
+                    if (inside) passed = true;
+                    else (passed ? below : above).Append(node.Value).Append('\n');
+                }
+            var whole = @"(?<![\w'\u2019])" + Regex.Escape(words) + @"(?![\w'\u2019])";
+            return new Place
+            {
+                Anchor = anchor,
+                Before = Regex.Matches(above + before, whole).Count,
+                After = Regex.Matches(after + "\n" + below, whole).Count
+            };
+        }
+
+        // How many blocks of its sort the topic has before this one and after it.
+        private static Place Block(XmlElement element, string anchor)
+        {
+            var body = BlockSelector.FindBody(element.OwnerDocument);
+            var blocks = body == null ? new List<XmlNode>() : body.GetElementsByTagName(element.Name).Cast<XmlNode>().ToList();
+            var at = blocks.IndexOf(element);
+            return new Place { Anchor = anchor + " of " + element.Name, Before = at, After = blocks.Count - 1 - at };
         }
     }
 }
