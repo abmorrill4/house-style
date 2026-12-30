@@ -50,6 +50,7 @@ namespace FlareAI.Flare.Tests
         private static void ResetSession()
         {
             FindingsPanel.ResetDrawerForTests();
+            FlareAI.Core.Llm.Usage.Reset();   // the bar shows how many calls the session made, in other tests too
             typeof(Toast).GetProperty("Last").SetValue(null, null);
             typeof(FindingsPanel).GetField("_widthTipShown", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, true);   // the tip shows in one pane a session, so two panes would differ
         }
