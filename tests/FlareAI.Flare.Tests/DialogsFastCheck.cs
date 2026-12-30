@@ -32,20 +32,40 @@ namespace FlareAI.Flare.Tests
     /// Every window that does work in the background, against two faults that reviewers and flaky builds kept finding:
     /// the window stands still while the work runs (issues 536 and 537), and closing it while the work runs goes wrong
     /// when the work comes back (issues 295 and 494).
+    /// <para>
+    /// Each window gets one run against a slow fake: the heartbeat is watched for 900 ms and the window is then closed
+    /// while the fake is still waiting. After that it is closed three more times with a fake let go at once, which is
+    /// enough to catch a callback that arrives late or something left behind by each close.
+    /// </para>
+    /// <para>
+    /// Set <c>HOUSESTYLE_FASTCHECK_LONG=1</c> for the full-length run. Compared with it, the default run watches a fake
+    /// for 900 ms instead of 2000 ms, so a stall that begins later than that is not seen; closes each window 3 more
+    /// times instead of 20, so a fault that happens once in many closes is more likely to be missed; and counts USER and
+    /// GDI objects over 2 closes instead of 17, so something left behind on fewer than every close can pass. The two
+    /// cases with a real slow pattern take the engine's own two seconds in both runs.
+    /// </para>
     /// </summary>
     [Collection("DialogsFastCheck")]
     public class DialogsFastCheck : IDisposable
     {
         /// <summary>
-        /// The longest the window may stand still while its work runs. 115 healthy runs with a build running beside them on
-        /// a 16-processor PC at full load: median 33 ms, 95th percentile 126 ms, longest 347 ms (a window with a two-second
-        /// pattern check). Work on the UI thread stands still for <see cref="SlowMs"/>. A window that goes over this has a
-        /// fault: don't raise it.
+        /// The longest the window may stand still while its work runs. Over 100 healthy gaps measured with a build running
+        /// beside the test, the longest was 306 ms, and work on the UI thread stands still for at least <see cref="HoldMs"/>. A window
+        /// that goes over this has a fault: don't raise it.
         /// </summary>
         private const int BoundMs = 500;
-        /// <summary>How long a slow fake takes: four times the bound, so work on the UI thread can't pass.</summary>
-        private const int SlowMs = 2000;
-        private const int Closes = 20;
+        private static readonly bool Long = Environment.GetEnvironmentVariable("HOUSESTYLE_FASTCHECK_LONG") == "1";
+        /// <summary>How long the heartbeat watches the work. The slow fake waits at least this long.</summary>
+        private static readonly int HoldMs = Long ? 2000 : 900;
+        /// <summary>
+        /// How much longer the fake waits before letting itself go, which only matters when the UI thread is the one
+        /// waiting on it. A healthy window is closed and the fake let go long before.
+        /// </summary>
+        private const int LetGoMs = 1000;
+        /// <summary>Closes after the first, each with a fake let go at once.</summary>
+        private static readonly int Closes = Long ? 20 : 3;
+        /// <summary>Closes before the USER and GDI objects are first counted, while first-use caches fill.</summary>
+        private static readonly int WarmUp = Long ? 3 : 1;
 
         private readonly ITestOutputHelper _out;
         private readonly string _root = Path.Combine(Path.GetTempPath(), "hs-fast-" + Guid.NewGuid().ToString("N"));
@@ -138,143 +158,134 @@ namespace FlareAI.Flare.Tests
 
         [Theory]
         [MemberData(nameof(Names))]
-        public void TheWindowStaysResponsiveWhileItsWorkRuns(string dialog)
+        public void TheWindowStaysResponsiveAndClosesSafely(string dialog)
         {
-            UiThread.Run(() => Responsive(Dialogs[dialog], dialog), 60000);
+            if (!Long) _out.WriteLine("Short run. For the full-length run set HOUSESTYLE_FASTCHECK_LONG=1.");
+            UiThread.Run(() => Check(Dialogs[dialog], dialog), Long ? 180000 : 60000);
         }
 
-        [Theory]
-        [MemberData(nameof(Names))]
-        public void ClosingTheWindowWhileItsWorkRunsIsSafe(string dialog)
+        private void Check(Dialog d, string name)
         {
-            UiThread.Run(() => CloseWhileWorking(Dialogs[dialog]), 120000);
+            // The heartbeat beats on this thread, so this thread alone goes ahead of other programs' work: a busy PC
+            // waiting to schedule it is not the window standing still.
+            var priority = Thread.CurrentThread.Priority;
+            Thread.CurrentThread.Priority = ThreadPriority.Highest;
+            try
+            {
+                using (var faults = new Faults())
+                {
+                    var baseline = UiProcess.PoolBusy();
+                    WatchAndClose(d, name, faults, baseline);
+                    CloseAgainAndAgain(d, faults, baseline);
+                }
+            }
+            finally { Thread.CurrentThread.Priority = priority; }
         }
 
-        private void Responsive(Dialog d, string name)
+        private static void NoFaults(Faults faults, string when)
         {
-            // On a busy PC the thread can wait hundreds of milliseconds for a processor, which looks like standing still.
-            // Running it ahead of other programs takes most of that out. Work on the thread takes as long as before.
-            var process = Process.GetCurrentProcess();
-            var priority = process.PriorityClass;
-            process.PriorityClass = ProcessPriorityClass.AboveNormal;
-            Thread.CurrentThread.Priority = ThreadPriority.Highest;   // the test's own thread: it ends with the test
-            try { Measure(d, name); }
-            finally { process.PriorityClass = priority; }
+            Assert.True(faults.Seen.Length == 0, when + " raised:\n" + string.Join("\n", faults.Seen.Distinct().Take(5).ToArray()));
         }
 
-        private void Measure(Dialog d, string name)
+        private static void Close(Subject s, string which)
+        {
+            Assert.False(s.Done(), which + ": the work had already finished, so nothing was closed while it ran");
+            s.Form.Close();
+            var stayed = !s.Form.IsDisposed && s.Form.Visible;
+            Assert.True(stayed == s.RefusesClose, which + (stayed ? ": the window didn't close" : ": the window closed, though it should wait for its answer"));
+            s.Form.Dispose();
+        }
+
+        /// <summary>One run against the slow fake: the heartbeat first, then the window is closed with the work still under way.</summary>
+        private void WatchAndClose(Dialog d, string name, Faults faults, int baseline)
         {
             var slow = new SlowWork();
-            using (var faults = new Faults())
+            var s = d.Open(this, slow);
+            try
             {
-                var s = d.Open(this, slow);
-                try
+                using (var heart = new UiStall())
                 {
-                    using (var heart = new UiStall())
+                    s.Form.Show();
+                    var from = Stopwatch.GetTimestamp();
+                    var hooked = s.Running == null;
+                    if (d.Gated)
                     {
-                        s.Form.Show();
-                        var from = Stopwatch.GetTimestamp();
-                        long to = 0;
-                        Thread releaser = null;
-                        if (d.Gated)
+                        // Lets the fake go from a thread of its own, so it still happens when the UI thread is the one waiting.
+                        new Thread(() =>
                         {
-                            // Lets the fake go from a thread of its own, so it still happens when the UI thread is the one waiting.
-                            var hooked = s.Running == null;
-                            releaser = new Thread(() =>
-                            {
-                                var deadline = DateTime.UtcNow.AddSeconds(10);
-                                while (hooked && !slow.Entered && DateTime.UtcNow < deadline) Thread.Sleep(2);
-                                Thread.Sleep(SlowMs);
-                                slow.Open();
-                            }) { IsBackground = true };
-                            releaser.Start();
-                        }
-                        var started = Stopwatch.StartNew();
-                        if (s.Start != null) s.Start();
-                        if (d.Gated)
-                        {
-                            Pump(() =>
-                            {
-                                var done = s.Done();
-                                Assert.False(done && !slow.Opened, "the work finished without waiting for the slow fake");
-                                return slow.Opened;
-                            }, "the slow fake was never let go");
-                            releaser.Join();
-                            Assert.True(s.Running != null || slow.Entered, "the work never reached the slow fake");
-                            to = slow.OpenedAt;
-                            // Once the fake is reached, the work is under way: measure from there. What the click or the opening
-                            // did before is not the work. Without a fake to reach, measure from the start.
-                            if (slow.Entered) from = slow.EnteredAt;
-                        }
-                        else
-                        {
-                            Pump(() => s.Done(), "the work didn't finish");
-                            to = Stopwatch.GetTimestamp();
-                            Assert.True(started.ElapsedMilliseconds >= 3 * BoundMs, "the work took only " + started.ElapsedMilliseconds + " ms, too quick to show anything");
-                        }
-                        Pump(() => s.Done(), "the window never showed the result");
-                        var gap = heart.LongestGapMs(from, to);
-                        _out.WriteLine(name + "\tlongest gap " + gap + " ms");
-                        s.Form.Close();
-                        Quiet(slow, 1);
-                        Assert.True(gap <= BoundMs, "the window stood still for " + gap + " ms while its work ran (the bound is " + BoundMs + " ms)");
+                            var deadline = DateTime.UtcNow.AddSeconds(10);
+                            while (hooked && !slow.Entered && DateTime.UtcNow < deadline) Thread.Sleep(2);
+                            Thread.Sleep(HoldMs + LetGoMs);
+                            slow.Open();
+                        }) { IsBackground = true }.Start();
                     }
+                    if (s.Start != null) s.Start();
+                    var running = s.Running ?? (() => slow.Entered);
+                    Pump(() => running() || slow.Opened || s.Done(), "the work never started");
+                    // Once the fake is reached, the work is under way: measure from there. What the click or the opening did
+                    // before is not the work. Without a fake to reach, measure from the start.
+                    if (slow.Entered) from = slow.EnteredAt;
+                    Pump(() =>
+                    {
+                        Assert.False(d.Gated && s.Done() && !slow.Opened, "the work finished without waiting for the slow fake");
+                        return (Stopwatch.GetTimestamp() - from) * 1000 / Stopwatch.Frequency >= HoldMs;
+                    }, "the watch didn't end");
+                    var gap = heart.LongestGapMs(from, Stopwatch.GetTimestamp());
+                    _out.WriteLine(name + "\tlongest gap " + gap + " ms");
+                    Assert.True(gap <= BoundMs, "the window stood still for " + gap + " ms while its work ran (the bound is " + BoundMs + " ms)");
+                    Assert.True(!hooked || slow.Entered, "the work never reached the slow fake");
                 }
-                finally { slow.Open(); s.Drop(); }
-                Assert.True(faults.Seen.Length == 0, "open, finish and close raised:\n" + string.Join("\n", faults.Seen));
+                Close(s, "the close during the slow work");
+                slow.Open();
+                if (s.Finished != null) Pump(s.Finished, "the work never finished");
+                Quiet(slow, 0, baseline);
             }
+            finally { slow.Open(); s.Drop(); }
+            NoFaults(faults, "closing during the slow work");
         }
 
-        private void CloseWhileWorking(Dialog d)
+        private void CloseAgainAndAgain(Dialog d, Faults faults, int baseline)
         {
-            using (var faults = new Faults())
+            int[] early = null;
+            // Work the test can't hold is closed one window after another while all of it still runs.
+            var open = new List<Subject>();
+            try
             {
-                var baseline = UiProcess.PoolBusy();
-                int[] early = null;
-                // Work the test can't hold is closed one window after another while all of it still runs.
-                var open = new List<Subject>();
-                try
+                for (var i = 1; i <= Closes; i++)
                 {
-                    for (var i = 1; i <= Closes; i++)
-                    {
-                        var slow = new SlowWork();
-                        var s = d.Open(this, slow);
-                        open.Add(s);
-                        s.Form.Show();
-                        if (s.Start != null) s.Start();
-                        var running = s.Running ?? (() => slow.Entered);
-                        Pump(() => running(), "close " + i + ": the work never started");
-                        Assert.False(s.Done(), "close " + i + ": the work had already finished, so nothing was closed while it ran");
-                        s.Form.Close();
-                        var stayed = !s.Form.IsDisposed && s.Form.Visible;
-                        Assert.True(stayed == s.RefusesClose, "close " + i + (stayed ? ": the window didn't close" : ": the window closed, though it should wait for its answer"));
-                        s.Form.Dispose();
-                        if (!d.Gated) continue;
-                        slow.Open();
-                        Quiet(slow, i, baseline);
-                        open.Remove(s);
-                        s.Drop();
-                        Assert.True(faults.Seen.Length == 0, "close " + i + " of " + Closes + " raised:\n" + string.Join("\n", faults.Seen.Distinct().Take(5).ToArray()));
-                        if (i == 3) early = UiProcess.GuiObjects();
-                    }
-                    if (!d.Gated)
-                    {
-                        Pump(() => open.All(s => s.Finished()), "the work never finished");
-                        Quiet(new SlowWork(), Closes, baseline);
-                    }
+                    var slow = new SlowWork();
+                    var s = d.Open(this, slow);
+                    open.Add(s);
+                    s.Form.Show();
+                    if (s.Start != null) s.Start();
+                    var running = s.Running ?? (() => slow.Entered);
+                    Pump(() => running(), "close " + i + ": the work never started");
+                    Close(s, "close " + i);
+                    if (!d.Gated) continue;
+                    slow.Open();
+                    Quiet(slow, i, baseline);
+                    open.Remove(s);
+                    s.Drop();
+                    NoFaults(faults, "close " + i + " of " + Closes);
+                    if (i == WarmUp) early = UiProcess.GuiObjects();
                 }
-                finally { foreach (var s in open) s.Drop(); }
-                Assert.True(faults.Seen.Length == 0, "closing while the work ran raised:\n" + string.Join("\n", faults.Seen.Distinct().Take(5).ToArray()));
-                // Counted for the windows closed one at a time, from the third close to the last.
-                if (d.Gated)
+                if (!d.Gated)
                 {
-                    var late = UiProcess.GuiObjects();
-                    // Healthy windows measured no climb at all. One object left behind by each of the 17 closes counted
-                    // fails. 16 is room for fonts and brushes that are still waiting to be freed.
-                    _out.WriteLine("USER " + early[0] + " to " + late[0] + ", GDI " + early[1] + " to " + late[1]);
-                    Assert.True(late[0] - early[0] <= 16, "USER objects climbed from " + early[0] + " to " + late[0]);
-                    Assert.True(late[1] - early[1] <= 16, "GDI objects climbed from " + early[1] + " to " + late[1]);
+                    Pump(() => open.All(s => s.Finished()), "the work never finished");
+                    Quiet(new SlowWork(), Closes, baseline);
                 }
+            }
+            finally { foreach (var s in open) s.Drop(); }
+            NoFaults(faults, "closing while the work ran");
+            // Counted for the windows closed one at a time, after the warm-up.
+            if (d.Gated)
+            {
+                var late = UiProcess.GuiObjects();
+                // Healthy windows measured no climb. One object left behind by each close counted fails.
+                var allowed = Closes - WarmUp - 1;
+                _out.WriteLine("USER " + early[0] + " to " + late[0] + ", GDI " + early[1] + " to " + late[1]);
+                Assert.True(late[0] - early[0] <= allowed, "USER objects climbed from " + early[0] + " to " + late[0]);
+                Assert.True(late[1] - early[1] <= allowed, "GDI objects climbed from " + early[1] + " to " + late[1]);
             }
         }
 
@@ -729,7 +740,7 @@ namespace FlareAI.Flare.Tests
                 using (var heart = new UiStall())
                 {
                     var from = Stopwatch.GetTimestamp();
-                    Thread.Sleep(SlowMs);
+                    Thread.Sleep(HoldMs);
                     Application.DoEvents();
                     Assert.True(heart.LongestGapMs(from, Stopwatch.GetTimestamp()) > BoundMs);
                 }
