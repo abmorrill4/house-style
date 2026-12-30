@@ -9,8 +9,12 @@ using Xunit;
 
 namespace FlareAI.Core.Tests
 {
-    public class FixListTests
+    [Collection("Core statics")]   // sets Core.Paths.Root and FixConfidence.Table
+    public class FixListTests : IDisposable
     {
+        // Back to the shipped table for the classes that run after these.
+        public void Dispose() { FixConfidence.Table = null; }
+
         // A table of its own, so that a new measurement changes no test.
         public FixListTests()
         {
