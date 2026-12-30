@@ -95,16 +95,7 @@ namespace FlareAI.Flare.Tests
             throw new TimeoutException("The dialog didn't load its rows.");
         }
 
-        private static void Sta(Action body)
-        {
-            Exception error = null;
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(180000)) throw new TimeoutException("The UI test didn't finish in 180 s.");   // a loaded CI runner took the suite from 50 s to 2 min (2026-10-29)
-            if (error != null) throw new Exception(error.Message, error);
-        }
+        private static void Sta(Action body) { UiThread.Run(body); }
     }
 
     /// <summary>The Exempt prompt: OK waits for a reason, so a blank exemption can't be saved.</summary>
@@ -132,15 +123,6 @@ namespace FlareAI.Flare.Tests
             });
         }
 
-        private static void Sta(Action body)
-        {
-            Exception error = null;
-            var t = new Thread(() => { UiThread.Enter(); try { body(); } catch (Exception ex) { error = ex; } });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(180000)) throw new TimeoutException("The UI test didn't finish in 180 s.");   // a loaded CI runner took the suite from 50 s to 2 min (2026-10-29)
-            if (error != null) throw new Exception(error.Message, error);
-        }
+        private static void Sta(Action body) { UiThread.Run(body); }
     }
 }

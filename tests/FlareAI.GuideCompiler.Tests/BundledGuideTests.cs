@@ -55,6 +55,7 @@ namespace FlareAI.GuideCompiler.Tests
         [Fact]
         public void Every_term_cell_names_only_its_own_entry()
         {
+            Assert.Contains((JArray)Compiled.Value["word-list"]["rules"], r => (string)r["kind"] == "term");
             foreach (var r in ((JArray)Compiled.Value["word-list"]["rules"]).Where(r => (string)r["kind"] == "term"))
             {
                 var said = Regex.Replace(Regex.Replace((string)r["heading"] + " " + (string)r["text"], @"\([^)]*\)", ""), @"\s+", " ").ToLowerInvariant();

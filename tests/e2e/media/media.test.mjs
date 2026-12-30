@@ -194,7 +194,9 @@ test('the seed PDF and request are there', () => {
 test('no saved AI answer holds account ids, request ids or response headers', () => {
   const dir = path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings');
   const account = /extra_fields|response_headers|anthropic-[a-z]|organization.?id|workspace.?id|request.?id|x-ratelimit|retry-after|\b(req|msg|wrkspc|org)_[A-Za-z0-9]{6,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.body'))) {
+  const bodies = fs.readdirSync(dir).filter((n) => n.endsWith('.body'));
+  assert.ok(bodies.length > 0, 'there are saved answers to check');
+  for (const f of bodies) {
     const body = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.equal(body.match(account)?.[0], undefined, f);
     const answer = JSON.parse(body);

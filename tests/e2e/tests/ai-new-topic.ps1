@@ -165,6 +165,7 @@ Assert-E2E ([bool](Get-Process -Id $flare -ErrorAction SilentlyContinue)) "Flare
 Assert-E2E (@((Get-E2EState).dialogs).Count -eq 0) "no House Style window is left open"
 Assert-E2E ([NewTopicWindows]::Boxes($flare).Count -eq 0) "no error box is open"
 $log = @(Get-Content (Join-Path $run.AppData "diag.log") -Encoding UTF8 -ErrorAction SilentlyContinue)
+Assert-E2E ($log.Count -gt 0) "diag.log was written"
 $errors = @($log | Where-Object { $_ -match "Exception|(?i)unhandled|crash" })
 $errors | ForEach-Object { Write-Host "  log: $_" }
 Assert-E2E ($errors.Count -eq 0) "diag.log shows no errors"

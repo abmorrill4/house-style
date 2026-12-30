@@ -20,23 +20,12 @@ namespace FlareAI.Flare.Tests
         [Fact]
         public void LintingAnEmptyTopic_SaysOnlyThatNoIssuesWereFound()
         {
-            Exception error = null;
             string ribbon = null, followed = null;
-            var t = new Thread(() =>
+            UiThread.Run(() =>
             {
-                try
-                {
-                    UiThread.Enter();   // inside the try: a throw outside it ends the thread with nothing failing
-                    ribbon = Lint(true);     // Lint Topic on the ribbon reviews with AI
-                    followed = Lint(false);  // the pane following the writer to another topic doesn't
-                }
-                catch (Exception ex) { error = ex; }
-            });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            Assert.True(t.Join(90000), "the pane didn't finish linting");
-            if (error != null) throw new Exception(error.Message, error);
+                ribbon = Lint(true);     // Lint Topic on the ribbon reviews with AI
+                followed = Lint(false);  // the pane following the writer to another topic doesn't
+            }, 90000);
             Assert.Equal("No issues found in this topic.", ribbon);
             Assert.Equal("No issues found in this topic.", followed);
         }

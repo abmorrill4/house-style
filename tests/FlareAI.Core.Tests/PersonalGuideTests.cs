@@ -120,6 +120,7 @@ namespace FlareAI.Core.Tests
         {
             var s = new PluginSettings();
             var engine = Engine(s);
+            Assert.NotEmpty(Hits(engine, Curly, QuotesRule));
             Assert.All(Hits(engine, Curly, QuotesRule), h => Assert.Equal("suggestion", h.Severity));   // the bundled default
             GuideOverrides.Set(TeamFor(s), QuotesRule, "error", "We publish code samples.");
             var hits = Hits(engine, Curly, QuotesRule);
