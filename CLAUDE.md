@@ -57,6 +57,7 @@ Run the check for the area you changed before you ask for a review. Each runs of
 | Area | What it shows | Command |
 |---|---|---|
 | Long text: the linter, the grammar checks without AI, diffs and validation | A step that takes far longer than its text grew. Add a step to `LongTextFastCheck` when you add one that reads a whole paragraph or topic | `dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~LongTextFastCheck"` |
+| The linter | A long-running engine that gives different issues from a new one after rules, the glossary or the guide change, and odd text that throws or hangs | `dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~LinterFastCheck"` |
 
 ## Flare questions: look them up
 Before you write or change anything that touches Flare itself (the plugin API, ribbon, menus, panes, the editor, topic
