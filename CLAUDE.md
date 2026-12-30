@@ -57,6 +57,7 @@ Run the check for the area you changed before you ask for a review. Each runs of
 | Area | What it shows | Command |
 |---|---|---|
 | Long text: the linter, the grammar checks without AI, diffs and validation | A step that takes far longer than its text grew. Add a step to `LongTextFastCheck` when you add one that reads a whole paragraph or topic | `dotnet test tests/FlareAI.Core.Tests --filter "FullyQualifiedName~LongTextFastCheck"` |
+| Review, Change, Ignore, undo and Fix Grammar | A pane that disagrees with the topic or with a new pane after a long mixed run of Change, Ignore, Lint Again, undo, redo and Fix All | `dotnet test tests/FlareAI.Integration.Tests --filter "FullyQualifiedName~ReviewFastCheck"` |
 
 ## Flare questions: look them up
 Before you write or change anything that touches Flare itself (the plugin API, ribbon, menus, panes, the editor, topic
