@@ -91,6 +91,7 @@ namespace FlareAI.Core.Tests
             // A trickle proves nothing if this computer was too busy to send it steadily: a gap longer than the client's
             // timeout is a server that stopped, not one that trickles. Such a try is made again, and three in a row fail.
             var steady = false;
+            var tries = "";
             for (var attempt = 0; attempt < 3 && !steady; attempt++)
             {
                 using (var server = new MockLlmServer())
@@ -102,10 +103,11 @@ namespace FlareAI.Core.Tests
                     outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
                     shown = call.Shown();
                     steady = behaviour != "trickles" || server.TrickledBytes > 0 && server.TrickleLongestGapMs < TimeoutMs / 2;
+                    tries += " [" + server.TrickledBytes + " bytes, longest gap " + server.TrickleLongestGapMs + " ms, call " + outcome + " at " + call.RunningMs + " ms]";
                 }
                 Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
             }
-            Assert.True(steady, "This computer was too busy to trickle a reply steadily, three times in a row, so the row shows nothing.");
+            Assert.True(steady, "This computer was too busy to trickle a reply steadily, three times in a row, so the row shows nothing." + tries);
             _out.WriteLine(client + " | " + behaviour + " | " + outcome + " | " + call.Ms + " ms | " + shown);
 
             string fault;
