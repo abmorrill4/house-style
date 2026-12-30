@@ -4,18 +4,8 @@ param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Ai -Force
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
 
-# The button's label reads the state. If real Flare does not show the new label, clicking by label fails: fall back to the
-# command itself and say so.
-$script:viaCommand = $false
-function Switch-Ai([string]$Label) {
-    if ($script:viaCommand) { Send-E2E command ai | Out-Null; return }
-    try { Invoke-Ribbon $Label }
-    catch {
-        Write-Host "   The ribbon button '$Label' was not found ($($_.Exception.Message)); using the command instead."
-        $script:viaCommand = $true
-        Send-E2E command ai | Out-Null
-    }
-}
+# The button's label reads the state, so clicking by the new label fails the test if Flare doesn't show it.
+function Switch-Ai([string]$Label) { Invoke-Ribbon $Label }
 function AiOff { [bool](Get-E2ESetting AiOff) }
 
 Assert-E2E (-not (AiOff)) "AI starts on"

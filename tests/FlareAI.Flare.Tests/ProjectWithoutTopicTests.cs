@@ -31,42 +31,31 @@ namespace FlareAI.Flare.Tests
             var file = System.IO.Path.Combine(content, "t.htm");
             System.IO.File.WriteAllText(file, "<html><body><h1>Fees</h1><p>Please utilize the menu.</p></body></html>");
 
-            Exception error = null;
-            var thread = new Thread(() =>
+            UiThread.Run(() =>
             {
-                UiThread.Enter();
-                try
+                var project = ProjectAdapter.For(System.IO.Path.Combine(_root, "proj"));
+                var style = new FlareAI.Core.Style.StyleEngine(new[] { StyleGuideFolder() }, StyleGuideFolder());
+                var runner = new ActionRunner(new ScriptedLlmClient(), PromptBuilder.For(style, project.SourcePath), 1024, style, project.SourcePath);
+                var panel = FindingsPanel.ForProject(runner, project, () => runner, p => null, new List<string> { file }, "Billpay");
+                using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(320, 700) })
                 {
-                    var project = ProjectAdapter.For(System.IO.Path.Combine(_root, "proj"));
-                    var style = new FlareAI.Core.Style.StyleEngine(new[] { StyleGuideFolder() }, StyleGuideFolder());
-                    var runner = new ActionRunner(new ScriptedLlmClient(), PromptBuilder.For(style, project.SourcePath), 1024, style, project.SourcePath);
-                    var panel = FindingsPanel.ForProject(runner, project, () => runner, p => null, new List<string> { file }, "Billpay");
-                    using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(320, 700) })
-                    {
-                        panel.Dock = DockStyle.Fill;
-                        form.Controls.Add(panel);
-                        form.Show();
-                        panel.Begin();
-                        var list = All(panel).OfType<ListView>().Single();
-                        var clock = System.Diagnostics.Stopwatch.StartNew();
-                        while (clock.ElapsedMilliseconds < 30000 && (list.Items.Count == 0 || All(panel).OfType<ProgressBar>().Any(p => p.Visible))) { Application.DoEvents(); Thread.Sleep(10); }
-                        Assert.True(list.Items.Count > 0, "no issues listed");
-                        All(panel).OfType<RadioButton>().Single(r => r.Text == "By file").PerformClick();
-                        for (var i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(10); }
-                        list.Items[list.Items.Count - 1].Selected = true;
-                        for (var i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(10); }
-                        Assert.Contains("Billpay (1 file)", panel.Title);
-                        Assert.True(All(panel).OfType<Button>().Single(b => b.Text == "Go To").Enabled);
-                        Assert.False(All(panel).OfType<Button>().Single(b => b.Text == "Lint Paragraph").Enabled);
-                    }
+                    panel.Dock = DockStyle.Fill;
+                    form.Controls.Add(panel);
+                    form.Show();
+                    panel.Begin();
+                    var list = All(panel).OfType<ListView>().Single();
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    while (clock.ElapsedMilliseconds < 30000 && (list.Items.Count == 0 || All(panel).OfType<ProgressBar>().Any(p => p.Visible))) { Application.DoEvents(); Thread.Sleep(10); }
+                    Assert.True(list.Items.Count > 0, "no issues listed");
+                    All(panel).OfType<RadioButton>().Single(r => r.Text == "By file").PerformClick();
+                    for (var i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(10); }
+                    list.Items[list.Items.Count - 1].Selected = true;
+                    for (var i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(10); }
+                    Assert.Contains("Billpay (1 file)", panel.Title);
+                    Assert.True(All(panel).OfType<Button>().Single(b => b.Text == "Go To").Enabled);
+                    Assert.False(All(panel).OfType<Button>().Single(b => b.Text == "Lint Paragraph").Enabled);
                 }
-                catch (Exception ex) { error = ex; }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.IsBackground = true;
-            thread.Start();
-            Assert.True(thread.Join(60000), "the pane didn't finish");
-            if (error != null) throw new Exception(error.Message, error);
+            }, 60000);
         }
 
         [Fact]

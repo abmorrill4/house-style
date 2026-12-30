@@ -278,7 +278,7 @@ namespace FlareAI.Core.Tests
         [InlineData(true)]
         public void ACloneAheadOfTheServer_IsNotBehind(bool packed)
         {
-            if (GitProcess.Find() == null) return;
+            Assert.NotNull(GitProcess.Find());   // these tests need git
             Git("init -q -b main");
             Commits("one");
             var server = Git("rev-parse HEAD");
@@ -299,7 +299,7 @@ namespace FlareAI.Core.Tests
         [InlineData(true)]
         public void ACommitFetchedButNotPulled_IsBehindUntilPulled(bool packed)
         {
-            if (GitProcess.Find() == null) return;
+            Assert.NotNull(GitProcess.Find());   // these tests need git
             Git("init -q -b main");
             Commits("one");
             var server = Git("commit-tree HEAD^{tree} -p HEAD -m server");
@@ -361,7 +361,7 @@ namespace FlareAI.Core.Tests
         [Fact]
         public void ARealCheck_AppliesNoSettingFromTheGuide()
         {
-            if (GitProcess.Find() == null) return;
+            Assert.NotNull(GitProcess.Find());   // these tests need git
             var remote = Listen();
             var elsewhere = Listen();
             var contacted = 0;

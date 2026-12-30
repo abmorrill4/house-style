@@ -187,6 +187,7 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.NotNull(left);
                 Assert.Equal(new[] { readOnly }, left.Files.ToArray());
                 Assert.NotEqual(before, s.Summary());
+                Assert.NotEmpty(c.Feedback);
                 Assert.All(c.Feedback, d => Assert.Equal("accepted", d));
             }
         }
