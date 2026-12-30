@@ -117,6 +117,10 @@ namespace FlareAI.Core.Actions
         /// that could apply to it and the model. A review carries over applied fixes only when this hasn't changed.
         /// </summary>
         public string Context { get; set; }
+        /// <summary>Works out both hashes again, for when the model asked for has changed since the unit was prepared.</summary>
+        internal Action Identify { get; set; }
+        /// <summary>The model both hashes were made with.</summary>
+        internal string Model { get; set; }
         /// <summary>The topic title and section heading named in the prompt that are not part of the unit's own text.</summary>
         public List<UnitHeading> Above { get; set; }
         /// <summary>The title and headings in the unit's text that other units' prompts may name.</summary>
@@ -213,16 +217,16 @@ namespace FlareAI.Core.Actions
         private LlmRequest Request(string task, string user, JObject schema, List<LlmImage> images = null, GuideScope scope = null, bool guide = true, List<LlmTurn> history = null, List<LlmImage> documents = null)
         {
             var route = Routing.For(task);
-            // The cached prefix is (model, output schema, system prompt): the schema sits ahead of the system prompt, and
-            // caches are per model. So tasks share a cache entry only when all three match: review, rewrite and restructure
-            // do (Sonnet, Contracts.EditSchema, the same always-on block); refine (Haiku), draft (Opus) and extract (its own
-            // schema) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
+            // The cached prefix is (model, effort, output schema, system prompt): the schema sits ahead of the system prompt, and
+            // caches are per model and, at OpenAI, per effort. So tasks share a cache entry only when all four match: review,
+            // rewrite and restructure do (Contracts.EditSchema, the same always-on block); refine and extract (their own schema)
+            // and draft (a higher effort) each have their own, so they cache for five minutes, not an hour (Routing.CacheFor).
             scope = scope ?? new GuideScope();
             if (scope.Always.Count == 0) scope.Always = new HashSet<string>(Routing.AlwaysPacks ?? new List<string>());
             var system = guide ? _prompts.BuildSystemParts(scope) : new[] { _prompts.BuildPlainSystem(), null, null };
             return new LlmRequest
             {
-                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, Effort = route.Effort,
+                Task = task, System = system[0], SystemPacks = system[1], SystemTerms = system[2], User = user, Schema = schema, Model = route.Model, DefaultModel = route.IsDefault, Effort = route.Effort,
                 CacheTtl = Routing.CacheFor(task), TimeoutSeconds = task == NewTopicTask ? NewTopicTimeoutSeconds : 0,
                 Images = images, Documents = documents, History = history, MaxTokens = Math.Max(_maxTokens, AnthropicClient.DefaultMaxTokens)
             };
@@ -242,11 +246,22 @@ namespace FlareAI.Core.Actions
             if (system != null) { req.System = system; req.SystemPacks = null; req.SystemTerms = null; }
             if (effort != null) req.Effort = effort;
             req.Cancel = cancel;
-            return Send(task, req, schema);
+            return Ask(req);
         }
 
-        private LlmResponse Send(string task, LlmRequest req, JObject schema)
+        /// <param name="asked">The model that answered: a gateway's default can change while it is asked.</param>
+        private LlmResponse Ask(string task, string user, JObject schema, out string asked, GuideScope scope)
         {
+            var req = Request(task, user, schema, null, scope);
+            var resp = Ask(req);
+            asked = req.Model;
+            return resp;
+        }
+
+        private LlmResponse Ask(LlmRequest req)
+        {
+            var task = req.Task;
+            var schema = req.Schema;
             var route = Routing.For(task);
             var sw = Stopwatch.StartNew();
             LlmResponse resp;
@@ -265,21 +280,21 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var le = ex as LlmException;
-                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(route.Model) : route.Model;
-                    Logging.Log.Current.Warn("ai_call", "task", task, "model", route.Model, "ms", sw.ElapsedMilliseconds,
+                    if (le != null && le.Model == null) le.Model = _llm is BifrostClient ? BifrostClient.ModelName(req.Model) : req.Model;
+                    Logging.Log.Current.Warn("ai_call", "task", task, "model", req.Model, "ms", sw.ElapsedMilliseconds,
                         "result", le != null ? le.Failure.ToString() : "error", "error_type", ex.GetType().Name);
                 }
                 catch (Exception) { }
                 throw;
             }
-            Usage.Record(task, route.Model, resp, sw.Elapsed.TotalSeconds);
+            Usage.Record(task, req.Model, resp, sw.Elapsed.TotalSeconds);
             try
             {
-                Logging.Log.Current.Info("ai_call", "task", task, "model", route.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
+                Logging.Log.Current.Info("ai_call", "task", task, "model", req.Model, "effort", route.Effort, "input_tokens", resp.InputTokens,
                     "output_tokens", resp.OutputTokens, "cached_tokens", resp.CacheReadTokens, "ms", sw.ElapsedMilliseconds, "result", "ok");
             }
             catch (Exception) { }
-            Diagnostics.Log(task + ": " + route.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
+            Diagnostics.Log(task + ": " + req.Model + "/" + route.Effort + " in=" + resp.InputTokens + " cached=" + resp.CacheReadTokens +
                             " out=" + resp.OutputTokens + " stop=" + resp.StopReason + " " + sw.ElapsedMilliseconds + "ms");
             if (schema != null && resp.Json == null)
             {
@@ -314,24 +329,85 @@ namespace FlareAI.Core.Actions
             catch (AggregateException ae) { throw ae.Flatten().InnerExceptions[0]; }
         }
 
+        /// <summary>What a command that needs text says about a topic that has none.</summary>
+        public const string EmptyTopic = "This topic is empty. Add some text, then try again.";
+        public const string LooseText = "This text isn't in a paragraph. Put it in a paragraph, then try again.";
+        public const string NoTextHere = "Click in the topic's text, then try again.";
+        /// <summary>What a rewrite says when it passed over text it can't change.</summary>
+        public const string LeftAsItIs = "Text that isn't in a paragraph was left as it is.";
+
+        /// <summary>
+        /// The blocks a command that needs text works on (rewrite, ask): elements only, since it can't work on text outside
+        /// a paragraph. Throws when there are none: ask <see cref="TextRefusal"/> first.
+        /// </summary>
         public IList<XmlNode> PickBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, doc == null ? null : doc.SelectionNodes);
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes).Where(IsChangeable).ToList();
+            if (blocks.Count == 0) throw new InvalidOperationException(TextRefusal(doc));
+            return blocks;
         }
 
-        /// <summary>Flare always has a caret; a caret with no selected text means "check the whole topic".</summary>
+        /// <summary>A rewrite replaces whole elements, and never one piece of a sentence that sits straight in the body.</summary>
+        private static bool IsChangeable(XmlNode b) { return b.NodeType == XmlNodeType.Element && !BlockSelector.InLooseText(b); }
+
+        /// <summary>
+        /// Why a command that changes the text at the cursor or selection (rewrite, ask for a change) has nothing to work on,
+        /// or null when it has.
+        /// </summary>
+        public string TextRefusal(IDocumentAdapter doc)
+        {
+            var selected = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (selected.Any(IsChangeable)) return null;
+            return selected.Count > 0 ? LooseText : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        /// <summary>A question only reads, so text outside a paragraph will do.</summary>
+        public string QuestionRefusal(IDocumentAdapter doc)
+        {
+            return Blocks(doc, doc == null ? null : doc.SelectionNodes).Count > 0 ? null : TopicRefusal(doc) ?? NoTextHere;
+        }
+
+        public IList<XmlNode> PickQuestionBlocks(IDocumentAdapter doc)
+        {
+            var blocks = Blocks(doc, doc == null ? null : doc.SelectionNodes);
+            if (blocks.Count == 0) throw new InvalidOperationException(QuestionRefusal(doc));
+            return blocks;
+        }
+
+        /// <summary>Why a command that reads the whole topic has nothing to read. The cursor makes no difference.</summary>
+        public string TopicRefusal(IDocumentAdapter doc)
+        {
+            if (PickAllBlocks(doc).Count > 0) return null;
+            var body = BlockSelector.FindBody(doc.Document);
+            // A CDATA section shows as text but is no block: the topic isn't empty.
+            return body != null && body.InnerText.Trim().Length > 0 ? LooseText : EmptyTopic;
+        }
+
+        /// <summary><see cref="LeftAsItIs"/> when the selection holds text outside a paragraph beside the blocks being changed.</summary>
+        private string LeftOut(IDocumentAdapter doc, IList<XmlNode> blocks)
+        {
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Any(BlockSelector.InLooseText) && selected.Where(IsChangeable).SequenceEqual(blocks) ? LeftAsItIs : null;
+        }
+
+        /// <summary>
+        /// What a check looks at. Flare always has a caret; a caret with no selected text means "check the whole topic".
+        /// None for an empty topic: a check of nothing finds nothing.
+        /// </summary>
         public IList<XmlNode> PickCheckBlocks(IDocumentAdapter doc)
         {
-            return string.IsNullOrEmpty(doc == null ? null : doc.SelectionText) ? PickBlocks(doc, new List<XmlNode>()) : PickBlocks(doc);
+            if (string.IsNullOrEmpty(doc == null ? null : doc.SelectionText)) return PickAllBlocks(doc);
+            var selected = Blocks(doc, doc.SelectionNodes);
+            return selected.Count > 0 ? selected : PickAllBlocks(doc);   // a selection outside the text checks the topic
         }
 
-        /// <summary>Every block of the topic, regardless of selection.</summary>
+        /// <summary>Every block of the topic, regardless of selection. None for an empty topic.</summary>
         public IList<XmlNode> PickAllBlocks(IDocumentAdapter doc)
         {
-            return PickBlocks(doc, new List<XmlNode>());
+            return Blocks(doc, new List<XmlNode>());
         }
 
-        private IList<XmlNode> PickBlocks(IDocumentAdapter doc, IList<XmlNode> selection)
+        private IList<XmlNode> Blocks(IDocumentAdapter doc, IList<XmlNode> selection)
         {
             if (doc == null || !doc.IsEditableTopic)
                 throw new InvalidOperationException("Open a topic in the XML Editor first.");
@@ -340,9 +416,7 @@ namespace FlareAI.Core.Actions
             // Only reading gets this far with such a copy, because every write is refused for a file open as text.
             var typed = doc.TextView == TextView.None ? null : TypedCopy(doc.SourcePath);
             if (typed != null) { xml = typed; selection = new List<XmlNode>(); }
-            var blocks = BlockSelector.SelectBlocks(xml, selection);
-            if (blocks.Count == 0) throw new InvalidOperationException("Nothing to work on — the topic body is empty.");
-            return blocks;
+            return BlockSelector.SelectBlocks(xml, selection);
         }
 
         /// <summary>An open file as saving it now would write it, or null when the editor can't give it (half-typed XML).</summary>
@@ -425,8 +499,7 @@ namespace FlareAI.Core.Actions
                 catch (Exception ex) { Diagnostics.Log("snippet " + Diagnostics.Path(path), ex); continue; }
                 var body = BlockSelector.FindBody(snippet);
                 if (body == null) continue;
-                var inner = new List<XmlNode>();
-                foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) inner.Add(c);
+                var inner = BlockSelector.BodyBlocks(body);
                 foreach (var f in Lint(inner))
                 {
                     f.DocumentPath = path;
@@ -603,8 +676,7 @@ namespace FlareAI.Core.Actions
                     var body = BlockSelector.FindBody(xml);
                     if (body == null) continue;
                     texts[path] = HandFixes.ScopeText(body);
-                    var blocks = new List<XmlNode>();
-                    foreach (XmlNode c in body.ChildNodes) if (c.NodeType == XmlNodeType.Element) blocks.Add(c);
+                    var blocks = BlockSelector.BodyBlocks(body);
                     foreach (var l in TextLines.Of(blocks, VariableValue)) { lines.Add(l); owners.Add(path); }
                     foreach (var s in StructureCheck.Of(blocks)) { s.DocumentPath = path; s.Block = null; if (s.Place != null) s.Place.Detach(); findings.Add(s); }
                 }
@@ -708,8 +780,15 @@ namespace FlareAI.Core.Actions
             for (var i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                u.Identity = Identity(Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], Text = u.Scope.Text, Tags = u.Scope.Tags }));
-                u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = own[i], AllWords = true, Tags = u.Scope.Tags }));
+                var content = own[i];
+                u.Identify = () =>
+                {
+                    var request = Request("review", u.Prompt, Contracts.ReviewSchema, scope: new GuideScope { Content = content, Text = u.Scope.Text, Tags = u.Scope.Tags });
+                    u.Identity = Identity(request);
+                    u.Model = request.Model;   // a gateway's default is filled in when the request is written
+                    u.Context = Identity(Request("review", _prompts.BuildReview("", "", ""), Contracts.ReviewSchema, scope: new GuideScope { Content = content, AllWords = true, Tags = u.Scope.Tags }));
+                };
+                u.Identify();
             }
             return units;
         }
@@ -759,7 +838,10 @@ namespace FlareAI.Core.Actions
         /// <summary>Step 2 (no DOM access; runs off the UI thread, several at once): the model's findings for one unit.</summary>
         public List<StyleFinding> CallReview(ReviewUnit unit)
         {
-            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, null, unit.Scope);
+            string asked;
+            var resp = Ask("review", unit.Prompt, Contracts.ReviewSchema, out asked, unit.Scope);
+            // The gateway refused the default the unit was prepared with: save the review under the model that wrote it.
+            if (Routing.For("review").IsDefault && unit.Identify != null && asked != unit.Model) unit.Identify();
             int dropped;
             var raw = Contracts.ReadReview(resp.Json, unit.Runs, out dropped);
             if (dropped > 0) Diagnostics.Log("Review: dropped " + Plural.Of(dropped, "finding") + " that broke the contract");
@@ -813,18 +895,35 @@ namespace FlareAI.Core.Actions
                                 Action<ReviewUnit, List<StyleFinding>, ReviewOutcome> found)
         {
             var send = new List<ReviewUnit>();
-            foreach (var unit in units)
+            Action<IEnumerable<ReviewUnit>> answer = these =>
             {
-                var saved = fresh ? null : SavedReview(cache, unit);
-                if (saved != null) found(unit, saved, ReviewOutcome.Saved);
-                else send.Add(unit);
-            }
+                foreach (var unit in these)
+                {
+                    var saved = fresh ? null : SavedReview(cache, unit);
+                    if (saved != null) found(unit, saved, ReviewOutcome.Saved);
+                    else send.Add(unit);
+                }
+            };
+            answer(units);
             if (!call) return;
+            // Until a gateway has said which models it allows, its default is a guess, and a review is saved under the model
+            // that wrote it. So the units left are looked up again once the default is known.
+            var gateway = _llm as BifrostClient;
+            var byDefault = gateway != null && Routing.For("review").IsDefault;
+            if (byDefault && send.Count > 0)
+            {
+                var model = FindDefault(gateway, stopped);
+                var changed = send.Where(u => model != null && u.Model != model).ToList();
+                foreach (var unit in changed) unit.Identify();
+                if (changed.Count > 0) { var left = send.ToList(); send.Clear(); answer(left); }
+            }
             var sent = new bool[send.Count];
             WarmThenParallel(send.Count, Parallelism, i =>
             {
                 if (stopped()) return;
                 sent[i] = true;
+                // The gateway may have refused the default for the first unit: the rest can have a review saved under the next one.
+                if (byDefault && gateway.FindDefault(System.Threading.CancellationToken.None) != send[i].Model) send[i].Identify();
                 bool reused;
                 var raw = ReviewWith(cache, send[i], fresh, out reused);
                 found(send[i], raw, reused ? ReviewOutcome.Saved : ReviewOutcome.Reviewed);
@@ -837,6 +936,15 @@ namespace FlareAI.Core.Actions
                 send[i].Allowed = Citable(send[i]);
                 found(send[i], earlier, ReviewOutcome.Earlier);
             }
+        }
+
+        /// <summary>The gateway's default model, or null when the writer stopped the check before the gateway answered.</summary>
+        private static string FindDefault(BifrostClient gateway, Func<bool> stopped)
+        {
+            var cancel = new System.Threading.CancellationTokenSource();   // not disposed: the timer can still be calling it
+            using (new System.Threading.Timer(_ => { if (stopped()) cancel.Cancel(); }, null, 0, 100))
+                try { return gateway.FindDefault(cancel.Token); }
+                catch (OperationCanceledException) { return null; }
         }
 
         private void Reused(ReviewUnit unit, List<StyleFinding> raw)
@@ -1629,7 +1737,8 @@ namespace FlareAI.Core.Actions
             var forModel = correctsOnly ? new List<StyleFinding>() : found;
             var proposal = RewriteRuns(blocks, instruction, forModel, task, correctsOnly);
             proposal.Notes = notes;
-            if (!lint || _style == null || notes.Count > 0) return WithHeld(proposal);
+            var skipped = LeftOut(doc, blocks);
+            if (!lint || _style == null || notes.Count > 0) return WithNote(WithHeld(proposal), skipped);
 
             // Self-check: lint our own result and give the model one chance to fix what it left behind.
             var left = Significant(SafeLint(proposal.ProposedBlocks, notes, blocks));
@@ -1653,7 +1762,13 @@ namespace FlareAI.Core.Actions
                 }
             }
             proposal.RemainingLint = left;
-            return WithHeld(proposal);
+            return WithNote(WithHeld(proposal), skipped);
+        }
+
+        private static RewriteProposal WithNote(RewriteProposal proposal, string note)
+        {
+            if (note != null) proposal.Notes.Add(note);
+            return proposal;
         }
 
         /// <summary>
@@ -1785,7 +1900,7 @@ namespace FlareAI.Core.Actions
                 try { return JObject.Parse(saved); }
                 catch (Newtonsoft.Json.JsonException) { }
             LlmResponse response;
-            try { response = Send(task, request, request.Schema); }
+            try { request.Task = task; response = Ask(request); }
             catch (LlmException ex) when (ex.Failure == LlmFailure.Contract) { return null; }
             // An answer without what was asked for is not saved, so that running again asks again.
             var whole = response.Json != null && (request.Schema?["required"] ?? new JArray()).All(name => response.Json[(string)name] != null);
@@ -2145,7 +2260,7 @@ namespace FlareAI.Core.Actions
                 proposal.NoChange = "House Style couldn't restructure this text. Try describing the new paragraphs or list you want.";
             proposal.Notes = notes;
             proposal.RemainingLint = proposal.Validation.IsValid ? Significant(SafeLint(proposal.ProposedBlocks, notes, blocks)) : new List<StyleFinding>();
-            return proposal;
+            return WithNote(proposal, LeftOut(doc, blocks));
         }
 
         /// <summary>The suggestion has the original's structure and words, so there is nothing to apply.</summary>

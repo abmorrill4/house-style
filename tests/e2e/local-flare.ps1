@@ -91,7 +91,7 @@ function Write-GatewaySettings {
         $kept = $s.Saved.gateway
         foreach ($f in $fields) {
             $value = $null
-            if ($kept) { $value = $kept.$f } elseif ($f -eq "Model") { $value = "claude-sonnet-5-5" }
+            if ($kept) { $value = $kept.$f }
             Set-Field $s $f $value
         }
         $s.Saved.PSObject.Properties.Remove("gateway")

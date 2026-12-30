@@ -61,6 +61,31 @@ namespace FlareAI.Core.Tests
             Assert.Equal(typed, Corrected(typed));
         }
 
+        // A word that names something in code is spelled as the code spells it.
+        [Theory]
+        [InlineData("The hasnt matcher checks for a missing key.")]
+        [InlineData("The doesnt helper wraps a negated assertion.")]
+        [InlineData("Set the isnt operator to negate a type test.")]
+        [InlineData("The server reads the werent table at startup.")]
+        [InlineData("The adn attribute holds the distinguished name.")]
+        [InlineData("The lexer treats dont as a reserved word in legacy scripts.")]
+        public void AWordThatNamesSomethingInCodeIsLeftAlone(string typed)
+        {
+            if (WindowsSpelling.Instance.IsWord("the", "en-US") != true) return;
+            Assert.Empty(GrammarCheck.Of(typed, new GrammarContext { Spelling = WindowsSpelling.Instance, Language = "en-US", IsParagraph = true }));
+        }
+
+        // The same words used as words are still corrected.
+        [Theory]
+        [InlineData("The server doesnt start.")]
+        [InlineData("The page isnt saved.")]
+        [InlineData("You dont have a reserved word to use.")]
+        public void TheSameWordsInASentenceAreCorrected(string typed)
+        {
+            if (WindowsSpelling.Instance.IsWord("the", "en-US") != true) return;
+            Assert.NotEmpty(GrammarCheck.Of(typed, new GrammarContext { Spelling = WindowsSpelling.Instance, Language = "en-US", IsParagraph = true }));
+        }
+
         [Fact]
         public void OnlyAWholeParagraphIsGivenItsEndMark()
         {

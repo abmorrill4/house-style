@@ -33,7 +33,8 @@ namespace FlareAI.Core.Settings
     public sealed class PluginSettings
     {
         public const string DefaultAnthropicBaseUrl = "https://api.anthropic.com";
-        public const string DefaultModel = "claude-sonnet-5-5";
+        /// <summary>What versions up to 0.3.24 wrote for a standard model nobody chose.</summary>
+        private const string OldDefaultModel = "claude-sonnet-5-5";
         /// <summary>Names of variables a key might sit in. Never used to get a key: reports only use them to scrub a key from their text.</summary>
         public const string EnvKeyName = "ANTHROPIC_API_KEY";
         public const string GatewayEnvKeyName = "HOUSESTYLE_GATEWAY_KEY";
@@ -90,9 +91,9 @@ namespace FlareAI.Core.Settings
         public bool CheckOnSave { get; set; }
         /// <summary>When a build starts, lint the project and show a report (never blocks the build).</summary>
         public bool ReportBeforeBuild { get; set; }
-        /// <summary>Fast-tier model (refine, topic assists); empty = built-in default. <see cref="Model"/> is the standard tier.</summary>
+        /// <summary>Fast-tier model (refine, topic assists); empty = the default model. <see cref="Model"/> is the standard tier.</summary>
         public string FastModel { get; set; }
-        /// <summary>Deep-tier model (owner edits to the style guide); empty = built-in default.</summary>
+        /// <summary>Deep-tier model (owner edits to the style guide); empty = the default model.</summary>
         public string DeepModel { get; set; }
         /// <summary>Model calls run at once for per-block work.</summary>
         public int Parallelism { get; set; }
@@ -181,12 +182,7 @@ namespace FlareAI.Core.Settings
             if (!Saved.TryGetValue(id, out kept) || kept == null)
             {
                 var def = FlareAI.Core.Llm.Providers.Find(id);
-                var claude = id == FlareAI.Core.Llm.Providers.Gateway || id == FlareAI.Core.Llm.Providers.Anthropic;
-                kept = new SavedProvider
-                {
-                    BaseUrl = id == FlareAI.Core.Llm.Providers.Gateway ? "" : def == null ? DefaultAnthropicBaseUrl : def.BaseUrl,
-                    Model = claude ? DefaultModel : null
-                };
+                kept = new SavedProvider { BaseUrl = id == FlareAI.Core.Llm.Providers.Gateway ? "" : def == null ? DefaultAnthropicBaseUrl : def.BaseUrl };
             }
             Saved.Remove(id);
             BaseUrl = kept.BaseUrl;
@@ -244,8 +240,8 @@ namespace FlareAI.Core.Settings
         }
 
         /// <summary>
-        /// The model asked for in a tier at a provider other than Anthropic and the gateway: the writer's, then the
-        /// provider's default, then (fast and deep) the standard one. Null when there is none.
+        /// The model asked for in a tier at a provider: the writer's, then the provider's default, then (fast and deep) the
+        /// standard one. Null when there is none. The gateway's default is <see cref="FlareAI.Core.Llm.GatewayDefault"/>.
         /// </summary>
         public string ModelFor(string tier)
         {
@@ -260,11 +256,12 @@ namespace FlareAI.Core.Settings
         /// <summary>The routing in effect: these settings, then the team's FlareAI\models.json in the style guide.</summary>
         public FlareAI.Core.Llm.Routing Routing(string guideRoot)
         {
-            if (Provider == LlmProvider.Compatible)
+            if (Provider != LlmProvider.Bifrost)
                 return new FlareAI.Core.Llm.Routing(ModelFor(FlareAI.Core.Llm.Routing.Fast), ModelFor(FlareAI.Core.Llm.Routing.Standard),
-                                                    ModelFor(FlareAI.Core.Llm.Routing.Deep)).WithTeamFile(guideRoot, false);
+                                                    ModelFor(FlareAI.Core.Llm.Routing.Deep)).WithTeamFile(guideRoot, Provider == LlmProvider.AnthropicDirect);
             return new FlareAI.Core.Llm.Routing(string.IsNullOrEmpty(FastModel) ? null : FastModel, string.IsNullOrEmpty(Model) ? null : Model,
-                                                string.IsNullOrEmpty(DeepModel) ? null : DeepModel).WithTeamFile(guideRoot, true, Provider == LlmProvider.Bifrost);
+                                                string.IsNullOrEmpty(DeepModel) ? null : DeepModel,
+                                                FlareAI.Core.Llm.GatewayDefault.Current(BaseUrl, ResolveApiKey())).WithTeamFile(guideRoot, true, true);
         }
         /// <summary>
         /// Shared team feedback folder (a synced OneDrive/SharePoint folder, network share, or repo writers can push to);
@@ -350,9 +347,7 @@ namespace FlareAI.Core.Settings
 
         public PluginSettings()
         {
-            Provider = LlmProvider.AnthropicDirect;
-            BaseUrl = DefaultAnthropicBaseUrl;
-            Model = DefaultModel;
+            StartOnPreferred();
             MaxTokens = 4096;
             TimeoutSeconds = 90;
             WriteDiagnostics = true;
@@ -361,6 +356,44 @@ namespace FlareAI.Core.Settings
             ShowMarkers = LiveCheck = CheckOnSave = ReportBeforeBuild = true;
             LintChecks = "rules-ai";
             AutoUpdate = true;
+        }
+
+        private void StartOnPreferred()
+        {
+            var def = FlareAI.Core.Llm.Providers.Find(FlareAI.Core.Llm.Providers.Preferred);
+            Provider = def == null ? LlmProvider.AnthropicDirect : LlmProvider.Compatible;
+            ProviderId = def == null ? null : def.Id;
+            BaseUrl = def == null ? DefaultAnthropicBaseUrl : def.BaseUrl;
+            Model = null;
+        }
+
+        /// <summary>
+        /// A file that doesn't say which provider or address its key is for (written by hand or by a script) means what it did
+        /// when Anthropic was the default. Otherwise the key would go to the provider a new install starts on.
+        /// </summary>
+        private void KeepKeyWithItsProvider(Newtonsoft.Json.Linq.JObject file)
+        {
+            Func<string, bool> says = name => file.GetValue(name, StringComparison.OrdinalIgnoreCase) != null;
+            if (!says("Provider") && HasStoredKey) Provider = LlmProvider.AnthropicDirect;
+            if (says("BaseUrl") || CurrentProvider == FlareAI.Core.Llm.Providers.Preferred) return;
+            var def = FlareAI.Core.Llm.Providers.Find(CurrentProvider);
+            BaseUrl = def == null ? "" : def.BaseUrl;
+        }
+
+        /// <summary>
+        /// Settings saved by an older version. It wrote its default model's name where nobody had chosen one: at a gateway, whose
+        /// model box showed it as Default, that means Default again. With an Anthropic key the box showed the name, so it stays
+        /// as the writer's model. Settings that never had a key start where a new install does.
+        /// </summary>
+        private void FromOlderVersion()
+        {
+            if (Provider != LlmProvider.Compatible) ProviderId = null;
+            if (Provider == LlmProvider.Bifrost && Model == OldDefaultModel) Model = null;
+            SavedProvider kept;
+            if (Saved != null && Saved.TryGetValue(FlareAI.Core.Llm.Providers.Gateway, out kept) && kept != null && kept.Model == OldDefaultModel) kept.Model = null;
+            var usual = string.IsNullOrEmpty(BaseUrl) || BaseUrl.TrimEnd('/') == DefaultAnthropicBaseUrl;
+            if (Provider == LlmProvider.AnthropicDirect && usual && Model == OldDefaultModel && !HasStoredKey && (Saved == null || Saved.Count == 0)
+                && string.IsNullOrEmpty(FastModel) && string.IsNullOrEmpty(DeepModel)) StartOnPreferred();
         }
 
         // ---- key handling -------------------------------------------------------------
@@ -410,9 +443,12 @@ namespace FlareAI.Core.Settings
             {
                 if (File.Exists(SettingsPath))
                 {
-                    var s = JsonConvert.DeserializeObject<PluginSettings>(File.ReadAllText(SettingsPath, Encoding.UTF8));
+                    var json = File.ReadAllText(SettingsPath, Encoding.UTF8);
+                    var s = JsonConvert.DeserializeObject<PluginSettings>(json);
                     if (s != null)
                     {
+                        s.KeepKeyWithItsProvider(Newtonsoft.Json.Linq.JObject.Parse(json));
+                        s.FromOlderVersion();
                         try { FlareAI.Core.Logging.Log.Current.Debug("settings_read", "count", SettingCount()); } catch (Exception) { }
                         return s;
                     }
@@ -430,6 +466,8 @@ namespace FlareAI.Core.Settings
 
         public void Save()
         {
+            // FromOlderVersion reads this bare name at a gateway as nobody's choice, so a writer's own is saved in the gateway's form.
+            if (Provider == LlmProvider.Bifrost && Model == OldDefaultModel) Model = FlareAI.Core.Llm.BifrostClient.ModelName(Model);
             Directory.CreateDirectory(SettingsDirectory);
             File.WriteAllText(SettingsPath, JsonConvert.SerializeObject(this, Formatting.Indented), Encoding.UTF8);
             try { FlareAI.Core.Logging.Log.Current.Info("settings_write", "setting", "names", "count", SettingCount()); } catch (Exception) { }

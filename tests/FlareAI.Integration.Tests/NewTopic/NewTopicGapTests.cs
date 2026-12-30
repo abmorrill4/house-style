@@ -484,8 +484,8 @@ namespace FlareAI.Integration.Tests.NewTopic
         {
             using (var s = new Setup())
             {
-                Assert.False(s.Runner.EstimateTopic(s.Request("Short."), "anthropic").TooLong);
-                Assert.True(s.Runner.EstimateTopic(s.Request(new string('a', 4200000)), "anthropic").TooLong);
+                Assert.False(s.Runner.EstimateTopic(s.Request("Short."), "openai").TooLong);
+                Assert.True(s.Runner.EstimateTopic(s.Request(new string('a', 4400000)), "openai").TooLong);
                 Assert.Equal(0, s.Llm.Calls);
             }
         }

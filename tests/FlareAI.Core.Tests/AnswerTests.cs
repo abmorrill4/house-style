@@ -122,7 +122,7 @@ namespace FlareAI.Core.Tests
 
                 var ex = Assert.Throws<InvalidOperationException>(() => runner.Answer(doc, runner.PickBlocks(doc), "What's unclear here?"));
 
-                Assert.Contains("Nothing to work on", ex.Message);
+                Assert.Equal(ActionRunner.EmptyTopic, ex.Message);
                 Assert.Equal(0, calls);
                 Assert.Empty(llm.Requests);
             }

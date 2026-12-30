@@ -66,10 +66,9 @@ namespace FlareAI.Bench.Tests
             Assert.Null(sent["temperature"]);
             Assert.Equal(recorded.Properties().Select(p => p.Name), sent.Properties().Select(p => p.Name));
             Assert.Equal(recorded["response_format"].ToString(), sent["response_format"].ToString());
-            var was = recorded["messages"].Select(m => (string)m["content"]).ToList();
-            var now = sent["messages"].Select(m => (string)m["content"]).ToList();
-            Assert.Equal(was[0].Length, now[0].Length);
-            Assert.Equal(was, now);
+            // Every byte of every message, the cache marks among them.
+            Assert.Equal(recorded["messages"].ToString(), sent["messages"].ToString());
+            Assert.Equal(recorded["prompt_cache_options"].ToString(), sent["prompt_cache_options"].ToString());
         }
     }
 }

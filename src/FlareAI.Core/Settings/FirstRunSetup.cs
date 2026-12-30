@@ -190,11 +190,10 @@ namespace FlareAI.Core.Settings
             return true;
         }
 
-        /// <summary>The model boxes: blank is the default, which Anthropic's settings spell out.</summary>
+        /// <summary>The model boxes: blank is the default.</summary>
         private void ApplyModels(PluginSettings s)
         {
-            var anthropic = s.Provider == LlmProvider.AnthropicDirect;
-            if (Model != null) s.Model = Model.Trim().Length > 0 ? Model.Trim() : anthropic ? PluginSettings.DefaultModel : null;
+            if (Model != null) s.Model = Model.Trim().Length > 0 ? Model.Trim() : null;
             if (FastModel != null) s.FastModel = FastModel.Trim().Length > 0 ? FastModel.Trim() : null;
             if (DeepModel != null) s.DeepModel = DeepModel.Trim().Length > 0 ? DeepModel.Trim() : null;
         }

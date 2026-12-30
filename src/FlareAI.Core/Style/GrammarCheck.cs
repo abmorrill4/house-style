@@ -119,7 +119,9 @@ namespace FlareAI.Core.Style
         private const string IdentifierNoun = @"(?:alias|flag|command|function|method|file|column|field|variable|parameter|option|package|library|branch|repository|repo|plugin|lexer|key|tag|keyword|property|table|module|script|class|node|directory|folder)";
         private static readonly Regex IdentifierBefore = new Regex(@"\b(?:" + IdentifierNoun + @"|named|called)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         // A field or a column is as often named in words, so only nouns of code follow a name.
-        private static readonly Regex IdentifierAfter = new Regex(@"^\s+(?:flag|command|function|method|variable|parameter|package|library|branch|repository|repo|plugin|lexer)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex IdentifierAfter = new Regex(@"^\s+(?:flag|command|function|method|variable|parameter|package|library|branch|repository|repo|plugin|lexer|matcher|helper|operator|table|attribute)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // "treats dont as a reserved word".
+        private static readonly Regex AsKeyword = new Regex(@"^\s+as\s+a\s+(?:reserved\s+word|keyword)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex Determiner = new Regex(@"\b(?:the|a|an|its|this|your)\s+$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         // Words without an apostrophe that are also commands, branches and names.
         private static readonly HashSet<string> NamesWithoutApostrophes = new HashSet<string>(new[] { "whos", "shant", "aint" }, StringComparer.OrdinalIgnoreCase);
@@ -132,6 +134,7 @@ namespace FlareAI.Core.Style
             if (AfterTitle.IsMatch(before) || IdentifierBefore.IsMatch(before)) return true;
             if (before.Length > 0 && "\"\u201C\u2018'`".IndexOf(before[before.Length - 1]) >= 0 || after.Length > 0 && "\"\u201D`".IndexOf(after[0]) >= 0) return true;
             if (before.Count(c => c == '"') % 2 == 1 || before.Count(c => c == '\u201C') > before.Count(c => c == '\u201D')) return true;
+            if (AsKeyword.IsMatch(after)) return true;
             return IdentifierAfter.IsMatch(after) && (Determiner.IsMatch(before) || char.IsUpper(text[start]));
         }
 

@@ -74,7 +74,7 @@ namespace FlareAI.Core.Tests
             AiChoices.Apply(s, AiChoice.Gateway);
             Assert.Equal("", s.BaseUrl);
             s.BaseUrl = "https://gw.example.com";
-            AiChoices.Apply(s, AiChoice.OwnKey);
+            AiChoices.Apply(s, AiChoice.OwnKey, "anthropic");
             Assert.Equal(PluginSettings.DefaultAnthropicBaseUrl, s.BaseUrl);
         }
 
@@ -132,7 +132,7 @@ namespace FlareAI.Core.Tests
         public void Answers_AnthropicKey_NeedsAKey()
         {
             var s = new PluginSettings();
-            var a = new SetupAnswers { Ai = AiChoice.OwnKey, Key = "" };
+            var a = new SetupAnswers { Ai = AiChoice.OwnKey, ProviderId = "anthropic", Key = "" };
             string error;
             if (Environment.GetEnvironmentVariable(PluginSettings.EnvKeyName) == null)
             {

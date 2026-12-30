@@ -67,6 +67,8 @@ public static class ReplayGateway
                 }
                 var lines = Encoding.ASCII.GetString(head.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None);
                 var reqLine = lines[0].Split(' ');
+                // House Style asks which models the gateway allows. Answer as a gateway without a list, so it asks for its default model.
+                if (reqLine[0] == "GET") { Respond(stream, 404, "{\"error\":{\"message\":\"replay gateway: no model list\"}}"); return; }
                 var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 1; i < lines.Length; i++) { int k = lines[i].IndexOf(':'); if (k > 0) headers[lines[i].Substring(0, k).Trim()] = lines[i].Substring(k + 1).Trim(); }
                 int len = headers.ContainsKey("Content-Length") ? int.Parse(headers["Content-Length"]) : 0;
