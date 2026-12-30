@@ -70,6 +70,47 @@ Describe "vm.ps1 docs verbs" {
     }
 }
 
+Describe "docs-update's narration of a retaken clip" {
+    . "$here\..\vm\Media.ps1"
+    function Say($Message) { }   # vm.ps1's, which this test does not run
+
+    # No VM, no ffmpeg and no narrate.py. The take is marked current as media.mjs would, and each narrate step is noted.
+    function Invoke-One([bool]$NoPublish) {
+        $script:Repo = Join-Path $TestDrive "repo-$NoPublish"
+        $data = Join-Path $script:Repo "docs-site\src\data"
+        New-Item -ItemType Directory -Force $data | Out-Null
+        Set-Content "$data\media.json" "old take"
+        Set-Content "$data\videos.json" '[{"slug":"demo","youtubeId":"OLD"}]'
+        $script:steps = @()
+        $take = [pscustomobject]@{ Name = "demo"; Work = (Join-Path $TestDrive "take-$NoPublish") }
+        $result = Publish-Clip $take "narrate.py" $NoPublish
+        @{ Result = $result; Steps = ($script:steps -join " "); Manifest = "$(Get-Content "$data\media.json")" }
+    }
+    Mock Complete-Clip { Set-Content (Join-Path $script:Repo "docs-site\src\data\media.json") "new take" }
+    Mock Invoke-Narrate {
+        $script:steps += $Step
+        if ($Step -eq "upload") {
+            $dir = Join-Path $Take "house-style-demo\narrated"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            Set-Content (Join-Path $dir "video-id") "NEW"
+        }
+    }
+
+    It "uploads nothing with -NoPublish and leaves the clip stale" {
+        $r = Invoke-One $true
+        $r.Steps | Should Be "make"
+        $r.Result.Ok | Should Be $true
+        $r.Manifest | Should Be "old take"
+        "$($r.Result.Lines)" | Should Match "Nothing was uploaded"
+    }
+    It "uploads, links and publishes without it" {
+        $r = Invoke-One $false
+        $r.Steps | Should Be "make upload link publish"
+        $r.Result.Ok | Should Be $true
+        $r.Manifest | Should Be "new take"
+    }
+}
+
 Describe "crop rectangles from the harness" {
     # A stand-in for FlareE2E.psm1: the hook's answers and one ribbon button, no Flare.
     $fake = New-Module -Name FlareE2E -ScriptBlock {

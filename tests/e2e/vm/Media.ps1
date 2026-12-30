@@ -1,6 +1,7 @@
 # docs-shots, docs-video and docs-update: the documentation's screenshots and clips from real Flare on a VM.
 # tests\e2e\media holds the shot list, the clip scripts and media.mjs, which plans the run and finishes the captures on
-# this PC. docs-update also narrates retaken clips with narrate\narrate.py from the house-style-video repo.
+# this PC. docs-update also narrates retaken clips with narrate\narrate.py from the house-style-video repo, and uploads
+# them unless -NoPublish is given.
 
 function Invoke-Media([string[]]$Arguments) {
     $out = & node (Join-Path $script:Repo "tests\e2e\media\media.mjs") @Arguments
@@ -136,7 +137,8 @@ function Invoke-Narrate([string]$Script, [string]$Step, [string]$Name, [string]$
 }
 
 # Narrates one good take and puts it on the site. Unless every step works (a failure or Ctrl+C), the clip's files go
-# back as they were, so it stays stale and the next run does it again. Returns what to tell at the end.
+# back as they were, so it stays stale and the next run does it again. With -NoPublish it only narrates, on this PC: the
+# take is there to look at, nothing is uploaded and the clip stays stale. Returns what to tell at the end.
 function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     $name = $Take.Name
     $data = Join-Path $script:Repo "docs-site\src\data"
@@ -150,14 +152,13 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     $why = ""
     try {
         Complete-Clip $Take
-        $steps = "make", "upload", "link"
-        if (-not $NoPublish) { $steps += "publish" }
+        $steps = if ($NoPublish) { @("make") } else { "make", "upload", "link", "publish" }
         foreach ($step in $steps) { Say "${name}: $step"; Invoke-Narrate $Narrate $step $name $Take.Work }
         $done = $true
     }
     catch { $why = $_.Exception.Message }
     finally {
-        if (-not $done) {
+        if (-not $done -or $NoPublish) {
             foreach ($f in $files) {
                 if ($before.ContainsKey($f)) { [IO.File]::WriteAllBytes($f, $before[$f]) } else { Remove-Item $f -ErrorAction SilentlyContinue }
             }
@@ -168,8 +169,14 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
         $left = if (Test-Path $id) { " The upload $((Get-Content $id -Raw).Trim()) is on YouTube and not used." } else { "" }
         return [pscustomobject]@{ Ok = $false; Lines = @("FAILED $name. $why.$left Take folder $($Take.Work)") }
     }
+    if ($NoPublish) {
+        return [pscustomobject]@{ Ok = $true; Lines = @(
+            "$name is narrated. Nothing was uploaded, and it stays stale until you finish it.",
+            "  look at $(Join-Path $narrated 'check.png'), then follow ""Upload a narrated take"" in tests\e2e\media\README.md",
+            "  take folder $($Take.Work)") }
+    }
     $new = (Get-Content (Join-Path $narrated "video-id") -Raw).Trim()
-    $lines = @("$name is now video $new ($(if ($NoPublish) { 'Private' } else { 'Public' }))")
+    $lines = @("$name is now video $new (Public)")
     if ($old) { $lines += "  it replaces video $old, which is still on YouTube as it was" }
     $lines += "  look at $(Join-Path $narrated 'check.png')"
     [pscustomobject]@{ Ok = $true; Lines = $lines }
@@ -186,7 +193,7 @@ function Invoke-DocsUpdate($Cli) {
     foreach ($item in $stale) { Say "$($item.kind) $($item.name): $($item.reasons -join ', ')" }
     if ($Cli.DryRun) {
         if ($shots.Count) { Say "would retake $($shots.Count) screenshots: $($shots -join ', ')" }
-        if ($clips.Count) { Say "would retake, narrate, upload, link$(if (-not $Cli.NoPublish) { ' and publish' }) $($clips.Count) clips: $($clips -join ', ')" }
+        if ($clips.Count) { Say "would retake, narrate$(if (-not $Cli.NoPublish) { ', upload, link and publish' }) $($clips.Count) clips: $($clips -join ', ')" }
         return 0
     }
     $narrate = if ($clips.Count) { Get-NarrateScript }   # before the VM, so a missing repo fails in a second
