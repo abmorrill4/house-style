@@ -13,16 +13,17 @@ stale media. To make it fail again, set `DOCS_CHECKS` to `fail` at the top of `.
 1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
 2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -NoPublish`
 
-   It retakes every stale screenshot and clip. For each clip it then voices the narration, uploads the video as
-   Private and links it on the docs site. Only new or changed lines are voiced, because voicing costs money.
+   It retakes every stale screenshot and clip and voices each clip's narration. It uploads nothing. Only new or
+   changed lines are voiced, because voicing costs money. Without `-NoPublish` it also uploads each clip, links it
+   on the docs site and makes it Public, before you have looked at it.
 3. Look at the whole of each screenshot it lists, not only the part the page is about. Look for stray panes, dialogs
    and notices.
 4. Look at each `check.png` it lists. Each row is one narration line, at its start and two seconds later. The line
-   must still match what happens. If it doesn't, fix it in `clips\<name>.json` and do every step of "Narrate by hand"
-   with the same take folder (the part of the `check.png` path before `house-style-<name>`). There is no need to
-   record again. The corrected take uploads as a new video.
-5. After you have looked at every screenshot and sheet, make each new video Public with step 5 of "Narrate by hand".
-   Do it before you merge.
+   must still match what happens. If it doesn't, fix it in `clips\<name>.json`, run step 1 of "Narrate by hand"
+   with the same take folder (the part of the `check.png` path before `house-style-<name>`) and look again. There is
+   no need to record again.
+5. After you have looked at every screenshot and sheet, do "Upload a narrated take" for each clip. Do it before you
+   commit.
 6. Commit what changed under `docs-site\src` (screenshots, posters, `media.json` and `videos.json`) in your pull
    request.
 7. After your pull request merges, run `python narrate/narrate.py retire "<full path of this repo>"` from Git Bash
@@ -86,12 +87,20 @@ Run these from Git Bash in the `house-style-video` folder. `<clip.json>` is the 
 4. `python narrate/narrate.py link <clip.json> <take>` writes the entry in `videos.json` and copies the poster.
 5. `python narrate/narrate.py publish <clip.json> <take>` makes it Public. A Private video doesn't play on the site.
 
+## Upload a narrated take
+For a clip `docs-update -NoPublish` narrated. Each upload uses some of YouTube's daily quota.
+
+1. Do steps 3 to 5 of "Narrate by hand" with the take folder it printed.
+2. Back at the root of this repo, mark the clip current. `node tests/e2e/media/media.mjs finish-clip "<take>\raw" --name <name> --out "<take>"`
+
 ## AI answers
 Shots and clips that use AI replay the answers saved in `ai-recordings`.
 1. Add `-Record` to `docs-update`, `docs-shots` or `docs-video` the first time, and after a prompt or the sample
    topic changes.
 2. `-Record` uses the gateway key kept on this PC (see "The AI key" in `tests\e2e\README.md`).
 3. Read the new files in `ai-recordings`, then commit them.
+4. `MediaRecordingsTests` follows each AI shot and clip without Flare and fails the build when a request has no
+   recording. Teach it any new step that sends a request. A recording no take asks for any more can be deleted.
 
 ## Checks in a capture script
 Decide from what Flare reports, such as the open panes or dialogs. Don't decide from the color of one pixel.
