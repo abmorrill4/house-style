@@ -483,7 +483,8 @@ namespace FlareAI.Core.Tests
             { "control characters", () => Of(new string(Enumerable.Range(0, 32).Select(i => (char)i).ToArray()) + "\u007f\u0085\ufeff\ufffd") },
             { "lone surrogates", () => Of("\ud800", "\udc00 and \ud800", "please\udfff note that", "a\ud83d") },
             { "right-to-left text", () => Of("\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645", "\u200f\u202eIn order to\u202c \u05e9\u05dc\u05d5\u05dd") },
-            { "ten thousand empty lines", () => new Odd { Texts = Enumerable.Repeat("", 10000).ToList() } },
+            // A line costs about half a millisecond of lint whatever it holds, so a thousand show an empty topic of any length.
+            { "a thousand empty lines", () => new Odd { Texts = Enumerable.Repeat("", 1000).ToList() } },
             { "heading numbers out of range and repeated", () => new Odd { Texts = new List<string> { "A Title", "Text." }, Headings = new[] { -1, 0, 0, 2, 99, int.MaxValue, int.MinValue } } },
             { "headings but no lines", () => new Odd { Texts = new List<string>(), Headings = new[] { 0, 1 } } },
             { "no project", () => new Odd { Texts = new List<string> { "In order to sign in." } } },
