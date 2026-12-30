@@ -91,6 +91,8 @@ Shots and clips that use AI replay the answers saved in `ai-recordings`.
    topic changes.
 2. `-Record` uses the gateway key kept on this PC (see "The AI key" in `tests\e2e\README.md`).
 3. Read the new files in `ai-recordings`, then commit them.
+4. `MediaRecordingsTests` follows each AI shot and clip without Flare and fails the build when a request has no
+   recording. Teach it any new step that sends a request. A recording no take asks for any more can be deleted.
 
 ## Checks in a capture script
 Decide from what Flare reports, such as the open panes or dialogs. Don't decide from the color of one pixel.
