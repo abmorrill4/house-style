@@ -44,7 +44,7 @@ namespace FlareAI.Core.Tests
         }).ToArray();
 
         /// <summary>
-        /// Faults in the product today. Each row asserts that the fault is still there, so the row fails once it is fixed:
+        /// Faults in the product today (#638). Each row asserts that the fault is still there, so the row fails once it is fixed:
         /// then remove its entry, and the row checks the right behaviour from then on.
         /// </summary>
         private static readonly Dictionary<string, string> Known = Faults(
@@ -94,7 +94,7 @@ namespace FlareAI.Core.Tests
 
             string fault;
             if (Known.TryGetValue(client + "/" + behaviour, out fault))
-                Assert.True(outcome == fault, "A known fault changed. Expected \"" + fault + "\", got \"" + outcome + "\". If it is fixed, remove " + client + "/" + behaviour + " from Known. " + shown);
+                Assert.True(outcome == fault, "A known fault changed. Expected \"" + fault + "\", got \"" + outcome + "\". If it is fixed, remove " + client + "/" + behaviour + " from Known (#638). " + shown);
             else
                 Assert.True(outcome == "readable error", client + ", " + behaviour + ": " + outcome + ". " + shown);
         }
