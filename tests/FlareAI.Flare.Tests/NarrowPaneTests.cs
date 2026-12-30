@@ -51,7 +51,7 @@ namespace FlareAI.Flare.Tests
             Assert.NotSame(first, FindingsPanel.SharedDismissals);
         }
 
-        private const string Topic = "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><h1>Transfers</h1>" +
+        internal const string Topic = "<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><h1>Transfers</h1>" +
                                      "<p>Please note that the fee is waived for members who move money between their own accounts.</p></body></html>";
 
         /// <summary>The model's answer to a review request: one reword, on the run (⟦r1⟧…⟦/r1⟧) that holds its text.</summary>
@@ -315,11 +315,13 @@ namespace FlareAI.Flare.Tests
         {
             WithProject(new[] { Topic }, width, height, (panel, form) =>
             {
-                var b = All(panel).OfType<Button>().Single(x => x.Text == "Export Issues…");
-                Assert.True(b.Visible);
+                panel.Dock = DockStyle.None; panel.Size = new Size(width, height); Application.DoEvents();   // Windows keeps a window within the screen, not the pane in it
+                var b = All(panel).OfType<Button>().Single(x => x.Visible && x.Text == "Export Issues…");
                 Assert.True(b.Enabled);
                 Assert.True(b.Right <= b.Parent.ClientSize.Width, "right " + b.Right + " of " + b.Parent.ClientSize.Width);
-                Assert.Equal("Project report", b.Parent.AccessibleName);
+                // At the bottom of a short pane, so that it is always in view.
+                Assert.Equal(height < 1000 ? "Pane actions" : "Project report", b.Parent.AccessibleName);
+                Assert.Contains(All(panel).OfType<FlowLayoutPanel>(), f => f.Visible && f.AccessibleName == "Project report");
                 Assert.EndsWith("Opens a dialog.", b.AccessibleDescription);
             });
             WithPane((panel, form, list) =>
@@ -670,13 +672,13 @@ namespace FlareAI.Flare.Tests
 
         // ---- #247: the whole rule in the card ---------------------------------------------------------------
 
-        private const string LongRuleId = "company:test/long-rule";
+        internal const string LongRuleId = "company:test/long-rule";
 
         /// <summary>
         /// A guide with one long rule: 8+ lines of text at 150 px, an italic rule line, a ✗/✓ example and one long unbroken
         /// path. The linter flags "Please note that" with it.
         /// </summary>
-        private sealed class LongRuleGuide : FlareAI.Core.Style.IStyleService
+        internal sealed class LongRuleGuide : FlareAI.Core.Style.IStyleService
         {
             public static readonly FlareAI.Core.Style.GuideRule Rule = new FlareAI.Core.Style.GuideRule
             {
@@ -747,6 +749,16 @@ namespace FlareAI.Flare.Tests
             });
         }
 
+        /// <summary>What the details scroll in: the card, or all of a short pane but its buttons. Null when nothing scrolls.</summary>
+        private static ScrollableControl ScrollerOf(Panel card)
+        {
+            for (Control c = card; c != null; c = c.Parent)
+                if (c is Panel && ((Panel)c).AutoScroll && ((Panel)c).VerticalScroll.Visible) return (Panel)c;
+            return null;
+        }
+
+        private static int TopIn(Control scroller, Control c) { return scroller.PointToClient(c.PointToScreen(Point.Empty)).Y; }
+
         /// <summary>The why box shows all its text: no scroll bar of its own, and its last line inside the box.</summary>
         private static void AssertWhole(string where, Panel card, CardTextBox why, RichTextBox diff, FlowLayoutPanel decision)
         {
@@ -761,7 +773,7 @@ namespace FlareAI.Flare.Tests
             Assert.False(why.DetectUrls);
             Assert.True(diff.Bottom <= decision.Top && decision.Top - diff.Bottom <= 8, where + "the buttons aren't right under what changes");
             Assert.True(decision.Bottom <= why.Top, where + "the buttons overlap why");
-            Assert.True(why.Bottom <= card.ClientSize.Height || card.VerticalScroll.Visible, where + "the card neither fits nor scrolls");
+            Assert.True(why.Bottom <= card.ClientSize.Height || ScrollerOf(card) != null, where + "the card neither fits nor scrolls");
         }
 
         [Theory]
@@ -773,7 +785,7 @@ namespace FlareAI.Flare.Tests
             WithLongRuleCard(width, height, (form, panel, card, why, diff, decision) =>
             {
                 AssertWhole(width + "x" + height + ": ", card, why, diff, decision);
-                if (width == 150 && height == 500) Assert.True(card.VerticalScroll.Visible, "a long rule in a 150x500 pane scrolls the card");
+                if (width == 150 && height == 500) Assert.True(ScrollerOf(card) != null, "a long rule in a 150x500 pane scrolls");
             });
         }
 
@@ -789,9 +801,9 @@ namespace FlareAI.Flare.Tests
                 {
                     form.ClientSize = new Size(w, 700); Pump(null, 120);
                     AssertWhole(w + "x700: ", card, why, diff, decision);
-                    if (card.VerticalScroll.Visible) sawScroll = true;
+                    if (ScrollerOf(card) != null) sawScroll = true;
                 }
-                Assert.True(sawScroll, "the card never scrolled");
+                Assert.True(sawScroll, "the text never scrolled");
             });
         }
 
@@ -805,12 +817,13 @@ namespace FlareAI.Flare.Tests
         {
             WithLongRuleCard(150, 500, (form, panel, card, why, diff, decision) =>
             {
-                Assert.True(card.VerticalScroll.Visible);
-                var before = card.AutoScrollPosition.Y;
+                var scroller = ScrollerOf(card);
+                Assert.NotNull(scroller);
+                var before = scroller.AutoScrollPosition.Y;
                 var at = why.PointToScreen(new Point(10, 10));
                 SendMessage(why.Handle, WM_MOUSEWHEEL, (IntPtr)((-120) << 16), (IntPtr)((at.Y << 16) | (at.X & 0xFFFF)));
                 Pump(null, 100);
-                Assert.True(card.AutoScrollPosition.Y < before, "the wheel didn't scroll the card (" + before + " → " + card.AutoScrollPosition.Y + ")");
+                Assert.True(scroller.AutoScrollPosition.Y < before, "the wheel didn't scroll it (" + before + " → " + scroller.AutoScrollPosition.Y + ")");
                 Assert.Equal(0, why.GetCharIndexFromPosition(new Point(1, 1)));
                 Assert.Equal(IntPtr.Zero, SendMessage(why.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero));
             });
@@ -839,9 +852,11 @@ namespace FlareAI.Flare.Tests
                 var last = why.GetLineFromCharIndex(why.TextLength);
                 for (var i = 0; i < 6 && why.GetLineFromCharIndex(why.SelectionStart) < last; i++) { SendMessage(why.Handle, WM_KEYDOWN, (IntPtr)VK_NEXT, (IntPtr)1); Pump(null, 30); }
                 Assert.True(why.SelectionStart > 0, "Page Down didn't move the caret");
-                var caretTop = why.Top + why.GetPositionFromCharIndex(why.SelectionStart).Y;
-                Assert.True(caretTop >= 0 && caretTop + why.Font.Height <= card.ClientSize.Height,
-                            "the caret's line is out of view (line top " + caretTop + ", card " + card.ClientSize.Height + ", scroll " + card.AutoScrollPosition.Y + ")");
+                var scroller = ScrollerOf(card);
+                Assert.NotNull(scroller);
+                var caretTop = TopIn(scroller, why) + why.GetPositionFromCharIndex(why.SelectionStart).Y;
+                Assert.True(caretTop >= 0 && caretTop + why.Font.Height <= scroller.ClientSize.Height,
+                            "the caret's line is out of view (line top " + caretTop + ", card " + scroller.ClientSize.Height + ", scroll " + scroller.AutoScrollPosition.Y + ")");
                 Assert.Equal(IntPtr.Zero, SendMessage(why.Handle, EM_GETFIRSTVISIBLELINE, IntPtr.Zero, IntPtr.Zero));   // the card scrolled, not the box
             });
         }
@@ -853,16 +868,17 @@ namespace FlareAI.Flare.Tests
             {
                 form.Activate();
                 OpenDrawerTall(panel);
-                Assert.True(card.VerticalScroll.Visible);
+                var scroller = ScrollerOf(card);
+                Assert.NotNull(scroller);
                 diff.Focus();
-                card.AutoScrollPosition = new Point(0, 0);
+                scroller.AutoScrollPosition = new Point(0, 0);
                 Pump(null, 50);
-                Assert.True(why.Top >= card.ClientSize.Height, "the why box should start below the fold (top " + why.Top + ", card " + card.ClientSize.Height + ")");
+                Assert.True(TopIn(scroller, why) >= scroller.ClientSize.Height, "the why box should start below the fold (top " + TopIn(scroller, why) + ", card " + scroller.ClientSize.Height + ")");
                 why.Select();   // what Tab does when it reaches the box (Select, then the card scrolls it into view)
                 Pump(null, 50);
                 Assert.True(why.Focused, "Tab didn't reach the why text");
-                Assert.True(why.Top >= 0 && why.Top < card.ClientSize.Height,
-                            "the focused why text is off screen (top " + why.Top + ", card " + card.ClientSize.Height + ")");
+                Assert.True(TopIn(scroller, why) >= 0 && TopIn(scroller, why) < scroller.ClientSize.Height,
+                            "the focused why text is off screen (top " + TopIn(scroller, why) + ", card " + scroller.ClientSize.Height + ")");
             });
         }
 
@@ -872,16 +888,17 @@ namespace FlareAI.Flare.Tests
             WithLongRuleCard(150, 500, (form, panel, card, why, diff, decision) =>
             {
                 form.Activate();
-                Assert.True(card.VerticalScroll.Visible);
+                var scroller = ScrollerOf(card);
+                Assert.NotNull(scroller);
                 // Scrolled so the why text starts halfway down the card: part of it is on screen.
-                card.AutoScrollPosition = new Point(0, Math.Max(10, why.Top - card.AutoScrollPosition.Y - card.ClientSize.Height / 2));
+                scroller.AutoScrollPosition = new Point(0, Math.Max(10, TopIn(scroller, why) - scroller.AutoScrollPosition.Y - scroller.ClientSize.Height / 2));
                 Pump(null, 50);
-                var before = card.AutoScrollPosition.Y;
+                var before = scroller.AutoScrollPosition.Y;
                 Assert.True(before < 0);
                 why.Select();   // as a click or Tab gives it focus
                 Pump(null, 50);
                 Assert.True(why.Focused);
-                Assert.Equal(before, card.AutoScrollPosition.Y);
+                Assert.Equal(before, scroller.AutoScrollPosition.Y);
             });
         }
 
@@ -928,9 +945,7 @@ namespace FlareAI.Flare.Tests
             WithByFile((panel, form, list) =>
             {
                 var again = ButtonNamed(panel, "Lint Again");
-                var top = StripOf(panel, DockStyle.Top);
-                Assert.False(top.VerticalScroll.Visible);
-                Assert.Same(StripOf(panel, DockStyle.Bottom), again.Parent.Parent);
+                Assert.False(BodyOf(panel).VerticalScroll.Visible);
                 Assert.True(RectIn(panel, again).Top > RectIn(panel, list).Bottom);
                 Assert.True(RectIn(panel, again).Bottom <= panel.ClientSize.Height);
             }, width, height);
@@ -947,40 +962,41 @@ namespace FlareAI.Flare.Tests
                     form.ClientSize = new Size(320, 250); Pump(null, 300);
                     AssertShortPane("short " + i + ": ", panel, list);
                     form.ClientSize = new Size(320, 800); Pump(null, 300);
-                    Assert.False(StripOf(panel, DockStyle.Top).VerticalScroll.Visible);
-                    Assert.Same(StripOf(panel, DockStyle.Bottom), again.Parent.Parent);
+                    Assert.False(BodyOf(panel).VerticalScroll.Visible);
                     Assert.True(RectIn(panel, again).Top > RectIn(panel, list).Bottom, "over " + RectIn(panel, again) + RectIn(panel, list));
-                    var strip = StripOf(panel, DockStyle.Bottom); Assert.True(RectIn(panel, again).Bottom <= panel.ClientSize.Height, "again " + RectIn(panel, again) + " strip " + strip.Bounds + " [" + string.Join(", ", strip.Controls.Cast<Control>().Select(c => c.GetType().Name + " " + c.Dock + " " + c.Visible + " " + c.Bounds)) + "] pane " + panel.ClientSize);
+                    Assert.True(RectIn(panel, again).Bottom <= panel.ClientSize.Height, "again " + RectIn(panel, again) + " pane " + panel.ClientSize);
                 }
             }, 320, 800);
         }
 
-        private static Panel StripOf(FindingsPanel panel, DockStyle dock) { return panel.Controls.OfType<Panel>().Single(p => p.Dock == dock); }
+        /// <summary>What scrolls as one in a short pane: everything but the bar of buttons at the bottom.</summary>
+        private static Panel BodyOf(FindingsPanel panel) { return panel.Controls.OfType<Panel>().Single(p => p.AutoScroll); }
 
         private static Rectangle RectIn(Control root, Control c) { return root.RectangleToClient(c.RectangleToScreen(c.ClientRectangle)); }
 
         private static void AssertShortPane(string where, FindingsPanel panel, ListView list)
         {
-            var top = StripOf(panel, DockStyle.Top);
-            var split = SplitOf(panel);
+            var body = BodyOf(panel);
             var rowHeight = list.Items[0].Bounds.Height;
             var room = RowRoom(list);
-            where += "(top " + top.Height + ", split " + split.Height + ", rows' room " + room + ", row " + rowHeight + ", drawer " + split.Panel2.Height + ") ";
+            where += "(body " + body.Size + ", rows' room " + room + ", row " + rowHeight + ") ";
             Assert.True(room >= 3 * rowHeight, where + "the list has under three rows");
-            Assert.True(RectIn(panel, list).Bottom <= panel.ClientSize.Height, where + "the list runs off the pane");
             Assert.True(CardOf(panel).Height > 0, where + "the card can't be reached");
 
-            var buttons = All(top).OfType<Button>().Concat(All(StripOf(panel, DockStyle.Bottom)).OfType<Button>()).Where(b => b.Visible).ToList();
-            Assert.Contains(buttons, b => b.Text == "Lint Again");
-            Assert.Contains(buttons, b => b.Text == "Close");
-            foreach (var b in buttons)
+            var controls = All(panel).Where(c => c.Visible && (c is ButtonBase || c is ComboBox)).ToList();
+            Assert.Contains(controls, b => b.Text == "Lint Again");
+            Assert.Contains(controls, b => b.Text == "Close");
+            foreach (var c in controls)
             {
-                top.ScrollControlIntoView(b);
-                var at = RectIn(top, b);
-                Assert.True(at.Left >= 0 && at.Right <= top.ClientSize.Width, where + "'" + b.Text + "' is cut off at the side " + at);
-                Assert.True(at.Top >= 0 && at.Bottom <= top.ClientSize.Height, where + "'" + b.Text + "' can't be scrolled into view " + at + " of " + top.ClientSize);
+                var card = CardOf(panel);
+                if (card.Contains(c)) card.ScrollControlIntoView(c);
+                if (body.Contains(c)) body.ScrollControlIntoView(c);
+                var at = RectIn(panel, c);
+                var frame = body.Contains(c) ? RectIn(panel, body) : panel.ClientRectangle;
+                Assert.True(at.Left >= frame.Left && at.Right <= frame.Right, where + "'" + c.Text + "' is cut off at the side " + at);
+                Assert.True(at.Top >= frame.Top && at.Bottom <= frame.Bottom, where + "'" + c.Text + "' can't be scrolled into view " + at + " of " + frame);
             }
-            Assert.False(top.HorizontalScroll.Visible, where + "a sideways scroll bar");
+            Assert.False(body.HorizontalScroll.Visible, where + "a sideways scroll bar");
         }
 
         /// <summary>The height left for rows: the list's client area under its column header.</summary>
@@ -1045,27 +1061,20 @@ namespace FlareAI.Flare.Tests
             }, 320, 800);
         }
 
-        [Fact]
-        public void AScrollingWalkStrip_UsesTheWholeWidthBesideItsScrollBar()
+        [Theory]
+        [InlineData(250)]
+        [InlineData(320)]
+        public void ReviewOneByOne_InAShortPane_LeavesThreeRows(int height)
         {
-            Sta(() =>
+            WithProject(Enumerable.Repeat(Topic, 6).ToArray(), 320, 800, (panel, form) =>
             {
-                using (var form = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ShowInTaskbar = false, ClientSize = new Size(320, 300) })
-                using (var walk = new WalkStrip { Width = 300 })
-                {
-                    form.Controls.Add(walk);
-                    form.Show();
-                    walk.MaxHeight = 60;
-                    walk.Visible = true;
-                    var reason = string.Join(" ", Enumerable.Repeat("because", 60));
-                    walk.ShowWalk("Rule", "warning", reason, "", 1, 5, 0, null);
-                    walk.ShowWalk("Rule", "warning", reason, "", 2, 5, 0, null);
-                    walk.PerformLayout(); Application.DoEvents();
-                    Assert.True(walk.AutoScroll, "not scrolling " + walk.Size);
-                    Assert.True(walk.VerticalScroll.Visible, "no scroll bar " + walk.Size + walk.AutoScrollMinSize);
-                    var label = walk.Controls.OfType<Label>().Single(l => l.Text == reason);
-                    Assert.Equal(walk.ClientSize.Width - walk.Padding.Horizontal, label.Width);
-                }
+                var list = All(panel).OfType<ListView>().Single();
+                Pump(() => list.Items.Count > 0, 15000);
+                list.Items[0].Selected = true; Pump(null, 300);
+                ButtonNamed(panel, "Review One by One").PerformClick(); Pump(null, 300);
+                Assert.True(All(panel).OfType<WalkStrip>().Single().Visible, "no walk");
+                form.ClientSize = new Size(320, height); Pump(null, 500);
+                AssertThreeRows(list, "walking at " + height);
             });
         }
 
@@ -1409,7 +1418,9 @@ namespace FlareAI.Flare.Tests
 
         private static Button ButtonNamed(FindingsPanel panel, string text)
         {
-            return All(panel).OfType<Button>().Single(b => b.Text == text);
+            // A button with a second place for a short pane is there twice, and shows once.
+            var named = All(panel).OfType<Button>().Where(b => b.Text == text).ToList();
+            return named.Count == 1 ? named[0] : named.Single(b => b.Visible);
         }
 
         [Fact]

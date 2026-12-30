@@ -18,6 +18,9 @@
 - **UI tests** (`tests/FlareAI.Flare.Tests`).
   - Run with visual styles on, as Flare does. `UiThread.Run` turns them on for every UI test, so run each test's body
     through it. Some layout bugs show only with them on.
+  - Check the pane's layout after every change to `FindingsPanel`, `PaneRows` or `WalkStrip`, before the full suite. It takes about a minute:
+    `dotnet test tests/FlareAI.Flare.Tests --filter "FullyQualifiedName~PaneLayoutTests"`. With `HOUSESTYLE_PANE_RESIZES=2000` its
+    random resizes run longer.
   - Put all setup inside the `try` that reports the failure, so a test can't pass without running its body.
   - For a pane change, render the pane at short heights and look at the picture.
 - **`whats-new.md`** is shown after an update. Don't add to it: each PR adds a `changes/<name>.md` note, and the
