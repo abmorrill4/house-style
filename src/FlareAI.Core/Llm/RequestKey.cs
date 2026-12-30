@@ -25,6 +25,8 @@ namespace FlareAI.Core.Llm
     /// </summary>
     public static class RequestKey
     {
+        private static readonly string[] CacheFields = { "cache_control", "prompt_cache_breakpoint", "prompt_cache_options" };
+
         public static string Of(string wire)
         {
             var at = wire.IndexOf('\n');   // "route\nbody"
@@ -35,7 +37,7 @@ namespace FlareAI.Core.Llm
             body.Remove("max_completion_tokens");
             var config = body["generationConfig"] as JObject;
             if (config != null) config.Remove("maxOutputTokens");
-            foreach (var p in body.Descendants().OfType<JProperty>().Where(p => p.Name == "cache_control").ToList()) p.Remove();
+            foreach (var p in body.Descendants().OfType<JProperty>().Where(p => CacheFields.Contains(p.Name)).ToList()) p.Remove();
             return Hash(wire.Substring(0, at + 1) + body.ToString(Formatting.None));
         }
 

@@ -98,8 +98,8 @@ namespace FlareAI.Core.Tests
         public void Defaults_AreSane()
         {
             var s = new PluginSettings();
-            Assert.Equal(LlmProvider.AnthropicDirect, s.Provider);
-            Assert.Equal(PluginSettings.DefaultAnthropicBaseUrl, s.BaseUrl);
+            Assert.Equal("openai", s.CurrentProvider);
+            Assert.Equal("https://api.openai.com/v1", s.BaseUrl);
             Assert.True(s.MaxTokens >= 1024);
         }
     }

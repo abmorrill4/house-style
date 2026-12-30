@@ -103,7 +103,7 @@ function Start-FlareE2E {
         if (-not $Settings.ContainsKey('Provider')) {
             $Settings.Provider = 1   # LlmProvider.Bifrost
             if (-not $Settings.ContainsKey('BaseUrl')) { $Settings.BaseUrl = $env:HOUSESTYLE_TEST_BIFROST_URL }
-            # The tests run on Luna. One that asserts something about a Claude model names it in -Settings.
+            # The tests run on Luna. One that asserts something about a Claude model names it in -Settings, and one about the default model leaves the names blank.
             foreach ($k in 'Model', 'FastModel', 'DeepModel') { if (-not $Settings.ContainsKey($k)) { $Settings[$k] = 'openai/gpt-6-luna' } }
         }
     }
@@ -153,7 +153,10 @@ function Start-FlareE2E {
 
     # Setup already done and the tour already offered, so no first-run dialogs; AI per -Ai.
     $base = @{ AiOff = (-not $Ai); WriteDiagnostics = $true; LiveCheck = $false }
-    if ($protectedKey) { $base.ProtectedApiKey = $protectedKey }
+    if ($protectedKey) {
+        $base.ProtectedApiKey = $protectedKey
+        if (-not $Bifrost) { $base.Provider = 0; $base.BaseUrl = "https://api.anthropic.com" }   # LlmProvider.AnthropicDirect: a new install starts on OpenAI
+    }
     foreach ($k in $Settings.Keys) { $base[$k] = $Settings[$k] }   # -Settings wins, so a run can turn AI or linting as you type back on
     $base | ConvertTo-Json | Set-Content (Join-Path $appdata "settings.json")
     $onboarding = @{ FirstStart = (Get-Date).ToUniversalTime().ToString("o"); TourOffered = $true; ChecklistHidden = $true; ProjectLinted = $true }

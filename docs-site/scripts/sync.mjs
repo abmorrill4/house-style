@@ -413,6 +413,7 @@ const QUALITY = [
   ['docs/testing/ai-cost.md', 'quality/ai-cost', 6, 'AI cost'],
   ['docs/testing/channels.md', 'quality/channels', 7, 'Release channels'],
   ['docs/testing/BUG-TEMPLATE.md', 'quality/bug-template', 8, 'Bug template'],
+  ['docs/testing/TEST-DESIGN.md', 'quality/test-design', 9, 'Test design'],
 ];
 const DEVELOPERS = [
   ['docs/flare-api-notes.md', 'developers/flare-api-notes', 2, 'Flare API notes'],

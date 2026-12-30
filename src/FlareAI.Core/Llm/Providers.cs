@@ -16,6 +16,8 @@ namespace FlareAI.Core.Llm
         public string[] Efforts { get; set; }
         /// <summary>The model's context window in tokens; 0 when unknown.</summary>
         public int Context { get; set; }
+        /// <summary>The model takes OpenAI's prompt_cache_breakpoint and prompt_cache_options (GPT-5.6 and later). Older models refuse the request.</summary>
+        public bool CacheBreakpoints { get; set; }
     }
 
     public sealed class ProviderModels
@@ -47,8 +49,8 @@ namespace FlareAI.Core.Llm
         /// <summary>How a PDF is attached: "native", "file", "document_url" or "none".</summary>
         public string Pdf { get; set; }
         public string ModelHint { get; set; }
-        /// <summary>Take effort values from another provider's catalog, by model name (Azure deployments).</summary>
-        public string EffortsFrom { get; set; }
+        /// <summary>Take effort values and cache breakpoints from another provider's catalog, by model name (Azure deployments). Not prices.</summary>
+        public string FeaturesFrom { get; set; }
         public ProviderModels Models { get; set; }
         public Dictionary<string, ProviderModel> Catalog { get; set; }
 
@@ -86,6 +88,8 @@ namespace FlareAI.Core.Llm
     {
         public const string FileName = "providers.json";
         public const string Anthropic = "anthropic", Gateway = "gateway", Custom = "custom";
+        /// <summary>The provider a new install starts on. Its default model is the one a gateway is asked for first.</summary>
+        public const string Preferred = "openai";
 
         private sealed class File_ { public List<ProviderDef> Providers { get; set; } }
 
@@ -151,29 +155,25 @@ namespace FlareAI.Core.Llm
             return new ProviderDef
             {
                 Id = p.Id, Name = p.Name, Api = "openai", MaxTokensField = p.MaxTokensField, CacheKey = p.CacheKey,
-                Pdf = p.Pdf == "none" ? "none" : "file", EffortsFrom = p.EffortsFrom, Catalog = p.Catalog
+                Pdf = p.Pdf == "none" ? "none" : "file", FeaturesFrom = p.FeaturesFrom, Catalog = p.Catalog
             };
         }
 
         /// <summary>
-        /// What the gateway's model boxes offer. Not in <see cref="All"/>: the gateway is not a provider a writer picks. The
-        /// defaults are Anthropic's models, and the list is every model providers.json names, in the gateway's form.
+        /// What the gateway's model boxes offer. Not in <see cref="All"/>: the gateway is not a provider a writer picks. Every
+        /// tier has the one default, and the list is every model providers.json names, in the gateway's form.
         /// </summary>
-        public static ProviderDef GatewayModels
+        /// <param name="model">The default among the models the gateway allows (<see cref="GatewayDefault"/>).</param>
+        public static ProviderDef GatewayModels(string model)
         {
-            get
+            return new ProviderDef
             {
-                var claude = Find(Anthropic);
-                Func<string, string> named = m => m == null ? null : Anthropic + "/" + m;
-                return new ProviderDef
-                {
-                    Id = Gateway, Name = "Gateway",
-                    Models = new ProviderModels { Fast = named(claude.DefaultModel(Routing.Fast)), Standard = named(claude.DefaultModel(Routing.Standard)), Deep = named(claude.DefaultModel(Routing.Deep)) },
-                    Catalog = All.Where(p => p.Catalog != null).SelectMany(p => p.Catalog.Select(m => new { Name = p.Id + "/" + m.Key, m.Value }))
-                                 .ToDictionary(m => m.Name, m => m.Value),
-                    ModelHint = "Type model names as your gateway lists them, for example openai/gpt-6-luna. Default is a Claude model."
-                };
-            }
+                Id = Gateway, Name = "Gateway",
+                Models = new ProviderModels { Fast = model, Standard = model, Deep = model },
+                Catalog = All.Where(p => p.Catalog != null).SelectMany(p => p.Catalog.Select(m => new { Name = p.Id + "/" + m.Key, m.Value }))
+                             .ToDictionary(m => m.Name, m => m.Value),
+                ModelHint = "Default is a model your gateway allows. You can also type a model name as your gateway lists it, such as openai/gpt-6-luna."
+            };
         }
 
         /// <summary>The list price of a model at a provider (null provider: Anthropic or the gateway), or null when it isn't known.</summary>
@@ -203,13 +203,28 @@ namespace FlareAI.Core.Llm
         public static string Effort(ProviderDef provider, string model, string asked)
         {
             if (provider == null || string.IsNullOrEmpty(asked) || string.IsNullOrEmpty(model)) return null;
-            var m = Entry(string.IsNullOrEmpty(provider.EffortsFrom) ? provider : Find(provider.EffortsFrom), model);
+            var m = Features(provider, model);
             if (m == null || m.Efforts == null || m.Efforts.Length == 0) return null;
             if (m.Efforts.Contains(asked)) return asked;
             var order = Routing.Efforts.ToList();
             var want = order.IndexOf(asked);
             var lower = m.Efforts.Where(e => order.IndexOf(e) < want).OrderBy(e => order.IndexOf(e)).LastOrDefault();
             return lower ?? m.Efforts.OrderBy(e => order.IndexOf(e)).First();
+        }
+
+        /// <summary>
+        /// Whether to mark what to cache with OpenAI's breakpoints. Only for a model listed as taking them: a custom server or a
+        /// name providers.json doesn't know gets none, as an unknown field can be refused.
+        /// </summary>
+        public static bool CacheBreakpoints(ProviderDef provider, string model)
+        {
+            var m = provider == null || string.IsNullOrEmpty(model) ? null : Features(provider, model);
+            return m != null && m.CacheBreakpoints;
+        }
+
+        private static ProviderModel Features(ProviderDef provider, string model)
+        {
+            return Entry(string.IsNullOrEmpty(provider.FeaturesFrom) ? provider : Find(provider.FeaturesFrom), model);
         }
 
         private static ProviderModel Entry(ProviderDef p, string model)
@@ -243,7 +258,11 @@ namespace FlareAI.Core.Llm
             // The file ships with the plugin. Without it, the writer's Anthropic key still works.
             return new List<ProviderDef>
             {
-                new ProviderDef { Id = Anthropic, Name = "Anthropic", Api = "anthropic", BaseUrl = Settings.PluginSettings.DefaultAnthropicBaseUrl, Pdf = "native" }
+                new ProviderDef
+                {
+                    Id = Anthropic, Name = "Anthropic", Api = "anthropic", BaseUrl = Settings.PluginSettings.DefaultAnthropicBaseUrl, Pdf = "native",
+                    Models = new ProviderModels { Fast = "claude-haiku-5-5", Standard = "claude-haiku-5-5", Deep = "claude-haiku-5-5" }
+                }
             };
         }
     }

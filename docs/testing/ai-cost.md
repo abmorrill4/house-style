@@ -26,6 +26,51 @@ the measured token mix, not measured), with no change in what the writer sees.
 > the measurement as it was; [Changes since the measurement](#changes-since-the-measurement) lists what changed and gives
 > **estimated** new costs: about **$6 / $13 / $30** a writer-month and **$1.50** for the owner, about **$65** for a team of 5.
 
+## With gpt-6-luna, December 2026
+
+Measured 2026-12-29 through a Bifrost gateway on version 0.3.25's code, with the bundled guide, every task on `gpt-6-luna` (the
+default model) at medium effort. The topics were from `corpus/` and had not been sent before. Prices are OpenAI's list prices per
+million tokens: $0.10 in, $0.50 out, $0.01 cache read, $0.125 cache write.
+
+| | Light | Typical | Heavy |
+|---|---|---|---|
+| Writer, a month | $0.47 | **$1.10** | $2.22 |
+
+A team of five typical writers costs about $5.50 a month. These are estimates from the measured cost of each action and the
+weekly counts under [Per writer](#per-writer). They add four cache writes of the guide to each writing session, one for each group
+of tasks that shares an entry. Without those writes a typical month is $0.71. The same writer costs about $13 a month on Claude
+Sonnet 5.5, the default before 0.3.25.
+
+| Action | Cost | Measured on |
+|---|---|---|
+| AI review, topic under 300 words | $0.0018 | 15 topics |
+| AI review, 300 to 800 words | $0.0046 | 8 topics |
+| AI review, 1,322 words | $0.0094 | 1 topic, 5 calls |
+| Shorten a paragraph | $0.0007 | 9 paragraphs |
+| Ask AI, one question | $0.0013 | 7 topics |
+| One message in a conversation | $0.0006 | 14 messages |
+| Write an Introduction | $0.0012 | 4 topics |
+| Topic Metadata | $0.0012 | 4 topics |
+| Refine one suggestion | $0.0005 | 4 suggestions |
+| New Topic | $0.0024 | 3 drafts |
+| Alt text | $0.0003 | 3 pictures |
+
+Each cost is for a request that finds the guide in the cache. The first request of a group writes it, which adds about $0.003.
+Import Rules wasn't measured again. On earlier code it cost $0.015 for a 1,516-word guide.
+
+**Caching.** Before 0.3.25 only Claude requests marked what to cache. OpenAI caches up to the end of the system message when a
+request has no mark, and that message ends with the word rules for the topic, so no review could reuse the guide and each one paid
+the cache write price for it. The guide, the rule packs and earlier turns are now marked for both (`PromptCache`,
+`docs/dev/ai-providers.md`). In the last run on the final code, over new topics:
+
+| Model | Reviews | Rewrites, questions and conversations |
+|---|---|---|
+| `openai/gpt-6-luna` | 3 of 3 read 24,349 tokens from the cache | 12 of 12 read at least 24,107 |
+| `anthropic/claude-haiku-5-5` | 4 of 4 read 35,866 tokens | 10 of 12 read at least 35,260. The other two were the first of their kind and wrote the entry |
+
+A single test with the old request shape read 0 tokens on the second review. Only a gateway was tried. No key for OpenAI, Azure,
+Anthropic or another provider's own address was available.
+
 ## Method
 
 - A throwaway harness (`dist/ai-run/`, git-ignored) drives the real Core code: `ActionRunner` (`PickCheckBlocks`, `Lint`,
