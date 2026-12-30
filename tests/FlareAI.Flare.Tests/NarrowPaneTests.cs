@@ -276,7 +276,7 @@ namespace FlareAI.Flare.Tests
         }
 
         /// <summary>A project report over the given topics (written under _root), done linting; runs <paramref name="body"/>.</summary>
-        private void WithProject(string[] topicsXml, int width, int height, Action<FindingsPanel, Form> body)
+        private void WithProject(string[] topicsXml, int width, int height, Action<FindingsPanel, Form> body, int watchdogMs = 60000)
         {
             var proj = System.IO.Path.Combine(_root, "proj");
             var content = System.IO.Path.Combine(proj, "Content", "billpay");
@@ -289,7 +289,7 @@ namespace FlareAI.Flare.Tests
                 System.IO.File.WriteAllText(f, topicsXml[i]);
                 files.Add(f);
             }
-            Sta(() =>
+            UiThread.Run(() =>
             {
                 var runner = new ActionRunner(new ScriptedLlmClient().When(r => true, r => ScriptedLlmClient.Reply.Text("{\"findings\":[]}")(r)), new PromptBuilder(null), 1024, new LongRuleGuide());
                 var panel = FindingsPanel.ForProject(runner, FlareSimDocument.FromXml(Topic), () => runner, p => null, files, "Billpay");
@@ -304,7 +304,7 @@ namespace FlareAI.Flare.Tests
                          30000, () => string.Join(" | ", All(panel).OfType<Label>().Select(l => l.Text).Where(t => !string.IsNullOrEmpty(t))));
                     body(panel, form);
                 }
-            });
+            }, watchdogMs);
         }
 
         [Theory]
@@ -1046,7 +1046,7 @@ namespace FlareAI.Flare.Tests
                     form.ClientSize = new Size(width, height); Pump(null, 80);
                     AssertThePaneIsSound(width + "x" + height + ": ", panel, list, walking);
                 }
-            });
+            }, watchdogMs: 240000);   // 66 resizes: the watchdog is for a hang, on a machine running the other shards too
         }
 
         // ---- the same size gives the same picture, whatever came before ----------------------------------------------
