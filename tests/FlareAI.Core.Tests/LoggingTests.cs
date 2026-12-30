@@ -57,11 +57,13 @@ namespace FlareAI.Core.Tests
             var runner = new ActionRunner(new FakeLlmClient(r => "[]"), new PromptBuilder(null), 1024, new FakeStyleService());
             var doc = new FakeDocumentAdapter("sample-topic.htm");
             string idDuring;
+            var wall = System.Diagnostics.Stopwatch.StartNew();
             using (Log.Command("check"))
             {
                 idDuring = Log.CommandId;
                 runner.Lint(runner.PickAllBlocks(doc));
             }
+            var limit = wall.ElapsedMilliseconds + 1;   // the logged times are milliseconds spent inside this block
 
             var events = rec.Mine;
             var start = events.Single(e => e.Event == "command_start");
@@ -73,10 +75,10 @@ namespace FlareAI.Core.Tests
             Assert.Equal("check", start.Fields["command"]);
             Assert.Equal("check", end.Fields["command"]);
             Assert.Equal("ok", end.Fields["result"]);
-            Assert.True((long)end.Fields["ms"] >= 0);
+            Assert.InRange((long)end.Fields["ms"], 0, limit);
             Assert.True((int)lint.Fields["findings"] > 0);
             Assert.True((int)lint.Fields["blocks"] > 0);
-            Assert.True((long)lint.Fields["ms"] >= 0);
+            Assert.InRange((long)lint.Fields["ms"], 0, limit);
             Assert.Equal("rules", lint.Fields["checks"]);
             Assert.Equal((int)lint.Fields["findings"], (int)lint.Fields["errors"] + (int)lint.Fields["warnings"] + (int)lint.Fields["suggestions"]);
 

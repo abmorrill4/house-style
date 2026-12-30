@@ -49,19 +49,7 @@ namespace FlareAI.Flare.Tests
             File.WriteAllText(Path.Combine(_dir, @"Project\TOCs\Main.fltoc"), toc.Append("</CatapultToc>").ToString());
         }
 
-        private static void OnUiThread(Action test)
-        {
-            Exception failure = null;
-            var thread = new Thread(() =>
-            {
-                try { UiThread.Enter(); test(); }
-                catch (Exception ex) { failure = ex; }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-            Assert.True(failure == null, failure == null ? "" : failure.ToString());
-        }
+        private static void OnUiThread(Action test) { UiThread.Run(test); }
 
         private static void Pump(Func<bool> done)
         {

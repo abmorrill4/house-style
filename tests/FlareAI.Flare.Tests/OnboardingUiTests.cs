@@ -539,7 +539,6 @@ namespace FlareAI.Flare.Tests
         private static void Sta(Action body)
         {
             _stage = "not started";
-            Exception error = null;
             // A failed step can leave a form unable to dispose, and that error then hides the step's: keep the first
             // assertion or timeout raised on the test's thread too.
             Exception first = null;
@@ -551,23 +550,20 @@ namespace FlareAI.Flare.Tests
                 if (raised.Count < 8) raised.Add(e.Exception.GetType().Name + ": " + e.Exception.Message + " at " + (e.Exception.StackTrace ?? "").Split('\n').FirstOrDefault());
                 if (first == null && (e.Exception is Xunit.Sdk.XunitException || e.Exception is TimeoutException)) first = e.Exception;
             };
-            var t = ui = new Thread(() =>
-            {
-                UiThread.Enter();
-                try { body(); } catch (Exception ex) { error = ex; }
-            });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
             AppDomain.CurrentDomain.FirstChanceException += seen;
             try
             {
-                t.Start();
                 // The test passes in about 2 s. A hang (#295) blocks the thread for good, so a short limit fails it fast; the last Mark says where.
-                if (!t.Join(60000)) throw new TimeoutException("The UI test didn't finish in 60 s. It was stuck at: " + _stage + ". Its thread is " + t.ThreadState + ". Where it is: " + StackOf(t));
+                UiThread.Run(() => { ui = Thread.CurrentThread; body(); }, 60000,
+                             t => "It was stuck at: " + _stage + ". Its thread is " + t.ThreadState + ". Where it is: " + StackOf(t));
+            }
+            catch (Exception ex) when (ex.InnerException != null)
+            {
+                var error = ex.InnerException;
+                if (first != null && first != error) throw new Exception(first.Message + " (then: " + error.Message + ")", first);
+                throw new Exception(error.Message + " Raised on the test's thread: " + string.Join(" | ", raised.ToArray()), error);
             }
             finally { AppDomain.CurrentDomain.FirstChanceException -= seen; }
-            if (error != null && first != null && first != error) throw new Exception(first.Message + " (then: " + error.Message + ")", first);
-            if (error != null) throw new Exception(error.Message + " Raised on the test's thread: " + string.Join(" | ", raised.ToArray()), error);
         }
 
         /// <summary>The stack of a thread that is stuck (#295), so the failure says where. Suspending it is safe here: the test is over.</summary>

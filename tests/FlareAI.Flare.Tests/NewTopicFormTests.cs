@@ -67,10 +67,8 @@ namespace FlareAI.Flare.Tests
 
         private void Run(Action<Window> body)
         {
-            Exception error = null;
-            var t = new Thread(() =>
+            UiThread.Run(() =>
             {
-                UiThread.Enter();
                 var w = new Window();
                 try
                 {
@@ -81,14 +79,8 @@ namespace FlareAI.Flare.Tests
                     w.Find<TextBox>("Paste your notes or a transcript").Text = "Turn on alerts.";
                     body(w);
                 }
-                catch (Exception ex) { error = ex; }
                 finally { if (w.Form != null) { w.Close = true; w.Form.Dispose(); } }
-            });
-            t.SetApartmentState(ApartmentState.STA);
-            t.IsBackground = true;
-            t.Start();
-            if (!t.Join(60000)) throw new TimeoutException("The New Topic test didn't finish in 60 s.");
-            if (error != null) throw new Exception(error.Message, error);
+            }, 60000);
         }
 
         [DesktopFact]
