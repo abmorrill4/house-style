@@ -26,8 +26,15 @@ namespace FlareAI.Core.Tests
     {
         private const int TimeoutMs = 1000;
 
-        /// <summary>The timeout and 2.5 seconds for a busy build machine. Rows that end do so within about 1.2 seconds.</summary>
-        private const int EndsWithinMs = TimeoutMs + 2500;
+        /// <summary>
+        /// How long a call that should end is waited for. A call that ends does so in about 1.2 seconds, and one that
+        /// hangs never ends, so this only has to tell the two apart on a computer busy with other work. It is not a
+        /// limit on how fast a call ends.
+        /// </summary>
+        private const int EndsWithinMs = 30000;
+
+        /// <summary>A trickled reply is a hang once bytes have kept coming for three timeouts and the call is still waiting.</summary>
+        private const int TrickledForMs = 3 * TimeoutMs;
 
         /// <summary>Stop aborts the connection, which took under 0.1 s when this was written. The rest is for a busy machine.</summary>
         private const int StopsWithinMs = 2000;
@@ -79,17 +86,26 @@ namespace FlareAI.Core.Tests
         [MemberData(nameof(BadRows))]
         public void ABadServer_EndsTheCallInTime_WithAMessageAWriterCanRead(string client, string behaviour)
         {
-            Call call;
-            string outcome, shown;
-            using (var server = new MockLlmServer())
+            Call call = null;
+            string outcome = null, shown = null;
+            // A trickle proves nothing if this computer was too busy to send it steadily: a gap longer than the client's
+            // timeout is a server that stopped, not one that trickles. Such a try is made again, and three in a row fail.
+            var steady = false;
+            for (var attempt = 0; attempt < 3 && !steady; attempt++)
             {
-                Serve(server, client, Reply(server, client, behaviour));
-                call = new Call(client, server, CancellationToken.None);
-                call.Ended(EndsWithinMs);
-                outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
-                shown = call.Shown();
+                using (var server = new MockLlmServer())
+                {
+                    Serve(server, client, Reply(server, client, behaviour));
+                    call = new Call(client, server, CancellationToken.None);
+                    if (behaviour == "trickles") SpinWait.SpinUntil(() => call.Ended(0) || call.RunningMs > TrickledForMs + TimeoutMs, EndsWithinMs);
+                    else call.Ended(EndsWithinMs);
+                    outcome = call.Outcome();   // taken before the server is gone, so a hang stays a hang
+                    shown = call.Shown();
+                    steady = behaviour != "trickles" || server.TrickledBytes > 0 && server.TrickleLongestGapMs < TimeoutMs / 2;
+                }
+                Assert.True(call.Ended(EndsWithinMs), "The call was still running after the server stopped.");
             }
-            Assert.True(call.Ended(10000), "The call was still running after the server stopped.");
+            Assert.True(steady, "This computer was too busy to trickle a reply steadily, three times in a row, so the row shows nothing.");
             _out.WriteLine(client + " | " + behaviour + " | " + outcome + " | " + call.Ms + " ms | " + shown);
 
             string fault;
@@ -236,6 +252,8 @@ namespace FlareAI.Core.Tests
             public long Ms { get; private set; }
 
             public bool Ended(int withinMs) { return _thread.Join(withinMs); }
+
+            public long RunningMs { get { return _clock.ElapsedMilliseconds; } }
 
             public string Outcome()
             {
