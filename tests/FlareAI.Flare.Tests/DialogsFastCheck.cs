@@ -44,6 +44,11 @@ namespace FlareAI.Flare.Tests
     /// GDI objects over 2 closes instead of 17, so something left behind on fewer than every close can pass. The two
     /// cases with a real slow pattern take the engine's own two seconds in both runs.
     /// </para>
+    /// <para>
+    /// A second, idle UI thread beats beside the window's. A gap over the bound is a stall only when that control thread
+    /// kept beating. When it stopped too, the computer was too busy and the window is opened and watched again, up to
+    /// three times, after which the case fails. A gap under the bound passes whatever the control thread did.
+    /// </para>
     /// </summary>
     [Collection("DialogsFastCheck")]
     public class DialogsFastCheck : IDisposable
@@ -55,6 +60,9 @@ namespace FlareAI.Flare.Tests
         /// </summary>
         private const int BoundMs = 500;
         private static readonly bool Long = Environment.GetEnvironmentVariable("HOUSESTYLE_FASTCHECK_LONG") == "1";
+        /// <summary>A control gap over this means the computer was too busy for a try to show anything.</summary>
+        private const int ControlBoundMs = BoundMs / 2;
+        private const int Tries = 3;
         /// <summary>How long the heartbeat watches the work. The slow fake waits at least this long.</summary>
         private static readonly int HoldMs = Long ? 2000 : 900;
         /// <summary>
@@ -175,11 +183,43 @@ namespace FlareAI.Flare.Tests
                 using (var faults = new Faults())
                 {
                     var baseline = UiProcess.PoolBusy();
-                    WatchAndClose(d, name, faults, baseline);
+                    Measure(name, attempt => WatchAndClose(d, name, attempt, faults, baseline));
                     CloseAgainAndAgain(d, faults, baseline);
                 }
             }
             finally { Thread.CurrentThread.Priority = priority; }
+        }
+
+        /// <summary>One try's longest gaps: the window's thread, and the control thread over the same time.</summary>
+        private struct Gaps
+        {
+            public int Window, Control;
+            public bool TooBusy { get { return Window > BoundMs && Control > ControlBoundMs; } }
+        }
+
+        /// <summary>Tries until one shows something. A stall fails at once, and so do three tries on a computer too busy to tell.</summary>
+        private void Measure(string name, Func<int, Gaps> watch)
+        {
+            var busy = new List<string>();
+            for (var attempt = 1; attempt <= Tries; attempt++)
+            {
+                var gaps = watch(attempt);
+                if (!gaps.TooBusy) return;
+                busy.Add("window " + gaps.Window + " ms, control " + gaps.Control + " ms");
+            }
+            Assert.True(false, name + ": this computer was too busy to measure, three times in a row (" + string.Join("; ", busy.ToArray()) + "; the window's bound is "
+                + BoundMs + " ms and the control's is " + ControlBoundMs + " ms)");
+        }
+
+        /// <summary>Reads both heartbeats, prints them, and fails when the window stood still while the control kept beating.</summary>
+        private Gaps Read(string name, int attempt, UiStall heart, ControlBeat control, long from)
+        {
+            var to = Stopwatch.GetTimestamp();
+            var gaps = new Gaps { Window = heart.LongestGapMs(from, to), Control = control.LongestGapMs(from, to) };
+            _out.WriteLine(name + "\tlongest gap " + gaps.Window + " ms\tcontrol gap " + gaps.Control + " ms\ttry " + attempt + (gaps.TooBusy ? "\ttoo busy" : ""));
+            Assert.True(gaps.Window <= BoundMs || gaps.TooBusy, "the window stood still for " + gaps.Window + " ms while its work ran (the bound is " + BoundMs
+                + " ms; a thread doing nothing stood still for " + gaps.Control + " ms)");
+            return gaps;
         }
 
         private static void NoFaults(Faults faults, string when)
@@ -197,12 +237,14 @@ namespace FlareAI.Flare.Tests
         }
 
         /// <summary>One run against the slow fake: the heartbeat first, then the window is closed with the work still under way.</summary>
-        private void WatchAndClose(Dialog d, string name, Faults faults, int baseline)
+        private Gaps WatchAndClose(Dialog d, string name, int attempt, Faults faults, int baseline)
         {
             var slow = new SlowWork();
             var s = d.Open(this, slow);
+            Gaps gaps;
             try
             {
+                using (var control = new ControlBeat())
                 using (var heart = new UiStall())
                 {
                     s.Form.Show();
@@ -230,11 +272,11 @@ namespace FlareAI.Flare.Tests
                         Assert.False(d.Gated && s.Done() && !slow.Opened, "the work finished without waiting for the slow fake");
                         return (Stopwatch.GetTimestamp() - from) * 1000 / Stopwatch.Frequency >= HoldMs;
                     }, "the watch didn't end");
-                    var gap = heart.LongestGapMs(from, Stopwatch.GetTimestamp());
-                    _out.WriteLine(name + "\tlongest gap " + gap + " ms");
-                    Assert.True(gap <= BoundMs, "the window stood still for " + gap + " ms while its work ran (the bound is " + BoundMs + " ms)");
+                    gaps = Read(name, attempt, heart, control, from);
                     Assert.True(!hooked || slow.Entered, "the work never reached the slow fake");
                 }
+                // A try that shows nothing is thrown away: the work may have ended while the computer wasn't running us.
+                if (gaps.TooBusy) return gaps;
                 Close(s, "the close during the slow work");
                 slow.Open();
                 if (s.Finished != null) Pump(s.Finished, "the work never finished");
@@ -242,6 +284,7 @@ namespace FlareAI.Flare.Tests
             }
             finally { slow.Open(); s.Drop(); }
             NoFaults(faults, "closing during the slow work");
+            return gaps;
         }
 
         private void CloseAgainAndAgain(Dialog d, Faults faults, int baseline)
@@ -737,14 +780,35 @@ namespace FlareAI.Flare.Tests
         {
             UiThread.Run(() =>
             {
-                using (var heart = new UiStall())
-                {
-                    var from = Stopwatch.GetTimestamp();
-                    Thread.Sleep(HoldMs);
-                    Application.DoEvents();
-                    Assert.True(heart.LongestGapMs(from, Stopwatch.GetTimestamp()) > BoundMs);
-                }
+                var error = Assert.ThrowsAny<Exception>(() => Measure("self test", attempt => Stand(attempt, false)));
+                Assert.Contains("the window stood still for", error.Message);
             });
+        }
+
+        [Fact]
+        public void AComputerTooBusyToMeasureFails()
+        {
+            UiThread.Run(() =>
+            {
+                var tries = 0;
+                var error = Assert.ThrowsAny<Exception>(() => Measure("self test", attempt => { tries++; return Stand(attempt, true); }));
+                Assert.Contains("too busy to measure, three times in a row", error.Message);
+                Assert.Equal(Tries, tries);
+            });
+        }
+
+        /// <summary>A try in which this thread stands still, and the control thread too when <paramref name="starved"/>.</summary>
+        private Gaps Stand(int attempt, bool starved)
+        {
+            using (var control = new ControlBeat())
+            using (var heart = new UiStall())
+            {
+                var from = Stopwatch.GetTimestamp();
+                if (starved) control.Sleep(HoldMs);
+                Thread.Sleep(HoldMs);
+                Application.DoEvents();
+                return Read("self test", attempt, heart, control, from);
+            }
         }
 
         [Fact]

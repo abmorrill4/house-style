@@ -19,7 +19,7 @@ namespace FlareAI.Flare.Tests
 
         public UiStall()
         {
-            _timer.Tick += (s, e) => _ticks.Add(Stopwatch.GetTimestamp());
+            _timer.Tick += (s, e) => { lock (_ticks) _ticks.Add(Stopwatch.GetTimestamp()); };
             _timer.Start();
         }
 
@@ -27,7 +27,9 @@ namespace FlareAI.Flare.Tests
         public int LongestGapMs(long from, long to)
         {
             long last = from, longest = 0;
-            foreach (var t in _ticks.Where(t => t > from && t < to).Concat(new[] { to }))
+            long[] ticks;
+            lock (_ticks) ticks = _ticks.ToArray();
+            foreach (var t in ticks.Where(t => t > from && t < to).Concat(new[] { to }))
             {
                 longest = Math.Max(longest, t - last);
                 last = t;
@@ -36,6 +38,61 @@ namespace FlareAI.Flare.Tests
         }
 
         public void Dispose() { _timer.Dispose(); }
+    }
+
+    /// <summary>
+    /// The same heartbeat on a second UI thread that does nothing else, at the watched thread's priority. When it stops
+    /// too, the computer was not running these threads, and a gap on the watched thread says nothing about the window.
+    /// </summary>
+    internal sealed class ControlBeat : IDisposable
+    {
+        private readonly ManualResetEvent _beating = new ManualResetEvent(false);
+        private readonly Thread _thread;
+        private UiStall _heart;
+        private Exception _error;
+        private volatile bool _stop;
+        private int _sleepMs;
+
+        public ControlBeat()
+        {
+            _thread = new Thread(() =>
+            {
+                try
+                {
+                    UiThread.Run(() =>
+                    {
+                        Thread.CurrentThread.Priority = ThreadPriority.Highest;
+                        using (_heart = new UiStall())
+                        using (var watch = new System.Windows.Forms.Timer { Interval = 10 })
+                        {
+                            watch.Tick += (s, e) =>
+                            {
+                                _beating.Set();
+                                var sleep = Interlocked.Exchange(ref _sleepMs, 0);
+                                if (sleep > 0) Thread.Sleep(sleep);
+                                if (_stop) Application.ExitThread();
+                            };
+                            watch.Start();
+                            Application.Run();
+                        }
+                    });
+                }
+                catch (Exception ex) { _error = ex; _beating.Set(); }
+            }) { IsBackground = true };
+            _thread.Start();
+            if (!_beating.WaitOne(30000) || _error != null) throw new InvalidOperationException("The control heartbeat didn't start.", _error);
+        }
+
+        /// <summary>Makes the control thread stand still once, as a starved computer would.</summary>
+        public void Sleep(int ms) { Interlocked.Exchange(ref _sleepMs, ms); }
+
+        public int LongestGapMs(long from, long to) { return _heart.LongestGapMs(from, to); }
+
+        public void Dispose()
+        {
+            _stop = true;
+            if (!_thread.Join(30000)) throw new TimeoutException("The control heartbeat didn't stop.");
+        }
     }
 
     /// <summary>A slow model reply, file read or preview that lasts until the test lets it go.</summary>
