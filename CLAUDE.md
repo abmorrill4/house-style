@@ -190,6 +190,16 @@ pwsh scripts/test.ps1                                                        # t
   checks are `build` and `feedback-worker`. Commit messages are a short summary line plus a body listing what changed and why.
 - **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
   label, plus one origin label: `from:tester`, `from:owner` or `from:research`.
+- **An issue made from a tester report** starts with `Source report: house-style-reports#N`, one line per report. After a
+  release, `release.ps1` lists the open `problem` and `false-positive` reports whose issues are all closed. Close those, and
+  close by hand the ones it never lists: crash reports (`error`) and reports no issue names. Never copy a report's text or
+  a tester's name into a public issue.
+- **Triage a new report** by first running `pwsh scripts/related.ps1 -Report N` in the private `house-style-factory` repo.
+  It lists the reports, issues and merged pull requests about the same rule or topic. Then say which it is:
+  - Fixed. Name the pull request and the release.
+  - Already tracked. Name the issue and add a `Source report` line to it.
+  - Decided before. Name the earlier report and why. A one-off closed earlier comes back here if more reports arrive.
+  - New. Only a report that is none of these becomes an issue.
 - **The roadmap** is the project board at https://github.com/users/abmorrill4/projects/2. There are no phases,
   milestones or themes. Every open issue has its own `When` (Now, Next, Later) on the board, and its `area:*` label puts it in a product area.
 - **Release notes.** CI fails a PR that changes `src/` or `styleguide/` without a `changes/<name>.md` note
