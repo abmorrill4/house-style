@@ -149,6 +149,7 @@ namespace FlareAI.Core.Tests
         [Theory]
         [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam. Then wait.</p>", "<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Internal\">Then wait.</p>")]
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<p>Do one of these:</p><ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]
+        [InlineData("<p>Open Settings. Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></p>", "<p>To reset this:</p><ol><li>Open Settings.</li><li>Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></li></ol>")]   // small words say nothing
         [InlineData("<ul><li>Call support or wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support.</li><li>Or call and wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]   // "call" is in both
         public void ARestructure_ThatKeepsThemThere_IsOffered(string block, string answer)
         {
@@ -157,6 +158,23 @@ namespace FlareAI.Core.Tests
             FakeLlmClient llm;
             var proposal = Answers(answer, out llm).Restructure(doc, blocks, "Split it.");
             Assert.True(proposal.Validation.IsValid, proposal.Validation.ToString());
+        }
+
+        /// <summary>Alt text is checked against the paragraph where it stands, under the topic's or the list item's own condition.</summary>
+        [Theory]
+        [InlineData("<html MadCap:conditions=\"Default.Print\" xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><p>Select Save. <img src=\"a.png\" /></p></body></html>")]
+        [InlineData("<html xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"><body><ul><li MadCap:conditions=\"Default.Print\"><p>Select Save. <img src=\"a.png\" /></p></li></ul></body></html>")]
+        public void AltText_IsAdded_UnderACondition(string topic)
+        {
+            var path = Path.Combine(Path.GetTempPath(), "flareai-cond-" + Guid.NewGuid().ToString("N") + ".htm");
+            File.WriteAllText(path, topic);
+            try
+            {
+                var doc = new FakeDocumentAdapter(path, true);
+                AltText.Apply(doc, doc.Document.SelectSingleNode("//p"), "a.png", "The Save button");
+                Assert.Single(doc.Replacements);
+            }
+            finally { File.Delete(path); }
         }
 
         [Fact]
@@ -169,10 +187,11 @@ namespace FlareAI.Core.Tests
                 const string ns = " xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"";
                 File.WriteAllText(Path.Combine(root, "T.flprj"), "<CatapultProject />");
                 File.WriteAllText(Path.Combine(root, "Content", "Snippets", "s.flsnp"), "<html" + ns + "><body><p>Snippet words. <i MadCap:conditions=\"Default.Internal\">Hidden four.</i></p></body></html>");
+                File.WriteAllText(Path.Combine(root, "Content", "Snippets", "i.flsnp"), "<html MadCap:conditions=\"Default.Internal\"" + ns + "><body><p>Hidden five.</p></body></html>");
                 var topic = Path.Combine(root, "Content", "t.htm");
                 File.WriteAllText(topic, "<html" + ns + "><body><h1>Pay a bill</h1><p>Pay from any account. <span MadCap:conditions=\"Default.Internal\">Hidden one.</span></p>" +
                                          "<p MadCap:conditions=\"Default.Internal\">Hidden two.</p><ul><li>Choose a payee.</li><li MadCap:conditions=\"Default.Internal\">Hidden three.</li></ul>" +
-                                         "<MadCap:snippetBlock src=\"Snippets/s.flsnp\" /><p MadCap:conditions=\"\">Plain words.</p></body></html>");
+                                         "<MadCap:snippetBlock src=\"Snippets/s.flsnp\" /><MadCap:snippetBlock src=\"Snippets/i.flsnp\" /><p MadCap:conditions=\"\">Plain words.</p></body></html>");
                 var doc = new FakeDocumentAdapter(topic, true);
                 var runner = Runner(new FakeLlmClient(r => "{}"));
 
@@ -181,6 +200,31 @@ namespace FlareAI.Core.Tests
                 Assert.DoesNotContain("Hidden", read);
                 foreach (var kept in new[] { "Pay a bill", "Pay from any account.", "Choose a payee.", "Snippet words.", "Plain words." }) Assert.Contains(kept, read);
                 Assert.Contains("Hidden two.", doc.Document.InnerText);   // the topic itself is not touched
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
+        /// <summary>The command says so before its window opens: an error there would offer to report a problem.</summary>
+        [Theory]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p>", "All of this topic's text has a condition, so House Style didn't draft from it.")]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p> </p>", "All of this topic's text has a condition, so House Style didn't draft from it.")]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p>Call support.</p>", null)]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><MadCap:snippetBlock src=\"s.flsnp\" />", null)]   // the snippet has words
+        [InlineData("<p>Call support.</p>", null)]
+        public void ATopic_WhoseEveryWordHasACondition_SaysWhyThereIsNoDraft(string body, string refusal)
+        {
+            var root = Path.Combine(Path.GetTempPath(), "flareai-cond-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                const string ns = " xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"";
+                var path = Path.Combine(root, "t.htm");
+                File.WriteAllText(Path.Combine(root, "T.flprj"), "<CatapultProject />");
+                File.WriteAllText(Path.Combine(root, "s.flsnp"), "<html" + ns + "><body><p>Snippet words.</p></body></html>");
+                File.WriteAllText(path, "<html" + ns + "><body>" + body + "</body></html>");
+                var llm = new FakeLlmClient(r => "{}");
+                Assert.Equal(refusal, Runner(llm).AssistRefusal(new FakeDocumentAdapter(path, true)));
+                Assert.Empty(llm.Requests);
             }
             finally { Directory.Delete(root, true); }
         }

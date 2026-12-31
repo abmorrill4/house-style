@@ -55,6 +55,11 @@ namespace FlareAI.Core.Editing
             var r = new ValidationResult();
             if (proposed == null || proposed.Count == 0) { r.Errors.Add("Model returned no blocks."); return r; }
 
+            CheckCharacters(proposed, r);
+            if (!r.IsValid) return r;   // nothing below can write out such a character to compare it
+            if (proposed.All(n => n.InnerText.Trim().Length == 0) && original.Any(n => n.InnerText.Trim().Length > 0)) r.Errors.Add("The suggestion has no text.");
+            else if (Elements(proposed).Count(IsEmptyParagraph) > Elements(original).Count(IsEmptyParagraph)) r.Errors.Add("The suggestion has an empty paragraph.");
+
             // 1. element vocabulary / namespaces, namespace declarations, comments and other nodes
             foreach (var p in proposed) CheckVocabulary(p, r);
             CheckDeclarations(original, proposed, r);
@@ -64,6 +69,8 @@ namespace FlareAI.Core.Editing
             //    a class or condition marks the text it marked
             MatchElements(original, proposed, r);
             MatchMarks(original, proposed, r);
+            CheckConditions(original, proposed, r);
+            MatchCode(original, proposed, r);
 
             // 3. sanity: wildly different size suggests the model answered in prose instead of editing
             var lenBefore = TextLength(original);
@@ -116,6 +123,98 @@ namespace FlareAI.Core.Editing
                 foreach (XmlNode c in n.ChildNodes) CheckVocabulary(c, r);
             }
         }
+
+        private static readonly HashSet<string> Paragraphs = new HashSet<string>(StringComparer.Ordinal) { "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "dt", "dd" };
+
+        private static bool IsEmptyParagraph(XmlElement e)
+        {
+            return Paragraphs.Contains(e.LocalName) && e.InnerText.Trim().Length == 0 && !Elements(e.ChildNodes.Cast<XmlNode>()).Any(IsItem);
+        }
+
+        private static void CheckCharacters(IList<XmlNode> proposed, ValidationResult r)
+        {
+            foreach (var n in proposed)
+                if (!XmlChars.Fine(n.Value) || !XmlChars.Fine(n.InnerText) || Elements(new[] { n }).Any(e => e.Attributes.Cast<XmlAttribute>().Any(a => !XmlChars.Fine(a.Value))))
+                    { r.Errors.Add("Remove the characters that can't be saved in a topic."); return; }
+        }
+
+        private static readonly HashSet<string> CodeNames = new HashSet<string>(StringComparer.Ordinal) { "code", "kbd", "samp", "var", "pre" };
+
+        /// <summary>
+        /// Words that the original has only under a condition can be internal, so the suggestion has them only under the same
+        /// condition. <see cref="MatchMarks"/> sees that the marked text is still there, not that it was also copied out.
+        /// </summary>
+        private static void CheckConditions(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var had = WordsByCondition(original);
+            var moved = new List<string>();
+            foreach (var word in WordsByCondition(proposed))
+            {
+                HashSet<string> before;
+                if (had.TryGetValue(word.Key, out before) && !before.Contains("") && !word.Value.IsSubsetOf(before)) moved.Add(word.Key);
+            }
+            if (moved.Count == 0) return;
+            Refuse(r, MarkThing, true, "Moved words out of a condition: " + Clip(string.Join(" ", moved.ToArray())));
+            r.Corrections.Add("These words may be used only inside the element whose MadCap:conditions they had: " + string.Join(", ", moved.ToArray()) + ".");
+        }
+
+        /// <summary>Each word with the conditions it is under, "" for none.</summary>
+        private static Dictionary<string, HashSet<string>> WordsByCondition(IEnumerable<XmlNode> nodes)
+        {
+            var words = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var n in nodes) AddWords(n, new string[0], words);
+            return words;
+        }
+
+        /// <summary>Words that say nothing by themselves, so a new sentence may use one that was only under a condition.</summary>
+        private static readonly HashSet<string> SmallWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do", "does", "for", "from", "has", "have", "how", "if", "in", "into", "is", "it", "its",
+            "no", "not", "of", "on", "or", "so", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "up", "was", "we", "what", "when",
+            "which", "will", "with", "you", "your"
+        };
+
+        // The conditions of what the text is in count only inside the nodes given: outside them they are the same for all of it.
+        private static void AddWords(XmlNode at, ICollection<string> above, Dictionary<string, HashSet<string>> words)
+        {
+            var tags = new SortedSet<string>(above, StringComparer.Ordinal);
+            if (at is XmlElement)
+                foreach (var tag in ((XmlElement)at).GetAttribute("conditions", BlockSelector.MadCapNs).Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (tag.Trim().Length > 0) tags.Add(tag.Trim());
+            var key = string.Join(",", tags.ToArray());
+            foreach (XmlNode c in at.ChildNodes)
+            {
+                if (c.NodeType == XmlNodeType.Element) { AddWords(c, tags, words); continue; }
+                if (!IsText(c) && c.NodeType != XmlNodeType.CDATA) continue;
+                foreach (Match m in Regex.Matches(c.Value, @"\w+"))
+                {
+                    if (SmallWords.Contains(m.Value)) continue;
+                    HashSet<string> under;
+                    if (!words.TryGetValue(m.Value, out under)) words[m.Value] = under = new HashSet<string>(StringComparer.Ordinal);
+                    under.Add(key);
+                }
+            }
+        }
+
+        /// <summary>What the reader types or reads as code comes back word for word, in any place. More of it is fine.</summary>
+        private static void MatchCode(IList<XmlNode> original, IList<XmlNode> proposed, ValidationResult r)
+        {
+            var have = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var e in Elements(proposed).Where(IsCode)) Count(have, CodeText(e));
+            foreach (var e in Elements(original).Where(IsCode))
+            {
+                var key = CodeText(e);
+                int left;
+                if (have.TryGetValue(key, out left) && left > 0) { have[key] = left - 1; continue; }
+                Refuse(r, "text formatted as code", false, "Dropped or altered code: " + Clip(VisibleText(e)));
+                r.Corrections.Add("The " + e.LocalName + " text '" + VisibleText(e) + "' was changed or removed. Return it exactly.");
+            }
+        }
+
+        /// <summary>The code to compare. Line breaks and spaces count only where the reader sees them, in pre.</summary>
+        private static string CodeText(XmlElement e) { return e.LocalName == "pre" ? "pre " + e.InnerText.Replace("\r\n", "\n").Trim('\n') : Content(e, false); }
+
+        private static bool IsCode(XmlElement e) { return e.NamespaceURI.Length == 0 && CodeNames.Contains(e.LocalName) && e.InnerText.Trim().Length > 0; }
 
         private const string LinkThing = "a link";
         private const string EmbeddedThing = "an image, video or other embedded item";
@@ -212,8 +311,11 @@ namespace FlareAI.Core.Editing
         /// <summary>MadCap elements, images and embedded content: what they are is part of the content around them.</summary>
         private static bool IsItem(XmlElement e)
         {
-            return e.NamespaceURI == BlockSelector.MadCapNs || e.LocalName == "img" || Embedded.Contains(e.LocalName);
+            return e.NamespaceURI == BlockSelector.MadCapNs || IsEmbedded(e);
         }
+
+        /// <summary>A picture, video or other item the reader sees that has no words.</summary>
+        internal static bool IsEmbedded(XmlNode n) { return n.LocalName == "img" || Embedded.Contains(n.LocalName); }
 
         /// <summary>
         /// The parsed values an element must keep. MadCap and embedded elements keep every attribute. Other elements keep all but

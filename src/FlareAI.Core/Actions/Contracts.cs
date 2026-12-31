@@ -22,6 +22,9 @@ namespace FlareAI.Core.Actions
         /// <summary>The character the reader sees right before each run and right after it, across inline markup; '\0' at a block's edge.</summary>
         public Dictionary<string, char> Before { get; private set; }
         public Dictionary<string, char> After { get; private set; }
+        /// <summary>The paragraph, list item or cell each run is in, and those of them that hold something besides runs to change (code, a variable, an image).</summary>
+        private readonly Dictionary<string, XmlNode> _blockOf = new Dictionary<string, XmlNode>(StringComparer.Ordinal);
+        private readonly HashSet<XmlNode> _holdsMore = new HashSet<XmlNode>();
         /// <summary>The unit as XHTML with every editable run marked ⟦r3⟧text⟦/r3⟧ — context and addresses in one.</summary>
         public string Marked { get; private set; }
 
@@ -42,8 +45,13 @@ namespace FlareAI.Core.Actions
                 map.Texts[id] = live[i].Value;
                 map.Before[id] = Neighbour(live[i], false, removed);
                 map.After[id] = Neighbour(live[i], true, removed);
+                map._blockOf[id] = BlockAround(live[i]);
                 cloneRuns[i].Value = "⟦" + id + "⟧" + cloneRuns[i].Value + "⟦/" + id + "⟧";
             }
+            map.PartlyConditioned = blocks.SelectMany(b => TextUnder(b, removed)).Select(ConditionsOf).Distinct().Count() > 1;   // code too: its words can be copied
+            var runs = new HashSet<XmlNode>(live.Cast<XmlNode>());
+            foreach (var block in map._blockOf.Values.Distinct())
+                if (HoldsMore(block, runs, removed)) map._holdsMore.Add(block);
             // As the author reads it: pending deletions gone, pending insertions plain text (runs map one-to-one).
             map.Marked = XhtmlFragment.Serialize(AcceptedView.Of(clones));
             return map;
@@ -54,6 +62,52 @@ namespace FlareAI.Core.Actions
             "body", "p", "div", "ul", "ol", "li", "dl", "dt", "dd", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption",
             "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "br", "img", "snippetBlock"
         };
+
+        /// <summary>True when only some of the text has a condition, or parts of it have different ones: which output shows it differs.</summary>
+        public bool PartlyConditioned { get; private set; }
+
+        private static IEnumerable<XmlNode> TextUnder(XmlNode at, HashSet<string> removed)
+        {
+            if (at is XmlText) return at.Value.Trim().Length > 0 ? new[] { at } : new XmlNode[0];
+            return TrackedChanges.IsDeleted(at, removed) ? new XmlNode[0] : at.ChildNodes.Cast<XmlNode>().SelectMany(c => TextUnder(c, removed));
+        }
+
+        private static string ConditionsOf(XmlNode run)
+        {
+            var tags = new SortedSet<string>(StringComparer.Ordinal);
+            TextLines.AddConditions(run.ParentNode, tags);
+            return string.Join(",", tags.ToArray());
+        }
+
+        private static XmlNode BlockAround(XmlNode run)
+        {
+            var n = run.ParentNode;
+            while (n.ParentNode != null && n.ParentNode.NodeType == XmlNodeType.Element && !BlockNames.Contains(n.LocalName)) n = n.ParentNode;
+            return n;
+        }
+
+        private static bool HoldsMore(XmlNode at, HashSet<XmlNode> runs, HashSet<string> removed)
+        {
+            foreach (XmlNode c in at.ChildNodes)
+            {
+                if (c is XmlText) { if (!runs.Contains(c) && c.Value.Trim().Length > 0) return true; continue; }
+                if (c.NodeType != XmlNodeType.Element || TrackedChanges.IsDeleted(c, removed)) continue;
+                if (XhtmlValidator.IsEmbedded(c) || c.LocalName == "variable" || c.LocalName == "snippetText" || c.LocalName == "multimedia") return true;
+                if (!BlockNames.Contains(c.LocalName) && HoldsMore(c, runs, removed)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The changed runs of each paragraph, list item or cell that <paramref name="changes"/> would leave with nothing in it.
+        /// One run may lose all its words while its paragraph keeps others.
+        /// </summary>
+        internal List<string> Emptied(Dictionary<string, string> changes)
+        {
+            return Ids.GroupBy(id => _blockOf[id])
+                      .Where(b => !_holdsMore.Contains(b.Key) && b.All(id => { string now; return (changes.TryGetValue(id, out now) ? now : Texts[id]).Trim().Length == 0; }))
+                      .SelectMany(b => b.Where(changes.ContainsKey)).ToList();
+        }
 
         private static char Neighbour(XmlNode run, bool forward, HashSet<string> removed)
         {
@@ -223,7 +277,8 @@ namespace FlareAI.Core.Actions
                 }
                 var replacement = f["replacement"] == null || f["replacement"].Type == JTokenType.Null ? null : (string)f["replacement"];
                 if (replacement != null) replacement = RunText.Unescape(replacement, excerpt);
-                if (replacement != null && (RunText.AddsMarkup(replacement, excerpt) || replacement == excerpt)) replacement = null;
+                if (replacement != null && (RunText.AddsMarkup(replacement, excerpt) || !XmlChars.Fine(replacement) || replacement == excerpt)) replacement = null;
+                if (replacement != null && replacement.Trim().Length == 0 && map.Emptied(new Dictionary<string, string> { { runId, text.Replace(excerpt, replacement) } }).Count > 0) replacement = null;   // the whole paragraph
                 var rid = (string)f["rule_id"];
                 list.Add(new StyleFinding
                 {
@@ -279,6 +334,7 @@ namespace FlareAI.Core.Actions
                 if (!correctsOnly && text.Trim() == old.Trim()) continue;
                 text = RunText.Unescape(text, old);
                 if (RunText.AddsMarkup(text, old)) { errors.Add("Run " + id + " contains markup or run markers; give plain text only."); if (rejected != null) rejected.Add(id); continue; }
+                if (!XmlChars.Fine(text)) { errors.Add("Run " + id + " contains a character a topic can't hold; leave out control characters."); if (rejected != null) rejected.Add(id); continue; }
                 // A run right after inline markup continues its sentence ("<b>Transfers</b> page. Each…"): models tend to
                 // read it as a new sentence and drop the words that finish the old one. Bench: Haiku did, every time.
                 var head = ContinuationHead(map, id, old);
@@ -296,6 +352,12 @@ namespace FlareAI.Core.Actions
                 }
                 text = RunText.Spaced(old, text, map.Before[id], map.After[id]);
                 if (text != old) changes[id] = text;
+            }
+            foreach (var id in map.Emptied(changes))
+            {
+                changes.Remove(id);
+                errors.Add("Run " + id + " would leave its paragraph with no words; give its new text.");
+                if (rejected != null) rejected.Add(id);
             }
             return changes;
         }
@@ -404,7 +466,7 @@ namespace FlareAI.Core.Actions
         /// <summary>Alt text cut to <see cref="AltMaxLength"/> at a word boundary, without a dangling comma or "and".</summary>
         public static string FitAlt(string alt)
         {
-            alt = (alt ?? "").Trim();
+            alt = XmlChars.Clean(alt ?? "").Trim();
             if (alt.Length <= AltMaxLength) return alt;
             var cut = alt.Substring(0, AltMaxLength + 1);
             var space = cut.LastIndexOf(' ');

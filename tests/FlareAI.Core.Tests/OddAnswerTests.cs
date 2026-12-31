@@ -130,6 +130,34 @@ namespace FlareAI.Core.Tests
         }
 
         [Fact]
+        public void AReplyInAskAi_WithAChangeThatNamesNoText_SaysNothingWasChanged()
+        {
+            List<XmlNode> blocks;
+            var doc = Topic("<p>Set the date.</p>", out blocks);
+            var answer = new JObject { ["kind"] = "change", ["answer"] = "Done.", ["changes"] = new JArray(new JObject { ["text"] = "x" }) };
+
+            var turn = Runner(new FakeLlmClient(r => answer.ToString())).Converse(doc, new Conversation(blocks), "Better.");
+
+            Assert.StartsWith("No wording changes.", turn.Answer);
+        }
+
+        [Theory]
+        [InlineData("<p>Set the date.</p>", "Set the date.", false)]
+        [InlineData("<p>Set the date. Then wait.</p>", " Then wait.", true)]
+        [InlineData("<p>Set the date.</p><p>Then wait.</p>", "Then wait.", false)]
+        [InlineData("<p>Set the date. <b>Now.</b></p>", "Now.", true)]
+        public void AReviewsReplacement_MayNotEmptyAParagraph(string body, string excerpt, bool offered)
+        {
+            var doc = new FakeDocumentAdapter("sample-topic.htm");
+            var blocks = XhtmlFragment.ParseInto(body, doc.Document);
+            var map = RunMap.Of(blocks);
+            var json = new JObject { ["findings"] = new JArray(new JObject { ["run_id"] = map.Ids.Last(), ["excerpt"] = excerpt, ["rule_id"] = "general", ["rule"] = "x", ["severity"] = "warning", ["replacement"] = "", ["why"] = "Leave it out." }) };
+            int dropped;
+
+            Assert.Equal(offered ? "" : null, Contracts.ReadReview(json, map, out dropped).Single().Replacement);
+        }
+
+        [Fact]
         public void ARewrite_MayEmptyTheText_BesideAVideo()
         {
             List<XmlNode> blocks;

@@ -7,7 +7,7 @@ sidebar:
 
 Topic Metadata needs the XML Editor. If the topic is open in the Text Editor or the Internal Text Editor, switch to the XML Editor first.
 
-::next-release[Topic Metadata can write the description into your topic.]{version="0.3.24"}
+::next-release[Topic Metadata leaves out text that has a condition.]{version="0.3.26"}
 
 Select **House Style > Topic Metadata** to draft these for the open topic.
 
@@ -17,7 +17,7 @@ Select **House Style > Topic Metadata** to draft these for the open topic.
 
 ## Add the description to the topic
 
-You see the current description and the draft, with a character count. Variables count as their values, and the draft uses them where your topic does. The window shows a variable by its name, such as `[General.ProductName]`. A description over 155 characters says how far over it is, and you can still add it. House Style also reads the text of snippets from your project.
+You see the current description and the draft, with a character count. Variables count as their values, and the draft uses them where your topic does. The window shows a variable by its name, such as `[General.ProductName]`. A description over 155 characters says how far over it is, and you can still add it. House Style also reads the text of snippets from your project. It leaves out text that has a condition.
 
 1. Edit the draft.
 2. Select **Add to Topic**. When the topic already has a description, the button is **Change**, and the new one replaces the old one. When a topic has several descriptions for different conditions, House Style changes one of them and keeps the rest.

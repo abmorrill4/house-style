@@ -1181,7 +1181,7 @@ namespace FlareAI.Core.Actions
             var r = json["replacement"];
             var replacement = r == null || r.Type == JTokenType.Null ? null : (string)r;
             if (replacement != null) replacement = RunText.Unescape(replacement, f.Excerpt);
-            if (replacement != null && RunText.AddsMarkup(replacement, f.Excerpt)) replacement = null;
+            if (replacement != null && (RunText.AddsMarkup(replacement, f.Excerpt) || !XmlChars.Fine(replacement))) replacement = null;
             var why = (string)json["why"];
             // A word the rule and the text don't contain is the writer's to choose, not the model's to invent.
             var outside = known && replacement != null
@@ -1252,6 +1252,15 @@ namespace FlareAI.Core.Actions
             return new AssistText { Named = XhtmlFragment.Serialize(AssistSource(blocks, topicPath, values)), Values = values };
         }
 
+        /// <summary>Why there is nothing to draft topic metadata from, or null. Asked before the window opens.</summary>
+        public string AssistRefusal(IDocumentAdapter doc)
+        {
+            var refusal = TopicRefusal(doc);
+            if (refusal != null || BlockSelector.FindBody(doc.Document).SelectSingleNode(".//@*[local-name()='conditions']") == null) return refusal;
+            var left = AssistSource(PickAllBlocks(doc), doc.SourcePath, new Dictionary<string, string>(StringComparer.Ordinal));
+            return left.Any(n => n.InnerText.Trim().Length > 0) ? null : "All of this topic's text has a condition, so House Style didn't draft from it.";
+        }
+
         public TopicAssist Assist(AssistText source)
         {
             var glossary = "";
@@ -1311,7 +1320,7 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// A copy of the blocks as the description is drafted from them: deletions left out, each variable written as
-        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), and each included snippet's text in its place.
+        /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), text under a condition left out, and each included snippet's text in its place.
         /// </summary>
         private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values)
         {
@@ -1319,9 +1328,20 @@ namespace FlareAI.Core.Actions
             if (copy.Count == 0) return copy;
             var holder = copy[0].OwnerDocument.CreateElement("body");
             foreach (var b in copy) holder.AppendChild(b.CloneNode(true));
+            WithoutConditioned(holder);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             Expand(holder, topicPath, values, seen, 0);
             return holder.ChildNodes.Cast<XmlNode>().ToList();
+        }
+
+        /// <summary>
+        /// Takes out what has a condition: it can be internal, and a description, a keyword or a search answer shows in every
+        /// output.
+        /// </summary>
+        private static void WithoutConditioned(XmlElement holder)
+        {
+            foreach (var e in holder.SelectNodes(".//*").Cast<XmlElement>().ToList())
+                if (e.GetAttribute("conditions", BlockSelector.MadCapNs).Trim().Length > 0) e.ParentNode.RemoveChild(e);
         }
 
         private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
@@ -1348,8 +1368,12 @@ namespace FlareAI.Core.Actions
                 {
                     var body = BlockSelector.FindBody(FlareAI.Core.Editing.SafeXml.Load(path, true));
                     if (body == null) continue;
+                    var all = new List<string>();
+                    TextLines.AddConditions(body, all);   // the whole snippet's
+                    if (all.Count > 0) { s.ParentNode.RemoveChild(s); continue; }
                     var inner = doc.CreateElement("div");
                     foreach (var c in TrackedChanges.WithoutDeletions(body.ChildNodes.Cast<XmlNode>().ToList())) inner.AppendChild(doc.ImportNode(c, true));
+                    WithoutConditioned(inner);
                     Expand(inner, path, values, seen, depth + 1);
                     while (inner.FirstChild != null) s.ParentNode.InsertBefore(inner.FirstChild, s);
                     s.ParentNode.RemoveChild(s);
@@ -2043,9 +2067,22 @@ namespace FlareAI.Core.Actions
         /// <summary>Tells the writer a paragraph was left alone because only part of its rewording could be made.</summary>
         private static string NotPartly(XmlNode block)
         {
+            return "House Style left \"" + Opening(block) + "\" as it was because only part of the suggested change could be made.";
+        }
+
+        private static string Opening(XmlNode block)
+        {
             var text = block.InnerText.Trim();
-            return "House Style left \"" + (text.Length > 40 ? text.Substring(0, 37) + "…" : text) +
-                   "\" as it was because only part of the suggested change could be made.";
+            return text.Length > 40 ? text.Substring(0, 37) + "…" : text;
+        }
+
+        /// <summary>
+        /// Said when text is left alone because its parts have different conditions, or only some have one. A rewording moves words
+        /// between the parts, and what is internal would show in every output.
+        /// </summary>
+        private static string PartHasCondition(XmlNode block)
+        {
+            return "House Style left \"" + Opening(block) + "\" as it was because not all of it has the same conditions.";
         }
 
         /// <summary>Why a change right after <paramref name="element"/> is left to the writer.</summary>
@@ -2123,6 +2160,7 @@ namespace FlareAI.Core.Actions
                     GrammarTrace?.Invoke("spacing", units[i].Map, changes[i]);
                     return;
                 }
+                if (units[i].Map.PartlyConditioned) { changes[i] = new Dictionary<string, string>(); return; }
                 var schema = Contracts.RewriteSchema;
                 changes[i] = Contracts.ReadRewrite(Ask(task, prompts[i], schema, null, units[i].Scope).Json, units[i].Map, errors, out restructure[i], out restructureNotes[i], rejected[i], correctsOnly);
                 if (errors.Count > 0)
@@ -2139,6 +2177,8 @@ namespace FlareAI.Core.Actions
                     if (retryErrors.Count > 0) Diagnostics.Log(task + ": still " + retryErrors.Count + " breach(es); kept the valid changes");
                 }
             });
+
+            if (!correctsOnly) foreach (var u in units.Where(u => u.Map.PartlyConditioned)) proposal.Held.Add(PartHasCondition(u.Block));
 
             // A change that couldn't be used, in either answer, and isn't made some other way: the writer is told.
             for (var i = 0; i < units.Count; i++)
