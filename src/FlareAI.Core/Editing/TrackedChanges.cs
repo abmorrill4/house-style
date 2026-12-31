@@ -78,6 +78,17 @@ namespace FlareAI.Core.Editing
             return false;
         }
 
+        /// <summary>
+        /// Change ids the content carries that the topic's head doesn't list. Flare lists the ids of an operation some time after
+        /// it ends, and until then nothing says which of its words are deleted.
+        /// </summary>
+        public static HashSet<string> UnlistedIds(XmlDocument doc)
+        {
+            var ids = IdsInUse(doc);
+            foreach (XmlElement e in doc.SelectNodes("//MadCap:changeData/*", Ns(doc))) ids.Remove(e.GetAttribute("id", BlockSelector.MadCapNs));
+            return ids;
+        }
+
         public static HashSet<string> RemoveIds(XmlDocument doc)
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);

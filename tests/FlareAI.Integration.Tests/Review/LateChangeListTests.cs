@@ -171,6 +171,26 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        /// <summary>The first change's words still aren't listed when the second is made. Neither is taken for the writer's.</summary>
+        [Fact]
+        public void TwoChangesInARow_BothBeforeTheListing_AreNotTheWritersOwn()
+        {
+            using (var fx = Lint("<p>Please click here for more topics. We utilize it.</p>"))
+            {
+                foreach (var excerpt in new[] { "Please c", "utilize" })
+                {
+                    fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == excerpt));
+                    fx.Session.Accept();
+                }
+                fx.Session.AfterEdit(null);
+                fx.Doc.ListChanges();
+                fx.Session.AfterEdit(null);
+
+                Assert.DoesNotContain(fx.Session.Findings, f => f.FixedByEdit);
+                Assert.StartsWith("1 issue may be left.", fx.Session.Status);
+            }
+        }
+
         /// <summary>One change after another while the first one's words aren't listed yet: the second isn't written into them. At worst it is left ("Please update").</summary>
         [Theory]
         [InlineData("<p>Please utilize it. Please utilize it.</p>", "Utilize it. Please use it.")]

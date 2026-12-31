@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Xml;
+using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
 
 namespace FlareAI.Core.Actions
@@ -33,12 +34,13 @@ namespace FlareAI.Core.Actions
             return before + (f.Excerpt ?? "");
         }
 
-        /// <summary>The text of every editable run under a scope, joined in document order.</summary>
-        public static string ScopeText(XmlNode scope)
+        /// <summary>The text of every editable run under a scope, joined in document order, without the runs in a change listed in <paramref name="without"/>.</summary>
+        public static string ScopeText(XmlNode scope, HashSet<string> without = null)
         {
             if (scope == null) return "";
             var sb = new StringBuilder();
-            foreach (var run in TextRuns.Of(new List<XmlNode> { scope })) sb.Append(run.Value);
+            foreach (var run in TextRuns.Of(new List<XmlNode> { scope }))
+                if (without == null || !TrackedChanges.IsGone(run, without)) sb.Append(run.Value);
             return sb.ToString();
         }
 

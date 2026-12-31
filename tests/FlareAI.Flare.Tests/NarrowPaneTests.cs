@@ -142,7 +142,7 @@ namespace FlareAI.Flare.Tests
                     Pump(null, 300);
 
                     var where = width + "x" + height + ": " + labels() + " ";
-                    Assert.Contains("The fee is waived", sim.Document.InnerText);
+                    Assert.Contains("The fee is waived", Reads(sim));
                     Assert.DoesNotContain("Could not", labels());
                     Assert.True(list.Items.Count == 2, where + "after Apply the list has " + list.Items.Count + " rows");
                     Assert.True(list.Items[0].Font.Strikeout, where + "the applied row isn't struck through");
@@ -153,7 +153,7 @@ namespace FlareAI.Flare.Tests
                     sim.Undo();                                                     // Ctrl+Z in the editor
                     panel.RecheckApplied();
                     Pump(null, 300);
-                    Assert.Contains("Please note that the fee", sim.Document.InnerText);
+                    Assert.Contains("Please note that the fee", Reads(sim));
                     Assert.Equal(2, list.Items.Count);
                     Assert.False(list.Items[0].Font.Strikeout, where + "the undone fix should be live again");
                     list.Items[0].Selected = true;
@@ -161,11 +161,18 @@ namespace FlareAI.Flare.Tests
                     Assert.True(apply.Enabled, where + "Change works again after Ctrl+Z");
                     apply.PerformClick();
                     Pump(null, 300);
-                    Assert.Contains("The fee is waived", sim.Document.InnerText);
+                    Assert.Contains("The fee is waived", Reads(sim));
                     Assert.True(list.Items[0].Font.Strikeout, where + "applied again");
                     Assert.DoesNotContain("Could not", labels());
                 }
             });
+        }
+
+        /// <summary>The topic's text without what a tracked change deleted.</summary>
+        private static string Reads(FlareSimDocument sim)
+        {
+            var body = FlareAI.Core.Editing.BlockSelector.FindBody(sim.Document);
+            return string.Concat(FlareAI.Core.Style.TextRuns.Of(new List<System.Xml.XmlNode> { body }).Select(r => r.Value));
         }
 
         // ---- Export Issues (#238) ----------------------------------------------------------------------------------

@@ -271,7 +271,7 @@ namespace FlareAI.Core.Actions
                 added.Add(f);
             }
             var addDoms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
-            var addTexts = new Dictionary<XmlNode, string>();
+            var addTexts = new ScopeTexts();
             foreach (var f in added)
             {
                 if (f.SeenInBody != -1) continue;
@@ -633,6 +633,7 @@ namespace FlareAI.Core.Actions
         {
             var revived = 0; var stale = 0;
             var doms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
+            var texts = new ScopeTexts();
             foreach (var f in _findings)
             {
                 if (!f.IsFixed || !f.Written || f.Replacement == null || string.IsNullOrEmpty(f.Excerpt)) continue;
@@ -640,11 +641,13 @@ namespace FlareAI.Core.Actions
                 if (dom == null) continue;
                 XmlText run; int start; bool exact;
                 if (!FindingLocator.TryLocate(dom, f, out run, out start, out exact)) continue;
+                var unlisted = Unlisted(FilePathOf(f), dom, texts);
+                if (unlisted != null && TrackedChanges.IsGone(run, unlisted)) continue;   // the words our own change deleted
                 if (!exact && AppliedTextPresent(f, dom)) continue;   // the same words elsewhere; our fix is still in place
                 f.IsFixed = false; f.Written = false;
                 f.IsStale = f.ContextChanged = !exact;
                 if (exact) revived++; else stale++;
-                Record(f, dom, new Dictionary<XmlNode, string>());   // the count now is the new baseline for the check of hand fixes
+                Record(f, dom, texts);   // the count now is the new baseline for the check of hand fixes
             }
             if (revived + stale == 0) return 0;
             Sort();
@@ -682,21 +685,62 @@ namespace FlareAI.Core.Actions
 
         // ---- issues the writer fixed by hand ----------------------------------------------------
 
-        private static string TextOf(XmlNode scope, Dictionary<XmlNode, string> texts)
+        /// <summary>What one pass over the rows has read so far: nothing in it is worked out twice, and nothing is kept after the pass.</summary>
+        private sealed class ScopeTexts
+        {
+            public readonly Dictionary<XmlNode, string> Whole = new Dictionary<XmlNode, string>(), WithoutUnlisted = new Dictionary<XmlNode, string>();
+            public readonly Dictionary<string, HashSet<string>> Unlisted = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static string TextOf(XmlNode scope, ScopeTexts texts)
         {
             string t;
-            if (!texts.TryGetValue(scope, out t)) texts[scope] = t = HandFixes.ScopeText(scope);
+            if (!texts.Whole.TryGetValue(scope, out t)) texts.Whole[scope] = t = HandFixes.ScopeText(scope);
             return t;
         }
 
         /// <summary>Remembers how often the issue's text is in its paragraph and in the file's body right now.</summary>
-        private void Record(StyleFinding f, XmlDocument dom, Dictionary<XmlNode, string> texts)
+        private void Record(StyleFinding f, XmlDocument dom, ScopeTexts texts)
         {
             if (string.IsNullOrEmpty(f.Excerpt) || dom == null) return;
             var body = BlockSelector.FindBody(dom);
             if (body == null) return;
-            f.SeenInBody = HandFixes.Count(TextOf(body, texts), f.Excerpt);
-            f.Seen = HandFixes.IsAttached(f) ? HandFixes.Count(TextOf(f.Block, texts), f.Excerpt) : f.SeenInBody;
+            var unlisted = Unlisted(FilePathOf(f), dom, texts);
+            f.SeenInBody = CountIn(body, f.Excerpt, texts, unlisted);
+            f.Seen = HandFixes.IsAttached(f) ? CountIn(f.Block, f.Excerpt, texts, unlisted) : f.SeenInBody;
+        }
+
+        /// <summary>How often the text is there, or -1 when that depends on House Style's own changes that Flare hasn't listed yet.</summary>
+        private static int CountIn(XmlNode scope, string excerpt, ScopeTexts texts, HashSet<string> unlisted)
+        {
+            var n = HandFixes.Count(TextOf(scope, texts), excerpt);
+            if (unlisted == null) return n;
+            string t;
+            if (!texts.WithoutUnlisted.TryGetValue(scope, out t)) texts.WithoutUnlisted[scope] = t = HandFixes.ScopeText(scope, unlisted);
+            return HandFixes.Count(t, excerpt) == n ? n : -1;
+        }
+
+        /// <summary>
+        /// House Style's own changes in a file that the topic's head doesn't list yet (null: none). Flare lists them some time
+        /// after the write, so until then the words a change deleted still read as part of the paragraph.
+        /// </summary>
+        private readonly Dictionary<string, HashSet<string>> _unlisted = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>While House Style writes: the ids that weren't listed before, which aren't ours and stay that way.</summary>
+        private readonly Dictionary<string, HashSet<string>> _unlistedBefore = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
+        private HashSet<string> Unlisted(string path, XmlDocument dom, ScopeTexts texts)
+        {
+            HashSet<string> ids;
+            path = path ?? "";
+            if (_unlisted.Count == 0) return null;
+            if (texts.Unlisted.TryGetValue(path, out ids)) return ids;
+            if (_unlisted.TryGetValue(path, out ids))
+            {
+                ids.IntersectWith(TrackedChanges.UnlistedIds(dom));
+                if (ids.Count == 0) { _unlisted.Remove(path); ids = null; }
+            }
+            return texts.Unlisted[path] = ids;
         }
 
         private sealed class EditGroup
@@ -717,7 +761,7 @@ namespace FlareAI.Core.Actions
         {
             reopened = 0;
             var doms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
-            var texts = new Dictionary<XmlNode, string>();
+            var texts = new ScopeTexts();
             var failed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var groups = new List<EditGroup>();
             foreach (var f in _findings)
@@ -752,14 +796,14 @@ namespace FlareAI.Core.Actions
                 try
                 {
                     var text = TextOf(g.Scope, texts);
-                    var c = HandFixes.Count(text, g.Excerpt);
+                    var c = CountIn(g.Scope, g.Excerpt, texts, Unlisted(g.File, g.Dom, texts));
                     var p = -1;
                     foreach (var m in g.Members)
                     {
                         var b = g.Body ? m.SeenInBody : m.Seen;
                         if (b > p) p = b;
                     }
-                    if (p >= 0)
+                    if (p >= 0 && c >= 0)
                     {
                         if (c < p)
                         {
@@ -878,6 +922,13 @@ namespace FlareAI.Core.Actions
                 var marked = new List<StyleFinding>(); int reopened;
                 CheckEdits(path, null, marked, out reopened);
                 _pendingMarked += marked.Count; _pendingReopened += reopened;
+                EachFile(path, (file, dom) =>
+                {
+                    var before = TrackedChanges.UnlistedIds(dom);
+                    var ours = Unlisted(file, dom, new ScopeTexts());
+                    if (ours != null) before.ExceptWith(ours);
+                    _unlistedBefore[file] = before;
+                });
             }
             catch (Exception ex) { Diagnostics.Log("recheck before write: " + Diagnostics.Path(path) + " " + ex.GetType().Name); }
         }
@@ -887,8 +938,15 @@ namespace FlareAI.Core.Actions
             if (!WriteGuard()) return;
             try
             {
+                EachFile(path, (file, dom) =>
+                {
+                    var ours = TrackedChanges.UnlistedIds(dom);
+                    HashSet<string> before;
+                    if (_unlistedBefore.TryGetValue(file, out before)) ours.ExceptWith(before);
+                    if (ours.Count > 0) _unlisted[file] = ours; else _unlisted.Remove(file);
+                });
                 var doms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
-                var texts = new Dictionary<XmlNode, string>();
+                var texts = new ScopeTexts();
                 foreach (var f in _findings)
                 {
                     if (string.IsNullOrEmpty(f.Excerpt)) continue;
@@ -905,7 +963,21 @@ namespace FlareAI.Core.Actions
                 if (_pendingMarked + _pendingReopened > 0) Sort();
             }
             catch (Exception ex) { Diagnostics.Log("record after write: " + path + " " + ex.GetType().Name); }
-            finally { _pendingMarked = 0; _pendingReopened = 0; }
+            finally { _pendingMarked = 0; _pendingReopened = 0; _unlistedBefore.Clear(); }
+        }
+
+        /// <summary>Runs once for each open file with a row in the pane that is the one at <paramref name="path"/> (null: every one).</summary>
+        private void EachFile(string path, Action<string, XmlDocument> act)
+        {
+            var doms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
+            var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var f in _findings)
+            {
+                var file = FilePathOf(f) ?? "";
+                if (path != null && !HandFixes.SamePath(file, path) || !done.Add(file)) continue;
+                var dom = DomOf(f, doms);
+                if (dom != null) act(file, dom);
+            }
         }
 
         /// <summary>True when the report has issues in this file.</summary>
@@ -1508,7 +1580,7 @@ namespace FlareAI.Core.Actions
             if (back.Count == 0 && (items == null || items.Count == 0)) return new RestoreResult(0, saved);
 
             var doms = new Dictionary<string, XmlDocument>(StringComparer.OrdinalIgnoreCase);
-            var texts = new Dictionary<XmlNode, string>();
+            var texts = new ScopeTexts();
             foreach (var f in back)
             {
                 try
