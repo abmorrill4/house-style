@@ -7,9 +7,9 @@ gethousestyle.com. This file is for development sessions. Area notes load on the
 
 ## How we work
 **Before any change, read `process/playbook.md`.** It says which stage you're in and which skill has the steps. Skills live in `.claude/skills/`.
-If your session doesn't list them, open the `SKILL.md` file yourself. `python3 process/hs.py check` refuses a pull request that skipped a step.
+If your session doesn't list them, open the `SKILL.md` file yourself. `python3 process/hs.py check` (`python` on the owner's PC) refuses a pull request that skipped a step.
 - **You have an old copy** when `git fetch origin; git diff --quiet HEAD...origin/main -- process .claude CLAUDE.md` exits with 1. Bring in `main` first.
-- **On the owner's PC,** work in a worktree of your own and never run `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the desktop. They take
+- **On the owner's PC,** work in a worktree of your own, remove it once it's merged, and never run `tests\e2e\Run-FlareE2E.ps1` or `scripts\run-flare.ps1` on the desktop. They take
   over Flare and the mouse. Real Flare runs only on the test VM, through `tests\e2e\vm.ps1`. Agents share it, so run `status` first (`tests/e2e/README.md`).
 - **How to test** is in `docs/testing/TEST-DESIGN.md`. **Releases** are in the `release-house-style` skill. **The docs site** has its own notes, which load there.
 
@@ -65,8 +65,8 @@ order, then to a real-Flare test. Don't answer from memory or a fresh web search
   or through a recompile with `tools/FlareAI.GuideCompiler`.
 - **Nothing extra at runtime.** Everything ships in the plugin folder, with no Python, uv or Vale at runtime.
   `StyleEngine` is the linter.
-- **The API key never appears in logs, output, reports or commits.** Settings store it with DPAPI, the
-  only place the plugin takes a key from. The e2e
+- **The API key never appears in logs, output, reports or commits.** Settings store it with DPAPI, and
+  Settings is the only place the plugin takes a key from: it reads no environment variable or file for it. The e2e
   harness takes its key from the shell, the gateway key kept on this PC or the git-ignored `.env` (order in
   `tests/e2e/README.md`) and writes it, DPAPI-protected, into the test run's own settings.
 - **No paid AI** until `process/log.md` says Arthur allowed it.
@@ -104,12 +104,7 @@ pwsh scripts/test.ps1                                                        # t
 - **Rule and guide changes** also need `RuleFixtures` and the bench gate. If a change is meant to move bench numbers, update the baseline with `--update-baseline`.
 - **CI** (`build.yml`) runs on windows-latest against the `ref/` stubs, because `lib\B3.PluginAPIKit.dll` is absent
   there. If you use a new Flare API member, regenerate the stubs (see `src/FlareAI.Flare/CLAUDE.md`).
-- **Security scanners** run in `.github/workflows/security.yml` (not a required check). Locally:
-  `gitleaks git . --redact` (history) or `gitleaks dir . --redact` (working tree),
-  `zizmor --persona auditor --min-severity medium .github`, `actionlint`,
-  `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json`, and
-  `dotnet restore FlareAI.sln` then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet.
-  Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.
+- **Security scanners** run on every pull request. They aren't required, so read them. Run them here with `docs/testing/TEST-DESIGN.md`.
 
 ## Git, GitHub and releases
 - **Branches and PRs.** One branch and PR per task into `main`, merged with merge commits (no auto-merge). Required

@@ -10,7 +10,7 @@ The list, the plans and the Flare results are in the coordinator's private folde
 1. **Look.** `python3 process/hs.py watch --flare <results> --list <list> --github api`. It starts from the last look back. Do what the table below says, top line first.
 2. **Merge what's ready.** For each branch whose builder says it's done:
    `python3 process/hs.py merge <branch> --list <list> --flare <results>`. If it passes, compare any `Arthur:` line with his real message, then merge
-   exactly the commit it names. One at a time. GitHub refuses if its own checks aren't green. If `main` breaks, take the merge back first
+   exactly the commit it names. One at a time. GitHub refuses if its required checks aren't green. `security` and `CodeQL` aren't required, so read them, and fix what they find first. If `main` breaks, take the merge back first
    (`Kind: revert`, no row needed), then fix it. A pull request can't merge while `main` has changed one of its files, so tell its builder.
 3. **Try it in Flare.** Ask for the live tests named in the merged records, on the merged build, together in one run. The result goes
    in the Flare results as one line, `{"commit": "…", "kind": "merge", "results": {"lint-menu": "pass"}}`, with `night` for a night's run and

@@ -228,8 +228,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: The tool's own good and bad cases
-        run: python3 process/test_hs.py && python3 process/test_measure.py
+      # First, before anything from the branch runs, because a branch's own code could change what this step sees.
       - name: The record against the change
         if: github.event_name == 'pull_request'
         env:
@@ -243,6 +242,9 @@ jobs:
           fi
           git show origin/main:process/hs.py > "$RUNNER_TEMP/hs.py"
           python3 "$RUNNER_TEMP/hs.py" check --base origin/main --head "$HEAD_SHA" --github api
+      - name: The tool's own good and bad cases
+        if: ${{ !cancelled() }}
+        run: python3 process/test_hs.py && python3 process/test_measure.py
 
   build:
     # The required check. It passes only when every job above passed.

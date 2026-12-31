@@ -58,7 +58,7 @@ class Rows(unittest.TestCase):
     def test_a_look_in_the_record_counts_the_same(self): self.said = "Looks good %s"; self.files = [dict(filename="process/records/p.md", additions=1, deletions=0, status="added")]; self.assertEqual(1, self.reviewed())
     def test_what_github_turned_away_and_who_looked(self): self.files = [dict(filename="process/records/p.md", additions=1, deletions=0, status="added")]; s = self.rows(); self.assertEqual({"look": 1}, s["turned_away"]["on_github"]); self.assertEqual({"a new agent, model-x": 1}, s["looked_by"])
     def test_dropped_work_and_merge_refusals(self):
-        at = self.g("log", "-1", "--format=%cI", self.b); p = tempfile.mktemp(); line = lambda what, rules=(), text="": json.dumps(dict(at=at, what=what, pieces=["1.1"], rules=list(rules), text=text)) + "\n"
+        at = self.g("log", "-1", "--format=%cI", self.b); p = os.path.join(tempfile.mkdtemp(), "events.jsonl"); line = lambda what, rules=(), text="": json.dumps(dict(at=at, what=what, pieces=["1.1"], rules=list(rules), text=text)) + "\n"
         with open(p, "w") as fh: fh.write(line("handed out") + line("handed out") + line("stopped", text="went quiet") + line("merge refused", ["look", "list"]))
         s = self.rows(p)
         self.assertEqual((1, 1, 1, ["went quiet"]), tuple(s["dropped"][k] for k in ("handed_out", "started_again", "stopped", "why"))); self.assertEqual({"look": 1, "list": 1}, s["turned_away"]["at_merge"])

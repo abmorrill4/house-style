@@ -13,7 +13,7 @@ the list. When the plan and the code disagree on a detail, go on and note it in 
    New code gets a stub that throws `NotImplementedException`, so the cases compile. Prefer a row in a shared set to a new test.
 3. **Commit them alone,** `git push -u origin <branch>`, open a draft pull request, and let the run finish before you push again, because a new push
    stops it. At least one new case has to fail, and all have to compile. That commit goes after `Cases:` in the record, which you start now.
-   `test`, `build` and `process` fail on this commit, and nothing else should. Commit the record now, and push it with your first building step.
+   `test`, `build` and `process` fail on this commit, and `package` too while a stub in `src/` has no `changes/` note. Nothing else should. Commit the record now, and push it with your first building step.
    A piece that uses AI gets made-up answers, as `docs/testing/TEST-DESIGN.md` says. Never use an AI key.
 4. **Build it.** Use the shared parts for writing, for files and for finding a place. Run the fast check for the area (`CLAUDE.md`)
    while you work. Push. GitHub runs everything, once.
@@ -32,6 +32,7 @@ the list. When the plan and the code disagree on a detail, go on and note it in 
 Three looks with something serious: stop. The design goes back to its plan. Once it's planned again, add `Replanned:` and go on.
 For a weakness, the record says `Security look:` only once it's clean. What was found is told to you in your task and nowhere else.
 A dependency update from Dependabot is taken over the same way: your own branch, a record, and one look.
+One that changes `release.yml` needs Arthur's words too.
 A case that turns out wrong is changed by whoever wrote it. That, and any line the plan takes out of an older test, gets a `Case changed:` line.
 If you can't start a new agent, stop and ask the coordinator for one. You never look at your own work.
 You don't merge, and you don't pick your next piece.

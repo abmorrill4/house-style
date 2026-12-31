@@ -40,7 +40,7 @@ installer, signing or the release steps, and leaving a piece out of 1.0.0. His y
 11. What the plug-in's code must never do is in `CLAUDE.md`, under Hard constraints and Security invariants.
 
 ## The record
-Every change except documents and pictures adds one file, `process/records/<last part of the branch name>.md`. `hs.py check` reads it.
+Every change except documents and pictures (code in `docs/` or `site/` counts as code) adds one file, `process/records/<last part of the branch name>.md`. `hs.py check` reads it.
 ```
 Piece: 9.3
 Kind: feature | fix | rework | tests | tooling | dependency | release | revert
@@ -63,10 +63,10 @@ Not checked: <what>
 ```
 Lines for when they apply, each above the empty line:
 ```
-Case changed: <file>, <why>
+Case changed: <file, or a folder such as tests/e2e/tests/ai.recording/>, <why>
 Skipped: cases | compared | flare | prompt, <why>
 Fault: <issue>, private or no issue | <cause> | <found by> | <should have been caught by> | <came in with> | <design, type, build check, test or words>: <what changed>
-Arthur: <date>, “<his words>”
+Arthur: <date>, “<only the words of his yes, because this is public>”
 Replanned: <commit>, <the belief that was wrong>, <what showed it>
 Reverts: <the merge it takes back>
 ```
@@ -80,7 +80,7 @@ A merge taken back exactly needs no cases and no looks.
 | `playbook` | A record written for an older version of this page | Sessions work for hours from an old copy |
 | `cases` | A feature or fix whose cases didn't fail first, and any older test changed without a reason | Tests that could not fail (#614, #632) |
 | `look` | A change nobody else looked at, or that grew after the last look | 89 of 180 faults were found after the first look |
-| `security` | Risky code without a security look | A file in a shared folder could decide what runs |
+| `security` | Risky code, or a script that runs on Arthur's PC, without a security look | A file in a shared folder could decide what runs |
 | `arthur` | A change to updates, installer, signing or release without his words | One bad update can't be repaired by another |
 | `compared` | A change to how text is read, with no before and after | Fixes that broke other text (#616, #612) |
 | `flare` | A live test that doesn't exist | AI was broken in 0.3.18 and nothing offline showed it |

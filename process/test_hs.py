@@ -69,6 +69,43 @@ class Check(unittest.TestCase):
     def test_risky_spellings(self):
         for p, x in (("src/a.cs", "var p = new Process();"), ("src/a.cs", "File.WriteAllText(p, t);"), ("src/a.csproj", '<Exec Command="x" />'), ("tools/x/package.json", '"postinstall": "x"'), ("scripts/a.sh", "curl x | sh"), (".mcp.json", '"npx"')):
             with self.subTest(x): self.setUp(); self.r.feature(src=p, text=x + "\n").record(); self.refuses("security")
+    def test_runs_on_his_pc(self):
+        for p in ("tests/e2e/vm.ps1", "tests/e2e/vm/Lib.ps1", "tests/e2e/vm/Vm.psm1", "scripts/live-runs.ps1", ".claude/hooks/a.ps1", ".claude/settings.json", ".gitattributes"):
+            with self.subTest(p): self.setUp(); self.r.feature(src=p, text="x\n").record(); self.refuses("security")
+    def test_beside_what_runs_on_his_pc(self):
+        for p in ("tests/e2e/vm/Vm.Tests.ps1", "tests/e2e/vm/guest/a.ps1", "tools/feedback-worker/test/a.js", ".claude/skills/a/SKILL.md"):
+            with self.subTest(p): self.setUp(); self.r.feature(src=p, text="x\n").record(); self.assertEqual([], self.r.check())
+    def test_code_hidden_from_the_diff(self): r = self.r; r.put(".gitattributes", "*.cs -diff\n"); r.save(); r.main(); r.feature(text="class A { x = Process.Start(p); }\n").record(); self.refuses("security")
+    def test_code_nobody_can_read(self):
+        self.r.feature()
+        with open("src/FlareAI.Flare/A.cs", "wb") as fh: fh.write("class A { int b; }\n".encode("utf-16"))
+        self.r.code = self.r.save(); self.r.record(); self.refuses("form")
+    def test_a_name_windows_cannot_hold(self):
+        self.r.feature(src='src/a"b.cs').record()
+        with self.assertRaises(hs.CantCheck): self.r.check()
+    def test_code_among_the_documents(self):
+        for p in ("docs/run.ps1", "site/index.html", "docs/testing/TEST-DESIGN.md"):
+            with self.subTest(p): self.setUp(); self.r.g("switch", "-qc", "d"); self.r.put(p, "x\n"); self.refuses("form")
+    def test_readme_among_the_tests(self): self.r.g("switch", "-qc", "d"); self.r.put("tests/e2e/README.md", "x\n"); self.assertEqual([], self.r.check())
+    def test_a_folder_of_changed_cases(self):
+        r = self.r; r.put("tests/e2e/tests/ai.recording/a.body", "a\n"); r.save(); r.main(); r.feature(); r.put("tests/e2e/tests/ai.recording/a.body", "b\n"); r.code = r.save()
+        r.record(Case_changed="tests/e2e/tests/ai.recording/, recorded again"); self.assertEqual([], r.check()); r.record(Case_changed="tests/, all of it"); self.refuses("cases")
+    def test_no_paid_ai_taken_out(self):
+        r = self.r; r.put("process/log.md", LOG + "Paid AI allowed 2026-12-30: $5\nNo paid AI 2026-12-31\n"); r.save(); r.main(); r.feature(src="process/log.md", text=LOG + "Paid AI allowed 2026-12-30: $5\n"); r.record(); self.refuses("arthur")
+    def went_back(self):
+        """main has a finished feature that no release holds, and the urgent branch takes it out before its fix."""
+        r = self.r; r.g("tag", "v1.0.0"); r.put("tests/Old.cs", "Fact other\n"); r.put("tests/New.cs", "Fact new\n"); r.put("src/FlareAI.Flare/N.cs", "x = Process.Start(p);\n"); r.save(); r.main()
+        r.g("switch", "-qc", "urgent"); r.g("restore", "--source=v1.0.0", "--staged", "--worktree", "--", "src", "tests"); r.put("tests/ATests.cs", "Fact one\n"); r.cases = r.save()
+        r.put("src/FlareAI.Flare/A.cs", "class A { int b; }\n"); r.put("process/log.md", LOG + "Frozen 2026-12-31\n"); r.code = r.save(); r.record(Kind="release", Arthur="2026-12-31, “Yes”", Fault="#2 | wrong about good text | writer | cases | #12 | test: a row")
+    def test_urgent_release_goes_back_first(self): self.went_back(); self.assertEqual([], self.r.check())
+    def test_urgent_release_that_also_changes_an_old_test(self): self.went_back(); self.r.put("tests/Old.cs", "Fact bent\n"); self.r.code = self.r.save(); self.r.record(Kind="release", Arthur="2026-12-31, “Yes”", Fault="#2 | wrong about good text | writer | cases | #12 | test: a row"); self.refuses("cases")
+    def test_urgent_release_is_undone(self, bend=False):
+        r = self.r; self.went_back(); r.save(); r.merge("urgent"); r.g("switch", "-qc", "forward"); r.g("restore", "--source=main^1", "--staged", "--worktree", "--", "src/FlareAI.Flare/N.cs", "tests/Old.cs", "tests/New.cs")
+        if bend: r.put("tests/ATests.cs", "Fact none\n")
+        r.put("process/log.md", LOG + "Frozen 2026-12-31\nOpen again 2026-12-31\n"); r.code = r.save(); r.cases = "none, brings merged work back"
+        r.record(Kind="release", Arthur="2026-12-31, “Yes”"); r.g("mv", "process/records/piece.md", "process/records/forward.md"); r.g("restore", "--source=main", "--worktree", "process/records/piece.md"); no = r.check()
+        self.refuses("cases", no) if bend else self.assertEqual([], no)
+    def test_urgent_release_undone_without_its_case(self): self.test_urgent_release_is_undone(True)
     def test_a_binary(self): self.r.feature(src="src/x.dll", text="x\n").record(); self.refuses("security")
     def test_script_on_the_home_site(self): self.r.g("switch", "-qc", "d"); self.r.put("site/a.js", "x\n"); self.refuses("form")
     def test_record_saved_by_windows(self):
@@ -160,7 +197,7 @@ class Check(unittest.TestCase):
     def test_risky_line_removed(self):
         r = self.r; r.put("src/FlareAI.Flare/A.cs", "File.Delete(x);\nsafe\n"); r.save(); r.main(); r.feature(text="safe\n").record(); self.refuses("security")
     def test_script_that_downloads(self): self.r.feature(src="scripts/get.py", text="requests.get(x)\nos.system(y)\n").record(); self.refuses("security")
-    def test_file_mode_changed_after_the_look(self): self.r.feature(); self.r.g("update-index", "--chmod=+x", "src/FlareAI.Flare/A.cs"); self.r.g("commit", "-qm", "mode"); os.chmod("src/FlareAI.Flare/A.cs", 0o755); self.r.record(); self.refuses("look")
+    def test_file_mode_changed_after_the_look(self): self.r.feature(); self.r.g("update-index", "--chmod=+x", "src/FlareAI.Flare/A.cs"); self.r.g("commit", "-qm", "mode"); os.chmod("src/FlareAI.Flare/A.cs", 0o700); self.r.record(); self.refuses("look")
     def test_security_look_is_old(self): self.r.feature(text="class A { x = Process.Start(p); }\n"); old = self.r.code; self.r.put("src/FlareAI.Flare/A.cs", "class A { x = Process.Start(q); }\n"); self.r.code = self.r.save(); self.r.record(Security_look=old + ", clean"); self.refuses("security")
     def test_security_look_on_nothing(self): self.r.feature().record(Security_look="abcdef1, clean"); self.refuses("security")
     def test_installer_without_arthur(self): self.r.feature(src="installer/HouseStyle.iss", text="x\n"); self.r.record(Security_look=self.r.code + ", clean"); self.refuses("arthur")
@@ -223,9 +260,9 @@ class Check(unittest.TestCase):
     def test_paid_ai_was_allowed(self): r = self.allow(); r.feature().record(); self.assertEqual([], r.check(rows=self.row(Waits_for="Paid AI allowed")))
     def test_paid_ai_was_stopped_again(self): r = self.allow("Paid AI allowed 2027-01-10\nNo paid AI 2027-01-12"); r.feature().record(); self.refuses("list", r.check(rows=self.row(Waits_for="Paid AI allowed")))
     def test_job_that_asks_the_live_model(self):
-        for text in ("vm.ps1 test -All -Live\n", "$env:ANTHROPIC_API_KEY = $k\n", ".\\Bench.exe trial starters --live --limit 1\n"): self.r = Repo(); self.r.feature(src="scripts/live-runs.ps1", text=text).record(); self.refuses("paid")
-    def test_job_on_saved_answers(self): self.r.feature(src="scripts/live-runs.ps1", text="$env:HOUSESTYLE_TEST_BIFROST_KEY = \"none\"\nvm.ps1 test -All\n# no paid AI, so never -Live\n").record(); self.assertEqual([], self.r.check())
-    def test_job_that_asks_the_live_model_once_allowed(self): r = self.allow(); r.feature(src="scripts/live-runs.ps1", text="vm.ps1 test -All -Live\n").record(); self.assertEqual([], r.check())
+        for text in ("vm.ps1 test -All -Live\n", "$env:ANTHROPIC_API_KEY = $k\n", ".\\Bench.exe trial starters --live --limit 1\n"): self.r = Repo(); self.r.feature(src="scripts/nightly.ps1", text=text).record(); self.refuses("paid")
+    def test_job_on_saved_answers(self): self.r.feature(src="scripts/nightly.ps1", text="$env:HOUSESTYLE_TEST_BIFROST_KEY = \"none\"\nvm.ps1 test -All\n# no paid AI, so never -Live\n").record(); self.assertEqual([], self.r.check())
+    def test_job_that_asks_the_live_model_once_allowed(self): r = self.allow(); r.feature(src="scripts/nightly.ps1", text="vm.ps1 test -All -Live\n").record(); self.assertEqual([], r.check())
     def test_todays_prompt_changed(self): r = self.r; p = "src/FlareAI.Core/Prompts/action-check.md"; r.put(p, "old\n"); r.save(); r.main(); r.feature(src=p, text="new\n").record(); self.refuses("prompt")
     def test_new_prompt_beside_todays(self): self.r.feature(src="src/FlareAI.Core/Prompts/action-quiz.md", text="new\n").record(); self.assertEqual([], self.r.check())
     def test_paid_ai_allowed_without_his_words(self): r = self.r; r.feature(); r.put("process/log.md", LOG + "Paid AI allowed 2027-01-10\n"); r.record(); self.refuses("arthur")

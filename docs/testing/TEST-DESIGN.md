@@ -18,6 +18,8 @@ How the work goes is in `process/playbook.md`. These say what a good test and a 
   small lead noise, and keep a set nobody reads or tunes on.
 - **The pull request build calls no live model.** Run live trials by hand, when grammar or prompt code changes, and say
   what each cost.
+- **Slower is a finding.** Measure it against `main` and say so.
+- **Behavior you changed in Flare gets a live test,** new or older, in `tests/e2e/tests`, and the record's `Flare:` line names it.
 - **Correct yourself.** When a result you reported turns out wrong, say so plainly in your next message.
 
 ## Start with obvious cases
@@ -88,3 +90,12 @@ or film of an answer never shows one. A local model is free as well, but a resul
 ## Review and quality numbers
 - Before a merge, the reviewer follows `.claude/skills/pre-merge-review/SKILL.md`.
 - Before you measure or report quality, follow `.claude/skills/measure-quality/SKILL.md`.
+
+## Security scanners
+`.github/workflows/security.yml` and CodeQL run on every pull request and aren't required, so read them before a merge. Locally:
+- `gitleaks git . --redact` (history) or `gitleaks dir . --redact` (working tree)
+- `zizmor --persona auditor --min-severity medium .github` and `actionlint`
+- `osv-scanner scan source --lockfile tools/feedback-worker/package-lock.json --lockfile docs-site/package-lock.json`
+- `dotnet restore FlareAI.sln`, then `dotnet list FlareAI.sln package --vulnerable --include-transitive` for NuGet
+
+Settings are in `.gitleaks.toml` and `.github/zizmor.yml`.

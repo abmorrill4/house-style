@@ -9,7 +9,7 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
 - **Run it.** `cd docs-site; npm ci; npm run dev`. `npm run build` also fails on a broken link or anchor, generated pages
   included (`scripts/check-links.mjs`, no requests to other sites). `npm test` tests the scripts. Node is pinned in the workflows.
 - **Add a page.** Add a `.md` file in a section folder with `title`, `description` and `sidebar.order`. User pages follow
-  "Writing copy" below and contain no repo paths, test talk or developer terms. Check a feature page against the source before you write it.
+  "Writing copy" in the root `CLAUDE.md` and contain no repo paths, test talk or developer terms. Check a feature page against the source before you write it.
 - **Generated, never edit.** `docs-site/scripts/sync.mjs` builds `reference/` (every rule, from `styleguide/`), `release-notes.md`
   (GitHub releases, `docs/release-notes`, `whats-new.md`) and `dev/quality` and `dev/developers` (copied from `docs/testing`,
   `PLAN.md`, `docs/flare-api-notes.md`, `docs/dev` and `CLAUDE.md`). Change the source file. The contributor area `/docs/dev/`
