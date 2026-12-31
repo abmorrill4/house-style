@@ -26,7 +26,8 @@ Assert-E2E ($rows.Count -gt 0) "Lint Topic found issues in faq.htm (status: $($p
 
 function Select-Row([int]$Index) {
     Send-E2E rowMenu "(select only)" -Extra @{ index = $Index } | Out-Null   # no menu item starts with this: selects the row only
-    Wait-Until { $c = (Get-E2EState).pane.panel.card; if ($c -and $c.row -eq $Index -and $c.whyContentHeight -gt 0) { $c } } 15 "the card for row $Index" | Out-Null
+    # An issue with no reason and no rule has no why text to wait for, so its card counts as shown once it is selected.
+    Wait-Until { $c = (Get-E2EState).pane.panel.card; if ($c -and $c.row -eq $Index -and ($c.whyContentHeight -gt 0 -or -not ($c.why -or $c.ruleLine))) { $c } } 15 "the card for row $Index" | Out-Null
     Start-Sleep -Milliseconds 800   # the card is laid out after the selection settles
     (Get-E2EState).pane.panel.card
 }
