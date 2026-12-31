@@ -34,8 +34,11 @@ if ($env:HS_FAKE_MOVE) {
     $origin = "$(git -C $repo remote get-url origin)"
     $tree = "main^{tree}"; $parent = @("-p", "main")
     if ($env:HS_FAKE_MOVE -eq "replace") { $parent = @() }
-    if ($env:HS_FAKE_MOVE -eq "workflow") {   # the same tree without .github
-        $tree = @(git -C $origin ls-tree main | Where-Object { $_ -notmatch '\.github$' }) | git -C $origin mktree
+    if ($env:HS_FAKE_MOVE -eq "workflow") {   # the same tree without its workflow
+        $env:GIT_INDEX_FILE = Join-Path (Split-Path $origin) "moved.index"
+        git -C $origin read-tree main; git -C $origin update-index --force-remove .github/workflows/build.yml
+        $tree = git -C $origin write-tree
+        $env:GIT_INDEX_FILE = ""
     }
     $next = git -C $origin -c user.name=t -c user.email=t@example.com commit-tree $tree @parent -m "Merged during the check"
     git -C $origin update-ref refs/heads/main $next
