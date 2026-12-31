@@ -2,7 +2,7 @@
 
 function Get-VmStatus([string]$Vm) {
     $r = [ordered]@{ vm = $Vm; running = $false; heartbeat = $null; lock = "free"; session = $null; user = $null; flare = $null; plugin = $null
-        licence = $null; flareVersion = $null; windows = @(); windowsDaysLeft = $null; passwordExpires = $null; freeGB = $null; checkpoints = @(); thumbnail = $null; faults = @() }
+        licence = $null; holder = $null; waiting = @(); flareVersion = $null; windows = @(); windowsDaysLeft = $null; passwordExpires = $null; freeGB = $null; checkpoints = @(); thumbnail = $null; faults = @() }
     try {
         $v = Get-VM -Name $Vm
         $r.running = $v.State -eq "Running"
@@ -14,6 +14,9 @@ function Get-VmStatus([string]$Vm) {
     $state = Get-State $Vm
     $lock = Get-VmLock $Vm
     $live = Test-SessionLive $Vm $state
+    $holder = Get-Holder $Vm
+    if ($holder) { $r.holder = Format-Holder $holder }
+    $r.waiting = @(Get-Waiters $Vm | ForEach-Object { "$($_.name), to run $($_.what), since $(([datetime]$_.since).ToString('h:mm tt'))" })
     if ($live) { $r.lock = "session"; $r.session = "from $($state.repo), build $($state.build), since $($state.started)" }
     elseif ($lock -and $lock.Alive) { $r.lock = "run in progress (PID $($lock.Owner))" }
     if ($state -and -not $live) { $r.faults += "stale session, its host process is gone (vm.ps1 stop)" }
@@ -80,6 +83,8 @@ function Invoke-Status($Cli) {
         Say "$($r.vm): $(if ($r.faults.Count) { 'FAULT' } else { 'healthy' })"
         Say "  running $($r.running), heartbeat $($r.heartbeat), signed in: $($r.user)"
         Say "  use: $($r.lock)$(if ($r.session) { ", $($r.session)" })"
+        if ($r.holder) { Say "  held by: $($r.holder)" }
+        foreach ($w in $r.waiting) { Say "  waiting: $w" }
         Say "  Flare $($r.flareVersion) $($r.flare), plugin $(if ($r.plugin) { $r.plugin } else { 'not installed' }), $($r.licence)"
         if ($r.windows.Count) { Say "  Flare windows: $($r.windows -join ' | ')" }
         Say "  Windows evaluation days left $($r.windowsDaysLeft), password expires $(if ($r.passwordExpires) { $r.passwordExpires } else { 'never' }), free $($r.freeGB) GB"

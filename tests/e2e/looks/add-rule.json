@@ -1,0 +1,21 @@
+{
+  "title": "Add Rule",
+  "open": [
+    { "do": "open", "topic": "Content\\billpay\\faq.htm" },
+    { "do": "click", "on": { "ribbon": "Add Rule" } },
+    { "do": "waitDialog", "title": "Add Rule" }
+  ],
+  "states": [
+    {
+      "name": "filled",
+      "steps": [
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Words or phrases to avoid" } } },
+        { "do": "type", "text": "the user" },
+        { "do": "click", "on": { "dialog": { "title": "Add Rule", "name": "Use instead" } } },
+        { "do": "type", "text": "you" },
+        { "do": "waitBox", "title": "Add Rule", "box": "Preview", "like": "*issues*" }
+      ]
+    }
+  ],
+  "after": [ { "do": "keys", "keys": "{ESC}" } ]
+}

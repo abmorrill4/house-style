@@ -118,6 +118,7 @@ try {
         Set-InputPace
         $alive = $false
         foreach ($shot in $plan.items) {
+            $watch = [Diagnostics.Stopwatch]::StartNew()
             try {
                 if ($shot.setup) { $alive = $false; Start-Setup $shot.setup; $alive = $true }
                 elseif (-not $alive) { throw "the shot it continues failed" }
@@ -129,7 +130,7 @@ try {
                 $rects = Get-CropRects $shot.crop
                 $screen = Save-Screen "$out\$($shot.name).png"
                 ConvertTo-Json -InputObject @{ rects = $rects; screen = $screen } -Depth 4 | Set-Content "$out\$($shot.name).json"
-                "ok   $($shot.name)"
+                "ok   $($shot.name) ($([int]$watch.Elapsed.TotalSeconds)s)"
             }
             catch {
                 $failed++; $alive = $false
@@ -140,6 +141,7 @@ try {
     }
     else {
         $clip = @($plan.items)[0]
+        $watch = [Diagnostics.Stopwatch]::StartNew()
         try {
             Start-Setup $clip.setup
             Set-InputPace
@@ -163,7 +165,7 @@ try {
                 Assert-NoMisses
             }
             finally { Stop-Take }
-            "ok   $($clip.name)"
+            "ok   $($clip.name) ($([int]$watch.Elapsed.TotalSeconds)s)"
         }
         catch {
             $failed++

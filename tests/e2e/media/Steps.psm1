@@ -276,4 +276,4 @@ function Invoke-Step($Step) {
     }
 }
 
-Export-ModuleMember -Function Set-TrackChanges, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step
+Export-ModuleMember -Function Wait-Window, Set-TrackChanges, Set-Screen, Restore-Screen, Save-Screen, Find-Window, Get-CropRects, Get-TargetRect, Invoke-Step

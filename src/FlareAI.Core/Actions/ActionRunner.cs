@@ -1404,6 +1404,9 @@ namespace FlareAI.Core.Actions
 
         private static readonly Dictionary<string, int> SnippetUses = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Counts the project's snippets again, after its files were replaced.</summary>
+        public static void ForgetSnippetUses() { lock (SnippetUses) SnippetUses.Clear(); }
+
         /// <summary>How many topics and snippets in the project include this snippet (by file name). Cached per session.</summary>
         public static int SnippetUsage(string snippetPath)
         {

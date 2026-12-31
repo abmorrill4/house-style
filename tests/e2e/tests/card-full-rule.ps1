@@ -17,7 +17,7 @@ Set-Content $topic -Encoding UTF8 @"
 </table>
 </body></html>
 "@
-$run = Start-FlareE2E -Fixture $Fixture -Force -Settings @{ StyleLayers = $guide }
+$run = Start-FlareE2E -Fixture $Fixture -Force -Settings @{ StyleLayers = $guide } -Fresh
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
 Invoke-Ribbon "Lint Topic"
 $p = (Wait-PaneDone 300).pane.panel

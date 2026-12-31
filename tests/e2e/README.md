@@ -35,6 +35,12 @@ Each `results.json` row also has `installSeconds` (empty without `-Install`), `f
 every run, in the window layout of `flare-layout.panelayoutwpf` (no Dynamic Help), which replaces the VM's saved one. The run-level values repeat on every row, and the Flare fields are empty when the test failed before
 Flare started. The pane size is empty when the test never opened the House Style pane.
 
+`timing` says where a row's `seconds` went: `launches` (Flare starts), `readySeconds` (start of Flare.exe to the plugin
+ready), `projectSeconds` (then to the project open), `maximizeSeconds`, `stepSeconds` (the test's own steps),
+`teardownSeconds`, and `waitSeconds` and `waits` (time inside `Wait-Until`, the starts' waits included). Through
+`vm.ps1 test` a row also has `jobSeconds`, the time the host waited for it. `start`, `install`, `test`, `look` and the
+docs runs add a line each to `E:\HouseStyle\e2e\vm\timings.jsonl`.
+
 The summary line counts both kinds.
 
 ## The Flare VM (`vm.ps1`)
@@ -56,21 +62,75 @@ and passes back output and the exit code. The credential and lock files are in `
 | Screenshot | `shot` (`-Window`, `-Out`) |
 | Read and drive Flare's UI | `ui tree\|find\|click\|type\|key` with `-Name`, `-Type`, `-Id`, `-InWindow` |
 | End the session and clean the VM | `stop` |
-| Run tests | `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
+| Run tests | `test -Changed` (below), `test -Test lint-menu,toast` or `test -All -NoAi` (the whole suite is about 40 minutes, so run it in the background) |
+| Screenshot a window's states | `look -File tests\e2e\looks\add-rule.json` (below) |
 | Save or restore the clean checkpoint | `checkpoint`, `reset` (`-WhatIf` to preview) |
 
-`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since each test gets its own
-Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
+`test` runs tests in the order `-Test` names them. A test failure does not stop the run, since the next test after a failed one starts its
+own Flare. A VM or install failure does. A failed test's line is followed by its screenshot (the retry's when it was
 retried), or its results folder when there is none.
+
+### Only what the branch changed
+
+`test -Changed` runs the tests this branch added or edited, the tests of the areas its source files are in
+([areas.json](areas.json)) and the smoke tests. A change to the harness, the fixture or a project file runs every test.
+A file under `src` or `tests/e2e` that no area names runs every test too, and another
+unmapped file is listed. `-DryRun` only prints the selection and
+uses no VM. Add a path to `areas.json` when a new area has its own tests. `release.ps1` always runs every test.
+
+### Looking through a window
+
+`look` takes a session (`start` first) and a spec, and saves to `E:\HouseStyle\e2e\vm\look-<spec>-<time>` the window as
+it opens, each state, the window after every Tab press until the focus comes round, and the window at its smallest
+size, with `look.json` listing the sizes and the Tab order. A spec has `open` (the steps that bring the window up),
+`title` (part of the window's title, or leave it out for Flare's main window), `states` (each a `name` and `steps`),
+`after` (steps to close it), `tabs` (most presses, 40 unless said, 0 for none) and `minSize` (`false` to skip). The
+steps are the ones the docs media uses ([media/README.md](media/README.md)). Copy `looks\add-rule.json`. It captures at
+the session's 1920x1080 and 100% scale. It can't change the scale, which needs a sign-out on the VM.
 
 When MadCap ships a newer build, Flare asks to update when it starts and tests stall behind the prompt. Press **Skip This
 Version** in it on the VM, then run `checkpoint` again.
 
-Loop: `start` once, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
+Loop: `start -As <name>` once, with the same `-As` on every verb after it, then edit, `install`, look (`shot`, `ui`, `run`), and `stop` when done. `run` and `ui` have the
 functions under "A test" loaded, and `$Run.Project` is the project Flare has open. Edits you haven't saved in Flare are
 lost on `install`.
 
-A session belongs to the checkout that started it. Another checkout can't stop or drive it.
+**Screenshots and older checkouts.** `shot` while someone else holds the VM returns Hyper-V's thumbnail of the screen at
+once. A checkout from before turn-taking does not queue: it takes the VM the moment it is free, ahead of those waiting.
+
+**Taking turns.** Every verb that uses the VM waits its turn, first come first served, and says who holds it. Just run the
+verb; don't book the VM for a whole job. `-WaitMinutes 0` fails at once instead of waiting, and `status` shows the holder
+and who is waiting.
+
+**One Flare across tests.** `test` keeps Flare and its project open from one test to the next. Before each, the harness
+saves and closes topics, puts changed project files back from the fixture, writes the test's settings, turns Track Changes
+off and has the plugin forget what it remembers (the hook's `reset`, there only for the harness). It starts Flare again
+when anything is left, after a failed test, or for a test that asks with `Start-FlareE2E -Fresh` (startup, switching views,
+floating or resized windows, a second Flare, anything that can crash Flare). Each row in `results.json` says `flare`
+(`reused` or `started`), `restartReason` and `mode`. `-FreshEach` starts Flare for every test. The project copy goes
+back to the fixture, `Output` and `Project\Users` included, and a file left open in an editor that is not a
+topic restarts Flare.
+
+Known and not covered by the check: the `Analyzer` folder (Flare's index, which it holds open), the clipboard, and the layout Flare holds in memory (pane sizes, open tabs within a
+pane, the last view), which it writes to disk itself. A test that depends on either sets it up itself or asks for `-Fresh`.
+
+`release.ps1` runs both ways and lets `-FreshEach` decide until three full checks of three commits matched, with the ai-*
+tests included and every test passing in both. After that the health check runs both ways on Sundays, after the daily
+check. A difference there puts `release.ps1` back to running both, and `release.ps1 -Status` says so. Run
+`vm.ps1 health -Install` once, for the longer time limit.
+
+A test that expects nothing to change waits for the plugin to finish the work rather than for a fixed time: read
+`Get-E2EDone edits|saves|watches` before the action, then `Wait-E2EDone`.
+
+**Flare's own settings** (registry key and AppData: saved layout, toolbars, Track Changes) go back to a recorded copy before
+each run and each test, so a crashed test leaves nothing on. The first run on a VM records it, and `checkpoint` records it
+again. To keep a change made to the VM's Flare by hand, run `checkpoint -As <name>` while your session is still
+up, after closing Flare. It takes the VM straight from your session. `stop`, a lease running out and any other run undo
+the change.
+
+**Sessions** are leases. `start -As <name>` (or `HOUSESTYLE_VM_AS`) holds the VM under that name, which no other chat uses, and
+later verbs with the same name drive it. It ends at `stop`, after `-Minutes` (45) or after `-IdleMinutes` (10) without a
+command, and then the guest is cleaned. Start it when you are ready to drive, and `stop` before reading or fixing.
 
 Screenshots and test results go to `E:\HouseStyle\e2e\vm`. AI tests need a key (see "The AI key").
 Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test did not run, and names it.
@@ -87,12 +147,21 @@ Exit codes are in `Get-Help tests\e2e\vm.ps1`. `test` exits 200 when any test di
    If the file names a key that is missing or can't be opened, the run stops. It doesn't move on to `.env`.
 4. `ANTHROPIC_API_KEY` in this checkout's `.env`, or the main checkout's.
 
-`ai-twin-rewrite` and `ai-fix-grammar-suggestions` replay recorded AI answers (`tests/<name>.recording`), because they
-check where Change lands and how the window behaves, not what a live model says. `ai-empty-topic` turns AI on so its
-commands get as far as reading the topic, and sends nothing. Every other `ai-*` test calls the AI. Each test's first
-lines say how to record again.
-The integration test `RecordedAiTests` replays the same recording without Flare, so a change to a prompt, the Google
-rules or the linter that changes a request fails the pull request.
+Some tests check what the plugin does with an answer, not what a live model says, so they replay saved answers.
+Most keep theirs in `tests/<name>.recording` and pass it to `Start-FlareE2E -Recording`. `vm.ps1 test -Test <names> -Record`
+records those through the gateway and, for each test that passes, puts the recording in the checkout. Read the new files and
+commit them. Record again after the prompt, the Google rules or the topic changes. A request with no recorded answer fails
+the test, and so does a recording that is missing or has answers nobody asked for. `ai-twin-rewrite`,
+`ai-fix-grammar-suggestions`, `ai-fix-grammar-learning` and `ai-conversation-earlier-reply` start the replay gateway
+themselves, and their first lines say how their answers were made. `ai-empty-topic` turns AI on so its commands get as far
+as reading the topic, and sends nothing. Every other `ai-*` test calls the AI.
+The integration tests `RecordedAiTests` and `ConversationRepliesTests` replay some of these answers without Flare, so a change
+to a prompt, the Google rules or the linter that changes a request fails the pull request.
+
+**Release checks ask the live model.** Recordings are for the development loop: `test` and `test -Changed` replay them,
+and `test -Live` asks the model instead. `release.ps1` (and `-CheckOnly`) always passes `-Live`. A test that the live model
+cannot produce reliably says why on a `# Replay-only:` line, replays even then, and is listed with that reason in the
+release output. `look` uses no AI answers.
 
 Through the gateway, the AI tests run on `openai/gpt-6-luna` in all three tiers, so the key has to allow it. A test
 that checks something particular to a Claude model names it in `-Settings`, for example

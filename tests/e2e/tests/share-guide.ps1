@@ -72,7 +72,7 @@ Send-E2E dialogType "adjust" -Extra @{ title = "Add Rule"; name = "Use instead" 
 Send-E2E dialogType "Say adjust." -Extra @{ title = "Add Rule"; name = "Reason" } | Out-Null
 Send-E2E dialogType "We frobnicate it." -Extra @{ title = "Add Rule"; name = "Bad example" } | Out-Null
 Send-E2E dialogType "We adjust it." -Extra @{ title = "Add Rule"; name = "Good example" } | Out-Null
-Start-Sleep 4
+Wait-Until { @((Get-E2EState).dialogs | Where-Object { $_.title -like "*Add Rule" } | ForEach-Object { $_.buttons } | Where-Object { $_.text -eq "Add Rule" -and $_.enabled }).Count } 30 "Add Rule to be ready" | Out-Null
 Send-E2E dialogClick "Add Rule" -Extra @{ title = "Add Rule" } -NoWait
 Confirm-MessageBox "Add Rule"
 Wait-Until { -not (Dialog "*Add Rule") } 30 "Add Rule to close" | Out-Null
@@ -97,7 +97,7 @@ function Start-Share([string]$folder, [string]$name) {
 }
 function Try-Share([string]$label) {
     Send-E2E dialogClick "Share" -Extra @{ title = "Share with My Team" } -NoWait
-    Start-Sleep 6
+    Wait-Until { (Test-MessageBox "Share with My Team") -or @((Get-E2EState).dialogs | Where-Object { @($_.buttons | ForEach-Object { $_.text }) -contains "OK" -or "$($_.text)" -like "*couldn't*" }).Count } 60 "Share to answer" | Out-Null
     $all = @((Get-E2EState).dialogs)
     $all | ForEach-Object { Write-Host "   $label -> $(Say $_)"; if ($_.boxes) { $_.boxes | ForEach-Object { Write-Host "      box $($_.name): $($_.text)" } } }
     $box = Read-Box "Share with My Team"
@@ -109,12 +109,12 @@ function Try-Share([string]$label) {
 function Close-Share {
     Add-Type -AssemblyName System.Windows.Forms
     for ($i = 0; $i -lt 6; $i++) {
-        if (Read-Box "Share with My Team") { Confirm-MessageBox "Share with My Team"; Start-Sleep 2; continue }
+        if (Read-Box "Share with My Team") { Confirm-MessageBox "Share with My Team"; Wait-Until { -not (Test-MessageBox "Share with My Team") } 15 "the message box to close" | Out-Null; continue }
         $all = @((Get-E2EState).dialogs | Where-Object { $_.title -like "*Share with My Team" })
         if (-not $all.Count) { return }
         $err = @($all | Where-Object { @($_.buttons.text) -contains "OK" }) | Select-Object -First 1
         if ($err) { [System.Windows.Forms.SendKeys]::SendWait("{ENTER}") } else { [System.Windows.Forms.SendKeys]::SendWait("{ESC}") }
-        Start-Sleep 2
+        Wait-Until { @((Get-E2EState).dialogs | Where-Object { $_.title -like "*Share with My Team" }).Count -lt $all.Count } 15 "a Share window to close" | Out-Null
     }
     throw "the Share dialogs stayed open"
 }
@@ -145,7 +145,7 @@ finally { $handle.Dispose() }
 
 # 4. Share into a folder holding only .git, with a topic of the own guide open in Flare.
 Send-E2E open $held.FullName | Out-Null
-Start-Sleep 2
+Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $held.FullName } 15 "the held topic to be open" | Out-Null
 Start-Share $team "Acme Team"
 Save-E2EScreenshot "share-dialog"
 Try-Share "git-folder" | Out-Null
@@ -154,17 +154,17 @@ if (-not (Read-Box "Share with My Team")) {
     Close-Share
     Assert-E2E (@(Get-ChildItem $team -Force).Name -join "," -eq ".git") "a refused share leaves only .git"
     Send-E2E open $held.FullName | Out-Null
-    Start-Sleep 1
+    Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $held.FullName } 15 "the held topic to be open" | Out-Null
     Add-Type -AssemblyName System.Windows.Forms
     [System.Windows.Forms.SendKeys]::SendWait("^{F4}")
-    Start-Sleep 3
+    Wait-Until { $e = (Get-E2EState).editor; -not ($e -and $e.path -eq $held.FullName) } 15 "the held topic to close" | Out-Null
     Start-Share $team "Acme Team"
     Try-Share "after-close" | Out-Null
 }
 $done = Read-Box "Share with My Team"
 Assert-E2E ($done -like "*Your team can now use Acme Team*") "Share says the team can use it (got: $done)"
 Confirm-MessageBox "Share with My Team"
-Start-Sleep 2
+Wait-Until { -not (Test-MessageBox "Share with My Team") } 15 "the message box to close" | Out-Null
 Assert-E2E ((Get-E2ESetting StyleLayers) -eq $team) "House Style uses the shared guide"
 Assert-E2E (Test-Path (Join-Path $team "StyleGuide.flprj")) "the guide project is there"
 Assert-E2E (Test-Path (Join-Path $team ".git\HEAD")) ".git is kept"
@@ -179,7 +179,7 @@ Send-E2E command shareguide -NoWait
 $refused = Wait-Until { Read-Box "Share with My Team" } 30 "the refusal"
 Assert-E2E ($refused -like "*You already use the team style guide Acme Team*") "Share is refused with a team guide (got: $refused)"
 Confirm-MessageBox "Share with My Team"
-Start-Sleep 2
+Wait-Until { -not (Test-MessageBox "Share with My Team") } 15 "the message box to close" | Out-Null
 
 # 6. Style Guide Settings on the shared guide, with Google's rules off and on.
 function Guide-Settings {

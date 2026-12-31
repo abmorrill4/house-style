@@ -46,8 +46,9 @@ Send-E2E rowMenu "Mark as Fixed" -Extra @{ index = $ri } | Out-Null
 Wait-Until { $s = (Get-E2EState).pane.panel; $r = @($s.rows | Where-Object { $_.excerpt -eq $marked }); if ($r.Count -ge 1 -and $r[0].text -like "*$check*") { $s } } 15 "the row marked as fixed again" | Out-Null
 
 # A later edit elsewhere in the topic leaves it marked, with no second row.
+$done = Get-E2EDone edits
 Send-E2E replace "within a few minutes" -Extra @{ text = "within a minute" } | Out-Null
-Start-Sleep -Seconds 3
+Wait-E2EDone edits $done
 $r = @(Rows | Where-Object { $_.excerpt -eq $marked })
 Assert-E2E ($r.Count -eq 1) "exactly one row has the marked excerpt after another edit (found $($r.Count))"
 Assert-E2E ($r[0].text -like "*$check*") "the marked row is still fixed after another edit"

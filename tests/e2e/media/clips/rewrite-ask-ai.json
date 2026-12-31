@@ -34,5 +34,6 @@
     { "cue": 5, "after": 4.6, "text": "Choose Ask a question, type your question, and select Run." },
     { "cue": 6, "after": 3.4, "text": "The answer doesn't change your topic." }
   ],
-  "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/AskForm.cs", "src/FlareAI.Flare/Commands.cs"]
+  "depends": ["src/FlareAI.Flare/UI/ResultForm.cs", "src/FlareAI.Flare/UI/AskForm.cs"],
+  "frame": ["src/FlareAI.Flare/Commands.cs"]
 }

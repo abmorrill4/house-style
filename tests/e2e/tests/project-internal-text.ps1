@@ -2,7 +2,7 @@
 # refused without opening a second copy of the file in the XML Editor, and half-typed XML makes Lint Project say it used
 # the saved file. Nothing is saved.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 $other = Join-Path $run.Project "Content\billpay\troubleshoot.htm"
 $disk = @(Get-Content -Path $other)
 $h1 = 0; while ($disk[$h1] -notmatch "</h1>") { $h1++ }
@@ -24,11 +24,8 @@ function Find-Named([string]$Name, $Type) {
 # Content Explorer: billpay, then troubleshoot.htm, Open with, Internal Text Editor.
 $tree = [FlaUI.Core.Definitions.ControlType]::TreeItem
 (Find-Named "billpay" $tree).Patterns.ExpandCollapse.Pattern.Expand()
-Start-Sleep -Seconds 1
 (Find-Named "troubleshoot.htm" $tree).RightClick()
-Start-Sleep -Seconds 1
 (Find-Named "Open with").Click()
-Start-Sleep -Seconds 1
 (Find-Named "Internal Text Editor").Click()
 Start-Sleep -Seconds 3
 
@@ -61,7 +58,7 @@ Send-E2E rowMenu "Go To" -Extra @{ index = $i } | Out-Null
 Wait-Until { (Get-E2EState).pane.panel.status -like "*Close the file in the Internal Text Editor and open it in the XML Editor to go to this text.*" } 20 "Go To to be refused" | Out-Null
 Send-E2E click "Change" | Out-Null
 Wait-Until { (Get-E2EState).pane.panel.status -like "*Close the file in the Internal Text Editor and open it in the XML Editor to change this.*" } 20 "Change to be refused" | Out-Null
-Start-Sleep -Seconds 3
+Wait-E2EDone watches (Get-E2EDone watches) 4
 Assert-E2E ($null -eq (Get-E2EState).editor) "Go To and Change didn't open the file in the XML Editor"
 Assert-E2E ((@(Get-Content -Path $other) -join "`n") -ceq ($disk -join "`n")) "troubleshoot.htm on disk is unchanged"
 Save-E2EScreenshot "project-internal-text-2-refused"

@@ -4,6 +4,7 @@
 # the test until it gets as far as its last check, copy the recording folder from the results over the one here, and set
 # it back. RecordedAiTests (FlareAI.Integration.Tests) fails on a pull request when the recording no longer matches; it reads
 # $model, $sentence and the topic from this file.
+# Replay-only: it checks that Change lands on the second of two identical steps, so both proposals must be the same on every run.
 param($Fixture)
 $record = $false
 $saved = Join-Path $PSScriptRoot "ai-twin-rewrite.recording"

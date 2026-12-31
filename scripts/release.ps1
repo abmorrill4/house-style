@@ -6,7 +6,8 @@
 
   Refuses unless: the checkout is main, clean and equal to origin/main; the changes/ notes follow the copy rules; CI
   finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed, on the plugin build
-  made from this commit (vm.ps1 test).
+  made from this commit (vm.ps1 test). The AI tests ask the live model, except those marked Replay-only, which are
+  listed with the reason.
   Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
 
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
@@ -42,6 +43,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
+. (Join-Path $repo "tests\e2e\vm\ReuseGate.ps1")
 $vm = Join-Path $repo "tests\e2e\vm.ps1"
 $slug = "abmorrill4/house-style"
 if (-not $ReportsScript) { $ReportsScript = Join-Path (Split-Path $repo) "house-style-factory\scripts\reports.ps1" }
@@ -95,6 +97,31 @@ function Get-CheckoutFault([string]$Commit) {
 function Get-NoteProblems([string]$Commit) {
     & (Join-Path $PSScriptRoot "release\Build-WhatsNew.ps1") -Version $next -Check -Repo $repo -Head $Commit |
         ForEach-Object { "Release note changes/$_" }
+}
+
+# Whether docs work is paused: the one DOCS_CHECKS setting of .github\workflows\build.yml, which the pull request checks
+# follow too. Anything but a clear "warn" blocks, a missing file or line included.
+function Test-DocsPaused {
+    $yml = Join-Path $repo ".github\workflows\build.yml"
+    if (-not (Test-Path -LiteralPath $yml)) { return $false }
+    $set = @(Get-Content -LiteralPath $yml | ForEach-Object { if ($_ -match '^\s*DOCS_CHECKS:\s*[''"]?([A-Za-z]+)[''"]?\s*(#.*)?$') { $Matches[1] } })
+    $set.Count -eq 1 -and $set[0] -ceq "warn"
+}
+
+# Every screenshot and clip that is out of date, the frame-only ones a pull request may leave too. While docs work is
+# paused they are listed as a warning and nothing is returned. A check that can't run blocks either way.
+function Get-StaleMedia {
+    $ErrorActionPreference = "Continue"
+    $global:LASTEXITCODE = 1   # no node is a blocker, not a pass
+    $said = @(node (Join-Path $repo "tests\e2e\media\media.mjs") stale --strict 2>&1 | ForEach-Object { "$_" })
+    if (-not $global:LASTEXITCODE) { return }
+    $items = @($said | Where-Object { $_ -match 'Retake ' } | ForEach-Object { $_ -replace '^.*?Retake ', '' })
+    if ($items.Count -and (Test-DocsPaused)) {
+        Write-Host "release: WARNING: docs media is stale, not blocking while DOCS_CHECKS is warn: $($items -join ' ')"
+        return
+    }
+    if (-not $items.Count) { $items = $said }
+    "Docs media is stale (vm.ps1 docs-update on main): $($items -join ' ')"
 }
 
 # Reasons GitHub gives not to release $Commit.
@@ -223,7 +250,7 @@ $checks = @(Read-Checks)
 $mine = @($checks | Where-Object { $_.commit -eq $commit })
 
 if ($Status) {
-    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-GitHubBlockers $commit)
+    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)
     $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
     Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
@@ -234,6 +261,8 @@ if ($Status) {
         Write-Host "release: last check of this commit, $($last.checked): $(if ($last.passed) { 'passed' } else { "failed $(@($last.failed) -join ', ')" })"
     }
     else { Write-Host "release: this commit has not been checked in Flare." }
+    $both = Get-ReuseStatus (Join-Path $ResultsRoot "reuse-compare.json")
+    if ($both) { Write-Host "release: $both" }
     $blockers = @($blockers | Where-Object { $_ })
     if (-not $blockers.Count) { Write-Host "release: nothing blocks it."; exit 0 }
     foreach ($b in $blockers) { Write-Host "release: BLOCKED: $b" }
@@ -242,7 +271,7 @@ if ($Status) {
 
 $problems = @(Get-NoteProblems $commit)
 if ($problems.Count) { Stop-Release ($problems -join [Environment]::NewLine) }
-foreach ($b in @(Get-GitHubBlockers $commit)) { Stop-Release $b }
+foreach ($b in @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)) { Stop-Release $b }
 $history = Get-History $mine
 $blocked = @(Get-Blocked $history)
 if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") }
@@ -290,6 +319,11 @@ $changed = @(Invoke-Git diff --name-only $tag $commit '--' tests/e2e/tests | For
 $order = @(@($lastFailed) + @($changed) + @($expected) | Where-Object { $_ -and $expected -contains $_ -and -not $carried[$_] } | Select-Object -Unique)
 
 # ---- the live tests
+# Until one kept Flare has matched a Flare per test on three full checks, the per-test run decides and the kept one is
+# run beside it to compare. After that the kept one decides (the health check runs the other weekly).
+$comparisons = Join-Path $ResultsRoot "reuse-compare.json"
+$promoted = Test-ReusePromoted $comparisons
+$mode = @(if (-not $promoted) { "-FreshEach" })
 $out = Join-Path $ResultsRoot (Get-Date -Format "yyyyMMdd-HHmmss-fff")
 New-Item -ItemType Directory -Force $out | Out-Null
 $record = [ordered]@{ commit = $commit; checked = (Get-Date -Format "yyyy-MM-dd HH:mm:ss"); build = $null; flare = $flare; ai = $ai; passed = $false; passedTests = @() }
@@ -302,7 +336,7 @@ if ($order.Count) {
     if ($NoAi) { Write-Host "release: -NoAi, the ai-* tests are NOT being run." }
     if ($Rerun -and $carried.Count) { Write-Host "release: -Rerun, $($order.Count) tests to run. $($carried.Count) have a recent pass on this commit." }
     elseif ($Rerun) { Write-Host "release: -Rerun, no pass under 24 hours old with this build, Flare and AI setting. Every test runs." }
-    Invoke-Vm test -Test ($order -join ",") -Out $out | ForEach-Object { Write-Host $_ }
+    Invoke-Vm test -Test ($order -join ",") -Out $out -Live @mode | ForEach-Object { Write-Host $_ }
     $code = $LASTEXITCODE
     $results = Join-Path $out "results.json"
     if (Test-Path $results) {
@@ -311,6 +345,35 @@ if ($order.Count) {
     }
 }
 else { Write-Host "release: -Rerun, every test passed on this commit in the last 24 hours with the same build, Flare and AI setting. No test is run. The VM was only asked for its status." }
+
+# The comparison run. It decides nothing here, and nothing that goes wrong in it loses the deciding run's passes. Only a
+# comparison over every test, the ai-* ones included, is kept.
+if (-not $promoted -and $rows.Count) {
+    try {
+        Write-Host "release: running the tests again with one Flare kept across them, to compare."
+        $kept = Join-Path $out "reuse"
+        Invoke-Vm test -Test ($order -join ",") -Out $kept -Live | ForEach-Object { Write-Host $_ }
+        $reuseRows = @(Get-Content (Join-Path $kept "results.json") -Raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_ })
+        $compared = Compare-ReuseRows $rows $reuseRows $expected
+        foreach ($row in $rows) {
+            $other = @($reuseRows | Where-Object { $_.test -eq $row.test })[0]
+            if ($other) { $row | Add-Member reuseSeconds $other.seconds -Force; $row | Add-Member reusePassed $other.passed -Force }
+        }
+        ConvertTo-Json -InputObject @($rows) -Depth 5 | Set-Content $results -Encoding UTF8
+        $counts = -not $NoAi -and $order.Count -eq $expected.Count -and $compared.Verdict
+        if ($counts) { Add-ReuseComparison $comparisons $commit $compared.Differences }
+        if ($compared.Differences.Count) { Write-Host "release: the kept-Flare run differs on: $($compared.Differences -join ', ') ($kept)" }
+        elseif ($counts) { Write-Host "release: the kept-Flare run matches, test by test." }
+        else { Write-Host "release: the two runs don't count as a match (part of the tests, -NoAi, or a test that failed or did not run)." }
+    }
+    catch { Write-Host "release: the kept-Flare comparison failed: $($_.Exception.Message)" }
+}
+
+$recorded = @($rows | Where-Object { $_.PSObject.Properties["recorded"] -and $_.recorded })
+if ($recorded.Count) {
+    Write-Host "release: $($recorded.Count) tests ran on saved AI answers, not the live model:"
+    foreach ($r in $recorded) { Write-Host "release:   $($r.test): $($r.recorded)" }
+}
 
 # Every test in the checkout has to be there by name and passed; the exit code alone doesn't show that one vanished.
 $names = @($rows | ForEach-Object { $_.test }) + @($carried.Keys)

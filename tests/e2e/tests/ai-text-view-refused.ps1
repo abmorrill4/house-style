@@ -2,12 +2,12 @@
 # what was typed and not saved is still there. Lint Topic and a question still work on the typed text. Covers the Text Editor
 # view and the Internal Text Editor. Nothing is saved.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Fresh -Recording (Join-Path $PSScriptRoot "ai-text-view-refused.recording")
 $topic = Join-Path $run.Project "Content\billpay\troubleshoot.htm"
 $disk = @(Get-Content -Path $topic)
 $h1 = 0; while ($disk[$h1] -notmatch "</h1>") { $h1++ }
 Send-E2E open $topic | Out-Null
-Start-Sleep -Seconds 2
+Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $topic } 30 "the topic to be open" | Out-Null
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Name E2EBox -Namespace "" -MemberDefinition @"
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls, string title);
@@ -120,11 +120,8 @@ function Find-Named([string]$Name, $Type) {
 }
 $tree = [FlaUI.Core.Definitions.ControlType]::TreeItem
 (Find-Named "billpay" $tree).Patterns.ExpandCollapse.Pattern.Expand()
-Start-Sleep -Seconds 1
 (Find-Named "faq.htm" $tree).RightClick()
-Start-Sleep -Seconds 1
 (Find-Named "Open with").Click()
-Start-Sleep -Seconds 1
 (Find-Named "Internal Text Editor").Click()
 Start-Sleep -Seconds 3
 $internal = "Close the file in the Internal Text Editor and open it in the XML Editor to change this."

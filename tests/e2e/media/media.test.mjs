@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { REPO, accept, acceptable, cropRect, cues, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, selectStale, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
+import { REPO, accept, acceptable, cropRect, cues, findClip, finishClip, finishShots, fingerprint, loadMedia, plan, readManifest, selectShots, selectStale, staleOutput, staleReasons, staleReport, uiStrings, validate, vtt } from './media.mjs';
 
 const media = loadMedia();
 const has = (tool, args) => { try { execFileSync(tool, args, { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -120,6 +120,45 @@ test('accept refuses a changed script or changed text on screen', () => {
   assert.deepEqual(stale().map((s) => s.name), ['a', 'b'], 'nothing was recorded');
 });
 
+test('frame staleness warns, depends staleness fails, and strict fails on both', () => {
+  const { dir, put } = scratch();
+  put('src/Ribbon.cs', 'class R { string T = "Settings"; }\n');
+  const item = { name: 'a', depends: ['src/A.cs'], frame: ['src/Ribbon.cs'] };
+  const media = { shots: [item], clips: [], setups: {} };
+  put('docs-site/src/data/media.json', JSON.stringify({ shots: { a: fingerprint(item, dir, media) }, clips: {} }));
+  const run = (options) => staleOutput(media, staleReport(media, readManifest(dir), dir), { ci: true, ...options });
+  const same = 'class A { string T = "Lint Topic"; }\n';
+
+  put('src/Ribbon.cs', 'class R { string T = "Settings", N = "New Topic"; }\n');
+  let out = run();
+  assert.equal(out.code, 0, 'frame only passes');
+  assert.match(out.lines.join('\n'), /::warning title=Stale shot::Retake on main after merge: shot a\./);
+  assert.doesNotMatch(out.lines.join('\n'), /::error/);
+  assert.match(out.summary, /- shot a: the text on screen changed in src\/Ribbon\.cs/);
+  assert.equal(run({ strict: true, warnOnly: true }).code, 1, 'DOCS_CHECKS=warn never lets a release through');
+  assert.equal(run({ strict: true }).code, 1, 'strict fails on frame only');
+
+  put('src/Ribbon.cs', 'class R { string T = "Settings"; }\n');
+  put('src/A.cs', 'class A { string T = "Check Topic"; }\n');
+  out = run();
+  assert.equal(out.code, 1, 'depends fails');
+  assert.match(out.lines.join('\n'), /::error title=Stale shot::Retake shot a\./);
+  assert.equal(out.summary, '');
+
+  put('src/Ribbon.cs', 'class R { string T = "Gone"; }\n');
+  assert.equal(run().code, 1, 'both fail');
+  assert.equal(staleReport(media, readManifest(dir), dir)[0].frameOnly, false);
+
+  put('src/A.cs', same);
+  assert.equal(run().code, 1, 'a renamed label in a frame file fails');
+  put('src/Ribbon.cs', 'class R { string N = "New Topic", T = "Settings"; }\n');
+  assert.equal(run().code, 0, 'added and reordered text waits for main');
+
+  put('src/A.cs', same);
+  put('src/Ribbon.cs', 'class R { string T = "Settings"; }\n');
+  assert.deepEqual(staleReport(media, readManifest(dir), dir), []);
+});
+
 test('a capture is cropped, filed and recorded, and then not stale', { skip: noFfmpeg }, () => {
   const { dir } = scratch();
   const capture = path.join(dir, 'capture');
@@ -192,15 +231,18 @@ test('the seed PDF and request are there', () => {
 
 // The saved AI answers are public. ReplayGateway.cs keeps only what a replay needs.
 test('no saved AI answer holds account ids, request ids or response headers', () => {
-  const dir = path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings');
+  const tests = path.join(REPO, 'tests', 'e2e', 'tests');
+  const dirs = [path.join(REPO, 'tests', 'e2e', 'media', 'ai-recordings'), ...fs.readdirSync(tests).filter((d) => d.endsWith('.recording')).map((d) => path.join(tests, d))];
   const account = /extra_fields|response_headers|anthropic-[a-z]|organization.?id|workspace.?id|request.?id|x-ratelimit|retry-after|\b(req|msg|wrkspc|org)_[A-Za-z0-9]{6,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
-  const bodies = fs.readdirSync(dir).filter((n) => n.endsWith('.body'));
-  assert.ok(bodies.length > 0, 'there are saved answers to check');
-  for (const f of bodies) {
+  for (const dir of dirs) {
+    const bodies = fs.readdirSync(dir).filter((n) => n.endsWith('.body'));
+    assert.ok(bodies.length > 0, `there are saved answers to check in ${dir}`);
+    for (const f of bodies) {
     const body = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.equal(body.match(account)?.[0], undefined, f);
     const answer = JSON.parse(body);
     assert.deepEqual(Object.keys(answer).filter((k) => !['object', 'model', 'usage', 'choices'].includes(k)), [], f);
     assert.ok(fs.readFileSync(path.join(dir, f.replace('.body', '.meta')), 'utf8').startsWith('200 '), f);
+  }
   }
 });

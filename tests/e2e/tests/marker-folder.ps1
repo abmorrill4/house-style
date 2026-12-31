@@ -1,7 +1,7 @@
 # Paragraph markers live in stylesheets under %TEMP%\FlareAI-markers. Clearing that folder while Flare is open must not
 # stop the next lint from marking, and a second Flare window must not remove the first window's stylesheets.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 $dir = Join-Path ([IO.Path]::GetTempPath()) "FlareAI-markers"
 $log = Join-Path $run.AppData "diag.log"
 $mine = "p$($run.Process.Id)-*.css"
@@ -10,7 +10,6 @@ function Lint {
     Invoke-Ribbon "Lint Topic"
     Wait-PaneDone | Out-Null
     Wait-Until { @(Sheets).Count -gt 0 } 30 "this window's marker stylesheet" | Out-Null
-    Start-Sleep -Seconds 2
 }
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
 Lint
@@ -37,6 +36,9 @@ $copy = Join-Path $run.Dir "second"
 Copy-Item $Fixture $copy -Recurse
 $flprj = Get-ChildItem $copy -Filter *.flprj | Select-Object -First 1
 $before = @(Sheets | ForEach-Object { $_.Name })
+# A stylesheet of a process that is gone: the second window removes it at start, which shows its start-up sweep has run.
+$stale = Join-Path $dir "p2147483000-mdead-1.css"
+Set-Content -LiteralPath $stale ""
 $second = Start-Process $run.Process.Path -ArgumentList "`"$($flprj.FullName)`"" -PassThru
 try {
     # House Style is loaded once the second window has its ribbon tab.
@@ -44,9 +46,8 @@ try {
         $second.Refresh()
         if ($second.HasExited) { throw "the second Flare exited" }
         $w = @($auto.GetDesktop().FindAllChildren($auto.ConditionFactory.ByProcessId($second.Id)) | Where-Object { $_.Name -like "$($flprj.Name)*" })[0]
-        $w -and $w.FindFirstDescendant($auto.ConditionFactory.ByName("House Style"))
+        $w -and $w.FindFirstDescendant($auto.ConditionFactory.ByName("House Style")) -and -not (Test-Path -LiteralPath $stale)
     } 180 "the second Flare to open the project with House Style loaded" | Out-Null
-    Start-Sleep -Seconds 15
     Write-Host "   second window: $($second.MainWindowTitle) (process $($second.Id)), first is process $($run.Process.Id)"
     Save-E2EScreenshot "marker-folder-3-second-window"
     $after = @(Sheets | ForEach-Object { $_.Name })

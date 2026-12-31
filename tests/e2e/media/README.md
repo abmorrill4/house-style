@@ -8,7 +8,7 @@ It needs `node`, `ffmpeg`, `python`, `ssh` and `sh` on PATH, and the `house-styl
 
 ## Update the docs media
 Do this whenever a change alters what the docs show. While docs work is paused the pull request check only warns about
-stale media. To make it fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
+stale media, and `release.ps1` only lists it. To make both fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
 
 1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
 2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -NoPublish`
@@ -40,12 +40,25 @@ Options
 - A shot that fails leaves `<name>-failed.png` in the `raw` folder the run prints.
 - If the YouTube login fails, see "Narrate a docs clip" in the `house-style-video` README.
 
+## Frame-stale media
+An item's `depends` lists the source files it is about, and its `frame` the ones it only shows around that, such as the
+ribbon in a clip about rewriting. When `frame` files only gained or reordered text, such as a new ribbon button, the pull
+request passes with a warning. Text removed from or changed in a `frame` file may be a label the take shows, so it counts
+as `depends` does.
+
+1. Leave it out of your pull request. `docs-update` on a branch that changes `src` or `styleguide` skips it.
+2. After merging, the next VM slot runs `vm.ps1 docs-update` on main's state, on a new branch with nothing else, and
+   opens a small pull request. Do it once for all the merges waiting, not once per merge.
+3. Do steps 3 to 6 of "Update the docs media".
+
+Until then the `build` run on `main` lists the items in its summary, and `release.ps1` refuses to release once `DOCS_CHECKS` is `fail`.
+
 ## Nothing shown differs
 A clip or screenshot is stale when its script, a source file in its `depends` list or the text on screen in one of
 them has changed. A source file can change with nothing visible changing.
 
 1. `node tests/e2e/media/media.mjs stale` lists what is stale and why.
-2. Open the current screenshot, or watch the current video, beside the running product (`vm.ps1 start`).
+2. Open the current screenshot, or watch the current video, beside the running product (`vm.ps1 start -As <name>`).
 3. Only when everything it shows is the same, run `node tests/e2e/media/media.mjs accept <name>...` and commit
    `media.json`. A name that is both a screenshot and a clip accepts both, so compare both.
 

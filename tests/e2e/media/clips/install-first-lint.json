@@ -24,5 +24,6 @@
     { "cue": 5, "after": 0.2, "text": "Select an issue to see the words around it." },
     { "cue": 6, "after": 0.1, "text": "Select Change. The product name becomes a variable, as a tracked change." }
   ],
-  "depends": ["src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/UI/FindingsPanel.cs"]
+  "depends": ["src/FlareAI.Flare/UI/FindingsPanel.cs"],
+  "frame": ["src/FlareAI.Flare/Commands.cs"]
 }

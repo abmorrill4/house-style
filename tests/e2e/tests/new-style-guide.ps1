@@ -46,7 +46,7 @@ Wait-Until { Dialog "Add Rule" } 30 "the Add Rule window" | Out-Null
 foreach ($f in @{ "Words or phrases to avoid" = "frobnicate"; "Use instead" = "adjust"; "Reason" = "Say adjust."; "Bad example" = "We frobnicate it."; "Good example" = "We adjust it." }.GetEnumerator()) {
     Send-E2E dialogType $f.Value -Extra @{ title = "Add Rule"; name = $f.Key } | Out-Null
 }
-Start-Sleep 4
+Wait-Until { @((Get-E2EState).dialogs | Where-Object { $_.title -like "*Add Rule" } | ForEach-Object { $_.buttons } | Where-Object { $_.text -eq "Add Rule" -and $_.enabled }).Count } 30 "Add Rule to be ready" | Out-Null
 Send-E2E dialogClick "Add Rule" -Extra @{ title = "Add Rule" } -NoWait
 Confirm-MessageBox "Add Rule"
 Wait-Until { -not (Dialog "Add Rule") } 30 "Add Rule to close" | Out-Null
@@ -97,7 +97,7 @@ $madbuild = Join-Path (Split-Path (Get-Process Flare | Select-Object -First 1).P
 $log = & $madbuild -project (Join-Path $copy "StyleGuide.flprj") -target HTML5 | Out-String
 Assert-E2E ($log -like "*Output generated*") "the new guide builds (madbuild: $log)"
 $run = Start-FlareE2E -Fixture $guide -Force
-Start-Sleep 5
+Wait-E2EDone watches (Get-E2EDone watches) 4
 Save-E2EScreenshot "new-guide-opened"
 Assert-E2E (@((Get-E2EState).dialogs).Count -eq 0) "the guide opens in Flare with no message"
 Remove-Item $copy -Recurse -Force -ErrorAction SilentlyContinue

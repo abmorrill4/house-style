@@ -1,6 +1,6 @@
 # Issue 228: with AI on, a suggestion under a word rule uses the rule's words or the project's, and says when the writer should choose.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Ai -Force
+$run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Recording (Join-Path $PSScriptRoot "ai-rule-replacement.recording")
 Send-E2E open (Join-Path $run.Project "Content\billpay\faq.htm") | Out-Null
 Invoke-Ribbon "Lint Topic"
 $p = (Wait-PaneDone 300).pane.panel
