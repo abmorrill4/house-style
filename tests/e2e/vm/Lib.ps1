@@ -238,32 +238,18 @@ function Get-WindowsExpiry($Minutes, $Status) {
     [pscustomobject]@{ DaysLeft = $days; Fault = $fault }
 }
 
-# The live tests a change calls for, from tests\e2e\areas.json: the branch's own tests (a test or recording it changed),
-# the tests of the areas its source files are in, and the smoke tests. A change under "everything" runs them all. A source
-# file no area names under anything the harness or the plugin build reads (src, tests\e2e, scripts, tools, ref, lib,
-# installer) runs everything too; any other is returned as Unmapped, to be said out loud. release.ps1 doesn't use this: it runs every test.
-function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests, $Map) {
-    $picked = New-Object System.Collections.Generic.List[string]
-    $unmapped = @()
-    $live = $false
-    foreach ($f in @($Changed | Where-Object { $_ } | ForEach-Object { $_.Replace('\', '/') })) {
-        if ($f -match '^tests/e2e/tests/([^/]+?)(\.ps1$|\.recording/)') {
-            if ($AllTests -contains $Matches[1]) { $picked.Add($Matches[1]); $live = $true }
-            continue
-        }
-        if ($f -notlike "*.Tests.ps1" -and @($Map.everything | Where-Object { $f -like $_ }).Count) { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
-        $areas = @($Map.areas | Where-Object { @($_.paths | Where-Object { $f -like $_ }).Count })
-        if ($areas.Count) {
-            foreach ($pattern in @($areas | ForEach-Object { $_.tests })) { foreach ($t in @($AllTests | Where-Object { $_ -like $pattern })) { $picked.Add($t) } }
-        }
-        # Plugin source is never "no effect": a README-like pattern must not swallow it.
-        elseif (($f -notmatch '^src/' -or $f -like "*/CLAUDE.md") -and @($Map.noLiveTests | Where-Object { $f -like $_ }).Count) { continue }
-        elseif ($f -match '^(src|tests/e2e|scripts|tools|ref|lib|installer)/') { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $f; Unmapped = @() } }
-        else { $unmapped += $f }
-        $live = $true
-    }
-    if ($live) { foreach ($t in @($Map.smoke)) { $picked.Add($t) } }
-    [pscustomobject]@{ All = $false; Tests = @($AllTests | Where-Object { $picked -contains $_ }); Because = $null; Unmapped = $unmapped }
+# The live tests a change runs before it merges: the ones it adds or edits (a test or its recording) and three quick ones.
+# A package update runs them all, because Flare loads its own copies of some packages. A release runs them all anyway.
+$script:QuickTests = "lint-menu", "one-go-to", "setup-team-guide"
+function Select-ChangedTests([string[]]$Changed, [string[]]$AllTests) {
+    $files = @($Changed | Where-Object { $_ } | ForEach-Object { $_.Replace('\', '/') })
+    $package = @($files | Where-Object { $_ -match '^((src|lib)/.*(\.csproj|\.dll|packages\.config)|tools/FlareAI\.(Updater|Mcp)/[^/]+\.csproj|Directory\.Build\.[^/]+|global\.json|nuget\.config)$' })
+    if ($package.Count) { return [pscustomobject]@{ All = $true; Tests = @($AllTests); Because = $package[0] } }
+    $own = @($files | ForEach-Object { if ($_ -match '^tests/e2e/tests/([^/]+?)(\.ps1$|\.recording/)') { $Matches[1] } })
+    # Files that no plugin build and no live test reads call for nothing.
+    $live = @($files | Where-Object { (Test-ShipPath $_) -and $_ -notmatch '(^|/)(README|CLAUDE)\.md$|\.Tests\.ps1$|\.test\.mjs$|^[^/]+$|^(\.github|installer|tools/feedback-worker|tools/FlareAI\.Bench|tests/e2e/(media|looks))/|^scripts/(release|test\.ps1)' })
+    $picked = @(if ($live.Count) { $own + $script:QuickTests })
+    [pscustomobject]@{ All = $false; Tests = @($AllTests | Where-Object { $picked -contains $_ }); Because = $null }
 }
 
 # One line per VM job in timings.jsonl, so where the time goes is read, not guessed. Never fails the job.

@@ -23,7 +23,8 @@
   vm.ps1 docs-update [-Only a,b] [-VM name] [-Record] [-DryRun] [-NoPublish]
 
   The VM is HSFACTORY. -VM HSFACTORY is accepted on every verb.
-  test -Changed runs the tests tests\e2e\areas.json picks for what the branch changed (-DryRun only lists them).
+  test -Changed runs the tests this branch adds or edits and three quick ones, or all after a package update (-DryRun
+  only lists them).
   test -Record records the AI answers of the tests that replay them, and copies them into tests\e2e\tests.
   look drives one window of a live session through the states in spec.json and saves a screenshot of each.
   test runs the tests in the order -Test names them. A test failure does not stop the run. A VM or install failure does.
