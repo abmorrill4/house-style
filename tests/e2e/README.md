@@ -47,7 +47,7 @@ The summary line counts both kinds.
 
 One command tries the working tree, uncommitted changes included, in real Flare on the Hyper-V VM `HSFACTORY`, which
 runs Flare 2026. Flare on the VM is activated to 2027-12-07. The Windows evaluation on it ends 2027-03-23 and has one
-reset left.
+reset left. The VM has Java, because Flare can't open a topic with an equation (`code-not-changed`) without it.
 
 Run it from the repo with `powershell.exe -NoProfile -File tests\e2e\vm.ps1 <verb>`. Without Hyper-V access (not elevated, not in Hyper-V Administrators) it elevates itself
 and passes back output and the exit code. The credential and lock files are in `G:\HouseStyle\vm`.

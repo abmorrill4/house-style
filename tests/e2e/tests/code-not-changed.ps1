@@ -14,7 +14,9 @@ $xml = @'
         <p>First utilize the form.</p>
         <MadCap:codeSnippet>
             <MadCap:codeSnippetCopyButton />
-            <MadCap:codeSnippetCaption>Utilize the API</MadCap:codeSnippetCaption>
+            <MadCap:codeSnippetCaption>
+                <p>Utilize the API</p>
+            </MadCap:codeSnippetCaption>
             <MadCap:codeSnippetBody MadCap:useLineNumbers="False" MadCap:lineNumberStart="1" MadCap:continue="False" xml:space="preserve" style="mc-code-lang: JavaScript;">var x = please.utilize(); print('please utilize');</MadCap:codeSnippetBody>
         </MadCap:codeSnippet>
         <p>Work out <MadCap:equation>utilize + 1</MadCap:equation> first.</p>

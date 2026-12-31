@@ -62,6 +62,7 @@ namespace FlareAI.Integration.Tests.Review
 
         [Theory]
         [InlineData("<MadCap:codeSnippet><MadCap:codeSnippetCaption>Utilize the API</MadCap:codeSnippetCaption><MadCap:codeSnippetBody>utilize();</MadCap:codeSnippetBody></MadCap:codeSnippet>", "Utilize")]
+        [InlineData("<MadCap:codeSnippet><MadCap:codeSnippetCopyButton /><MadCap:codeSnippetCaption><p>Utilize the API</p></MadCap:codeSnippetCaption><MadCap:codeSnippetBody>utilize();</MadCap:codeSnippetBody></MadCap:codeSnippet>", "Utilize")]
         [InlineData("<div class=\"code\">Always utilize the API.</div>", "utilize")]
         [InlineData("<div class=\"equation\">Always utilize the API.</div>", "utilize")]
         [InlineData("<p>A code snippet can utilize <b>math</b> and a script.</p>", "utilize")]

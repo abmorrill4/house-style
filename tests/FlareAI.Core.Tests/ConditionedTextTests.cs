@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using FlareAI.Core.Actions;
+using FlareAI.Core.Editing;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace FlareAI.Core.Tests
+{
+    /// <summary>
+    /// Text under a condition can be internal, so the AI never gets the chance to move it: a rewrite leaves a block alone when
+    /// only part of it has a condition, and a description is drafted without that text.
+    /// </summary>
+    public class ConditionedTextTests
+    {
+        /// <summary>What the writer reads about a block that was left alone.</summary>
+        private static string Left(string opening) { return "House Style left \"" + opening + "\" as it was because not all of it has the same conditions."; }
+
+        private static ActionRunner Runner(FakeLlmClient llm) { return new ActionRunner(llm, new PromptBuilder(null), 1024); }
+
+        private static FakeDocumentAdapter Topic(string blocks, out List<XmlNode> added)
+        {
+            var doc = new FakeDocumentAdapter("sample-topic.htm");
+            var body = doc.Document.SelectSingleNode("//body");
+            added = new List<XmlNode>();
+            foreach (var b in XhtmlFragment.ParseInto(blocks, doc.Document)) { body.AppendChild(b); added.Add(b); }
+            return doc;
+        }
+
+        /// <summary>Moves the words of the second piece into the first, as the model did.</summary>
+        private static string MovesTheWords(string user)
+        {
+            var runs = FakeLlmClient.MarkedRuns(user);
+            var changes = new JArray();
+            if (runs.Count > 1)
+            {
+                changes.Add(new JObject { ["run_id"] = runs[0].Key, ["text"] = runs[0].Value.TrimEnd() + " " + runs[1].Value.Trim() + " " });
+                changes.Add(new JObject { ["run_id"] = runs[1].Key, ["text"] = "" });
+            }
+            return new JObject { ["changes"] = changes, ["needs_restructure"] = false, ["note"] = "" }.ToString();
+        }
+
+        [Theory]
+        [InlineData("<p>Call support <span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam on 5550199.</li></ul>")]
+        [InlineData("<table><tr><td>Support</td></tr><tr MadCap:conditions=\"Default.Internal\"><td>Sam</td></tr></table>")]
+        [InlineData("<p MadCap:conditions=\"Default.Print\">Call support <span MadCap:conditions=\"Default.Internal\">or Sam</span></p>")]
+        [InlineData("<p>Call <b MadCap:conditions=\"Default.Internal\">Sam</b> on <b MadCap:conditions=\"Default.Print\">5550199</b></p>")]
+        [InlineData("<p>Call support or run <code MadCap:conditions=\"Default.Internal\">open-ticket --sam</code></p>")]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Run <code MadCap:conditions=\"Default.Print\">open-ticket</code> now</p>")]
+        public void ARewrite_LeavesABlock_WhenPartOfItHasACondition(string block)
+        {
+            List<XmlNode> blocks;
+            var doc = Topic(block, out blocks);
+            var before = blocks[0].OuterXml;
+            var llm = new FakeLlmClient(r => MovesTheWords(r.User));
+            var runner = Runner(llm);
+
+            var proposal = runner.Rewrite(doc, blocks, "Shorter.");
+
+            Assert.Empty(llm.Requests);
+            Assert.Empty(proposal.WordPlan);
+            Assert.StartsWith("House Style left \"", Assert.Single(proposal.Notes));
+            Assert.EndsWith("because not all of it has the same conditions.", proposal.Notes[0]);
+            runner.Apply(doc, proposal, "x");
+            Assert.Equal(before, blocks[0].OuterXml);
+        }
+
+        [Theory]
+        [InlineData("<p MadCap:conditions=\"Default.Print\">Call support <b>now</b></p>")]                       // all of it, once
+        [InlineData("<p>Call support <b>now</b></p>")]
+        [InlineData("<p><span MadCap:conditions=\"Default.A,Default.B\">Call support </span><span MadCap:conditions=\"Default.B, Default.A\">now</span></p>")]   // the same two
+        [InlineData("<p>Call support <b MadCap:conditions=\"\">now</b></p>")]                                     // no condition in it
+        [InlineData("<p>Call support <b>now</b><img src=\"a.png\" MadCap:conditions=\"Default.Print\" /></p>")]      // a picture has no words to move
+        public void ARewrite_IsStillMade_WhenEveryWordHasTheSameConditions(string block)
+        {
+            List<XmlNode> blocks;
+            var doc = Topic(block, out blocks);
+            var runner = Runner(new FakeLlmClient(r => MovesTheWords(r.User)));
+
+            var proposal = runner.Rewrite(doc, blocks, "Shorter.");
+            runner.Apply(doc, proposal, "x");
+
+            Assert.Equal("Call support now", blocks[0].InnerText.Trim());
+            Assert.DoesNotContain(proposal.Notes, n => n.Contains("conditions"));
+        }
+
+        [Fact]
+        public void ARewrite_OfSeveralParagraphs_StillChangesTheOthers()
+        {
+            List<XmlNode> blocks;
+            var doc = Topic("<p>Set the date.</p><p>Call support <span MadCap:conditions=\"Default.Internal\">or Sam</span></p><p MadCap:conditions=\"Default.Internal\">Set the time.</p>", out blocks);
+            var llm = new FakeLlmClient(r => FakeLlmClient.EditRuns(r, t => t.Replace("Set", "Choose").Replace("Call", "Phone")));
+            var runner = Runner(llm);
+
+            var proposal = runner.Rewrite(doc, blocks, "Better.");
+            runner.Apply(doc, proposal, "x");
+
+            Assert.Equal(new[] { "Choose the date.", "Call support or Sam", "Choose the time." }, blocks.Select(b => b.InnerText));
+            Assert.DoesNotContain(llm.Requests, r => r.User.Contains("or Sam"));
+            Assert.Equal(new[] { Left("Call support or Sam") }, proposal.Notes);   // and which one it was
+        }
+
+        [Fact]
+        public void AReplyInAskAi_CantMoveWordsOutOfACondition()
+        {
+            List<XmlNode> blocks;
+            var doc = Topic("<p>Call support <span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>", out blocks);
+            var runner = Runner(new FakeLlmClient(r => new JObject
+            {
+                ["kind"] = "change", ["answer"] = "Shorter now.", ["needs_restructure"] = false, ["note"] = "", ["rule_ids"] = new JArray(),
+                ["changes"] = new JArray(new JObject { ["run_id"] = "r1", ["text"] = "Call support or Sam on 5550199 " }, new JObject { ["run_id"] = "r2", ["text"] = "" })
+            }.ToString()));
+
+            var turn = runner.Converse(doc, new Conversation(blocks), "Make it shorter.");
+
+            Assert.False(turn.IsChange);
+            Assert.Contains(Left("Call support or Sam on 5550199"), turn.Answer);
+        }
+
+        private static ActionRunner Answers(string revised, out FakeLlmClient llm)
+        {
+            llm = new FakeLlmClient(r => new JObject { ["findings"] = new JArray(), ["changes"] = new JArray(), ["needs_restructure"] = false, ["note"] = "", ["revised"] = revised }.ToString());
+            return Runner(llm);
+        }
+
+        /// <summary>The marked text is still there, and its words are also where everyone sees them.</summary>
+        [Theory]
+        [InlineData("<p>Call support <span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>", "<p>Call support or Sam on 5550199.</p><p><span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>", "Sam")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support. Call Sam.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "Sam")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Ask for SAM first.</li><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "SAM")]
+        [InlineData("<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p></div>", "<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p><p MadCap:conditions=\"Default.Print\">Sam helps.</p></div>", "Sam")]
+        public void ARestructure_ThatCopiesWordsOutOfACondition_IsRefused(string block, string answer, string word)
+        {
+            List<XmlNode> blocks;
+            var doc = Topic(block, out blocks);
+            FakeLlmClient llm;
+            var proposal = Answers(answer, out llm).Restructure(doc, blocks, "Split it.");
+
+            Assert.False(proposal.Validation.IsValid);
+            Assert.Contains("a style class or condition", proposal.Validation.Refusal);
+            Assert.Equal(2, llm.Requests.Count);   // told once which words
+            Assert.Contains(word, llm.Requests[1].User.Substring(llm.Requests[0].User.Length));
+        }
+
+        [Theory]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam. Then wait.</p>", "<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Internal\">Then wait.</p>")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<p>Do one of these:</p><ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]
+        [InlineData("<ul><li>Call support or wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support.</li><li>Or call and wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]   // "call" is in both
+        public void ARestructure_ThatKeepsThemThere_IsOffered(string block, string answer)
+        {
+            List<XmlNode> blocks;
+            var doc = Topic(block, out blocks);
+            FakeLlmClient llm;
+            var proposal = Answers(answer, out llm).Restructure(doc, blocks, "Split it.");
+            Assert.True(proposal.Validation.IsValid, proposal.Validation.ToString());
+        }
+
+        [Fact]
+        public void ADescription_IsDraftedWithoutTextUnderACondition()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "flareai-cond-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(root, "Content", "Snippets"));
+            try
+            {
+                const string ns = " xmlns:MadCap=\"http://www.madcapsoftware.com/Schemas/MadCap.xsd\"";
+                File.WriteAllText(Path.Combine(root, "T.flprj"), "<CatapultProject />");
+                File.WriteAllText(Path.Combine(root, "Content", "Snippets", "s.flsnp"), "<html" + ns + "><body><p>Snippet words. <i MadCap:conditions=\"Default.Internal\">Hidden four.</i></p></body></html>");
+                var topic = Path.Combine(root, "Content", "t.htm");
+                File.WriteAllText(topic, "<html" + ns + "><body><h1>Pay a bill</h1><p>Pay from any account. <span MadCap:conditions=\"Default.Internal\">Hidden one.</span></p>" +
+                                         "<p MadCap:conditions=\"Default.Internal\">Hidden two.</p><ul><li>Choose a payee.</li><li MadCap:conditions=\"Default.Internal\">Hidden three.</li></ul>" +
+                                         "<MadCap:snippetBlock src=\"Snippets/s.flsnp\" /><p MadCap:conditions=\"\">Plain words.</p></body></html>");
+                var doc = new FakeDocumentAdapter(topic, true);
+                var runner = Runner(new FakeLlmClient(r => "{}"));
+
+                var read = runner.ReadForAssist(runner.PickAllBlocks(doc), topic).Named;
+
+                Assert.DoesNotContain("Hidden", read);
+                foreach (var kept in new[] { "Pay a bill", "Pay from any account.", "Choose a payee.", "Snippet words.", "Plain words." }) Assert.Contains(kept, read);
+                Assert.Contains("Hidden two.", doc.Document.InnerText);   // the topic itself is not touched
+            }
+            finally { Directory.Delete(root, true); }
+        }
+    }
+}
