@@ -51,6 +51,8 @@ namespace FlareAI.Flare.Tests
     /// </para>
     /// <para>
     /// Not seen by either run: work the window does on its own thread after the held work comes back.
+    /// Also not seen: a window that stands still for a few seconds and then carries on, since only a window
+    /// that never answers fails, work that ends in an error, and the background checks in Settings and Setup.
     /// </para>
     /// </summary>
     [Collection("DialogsFastCheck")]
