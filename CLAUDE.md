@@ -191,8 +191,9 @@ pwsh scripts/test.ps1                                                        # t
 - **Issues** use labels `bug`, `enhancement`, `trust`, `pilot`, `security`, `ready-for-release`, at least one `area:*`
   label, plus one origin label: `from:tester`, `from:owner` or `from:research`.
 - **An issue made from a tester report** starts with `Source report: house-style-reports#N`, one line per report. After a
-  release, `release.ps1` lists the open reports whose issues are all closed, ready to close. A report nothing links to is
-  never listed. Never copy a report's text or a tester's name into a public issue.
+  release, `release.ps1` lists the open `problem` and `false-positive` reports whose issues are all closed. Close those, and
+  close by hand the ones it never lists: crash reports (`error`) and reports no issue names. Never copy a report's text or
+  a tester's name into a public issue.
 - **Triage a new report** by first running `pwsh scripts/related.ps1 -Report N` in the private `house-style-factory` repo.
   It lists the reports, issues and merged pull requests about the same rule or topic. Then say which it is:
   - Fixed. Name the pull request and the release.

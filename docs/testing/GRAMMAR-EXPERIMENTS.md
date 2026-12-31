@@ -52,8 +52,8 @@ only run and counted, never tuned on: 40 of 42.
 In paired tests on the analysis and validation parts, `+sv+sp+each+splow` showed no gain and more harm in Change All on
 analysis, and `+kinds` showed no gain on analysis. Both are to be left out unless a new paired test says otherwise.
 
-Two more results from December 28, 2026, both on the natural part with three runs. They used an earlier pipeline and
-earlier labels, so read them for direction and don't set their numbers beside the tables here.
+Two more results from December 28, 2026, both on the natural part with three runs. They used an earlier pipeline
+and recorded no paired intervals, so they are leads to retest and not differences to rely on.
 
 - **Why two runs differ.** Offered changes differed between runs in 11.7 of every 100 blocks (520 of 4,463), and all but
   one of those already differed in the model's answer.
@@ -61,10 +61,11 @@ earlier labels, so read them for direction and don't set their numbers beside th
   - Long blocks changed most, 24 in 100 for those over 60 words and 2 in 100 for those of five words or fewer.
   - No model setting settled it. The gateway took any temperature without passing it on, and a seed changed nothing. With
     effort none, low and high, 42, 47 and 39 of 600 blocks differed, against 47 at the default.
-  - Fix Grammar therefore saves its answers, so text that hasn't changed gets the same result.
-- **Clipped text.** Telling the main call that a block is clipped notes gave more wrong changes, 5.39 per 1,000 words
-  against 4.14 without it. Taking added articles and subjects out in code gave fewer, 3.52. So code decides which blocks
-  are clipped, and the call isn't told.
+  - Fix Grammar therefore saves its answers. The same text gets the same result until the text, the model, the effort, the
+    prompt or the guide text sent with it changes.
+- **Clipped text.** Wrong changes per 1,000 words came to 4.14 as it was, 5.39 when the main call was told that a block is
+  clipped notes, and 3.52 when code took added articles and subjects out of clipped blocks. Errors offered a fix came to
+  59.1%, 56.7% and 57.9%. Code decides what is clipped today, and the call isn't told.
 
 ## Agreement between several answers
 `grammar-vote` asks for N samples of the same request and keeps a change that at least K of them make identically. Not
