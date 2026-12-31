@@ -13,7 +13,9 @@ exit [int]$codes[$n - 1]
 $state = @'
 import { execFileSync } from 'node:child_process';
 if (process.env.HS_AUTO_DOWN) { console.error('releases: unreachable'); process.exit(1); }
-const tip = process.env.HS_AUTO_TIP || execFileSync('git', ['rev-parse', 'origin/main'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim();
+const git = (...args) => execFileSync('git', args, { cwd: import.meta.dirname, encoding: 'utf8' }).trim();
+git('fetch', '-q', 'origin', 'main');   // as releases.mjs does
+const tip = process.env.HS_AUTO_TIP || git('rev-parse', 'origin/main');
 console.log(JSON.stringify({ due: !process.env.HS_AUTO_WAIT, why: process.env.HS_AUTO_WAIT || 'A change waits.', tip }));
 '@
 
