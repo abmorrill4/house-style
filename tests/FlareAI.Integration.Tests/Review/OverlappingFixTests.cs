@@ -270,6 +270,9 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.StartsWith("2 issues in 1 file.", fx.Session.Status);
                 Assert.Contains("2 changes weren't made because they share words with other changes.", fx.Session.Status);
                 Assert.Contains("Please use it. Please use it.", Accepted(SafeXml.Load(ws.PathOf("Content/other.htm"), true)));
+
+                fx.Session.FixAll();   // their words are no longer in one piece, so nothing is made
+                Assert.StartsWith("2 issues may be left. Click Lint Again to check.  No changes were made.", fx.Session.Status);
             }
         }
 
