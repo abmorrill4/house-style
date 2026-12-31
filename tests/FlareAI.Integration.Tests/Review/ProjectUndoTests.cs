@@ -105,6 +105,28 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
+        /// <summary>"Please u" shares words with "utilize": both are open again when the text is back.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void UndoInAnotherFile_AlsoReopensTheIssueLeftOut(bool all)
+        {
+            using (var p = new Project(otherOpenByWriter: true, findOpen: true))
+            {
+                p.Session.Select(p.Utilize);
+                if (all) p.Session.FixAllAutomatic(); else p.Session.Accept();
+                var left = p.Session.Findings.Single(x => x.LeftOut);
+                Assert.True(left.IsStale);
+
+                p.OtherDoc.Undo();
+                p.Session.RecheckApplied();
+
+                Assert.Equal(2, p.Session.Open().Count);
+                p.Session.Select(left);
+                Assert.Equal(AcceptOutcome.Applied, p.Session.Accept());
+            }
+        }
+
         [Fact]
         public void AFileOpenedOnlyToWriteTheFix_IsSavedAndClosed_AndTheFixStaysApplied()
         {

@@ -82,9 +82,6 @@ namespace FlareAI.Integration.Tests.Review
         // #613. An alt text issue found by Lint Again shows as fixed when the words next to the picture change.
         [InlineData("structures", false, "still there", "structure:alt-text",
                     new[] { "Change:e.g.#0", "Undo:topic.htm", "LintAgain", "Redo:topic.htm" })]
-        // #644. A change in a snippet takes away the words of another open issue there, which stays open instead of saying
-        // that the text changed.
-        [InlineData("snippet-overlap", false, "gone", "[click on]\" tip.flsnp is open and its words are not in the file", new[] { "Change:Please c#0" })]
         public void AKnownFaultStillHappens(string topic, bool liveCheck, string invariant, string says, string[] script)
         {
             using (var run = new Session(topic, liveCheck))
@@ -93,6 +90,13 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(invariant, fault.Invariant);
                 Assert.Contains(says, fault.Message);
             }
+        }
+
+        /// <summary>#644. "Please c" and "click on" share a letter, so changing one leaves the other saying that its text changed.</summary>
+        [Fact]
+        public void AChangeInASnippetThatSharesWordsWithAnotherIssue_LeavesNoOpenRowBehind()
+        {
+            using (var run = new Session("snippet-overlap", false)) run.Run(new[] { "Change:Please c#0", "Undo:tip.flsnp", "Change:click on#0" });
         }
 
         /// <summary>Replays one case and seed on its own.</summary>
@@ -242,7 +246,7 @@ namespace FlareAI.Integration.Tests.Review
             private ReviewSession _freshRaw;
 
             /// <summary>How often each known fault's shape was kept out of a random sequence.</summary>
-            public readonly Dictionary<string, int> SteeredAway = new Dictionary<string, int> { { "ignore twin", 0 }, { "undo twin", 0 }, { "undo after lint", 0 }, { "snippet overlap", 0 } };
+            public readonly Dictionary<string, int> SteeredAway = new Dictionary<string, int> { { "ignore twin", 0 }, { "undo twin", 0 }, { "undo after lint", 0 } };
 
             private bool Steer(string fault, bool avoid)
             {
@@ -281,17 +285,6 @@ namespace FlareAI.Integration.Tests.Review
                 var now = HandFixes.ScopeText(BlockSelector.FindBody(_fx.Doc.Document));
                 return _fx.Session.Findings.Any(f => !f.IsFixed && f.DocumentPath == null && !string.IsNullOrEmpty(f.Excerpt) &&
                                                      HandFixes.Count(then, f.Excerpt) < HandFixes.Count(now, f.Excerpt));
-            }
-
-            /// <summary>Change in a snippet that would take away the words of another open row there.</summary>
-            private bool BreaksAnotherSnippetRow(StyleFinding f)
-            {
-                if (f.DocumentPath == null) return false;
-                var text = HandFixes.ScopeText(BlockSelector.FindBody(DocAt(f.DocumentPath).Document));
-                var at = text.IndexOf(f.Before + f.Excerpt, StringComparison.Ordinal);
-                if (at < 0) return false;
-                var after = text.Substring(0, at + f.Before.Length) + f.Replacement + text.Substring(at + f.Before.Length + f.Excerpt.Length);
-                return _fx.Session.Open().Any(x => x != f && x.DocumentPath == f.DocumentPath && !after.Contains(x.Excerpt));
             }
 
             public readonly Dictionary<Op, int> Done = Enum.GetValues(typeof(Op)).Cast<Op>().ToDictionary(o => o, o => 0);
@@ -465,8 +458,7 @@ namespace FlareAI.Integration.Tests.Review
                     case Op.SaveReopen: return "";
                     default:
                         var rows = Candidates(op);
-                        var dealt = rows.Where(x => !(op == Op.Ignore && Steer("ignore twin", HasTwin(x))) &&
-                                                    !(op == Op.Change && Steer("snippet overlap", BreaksAnotherSnippetRow(x)))).ToList();
+                        var dealt = rows.Where(x => !(op == Op.Ignore && Steer("ignore twin", HasTwin(x)))).ToList();
                         if (dealt.Count == 0) return null;
                         var f = dealt[random.Next(dealt.Count)];
                         return f.Excerpt + "#" + rows.Where(x => x.Excerpt == f.Excerpt).ToList().IndexOf(f);

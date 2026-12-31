@@ -504,7 +504,7 @@ namespace FlareAI.Core.Actions
         {
             var all = Open();
             var left = all.Count > 0 ? 0 : _findings.Count(f => f.LeftOut && f.IsStale && !f.IsFixed);
-            if (left > 0) return left == 1 ? "1 issue is left. Click Lint Again to see it." : left + " issues are left. Click Lint Again to see them.";
+            if (left > 0) return left == 1 ? "1 issue may be left. Click Lint Again to check." : left + " issues may be left. Click Lint Again to check.";
             if (_project) return BacklogSummary();
             if (all.Count == 0) return NoIssuesInTopic;
             var open = Visible();
@@ -646,6 +646,13 @@ namespace FlareAI.Core.Actions
                 Record(f, dom, new Dictionary<XmlNode, string>());   // the count now is the new baseline for the check of hand fixes
             }
             if (revived + stale == 0) return 0;
+            foreach (var f in _findings)   // the topic's own rows are placed again by Sort
+            {
+                if (!f.LeftOut || f.IsFixed || !f.IsStale || f.DocumentPath == null) continue;
+                XmlText run; int start; bool exact;
+                var dom = DomOf(f, doms);
+                if (dom != null && FindingLocator.TryLocate(dom, f, out run, out start, out exact) && exact) f.IsStale = false;
+            }
             Sort();
             Status = stale > 0 ? TextChanged : UndoneBack;
             if (revived > 0) Raise(ReviewEvent.Undone);
@@ -1398,7 +1405,9 @@ namespace FlareAI.Core.Actions
                 var doc = DocOf(group[0], true);
                 if (doc == null) { Diagnostics.Log("Apply: could not open " + path); result.AddFailed(path, group.Count, "could not open it in Flare"); return; }
                 var view = doc.TextView;
-                var n = _runner.ApplyFixes(doc, group, operation);
+                var batch = new HashSet<StyleFinding>(group);
+                var others = Open().FindAll(f => string.Equals(f.DocumentPath, group[0].DocumentPath, StringComparison.OrdinalIgnoreCase) && !batch.Contains(f));
+                var n = _runner.ApplyFixes(doc, group, operation, others);
                 var saved = false;
                 // Project-wide: a file opened just for this is saved and closed (one tab per file crashes Flare at ~100).
                 if (_project && doc != _doc)

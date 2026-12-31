@@ -6,6 +6,8 @@ using FlareAI.Core.Actions;
 using FlareAI.Core.Editing;
 using FlareAI.Core.Style;
 using FlareAI.Integration.Tests.Support;
+using FlareAI.TestKit.Editor;
+using FlareAI.TestKit.Llm;
 using FlareAI.TestKit.Workspace;
 using Xunit;
 
@@ -37,15 +39,70 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(expected, fx.AcceptedText);
                 Assert.Equal(made, rows.Count(f => f.IsFixed));
                 Assert.Equal(left, rows.Count(f => f.LeftOut && f.IsStale));   // the row stays and says that the text changed
-                Assert.StartsWith(left == 1 ? "1 issue is left. Click Lint Again to see it." : left + " issues are left. Click Lint Again to see them.", fx.Session.Status);
+                Assert.StartsWith(left == 1 ? "1 issue may be left. Click Lint Again to check." : left + " issues may be left. Click Lint Again to check.", fx.Session.Status);
                 Assert.Contains(left == 1 ? "1 change wasn't made because it shares words with another change." : left + " changes weren't made because they share words with other changes.", fx.Session.Status);
                 Assert.Equal(1, fx.Doc.UndoCount);
 
                 fx.LintOnlyCheck();
                 Assert.Equal(left, fx.Session.Open().Count(f => f.RuleId == "company:plain-language/5"));   // and the next lint still finds it
+                Assert.Equal(left, fx.Session.Open().Count);
 
                 fx.Doc.Undo();
                 Assert.Equal(fx.Original, fx.Doc.Xml);
+            }
+        }
+
+        /// <summary>An issue that shares words with a fix is left when it wasn't in the batch either: it has no automatic change, or another rule's.</summary>
+        [Theory]
+        [InlineData("<p>Please click here for more topics.</p>", "all", "Click here for more topics.", "click here")]
+        [InlineData("<p>Please log in to the portal.</p>", "all", "Log in to the portal.", "log in")]
+        [InlineData("<p>Please utilize the menu.</p>", "rule", "Please use the menu.", "Please u")]
+        [InlineData("<p>Please utilize the menu.</p>", "one", "Please use the menu.", "Please u")]
+        public void AnIssueThatWasNotInTheBatch_IsNotTakenForFixed(string body, string how, string expected, string left)
+        {
+            using (var fx = ReviewFixture.Scratch(body))
+            {
+                fx.LintOnlyCheck();
+                var row = fx.Session.Findings.Single(f => f.Excerpt == left);
+                if (how != "all") fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "utilize"));
+                if (how == "all") fx.Session.FixAll();
+                else if (how == "rule") fx.Session.ChangeAll();
+                else fx.Session.Accept();
+
+                Assert.Equal(expected, fx.AcceptedText);
+                Assert.True(row.LeftOut && row.IsStale && !row.IsFixed);
+                Assert.StartsWith("1 issue may be left. Click Lint Again to check.  Made 1 tracked change.", fx.Session.Status);
+
+                fx.Doc.Undo();
+                fx.Session.RecheckApplied();
+                Assert.Equal(2, fx.Session.Open().Count);
+            }
+        }
+
+        [Fact]
+        public void AnIssueBesideTheFix_StaysOpen()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Please click here to utilize it.</p>"))
+            {
+                fx.LintOnlyCheck();
+                fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "utilize"));
+                fx.Session.Accept();
+                Assert.Equal(2, fx.Session.Open().Count);
+                Assert.DoesNotContain(fx.Session.Findings, f => f.LeftOut);
+            }
+        }
+
+        [Fact]
+        public void WhenFlareCantSelectTheText_NothingIsSaidToShareWords()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Please utilize it.</p>"))
+            {
+                fx.LintOnlyCheck();
+                fx.Doc.CantSelect = true;
+                fx.Session.FixAll();
+                Assert.Equal(fx.Original, fx.Doc.Xml);
+                Assert.DoesNotContain("shares words", fx.Session.Status);
+                Assert.Equal(2, fx.Session.Open().Count);
             }
         }
 
@@ -64,6 +121,7 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
 
                 Assert.Equal("Utilize it.", fx.AcceptedText);
+                Assert.DoesNotContain("wasn't made", fx.Session.Status);
             }
         }
 
@@ -141,7 +199,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.Equal(2, fx.Session.Findings.Count(f => f.IsFixed));
                 Assert.Equal(2, fx.Session.Findings.Count(f => f.LeftOut && f.IsStale));
-                Assert.StartsWith("2 issues are left. Click Lint Again to see them.", fx.Session.Status);
+                Assert.StartsWith("2 issues may be left. Click Lint Again to check.", fx.Session.Status);
                 Assert.Contains("Please use it. Please use it.", Accepted(SafeXml.Load(ws.PathOf("Content/other.htm"), true)));
             }
         }
@@ -207,6 +265,58 @@ namespace FlareAI.Integration.Tests.Review
             }
             return places.Keys.Count(f => f.LeftOut);
         }
+
+        /// <summary>
+        /// As above for fixes at any place, in text that repeats itself, with inline elements and earlier tracked changes. A search
+        /// for a fix's words then easily finds them in words that another fix has just deleted.
+        /// </summary>
+        [Fact]
+        public void FixesAtAnyPlace_AreMadeWholeOrNotAtAll()
+        {
+            var words = new[] { "a", "aa", "aaa", "ab", "the", "on", "&amp;", ",", "\u00a0", "click" };
+            var random = new Random(20261231);
+            Func<int, string> text = n => string.Join(" ", Enumerable.Range(0, n).Select(_ => words[random.Next(words.Length)]).ToArray());
+            int made = 0, left = 0;
+            var topics = Environment.GetEnvironmentVariable("HOUSESTYLE_FASTCHECK_LONG") == "1" ? 10000 : 1000;
+            var guide = new StyleEngine(new[] { Repo.StyleGuide }, Repo.StyleGuide);
+            var runner = new ActionRunner(ScriptedLlmClient.NoFindings(), PromptBuilder.For(guide, null), 16000, guide, null);
+            for (var n = 0; n < topics; n++)
+            {
+                var body = "<p>" + text(random.Next(1, 6)) + "<i>" + text(random.Next(1, 4)) + "</i>" + text(random.Next(1, 4)) +
+                           "<MadCap:change MadCap:changes=\"1\">" + text(2) + "</MadCap:change><MadCap:change MadCap:changes=\"0\">" + text(2) + "</MadCap:change> " + text(3) + "</p>";
+                var doc = FlareSimDocument.FromXml(string.Format(ReviewFixture.Wrapper, body).Replace("</head>",
+                    "<MadCap:changeData><MadCap:RemoveChange MadCap:id=\"0\"/><MadCap:AddChange MadCap:id=\"1\"/></MadCap:changeData></head>"));
+                var original = doc.Xml;
+                var runs = TextRuns.Of(BlockSelector.BodyBlocks(BlockSelector.FindBody(doc.Document)));
+                var texts = runs.Select(r => r.Value).ToArray();
+                var places = new Dictionary<StyleFinding, int[]>();
+                for (var k = random.Next(2, 7); k > 0; k--)
+                {
+                    var r = random.Next(runs.Count); var start = random.Next(texts[r].Length); var length = random.Next(1, Math.Min(8, texts[r].Length - start) + 1);
+                    var f = FindingLocator.FromLint(new LintHit { Start = start, Length = length, Match = texts[r].Substring(start, length), Replacement = "<" + k + ">", Rule = "r" + k, RuleId = "r" + k, Severity = "warning", Message = "m" }, runs[r]);
+                    XmlText run; int at;
+                    if (FindingLocator.TryLocate(doc.Document, f, out run, out at)) places[f] = new[] { runs.IndexOf(run), at };   // "aa" in "aaa" is taken for the first one
+                }
+
+                var applied = runner.ApplyFixes(doc, places.Keys, "any place");
+
+                foreach (var f in places.Keys.Where(f => f.IsFixed).OrderByDescending(f => places[f][1]))
+                    texts[places[f][0]] = texts[places[f][0]].Substring(0, places[f][1]) + f.Replacement + texts[places[f][0]].Substring(places[f][1] + f.Excerpt.Length);
+                Assert.Equal(body + Letters(string.Concat(texts)), body + Letters(Accepted(doc.Document)));
+                Assert.Equal(applied, places.Keys.Count(f => f.IsFixed));
+                foreach (var f in places.Keys.Where(f => !f.IsFixed))
+                {
+                    var shares = places.Keys.Any(o => o.IsFixed && places[o][0] == places[f][0] && places[o][1] < places[f][1] + f.Excerpt.Length && places[f][1] < places[o][1] + o.Excerpt.Length);
+                    Assert.True(f.LeftOut == f.IsStale && (f.LeftOut || !shares), body);   // what the editor couldn't select stays open
+                }
+                if (applied > 0) doc.Undo();
+                Assert.Equal(original, doc.Xml);
+                made += applied; left += places.Count - applied;
+            }
+            Assert.True(made > topics && left > topics / 4, made + " made and " + left + " left out, so this shows little");
+        }
+
+        private static string Letters(string s) { return string.Concat(s.Where(c => !char.IsWhiteSpace(c))); }
 
         private static string Accepted(XmlDocument doc)
         {

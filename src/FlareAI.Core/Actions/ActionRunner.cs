@@ -1666,18 +1666,19 @@ namespace FlareAI.Core.Actions
         /// <summary>
         /// Applies the replacements of fixable findings as word-level tracked changes in one undoable operation.
         /// Every finding is placed again right before its edit (each edit changes the text nodes), right-most first. Of two
-        /// fixes that share words only the right-most is made. The other is marked <see cref="StyleFinding.LeftOut"/>.
+        /// fixes that share words only the right-most is made. The other is marked <see cref="StyleFinding.LeftOut"/>, and so is
+        /// an issue in <paramref name="others"/> (open in the same file, not in this batch) that shares words with a fix made.
         /// Returns how many were applied.
         /// </summary>
-        public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
+        public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName, IEnumerable<StyleFinding> others = null)
         {
             var n = 0;
             if (doc.TextView != TextView.None) return 0;   // its XML may be out of date: nothing is written, nothing goes stale
-            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName));
+            WriteTracked(doc.SourcePath,() => n = ApplyFixesNow(doc, findings, operationName, others));
             return n;
         }
 
-        private int ApplyFixesNow(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
+        private int ApplyFixesNow(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName, IEnumerable<StyleFinding> others)
         {
             var order = new Dictionary<XmlNode, int>();
             var body = BlockSelector.FindBody(doc.Document);
@@ -1689,8 +1690,8 @@ namespace FlareAI.Core.Actions
             foreach (var f in findings)
             {
                 XmlText run; int start; int pos;
-                if (!f.CanFix) continue;
                 f.LeftOut = false;
+                if (!f.CanFix) continue;
                 if (FindingLocator.TryLocate(doc.Document, f, out run, out start) && order.TryGetValue(run, out pos))
                     places.Add(new FixPlace { Finding = f, Run = run, RunOrder = pos, Start = start });
                 else f.IsStale = true; // can't be placed safely: surface "Text changed", don't skip silently
@@ -1700,10 +1701,15 @@ namespace FlareAI.Core.Actions
             foreach (var place in places.OrderByDescending(x => x.RunOrder).ThenByDescending(x => x.Start))
             {
                 var next = todo.Count == 0 ? null : todo[todo.Count - 1];
-                if (next != null && next.Run == place.Run && next.Start < place.Start + place.Finding.Excerpt.Length) LeaveOut(place.Finding);
-                else todo.Add(place);
+                if (next == null || !SharesWords(next, place)) todo.Add(place);
             }
             if (todo.Count == 0) return 0;
+            foreach (var f in others ?? new StyleFinding[0])
+            {
+                XmlText run; int start; bool exact;
+                if (!string.IsNullOrEmpty(f.Excerpt) && f.ImageSrc == null && FindingLocator.TryLocate(doc.Document, f, out run, out start, out exact) && exact)
+                    places.Add(new FixPlace { Finding = f, Run = run, Start = start });
+            }
 
             var applied = 0;
             var earlier = TrackedChanges.IdsInUse(doc.Document);
@@ -1713,15 +1719,21 @@ namespace FlareAI.Core.Actions
                 {
                     var f = place.Finding;
                     XmlText run; int start;
-                    if (!StillThere(doc.Document, place, earlier, out run, out start)) { LeaveOut(f); continue; }
+                    if (!StillThere(doc.Document, place, earlier, out run, out start)) { f.LeftOut = f.IsStale = true; continue; }   // Flare re-typed it with the fix after it
                     if (doc.ReplaceSpan(run, start, f.Excerpt.Length, f.Replacement)) { f.IsFixed = true; f.Written = true; applied++; }
                 }
             });
-            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + places.Count + " text fix(es), " + places.Count(x => x.Finding.LeftOut) + " left out");
+            var made = todo.Where(x => x.Finding.IsFixed).ToLookup(x => x.Run);
+            foreach (var place in places)
+                if (!place.Finding.IsFixed && made[place.Run].Any(x => SharesWords(x, place))) { place.Finding.LeftOut = true; place.Finding.IsStale = true; }
+            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + todo.Count + " text fix(es), " + places.Count(x => x.Finding.LeftOut) + " left out");
             return applied;
         }
 
-        private static void LeaveOut(StyleFinding f) { f.LeftOut = true; f.IsStale = true; }
+        private static bool SharesWords(FixPlace a, FixPlace b)
+        {
+            return a.Run == b.Run && a.Start < b.Start + b.Finding.Excerpt.Length && b.Start < a.Start + a.Finding.Excerpt.Length;
+        }
 
         /// <summary>Where a fix goes, worked out before the first one is written.</summary>
         private sealed class FixPlace
