@@ -1665,7 +1665,8 @@ namespace FlareAI.Core.Actions
 
         /// <summary>
         /// Applies the replacements of fixable findings as word-level tracked changes in one undoable operation.
-        /// Every finding is re-located right before its edit (each edit changes the text nodes), right-most first.
+        /// Every finding is placed again right before its edit (each edit changes the text nodes), right-most first. Of two
+        /// fixes that share words only the right-most is made. The other is marked <see cref="StyleFinding.LeftOut"/>.
         /// Returns how many were applied.
         /// </summary>
         public int ApplyFixes(IDocumentAdapter doc, IEnumerable<StyleFinding> findings, string operationName)
@@ -1684,33 +1685,64 @@ namespace FlareAI.Core.Actions
             var all = TextRuns.Of(new List<XmlNode> { body });
             for (var i = 0; i < all.Count; i++) order[all[i]] = i;
 
-            var todo = new List<KeyValuePair<StyleFinding, long>>();
+            var places = new List<FixPlace>();
             foreach (var f in findings)
             {
                 XmlText run; int start; int pos;
                 if (!f.CanFix) continue;
+                f.LeftOut = false;
                 if (FindingLocator.TryLocate(doc.Document, f, out run, out start) && order.TryGetValue(run, out pos))
-                    todo.Add(new KeyValuePair<StyleFinding, long>(f, (long)pos * 1000000 + start));
+                    places.Add(new FixPlace { Finding = f, Run = run, RunOrder = pos, Start = start });
                 else f.IsStale = true; // can't be placed safely: surface "Text changed", don't skip silently
             }
-            todo.Sort((a, b) => b.Value.CompareTo(a.Value));
+            // Right-most first, so the text of the fixes still to come stays where it is.
+            var todo = new List<FixPlace>();
+            foreach (var place in places.OrderByDescending(x => x.RunOrder).ThenByDescending(x => x.Start))
+            {
+                var next = todo.Count == 0 ? null : todo[todo.Count - 1];
+                if (next != null && next.Run == place.Run && next.Start < place.Start + place.Finding.Excerpt.Length) LeaveOut(place.Finding);
+                else todo.Add(place);
+            }
             if (todo.Count == 0) return 0;
 
             var applied = 0;
-            var text = todo;
-            if (text.Count > 0)
-                doc.Edit(operationName, () =>
+            var earlier = TrackedChanges.IdsInUse(doc.Document);
+            doc.Edit(operationName, () =>
+            {
+                foreach (var place in todo)
                 {
-                    foreach (var item in text)
-                    {
-                        var f = item.Key;
-                        XmlText run; int start;
-                        if (!FindingLocator.TryLocate(doc.Document, f, out run, out start)) { f.IsStale = true; continue; }
-                        if (doc.ReplaceSpan(run, start, f.Excerpt.Length, f.Replacement)) { f.IsFixed = true; f.Written = true; applied++; }
-                    }
-                });
-            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + todo.Count + " text fix(es)");
+                    var f = place.Finding;
+                    XmlText run; int start;
+                    if (!StillThere(doc.Document, place, earlier, out run, out start)) { LeaveOut(f); continue; }
+                    if (doc.ReplaceSpan(run, start, f.Excerpt.Length, f.Replacement)) { f.IsFixed = true; f.Written = true; applied++; }
+                }
+            });
+            Diagnostics.Log("Applied " + operationName + ": " + applied + "/" + places.Count + " text fix(es), " + places.Count(x => x.Finding.LeftOut) + " left out");
             return applied;
+        }
+
+        private static void LeaveOut(StyleFinding f) { f.LeftOut = true; f.IsStale = true; }
+
+        /// <summary>Where a fix goes, worked out before the first one is written.</summary>
+        private sealed class FixPlace
+        {
+            public StyleFinding Finding;
+            public XmlText Run;
+            public int RunOrder, Start;
+        }
+
+        /// <summary>
+        /// The fix's own place while its operation runs. Until the operation ends, nothing in the topic says which words it has
+        /// deleted, so a search can find the fix's words in them or in another sentence. A place counts only when it is the
+        /// planned one, or has the same text before it and isn't in a change this operation made.
+        /// </summary>
+        private static bool StillThere(XmlDocument doc, FixPlace place, HashSet<string> earlier, out XmlText run, out int start)
+        {
+            run = place.Run; start = place.Start;
+            var excerpt = place.Finding.Excerpt;
+            bool exact;
+            var planned = TextRuns.BlockOf(run) != null && start + excerpt.Length <= run.Value.Length && string.CompareOrdinal(run.Value, start, excerpt, 0, excerpt.Length) == 0;
+            return (planned || (FindingLocator.TryLocate(doc, place.Finding, out run, out start, out exact) && exact)) && !TrackedChanges.IsInNewChange(run, earlier);
         }
 
         // ---- rewrite / ask ---------------------------------------------------------------------

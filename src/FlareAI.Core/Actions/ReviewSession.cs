@@ -502,8 +502,10 @@ namespace FlareAI.Core.Actions
         /// </summary>
         public string Summary()
         {
-            if (_project) return BacklogSummary();
             var all = Open();
+            var left = all.Count > 0 ? 0 : _findings.Count(f => f.LeftOut && f.IsStale && !f.IsFixed);
+            if (left > 0) return left == 1 ? "1 issue is left. Click Lint Again to see it." : left + " issues are left. Click Lint Again to see them.";
+            if (_project) return BacklogSummary();
             if (all.Count == 0) return NoIssuesInTopic;
             var open = Visible();
             if (open.Count == 0) return "No issues match these filters.";
@@ -1408,7 +1410,9 @@ namespace FlareAI.Core.Actions
                 if (doc != _doc) { if (saved) _writtenIn.Remove(path); else if (n > 0) _writtenIn[path] = doc; }
                 if (n > 0) { result.AddChanged(path, n, saved); Raise(ReviewEvent.Changed); }
                 var handFixed = group.FindAll(x => x.FixedByEdit).Count;
-                if (n + handFixed < group.Count) result.AddSkipped(path, group.Count - n - handFixed, view == TextView.None ? "text changed" : SkipReason(view));
+                var shared = group.FindAll(x => x.LeftOut).Count;
+                if (shared > 0) result.AddSkipped(path, shared, BatchResult.SharesWords);
+                if (n + handFixed + shared < group.Count) result.AddSkipped(path, group.Count - n - handFixed - shared, view == TextView.None ? "text changed" : SkipReason(view));
             }
             catch (Exception ex)
             {

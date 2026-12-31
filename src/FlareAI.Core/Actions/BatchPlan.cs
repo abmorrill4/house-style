@@ -225,6 +225,9 @@ namespace FlareAI.Core.Actions
     {
         public sealed class Entry { public string Path; public int Fixes; public string Reason; public bool Saved; }
 
+        /// <summary>Why a fix was left out: another fix in the same batch changes some of the same words.</summary>
+        public const string SharesWords = "shares words with another change";
+
         public List<Entry> Changed { get; } = new List<Entry>();
         public List<Entry> Skipped { get; } = new List<Entry>();
         public List<Entry> Failed { get; } = new List<Entry>();
@@ -254,8 +257,9 @@ namespace FlareAI.Core.Actions
                               + (open > 0 ? ". The open topic can also use Ctrl+Z" : ""));
                 else sb.Append(". Ctrl+Z undoes them");
             }
-            var skippedFixes = 0;
-            foreach (var e in Skipped) skippedFixes += e.Fixes;
+            int skippedFixes = 0, shared = 0;
+            foreach (var e in Skipped) if (e.Reason == SharesWords) shared += e.Fixes; else skippedFixes += e.Fixes;
+            if (shared > 0) sb.Append(shared == 1 ? ". 1 change wasn't made because it shares words with another change" : ". " + shared + " changes weren't made because they share words with other changes");
             if (skippedFixes > 0) sb.Append(". Skipped " + skippedFixes + (skippedFixes == 1 ? " change" : " changes") + " (see the list)");
             if (Failed.Count == 1) sb.Append(". Could not change " + Name(Failed[0].Path) + " (" + Failed[0].Reason + ")");
             else if (Failed.Count > 1) sb.Append(". Could not change " + Failed.Count + " files (see the list)");

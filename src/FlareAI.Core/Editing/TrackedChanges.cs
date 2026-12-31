@@ -54,6 +54,30 @@ namespace FlareAI.Core.Editing
             return false;
         }
 
+        /// <summary>
+        /// Every change id the topic's content carries. Taken before an operation, it tells that operation's own changes from
+        /// earlier ones: their ids reach the topic's head, and <see cref="RemoveIds"/>, only when the operation ends.
+        /// </summary>
+        public static HashSet<string> IdsInUse(XmlDocument doc)
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (XmlNode a in doc.SelectNodes("//@MadCap:changes", Ns(doc))) ids.UnionWith(a.Value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            return ids;
+        }
+
+        /// <summary>True when the node, or anything it sits in, carries a change that isn't in <paramref name="earlier"/>.</summary>
+        public static bool IsInNewChange(XmlNode n, HashSet<string> earlier)
+        {
+            for (; n != null; n = n.ParentNode)
+            {
+                var attr = n.Attributes == null ? null : n.Attributes["changes", BlockSelector.MadCapNs];
+                if (attr == null) continue;
+                foreach (var id in attr.Value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (!earlier.Contains(id)) return true;
+            }
+            return false;
+        }
+
         public static HashSet<string> RemoveIds(XmlDocument doc)
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);
