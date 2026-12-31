@@ -328,6 +328,9 @@ function Resume-FlareE2E([string]$Fixture, [hashtable]$Base, [hashtable]$Onboard
         foreach ($p in @{ PluginReady = Get-Date; Version = $kept.version; FlareStartSeconds = 0; WindowState = $null; Resolution = $kept.resolution; PaneWidth = $null; PaneHeight = $null
                 Replay = [bool]($script:Replaying -and -not $env:HOUSESTYLE_E2E_RECORD); ProjectOpen = Get-Date }.GetEnumerator()) { $script:Run | Add-Member -MemberType NoteProperty -Name $p.Key -Value $p.Value }
         Assert-E2EIdle
+        # Flare turns Track Changes off only from a topic that has the focus, and the issues pane keeps the focus while it
+        # is open. So the pane and the topics close first, and the reset after it closes the topic opened here.
+        $null = Send-E2E reset
         Stop-E2ETrackChanges $script:Run.Project
 
         Get-ChildItem -LiteralPath $script:Run.AppData -Force | Remove-Item -Recurse -Force
@@ -373,15 +376,14 @@ function Assert-E2EIdle {
     if (-not $w.Properties.IsEnabled.ValueOrDefault) { throw "a modal window is holding Flare" }
 }
 
-# Flare remembers Track Changes while it runs. The button is on the Review tab while a topic is open.
+# Flare remembers Track Changes while it runs. The button is on the Review tab while a topic is open, and reports disabled
+# and ignores clicks while the focus is outside the editor.
 function Stop-E2ETrackChanges([string]$Project) {
-    # With every topic closed the button isn't there to read, so open one. The reset closes it again.
-    if (-not (Get-E2EState).editor) {
-        $topic = @(Get-ChildItem -LiteralPath (Join-Path $Project "Content") -Recurse -Filter *.htm | Sort-Object FullName)[0]
-        if (-not $topic) { throw "no topic to read Track Changes with" }
-        $null = Send-E2E open $topic.FullName
-        Wait-Until { (Get-E2EState).editor } 30 "a topic to read Track Changes with" | Out-Null
-    }
+    # With every topic closed the button isn't there to read, so open one, which takes the focus. The reset closes it again.
+    $topic = @(Get-ChildItem -LiteralPath (Join-Path $Project "Content") -Recurse -Filter *.htm | Sort-Object FullName)[0]
+    if (-not $topic) { throw "no topic to read Track Changes with" }
+    $null = Send-E2E open $topic.FullName
+    Wait-Until { (Get-E2EState).editor } 30 "a topic to read Track Changes with" | Out-Null
     $review = $script:Cf.ByName("Review").And($script:Cf.ByControlType($script:CT::TabItem))
     $w = Get-FlareWindow
     $tab = $w.FindFirstDescendant($review)
@@ -389,6 +391,7 @@ function Stop-E2ETrackChanges([string]$Project) {
     $tab.Patterns.SelectionItem.Pattern.Select()
     $button = Wait-Until { (Get-FlareWindow).FindFirstDescendant($script:Cf.ByName("Track Changes")) } 10 "the Track Changes button"
     if ("$($button.Patterns.Toggle.Pattern.ToggleState)" -ne "On") { return }
+    Wait-Until { (Get-FlareWindow).FindFirstDescendant($script:Cf.ByName("Track Changes")).Properties.IsEnabled.ValueOrDefault } 10 "the Track Changes button to take a click (the focus is outside the editor)" | Out-Null
     $button.Click()
     Wait-Until { "$((Get-FlareWindow).FindFirstDescendant($script:Cf.ByName('Track Changes')).Patterns.Toggle.Pattern.ToggleState)" -eq "Off" } 10 "Track Changes to be off" | Out-Null
 }

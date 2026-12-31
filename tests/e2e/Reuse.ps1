@@ -50,6 +50,15 @@ function Restore-E2EProject([string]$Fixture, [string]$Project) {
 # A change to these is loaded by Flare itself, so putting the file back isn't enough.
 function Test-E2ENeedsRestart($Diff) { [bool]@($Diff | Where-Object { $_.path -match '^Project\\(?!Users\\)|\.flprj$' }).Count }
 
+# For the end of a run: each kept Flare that couldn't be reset, so it shows without opening results.json. Nothing when
+# there was none.
+function Format-E2EResetFailures($Rows) {
+    $gave = @($Rows | Where-Object { $_.PSObject.Properties["restartReason"] -and "$($_.restartReason)" -like "the kept Flare couldn't be reset:*" })
+    if (-not $gave.Count) { return }
+    "$($gave.Count) times the kept Flare couldn't be reset and was started again:"
+    foreach ($r in $gave) { "  before $($r.test): $(("$($r.restartReason)" -replace '^[^:]*:\s*', '') -replace '\s+', ' ')" }
+}
+
 function Read-E2EKept([string]$File) {
     if (-not ($File -and (Test-Path -LiteralPath $File))) { return }
     try { Get-Content -LiteralPath $File -Raw -Encoding UTF8 | ConvertFrom-Json } catch { [pscustomobject]@{ restartReason = "the note of the kept Flare can't be read" } }

@@ -157,7 +157,7 @@ each old `/guide/` page (`docs-site/scripts/guide-redirects.mjs`).
     (`tests/e2e/media/README.md`). A failed build on `main` blocks a release, so once `DOCS_CHECKS` is `fail`, stale
     media on `main` does too.
     Frame-only staleness (a file in an item's `frame`, not its `depends`) only warns, here and on `main`, where the build's
-    summary lists it. `release.ps1` blocks on all stale media. After merging a change that leaves it, the next VM slot
+    summary lists it. `release.ps1` blocks on all stale media once `DOCS_CHECKS` is `fail`, and only lists it before then. After merging a change that leaves it, the next VM slot
     runs `vm.ps1 docs-update` on main's state in a small pull request, at most once per batch of merges.
 - **Features not released yet.** On the page, under the heading, add
   `::next-release[Lint Project runs with no topic open.]{version="0.3.23"}` (one short sentence, at most one note on a

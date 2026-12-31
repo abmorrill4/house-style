@@ -1,7 +1,7 @@
 {
   "smoke": ["lint-menu", "one-go-to", "setup-team-guide"],
   "everything": ["tests/e2e/FlareE2E.psm1", "tests/e2e/Run-FlareE2E.ps1", "tests/e2e/vm/guest/*", "scripts/install-plugin.ps1", "scripts/FlareApp.ps1", "Directory.Build.*", "FlareAI.sln", "global.json", "nuget.config", "*.csproj", "corpus/DigitalBanking/*",
-    "tests/e2e/Reuse.ps1", "tests/e2e/vm.ps1", "tests/e2e/vm/*.ps1",
+    "tests/e2e/Reuse.ps1", "tests/e2e/Runner.ps1", "tests/e2e/vm.ps1", "tests/e2e/vm/*.ps1",
     "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/E2EHook.cs", "src/FlareAI.Flare/EditorIntegration.cs", "src/FlareAI.Flare/UI/PanelHost.cs",
     "src/FlareAI.Core/Actions/ActionRunner.cs", "src/FlareAI.Core/Settings/*", "src/FlareAI.Core/Paths.cs", "src/FlareAI.Core/Diagnostics.cs",
     "src/FlareAI.Core/Feedback/*", "src/FlareAI.Core/Logging/*", "src/FlareAI.Core/Output/*", "src/FlareAI.Core/Update/*", "src/FlareAI.Flare/Logging/*"],

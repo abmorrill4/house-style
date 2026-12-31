@@ -99,13 +99,27 @@ function Get-NoteProblems([string]$Commit) {
         ForEach-Object { "Release note changes/$_" }
 }
 
-# Every screenshot and clip that is out of date, the frame-only ones a pull request may leave too.
+# Whether docs work is paused: the one DOCS_CHECKS setting of .github\workflows\build.yml, which the pull request checks
+# follow too. Anything but a clear "warn" blocks, a missing file or line included.
+function Test-DocsPaused {
+    $yml = Join-Path $repo ".github\workflows\build.yml"
+    if (-not (Test-Path -LiteralPath $yml)) { return $false }
+    $set = @(Get-Content -LiteralPath $yml | ForEach-Object { if ($_ -match '^\s*DOCS_CHECKS:\s*[''"]?([A-Za-z]+)[''"]?\s*(#.*)?$') { $Matches[1] } })
+    $set.Count -eq 1 -and $set[0] -ceq "warn"
+}
+
+# Every screenshot and clip that is out of date, the frame-only ones a pull request may leave too. While docs work is
+# paused they are listed as a warning and nothing is returned. A check that can't run blocks either way.
 function Get-StaleMedia {
     $ErrorActionPreference = "Continue"
     $global:LASTEXITCODE = 1   # no node is a blocker, not a pass
     $said = @(node (Join-Path $repo "tests\e2e\media\media.mjs") stale --strict 2>&1 | ForEach-Object { "$_" })
     if (-not $global:LASTEXITCODE) { return }
     $items = @($said | Where-Object { $_ -match 'Retake ' } | ForEach-Object { $_ -replace '^.*?Retake ', '' })
+    if ($items.Count -and (Test-DocsPaused)) {
+        Write-Host "release: WARNING: docs media is stale, not blocking while DOCS_CHECKS is warn: $($items -join ' ')"
+        return
+    }
     if (-not $items.Count) { $items = $said }
     "Docs media is stale (vm.ps1 docs-update on main): $($items -join ' ')"
 }

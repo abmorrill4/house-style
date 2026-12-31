@@ -53,6 +53,19 @@ Describe "The project between tests" {
     }
 }
 
+Describe "What the end of a run says about resets" {
+    It "counts each kept Flare that couldn't be reset, with its reason, and says nothing when there was none" {
+        $rows = @([pscustomobject]@{ test = "a"; restartReason = "the test before, x, failed" },
+            [pscustomobject]@{ test = "b"; restartReason = "the kept Flare couldn't be reset: 2 documents stayed open" },
+            [pscustomobject]@{ test = "c"; restartReason = $null })
+        $said = @(Format-E2EResetFailures $rows)
+        $said.Count | Should Be 2
+        $said[0] | Should Match "^1 times"
+        $said[1] | Should Be "  before b: 2 documents stayed open"
+        @(Format-E2EResetFailures @($rows[0], $rows[2])).Count | Should Be 0
+    }
+}
+
 Describe "The release gate for a kept Flare" {
     function Row($n, $ok, $kind) { [pscustomobject]@{ test = $n; passed = $ok; kind = $kind } }
 
@@ -191,6 +204,56 @@ Describe "Keeping Flare from one test to the next" {
             Resume-FlareE2E $fixture @{} @{} $false | Should BeNullOrEmpty
             (Get-E2EReuse).restartReason | Should Be "the test before, boom, failed"
         }
+
+        Context "the order of the reset" {   # its own mocks
+            It "turns Track Changes off for the next test, with the pane and topics closed first" {
+                $null = Leave-Flare "tracked"
+                $script:order = @()
+                Mock Send-E2E { $script:order += $Verb; if ($Verb -eq "toast") { [pscustomobject]@{ value = [pscustomobject]@{ text = $null } } } else { [pscustomobject]@{ value = $script:answer } } }
+                Mock Stop-E2ETrackChanges { $script:order += "track changes off" }
+                Resume-FlareE2E $fixture @{} @{} $false | Should Not BeNullOrEmpty
+                ($script:order -join ",") | Should Be "reset,track changes off,reset,toast"
+            }
+        }
+
+        Context "a project that was not put back" {   # its own mocks
+            It "starts again when the project still differs after it was put back" {
+                $null = Leave-Flare "differs"
+                Mock Restore-E2EProject { }
+                $script:stopped = 0
+                Resume-FlareE2E $fixture @{} @{} $false | Should BeNullOrEmpty
+                (Get-E2EReuse).restartReason | Should Match "still differs from the fixture: left.htm"
+                $script:stopped | Should Be 1
+            }
+        }
+    }
+}
+
+Describe "Turning Track Changes off" {
+    InModuleScope FlareE2E {
+        $project = Join-Path $TestDrive "project"
+        New-Item -ItemType Directory -Force (Join-Path $project "Content") | Out-Null
+        Set-Content (Join-Path $project "Content\a.htm") "x"
+        # One stand-in element for both the Review tab and the button.
+        $script:element = [pscustomobject]@{ clicks = 0; Patterns = [pscustomobject]@{
+                SelectionItem = [pscustomobject]@{ Pattern = (New-Object psobject | Add-Member ScriptMethod Select { } -PassThru) }
+                Toggle = [pscustomobject]@{ Pattern = [pscustomobject]@{ ToggleState = "On" } } }
+            Properties = [pscustomobject]@{ IsEnabled = [pscustomobject]@{ ValueOrDefault = $true } } }
+        $script:element | Add-Member ScriptMethod Click { $this.clicks++; $this.Patterns.Toggle.Pattern.ToggleState = "Off" }
+        $script:window = New-Object psobject | Add-Member ScriptMethod FindFirstDescendant { $script:element } -PassThru
+        $script:Run = $null   # no kept Flare from the tests above, whose heartbeat Wait-Until would check
+        Mock Send-E2E { }
+        Mock Get-E2EState { [pscustomobject]@{ editor = @{} } }
+        Mock Get-FlareWindow { $script:window }
+
+        It "clicks the button when it is on, from a topic it opened itself, and leaves it when it is off" {
+            Stop-E2ETrackChanges $project
+            $script:element.clicks | Should Be 1
+            $script:element.Patterns.Toggle.Pattern.ToggleState | Should Be "Off"
+            Assert-MockCalled Send-E2E -Times 1 -Exactly -ParameterFilter { $Verb -eq "open" }
+            Stop-E2ETrackChanges $project
+            $script:element.clicks | Should Be 1
+        }
     }
 }
 
@@ -215,6 +278,22 @@ Describe "Flare's recorded settings and recorded answers at a start" {
             $was = $env:HOUSESTYLE_E2E_RECORD; $env:HOUSESTYLE_E2E_RECORD = $null
             try { { Start-FlareE2E -Fixture $TestDrive -Force -Ai -Recording (Join-Path $TestDrive "none.recording") } | Should Throw "No recorded AI answers" }
             finally { $env:HOUSESTYLE_E2E_RECORD = $was }
+        }
+
+        It "replays nothing in a release check, and replays otherwise" {
+            $was = $env:HOUSESTYLE_E2E_RECORD, $env:HOUSESTYLE_E2E_LIVE, $env:ANTHROPIC_API_KEY, $env:HOUSESTYLE_TEST_BIFROST_KEY
+            $env:HOUSESTYLE_E2E_RECORD = $null; $env:ANTHROPIC_API_KEY = "sk-test-not-a-real-key"; $env:HOUSESTYLE_TEST_BIFROST_KEY = $null
+            $env:HOUSESTYLE_E2E_BASELINE = "C:\nowhere"; $env:HOUSESTYLE_E2E_KEPT = $null
+            Mock Start-E2EReplay { $script:events += "replay"; @{} }
+            try {
+                foreach ($live in "1", $null) {
+                    $env:HOUSESTYLE_E2E_LIVE = $live
+                    Reset-E2ETiming; $script:events = @()
+                    { Start-FlareE2E -Fixture $TestDrive -Force -Ai -Recording $TestDrive } | Should Throw "a file is locked"
+                    ($script:events -contains "replay") | Should Be (-not $live)
+                }
+            }
+            finally { $env:HOUSESTYLE_E2E_RECORD, $env:HOUSESTYLE_E2E_LIVE, $env:ANTHROPIC_API_KEY, $env:HOUSESTYLE_TEST_BIFROST_KEY = $was }
         }
 
         It "names the recorded requests nothing asked for" {

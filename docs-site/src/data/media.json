@@ -79,7 +79,7 @@
       "definition": "8fc944bf009a8162",
       "files": {
         "src/FlareAI.Flare/Commands.cs": "54580f907af56745",
-        "src/FlareAI.Flare/EditorIntegration.cs": "ec4ec951e28dda5a"
+        "src/FlareAI.Flare/EditorIntegration.cs": "4df317f5364ab105"
       },
       "strings": {
         "src/FlareAI.Flare/Commands.cs": "e061fd194a16376f",
@@ -180,7 +180,7 @@
       ],
       "definition": "0404d65abf6ef057",
       "files": {
-        "src/FlareAI.Flare/EditorIntegration.cs": "ec4ec951e28dda5a"
+        "src/FlareAI.Flare/EditorIntegration.cs": "4df317f5364ab105"
       },
       "strings": {
         "src/FlareAI.Flare/EditorIntegration.cs": "dfe9b5451c6ef73b"

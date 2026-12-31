@@ -8,7 +8,7 @@ It needs `node`, `ffmpeg`, `python`, `ssh` and `sh` on PATH, and the `house-styl
 
 ## Update the docs media
 Do this whenever a change alters what the docs show. While docs work is paused the pull request check only warns about
-stale media. To make it fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
+stale media, and `release.ps1` only lists it. To make both fail again, set `DOCS_CHECKS` to `fail` at the top of `.github/workflows/build.yml`.
 
 1. List what would be done. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -DryRun`
 2. Run it. `powershell.exe -NoProfile -File tests\e2e\vm.ps1 docs-update -NoPublish`
@@ -51,7 +51,7 @@ as `depends` does.
    opens a small pull request. Do it once for all the merges waiting, not once per merge.
 3. Do steps 3 to 6 of "Update the docs media".
 
-Until then the `build` run on `main` lists the items in its summary, and `release.ps1` refuses to release.
+Until then the `build` run on `main` lists the items in its summary, and `release.ps1` refuses to release once `DOCS_CHECKS` is `fail`.
 
 ## Nothing shown differs
 A clip or screenshot is stale when its script, a source file in its `depends` list or the text on screen in one of

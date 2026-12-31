@@ -169,6 +169,7 @@ function Invoke-Test($Cli) {
     $o = Get-TestOutcome $final
     Add-Timing "test run" ([ordered]@{ tests = $tests.Count; total = (Get-Seconds $total) })
     Say ("{0} passed, {1} failed, {2} not run, {3:N1} minutes. {4}\results.json" -f $o.Passed, $o.Failed, $o.NotRun.Count, $total.Elapsed.TotalMinutes, $out)
+    Format-E2EResetFailures $final | ForEach-Object { Say $_ }
     if ($o.NotRun.Count) { Note "vm: not run: $($o.NotRun -join ', ')" }
     $o.Code
 }

@@ -31,7 +31,13 @@ function Reads([string]$Expected) { (Send-E2E acceptedText $Expected).value -lik
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Fix Grammar*" } }
 function Click([string]$Button) { Send-E2E dialogClick $Button -Extra @{ title = "Fix Grammar" } | Out-Null }
 function Rows { @((Dialog).buttons | Where-Object { $_.text -eq "Ignore" }).Count }
-function Wait-Rows([string]$What) { Wait-Until { (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } } } 180 $What | Out-Null }
+# A request with no saved answer never brings the list, so it is named at once instead of after the wait.
+function Wait-Rows([string]$What) {
+    Wait-Until {
+        if ([ReplayGateway]::Misses) { throw "$([ReplayGateway]::Misses) AI request(s) had no recorded answer in ai-fix-grammar-suggestions.recording (see the top of this test)" }
+        (Get-E2EState).dialogs | Where-Object { $_.buttons | Where-Object { $_.text -eq "Ignore" -and $_.enabled } }
+    } 180 $What | Out-Null
+}
 # The click is answered before the window has closed, and a Ctrl+Z sent then is lost.
 function Wait-Closed { Wait-Until { -not (Dialog) } 30 "the result window to close" | Out-Null }
 function Undo([string]$To, [string]$What) {

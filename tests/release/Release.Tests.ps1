@@ -52,11 +52,13 @@ function New-ReleaseRepo {
     New-Item -ItemType Directory -Force "$r\scripts\release", "$r\tests\e2e", "$r\src", "$r\changes" | Out-Null
     Copy-Item "$source\scripts\release.ps1", "$source\scripts\FlareApp.ps1" "$r\scripts"
     Copy-Item "$source\tests\e2e\vm" "$r\tests\e2e" -Recurse
+    Copy-Item "$source\tests\e2e\Reuse.ps1" "$r\tests\e2e"   # Vm.psm1 loads it
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
     New-Item -ItemType Directory -Force "$r\tests\e2e\media" | Out-Null
     Set-Content "$r\tests\e2e\media\media.mjs" 'if (process.env.HS_FAKE_STALE) { console.log(`Retake shot ${process.env.HS_FAKE_STALE}. ${process.argv.slice(2).join(" ")}`); process.exit(1) }'
-    New-Item -ItemType Directory -Force "$r\tests\e2e\tests" | Out-Null
+    New-Item -ItemType Directory -Force "$r\tests\e2e\tests", "$r\.github\workflows" | Out-Null
+    Set-Content "$r\.github\workflows\build.yml" "env:", "  DOCS_CHECKS: fail"
     Set-Content "$r\tests\e2e\tests\toast.ps1" "# stand-in"
     Set-Content "$r\tests\e2e\tests\ai-fix.ps1" "# stand-in"
     Set-Content "$r\src\a.cs" "a"
@@ -277,6 +279,21 @@ Describe 'release.ps1' {
             $script:output | Should Match 'STOPPED.*Docs media is stale'
             VmLog | Should BeNullOrEmpty
             $global:hsDispatched | Should BeNullOrEmpty
+        }
+        finally { Remove-Item Env:HS_FAKE_STALE }
+    }
+    It 'only warns about stale docs media while DOCS_CHECKS is warn' {
+        Set-Content "$global:hsRepo\.github\workflows\build.yml" "env:", "  # Docs work is paused.", "  DOCS_CHECKS: warn"
+        git -C $global:hsRepo commit -q -am "Pause docs"
+        git -C $global:hsRepo push -q origin main
+        $env:HS_FAKE_STALE = 'ribbon'
+        try {
+            Run @{ Status = $true } | Should Be 0
+            $script:output | Should Match 'WARNING: docs media is stale.*ribbon'
+            $script:output | Should Match 'nothing blocks it'
+            $script:output | Should Not Match 'BLOCKED'
+            Run @{ CheckOnly = $true } | Should Be 0
+            $script:output | Should Match 'WARNING: docs media is stale.*ribbon'
         }
         finally { Remove-Item Env:HS_FAKE_STALE }
     }
