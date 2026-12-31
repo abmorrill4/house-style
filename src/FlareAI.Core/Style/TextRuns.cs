@@ -18,15 +18,30 @@ namespace FlareAI.Core.Style
         };
 
         /// <summary>
-        /// Literal text: file paths, commands, JSON. Never linted (a path isn't a sentence) and never an editable run, so
-        /// no AI edit can change it. Bench: the linter flagged "FlareAI/owners.txt" as a product name to replace.
+        /// Literal text: file paths, commands, JSON, and an equation. Never linted (a path isn't a sentence) and never an editable
+        /// run, so no AI edit can change it. A sentence is read with one word in its place. Bench: the linter flagged
+        /// "FlareAI/owners.txt" as a product name to replace.
         /// </summary>
         public static readonly HashSet<string> Literal = new HashSet<string> { "code", "pre", "kbd", "samp", "var" };
 
         public static bool IsLiteral(XmlNode n)
         {
-            return n.NodeType == XmlNodeType.Element && n.NamespaceURI.Length == 0 && Literal.Contains(n.LocalName);
+            if (n.NodeType != XmlNodeType.Element) return false;
+            if (n.NamespaceURI == BlockSelector.MadCapNs) return n.LocalName == "equation";
+            return n.LocalName == "math" || n.NamespaceURI.Length == 0 && Literal.Contains(n.LocalName);   // MathML has its own namespace
         }
+
+        /// <summary>
+        /// Code that isn't part of any sentence: a script, a style block, and everything in a code snippet but its caption. Never
+        /// linted and never an editable run, like <see cref="IsLiteral"/>. The caption is the writer's own words.
+        /// </summary>
+        public static bool IsCode(XmlNode n)
+        {
+            if (n.ParentNode != null && IsMadCap(n.ParentNode, "codeSnippet")) return !IsMadCap(n, "codeSnippetCaption");
+            return IsMadCap(n, "codeSnippetBody") || n.NodeType == XmlNodeType.Element && n.NamespaceURI != BlockSelector.MadCapNs && (n.LocalName == "script" || n.LocalName == "style");
+        }
+
+        private static bool IsMadCap(XmlNode n, string name) { return n.NamespaceURI == BlockSelector.MadCapNs && n.LocalName == name; }
 
         public static List<XmlText> Of(IList<XmlNode> blocks)
         {
@@ -38,6 +53,7 @@ namespace FlareAI.Core.Style
 
         private static void Walk(XmlNode n, HashSet<string> removed, List<XmlText> runs)
         {
+            if (IsCode(n)) return;
             if (n.NodeType == XmlNodeType.Text)
             {
                 if (n.Value.Trim().Length > 0) runs.Add((XmlText)n);

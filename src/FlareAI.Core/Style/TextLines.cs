@@ -121,6 +121,7 @@ namespace FlareAI.Core.Style
 
         private static void Walk(XmlNode n, TextLine line, List<TextLine> lines, HashSet<string> removed, Func<string, string> variableValue)
         {
+            if (TextRuns.IsCode(n)) { if (n.NodeType == XmlNodeType.Element) Drop(line, n); return; }
             if (n.NodeType == XmlNodeType.Text)
             {
                 if (line == null) { line = NewLine(n.ParentNode, false); lines.Add(line); }

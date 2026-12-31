@@ -13,7 +13,7 @@
     { "paths": ["src/FlareAI.Core/Actions/Fix*", "src/FlareAI.Core/Actions/Grammar*", "src/FlareAI.Core/Actions/Corrections.cs", "src/FlareAI.Core/Actions/*.json", "src/FlareAI.Core/Nlp/*"],
       "tests": ["ai-fix-grammar*"] },
     { "paths": ["src/FlareAI.Core/Style/*", "src/FlareAI.Core/Nlp/*", "styleguide/*"],
-      "tests": ["lint-*", "quotes-not-linted", "line-break-lint", "space-*", "twin-*", "rules", "walk-rule"] },
+      "tests": ["lint-*", "quotes-not-linted", "code-not-changed", "line-break-lint", "space-*", "twin-*", "rules", "walk-rule"] },
     { "paths": ["src/FlareAI.Flare/UI/AddRule*"], "tests": ["add-rule*", "new-style-guide", "share-guide"] },
     { "paths": ["src/FlareAI.Flare/UI/StyleRulesForm.cs", "src/FlareAI.Flare/UI/RuleEditDialog.cs", "src/FlareAI.Flare/UI/RuleSettingForm.cs", "src/FlareAI.Flare/UI/TurnedOffRulesForm.cs"],
       "tests": ["rules", "add-rule*", "filters-fit", "turn-off-structure-rule", "twin-rules-off"] },
