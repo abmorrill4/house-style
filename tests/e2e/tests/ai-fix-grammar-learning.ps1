@@ -1,6 +1,7 @@
 # Fix Grammar learns from the writer. An ignored fix is not offered again when the writer checks again, and the choice is
 # saved. That three ignores in different places stop a replacement for the project is covered by the unit tests. It
 # replays the recording of ai-fix-grammar-suggestions.ps1, with that test's topic and sentence.
+# Replay-only: it ignores a known fix and checks that it isn't offered again, so the answers must be the same on every run.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-fix-grammar-suggestions.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "recording"   # a copy, so the request log stays out of the checkout

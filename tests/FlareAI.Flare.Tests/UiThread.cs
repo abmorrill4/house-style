@@ -38,7 +38,8 @@ namespace FlareAI.Flare.Tests
         /// without a word and the test would pass, which is why nothing may run outside the try.
         /// </summary>
         /// <param name="stuck">Says more about a thread that didn't finish in time.</param>
-        public static void Run(Action body, int timeoutMs = 180000, Func<Thread, string> stuck = null)
+        /// <param name="hangs">Asked every half second. True ends the wait before the time is up.</param>
+        public static void Run(Action body, int timeoutMs = 180000, Func<Thread, string> stuck = null, Func<bool> hangs = null)
         {
             Exception error = null;
             var thread = new Thread(() =>
@@ -57,8 +58,11 @@ namespace FlareAI.Flare.Tests
             thread.SetApartmentState(ApartmentState.STA);
             thread.IsBackground = true;
             thread.Start();
-            if (!thread.Join(timeoutMs))
-                throw new TimeoutException("The UI test didn't finish in " + timeoutMs / 1000 + " s." + (stuck == null ? "" : " " + stuck(thread)));
+            var waited = Stopwatch.StartNew(); var ended = false;
+            while (!(ended = thread.Join((int)Math.Max(0, Math.Min(500, timeoutMs - waited.ElapsedMilliseconds)))))
+                if (waited.ElapsedMilliseconds >= timeoutMs || hangs != null && hangs()) break;
+            if (!ended)
+                throw new TimeoutException("The UI test didn't finish in " + waited.ElapsedMilliseconds / 1000 + " s." + (stuck == null ? "" : " " + stuck(thread)));
             if (error != null) throw new Exception(error.Message, error);
         }
 

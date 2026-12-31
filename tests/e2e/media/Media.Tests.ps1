@@ -21,6 +21,17 @@ Describe "docs media scripts" {
         if (-not ("ReplayGateway" -as [type])) { Add-Type -Path "$here\ReplayGateway.cs" -ReferencedAssemblies System, System.Web.Extensions }
         ("ReplayGateway" -as [type]).Name | Should Be "ReplayGateway"
     }
+    It "export what the guest scripts call from Steps.psm1" {
+        $defined = [regex]::Matches((Get-Content "$here\Steps.psm1" -Raw), '(?m)^function ([\w-]+)') | ForEach-Object { $_.Groups[1].Value }
+        $module = Import-Module "$here\Steps.psm1" -Force -DisableNameChecking -PassThru
+        foreach ($f in Get-ChildItem "$here\..\vm\guest" -Filter *.ps1) {
+            $s = Get-Content $f.FullName -Raw
+            if ($s -notmatch 'Steps\.psm1') { continue }
+            foreach ($n in $defined) {
+                if ($s -match "(?<![\w-])$n(?![\w-])" -and $s -notmatch "function $n\b") { "$($f.Name) $n $($module.ExportedFunctions.ContainsKey($n))" | Should Be "$($f.Name) $n True" }
+            }
+        }
+    }
     It "records only what a replay needs, and only a 200" {
         # A made-up gateway answer with the account's details in it.
         $answer = '{"id":"msg_made_up","object":"chat.completion","model":"m","service_tier":"default","usage":{"total_tokens":3},' +

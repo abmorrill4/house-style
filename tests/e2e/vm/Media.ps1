@@ -34,7 +34,7 @@ function New-Take([string]$Mode, [string[]]$Names) {
 }
 
 # Takes everything on one start of the VM, with one build and install. Sets each take's Code (0 is good).
-function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
+function Invoke-DocsTakes($Cli, [object[]]$Takes, [bool]$Record) {
     $ffmpeg = Get-HostFfmpeg
     $aiEnv = @{}
     $needsAi = @($Takes | Where-Object NeedsAi).Count -gt 0
@@ -47,11 +47,12 @@ function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
     }
 
     $vm = $script:VmName
-    if (-not (Lock-Vm $vm $PID)) { Unusable "$vm is in use (vm.ps1 status)" }
+    Request-Turn $Cli "$($Cli.Verb) $(@($Takes | ForEach-Object { $_.Items }) -join ',')"
     $s = $null
     try {
         Remove-Item (Get-StatePath $vm) -ErrorAction SilentlyContinue
         Say "vm: $vm"
+        $total = [Diagnostics.Stopwatch]::StartNew()
         $s = Wait-Guest $vm
         Clear-Guest $s
         $manifest = Get-TreeManifest
@@ -61,12 +62,15 @@ function Invoke-DocsTakes([object[]]$Takes, [bool]$Record) {
             Invoke-Command -Session $s -ArgumentList "$script:Guest\tools" { param($d) New-Item -ItemType Directory -Force $d | Out-Null }
             Copy-Item $ffmpeg -Destination "$script:Guest\tools\ffmpeg.exe" -ToSession $s -Force
         }
+        Add-Timing "docs setup" (Get-Seconds $total)
         foreach ($take in $Takes) {
+            $taking = [Diagnostics.Stopwatch]::StartNew()
             $raw = Join-Path $take.Work "raw"
             New-Item -ItemType Directory -Force $raw | Out-Null
             Say "taking $($take.Items -join ', '), captures in $($take.Work)"
             $job = Invoke-GuestJob $s (Get-GuestCall "media" @{ mode = $take.Mode; plan = $take.Json; record = $Record }) 3600 -Env $aiEnv
             $take.Code = $job.Code
+            Add-Timing "docs $($take.Mode) $($take.Items -join ',')" (Get-Seconds $taking)
             Say $job.Out.TrimEnd()
             if ($job.Err) { Note $job.Err.TrimEnd() }
             if (Invoke-Command -Session $s -ArgumentList "$script:Guest\out\media" { param($d) [bool](Get-ChildItem $d -ErrorAction SilentlyContinue) }) {
@@ -104,7 +108,7 @@ function Invoke-DocsMedia($Cli, [string]$Mode) {
         Say "screen $($take.Plan.screen -join 'x'), ffmpeg $(Get-HostFfmpeg), AI $(if (-not $take.NeedsAi) { 'not needed' } elseif ($Cli.Record) { 'recorded' } else { 'replayed' })"
         return 0
     }
-    Invoke-DocsTakes @($take) ([bool]$Cli.Record)
+    Invoke-DocsTakes $Cli @($take) ([bool]$Cli.Record)
     if ($Mode -eq "shots") { Complete-Shots $take }
     elseif ($take.Code -eq 0) { Complete-Clip $take; Say "take folder, ready to narrate: $($take.Work)" }
     $take.Code
@@ -152,7 +156,12 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
         Complete-Clip $Take
         $steps = "make", "upload", "link"
         if (-not $NoPublish) { $steps += "publish" }
-        foreach ($step in $steps) { Say "${name}: $step"; Invoke-Narrate $Narrate $step $name $Take.Work }
+        foreach ($step in $steps) {
+            Say "${name}: $step"
+            $doing = [Diagnostics.Stopwatch]::StartNew()
+            Invoke-Narrate $Narrate $step $name $Take.Work
+            Add-Timing "narrate $step $name" (Get-Seconds $doing)
+        }
         $done = $true
     }
     catch { $why = $_.Exception.Message }
@@ -175,11 +184,26 @@ function Publish-Clip($Take, [string]$Narrate, [bool]$NoPublish) {
     [pscustomobject]@{ Ok = $true; Lines = $lines }
 }
 
+# Whether this checkout changes what the plugin shows, against where it left main.
+function Test-BranchChangesSource {
+    $ErrorActionPreference = "Continue"
+    $base = git -C $script:Repo merge-base HEAD origin/main 2>$null
+    if (-not $base) { return $false }
+    git -C $script:Repo diff --quiet "$base" -- src styleguide 2>$null
+    $LASTEXITCODE -eq 1
+}
+
 # Every stale screenshot and clip, from retake to published video.
 function Invoke-DocsUpdate($Cli) {
     $arguments = @("stale", "--json")
     if ($Cli.Only.Count) { $arguments += "--only", ($Cli.Only -join ",") }
-    $stale = ConvertFrom-Json -InputObject ((Invoke-Media $arguments) -join "`n")
+    $stale = @(ConvertFrom-Json -InputObject ((Invoke-Media $arguments) -join "`n") | ForEach-Object { $_ })
+    # Frame-only staleness is retaken once, on main's state, not on every branch that causes it. -Only takes it anyway.
+    if (-not $Cli.Only.Count -and (Test-BranchChangesSource)) {
+        $later = @($stale | Where-Object { $_.frameOnly })
+        if ($later.Count) { Say "left for main after merge, only the frame is stale: $(@($later | ForEach-Object name) -join ', ')" }
+        $stale = @($stale | Where-Object { -not $_.frameOnly })
+    }
     $shots = @($stale | Where-Object { $_.kind -eq "shot" } | ForEach-Object name)
     $clips = @($stale | Where-Object { $_.kind -eq "clip" } | ForEach-Object name)
     if (-not ($shots.Count + $clips.Count)) { Say "every screenshot and clip asked for is current"; return 0 }
@@ -194,7 +218,7 @@ function Invoke-DocsUpdate($Cli) {
     $takes = @()
     if ($shots.Count) { $takes += New-Take "shots" $shots }
     foreach ($c in $clips) { $takes += New-Take "clip" @($c) }
-    Invoke-DocsTakes $takes ([bool]$Cli.Record)
+    Invoke-DocsTakes $Cli $takes ([bool]$Cli.Record)
 
     $failed = 0
     $report = @()

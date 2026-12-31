@@ -2,7 +2,7 @@
 # a background tab, the active tab and a topic in the Text Editor view, Go To and Change land on it, and once it is fixed,
 # still unsaved, it is gone. Nothing is saved.
 param($Fixture)
-$run = Start-FlareE2E -Fixture $Fixture -Force
+$run = Start-FlareE2E -Fixture $Fixture -Force -Fresh
 $faq = Join-Path $run.Project "Content\billpay\faq.htm"
 $about = Join-Path $run.Project "Content\billpay\about.htm"
 $saved = Get-Content -Raw -Path $faq

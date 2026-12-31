@@ -4,6 +4,7 @@
 # Apply (the latest is): the paragraph then reads exactly as that reply wrote it. A later reply is then refused with a clear message, not
 # placed over the pending tracked changes (real Flare garbled the sentence when it was), and the topic is left as it was. One Undo takes
 # the applied reply out and restores the original sentence.
+# Replay-only: its answers are written by hand, because a live model's wording can be one House Style holds back.
 param($Fixture)
 $saved = Join-Path $PSScriptRoot "ai-conversation-earlier-reply.recording"
 $served = Join-Path $env:HOUSESTYLE_E2E_OUT "conversation"   # a copy, so the request log stays out of the checkout
@@ -16,7 +17,7 @@ $model = "openai/gpt-6-luna"
 $run = Start-FlareE2E -Fixture $Fixture -Ai -Force -Settings @{ Provider = 1; BaseUrl = "http://127.0.0.1:18081"; Model = $model; FastModel = $model; DeepModel = $model }
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
-Start-Sleep -Seconds 2
+Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $topic } 30 "the topic to be open" | Out-Null
 function Keys([string]$k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 800 }
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Ask AI*" } }
 function Box([string]$name) { $d = Dialog; if ($d) { ($d.boxes | Where-Object { $_.name -eq $name }).text } }

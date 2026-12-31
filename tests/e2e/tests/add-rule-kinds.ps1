@@ -103,7 +103,6 @@ $list = Send-E2E dialogBounds "Condition tags" -Extra @{ title = "Add Rule" }
 Write-Host "   condition tag list: $($list | ConvertTo-Json -Compress -Depth 4)"
 $r = $list.value
 [FlaUI.Core.Input.Mouse]::Click([System.Drawing.Point]::new($r.x + 9, $r.y + 9))
-Start-Sleep 2
 Preview "Finds 1 *" | Out-Null
 # At its opening size the whole window shows, with the tag list open too: the preview is not cut off by the buttons.
 $found = (Send-E2E dialogBounds "Preview" -Extra @{ title = "Add Rule" }).value
@@ -145,7 +144,7 @@ Save-E2EScreenshot "kind-6-edit"
 Assert-E2E ((Box $e "Words or phrases to avoid") -eq "frobnitz") "Edit Rule shows the rule's words"
 Send-E2E dialogType "tweak" -Extra @{ title = "Edit Rule"; name = "Use instead" } | Out-Null
 Send-E2E dialogClick "Save" -Extra @{ title = "Edit Rule" } -NoWait
-Start-Sleep 4
+Wait-Until { (Test-MessageBox "Edit Rule") -or -not (Window "*Edit Rule") } 30 "Edit Rule to answer" | Out-Null
 if (Window "*Edit Rule") { Save-E2EScreenshot "kind-6-after-save"; Confirm-MessageBox "Edit Rule" "OK" }
 Wait-Until { -not (Window "*Edit Rule") } 30 "Edit Rule to close" | Out-Null
 $after = Get-Content $rules -Raw

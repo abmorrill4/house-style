@@ -30,6 +30,8 @@ public static class ReplayGateway
     static readonly object gate = new object();
     static readonly Dictionary<string, int> served = new Dictionary<string, int>();
     public static int Requests, Misses;
+    // The longest a replay waits before answering. Docs clips keep the recorded wait; live tests cap it.
+    public static int MaxDelayMs = int.MaxValue;
     public static bool Instant;   // a test doesn't wait as long as the recorded answer took
 
     public static void Start(int port, string mode, string dir, string upstream)
@@ -42,6 +44,9 @@ public static class ReplayGateway
     }
 
     public static void Stop() { try { if (listener != null) listener.Stop(); } catch { } listener = null; lock (gate) { served.Clear(); Requests = 0; Misses = 0; } }
+
+    /// <summary>The requests asked for since Start.</summary>
+    public static string[] Asked() { lock (gate) { var keys = new string[served.Count]; served.Keys.CopyTo(keys, 0); return keys; } }
 
     static string Hash(byte[] body)
     {
@@ -172,7 +177,7 @@ public static class ReplayGateway
         var meta = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".meta")).Split(' ');
         status = int.Parse(meta[0]); ms = long.Parse(meta[1]);
         text = File.ReadAllText(Path.Combine(Dir, key + "." + n + ".body"), Encoding.UTF8);
-        if (!Instant) Thread.Sleep((int)ms);
+        if (!Instant) Thread.Sleep((int)Math.Min(ms, MaxDelayMs));
     }
 
     static void Respond(Stream stream, int status, string text)

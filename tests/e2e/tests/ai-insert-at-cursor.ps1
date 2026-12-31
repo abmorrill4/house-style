@@ -4,7 +4,7 @@ param($Fixture)
 $run = Start-FlareE2E -Fixture $Fixture -Ai -Force
 $topic = Join-Path $run.Project "Content\billpay\change-a-payee.htm"
 Send-E2E open $topic | Out-Null
-Start-Sleep -Seconds 2
+Wait-Until { $e = (Get-E2EState).editor; $e -and $e.path -eq $topic } 30 "the topic to be open" | Out-Null
 function Keys([string]$k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 800 }
 function Body { (Send-E2E bodyXml).value.xml }
 function Dialog { (Get-E2EState).dialogs | Where-Object { $_.title -like "*Ask AI*" } }

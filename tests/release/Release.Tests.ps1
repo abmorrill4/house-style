@@ -4,8 +4,9 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = (Resolve-Path (Join-Path $here '..\..')).Path
 
 $stub = @'
-param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json)
-Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "test $Test" } else { $Verb })
+param([string]$Verb, [string]$Test, [string]$Out, [switch]$Json, [switch]$FreshEach, [switch]$Live)
+if ($Verb -eq "test" -and $env:HS_FAKE_LIVE) { Add-Content $env:HS_FAKE_LIVE "$([bool]$Live)" }
+Add-Content $env:HS_FAKE_LOG $(if ($Verb -eq "test") { "$(if ($FreshEach) { 'test' } else { 'reuse' }) $Test" } else { $Verb })
 if ($Verb -eq "status") {
     "[{""vm"":""HSFACTORY"",""flareVersion"":""$env:HS_FAKE_FLARE"",""faults"":[$(if ([int]$env:HS_FAKE_STATUS) { '""not running""' })]}]"
     exit [int]$env:HS_FAKE_STATUS
@@ -13,6 +14,7 @@ if ($Verb -eq "status") {
 $build = "$(git -C (Split-Path (Split-Path $PSScriptRoot)) rev-parse --short HEAD)"
 if ($env:HS_FAKE_ROWS) {
     $rows = $env:HS_FAKE_ROWS.Replace("@BUILD@", $build)
+    New-Item -ItemType Directory -Force $Out | Out-Null
     Set-Content (Join-Path $Out "results.json") $rows
     foreach ($r in @($rows | ConvertFrom-Json | ForEach-Object { $_ })) {
         New-Item -ItemType Directory -Force (Join-Path $Out $r.test) | Out-Null
@@ -50,9 +52,13 @@ function New-ReleaseRepo {
     New-Item -ItemType Directory -Force "$r\scripts\release", "$r\tests\e2e", "$r\src", "$r\changes" | Out-Null
     Copy-Item "$source\scripts\release.ps1", "$source\scripts\FlareApp.ps1" "$r\scripts"
     Copy-Item "$source\tests\e2e\vm" "$r\tests\e2e" -Recurse
+    Copy-Item "$source\tests\e2e\Reuse.ps1" "$r\tests\e2e"   # Vm.psm1 loads it
     Copy-Item "$source\scripts\release\Build-WhatsNew.ps1" "$r\scripts\release"
     Set-Content "$r\tests\e2e\vm.ps1" $stub
-    New-Item -ItemType Directory -Force "$r\tests\e2e\tests" | Out-Null
+    New-Item -ItemType Directory -Force "$r\tests\e2e\media" | Out-Null
+    Set-Content "$r\tests\e2e\media\media.mjs" 'if (process.env.HS_FAKE_STALE) { console.log(`Retake shot ${process.env.HS_FAKE_STALE}. ${process.argv.slice(2).join(" ")}`); process.exit(1) }'
+    New-Item -ItemType Directory -Force "$r\tests\e2e\tests", "$r\.github\workflows" | Out-Null
+    Set-Content "$r\.github\workflows\build.yml" "env:", "  DOCS_CHECKS: fail"
     Set-Content "$r\tests\e2e\tests\toast.ps1" "# stand-in"
     Set-Content "$r\tests\e2e\tests\ai-fix.ps1" "# stand-in"
     Set-Content "$r\src\a.cs" "a"
@@ -126,6 +132,17 @@ Describe 'release.ps1' {
     }
     function VmLog { @(Get-Content $env:HS_FAKE_LOG -ErrorAction SilentlyContinue) }
 
+    It 'asks the live model, and names the tests that ran on saved answers' {
+        $env:HS_FAKE_LIVE = Join-Path $TestDrive 'live.log'
+        $env:HS_FAKE_ROWS = Rows (Row "toast" $true) (Row "ai-fix" $true "" "@BUILD@" ',"recorded":"two identical steps"')
+        try {
+            Run @{ CheckOnly = $true } | Should Be 0
+            (@(Get-Content $env:HS_FAKE_LIVE | Sort-Object -Unique) -join ",") | Should Be "True"
+            $script:output | Should Match '1 tests ran on saved AI answers'
+            $script:output | Should Match 'ai-fix: two identical steps'
+        }
+        finally { $env:HS_FAKE_LIVE = "" }
+    }
     It 'refuses a dirty tree' {
         Set-Content "$global:hsRepo\new.txt" x
         Run | Should Be 1
@@ -177,7 +194,7 @@ Describe 'release.ps1' {
         $record = Get-Content (Get-ChildItem $script:results -Recurse -Filter release-check.json).FullName -Raw | ConvertFrom-Json
         $record.commit | Should Be $head
         $record.passed | Should Be $true
-        VmLog | Should Be @('status', 'test ai-fix,toast')
+        VmLog | Should Be @('status', 'test ai-fix,toast', 'reuse ai-fix,toast')
     }
     It 'dispatches and watches when everything passed' {
         Run | Should Be 0
@@ -252,6 +269,57 @@ Describe 'release.ps1' {
         $script:output | Should Match 'BLOCKED: The test VM is in use'
         VmLog | Should BeNullOrEmpty
         $global:hsDispatched | Should BeNullOrEmpty
+    }
+    It 'blocks on stale docs media, frame-only included, in -Status and in a release' {
+        $env:HS_FAKE_STALE = 'ribbon'
+        try {
+            Run @{ Status = $true } | Should Be 1
+            $script:output | Should Match 'BLOCKED: Docs media is stale.*ribbon\. stale --strict'
+            Run | Should Be 1
+            $script:output | Should Match 'STOPPED.*Docs media is stale'
+            VmLog | Should BeNullOrEmpty
+            $global:hsDispatched | Should BeNullOrEmpty
+        }
+        finally { Remove-Item Env:HS_FAKE_STALE }
+    }
+    It 'only warns about stale docs media while DOCS_CHECKS is warn' {
+        Set-Content "$global:hsRepo\.github\workflows\build.yml" "env:", "  # Docs work is paused.", "  DOCS_CHECKS: warn"
+        git -C $global:hsRepo commit -q -am "Pause docs"
+        git -C $global:hsRepo push -q origin main
+        $env:HS_FAKE_STALE = 'ribbon'
+        try {
+            Run @{ Status = $true } | Should Be 0
+            $script:output | Should Match 'WARNING: docs media is stale.*ribbon'
+            $script:output | Should Match 'nothing blocks it'
+            $script:output | Should Not Match 'BLOCKED'
+            Run @{ CheckOnly = $true } | Should Be 0
+            $script:output | Should Match 'WARNING: docs media is stale.*ribbon'
+        }
+        finally { Remove-Item Env:HS_FAKE_STALE }
+    }
+    It 'keeps no match from a -NoAi run, and three of one commit are not enough' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        foreach ($i in 1..3) { Run @{ CheckOnly = $true } | Should Be 0 }
+        Remove-Item $env:HS_FAKE_LOG
+        Run @{ CheckOnly = $true } | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 1
+        $script:output = ''
+        Run @{ Status = $true } | Out-Null
+        $script:output | Should Match '1 of 3 clean matches'
+    }
+    It 'runs the kept Flare alone after three commits matched' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        New-Item -ItemType Directory -Force $script:results | Out-Null
+        ConvertTo-Json -InputObject @('a', 'b', 'c' | ForEach-Object { @{ commit = $_; matched = $true; differences = @() } }) | Set-Content (Join-Path $script:results 'reuse-compare.json')
+        Run @{ CheckOnly = $true } | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'test *' }).Count | Should Be 0
+        @(VmLog | Where-Object { $_ -like 'reuse *' }).Count | Should Be 1
+    }
+    It 'keeps the passes when the comparison run gives nothing readable' {
+        $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $pass
+        New-Item -ItemType Directory -Force $script:results | Out-Null
+        Set-Content (Join-Path $script:results 'reuse-compare.json') '[ half'
+        Run @{ CheckOnly = $true } | Should Be 0
     }
     function FailOnce { $env:HS_FAKE_TEST = 1; $env:HS_FAKE_ROWS = $fail; $null = Run; Remove-Item $env:HS_FAKE_LOG; $env:HS_FAKE_TEST = 0; $env:HS_FAKE_ROWS = $toastOk }
     function PassCheck { $null = Run @{ CheckOnly = $true }; Remove-Item $env:HS_FAKE_LOG }

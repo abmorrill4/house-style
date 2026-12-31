@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 using B3.PluginAPIKit;
@@ -95,6 +96,7 @@ namespace FlareAI.Flare
                 _updates = new UpdateFlow(() => _nav.GetParentForm(), PluginDirectory, Version);
                 try { _updates.Start(); } catch (Exception ex) { Diagnostics.Log("updates", ex); }
                 HookDispatcher();
+                E2EHook.Reset = ResetForE2E;
                 // compileStart: as Flare starting a build
                 E2EHook.StartIfRequested(id => id == "compileStart" ? (Action)(() => OnCompileStart(null, EventArgs.Empty)) : HandlerFor(CommandById(id)), path => OpenAdapter(path) != null, () => _nav.GetParentForm(), ActiveAdapter);
                 Welcome();
@@ -261,6 +263,7 @@ namespace FlareAI.Flare
             IRibbonTab tab = ribbon.AddNewRibbonTab(Notify.Product, "Q");
             var groups = new Dictionary<string, IRibbonGroup>();
             Diagnostics.Log("Ribbon " + (_canChangeGuide ? "with" : "without") + " the guide owner tools" + (TeamGuide ? ", team guide set" : ""));
+            _ribbonBuilt = RibbonIds(_canChangeGuide, TeamGuide);
             foreach (var c in Commands.Ribbon(_canChangeGuide, TeamGuide))
             {
                 IRibbonGroup group;
@@ -293,6 +296,51 @@ namespace FlareAI.Flare
         }
 
         private object _lintTopicControl;
+        private string _ribbonBuilt;
+
+        private static string RibbonIds(bool canChangeGuide, bool teamGuide)
+        {
+            return string.Join(" ", Commands.Ribbon(canChangeGuide, teamGuide).Select(c => c.Id).ToArray());
+        }
+
+        /// <summary>
+        /// The end-to-end runner keeping this Flare for its next test (E2EHook "reset"): it has written the next test's
+        /// settings, and puts the project's files back after this returns. Open topics are saved and closed, so Flare asks
+        /// nothing, and what the plugin remembers is forgotten. "restart" says why Flare has to start again instead.
+        /// </summary>
+        private object ResetForE2E()
+        {
+            foreach (var d in Editors.GetDocuments().OfType<IDocument>().ToList())
+            {
+                FlareAI.Core.Editing.SelfSaves.Mark(d.GetSourceUrl());   // not a save check-on-save answers
+                d.Save();
+                d.Close();
+            }
+            PanelHost.Reset();
+            Reviews.Clear();
+            ActionRunner.ForgetSnippetUses();
+            _seenTopic = _followedTopic = null;
+            _style = null;
+            _setupOffered = false;
+            var settings = PluginSettings.Load();
+            Diagnostics.Enabled = settings.WriteDiagnostics;
+            ReapplyLogLevel();
+            RefreshTeam();
+            _canChangeGuide = CanChangeGuide();
+            var restart = RibbonIds(_canChangeGuide, TeamGuide) == _ribbonBuilt ? null
+                : "these settings need another ribbon, which is built when Flare starts";
+            ShowAiState();
+            ShowLintChoice(LintChecksChoice.IsRulesOnly(settings.LintChecks));
+            FlareAI.Core.Feedback.SessionReports.Current.Clear();
+            E2EHook.ForgetPluginMemory();   // last: the saves and the reload above leave their own traces
+            var left = E2EHook.Leftovers();
+            // A file in an editor that is not a topic (a TOC, a glossary, the Internal Text Editor) is not in GetDocuments().
+            var main = OwnerForm as B3.AppKit.Editor;
+            if (main != null)
+                foreach (var editor in main.MainRootEditor.ContainedEditors.ToList())
+                    if (editor.CurrentUrl != null && editor.CurrentUrl.ToSystemUri().IsFile) left.Add("editor tab " + Path.GetFileName(editor.CurrentUrl.ToSystemUri().LocalPath));
+            return new { restart, documents = Editors.GetDocuments().OfType<IDocument>().Count(), left };
+        }
 
         /// <summary>
         /// A command as a split button: the button runs the command; its menu has the items. Called by reflection
@@ -1498,6 +1546,7 @@ namespace FlareAI.Flare
                 FollowActiveTopic();
             }
             catch (Exception ex) { Diagnostics.Log("topic watch", ex); }
+            E2EHook.TopicWatched();
         }
 
         /// <summary>Moves the open Issues pane to the active topic. Safe to call at any time: a second call for one switch does nothing.</summary>

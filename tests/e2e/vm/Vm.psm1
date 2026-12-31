@@ -9,7 +9,7 @@ $script:OutRoot = "E:\HouseStyle\e2e\vm"      # screenshots and test results
 $script:VmName = "HSFACTORY"
 $script:Guest = "C:\hsvm"
 $script:Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
-$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health", "docs-shots", "docs-video", "docs-update"
+$script:Verbs = "status", "start", "run", "shot", "ui", "install", "open", "test", "stop", "checkpoint", "reset", "health", "docs-shots", "docs-video", "docs-update", "look"
 
 function Say([string]$Text) { [Console]::Out.WriteLine($Text) }
 function Note([string]$Text) { [Console]::Error.WriteLine($Text) }
@@ -18,6 +18,9 @@ function Unusable([string]$Text) { throw (New-Object InvalidOperationException $
 . (Join-Path $PSScriptRoot "..\..\..\scripts\FlareApp.ps1")
 . (Join-Path $PSScriptRoot "Lib.ps1")
 . (Join-Path $PSScriptRoot "Guest.ps1")
+. (Join-Path $PSScriptRoot "Turn.ps1")
+. (Join-Path $PSScriptRoot "..\Reuse.ps1")
+. (Join-Path $PSScriptRoot "ReuseGate.ps1")
 . (Join-Path $PSScriptRoot "Session.ps1")
 . (Join-Path $PSScriptRoot "Status.ps1")
 . (Join-Path $PSScriptRoot "TestRun.ps1")
@@ -32,6 +35,7 @@ function Invoke-VmVerb($Cli) {
         "run" { Invoke-Run $Cli }
         "shot" { Invoke-Shot $Cli }
         "ui" { Invoke-Ui $Cli }
+        "look" { Invoke-Look $Cli }
         "install" { Invoke-Install $Cli }
         "open" { Invoke-Open $Cli }
         "test" { Invoke-Test $Cli }
@@ -45,4 +49,4 @@ function Invoke-VmVerb($Cli) {
     }
 }
 
-Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, Get-CheckpointRepair, Get-FlareAppDir, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Unlock-Vm, Test-ShipPath, Get-ManifestDelta
+Export-ModuleMember -Function Invoke-VmVerb, Test-VmArgs, Test-HyperVAccess, Get-TestOutcome, Select-CleanCheckpoint, Get-CheckpointRepair, Get-FlareAppDir, ConvertFrom-Rgb565, Get-VmLock, Lock-Vm, Move-VmLock, Unlock-Vm, Test-ShipPath, Get-ManifestDelta

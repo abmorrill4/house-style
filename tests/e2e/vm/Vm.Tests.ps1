@@ -98,7 +98,7 @@ Describe "Every verb without -VM" {
     InModuleScope Vm {
         $verbs = @{ status = "Invoke-Status"; start = "Invoke-Start"; run = "Invoke-Run"; shot = "Invoke-Shot"; ui = "Invoke-Ui"; install = "Invoke-Install"
             open = "Invoke-Open"; test = "Invoke-Test"; stop = "Invoke-Stop"; checkpoint = "Invoke-Checkpoint"; reset = "Invoke-Reset"; health = "Invoke-Health"
-            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia"; "docs-update" = "Invoke-DocsUpdate" }
+            "docs-shots" = "Invoke-DocsMedia"; "docs-video" = "Invoke-DocsMedia"; "docs-update" = "Invoke-DocsUpdate"; look = "Invoke-Look" }
         foreach ($h in $verbs.Values) { Mock $h { $Cli.VM } }
         It "has a case here for each verb" {
             (($verbs.Keys | Sort-Object) -join ",") | Should Be (($script:Verbs | Sort-Object) -join ",")
@@ -365,6 +365,7 @@ Describe "Where the AI key comes from" {
 Describe "A test run" {
     InModuleScope Vm {
         $script:LockDir = Join-Path $TestDrive "locks"
+        $script:OutRoot = Join-Path $TestDrive "root"
         $script:Repo = Join-Path $TestDrive "repo"
         New-Item -ItemType Directory -Force (Join-Path $script:Repo "tests\e2e\tests") | Out-Null
         foreach ($n in "a", "b", "c") { Set-Content (Join-Path $script:Repo "tests\e2e\tests\$n.ps1") "" }
@@ -397,6 +398,17 @@ Describe "A test run" {
             ($script:said -join "`n") | Should Match ([regex]::Escape((Join-Path $TestDrive "out\b")))
             Get-VmLock "HSFACTORY" | Should BeNullOrEmpty
         }
+        It "writes each job's host time and the setup phases" {
+            $null = Run @("a")
+            (Get-Content (Join-Path $TestDrive "out\results.json") -Raw) | Should Match '"jobSeconds"'
+            (Get-Content (Join-Path $script:OutRoot "timings.jsonl") -Raw) | Should Match "buildSeconds"
+        }
+        It "only lists the tests with -DryRun, and takes no lock" {
+            $script:ran = @(); $script:said = @()
+            Invoke-Test @{ VM = "HSFACTORY"; All = $false; Test = @("a", "c"); NoAi = $false; DryRun = $true; Out = "" } | Should Be 0
+            @($script:ran).Count | Should Be 0
+            ($script:said -join "`n") | Should Match "would run 2 tests: a, c"
+        }
         It "stops at once on a VM failure and records the rest as not run" {
             Run @("b", "a", "c") "vm" | Should Be 200
             ($script:ran -join ",") | Should Be "b"
@@ -412,3 +424,250 @@ Describe "A test run" {
         }
     }
 }
+
+# The repo's own areas.json against its own tests and source.
+Describe "Tests picked for a change" {
+    InModuleScope Vm {
+        $repo = (Resolve-Path (Join-Path (Get-Module Vm).ModuleBase "..\..\..")).Path   # an earlier block moves $script:Repo
+        $map = Get-Content (Join-Path $repo "tests\e2e\areas.json") -Raw | ConvertFrom-Json
+        $all = @(Get-ChildItem (Join-Path $repo "tests\e2e\tests") -Filter *.ps1 | ForEach-Object BaseName)
+        function Pick([string[]]$Files) { Select-ChangedTests $Files $all $map }
+        It "names only tests and source paths that exist" {
+            foreach ($t in @($map.smoke) + @($map.areas | ForEach-Object { $_.tests })) { "$t $(@($all -like $t).Count -gt 0)" | Should Be "$t True" }
+            foreach ($p in @($map.areas | ForEach-Object { $_.paths })) { "$p $(Test-Path (Join-Path $repo $p))" | Should Be "$p True" }
+        }
+        It "runs a changed test, its recording too, with the smoke set" {
+            $r = Pick "tests/e2e/tests/toast.ps1", "tests/e2e/tests/ai-conversation.recording/x.0.body"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) + "toast" + "ai-conversation" | Sort-Object) -join ",")
+        }
+        It "runs an area's tests for its source" {
+            $r = Pick "src/FlareAI.Flare/UI/Toast.cs"
+            $r.All | Should Be $false
+            ($r.Tests -contains "toast") | Should Be $true
+            $r.Tests.Count | Should Be (@($map.smoke).Count + 1)
+        }
+        It "runs everything when the harness, the fixture or a project file changes" {
+            foreach ($f in "tests/e2e/FlareE2E.psm1", "tests/e2e/vm/guest/test.ps1", "src/FlareAI.Flare/FlareAI.Flare.csproj", "corpus/DigitalBanking/x.flprj") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "runs everything for a source or harness file no area names, and for the shared ones" {
+            foreach ($f in "src/New/A.cs", "tests/e2e/New.ps1", "src/FlareAI.Flare/Plugin.cs", "src/FlareAI.Flare/Commands.cs", "src/FlareAI.Flare/UI/PanelHost.cs", "src/FlareAI.Core/Actions/ActionRunner.cs",
+                "src/FlareAI.Core/Settings/PluginSettings.cs", "tests/e2e/Reuse.ps1", "tests/e2e/vm/Turn.ps1", "tests/e2e/vm.ps1") { "$f $((Pick $f).All)" | Should Be "$f True" }
+        }
+        It "has an entry for every source folder" {
+            $patterns = @($map.everything) + @($map.areas | ForEach-Object { $_.paths })
+            $folders = @(Get-ChildItem (Join-Path $repo "src") -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+                    ForEach-Object { $_.DirectoryName.Substring($repo.Length + 1).Replace('\', '/') } | Sort-Object -Unique)
+            $folders.Count -gt 5 | Should Be $true
+            foreach ($d in $folders) { "$d $([bool]@($patterns | Where-Object { $_ -match "^$d/[^/]+$" }).Count)" | Should Be "$d True" }
+        }
+        It "names a file outside the source that no area has, and runs the smoke set for it" {
+            $r = Pick "notes/new-thing.txt"
+            $r.All | Should Be $false
+            (($r.Tests | Sort-Object) -join ",") | Should Be ((@($map.smoke) | Sort-Object) -join ",")
+            $r.Unmapped.Count | Should Be 1
+        }
+        It "runs nothing for docs, notes and unit tests" {
+            $r = Pick "docs-site/src/a.md", "changes/x.md", "tests/FlareAI.Core.Tests/ATests.cs", "src/FlareAI.Flare/CLAUDE.md", "tests/e2e/vm/Vm.Tests.ps1"
+            $r.All | Should Be $false
+            @($r.Tests).Count | Should Be 0
+        }
+    }
+}
+
+Describe "A look spec" {
+    InModuleScope Vm {
+        It "passes every spec in the repo" {
+            $repo = (Resolve-Path (Join-Path (Get-Module Vm).ModuleBase "..\..\..")).Path
+            foreach ($f in Get-ChildItem (Join-Path $repo "tests\e2e\looks") -Filter *.json) { Test-LookSpec (Get-Content $f.FullName -Raw) | Should BeNullOrEmpty }
+        }
+        It "says what is wrong" {
+            Test-LookSpec "{" | Should Match "not JSON"
+            Test-LookSpec '{}' | Should Match "needs 'open'"
+            Test-LookSpec '{"open":[{"do":"clik"}]}' | Should Match "unknown step"
+            Test-LookSpec '{"open":[],"state":[]}' | Should Match "unknown field"
+            Test-LookSpec '{"open":[],"states":[{"name":"A B","steps":[]}]}' | Should Match "lower-case"
+        }
+    }
+}
+
+Describe "docs-update and frame staleness" {
+    InModuleScope Vm {
+        $script:said = @()
+        Mock Say { $script:said += $Text }
+        Mock Invoke-Media { '[{"kind":"shot","name":"ribbon","reasons":["a changed"],"frameOnly":false},{"kind":"clip","name":"rewrite-ask-ai","reasons":["b changed"],"frameOnly":true}]' }
+        function Get-Said([bool]$Branch, [string[]]$Only = @()) {
+            $script:said = @(); $script:branch = $Branch
+            Mock Test-BranchChangesSource { $script:branch }
+            $null = Invoke-DocsUpdate @{ Only = $Only; DryRun = $true; NoPublish = $false }
+            $script:said -join "`n"
+        }
+
+        It "leaves a frame-only item for main on a branch that changes the plugin" {
+            $said = Get-Said $true
+            $said | Should Match "left for main after merge, only the frame is stale: rewrite-ask-ai"
+            $said | Should Not Match "would retake[^`n]*clips"
+        }
+        It "takes it on main's state, or when -Only names it" {
+            Get-Said $false | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
+            Get-Said $true @("rewrite-ask-ai") | Should Match "would retake[^`n]*clips: rewrite-ask-ai"
+        }
+    }
+}
+
+Describe "Sessions and their names" {
+    InModuleScope Vm {
+        function New-Start([hashtable]$Set) {
+            $c = @{ Verb = ""; Action = ""; VM = ""; Project = ""; Topic = ""; Command = ""; File = ""; TimeoutSec = 120; Name = ""; Type = ""; Id = ""
+                Text = ""; Keys = ""; At = ""; Test = @(); All = $false; WhatIf = $false; Install = $false; Uninstall = $false
+                Only = @(); Record = $false; DryRun = $false; NoPublish = $false }
+            foreach ($k in $Set.Keys) { $c[$k] = $Set[$k] }
+            $c
+        }
+        It "asks for a name before starting a session" {
+            Test-VmArgs (New-Start @{ Verb = "start"; VM = "HSFACTORY" }) | Should Match "-As"
+            Test-VmArgs (New-Start @{ Verb = "start"; VM = "HSFACTORY"; As = "pane-fix" }) | Should Not Match "-As"
+        }
+        It "hands the lock over only from its owner, with nobody able to get in between" {
+            $dir = Join-Path $TestDrive "locks"
+            Lock-Vm "T" $PID $dir | Should Be $true
+            Move-VmLock "T" 1 $PID $dir | Should Be $false
+            Move-VmLock "T" $PID $PID $dir | Should Be $true
+            (Get-VmLock "T" $dir).Owner | Should Be $PID
+            Lock-Vm "T" $PID $dir | Should Be $false
+        }
+        It "answers shot from the host, without a turn, while another run has the VM" {
+            $script:LockDir = Join-Path $TestDrive "shot"
+            Mock Get-State { $null }
+            Mock Get-VmLock { [pscustomobject]@{ Alive = $true; Owner = 1 } }
+            Mock Save-Thumbnail { }
+            Mock Request-Turn { throw "queued" }
+            Mock Say { }
+            Mock Note { }
+            Invoke-Shot @{ VM = "HSFACTORY"; Out = (Join-Path $TestDrive "shot\a.png"); Window = $false; As = "x" } | Should Be 0
+            Assert-MockCalled Save-Thumbnail 1
+        }
+    }
+}
+
+Describe "The weekly run and the daily check" {
+    InModuleScope Vm {
+        Context "a weekly run that breaks" {
+        It "checks and tells first, whatever the weekly run does" {
+            $script:order = @()
+            Mock Invoke-HealthCheck { $script:order += "check"; 0 }
+            Mock Invoke-WeeklyFresh { $script:order += "weekly"; throw "disk full" }
+            Mock Say { }
+            Invoke-Health @{ Install = $false; Uninstall = $false } | Should Be 0
+            ($script:order -join ",") | Should Be "check,weekly"
+        }
+        }
+        It "puts release back to both runs when the weekly kept run differs" {
+            $script:OutRoot = Join-Path $TestDrive "out"; $script:VmDir = Join-Path $TestDrive "vmdir"
+            New-Item -ItemType Directory -Force $script:VmDir | Out-Null
+            $file = Join-Path $script:OutRoot "release\reuse-compare.json"
+            foreach ($c in "a", "b", "c") { Add-ReuseComparison $file $c @() }
+            $script:Repo = Join-Path $TestDrive "repo"
+            New-Item -ItemType Directory -Force (Join-Path $script:Repo "tests\e2e\tests") | Out-Null
+            Set-Content (Join-Path $script:Repo "tests\e2e\tests\toast.ps1") "#"
+            Mock Invoke-WeeklyRun { [pscustomobject]@{ test = "toast"; passed = [bool]($With -contains "-FreshEach"); kind = $null } }
+            Mock Say { }
+            Invoke-WeeklyFresh ([datetime]"2026-12-27 09:00") | Should Be $true
+            Test-ReusePromoted $file | Should Be $false
+            Get-ReuseStatus $file | Should Match "0 of 3 clean matches.*toast"
+        }
+    }
+}
+
+Describe "the guest's test job" {
+    $guest = "$here\guest\test.ps1"
+    function Get-RunnerArgs([bool]$Fresh) {
+        $seen = New-Object System.Collections.ArrayList
+        function powershell.exe { foreach ($x in $args) { [void]$seen.Add($x) }; $global:LASTEXITCODE = 0 }
+        $a = [pscustomobject]@{ test = "toast"; fresh = $Fresh }
+        $Tree = "C:\tree"; $HsRoot = "C:\hsvm"
+        & $guest
+        $seen.ToArray()
+    }
+    It "passes -FreshEach to the runner whole" {
+        (Get-RunnerArgs $true)[-1] | Should Be "-FreshEach"
+    }
+    It "passes the kept file otherwise" {
+        $got = Get-RunnerArgs $false
+        $got[-2] | Should Be "-KeptFile"
+        $got[-1] | Should Be "C:\hsvm\kept.json"
+    }
+}
+
+Describe "Recorded answers and the live model" {
+    Import-Module "$here\..\FlareE2E.psm1" -Force
+    $tests = "$here\..\tests"
+
+    It "replays by default, and asks the model in a release check unless the test says it can't" {
+        $saved = Join-Path $TestDrive "saved.ps1"; Set-Content $saved 'Start-FlareE2E -Ai -Recording (Join-Path $PSScriptRoot "x.recording")'
+        $only = Join-Path $TestDrive "only.ps1"; Set-Content $only "# Replay-only: two identical steps.`r`nStart-FlareE2E -Ai"
+        $live = Join-Path $TestDrive "live.ps1"; Set-Content $live 'Start-FlareE2E -Ai'
+        Get-E2ERecordedReason $saved $false | Should Be "a development run replays by default"
+        Get-E2ERecordedReason $saved $true | Should BeNullOrEmpty
+        Get-E2ERecordedReason $only $true | Should Be "two identical steps."
+        Get-E2ERecordedReason $live $false | Should BeNullOrEmpty
+    }
+
+    It "has a reason on every test that answers from its own recording" {
+        foreach ($f in Get-ChildItem $tests -Filter ai-*.ps1) {
+            if ((Get-Content $f.FullName -Raw) -notmatch 'ReplayGateway') { continue }
+            "$($f.BaseName) $([bool](Get-E2EReplayOnly $f.FullName))" | Should Be "$($f.BaseName) True"
+        }
+    }
+
+    It "passes -Live from the guest job to the runner" {
+        $seen = New-Object System.Collections.ArrayList
+        function powershell.exe { foreach ($x in $args) { [void]$seen.Add($x) }; $global:LASTEXITCODE = 0 }
+        $a = [pscustomobject]@{ test = "toast"; fresh = $false; live = $true }
+        $Tree = "C:\tree"; $HsRoot = "C:\hsvm"
+        & "$here\guest\test.ps1"
+        $seen[$seen.Count - 1] | Should Be "-Live"
+    }
+
+    It "takes -Live only with test, and not while recording" {
+        Test-VmArgs (New-Cli @{ Verb = "look"; Live = $true }) | Should Be "-Live only works with test"
+        Test-VmArgs (New-Cli @{ Verb = "test"; Live = $true; Record = $true; All = $true }) | Should Match "use one"
+    }
+}
+
+Describe "A Flare that will not close" {
+    . "$here\guest\flare-state.ps1"
+    Mock Start-Sleep { }
+    Mock Stop-Process { }
+
+    It "stops the job before any settings are restored" {
+        Mock Get-Process { [pscustomobject]@{ HasExited = $false } }
+        { Stop-FlareForRestore } | Should Throw "would not close"
+    }
+    It "returns once Flare is gone" {
+        Mock Get-Process { }
+        { Stop-FlareForRestore } | Should Not Throw
+    }
+    It "is what both restores wait on" {
+        (Get-Content "$here\Guest.ps1" -Raw) | Should Match 'Stop-FlareForRestore\s+if \(\$newBaseline'
+        (Get-Content "$here\..\FlareE2E.psm1" -Raw) | Should Match 'Stop-FlareForRestore'
+    }
+}
+
+Describe "Files the harness and the plugin build read" {
+    $map = Get-Content "$here\..\areas.json" -Raw | ConvertFrom-Json
+
+    It "runs everything for each" {
+        $all = "lint-menu", "one-go-to", "setup-team-guide", "toast"
+        foreach ($f in "scripts/FlareApp.ps1", "scripts/install-plugin.ps1", "scripts/Find-Flare.ps1", "scripts/bootstrap.ps1", "ref/B3.AppKit/B3.AppKit.cs", "tools/FlareAI.Updater/Program.cs", "Directory.Build.props", "FlareAI.sln") {
+            "$f $((& (Get-Module Vm) { param($f, $all, $map) Select-ChangedTests @($f) $all $map } $f $all $map).All)" | Should Be "$f True"
+        }
+    }
+    It "has every script the harness loads under everything" {
+        $loaded = Get-ChildItem "$here\.." -Recurse -Include *.ps1, *.psm1 | Where-Object { $_.Name -notlike "*.Tests.ps1" } |
+            ForEach-Object { [regex]::Matches((Get-Content $_.FullName -Raw), '(?<=(\.|&|Join-Path \$repo)\s*\(?[^\r\n]{0,60})scripts\\[\w-]+\.ps1') } | ForEach-Object { $_.Value.Replace("\", "/") } | Sort-Object -Unique
+        @($loaded) -contains "scripts/FlareApp.ps1" | Should Be $true
+        foreach ($f in $loaded) { "$f $(@($map.everything | Where-Object { $f -like $_ }).Count -gt 0)" | Should Be "$f True" }
+    }
+}
+

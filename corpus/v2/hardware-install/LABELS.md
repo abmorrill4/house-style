@@ -89,7 +89,7 @@ Units are written with a space in the source. The `unit_space` kind removes that
 # _prep holds the converter and the steps; paths inside are the ones used on the build machine
 python -I _prep/adoc2html.py _prep/hw-curated.json   # AsciiDoc to HTML topics, names made fictional
 uv run --with pillow python _prep/shrink_images.py <out>/images
-.\scripts\make-corpus-v2.ps1 ...   # import, scaffold, then _prep/enrich_hw.py, inject x2, contexts, _prep/natural_labels.py, contexts --update, check
+# FlareAI.CorpusKit: import, scaffold, then _prep/enrich_hw.py, inject x2, contexts, _prep/natural_labels.py, contexts --update, check
 .\tools\FlareAI.Scoring\bin\Release\net48\FlareAI.Scoring.exe validate --labels corpus\v2\hardware-install\labels.jsonl --kinds corpus\schema\defects.yaml --root corpus\v2\hardware-install
 ```
 `_prep/build-hw.ps1` runs the whole chain in order.

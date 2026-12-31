@@ -22,6 +22,7 @@ Save-E2EScreenshot "lint-menu-rules-only"
 $firstId = $p.id
 
 Invoke-Ribbon "Lint Topic"
+Wait-Until { $s = Get-E2EState; $s.pane -and $s.pane.panel.id -ne $firstId } 30 "Lint Topic to make a new pane" | Out-Null
 $p = (Wait-PaneDone).pane.panel
 Assert-E2E ($p.id -ne $firstId) "Lint Topic made a new pane"
 Assert-E2E ($p.rulesOnly -and $p.status.EndsWith($ending)) "Lint Topic kept the remembered Rules Only choice"
