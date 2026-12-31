@@ -46,4 +46,4 @@ Write-Host ""
 Write-Host "Restoring + building (first build will surface any mismatch with the real DLL)..."
 dotnet build FlareAI.sln -c Debug
 Write-Host ""
-Write-Host "Next: review docs\api-dump.txt, then .\scripts\smoke-api.ps1 and dotnet test"
+Write-Host "Next: review docs\api-dump.txt, then run dotnet test"
