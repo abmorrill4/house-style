@@ -503,8 +503,9 @@ namespace FlareAI.Core.Actions
         public string Summary()
         {
             var all = Open();
-            var left = all.Count > 0 ? 0 : _findings.Count(f => f.LeftOut && f.IsStale && !f.IsFixed);
-            if (left > 0) return left == 1 ? "1 issue may be left. Click Lint Again to check." : left + " issues may be left. Click Lint Again to check.";
+            // A change took their words, or the text around them changed: what is left of them shows only in a new lint.
+            var changed = all.Count > 0 ? 0 : _findings.Count(f => f.IsStale && !f.IsFixed);
+            if (changed > 0) return (changed == 1 ? "1 issue" : changed + " issues") + " may be left. Click Lint Again to check.";
             if (_project) return BacklogSummary();
             if (all.Count == 0) return NoIssuesInTopic;
             var open = Visible();
@@ -646,13 +647,6 @@ namespace FlareAI.Core.Actions
                 Record(f, dom, new Dictionary<XmlNode, string>());   // the count now is the new baseline for the check of hand fixes
             }
             if (revived + stale == 0) return 0;
-            foreach (var f in _findings)   // the topic's own rows are placed again by Sort
-            {
-                if (!f.LeftOut || f.IsFixed || !f.IsStale || f.DocumentPath == null) continue;
-                XmlText run; int start; bool exact;
-                var dom = DomOf(f, doms);
-                if (dom != null && FindingLocator.TryLocate(dom, f, out run, out start, out exact) && exact) f.IsStale = false;
-            }
             Sort();
             Status = stale > 0 ? TextChanged : UndoneBack;
             if (revived > 0) Raise(ReviewEvent.Undone);
@@ -1405,9 +1399,8 @@ namespace FlareAI.Core.Actions
                 var doc = DocOf(group[0], true);
                 if (doc == null) { Diagnostics.Log("Apply: could not open " + path); result.AddFailed(path, group.Count, "could not open it in Flare"); return; }
                 var view = doc.TextView;
-                var batch = new HashSet<StyleFinding>(group);
-                var others = Open().FindAll(f => string.Equals(f.DocumentPath, group[0].DocumentPath, StringComparison.OrdinalIgnoreCase) && !batch.Contains(f));
-                var n = _runner.ApplyFixes(doc, group, operation, others);
+                int shared;
+                var n = _runner.ApplyFixes(doc, group, operation, out shared);
                 var saved = false;
                 // Project-wide: a file opened just for this is saved and closed (one tab per file crashes Flare at ~100).
                 if (_project && doc != _doc)
@@ -1419,7 +1412,6 @@ namespace FlareAI.Core.Actions
                 if (doc != _doc) { if (saved) _writtenIn.Remove(path); else if (n > 0) _writtenIn[path] = doc; }
                 if (n > 0) { result.AddChanged(path, n, saved); Raise(ReviewEvent.Changed); }
                 var handFixed = group.FindAll(x => x.FixedByEdit).Count;
-                var shared = group.FindAll(x => x.LeftOut).Count;
                 if (shared > 0) result.AddSkipped(path, shared, BatchResult.SharesWords);
                 if (n + handFixed + shared < group.Count) result.AddSkipped(path, group.Count - n - handFixed - shared, view == TextView.None ? "text changed" : SkipReason(view));
             }
@@ -1437,13 +1429,7 @@ namespace FlareAI.Core.Actions
             {
                 if (!_project && reachedOtherFiles) _host.OpenDocument(_doc.SourcePath); // back to the topic
                 Sort();
-                var status = Summary() + "  " + result.Status();
-                if (!_project && result.Changed.Exists(e => !string.Equals(e.Path, _doc.SourcePath, StringComparison.OrdinalIgnoreCase)))
-                    status += " The snippet stays open in its own tab, unsaved.";
-                // Files open as text: say what to do about them, not only that they're in the list.
-                foreach (var view in new[] { TextView.TextEditor, TextView.InternalTextEditor })
-                    if (result.Skipped.Exists(e => e.Reason == SkipReason(view))) status += "  " + TextViews.Refusal(view);
-                Status = status;
+                Status = BatchStatus(result);
                 var h = BatchReported;
                 if (h != null) h(result);
             }
@@ -1452,6 +1438,17 @@ namespace FlareAI.Core.Actions
                 Diagnostics.Log("Apply", ex);
                 Status = "Couldn't make the change. " + ex.Message;
             }
+        }
+
+        private string BatchStatus(BatchResult result)
+        {
+            var status = Summary() + "  " + result.Status();
+            if (!_project && result.Changed.Exists(e => !string.Equals(e.Path, _doc.SourcePath, StringComparison.OrdinalIgnoreCase)))
+                status += " The snippet stays open in its own tab, unsaved.";
+            // Files open as text: say what to do about them, not only that they're in the list.
+            foreach (var view in new[] { TextView.TextEditor, TextView.InternalTextEditor })
+                if (result.Skipped.Exists(e => e.Reason == SkipReason(view))) status += "  " + TextViews.Refusal(view);
+            return status;
         }
 
         /// <summary>Reject with a reason: hidden for this text from now on, recorded for tuning, and the next one is selected.</summary>
@@ -1741,11 +1738,13 @@ namespace FlareAI.Core.Actions
             var edited = Clone(f);
             edited.Replacement = text;
             if (!ConfirmSnippet(f)) return;
-            if (Apply(new List<StyleFinding> { edited }, "House Style: " + f.Rule + " (edited)") > 0)
+            var written = ApplyBatch(new List<StyleFinding> { edited }, "House Style: " + f.Rule + " (edited)", null);
+            if (written.FixesApplied > 0)
             {
                 f.IsFixed = true;
                 RecordFeedback(edited, _doc.SourcePath, "edited", f.Replacement);
                 Sort();
+                Status = BatchStatus(written);
                 Next();
             }
         }

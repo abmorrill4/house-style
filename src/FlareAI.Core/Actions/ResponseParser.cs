@@ -60,11 +60,6 @@ namespace FlareAI.Core.Actions
         [Newtonsoft.Json.JsonIgnore] public long Order { get; set; }
         /// <summary>The text the finding quotes is no longer in the document (edited since the review).</summary>
         [Newtonsoft.Json.JsonIgnore] public bool IsStale { get; set; }
-        /// <summary>
-        /// The issue shares words with a fix House Style made, so it wasn't changed and may still be in the topic. Its words are no
-        /// longer in one piece, so the row says that the text changed until the next lint.
-        /// </summary>
-        [Newtonsoft.Json.JsonIgnore] public bool LeftOut { get; set; }
         /// <summary>An applied fix was taken back (Ctrl+Z) but the text around it changed too: stays stale until the paragraph is checked again.</summary>
         [Newtonsoft.Json.JsonIgnore] public bool ContextChanged { get; set; }
         /// <summary>Its replacement was written into the document by Apply (so the document can take it back).</summary>

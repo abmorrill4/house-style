@@ -42,8 +42,8 @@ namespace FlareAI.Core.Actions
                     f.Order = long.MaxValue / 2;
                     continue;
                 }
-                XmlText run = null; int start = 0; var exact = false;
-                var textFound = doc != null && FindingLocator.TryLocate(doc, f, out run, out start, out exact);
+                XmlText run = null; int start = 0;
+                var textFound = doc != null && FindingLocator.TryLocate(doc, f, out run, out start);
                 XmlElement image = null;
                 // An image issue is placed where its anchor text was, as before. It is stale only when the image is gone.
                 var found = f.ImageSrc != null ? doc != null && FindingLocator.TryLocateImage(doc, f, out image) : textFound;
@@ -53,7 +53,7 @@ namespace FlareAI.Core.Actions
                 f.Order = block != null && index.TryGetValue(block, out bi)
                     ? bi * 100000000L + (textFound && runOrder.TryGetValue(run, out ri) ? ri * 10000L + start : 0)
                     : long.MaxValue / 4;
-                f.IsStale = (!found && !f.IsFixed) || f.ContextChanged || (f.LeftOut && !f.IsFixed && !exact);   // the same words elsewhere aren't the ones left out
+                f.IsStale = (!found && !f.IsFixed) || f.ContextChanged;
             }
         }
 

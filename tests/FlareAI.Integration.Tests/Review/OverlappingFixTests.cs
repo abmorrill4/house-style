@@ -38,7 +38,7 @@ namespace FlareAI.Integration.Tests.Review
 
                 Assert.Equal(expected, fx.AcceptedText);
                 Assert.Equal(made, rows.Count(f => f.IsFixed));
-                Assert.Equal(left, rows.Count(f => f.LeftOut && f.IsStale));   // the row stays and says that the text changed
+                Assert.Equal(left, rows.Count(f => f.IsStale));   // the row stays and says that the text changed
                 Assert.StartsWith(left == 1 ? "1 issue may be left. Click Lint Again to check." : left + " issues may be left. Click Lint Again to check.", fx.Session.Status);
                 Assert.Contains(left == 1 ? "1 change wasn't made because it shares words with another change." : left + " changes weren't made because they share words with other changes.", fx.Session.Status);
                 Assert.Equal(1, fx.Doc.UndoCount);
@@ -70,7 +70,7 @@ namespace FlareAI.Integration.Tests.Review
                 else fx.Session.Accept();
 
                 Assert.Equal(expected, fx.AcceptedText);
-                Assert.True(row.LeftOut && row.IsStale && !row.IsFixed);
+                Assert.True(row.IsStale && !row.IsFixed);
                 Assert.StartsWith("1 issue may be left. Click Lint Again to check.  Made 1 tracked change.", fx.Session.Status);
 
                 fx.Doc.Undo();
@@ -88,7 +88,7 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "utilize"));
                 fx.Session.Accept();
                 Assert.Equal(2, fx.Session.Open().Count);
-                Assert.DoesNotContain(fx.Session.Findings, f => f.LeftOut);
+                Assert.DoesNotContain(fx.Session.Findings, f => f.IsStale);
             }
         }
 
@@ -101,7 +101,7 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Doc.CantSelect = true;
                 fx.Session.FixAll();
                 Assert.Equal(fx.Original, fx.Doc.Xml);
-                Assert.DoesNotContain("shares words", fx.Session.Status);
+                Assert.Contains("No changes were made. Skipped 2 changes", fx.Session.Status);
                 Assert.Equal(2, fx.Session.Open().Count);
             }
         }
@@ -125,19 +125,86 @@ namespace FlareAI.Integration.Tests.Review
             }
         }
 
-        /// <summary>The words of the fix left out are then found only once, in a sentence that wasn't in the batch.</summary>
+        /// <summary>The words of the fix left out are then found only once, in a sentence that wasn't in the batch. A second Fix All still gives sentences.</summary>
         [Fact]
-        public void TheSameWordsInAnotherSentence_AreNotTakenForTheOnesLeftOut()
+        public void TheSameWordsInAnotherSentence_AreNotGarbled()
         {
             using (var fx = ReviewFixture.Scratch("<p>Please utilize it. Please update it.</p>"))
             {
                 fx.LintOnlyCheck();
                 var please = fx.Session.Findings.Where(f => f.Excerpt == "Please u").ToList();
                 fx.Session.Apply(fx.Session.Findings.Where(f => f == please[0] || f.Excerpt == "utilize").ToList(), "House Style: 2 changes");
-
                 Assert.Equal("Please use it. Please update it.", fx.AcceptedText);
-                Assert.True(please[0].LeftOut && please[0].IsStale);
-                Assert.Equal(new[] { please[1] }, fx.Session.Open());
+
+                fx.Session.FixAll();
+
+                Assert.Equal("Please use it. Update it.", fx.AcceptedText);
+                Assert.StartsWith("1 issue may be left.", fx.Session.Status);
+            }
+        }
+
+        /// <summary>Edit writes a copy of the row, so the row's own words are gone before it counts as changed.</summary>
+        [Theory]
+        [InlineData("<p>You must utilize it.</p>", "No issues found in this topic.  Made 1 tracked change.")]
+        [InlineData("<p>Please utilize it.</p>", "1 issue may be left. Click Lint Again to check.  Made 1 tracked change.")]
+        public void Edit_CountsOnlyTheOtherIssue(string body, string status)
+        {
+            using (var fx = ReviewFixture.Scratch(body))
+            {
+                fx.LintOnlyCheck();
+                fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "utilize"));
+                fx.Host.AskTextAnswer = "work with";
+                fx.Session.Edit();
+                Assert.Contains("work with it.", fx.AcceptedText);
+                Assert.StartsWith(status, fx.Session.Status);
+            }
+        }
+
+        /// <summary>The text before the words has changed since the lint, so they no longer have the text around them that the row remembers.</summary>
+        [Fact]
+        public void AnEarlierAcceptedChangeInTheParagraph_DoesNotHideWhatIsLeft()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Do it in order to start. Please click here for more topics.</p>"))
+            {
+                fx.LintOnlyCheck();
+                fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "in order to"));
+                fx.Session.Accept();
+                fx.Doc.AcceptAll();
+                fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "Please c"));
+                Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
+                Assert.StartsWith("1 issue may be left.", fx.Session.Status);
+            }
+        }
+
+        [Fact]
+        public void AChangeInTheProjectTab_LeavesTheIssueInThisTopicToo()
+        {
+            var t = PaneRowStateTests.Both();
+            t.Topic.Add(new[] { PaneRowStateTests.Find(t.Doc, "Please u", "U") });
+            t.Project.Select(t.P);
+            t.Project.Accept();
+            Assert.True(t.T.IsFixed);
+            Assert.StartsWith("1 issue may be left.", t.Topic.Status);
+        }
+
+        /// <summary>A row that an undo brought back is an open row like any other: a change elsewhere doesn't mark it.</summary>
+        [Fact]
+        public void AfterUndo_AChangeInAnotherParagraph_LeavesTheIssueOpen()
+        {
+            using (var fx = ReviewFixture.Scratch("<p>Do it in order to start. Please utilize the menu.</p><p>We do it in order to go.</p>"))
+            {
+                fx.LintOnlyCheck();
+                var please = fx.Session.Findings.Single(f => f.Excerpt == "Please u");
+                var inOrder = fx.Session.Findings.Where(f => f.Excerpt == "in order to").ToList();
+                fx.Session.Select(fx.Session.Findings.Single(f => f.Excerpt == "utilize"));
+                fx.Session.Accept();
+                fx.Doc.Undo();
+                fx.Session.RecheckApplied();
+                foreach (var f in inOrder) { fx.Session.Select(f); fx.Session.Accept(); }
+
+                Assert.False(please.IsStale);
+                fx.Session.Select(please);
+                Assert.Equal(AcceptOutcome.Applied, fx.Session.Accept());
             }
         }
 
@@ -154,7 +221,6 @@ namespace FlareAI.Integration.Tests.Review
                 Assert.Equal(6, fx.Runner.ApplyFixes(fx.Doc, fixes, "touching"));
 
                 Assert.Equal("<0><1><2>. <3><4><5>.", fx.AcceptedText);
-                Assert.All(fixes, f => Assert.False(f.LeftOut));
             }
         }
 
@@ -167,10 +233,12 @@ namespace FlareAI.Integration.Tests.Review
                 var block = TextRuns.BlockOf(run);
                 var fixes = new[] { new[] { 0, 7 }, new[] { 6, 6 }, new[] { 11, 5 } }.Select((at, i) => FindingLocator.ForSpan(run, at[0], at[1], "<" + i + ">", block)).ToList();
 
-                Assert.Equal(2, fx.Runner.ApplyFixes(fx.Doc, fixes, "chain"));
+                int leftOut;
+                Assert.Equal(2, fx.Runner.ApplyFixes(fx.Doc, fixes, "chain", out leftOut));
 
                 Assert.Equal("<0>eta <2> delta", fx.AcceptedText);
-                Assert.Equal(new[] { false, true, false }, fixes.Select(f => f.LeftOut).ToArray());
+                Assert.Equal(new[] { true, false, true }, fixes.Select(f => f.IsFixed).ToArray());
+                Assert.Equal(1, leftOut);
             }
         }
 
@@ -198,8 +266,9 @@ namespace FlareAI.Integration.Tests.Review
                 fx.Session.FixAll();
 
                 Assert.Equal(2, fx.Session.Findings.Count(f => f.IsFixed));
-                Assert.Equal(2, fx.Session.Findings.Count(f => f.LeftOut && f.IsStale));
-                Assert.StartsWith("2 issues may be left. Click Lint Again to check.", fx.Session.Status);
+                Assert.Equal(2, fx.Session.Open().Count);   // still listed
+                Assert.StartsWith("2 issues in 1 file.", fx.Session.Status);
+                Assert.Contains("2 changes weren't made because they share words with other changes.", fx.Session.Status);
                 Assert.Contains("Please use it. Please use it.", Accepted(SafeXml.Load(ws.PathOf("Content/other.htm"), true)));
             }
         }
@@ -258,12 +327,12 @@ namespace FlareAI.Integration.Tests.Review
             foreach (var f in places.Keys.Where(f => f.IsFixed).OrderByDescending(f => places[f]))
                 expected = expected.Substring(0, places[f]) + f.Replacement + expected.Substring(places[f] + f.Excerpt.Length);
             Assert.Equal(expected, fx.AcceptedText);
-            foreach (var f in places.Keys.Where(f => f.LeftOut))
+            Assert.DoesNotContain("No issues found", places.Keys.All(f => f.IsFixed) ? "" : fx.Session.Status);
+            foreach (var f in places.Keys.Where(f => !f.IsFixed))
             {
-                Assert.True(f.IsStale && !f.IsFixed, name);
                 Assert.True(places.Keys.Any(o => o.IsFixed && places[o] < places[f] + f.Excerpt.Length && places[f] < places[o] + o.Excerpt.Length), "left out for no reason: " + f.Excerpt + " in " + name);
             }
-            return places.Keys.Count(f => f.LeftOut);
+            return places.Keys.Count(f => !f.IsFixed);
         }
 
         /// <summary>
@@ -298,17 +367,15 @@ namespace FlareAI.Integration.Tests.Review
                     if (FindingLocator.TryLocate(doc.Document, f, out run, out at)) places[f] = new[] { runs.IndexOf(run), at };   // "aa" in "aaa" is taken for the first one
                 }
 
-                var applied = runner.ApplyFixes(doc, places.Keys, "any place");
+                int leftOut;
+                var applied = runner.ApplyFixes(doc, places.Keys, "any place", out leftOut);
 
                 foreach (var f in places.Keys.Where(f => f.IsFixed).OrderByDescending(f => places[f][1]))
                     texts[places[f][0]] = texts[places[f][0]].Substring(0, places[f][1]) + f.Replacement + texts[places[f][0]].Substring(places[f][1] + f.Excerpt.Length);
                 Assert.Equal(body + Letters(string.Concat(texts)), body + Letters(Accepted(doc.Document)));
                 Assert.Equal(applied, places.Keys.Count(f => f.IsFixed));
-                foreach (var f in places.Keys.Where(f => !f.IsFixed))
-                {
-                    var shares = places.Keys.Any(o => o.IsFixed && places[o][0] == places[f][0] && places[o][1] < places[f][1] + f.Excerpt.Length && places[f][1] < places[o][1] + o.Excerpt.Length);
-                    Assert.True(f.LeftOut == f.IsStale && (f.LeftOut || !shares), body);   // what the editor couldn't select stays open
-                }
+                var shares = places.Keys.Count(f => !f.IsFixed && places.Keys.Any(o => o.IsFixed && places[o][0] == places[f][0] && places[o][1] < places[f][1] + f.Excerpt.Length && places[f][1] < places[o][1] + o.Excerpt.Length));
+                Assert.True(leftOut == shares || leftOut < shares && shares < places.Count - applied, body);   // fewer only when the editor couldn't select a third one
                 if (applied > 0) doc.Undo();
                 Assert.Equal(original, doc.Xml);
                 made += applied; left += places.Count - applied;
