@@ -57,6 +57,7 @@ InModuleScope Vm {
         Mock Say { }
         Mock Get-VmStatus { @{ lock = "free"; freeGB = 50; faults = @($script:faults) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
+        Mock Read-ReleaseState { '{"stuck":false,"hours":3,"why":"x"}' }
 
         It "says nothing while healthy" {
             Check 0 | Should Be 0
@@ -112,6 +113,13 @@ InModuleScope Vm {
             Check 16 | Should Be 0
             Pushes | Should Be 6
         }
+        It "reports a release that is stuck, and that it can't tell" {
+            Mock Read-ReleaseState { '{"stuck":true,"hours":26.4,"why":"The live tests haven''t started."}' }
+            Get-HealthFaults ([datetime]"2027-01-01") | Should Be "a release has been stuck for 26 hours: The live tests haven't started."
+            Mock Read-ReleaseState { "" }
+            Get-HealthFaults ([datetime]"2027-01-01") | Should Match "can't tell whether a release is stuck"
+            Mock Read-ReleaseState { '{"stuck":false,"hours":3,"why":"x"}' }
+        }
         It "reports a subscription within 30 days, and a missing date file" {
             @(Get-HealthFaults ([datetime]"2027-11-06")).Count | Should Be 0
             (Get-HealthFaults ([datetime]"2027-11-07")) | Should Match "ends 2027-12-07, in 30 days"
@@ -127,6 +135,7 @@ InModuleScope Vm {
         Mock Say { }
         Mock Get-VmStatus { @{ freeGB = $script:freeGB; lock = $script:lock; faults = @($script:faults) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
+        Mock Read-ReleaseState { '{"stuck":false,"hours":3,"why":"x"}' }
 
         It "says nothing about what the work on it is doing" {
             foreach ($held in "session", "run in progress (PID 12)") {
@@ -162,6 +171,7 @@ InModuleScope Vm {
         Mock Say { }
         Mock Get-VmStatus { @{ freeGB = $script:freeGB; lock = $script:lock; faults = @($script:faults) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
+        Mock Read-ReleaseState { '{"stuck":false,"hours":3,"why":"x"}' }
 
         It "keeps a lasting fault already told, and does not call it clear" {
             $script:faults = @("Windows evaluation ends in 20 days")
@@ -180,6 +190,7 @@ InModuleScope Vm {
         Mock Say { }
         Mock Get-VmStatus { @{ lock = "free"; freeGB = 50; faults = @($script:faults) } }
         Mock Invoke-DenDen { Invoke-FakeDenDen $Method $Path $Body $Headers }
+        Mock Read-ReleaseState { '{"stuck":false,"hours":3,"why":"x"}' }
 
         It "starts over, and says so, when the state file is corrupt" {
             foreach ($bad in '{ "faults": [', '', 'null', '{ "faults": ["x"], "told": "soon" }') {
