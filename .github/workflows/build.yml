@@ -1,4 +1,4 @@
-# Builds, tests and packages on every push and PR. It never releases: only release.yml does (started by hand, see CLAUDE.md).
+# Builds, tests and packages on every push and PR. It never releases: only release.yml does (see CLAUDE.md).
 # Builds against ref\ (stubs of the Flare API), so no MadCap files are needed here.
 name: build
 
@@ -144,6 +144,10 @@ jobs:
       - name: Test the docs scripts
         working-directory: docs-site
         run: npm test
+
+      # Here because the release scripts need node and a Linux shell, not because they are docs.
+      - name: Test the release scripts
+        run: node --test scripts/release/releases.test.mjs
 
       - name: Build the docs and check the links
         working-directory: docs-site
