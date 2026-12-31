@@ -1,5 +1,6 @@
 <#
-.SYNOPSIS  Release House Style, after proving the commit in real Flare on the test VM. Run only when the owner asks.
+.SYNOPSIS  Release House Style, after proving the commit in real Flare on the test VM. scripts\release\auto.ps1 runs it for
+every release. Run it by hand only when the owner asks.
 .DESCRIPTION
   release.ps1 [-Version x.y.z] [-DryRun] [-NoAi] [-CheckOnly] [-Rerun]
   release.ps1 -Status
@@ -7,8 +8,9 @@
   Refuses unless: the checkout is main, clean and equal to origin/main; the changes/ notes follow the copy rules; CI
   finished and passed on the commit and no release run is going; the VM is healthy (tests\e2e\vm.ps1 status); every live test ran and passed, on the plugin build
   made from this commit (vm.ps1 test). The AI tests ask the live model, except those marked Replay-only, which are
-  listed with the reason.
-  Then it starts release.yml and watches it. It never prompts. Before the tests it prints what will ship.
+  listed with the reason. A release also needs no hold (scripts\release\releases.mjs).
+  Then it starts release.yml for this commit and watches it. It never prompts. Before the tests it prints what will ship.
+  The result goes on the commit as its "live-tests" status on GitHub, and release.yml releases no commit without a pass.
 
   Tests that failed in the last check run first, then tests changed since the last release, then the rest. A failed test
   does not stop the others. A VM or install failure does.
@@ -18,15 +20,15 @@
 
   -Status     only prints what is waiting to be released and what blocks it. No VM. Exit 1 when something blocks.
   -CheckOnly  everything except starting release.yml.
-  -Rerun      runs only the tests that have no recent pass on this commit. A pass counts when it is under 24 hours old
+  -Rerun      runs only the tests that have no recent pass on this commit, which main may have left behind. A pass counts when it is under 24 hours old
               and has the same commit, plugin build, Flare version and AI setting. When every test has one, none is run.
   -DryRun     passed to release.yml: a draft release that is deleted again, nothing published.
-  -NoAi       leaves the ai-* tests out. The output and release-check.json say so.
+  -NoAi       leaves the ai-* tests out. The output and release-check.json say so. Only with -CheckOnly or -DryRun.
 
   Each run leaves release-check.json (the commit checked and the outcome) with the test results.
-  When main moves during the tests, the results are saved for the commit that was tested and nothing is released. When
-  the checkout itself changes during the tests, no pass is saved.
-  Exit codes: 0 released (or the check passed); 1 refused, or something failed.
+  When main moves during the tests, the commit that was tested is still the one released, unless a workflow file changed
+  on main since. When the checkout itself changes during the tests, no pass is saved.
+  Exit codes: 0 released (or the check passed); 1 refused, or something failed; 2 live tests failed and get one rerun.
 #>
 # A mistyped switch (-WhatIf, -DryRunn) must fail, not fall into $args and start a real release.
 [CmdletBinding(PositionalBinding = $false)]
@@ -48,7 +50,28 @@ $vm = Join-Path $repo "tests\e2e\vm.ps1"
 $slug = "abmorrill4/house-style"
 if (-not $ReportsScript) { $ReportsScript = Join-Path (Split-Path $repo) "house-style-factory\scripts\reports.ps1" }
 
-function Stop-Release([string]$Why) { Write-Host "release: STOPPED, nothing was released. $Why"; exit 1 }
+$commit = $null
+function Stop-Release([string]$Why, [string]$State = "error", [int]$Code = 1) {
+    $null = Set-LiveStatus $State $Why
+    Write-Host "release: STOPPED, nothing was released. $Why"
+    exit $Code
+}
+
+# The live tests' result on the commit: success, failure (it needs a new commit) or error (it can be tried again).
+# release.yml reads it, and releases.mjs takes from it why a release waits. It is public, so it gets no paths.
+function Set-LiveStatus([string]$State, [string]$Text) {
+    if (-not $commit -or $Status) { return $false }
+    $ErrorActionPreference = "Continue"
+    $line = ("$Text" -split "`r?`n")[0] -replace '\s*(Results: )?[A-Za-z]:\\.*$', '' -replace '"', "'"
+    if ($line.Length -gt 140) { $line = $line.Substring(0, 137) + "..." }
+    foreach ($i in 1..3) {
+        $null = gh api "repos/$slug/statuses/$commit" -f "state=$State" -f "context=live-tests" -f "description=$line"
+        if (-not $LASTEXITCODE) { return $true }
+        Start-Sleep $i
+    }
+    Write-Host "release: couldn't set the live-tests status of $commit on GitHub."
+    $false
+}
 
 # Native commands write progress to stderr, which Windows PowerShell 5.1 can turn into a terminating error.
 function Invoke-Git {
@@ -80,7 +103,8 @@ function Get-TreeFault([string]$Commit) {
     if ($Commit -and $head -ne $Commit) { return "HEAD moved from $Commit to $head." }
 }
 
-# What is wrong with this checkout, or nothing. $Commit is the commit that was tested, when the tests have run.
+# What is wrong with this checkout, or nothing. $Commit is the commit that was tested, when tests have run: main may be
+# ahead of it.
 function Get-CheckoutFault([string]$Commit) {
     $fault = Get-TreeFault $Commit
     if ($fault) { return $fault }
@@ -88,8 +112,10 @@ function Get-CheckoutFault([string]$Commit) {
     $head = "$(Invoke-Git rev-parse HEAD)"
     $remote = "$(Invoke-Git rev-parse origin/main)"
     if ($head -eq $remote) { return }
-    if ($Commit) { return "main moved from $Commit to $remote during the check. Pull, then run the check again." }
-    "HEAD ($head) is not origin/main ($remote). Pull or push first."
+    if (-not $Commit) { return "HEAD ($head) is not origin/main ($remote). Pull or push first." }
+    if (@(Invoke-Git rev-list --first-parent origin/main) -notcontains $Commit) { return "$Commit is no longer on main." }
+    # GitHub refuses release.yml a tag on a commit whose workflow files differ from main's.
+    if (@(Invoke-Git diff --name-only $Commit $remote '--' .github/workflows).Count) { return "main moved to $remote during the check, with a changed workflow. Pull, then run the check again." }
 }
 
 # What breaks the copy rules in the notes that would ship from $Commit. CI runs the same check, but this one names the
@@ -134,6 +160,13 @@ function Get-GitHubBlockers([string]$Commit) {
     $runs = Read-Gh run list --workflow release.yml --limit 5 --json "status,url"
     if ($null -eq $runs) { "Couldn't read the release runs (gh run list failed)." }
     foreach ($r in @($runs)) { if ($r -and $r.status -and $r.status -ne "completed") { "A release run is already going: $($r.url)" } }
+}
+
+# Whether somebody holds releases. Not being able to tell counts as a hold.
+function Get-Hold {
+    $holds = Read-Gh api "repos/$slug/issues?state=open&labels=hold-releases"
+    if ($null -eq $holds) { return "Couldn't read whether releases are on hold." }
+    foreach ($h in $holds) { if ($h) { "Releases are on hold: #$($h.number) $($h.title)" } }
 }
 
 # The advisories not yet published, or $null when they couldn't be read.
@@ -236,9 +269,10 @@ function Get-Build { "$(Invoke-Git rev-parse --short HEAD)" }
 function Test-SameBuild([string]$Ran, [string]$Build) { $Ran -eq $Build }
 
 if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { Stop-Release "-Version must be x.y.z." }
+if ($NoAi -and -not ($CheckOnly -or $DryRun -or $Status)) { Stop-Release "A release needs every live test. Use -NoAi with -CheckOnly or -DryRun." }
 if ($Status) { $null = Invoke-Git fetch --quiet --tags origin main }
-else { $fault = Get-CheckoutFault; if ($fault) { Stop-Release $fault } }
-$commit = "$(Invoke-Git rev-parse origin/main)"
+else { $fault = Get-CheckoutFault $(if ($Rerun) { "$(Invoke-Git rev-parse HEAD)" }); if ($fault) { Stop-Release $fault } }
+$commit = "$(Invoke-Git rev-parse $(if ($Status) { 'origin/main' } else { 'HEAD' }))"
 
 $tag = @(Invoke-Git tag -l "v*" --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })[0]
 if (-not $tag) { Stop-Release "No v* tag to compare with." }
@@ -250,7 +284,7 @@ $checks = @(Read-Checks)
 $mine = @($checks | Where-Object { $_.commit -eq $commit })
 
 if ($Status) {
-    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)
+    $blockers = @(Get-CheckoutFault) + @(Get-NoteProblems $commit) + @(Get-StaleMedia) + @(Get-GitHubBlockers $commit) + @(Get-Hold)
     $module = Import-Module (Join-Path $repo "tests\e2e\vm\Vm.psm1") -DisableNameChecking -PassThru
     $lock = Get-VmLock "HSFACTORY" $LockDir   # knows a reused PID by the process start time in the lock
     Remove-Module $module   # left loaded, it would shadow another checkout's copy in the caller's session
@@ -271,10 +305,11 @@ if ($Status) {
 
 $problems = @(Get-NoteProblems $commit)
 if ($problems.Count) { Stop-Release ($problems -join [Environment]::NewLine) }
-foreach ($b in @(Get-StaleMedia) + @(Get-GitHubBlockers $commit)) { Stop-Release $b }
+$hold = @(if (-not ($CheckOnly -or $DryRun)) { Get-Hold })
+foreach ($b in @(Get-StaleMedia) + @(Get-GitHubBlockers $commit) + $hold) { Stop-Release $b }
 $history = Get-History $mine
 $blocked = @(Get-Blocked $history)
-if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") }
+if ($blocked.Count) { Stop-Release (($blocked | ForEach-Object { Format-Blocked $_ }) -join " ") "failure" }
 if ($Rerun -and -not $mine.Count) { Stop-Release "-Rerun needs an earlier check of commit $commit. Run it without -Rerun." }
 
 # ---- the VM
@@ -422,39 +457,42 @@ if (-not $passed) {
     $why = if ($code -eq 201) { "vm.ps1 refused to run the tests (see above)" }
     elseif ($twice.Count) { "The live tests failed. $($twice -join ', ') failed twice and needs a new commit" }
     elseif ($otherBuilds.Count) { "The release needs plugin build $build, but the tests ran build $($otherBuilds -join ', ')" }
-    elseif ($failed.Count -and $mainMoved) { "The live tests failed" }   # -Rerun can't run this commit again
-    elseif ($failed.Count) { "The live tests failed. Each gets one rerun on this commit: -Rerun" }
+    elseif ($failed.Count) { "The live tests failed: $(@($failed | ForEach-Object { $_.test }) -join ', '). Each gets one rerun on this commit: -Rerun" }
     elseif ($code -eq 200 -or $notRun.Count) { "Tests did not run" }
     elseif ($code -eq 0 -and $missing.Count) { "Tests have no result" }
     else { "The live tests failed" }
-    Stop-Release "$why (exit $code). Results: $out$(if ($fault) { " $fault" })"
-}
-if ($mainMoved) {
-    Stop-Release "The release check passed for commit $commit$withoutAi ($($expected.Count) tests), but main is now ahead at $now. The passes are saved for $commit only. Pull, then run the check again. $out\release-check.json"
+    $again = $code -ne 201 -and $failed.Count -and -not $twice.Count -and -not $fault
+    Stop-Release "$why (exit $code). Results: $out$(if ($fault) { " $fault" })" $(if ($twice.Count) { "failure" } else { "error" }) $(if ($again) { 2 } else { 1 })
 }
 if ($fault) { Stop-Release $fault }
 Write-Host "release: the release check passed for commit $commit$withoutAi ($($expected.Count) tests). $out\release-check.json"
+if ($mainMoved) { Write-Host "release: main is now ahead at $now. The commit that was tested is the one released." }
 Show-Flaky
+$marked = -not $NoAi -and (Set-LiveStatus "success" "Every live test passed ($($expected.Count) tests).")
 if ($CheckOnly) { Write-Host "release: -CheckOnly, release.yml was not started."; exit 0 }
+if (-not $DryRun) {
+    if (-not $marked) { Write-Host "release: STOPPED, nothing was released. release.yml needs the live-tests status."; exit 1 }
+    # The passes stand, so these two leave the status as it is: the next try with -Rerun starts here.
+    foreach ($h in @(Get-Hold)) { Write-Host "release: STOPPED, nothing was released. $h"; exit 1 }
+}
 
 # ---- release.yml
 Set-Location $repo
 $ErrorActionPreference = "Continue"
 function Get-Runs {
-    $json = gh run list --workflow release.yml --event workflow_dispatch --limit 20 --json "databaseId,headSha,url,createdAt,event" | Out-String
+    $json = gh run list --workflow release.yml --event workflow_dispatch --limit 20 --json "databaseId,url,createdAt,event" | Out-String
     if ($LASTEXITCODE) { return }   # before the dispatch this stops the release; after it, the next poll tries again
     ConvertFrom-Json $json | ForEach-Object { $_ }
 }
 $before = @(Get-Runs | ForEach-Object { $_.databaseId })
-if ($LASTEXITCODE) { Stop-Release "gh run list failed." }
-# release.yml refuses to run for any commit but this one, should main move before GitHub picks it up.
-$inputs = @("-f", "expected_sha=$commit")
+if ($LASTEXITCODE) { Write-Host "release: STOPPED, nothing was released. gh run list failed."; exit 1 }
+$inputs = @("-f", "commit=$commit")
 if ($Version) { $inputs += "-f", "version=$Version" }
 if ($DryRun) { $inputs += "-f", "dry_run=true" }
 gh workflow run release.yml --ref main @inputs
-if ($LASTEXITCODE) { Stop-Release "gh workflow run failed." }
+if ($LASTEXITCODE) { Write-Host "release: STOPPED, nothing was released. gh workflow run failed."; exit 1 }
 
-# The newest run that wasn't there before, whatever commit it is on: a run that main moved under still has to be found.
+# The newest run that wasn't there before. GitHub lists it under main's newest commit, not the one being released.
 $run = $null
 foreach ($i in 1..60) {
     $run = @(Get-Runs | Where-Object { $before -notcontains $_.databaseId -and $_.event -eq "workflow_dispatch" } | Sort-Object createdAt -Descending)[0]
@@ -478,18 +516,12 @@ if (-not $end -or $end.status -ne "completed") {
     exit 1
 }
 if ($end.conclusion -ne "success") {
-    if ($run.headSha -ne $commit) {
-        Write-Host "release: STOPPED by release.yml's commit check, nothing was released. main moved from $commit to $($run.headSha) after the tests. Run it again. $($run.url)"
-        exit 1
-    }
     Write-Host "release: the release run FAILED ($($end.conclusion)): $($run.url)"
     Write-Host "release: retry its failed jobs with: gh run rerun $($run.databaseId) --failed"
     exit 1
 }
 if ($DryRun) { Write-Host "release: dry run passed, nothing was published. $($run.url)"; exit 0 }
-$view = @("release", "view")
-if ($Version) { $view += "v$Version" }
-$release = gh @view --json "tagName,url" | Out-String | ConvertFrom-Json
+$release = gh release view "v$next" --json "tagName,url" | Out-String | ConvertFrom-Json
 Write-Host "release: released $($release.tagName) from commit ${commit}: $($release.url)"
 
 # ---- left to do by hand. Listed only: nothing here publishes an advisory or closes a report.
