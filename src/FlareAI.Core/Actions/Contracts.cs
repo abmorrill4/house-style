@@ -278,7 +278,12 @@ namespace FlareAI.Core.Actions
                 var replacement = f["replacement"] == null || f["replacement"].Type == JTokenType.Null ? null : (string)f["replacement"];
                 if (replacement != null) replacement = RunText.Unescape(replacement, excerpt);
                 if (replacement != null && (RunText.AddsMarkup(replacement, excerpt) || !XmlChars.Fine(replacement) || replacement == excerpt)) replacement = null;
-                if (replacement != null && replacement.Trim().Length == 0 && map.Emptied(new Dictionary<string, string> { { runId, text.Replace(excerpt, replacement) } }).Count > 0) replacement = null;   // the whole paragraph
+                if (replacement != null && replacement.Trim().Length == 0)
+                {
+                    var whole = map.Texts[runId];
+                    var left = whole.Remove(whole.IndexOf(excerpt, StringComparison.Ordinal), excerpt.Length);
+                    if (map.Emptied(new Dictionary<string, string> { { runId, left } }).Count > 0) replacement = null;   // it would empty the paragraph
+                }
                 var rid = (string)f["rule_id"];
                 list.Add(new StyleFinding
                 {

@@ -47,15 +47,16 @@ namespace FlareAI.Core.Tests
         // Not InlineData: an attribute can't hold half of an emoji.
         public static readonly IEnumerable<object[]> Unwritable = new[]
         {
-            new object[] { "\u000B" },   // Word's line break
-            new object[] { "\u0007" },   // Word's end of a table cell
-            new object[] { "\u0000" }, new object[] { "\uFFFF" }, new object[] { "\uD83D" }, new object[] { "\uDE00" }
+            new object[] { "000B" },   // Word's line break
+            new object[] { "0007" },   // Word's end of a table cell
+            new object[] { "0000" }, new object[] { "FFFF" }, new object[] { "D83D" }, new object[] { "DE00" }
         };
 
         [Theory]
         [MemberData(nameof(Unwritable))]
-        public void AReasonWithACharacterATopicCantHold_KeepsTheListAndSavesTheReason(string bad)
+        public void AReasonWithACharacterATopicCantHold_KeepsTheListAndSavesTheReason(string code)
         {
+            var bad = OddAnswerTests.Chars(code);
             var guide = Guide();
             GuideOverrides.Set(guide, "google:lists/1", "off", "First reason", "Ana");
 
@@ -83,8 +84,9 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [MemberData(nameof(Unwritable))]
-        public void ARuleWithACharacterATopicCantHold_KeepsTheRulesAlreadyThere(string bad)
+        public void ARuleWithACharacterATopicCantHold_KeepsTheRulesAlreadyThere(string code)
         {
+            var bad = OddAnswerTests.Chars(code);
             var topic = Path.Combine(_root, "rules.htm");
             GuideBuilder.Write(topic, new[] { new RuleCandidate { Text = "First rule." } }, "From our content");
 
@@ -131,8 +133,8 @@ namespace FlareAI.Core.Tests
             s.LintChecks = "rules";
             var ex = Assert.ThrowsAny<IOException>(() => s.Save());
 
-            Assert.True(s.CouldNotRead);   // Settings then says to open it again
-            Assert.False(PluginSettings.Load().CouldNotRead);
+            Assert.True(s.CouldNotBeRead());   // Settings then says to open it again
+            Assert.False(PluginSettings.Load().CouldNotBeRead());
             Assert.Contains("couldn't read your settings", ex.Message);
             Assert.Equal(before, File.ReadAllBytes(PluginSettings.SettingsPath));
             Assert.Equal(@"D:\Guide", PluginSettings.Load().StyleLayers);

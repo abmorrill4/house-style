@@ -1256,9 +1256,10 @@ namespace FlareAI.Core.Actions
         public string AssistRefusal(IDocumentAdapter doc)
         {
             var refusal = TopicRefusal(doc);
-            if (refusal != null || BlockSelector.FindBody(doc.Document).SelectSingleNode(".//@*[local-name()='conditions']") == null) return refusal;
-            var left = AssistSource(PickAllBlocks(doc), doc.SourcePath, new Dictionary<string, string>(StringComparer.Ordinal));
-            return left.Any(n => n.InnerText.Trim().Length > 0) ? null : "All of this topic's text has a condition, so House Style didn't draft from it.";
+            if (refusal != null || BlockSelector.FindBody(doc.Document).SelectSingleNode(".//@*[local-name()='conditions'] | .//*[local-name()='snippetBlock' or local-name()='snippetText']") == null) return refusal;
+            var leftOut = new List<string>();
+            var left = AssistSource(PickAllBlocks(doc), doc.SourcePath, new Dictionary<string, string>(StringComparer.Ordinal), leftOut);
+            return leftOut.Count == 0 || left.Any(n => n.InnerText.Trim().Length > 0) ? null : "All of this topic's text has a condition, so House Style didn't draft from it.";
         }
 
         public TopicAssist Assist(AssistText source)
@@ -1322,29 +1323,35 @@ namespace FlareAI.Core.Actions
         /// A copy of the blocks as the description is drafted from them: deletions left out, each variable written as
         /// <c>[%=Set.Name%]</c> (its value goes into <paramref name="values"/>), text under a condition left out, and each included snippet's text in its place.
         /// </summary>
-        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values)
+        private IList<XmlNode> AssistSource(IList<XmlNode> blocks, string topicPath, IDictionary<string, string> values, List<string> leftOut = null)
         {
             var copy = TrackedChanges.WithoutDeletions(blocks);
             if (copy.Count == 0) return copy;
             var holder = copy[0].OwnerDocument.CreateElement("body");
             foreach (var b in copy) holder.AppendChild(b.CloneNode(true));
-            WithoutConditioned(holder);
+            WithoutConditioned(holder, leftOut);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            Expand(holder, topicPath, values, seen, 0);
+            Expand(holder, topicPath, values, seen, 0, leftOut);
             return holder.ChildNodes.Cast<XmlNode>().ToList();
         }
 
         /// <summary>
         /// Takes out what has a condition: it can be internal, and a description, a keyword or a search answer shows in every
-        /// output.
+        /// output. The text taken out goes into <paramref name="leftOut"/>.
         /// </summary>
-        private static void WithoutConditioned(XmlElement holder)
+        private static void WithoutConditioned(XmlElement holder, List<string> leftOut)
         {
             foreach (var e in holder.SelectNodes(".//*").Cast<XmlElement>().ToList())
-                if (e.GetAttribute("conditions", BlockSelector.MadCapNs).Trim().Length > 0) e.ParentNode.RemoveChild(e);
+                if (e.GetAttribute("conditions", BlockSelector.MadCapNs).Trim().Length > 0) TakeOut(e, e.InnerText + (e.SelectSingleNode("descendant-or-self::*[local-name()='snippetBlock' or local-name()='snippetText' or local-name()='variable']") == null ? "" : e.Name), leftOut);
         }
 
-        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth)
+        private static void TakeOut(XmlNode n, string text, List<string> leftOut)
+        {
+            if (leftOut != null && text.Trim().Length > 0) leftOut.Add(text);
+            n.ParentNode.RemoveChild(n);
+        }
+
+        private void Expand(XmlElement holder, string hostPath, IDictionary<string, string> values, HashSet<string> seen, int depth, List<string> leftOut)
         {
             var doc = holder.OwnerDocument;
             var ns = new XmlNamespaceManager(doc.NameTable);
@@ -1370,11 +1377,11 @@ namespace FlareAI.Core.Actions
                     if (body == null) continue;
                     var all = new List<string>();
                     TextLines.AddConditions(body, all);   // the whole snippet's
-                    if (all.Count > 0) { s.ParentNode.RemoveChild(s); continue; }
+                    if (all.Count > 0) { TakeOut(s, body.InnerText, leftOut); continue; }
                     var inner = doc.CreateElement("div");
                     foreach (var c in TrackedChanges.WithoutDeletions(body.ChildNodes.Cast<XmlNode>().ToList())) inner.AppendChild(doc.ImportNode(c, true));
-                    WithoutConditioned(inner);
-                    Expand(inner, path, values, seen, depth + 1);
+                    WithoutConditioned(inner, leftOut);
+                    Expand(inner, path, values, seen, depth + 1, leftOut);
                     while (inner.FirstChild != null) s.ParentNode.InsertBefore(inner.FirstChild, s);
                     s.ParentNode.RemoveChild(s);
                 }

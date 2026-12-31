@@ -171,7 +171,7 @@ namespace FlareAI.Core.Editing
         {
             "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "do", "does", "for", "from", "has", "have", "how", "if", "in", "into", "is", "it", "its",
             "no", "not", "of", "on", "or", "so", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "up", "was", "we", "what", "when",
-            "which", "will", "with", "you", "your"
+            "which", "will", "with", "you", "your", "don", "doesn", "didn", "isn", "aren", "won"
         };
 
         // The conditions of what the text is in count only inside the nodes given: outside them they are the same for all of it.
@@ -186,7 +186,7 @@ namespace FlareAI.Core.Editing
             {
                 if (c.NodeType == XmlNodeType.Element) { AddWords(c, tags, words); continue; }
                 if (!IsText(c) && c.NodeType != XmlNodeType.CDATA) continue;
-                foreach (Match m in Regex.Matches(c.Value, @"\w+"))
+                foreach (Match m in Regex.Matches(c.Value, @"(?<!\w['’])\w+|(?<=\w['’])\w{3,}"))   // not the s in Sam's
                 {
                     if (SmallWords.Contains(m.Value)) continue;
                     HashSet<string> under;

@@ -15,11 +15,16 @@ namespace FlareAI.Integration.Tests.Review
     /// then they read as text that is still there, and once they are listed they are gone. The pane took that for the writer's
     /// own edit: a second after Fix All it said "No issues found in this topic. You fixed 2 issues.", with "Click here" still there.
     /// </summary>
-    public class LateChangeListTests
+    public class LateChangeListTests : IDisposable
     {
-        private static ReviewFixture Lint(string body)
+        private ReviewSession _watched;
+
+        public void Dispose() { if (_watched != null) _watched.WatchWrites(false); }
+
+        private ReviewFixture Lint(string body)
         {
             var fx = ReviewFixture.Scratch(body);
+            _watched = fx.Session;
             fx.LintOnlyCheck();
             fx.Session.WatchWrites(true);
             fx.Doc.ListsChangesLate = true;

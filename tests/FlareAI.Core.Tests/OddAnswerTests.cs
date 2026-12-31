@@ -146,6 +146,7 @@ namespace FlareAI.Core.Tests
         [InlineData("<p>Set the date. Then wait.</p>", " Then wait.", true)]
         [InlineData("<p>Set the date.</p><p>Then wait.</p>", "Then wait.", false)]
         [InlineData("<p>Set the date. <b>Now.</b></p>", "Now.", true)]
+        [InlineData("<p>very very</p>", "very", true)]
         public void AReviewsReplacement_MayNotEmptyAParagraph(string body, string excerpt, bool offered)
         {
             var doc = new FakeDocumentAdapter("sample-topic.htm");
@@ -154,6 +155,8 @@ namespace FlareAI.Core.Tests
             var json = new JObject { ["findings"] = new JArray(new JObject { ["run_id"] = map.Ids.Last(), ["excerpt"] = excerpt, ["rule_id"] = "general", ["rule"] = "x", ["severity"] = "warning", ["replacement"] = "", ["why"] = "Leave it out." }) };
             int dropped;
 
+            Assert.Equal(offered ? "" : null, Contracts.ReadReview(json, map, out dropped).Single().Replacement);
+            json["findings"][0]["run_id"] = "r1";   // the answer names the wrong text
             Assert.Equal(offered ? "" : null, Contracts.ReadReview(json, map, out dropped).Single().Replacement);
         }
 
@@ -191,10 +194,13 @@ namespace FlareAI.Core.Tests
 
         // ---- characters a topic can't hold ----
 
+        /// <summary>Characters from their code units in hex: a test's name can't carry half of a pair, so the test runner changes it.</summary>
+        internal static string Chars(string hex) { return new string(hex.Split(' ').Select(h => (char)System.Convert.ToInt32(h, 16)).ToArray()); }
+
         public static readonly IEnumerable<object[]> Unwritable = new[]
         {
-            new object[] { "\u0001" }, new object[] { "\u000B" }, new object[] { "\u001F" }, new object[] { "\uFFFE" }, new object[] { "\uFFFF" },
-            new object[] { "\uD83D" }, new object[] { "\uDE00" }, new object[] { "\uDE00\uD83D" }
+            new object[] { "0001" }, new object[] { "000B" }, new object[] { "001F" }, new object[] { "FFFE" }, new object[] { "FFFF" },
+            new object[] { "D83D" }, new object[] { "DE00" }, new object[] { "DE00 D83D" }
         };
 
         // Characters near those that a topic holds well.
@@ -206,8 +212,9 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [MemberData(nameof(Unwritable))]
-        public void ARewrite_WithACharacterATopicCantHold_IsRefused(string bad)
+        public void ARewrite_WithACharacterATopicCantHold_IsRefused(string code)
         {
+            var bad = Chars(code);
             List<XmlNode> blocks;
             var doc = Topic("<p>Set the date.</p>", out blocks);
             var runner = Runner(new FakeLlmClient(r => Runs("Set the" + bad + " new date.")));
@@ -249,8 +256,9 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [MemberData(nameof(Unwritable))]
-        public void AReviewsReplacement_WithACharacterATopicCantHold_IsNotOffered(string bad)
+        public void AReviewsReplacement_WithACharacterATopicCantHold_IsNotOffered(string code)
         {
+            var bad = Chars(code);
             List<XmlNode> blocks;
             Topic("<p>Set the date.</p>", out blocks);
             var json = new JObject { ["findings"] = new JArray(new JObject { ["run_id"] = "r1", ["excerpt"] = "date", ["rule_id"] = "general", ["rule"] = "x", ["severity"] = "warning", ["replacement"] = "day" + bad, ["why"] = "Say day." }) };
@@ -264,8 +272,9 @@ namespace FlareAI.Core.Tests
 
         [Theory]
         [MemberData(nameof(Unwritable))]
-        public void AltText_NeverKeepsACharacterATopicCantHold(string bad)
+        public void AltText_NeverKeepsACharacterATopicCantHold(string code)
         {
+            var bad = Chars(code);
             var runner = Runner(new FakeLlmClient(r => new JObject { ["alt"] = "The list" + bad + " of payees", ["decorative"] = false }.ToString()));
             var alt = runner.SuggestAlt(new LlmImageFile { MediaType = "image/png", Base64 = "iVBO" }, "");
             Assert.Equal("The list of payees", alt);

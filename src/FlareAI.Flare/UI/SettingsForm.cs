@@ -642,7 +642,7 @@ namespace FlareAI.Flare.UI
 
         private void OnSave()
         {
-            if (_settings.CouldNotRead)   // another program held the file when the window opened, so it shows the defaults
+            if (_settings.CouldNotBeRead())   // another program held the file when the window opened, so it shows the defaults
             {
                 Notify.Warn(this, "House Style couldn't read your settings, so this window doesn't show them and can't save. Close it and open Settings again.", "Settings");
                 return;

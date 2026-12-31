@@ -131,6 +131,7 @@ namespace FlareAI.Core.Tests
         [Theory]
         [InlineData("<p>Call support <span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>", "<p>Call support or Sam on 5550199.</p><p><span MadCap:conditions=\"Default.Internal\">or Sam on 5550199</span></p>", "Sam")]
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support. Call Sam.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "Sam")]
+        [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam's team.</li></ul>", "<ul><li>Call support or Sam.</li><li MadCap:conditions=\"Default.Internal\">Call Sam's team.</li></ul>", "Sam")]
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Ask for SAM first.</li><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "SAM")]
         [InlineData("<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p></div>", "<div><p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Print\">Call support.</p><p MadCap:conditions=\"Default.Print\">Sam helps.</p></div>", "Sam")]
         public void ARestructure_ThatCopiesWordsOutOfACondition_IsRefused(string block, string answer, string word)
@@ -149,6 +150,7 @@ namespace FlareAI.Core.Tests
         [Theory]
         [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam. Then wait.</p>", "<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p MadCap:conditions=\"Default.Internal\">Then wait.</p>")]
         [InlineData("<ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<p>Do one of these:</p><ul><li>Call support.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]
+        [InlineData("<ul><li>Open the settings.</li><li MadCap:conditions=\"Default.Internal\">Don't tell Sam's team.</li></ul>", "<ul><li>If it isn't open, open the app's settings.</li><li MadCap:conditions=\"Default.Internal\">Don't tell Sam's team.</li></ul>")]   // the s of Sam's
         [InlineData("<p>Open Settings. Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></p>", "<p>To reset this:</p><ol><li>Open Settings.</li><li>Select Reset. <span MadCap:conditions=\"Default.Internal\">Ask Sam to do this.</span></li></ol>")]   // small words say nothing
         [InlineData("<ul><li>Call support or wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>", "<ul><li>Call support.</li><li>Or call and wait.</li><li MadCap:conditions=\"Default.Internal\">Call Sam.</li></ul>")]   // "call" is in both
         public void ARestructure_ThatKeepsThemThere_IsOffered(string block, string answer)
@@ -211,6 +213,11 @@ namespace FlareAI.Core.Tests
         [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><p>Call support.</p>", null)]
         [InlineData("<p MadCap:conditions=\"Default.Internal\">Call Sam.</p><MadCap:snippetBlock src=\"s.flsnp\" />", null)]   // the snippet has words
         [InlineData("<p>Call support.</p>", null)]
+        [InlineData("<MadCap:snippetBlock src=\"i.flsnp\" />", "All of this topic's text has a condition, so House Style didn't draft from it.")]
+        [InlineData("<MadCap:snippetBlock src=\"s.flsnp\" />", null)]
+        [InlineData("<MadCap:snippetBlock src=\"gone.flsnp\" />", null)]   // nothing was left out for its condition
+        [InlineData("<MadCap:snippetBlock src=\"s.flsnp\" MadCap:conditions=\"Default.Internal\" />", "All of this topic's text has a condition, so House Style didn't draft from it.")]
+        [InlineData("<p MadCap:conditions=\"Default.Internal\"><img src=\"a.png\" /></p><p> </p>", null)]
         public void ATopic_WhoseEveryWordHasACondition_SaysWhyThereIsNoDraft(string body, string refusal)
         {
             var root = Path.Combine(Path.GetTempPath(), "flareai-cond-" + Guid.NewGuid().ToString("N"));
@@ -221,6 +228,7 @@ namespace FlareAI.Core.Tests
                 var path = Path.Combine(root, "t.htm");
                 File.WriteAllText(Path.Combine(root, "T.flprj"), "<CatapultProject />");
                 File.WriteAllText(Path.Combine(root, "s.flsnp"), "<html" + ns + "><body><p>Snippet words.</p></body></html>");
+                File.WriteAllText(Path.Combine(root, "i.flsnp"), "<html MadCap:conditions=\"Default.Internal\"" + ns + "><body><p>Hidden words.</p></body></html>");
                 File.WriteAllText(path, "<html" + ns + "><body>" + body + "</body></html>");
                 var llm = new FakeLlmClient(r => "{}");
                 Assert.Equal(refusal, Runner(llm).AssistRefusal(new FakeDocumentAdapter(path, true)));

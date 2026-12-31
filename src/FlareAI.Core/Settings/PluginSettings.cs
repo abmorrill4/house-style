@@ -441,7 +441,7 @@ namespace FlareAI.Core.Settings
         private KeptFile _unread;
 
         /// <summary>Another program held the settings file when these were loaded, so these are the defaults and can't be saved.</summary>
-        [JsonIgnore] public bool CouldNotRead { get { return _unread == KeptFile.NotRead; } }
+        public bool CouldNotBeRead() { return _unread == KeptFile.NotRead; }
 
         public static PluginSettings Load()
         {
